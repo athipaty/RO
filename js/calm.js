@@ -15,7 +15,9 @@ function calmRun(){clearTimeout(CALM.timer);if(!CALM.q.length)return;const wait=
 function calmPush(fn,ms){CALM.q.push({fn,ms});if(CALM.q.length>4)CALM.q.splice(0,CALM.q.length-4);calmRun();}
 const calmPhone=()=>document.body.classList.contains('touchui');
 if(typeof regionCard==='function'){const _rcC=regionCard;regionCard=function(){const a=arguments;
-  calmPush(()=>{_rcC.apply(this,a);if(calmPhone()){const el=document.getElementById('zoneCard');if(el){clearTimeout(regionCard.t);regionCard.t=setTimeout(()=>el.classList.remove('show'),4000);}}},calmPhone()?4000:6000);};}
+  // (v1.96.0) upright phones: 3 s (it shows over the game there)
+  const ms=calmPhone()?(innerHeight>innerWidth?3000:4000):6000;
+  calmPush(()=>{_rcC.apply(this,a);if(calmPhone()){const el=document.getElementById('zoneCard');if(el){clearTimeout(regionCard.t);regionCard.t=setTimeout(()=>el.classList.remove('show'),ms);}}},ms);};}
 if(typeof achToast==='function'){const _atC=achToast;achToast=function(){const a=arguments;calmPush(()=>_atC.apply(this,a),4500);};}
 // the first-steps tip steps aside while the region card or an achievement toast shows
 setInterval(()=>{try{const z=document.getElementById('zoneCard'),a=document.getElementById('achToast');

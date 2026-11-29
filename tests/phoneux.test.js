@@ -9,10 +9,10 @@ module.exports = async t => {
     await p.goto(GAME + '?room=' + newRoom() + '&server=' + encodeURIComponent('http://127.0.0.1:9')); await wait(2000);
     await p.evaluate(() => { localStorage.clear(); document.getElementById('nameIn').value = 'Pocket'; document.getElementById('newBtn').click(); }); await wait(2500);
     const ev = (f, ...a) => p.evaluate(f, ...a);
-    // empty hotbar slots hide while playing
+    // empty hotbar slots: (v1.93.0) shown again on a phone (players found the gaps confusing); (v1.96.0) small and faint upright
     const slots = await ev(async () => { const w = ms => new Promise(r => setTimeout(r, ms)); P.bar = [{ i: 'red' }, null, null, null, null, null, null, null]; if (typeof rebuildHotbar === 'function') rebuildHotbar(); await w(700);
       const e = document.querySelector('#hotbar .slot.empty'); return { phone: document.body.classList.contains('touchui'), hidden: e ? getComputedStyle(e).visibility === 'hidden' : null }; });
-    t.ok(slots.phone && slots.hidden === true, 'on a phone, empty hotbar slots are hidden while playing');
+    t.ok(slots.phone && slots.hidden === false, 'on a phone, empty hotbar slots stay visible (tap one to fill it)');
     // big popups take turns
     const q = await ev(async () => { const w = ms => new Promise(r => setTimeout(r, ms)); regionCard('woods'); achToast('Test', 'Tester', 0); await w(300);
       const a = document.getElementById('zoneCard').classList.contains('show'), b2 = (document.getElementById('achToast') || { classList: { contains: () => false } }).classList.contains('show');
