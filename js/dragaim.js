@@ -8,7 +8,8 @@
       (even at the very top or bottom edge, or slid off the screen) the aim stays clamped to the reach and the skill is cast.
       A quick tap without dragging works as before (casts on your target, or asks for a tap on the ground). */
 const DA={on:null,swallow:null,R:80,START:16};
-const daBtnSel='#hotbar .slot, #actions > .act';
+// (v1.95.0) also the shortcut page button, Ride and the other round buttons, which had moved out of #actions
+const daBtnSel='#hotbar .slot, #actions > .act, #hotPage, #rideBtn, #quick .qk, #quickL > button, #hotrows .slot';
 const daAimable=id=>{const k=SKILLS[id]&&SKILLS[id].kind;return k==='area'||k==='ground';};
 function daCancelEl(){let el=document.getElementById('daCancel');
   if(!el){el=document.createElement('div');el.id='daCancel';el.hidden=true;el.setAttribute('aria-hidden','true');

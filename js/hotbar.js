@@ -52,11 +52,15 @@ PANELS.hotbar=()=>{const b=getBar(),c=CLASSES[P.cls];
   let h=`<h2>Hotbar</h2><div class="sub">Pick a slot, then tap a skill or an item to put it there. Something already on the bar swaps places.${matchMedia('(pointer:fine)').matches?' You can also drag slots onto each other, or drag from this list onto the bar.':''}</div>`;
   h+=`<div class="hbslots" role="radiogroup" aria-label="Hotbar slots">`+b.map((e,i)=>`<button class="hbs${i===barSel?' on':''}" role="radio" aria-checked="${i===barSel}" data-act="hbsel" data-arg="${i}" title="Slot ${i+1}: ${esc(nameOf(e))}">${icon(e)}<em>${i+1}</em></button>`).join('')+`</div>`;
   h+=`<div class="tbtns" style="justify-content:flex-start;margin:6px 0"><span class="muted" style="font-size:12px">Slot ${barSel+1}: <b>${esc(nameOf(b[barSel]))}</b>${b[barSel]&&b[barSel].s&&typeof skTypeTag==='function'?' '+skTypeTag(b[barSel].s):''}</span>${b[barSel]?`<button class="btn small" data-act="hbclear">Clear slot</button>`:''}</div>`;
+  // (v1.95.0) the selected slot's skill: choose its cast level right here (cheaper SP, smaller effect), same as in the Skills window
+  {const cur=(typeof editRow!=='undefined'&&editRow&&typeof rowGet==='function')?rowGet(editRow)[barSel]:b[barSel],sid=cur&&cur.s,L=sid?P.skills[sid]||0:0;
+    if(sid&&L>=2&&typeof castLvPicker==='function')h+=`<div class="hblv"><span>${esc(SKILLS[sid].name)} · ${SKILLS[sid].sp(castLv(sid))} SP</span>${castLvPicker(sid)}</div>`;
+    else if(sid&&L===1)h+=`<div class="hblv muted">${esc(SKILLS[sid].name)} has only level 1 so far.</div>`;}
   const skills=c.skills.filter(id=>P.skills[id]&&SKILLS[id].kind!=='passive');
   const on=k=>b.some(x=>x&&(x.s?'s:'+x.s:'i:'+x.i)===k);
   // (v1.93.0) skills in three groups (single target, area, buffs and healing), each with its SP cost and cooldown
   const grp=id=>{const t=typeof skType==='function'?skType(id):null,k=t&&t.k;return k==='one'?0:k==='area'||k==='nova'?1:2;};
-  const spOf=id=>{const s=SKILLS[id],l=P.skills[id]||1;try{return Math.round(typeof s.sp==='function'?s.sp(l):(s.sp||0));}catch(e){return 0;}};
+  const spOf=id=>{const s=SKILLS[id],l=castLv(id)||1;try{return Math.round(typeof s.sp==='function'?s.sp(l):(s.sp||0));}catch(e){return 0;}};
   const cdOf=id=>{const c=SKILLS[id].cd;return c?(c<10?+c.toFixed(1):Math.round(c))+'s':'';};
   const btn=id=>`<button class="hbp${on('s:'+id)?' used':''}" draggable="true" data-bar="s:${id}" data-act="hbput" data-arg="s:${id}" title="${esc(SKILLS[id].name)}">${icon({s:id})}<span>${esc(SKILLS[id].name)}${typeof skTypeTag==='function'?skTypeTag(id):''}<small class="hbcost"><b>${spOf(id)} SP</b>${cdOf(id)?` · ${cdOf(id)}`:''}</small></span></button>`;
   const GRP=['Single target','Area','Buffs & healing'];

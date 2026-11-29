@@ -1966,3 +1966,4 @@ body.touchui #panel .eqrm{width:26px;height:26px}
   /* just the name and the map: no expand button, no level/day-night line, no EXP event line */
   body.touchui #minibox .zl,body.touchui #minibox #online,body.touchui #minibox #miniSize{display:none!important}
 }
+.hblv{display:flex;align-items:center;flex-wrap:wrap;gap:4px 10px;margin:0 0 8px;font-size:12px}.hblv .castlv{margin-top:0}.hblv .castlv .hk{min-width:34px;height:30px;font-size:15px}
