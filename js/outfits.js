@@ -8,7 +8,8 @@
      Hexweaver     dark witch: a tall spiky collar, a long torn cloak, a ragged hem, charms on a chain
      Chronomancer  time mage: a fitted coat with pleated tails, brass gear rings and a gear on the chest, an hourglass */
 const ARC_LOOKS={
-  arcanist:{kit:'apprentice',robe:'#4a3a8a',sleeve:'#4a3a8a',light:'#6a58b0',trim:'#e8c25a',leather:'#6b4423'},
+  /* (v2.0.16) the Arcanist now wears the mage look in WARDEN_LOOKS (js/hero2.js); kept unused */
+  arcanist_v1:{kit:'apprentice',robe:'#4a3a8a',sleeve:'#4a3a8a',light:'#6a58b0',trim:'#e8c25a',leather:'#6b4423'},
   stormcaller:{kit:'storm',robe:'#e8eef8',sleeve:'#2e4fa8',light:'#ffffff',blue:'#2e4fa8',trim:'#ffe066'},
   hexweaver:{kit:'hex',robe:'#2a1838',sleeve:'#2a1838',light:'#3e2654',trim:'#c58cff',gem:'#e0a8ff'},
   chronomancer:{kit:'chrono',robe:'#1f4a4a',sleeve:'#1f4a4a',light:'#2e6a66',brass:'#d8a840',trim:'#ffe08a'}};
