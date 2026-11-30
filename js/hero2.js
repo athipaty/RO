@@ -103,9 +103,9 @@ function drawHuman2(x,y,body,hair,face,walk,opt={}){
       ctx.fillStyle=c;ctx.strokeStyle=OL;ctx.lineWidth=.8;ctx.beginPath();ctx.moveTo(k,-23);ctx.lineTo(k-1.7,-19.5);ctx.lineTo(k,-18.4);ctx.lineTo(k+1.7,-19.5);ctx.closePath();ctx.fill();ctx.stroke();}
     ctx.fillStyle=WV.leather;ctx.strokeStyle=OL;ctx.lineWidth=1.2;ctx.beginPath();ctx.roundRect(-3.8,-15,7.6,19,2.6);ctx.fill();ctx.stroke();
     ctx.fillStyle=WV.belt;ctx.fillRect(-3.8,-13,7.6,1.8);ctx.fillRect(-3.8,1,7.6,1.6);ctx.restore();};
-  const swCape=()=>{if(!SW||opt.sit||WV.archer||(WV.hunter&&!WV.master)||WV.sniper||WV.marksman)return;const run=walk?Math.abs(wk):0,blow=walk?3.5+run*2:0,hem=(WV.master?y+.5:by+4)-run*1.5,cl=x-11-f*(2+blow)+sway*.8,cr=x+11-f*(2+blow)+sway*.8,fq=walk?10:3.2,am=walk?1.3:.45;ctx.fillStyle=WV.cape;ctx.strokeStyle=OL;ctx.lineWidth=1.3;
+  const swCape=()=>{if(!SW||opt.sit||WV.archer||(WV.hunter&&!WV.master)||WV.sniper||WV.marksman)return;const run=walk?Math.abs(wk):0,blow=walk?3.5+run*2:0,hem=(WV.master?by+6.5:by+4)-run*1.5,cl=x-11-f*(2+blow)+sway*.8,cr=x+11-f*(2+blow)+sway*.8,fq=walk?10:3.2,am=walk?1.3:.45;ctx.fillStyle=WV.cape;ctx.strokeStyle=OL;ctx.lineWidth=1.3;
     ctx.beginPath();ctx.moveTo(x-8*bw,by-15);ctx.lineTo(x+8*bw,by-15);ctx.quadraticCurveTo(x+11-f*1.5,by-6,cr,hem);
-    for(let i=1;i<6;i++){const u=i/6;ctx.lineTo(cr+(cl-cr)*u+Math.cos(now*fq+i*1.3)*am*.6,hem+(WV.master&&i===3?-9:(i%2?1.6:0))+Math.sin(now*fq+i*1.3)*am);}ctx.lineTo(cl,hem);ctx.quadraticCurveTo(x-11-f*1.5,by-6,x-8*bw,by-15);ctx.closePath();fs();
+    for(let i=1;i<6;i++){const u=i/6;ctx.lineTo(cr+(cl-cr)*u+Math.cos(now*fq+i*1.3)*am*.6,hem+(WV.master&&i===3?-5.5:(i%2?1.6:0))+Math.sin(now*fq+i*1.3)*am);}ctx.lineTo(cl,hem);ctx.quadraticCurveTo(x-11-f*1.5,by-6,x-8*bw,by-15);ctx.closePath();fs();
     ctx.strokeStyle=WV.trim;ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(cl+1,hem-1.2);ctx.lineTo(cr-1,hem-1.2);ctx.stroke();
     if(WV.featherTip){ctx.strokeStyle=OL;ctx.lineWidth=.8;for(let i=0;i<7;i++){const u=i/6;if(WV.master&&i===3)continue;const px=cr+(cl-cr)*u+Math.cos(now*fq+i*1.3)*am*.6,py=hem+.6+Math.sin(now*fq+i*1.3)*am;
       ctx.fillStyle='#ffffff';ctx.beginPath();ctx.ellipse(px,py+1.6,1.9,3.4,(u-.5)*.5,0,7);ctx.fill();ctx.stroke();ctx.fillStyle=WV.featherTip;ctx.beginPath();ctx.ellipse(px,py+3.4,1.4,1.6,(u-.5)*.5,0,7);ctx.fill();}}};
@@ -204,7 +204,7 @@ function drawHuman2(x,y,body,hair,face,walk,opt={}){
         ctx.save();ctx.translate(gx,gy);ctx.rotate(ang);ctx.fillStyle=WV.metal;ctx.strokeStyle=OL;ctx.lineWidth=.8;ctx.beginPath();ctx.roundRect(-.6,-2.6,1.8,5.2,.6);ctx.fill();ctx.stroke();ctx.restore();}
     else if(SW&&WV.hunter){const gx=sx+(hx-sx)*.5,gy=sy+(hy2-sy)*.5,ang=Math.atan2(hy2-sy,hx-sx);
         ctx.strokeStyle=OL;ctx.lineWidth=5.6;ctx.beginPath();ctx.moveTo(gx,gy);ctx.lineTo(hx,hy2-1.5);ctx.stroke();ctx.strokeStyle=WV.glove;ctx.lineWidth=3.4;ctx.stroke();
-        ctx.save();ctx.translate(gx,gy);ctx.rotate(ang);ctx.fillStyle=WV.jtrim||WV.jacket;ctx.strokeStyle=OL;ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(-1.6,-2.6);ctx.lineTo(1.4,-3.6);ctx.lineTo(1.4,3.6);ctx.lineTo(-1.6,2.6);ctx.closePath();ctx.fill();ctx.stroke();ctx.restore();}
+        ctx.save();ctx.translate(gx,gy);ctx.rotate(ang);if(WV.master){ctx.fillStyle=WV.featherTip;ctx.beginPath();ctx.arc(2.6,0,1.1,0,7);ctx.fill();}ctx.fillStyle=WV.jtrim||WV.jacket;ctx.strokeStyle=OL;ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(-1.6,-2.6);ctx.lineTo(1.4,-3.6);ctx.lineTo(1.4,3.6);ctx.lineTo(-1.6,2.6);ctx.closePath();ctx.fill();ctx.stroke();ctx.restore();}
     else if(SW){const mx=sx+(hx-sx)*.7,my=sy+(hy2-sy)*.7,ang=Math.atan2(hy2-sy,hx-sx);ctx.save();ctx.translate(mx,my);ctx.rotate(ang);ctx.fillStyle=WV.leather;ctx.strokeStyle=OL;ctx.lineWidth=1.1;
         ctx.beginPath();ctx.roundRect(-3,-2.8,6,5.6,1.4);fs();ctx.fillStyle=WV.metal;ctx.fillRect(-1,-2.6,1.8,5.2);ctx.restore();}
     else if(KN){const mx=sx+(hx-sx)*.62,my=sy+(hy2-sy)*.62,ang=Math.atan2(hy2-sy,hx-sx);ctx.save();ctx.translate(mx,my);ctx.rotate(ang);ctx.fillStyle=STEEL;ctx.strokeStyle=OL;ctx.lineWidth=1.1;
@@ -250,6 +250,9 @@ function drawHuman2(x,y,body,hair,face,walk,opt={}){
     for(const k of [-1,1]){ctx.fillStyle=WV.jacket;ctx.strokeStyle=OL;ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(x+k*2.6,by-15.4);ctx.lineTo(x+k*9.6*bw,by-15);ctx.lineTo(x+k*9.8*bw,by-5.2);
       ctx.quadraticCurveTo(x+k*7,by-4.6,x+k*4.4,by-6.6);ctx.lineTo(x+k*2.6,by-11);ctx.closePath();fs();ctx.strokeStyle=hero2Shade(WV.jacket,-30);ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(x+k*9.6*bw,by-6.4);ctx.lineTo(x+k*5.2,by-6.8);ctx.stroke();ctx.strokeStyle=OL;ctx.lineWidth=1.2;}
     if(WV.jtrim)glow(()=>{ctx.strokeStyle=WV.jtrim;ctx.lineWidth=1.1;for(const k of [-1,1]){ctx.beginPath();ctx.moveTo(x+k*2.6,by-15.2);ctx.lineTo(x+k*4.4,by-6.6);ctx.quadraticCurveTo(x+k*7,by-4.6,x+k*9.8*bw,by-5.2);ctx.stroke();}});
+    if(WV.master){const SA=WV.featherTip;ctx.fillStyle=SA;ctx.strokeStyle=OL;ctx.lineWidth=1.1;ctx.beginPath();ctx.roundRect(x-8,by-3.6,16,3,1.2);fs();
+      const tq=walk?8:2.4,ta=walk?1.4:.5;ctx.beginPath();ctx.moveTo(x-f*5,by-2.6);ctx.quadraticCurveTo(x-f*8,by+2+Math.sin(now*tq)*ta,x-f*10.5+Math.sin(now*tq+1)*ta,by+6);ctx.lineTo(x-f*8.4,by+6.6);ctx.quadraticCurveTo(x-f*6.6,by+2,x-f*3.4,by-1.4);ctx.closePath();fs();
+      ctx.fillStyle=WV.metal;ctx.beginPath();ctx.arc(x-f*4.4,by-2.1,1.3,0,7);ctx.fill();}
     if(WV.master){ctx.fillStyle=WV.leather;ctx.strokeStyle=OL;ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(x-5,by-13);ctx.lineTo(x+5,by-13);ctx.quadraticCurveTo(x+6.4,by-8,x+4.6,by-5.4);ctx.quadraticCurveTo(x,by-4,x-4.6,by-5.4);ctx.quadraticCurveTo(x-6.4,by-8,x-5,by-13);ctx.closePath();fs();
       glow(()=>{ctx.strokeStyle=WV.metal;ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(x-4.2,by-6.4);ctx.quadraticCurveTo(x,by-5,x+4.2,by-6.4);ctx.moveTo(x,by-12);ctx.lineTo(x,by-6);ctx.moveTo(x-2,by-9);ctx.lineTo(x,by-7.4);ctx.lineTo(x+2,by-9);ctx.stroke();});}
     ctx.strokeStyle=hero2Shade(WV.jacket,-25);ctx.lineWidth=.8;for(const k of [-1,1]){ctx.beginPath();ctx.moveTo(x+k*3,by-15);ctx.lineTo(x+k*4.4,by-12.2);ctx.stroke();}}
@@ -443,6 +446,9 @@ function drawHuman2(x,y,body,hair,face,walk,opt={}){
     ctx.strokeStyle='rgba(255,255,255,.25)';ctx.lineWidth=.8;ctx.beginPath();ctx.arc(x-f*1.5,hy+3,10.4,Math.PI*1.22,Math.PI*1.45);ctx.stroke();ctx.restore();}
   else{ctx.fillStyle='rgba(255,255,255,.22)';ctx.beginPath();ctx.ellipse(x-f*4,hy-9,4,1.5,-f*.3,0,7);ctx.fill();}
   if(!bk&&(opt.fc||opt.mo)&&typeof drawFaceGear==='function')drawFaceGear(opt.fc,opt.mo,x,hy,f);
+  if(SW&&WV.master&&!opt.hat){const cx2=x-f*10.5,cy2=hy-6;ctx.save();ctx.translate(cx2,cy2);ctx.rotate(-f*.7+Math.sin(now*2.6)*.05);ctx.strokeStyle=OL;ctx.lineWidth=.9;
+    ctx.fillStyle='#ffffff';ctx.beginPath();ctx.ellipse(0,-5,2.2,5.4,0,0,7);ctx.fill();ctx.stroke();ctx.fillStyle=WV.featherTip;ctx.beginPath();ctx.ellipse(0,-8.4,1.6,2,0,0,7);ctx.fill();
+    ctx.strokeStyle=WV.metal;ctx.lineWidth=.7;ctx.beginPath();ctx.moveTo(0,-1);ctx.lineTo(0,-9.6);ctx.stroke();ctx.fillStyle=WV.metal;ctx.strokeStyle=OL;ctx.lineWidth=.8;ctx.beginPath();ctx.ellipse(0,0,2.4,1.5,0,0,7);ctx.fill();ctx.stroke();ctx.restore();}
   if(WV&&WV.mask&&!bk){ctx.save();ctx.beginPath();ctx.ellipse(x,hy,12.5,12,0,0,7);ctx.clip();ctx.fillStyle=WV.mask;ctx.strokeStyle=OL;ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(x-14,hy+6.4);ctx.quadraticCurveTo(x+f*2,hy+5,x+14,hy+6.4);ctx.lineTo(x+14,hy+14);ctx.lineTo(x-14,hy+14);ctx.closePath();ctx.fill();ctx.stroke();ctx.restore();}
   if(WV&&WV.hoodUp&&!opt.hat){ctx.fillStyle=WV.cape;ctx.strokeStyle=OL;ctx.lineWidth=1.5;ctx.beginPath();ctx.ellipse(x,hy-1.5,15.2,15,0,0,7);if(!bk)ctx.ellipse(x+f*1.2,hy+2.8,10.8,10.6,0,0,7);ctx.fill('evenodd');ctx.stroke();
     ctx.beginPath();ctx.moveTo(x-f*8,hy-12);ctx.quadraticCurveTo(x-f*17,hy-15+Math.sin(now*3)*.5,x-f*20,hy-8+Math.sin(now*3)*.6);ctx.quadraticCurveTo(x-f*14,hy-7,x-f*12,hy-4);ctx.closePath();ctx.fill();ctx.stroke();
