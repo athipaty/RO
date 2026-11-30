@@ -44,6 +44,11 @@ const WARDEN_LOOKS={
   /* (v2.0.10, the user's description) the Falconer is the hunter: a white cropped jacket with long, slightly flared
      sleeves over a brown crop top, long brown fingerless gloves, a brown miniskirt over shorts, brown socks, brown
      adventurer shoes and a quiver of arrows */
+  /* (v2.0.10, the user's description) the Skywarden, the hunter's master: a green pointed cap with a small feather, a
+     fitted sleeveless green top with a high neck (bare shoulders), long brown arm guards to the elbows, a leather belt
+     with pouches, a short layered green skirt, brown thigh-high stockings, brown boots and a quiver. Hair stays the
+     player's own. */
+  skywarden:{kit:'sword',sniper:1,shirt:'#3f7a46',sleeve:'skin',pant:'#6a4428',boot:'#5a3a22',glove:'#6a4428',leather:'#7a5432',belt:'#4a2e1a',metal:'#e8c25a',cape:'#3f7a46',trim:'#e8c25a',hat:'#3f7a46',hatFeather:'#e8c25a',hatBand:'#e8c25a',skirt:'#3f7a46'},
   falconer:{kit:'sword',hunter:1,shirt:'#6a4428',sleeve:'#f4f1ea',pant:'#6a4428',boot:'#5a3a22',glove:'#6a4428',leather:'#7a5432',belt:'#4a2e1a',metal:'#c8a868',jacket:'#f4f1ea',cape:'#8a6a44',trim:'#c8a868'},
   sharpshooter:{kit:'knight',steel:'#7a5434',steel2:'#52361f',cloth:'#2f5a3a',trim:'#d8b060',crest:'#3a7a4a',pz:.8,boot:'#52361f',sleeve:'#3a5a34',cape:true,capeStyle:'split'},
   deadeye:{kit:'knight',steel:'#2e2a26',steel2:'#1a1816',cloth:'#1f4a40',trim:'#f0c040',crest:'#f0c040',pz:1.05,glow:1,boot:'#1a1816',sleeve:'#1f2a26',cape:true,capeStyle:'split'},
@@ -88,11 +93,11 @@ function drawHuman2(x,y,body,hair,face,walk,opt={}){
       ctx.fillStyle=c;ctx.strokeStyle=OL;ctx.lineWidth=.8;ctx.beginPath();ctx.moveTo(k,-23);ctx.lineTo(k-1.7,-19.5);ctx.lineTo(k,-18.4);ctx.lineTo(k+1.7,-19.5);ctx.closePath();ctx.fill();ctx.stroke();}
     ctx.fillStyle=WV.leather;ctx.strokeStyle=OL;ctx.lineWidth=1.2;ctx.beginPath();ctx.roundRect(-3.8,-15,7.6,19,2.6);ctx.fill();ctx.stroke();
     ctx.fillStyle=WV.belt;ctx.fillRect(-3.8,-13,7.6,1.8);ctx.fillRect(-3.8,1,7.6,1.6);ctx.restore();};
-  const swCape=()=>{if(!SW||opt.sit||WV.archer||WV.hunter)return;const run=walk?Math.abs(wk):0,blow=walk?3.5+run*2:0,hem=by+4-run*1.5,cl=x-11-f*(2+blow)+sway*.8,cr=x+11-f*(2+blow)+sway*.8,fq=walk?10:3.2,am=walk?1.3:.45;ctx.fillStyle=WV.cape;ctx.strokeStyle=OL;ctx.lineWidth=1.3;
+  const swCape=()=>{if(!SW||opt.sit||WV.archer||WV.hunter||WV.sniper)return;const run=walk?Math.abs(wk):0,blow=walk?3.5+run*2:0,hem=by+4-run*1.5,cl=x-11-f*(2+blow)+sway*.8,cr=x+11-f*(2+blow)+sway*.8,fq=walk?10:3.2,am=walk?1.3:.45;ctx.fillStyle=WV.cape;ctx.strokeStyle=OL;ctx.lineWidth=1.3;
     ctx.beginPath();ctx.moveTo(x-8*bw,by-15);ctx.lineTo(x+8*bw,by-15);ctx.quadraticCurveTo(x+11-f*1.5,by-6,cr,hem);
     for(let i=1;i<6;i++){const u=i/6;ctx.lineTo(cr+(cl-cr)*u+Math.cos(now*fq+i*1.3)*am*.6,hem+(i%2?1.6:0)+Math.sin(now*fq+i*1.3)*am);}ctx.lineTo(cl,hem);ctx.quadraticCurveTo(x-11-f*1.5,by-6,x-8*bw,by-15);ctx.closePath();fs();
     ctx.strokeStyle=WV.trim;ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(cl+1,hem-1.2);ctx.lineTo(cr-1,hem-1.2);ctx.stroke();};
-  const backLayer=()=>{scarfTails();swCape();if(WV&&(WV.archer||WV.hunter))archerQuiver();else if(WV&&out==='ranger'&&typeof outfitQuiver==='function')outfitQuiver(x,by,f,WV.belt||'#4a3220',WV.trim||'#c84a3a',OL,fs);ctx.lineWidth=1.5;ctx.strokeStyle=OL;ctx.fillStyle=hair;
+  const backLayer=()=>{scarfTails();swCape();if(WV&&(WV.archer||WV.hunter||WV.sniper))archerQuiver();else if(WV&&out==='ranger'&&typeof outfitQuiver==='function')outfitQuiver(x,by,f,WV.belt||'#4a3220',WV.trim||'#c84a3a',OL,fs);ctx.lineWidth=1.5;ctx.strokeStyle=OL;ctx.fillStyle=hair;
     if(st===1){ctx.beginPath();ctx.roundRect(x-12.5,hy-4,25,25,8);fs();}
     if(st===11){ctx.beginPath();ctx.roundRect(x-13,hy-4,26,27,9);fs();for(const k of [-1,1])for(let i=0;i<3;i++){ctx.beginPath();ctx.arc(x+k*12.5,hy+5+i*7+Math.sin(now*3+i+k)*.6,3.6,0,7);fs();}} // (v1.52.5) Wavy
     if(st===4){ctx.beginPath();ctx.roundRect(x-13.5,hy-6,27,17,8);fs();}
@@ -146,7 +151,7 @@ function drawHuman2(x,y,body,hair,face,walk,opt={}){
       if(!robe){ctx.strokeStyle=OL;ctx.lineWidth=6.2;ctx.beginPath();ctx.moveTo(x+k*3.6,hip-2);ctx.lineTo(fx,fy-2.5);ctx.stroke();
         ctx.strokeStyle=(WV&&WV.pant)||(AK&&AK.pant)||D.pant;ctx.lineWidth=FORT?4.6:3.6;ctx.beginPath();ctx.moveTo(x+k*3.6,hip-2);ctx.lineTo(fx,fy-2.5);ctx.stroke();}
       ctx.lineWidth=1.5;ctx.strokeStyle=OL;ctx.fillStyle=(SHO?SHO.col:WV?WV.boot:AK&&AK.boot?AK.boot:D.boot);ctx.beginPath();ctx.roundRect(fx-3,fy-(SW&&!WV.hunter||RUNE||(AK&&AK.tall)||(SHO&&SHO.tall)?7:5),6,SW&&!WV.hunter||RUNE||(AK&&AK.tall)||(SHO&&SHO.tall)?7:5,2);fs();
-      if(SW&&!WV.hunter){ctx.fillStyle=WV.metal;ctx.strokeStyle=OL;ctx.lineWidth=1;ctx.beginPath();ctx.roundRect(fx-3.3,fy-7.6,6.6,2.2,.8);fs();}
+      if(SW&&!WV.hunter&&!WV.sniper){ctx.fillStyle=WV.metal;ctx.strokeStyle=OL;ctx.lineWidth=1;ctx.beginPath();ctx.roundRect(fx-3.3,fy-7.6,6.6,2.2,.8);fs();}
       if(AK)outfitPart(AK,'leg',{x,y,by,hip,f,bk,sway,OL,fs,fx,fy,k,skin:L.skin});
       ctx.beginPath();ctx.ellipse(fx+f*1.3,fy-.6,3.9,2.4,0,0,7);fs();
       ctx.fillStyle='rgba(255,255,255,.18)';ctx.fillRect(fx-2.6,fy-4.6,5.2,1.3);
@@ -166,7 +171,7 @@ function drawHuman2(x,y,body,hair,face,walk,opt={}){
   // ---- arms: shoulder to hand, swinging against the legs; up while casting; on the knees when sitting ----
   const hand=k=>{if(opt.hands){const h=opt.hands[k===f?0:1];return [x+f*h[0],by+h[1]];}if(opt.ride)return [x+f*(9+(k===f?1.5:-1))*bw,y-10];if(opt.sit)return [x+k*10*bw,y-4];if(opt.cast)return [x+k*11.5*bw,by-17+Math.sin(now*9+k)*1.2];
     return [x+k*9.6*bw-k*wk*f*0+(walk?-k*wk*2.6*G.arm:0),by-3+(walk?Math.abs(wk)*-.6:0)+br*.3];};
-  const sleeve=AK?(AK.sleeve==='skin'?L.skin:AK.sleeve):BERS?L.skin:WV?WV.sleeve:out==='warden'?'#c9d0da':out==='cleric'?'#f4efe2':top;
+  const sleeve=AK?(AK.sleeve==='skin'?L.skin:AK.sleeve):BERS?L.skin:WV?(WV.sleeve==='skin'?L.skin:WV.sleeve):out==='warden'?'#c9d0da':out==='cleric'?'#f4efe2':top;
   const arm=k=>{const sx=x+k*8*bw,sy=by-12,[hx,hy2]=hand(k);
     ctx.strokeStyle=OL;ctx.lineWidth=6.4;ctx.beginPath();ctx.moveTo(sx,sy);ctx.lineTo(hx,hy2-1.5);ctx.stroke();
     ctx.strokeStyle=sleeve;ctx.lineWidth=3.8;ctx.beginPath();ctx.moveTo(sx,sy);ctx.lineTo(hx,hy2-1.5);ctx.stroke();
@@ -178,6 +183,9 @@ function drawHuman2(x,y,body,hair,face,walk,opt={}){
         for(const o of [-2.2,0,2.2]){ctx.beginPath();ctx.roundRect(o-1,-2.6,2,5.2,.6);fs();}ctx.restore();}
     else if(RUNE){const mx=sx+(hx-sx)*.64,my=sy+(hy2-sy)*.64,ang=Math.atan2(hy2-sy,hx-sx);ctx.save();ctx.translate(mx,my);ctx.rotate(ang);ctx.fillStyle=STEEL;ctx.strokeStyle=OL;ctx.lineWidth=1;
         ctx.beginPath();ctx.roundRect(-3,-2.6,6,5.2,1.4);fs();glow(()=>{ctx.fillStyle=GOLD;ctx.fillRect(-2,-.5,4,1);});ctx.restore();}
+    else if(SW&&WV.sniper){const gx=sx+(hx-sx)*.45,gy=sy+(hy2-sy)*.45,ang=Math.atan2(hy2-sy,hx-sx);
+        ctx.strokeStyle=OL;ctx.lineWidth=6;ctx.beginPath();ctx.moveTo(gx,gy);ctx.lineTo(hx,hy2-1.5);ctx.stroke();ctx.strokeStyle=WV.glove;ctx.lineWidth=3.8;ctx.stroke();
+        ctx.save();ctx.translate(gx,gy);ctx.rotate(ang);ctx.fillStyle=WV.metal;ctx.strokeStyle=OL;ctx.lineWidth=.8;ctx.beginPath();ctx.roundRect(-.6,-2.6,1.8,5.2,.6);ctx.fill();ctx.stroke();ctx.restore();}
     else if(SW&&WV.hunter){const gx=sx+(hx-sx)*.5,gy=sy+(hy2-sy)*.5,ang=Math.atan2(hy2-sy,hx-sx);
         ctx.strokeStyle=OL;ctx.lineWidth=5.6;ctx.beginPath();ctx.moveTo(gx,gy);ctx.lineTo(hx,hy2-1.5);ctx.stroke();ctx.strokeStyle=WV.glove;ctx.lineWidth=3.4;ctx.stroke();
         ctx.save();ctx.translate(gx,gy);ctx.rotate(ang);ctx.fillStyle=WV.jacket;ctx.strokeStyle=OL;ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(-1.6,-2.6);ctx.lineTo(1.4,-3.6);ctx.lineTo(1.4,3.6);ctx.lineTo(-1.6,2.6);ctx.closePath();ctx.fill();ctx.stroke();ctx.restore();}
@@ -209,6 +217,14 @@ function drawHuman2(x,y,body,hair,face,walk,opt={}){
   const belt=(col,yy)=>{ctx.fillStyle=col;ctx.strokeStyle=OL;ctx.lineWidth=1.2;ctx.beginPath();ctx.roundRect(x-7.6,yy-1.6,15.2,3.2,1);fs();
     if(!bk){ctx.fillStyle='#e8c25a';ctx.beginPath();ctx.roundRect(x-1.8,yy-2,3.6,4,.8);fs();}};
   if(bk){ctx.fillStyle='rgba(0,0,0,.14)';ctx.fillRect(x-7.5,by-3,15,3);}
+  else if(SW&&WV.sniper){
+    const sk=WV.skirt,sk2=hero2Shade(sk,30);ctx.strokeStyle=OL;ctx.lineWidth=1.3;
+    ctx.fillStyle=sk;ctx.beginPath();ctx.moveTo(x-7.4,by-1.6);ctx.lineTo(x+7.4,by-1.6);ctx.lineTo(x+10.6,hip+4.6);ctx.quadraticCurveTo(x,hip+6.4,x-10.6,hip+4.6);ctx.closePath();fs();
+    ctx.fillStyle=sk2;ctx.beginPath();ctx.moveTo(x-7.4,by-1.6);ctx.lineTo(x+7.4,by-1.6);ctx.lineTo(x+9,hip+1.6);ctx.quadraticCurveTo(x,hip+3.2,x-9,hip+1.6);ctx.closePath();fs();
+    ctx.fillStyle=WV.belt;ctx.strokeStyle=OL;ctx.lineWidth=1.1;ctx.beginPath();ctx.roundRect(x-7.8,by-3,15.6,2.8,1);fs();
+    ctx.fillStyle=WV.metal;ctx.beginPath();ctx.roundRect(x-1.6,by-3.3,3.2,3.4,.7);fs();
+    for(const k of [-1,1]){ctx.fillStyle=WV.leather;ctx.strokeStyle=OL;ctx.lineWidth=1;ctx.beginPath();ctx.roundRect(x+k*5.4-2,by-1.6,4,4.2,1.2);fs();ctx.strokeStyle=hero2Shade(WV.leather,-40);ctx.lineWidth=.7;ctx.beginPath();ctx.moveTo(x+k*5.4-2,by);ctx.lineTo(x+k*5.4+2,by);ctx.stroke();}
+    ctx.strokeStyle=hero2Shade(WV.shirt,-35);ctx.lineWidth=.8;ctx.beginPath();ctx.moveTo(x-6.4,by-12);ctx.quadraticCurveTo(x,by-10.4,x+6.4,by-12);ctx.stroke();}
   else if(SW&&WV.hunter){
     ctx.fillStyle=L.skin;ctx.strokeStyle=OL;ctx.lineWidth=1.1;ctx.beginPath();ctx.roundRect(x-6.6,by-7.2,13.2,5.4,1.5);ctx.fill();
     ctx.fillStyle='rgba(120,60,40,.35)';ctx.beginPath();ctx.ellipse(x,by-4.2,.7,.9,0,0,7);ctx.fill();
@@ -347,7 +363,7 @@ function drawHuman2(x,y,body,hair,face,walk,opt={}){
   if(opt.armor&&!AK&&!WV)drawArmor(x,by-1,f,bk,opt.armor,OL);
   ctx.restore();
   arm(-backArm);
-  if(SW&&!WV.archer&&!WV.hunter){const T0=by-11,H0=by-4.2+(walk?Math.abs(wk)*.7:0),R=12.6*bw,rp=walk?.6:.15;ctx.fillStyle=WV.capelet||WV.cape;ctx.strokeStyle=OL;ctx.lineWidth=1.3;ctx.beginPath();ctx.moveTo(x-6,T0);ctx.quadraticCurveTo(x-R,T0,x-R,H0-1);
+  if(SW&&!WV.archer&&!WV.hunter&&!WV.sniper){const T0=by-11,H0=by-4.2+(walk?Math.abs(wk)*.7:0),R=12.6*bw,rp=walk?.6:.15;ctx.fillStyle=WV.capelet||WV.cape;ctx.strokeStyle=OL;ctx.lineWidth=1.3;ctx.beginPath();ctx.moveTo(x-6,T0);ctx.quadraticCurveTo(x-R,T0,x-R,H0-1);
     for(let i=1;i<8;i++){const u=i/8;ctx.lineTo(x-R+u*2*R,H0+(i%2?1.6:0)+Math.sin(u*Math.PI)*1.2+Math.sin(now*(walk?9:2.5)+i)*rp);}ctx.lineTo(x+R,H0-1);ctx.quadraticCurveTo(x+R,T0,x+6,T0);ctx.closePath();fs();
     ctx.strokeStyle=WV.trim;ctx.lineWidth=1.1;ctx.beginPath();ctx.moveTo(x-R+1,H0-.6);ctx.quadraticCurveTo(x,H0+2.6,x+R-1,H0-.6);ctx.stroke();
     ctx.fillStyle='rgba(255,255,255,.35)';ctx.beginPath();ctx.ellipse(x-f*6,H0-3.4,3,1.1,0,0,7);ctx.fill();
@@ -402,7 +418,7 @@ function drawHuman2(x,y,body,hair,face,walk,opt={}){
   if(WV&&WV.hat&&!opt.hat){const tilt=-f*.12;ctx.save();ctx.translate(x,hy-6);ctx.rotate(tilt);ctx.strokeStyle=OL;ctx.lineWidth=1.4;
     /* the feather first, sweeping back */ctx.fillStyle=WV.hatFeather;ctx.beginPath();ctx.moveTo(-f*3,-3);ctx.quadraticCurveTo(-f*12,-14+Math.sin(now*3)*.6,-f*19,-12+Math.sin(now*3)*.8);ctx.quadraticCurveTo(-f*12,-9,-f*2,-1);ctx.closePath();ctx.fill();ctx.stroke();
     ctx.fillStyle=WV.hat;ctx.beginPath();ctx.moveTo(-14,1.5);ctx.quadraticCurveTo(-12,-8,-f*1,-11);ctx.quadraticCurveTo(-f*8,-14,-f*15,-16);ctx.quadraticCurveTo(f*6,-12,14,1.5);ctx.quadraticCurveTo(0,4.5,-14,1.5);ctx.closePath();ctx.fill();ctx.stroke();
-    ctx.fillStyle=WV.leather;ctx.beginPath();ctx.moveTo(-13.2,.2);ctx.quadraticCurveTo(0,3.4,13.2,.2);ctx.lineTo(12.6,-2.2);ctx.quadraticCurveTo(0,.8,-12.6,-2.2);ctx.closePath();ctx.fill();ctx.stroke();
+    ctx.fillStyle=WV.hatBand||WV.leather;ctx.beginPath();ctx.moveTo(-13.2,.2);ctx.quadraticCurveTo(0,3.4,13.2,.2);ctx.lineTo(12.6,-2.2);ctx.quadraticCurveTo(0,.8,-12.6,-2.2);ctx.closePath();ctx.fill();ctx.stroke();
     ctx.fillStyle='rgba(255,255,255,.22)';ctx.beginPath();ctx.ellipse(-f*3,-7,4,1.4,-f*.3,0,7);ctx.fill();ctx.restore();}
   if(opt.hat){ctx.save();ctx.translate(x,hy);ctx.scale(1.35,1.35);ctx.translate(-x,-hy);drawHat(opt.hat,x,hy,f);ctx.restore();}
   return by;
