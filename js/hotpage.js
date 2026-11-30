@@ -36,9 +36,11 @@ function hpDraw(){pageBtn.querySelector('b').textContent=String(HP.page+1);
   pageBtn.querySelectorAll('.dots i').forEach((d,i)=>d.classList.toggle('on',i===HP.page));
   const t=`Shortcut page ${HP.page+1} of 3: tap for page ${(HP.page+1)%3+1}`;pageBtn.title=t;pageBtn.setAttribute('aria-label',t);}
 // place it on the right side, at the free spot nearest the Attack button
-function hpPlace(){const on=hpPhone()&&running&&!!P;pageBtn.hidden=!on;if(!on)return;
+function hpPlace(){const on=hpPhone()&&running&&!!P;pageBtn.hidden=!on;if(!on)return;if(document.body.classList.contains('chatopen')&&hpPlace.sig)return; /* (v1.97.0) keeps its spot while the chat sheet is open */
   const vis=e=>{const s=getComputedStyle(e);if(s.display==='none'||s.visibility==='hidden')return false;const r=e.getBoundingClientRect();return r.width>2&&r.height>2;};
-  const busy=[...document.querySelectorAll('#hotbar .slot,#actions>.act,#hotbar button,#minibox,#quick .qk,#quickL>button,#buffs .buff,#onlineBadge,#log,#partyBox,#hud')].filter(e=>e!==pageBtn&&vis(e)).map(e=>e.getBoundingClientRect());
+  /* (v1.97.0) the button keeps ONE spot so thumbs learn it: only things that never come and go count as busy (not buffs,
+     the party box or the status box). The chat strip stays, since the button's old spot was found with it */
+  const busy=[...document.querySelectorAll('#hotbar .slot,#actions>.act,#hotbar button,#minibox,#quick .qk,#quickL>button,#onlineBadge,#log')].filter(e=>e!==pageBtn&&vis(e)).map(e=>e.getBoundingClientRect());
   const atk=$('#atkBtn'),ar=atk&&vis(atk)?atk.getBoundingClientRect():{left:innerWidth-90,top:innerHeight-90,width:80,height:80};
   const sig=innerWidth+'x'+innerHeight+'|'+Math.round(ar.left)+','+Math.round(ar.top)+'|'+busy.map(r=>Math.round(r.left)+','+Math.round(r.top)+','+Math.round(r.width)+','+Math.round(r.height)).join(';');
   if(sig===hpPlace.sig)return;hpPlace.sig=sig;

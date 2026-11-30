@@ -38,18 +38,25 @@ function gkBlank(z){const c=z&&z._iso;if(!c)return false;if(!c.width)return true
     pg.clearRect(0,0,1,1);pg.drawImage(c,Math.max(0,Math.min(c.width-1,cx)),Math.max(0,Math.min(c.height-1,cy)),1,1,0,0,1,1);
     return pg.getImageData(0,0,1,1).data[3]===0;}catch(e){return false;}}
 // throw away pictures that may have been wiped with the ground (they redraw themselves on next use)
-function gkClearCaches(){try{if(typeof smallPicsClear==='function')smallPicsClear();}catch(e){}
+/* (v1.97.0) the hills and slopes are each painted once into a picture of their own (heights.js drawFeat). A graphics
+   reset (the screen goes black for a moment) wipes those too, but their cache still looked valid, so the slopes vanished
+   while you could still walk them. Dropping the pictures makes them repaint on the next frame. */
+function gkHillsClear(){try{for(const z of (typeof zoneCache!=='undefined'?Object.values(zoneCache):[Z]))if(z&&z.lvd&&z.lvd.feats)for(const f of z.lvd.feats)f.pic=null;}catch(e){}}
+function gkHillsLost(){try{const L=Z&&Z.lvd;if(!L||!L.feats)return false;for(const f of L.feats){const c=f.pic&&f.pic.cv;if(!c)continue;if(!c.width)return true;
+  const g=c.getContext('2d');if(!g||(g.isContextLost&&g.isContextLost()))return true;}}catch(e){}return false;}
+function gkClearCaches(){try{if(typeof smallPicsClear==='function')smallPicsClear();}catch(e){}gkHillsClear();
   try{if(typeof LABELS!=='undefined')LABELS.clear();}catch(e){}
   try{if(typeof SPR!=='undefined')for(const k in SPR)delete SPR[k];}catch(e){}
   try{if(typeof NPC_SPR!=='undefined')NPC_SPR.clear();if(typeof MARK_SPR!=='undefined')MARK_SPR.clear();}catch(e){}
   try{if(typeof texts!=='undefined')for(const t of texts)t.img=null;if(typeof GLYPHS!=='undefined')GLYPHS.clear();if(typeof FLOATS!=='undefined')FLOATS.clear();}catch(e){}}
 function gkCheck(force){if(!running||!Z)return;
+  if(gkHillsLost())gkHillsClear();
   if(force||gkBlank(Z)){Z._gkBad=true;GK.rebuilds++;if(!force)gkClearCaches();isoGround(Z);}}
 // every 20 s while playing (v1.40.7, was 4 s: the read-back stalls the graphics on phones); coming back to the game
 // checks straight away below. Not during a boss fight.
 setInterval(()=>{if(document.hidden||(typeof BS!=='undefined'&&BS.bossOn))return;gkCheck(false);},20000);
 // coming back to the game, or the browser restoring its graphics: check straight away
 const gkSoon=()=>setTimeout(()=>gkCheck(false),150);
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)gkSoon();});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){gkHillsClear();gkSoon();}});
 addEventListener('pageshow',gkSoon);addEventListener('focus',gkSoon);
-if(typeof cv!=='undefined'&&cv){cv.addEventListener('contextrestored',()=>{gkClearCaches();gkCheck(true);});}
+if(typeof cv!=='undefined'&&cv){cv.addEventListener('contextrestored',()=>{gkClearCaches();gkCheck(true);});cv.addEventListener('contextlost',()=>{gkHillsClear();});}

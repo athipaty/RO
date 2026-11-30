@@ -139,7 +139,7 @@ PANELS.buildguide=()=>{const mine=P&&P.cls!=='novice'?baseJob(P.cls):null;if(min
   if(P.build&&!buildAllowed(buildById(P.build)))P.build=null; // a build from another route stops being followed
   let h=`<h2>Build guide</h2><div class="sub">Three ways to play each job, from first job to master calling. Follow one and the Skills and Stats windows show your next step.</div>`;
   if(!mine)h+=`<div class="arbox">Novices can look at every job to choose a calling. Following a build starts once you take one with Guildmaster Corvin.</div>`;
-  if(!mine)h+=`<div class="tabs itabs" role="tablist">`+JOB_FIRST.map(j=>`<button class="btn small ${GUIDE.job===j?'on':''}" role="tab" aria-selected="${GUIDE.job===j}" data-act="guidejob" data-arg="${j}">${CLASSES[j].name}${mine===j?' ★':''}</button>`).join('')+`</div>`;
+  if(!mine)h+=`<div class="tabs itabs bgjobs" role="tablist" style="flex-wrap:wrap;overflow:visible;row-gap:6px">`+JOB_FIRST.map(j=>`<button class="btn small ${GUIDE.job===j?'on':''}" role="tab" aria-selected="${GUIDE.job===j}" data-act="guidejob" data-arg="${j}">${CLASSES[j].name}${mine===j?' ★':''}</button>`).join('')+`</div>`;
   for(const b of buildsVisible().filter(x=>x.job===GUIDE.job)){const on=P.build===b.id,cur=on||mine===b.job;
     const nx=on?buildNextSkill(b):null,ns=on?buildNextStat(b):null,tot=Object.values(b.stats).reduce((a,v)=>a+v,0);
     h+=`<div class="bgcard${on?' on':''}"><div class="bghead"><div class="grow"><div class="nm">${esc(bName(b))} <span class="muted">· ${esc(b.tag)}</span></div>${b.route[1]&&typeof jobPaths==='function'?`<div class="jprow">${jobPaths(b.route[1]).map(jpTag).join('<span class="jpplus">+</span>')}</div>`:''}<div class="ds">${esc(b.desc)}</div></div>`+

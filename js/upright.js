@@ -15,7 +15,7 @@ function uprPlace(){
   const on=document.body.classList.contains('thumbq'),bf=document.getElementById('buffs');
   const btns=['menuBtn','autoBtn','sitBtn'].map(id=>document.getElementById(id)).filter(Boolean);
   const props=['position','top','right','left','bottom','margin','transform'];
-  if(!on){if(UPR.on){UPR.on=false;for(const e of btns){for(const k of props)e.style.removeProperty(k);e.classList.remove('uprTop');}if(bf)bf.style.translate='';}return;}
+  if(!on){uprLift();if(UPR.on){UPR.on=false;for(const e of btns){for(const k of props)e.style.removeProperty(k);e.classList.remove('uprTop');}if(bf)bf.style.translate='';}return;}
   UPR.on=true;
   const vis=e=>e&&!e.hidden&&getComputedStyle(e).display!=='none'&&e.getBoundingClientRect().height>0;
   const mb=document.getElementById('minibox'),ob=document.getElementById('onlineBadge');
@@ -27,7 +27,18 @@ function uprPlace(){
     const set=(k,v)=>{if(e.style.getPropertyValue(k)!==v||e.style.getPropertyPriority(k)!=='important')e.style.setProperty(k,v,'important');};
     set('position','fixed');set('top',t+'px');set('right',x+'px');set('left','auto');set('bottom','auto');set('margin','0');set('transform','none');
     e.classList.add('uprTop');x+=w+8;h=Math.max(h,e.offsetHeight||w);}
-  if(bf){const v=h?`0 ${h+6}px`:'';if(bf.style.translate!==v)bf.style.translate=v;}}
+  if(bf){const v=h?`0 ${h+6}px`:'';if(bf.style.translate!==v)bf.style.translate=v;}
+  uprLift();}
+/* (v1.97.0) the bottom row (the chat strip, Attack and its ring) keeps the same gap from the bottom edge as the status
+   box keeps from the top (on phones with a notch the top gap grows, the bottom one did not), at least 14 px so the strip
+   and Attack line up. The left buttons sit on the strip (--qb) and the catch rings follow the buttons, so they come too. */
+const UPR_BOT={log:null,actions:null};
+function uprLift(){const hud=document.getElementById('hud'),on0=document.body.classList.contains('thumbq'),chat=document.body.classList.contains('chatopen');
+  for(const id in UPR_BOT){const e=document.getElementById(id);if(!e)continue;
+    const on=on0&&!(id==='log'&&chat);if(!on){if(UPR_BOT[id]!==null){e.style.removeProperty('bottom');UPR_BOT[id]=null;}continue;}
+    const gap=Math.max(14,Math.round(hud?hud.getBoundingClientRect().top:10)),v=gap+'px';
+    if(e.style.getPropertyValue('bottom')!==v||e.style.getPropertyPriority('bottom')!=='important'){e.style.setProperty('bottom',v,'important');UPR_BOT[id]=v;}}}
+
 setInterval(()=>{try{uprPlace();}catch(e){}},300);addEventListener('resize',()=>setTimeout(()=>{try{uprPlace();}catch(e){}},90));
 
 {const st=document.createElement('style');st.textContent=`

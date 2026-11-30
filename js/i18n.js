@@ -8,7 +8,7 @@ const LANG=(()=>{try{const q=new URLSearchParams(location.search).get('lang');if
 document.documentElement.lang=LANG;
 const TH={
   // title screen and creator
-  'New adventure':'เริ่มการผจญภัยใหม่','Continue':'เล่นต่อ','Name your adventurer':'ตั้งชื่อนักผจญภัย','Adventurer name':'ชื่อนักผจญภัย','Your adventurer':'นักผจญภัยของคุณ',
+  'New adventure':'เริ่มการผจญภัยใหม่','Continue':'เล่นต่อ','Name your adventurer':'ตั้งชื่อนักผจญภัย','Type a name first':'พิมพ์ชื่อก่อน','Show password':'แสดงรหัสผ่าน','Hide password':'ซ่อนรหัสผ่าน','Adventurer name':'ชื่อนักผจญภัย','Your adventurer':'นักผจญภัยของคุณ',
   'Appearance':'รูปลักษณ์','Build':'รูปร่าง','Hair':'ทรงผม','Color':'สี','Eyes':'ดวงตา','Skin':'สีผิว','Surprise me':'สุ่มให้หน่อย','Standard':'มาตรฐาน','Broad':'บึกบึน','Slender':'เพรียว',
   'Spiky':'ผมตั้ง','Long':'ผมยาว','Ponytail':'หางม้า','Twin tails':'แกละคู่','Bob':'บ็อบ','Curly':'หยิก',
   'Account':'บัญชี','Log in':'เข้าสู่ระบบ','Log out':'ออกจากระบบ','Create account':'สร้างบัญชี','Username':'ชื่อผู้ใช้','Password':'รหัสผ่าน','Signed in as':'เข้าสู่ระบบในชื่อ',

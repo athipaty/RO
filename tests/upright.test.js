@@ -22,7 +22,7 @@ module.exports = async t => {
     t.ok(lay.qH < 200 && lay.qW > 100 && lay.qGap, 'the round buttons on the left are in two columns, above the strip');
     t.ok(lay.top && lay.noOverlap, 'Menu, Auto and Sit sit in a row at the top right, under the online badge');
     t.ok(lay.empty === '0.72/0.5' || lay.empty === 'none', `empty ring slots are smaller and fainter (${lay.empty})`);
-    const pop = await ev(async () => { regionCard('meadow'); await new Promise(r => setTimeout(r, 900)); const z = document.getElementById('zoneCard').getBoundingClientRect(), h = document.getElementById('hud').getBoundingClientRect();
+    const pop = await ev(async () => { regionCard('meadow'); for (let i = 0; i < 40 && !(document.getElementById('zoneCard') && document.getElementById('zoneCard').classList.contains('show')); i++) await new Promise(r => setTimeout(r, 250)); await new Promise(r => setTimeout(r, 400)); const z = document.getElementById('zoneCard').getBoundingClientRect(), h = document.getElementById('hud').getBoundingClientRect();
       return { below: z.top > h.bottom + 40 && z.bottom < innerHeight * .6 }; });
     t.ok(pop.below, 'the region card shows below the quest card, in the upper middle');
     const chat = await ev(async () => { document.querySelector('#log > div:not(#logTabs)').click(); await new Promise(r => setTimeout(r, 400));

@@ -593,10 +593,17 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden&&running)sa
 addEventListener('pagehide',()=>{if(running)save(true);});
 $('#reviveBtn').addEventListener('click',()=>{P.dead=false;S=computeStats();P.hp=Math.round(S.maxhp*.5);P.sp=Math.round(S.maxsp*.5);$('#death').hidden=true;enterZone('town');save();});
 $('#newBtn').addEventListener('click',()=>{audioInit();
+  /* (v1.97.0) a new hero needs a name typed first: the box starts empty */
+  {const ni=$('#nameIn');if(!ni.value.trim()){ni.classList.remove('needName');void ni.offsetWidth;ni.classList.add('needName');ni.focus();
+    acMsg(LANG==='th'?'พิมพ์ชื่อตัวละครก่อน แล้วกดเริ่มใหม่':'Type a name for your hero first, then tap New again.');return;}}
   if(CS.sum[CS.slot]){const n=CS.sum.findIndex((s,i)=>!s&&slotOpen(i));
     if(n<0){acMsg('All your character slots are full. Delete a character first.');return;}setSlot(n);}
   startWith(null);});
 $('#contBtn').addEventListener('click',()=>{audioInit();playSlot();});
+/* (v1.97.0) the eye beside the password shows or hides what was typed; typing a name clears the red mark */
+{const eye=$('#acPassEye');if(eye)eye.addEventListener('click',()=>{const pw=$('#acPass'),show=pw.type==='password';pw.type=show?'text':'password';
+  eye.setAttribute('aria-pressed',String(show));const t=show?'Hide password':'Show password';eye.title=t;eye.setAttribute('aria-label',t);eye.textContent=show?'🙈':'👁';});
+ $('#nameIn').addEventListener('input',()=>{$('#nameIn').classList.remove('needName');});}
 $('#slotDel').addEventListener('click',()=>{const s=CS.sum[CS.slot];if(!s)return;
   $('#cfText').textContent=`Delete ${String(s.name).slice(0,16)} (Lv ${Math.floor(+s.lv)||1})? This cannot be undone. Items in storage stay for your other characters.`;$('#confirm').hidden=false;});
 $('#cfNo').addEventListener('click',()=>{$('#confirm').hidden=true;});

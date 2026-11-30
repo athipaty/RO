@@ -5,7 +5,7 @@
    one out of path B and one mixes both, so what a hero learns as a first job decides what they can become.
    Heroes who learned an advanced skill before v1.18.0 keep it and can still raise it (see skillMissing below). */
 const JOB_PATHS={
-  warden:{core:['cleave','firstaid'],paths:[
+  warden:{core:['cleave','endure','firstaid'],paths:[
     {id:'blade',name:'Blade',th:'สายดาบ',role:'heavy hits and fast crits',roleTh:'ฟันหนักและคริติคอลเร็ว',skills:['whirl','bladecraft','duelist','lethaledge','sunder']},
     {id:'guard',name:'Guard',th:'สายโล่',role:'tank: stands in front and holds',roleTh:'แทงก์: ยืนหน้าและรับดาเมจ',skills:['ironwill','stalwart','stoneblood','secondwind']}]},
   arcanist:{core:['emberbolt','firstaid'],paths:[

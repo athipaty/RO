@@ -104,7 +104,7 @@
       <section class="t-stage" aria-label="Your adventurer">
         <div class="t-glow" aria-hidden="true"></div>
         <div class="t-cv"><canvas id="lookCv" width="240" height="240" aria-label="Preview of your adventurer"></canvas><button type="button" id="slotDel" hidden title="Delete this character" aria-label="Delete this character"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7.5 3.5h5M4 6h12M5.8 6l.8 10.2c.1.8.6 1.3 1.4 1.3h4c.8 0 1.3-.5 1.4-1.3L14.2 6M8.6 8.8v6M11.4 8.8v6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
-        <label class="t-name"><span>Name</span><input id="nameIn" maxlength="16" placeholder="Name your adventurer" value="Wanderer" aria-label="Adventurer name"></label>
+        <label class="t-name"><span>Name</span><input id="nameIn" maxlength="16" placeholder="Type a name first" value="" aria-label="Adventurer name"></label>
         <p class="tag">Leave Hearthvale with a club and a cotton tunic. Hunt across five regions, take up a calling, and go after the Ashen Warlord in the Cinder Crypt.</p>
       </section>
       <section class="t-panel">
@@ -113,7 +113,7 @@
           <div id="acOut" hidden>Signed in as <b id="acName"></b> <button class="btn small ghost" id="acLogout">Log out</button></div>
           <form id="acIn" autocomplete="on">
             <input id="acUser" maxlength="16" placeholder="Username" autocomplete="username" aria-label="Username">
-            <input id="acPass" type="password" maxlength="100" placeholder="Password" autocomplete="current-password" aria-label="Password">
+            <span class="pwWrap"><input id="acPass" type="password" maxlength="100" placeholder="Password" autocomplete="current-password" aria-label="Password"><button type="button" id="acPassEye" class="pwEye" aria-label="Show password" title="Show password" aria-pressed="false">👁</button></span>
             <div class="t-row"><button class="btn small" id="acLogin" type="submit">Log in</button><button class="btn small ghost" id="acReg" type="button">Create account</button></div>
           </form>
           <div class="acNote" id="acNote">Log in to keep your character on the server and play from any device, or just play as a guest (saved on this device only).</div>
@@ -318,7 +318,7 @@
 <script src="js/feel3.js"></script>
 <script src="js/joblooks.js"></script>
 <script src="js/callings.js"></script>
-<script src="js/jobstory.js"></script>
+<script src="js/jobstory.js"></script><script src="js/questmarks.js"></script>
 <script src="js/bounties.js"></script>
 <script src="js/palace.js"></script>
 <script src="js/stables.js"></script>

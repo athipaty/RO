@@ -24,6 +24,10 @@ const BUILD_SKILLS={
     desc:l=>`A shield-wall blow for ${120+l*20}% ATK plus 2% per VIT that never misses. Up to 2 foes beside it take half.`,
     run:(l,t)=>{const k=1.2+l*.2+S.vit*.02;dealPhys(t,k,{sure:true});let n=0;
       for(const o of mobs){if(n>=2)break;if(o===t||o.dead||o.dying||dist(o,t)>70)continue;dealPhys(o,k/2,{sure:true});n++;}}},
+  // (v1.97.0) Endure: hold your ground under blows (core skill, both paths). See the wrappers at the end of this file.
+  endure:{name:'Endure',max:10,col:'#e8a050',g:'✊',sp:l=>10,cd:10,kind:'self',
+    desc:l=>`For ${10+l*2}s: hits don't break your casting or throw you from your mount, stuns can't take hold, and you take ${l}% less damage.`,
+    run:l=>{buff('endure','Endure',10+l*2,{dmgred:l});fx.push({k:'ring',x:P.x,y:P.y,r:34,col:'#e8a050',t0:now,dur:.45});}},
   stoneblood:{name:'Stoneblood',max:10,col:'#a89a88',g:'◆',...PASSIVE(),desc:l=>`+${l*2}% max HP, +${l} DEF and +${l} HP regen per second.`},
   secondwind:{name:'Second Wind',max:10,col:'#8fe0a8',g:'❋',sp:l=>15+l,cd:15,kind:'self',
     desc:l=>`Heal ${4+l}% of max HP plus ${l*2*HP_K} per VIT, and +${l*3} DEF for 10s.`,
@@ -62,13 +66,13 @@ const BUILD_SKILLS={
   divineguard:{name:'Divine Guard',max:10,col:'#e8e0c8',g:'⛨',...PASSIVE(),desc:l=>`Take ${l*1.5}% less damage and +${l} DEF.`},
 };
 Object.assign(SKILLS,BUILD_SKILLS);
-Object.assign(SKILL_REQ,{duelist:{bladecraft:3},lethaledge:{duelist:3},secondwind:{stoneblood:3},stalwart:{ironwill:1},sunder:{bladecraft:5,cleave:3},
+Object.assign(SKILL_REQ,{duelist:{bladecraft:3},lethaledge:{duelist:3},secondwind:{stoneblood:3},endure:{cleave:3},stalwart:{ironwill:1},sunder:{bladecraft:5,cleave:3},
   swiftcast:{manaflow:3},arcanefocus:{emberbolt:3},manashield:{manaflow:5},mindspike:{swiftcast:3},
   doublenock:{owleye:3},aimedshot:{huntersluck:3,owleye:3},
   holystrike:{macemastery:3},renew:{faith:3,mend:3},divineguard:{faith:5}});
 SKILL_ELEM.holystrike='holy';
 CAST.aimedshot=.5;
-const BUILD_OF={warden:['bladecraft','duelist','lethaledge','sunder','stalwart','stoneblood','secondwind'],
+const BUILD_OF={warden:['endure','bladecraft','duelist','lethaledge','sunder','stalwart','stoneblood','secondwind'],
   arcanist:['arcanefocus','manaflow','swiftcast','mindspike','manashield'],
   ranger:['owleye','doublenock','huntersluck','aimedshot','fleetstep'],
   cleric:['macemastery','holystrike','faith','renew','divineguard']};
@@ -99,3 +103,12 @@ function manaShield(dmg){const b=P&&P.buffs&&P.buffs.manashield;if(!b||!(b.until
     setTimeout(()=>{if(!P||P.dead||!t||t.dead)return;floatT(t.x-14,t.y-(t.d?t.d.size:16)-20,'Double!','#d8e8a0',11);
       if(ranged)shoot(P,t,'arrow','#d8e8a0',()=>dealPhys(t,1));else dealPhys(t,1);},ranged?240:190);}
   return r;};}
+
+/* (v1.97.0) Endure at work: while it lasts, a hit does not interrupt a cast or knock you out of the saddle, and stuns
+   don't take hold. Wrapped once everything has loaded, so this sits outside every other hurtPlayer wrapper. */
+const endureOn=()=>!!(P&&P.buffs&&P.buffs.endure&&P.buffs.endure.until>now);
+addEventListener('DOMContentLoaded',()=>{let inHit=false;
+  if(typeof hurtPlayer==='function'){const _hE=hurtPlayer;hurtPlayer=function(){inHit=endureOn();try{return _hE.apply(this,arguments);}finally{inHit=false;}};}
+  if(typeof interruptCast==='function'){const _icE=interruptCast;interruptCast=function(){if(inHit)return;return _icE.apply(this,arguments);};}
+  if(typeof dismount==='function'){const _dmE=dismount;dismount=function(){if(inHit)return;return _dmE.apply(this,arguments);};}
+  if(typeof tryAilment==='function'){const _taE=tryAilment;tryAilment=function(a){if(a&&a[0]==='stun'&&endureOn())return false;return _taE.apply(this,arguments);};}});
