@@ -8,7 +8,7 @@
    hairstyles (6 Braid, 7 Short). */
 /* HERO2_HI: set while a big portrait is drawn (portrait.js): extra detail that only shows at large size */
 let HERO2_HI=false;
-const HERO2_STYLE_NAMES=['Spiky','Long','Ponytail','Twin tails','Bob','Curly','Braid','Short','Top bun','Mohawk','Side sweep','Wavy','Wild mane','Hero fringe','Parted','Low tail'];
+const HERO2_STYLE_NAMES=['Spiky','Long','Ponytail','Twin tails','Bob','Curly','Braid','Short','Top bun','Mohawk','Side sweep','Wavy'];
 const HERO2_DRESS={
   npc:{pant:'#4a3a2e',boot:'#3a2a20',trim:'#e8d8b0',belt:'#6b4423'},
   novice:{pant:'#5a4632',boot:'#4a3020',trim:'#efe2c0',belt:'#6b4423'},
@@ -45,15 +45,8 @@ function drawHuman2(x,y,body,hair,face,walk,opt={}){
   if(!HERO2_HI)shadow(x,y,12);ctx.lineJoin='round';ctx.lineCap='round';ctx.lineWidth=1.5;ctx.strokeStyle=OL;
   const fs=()=>{ctx.fill();ctx.stroke();};
   const sway=Math.sin(now*3+sd)*1.2+wk*1.5;
-  /* (v2.0.0) anime hair: pointed locks round the crown, swept back away from the facing side (n locks, len px long) */
-  const crown=(n,len,a0=1.08,a1=1.92)=>{ctx.fillStyle=hair;ctx.strokeStyle=OL;ctx.lineWidth=1.5;
-    for(let i=0;i<n;i++){const u=n>1?i/(n-1):.5,a=Math.PI*(a0+(a1-a0)*u),mid=1-Math.abs(u-.5)*1.2,l=len*(.7+mid*.45)*(i%2?.8:1),w=.34,R=12.4,
-      ta=a-f*.32*(1-mid*.4)+Math.sin(now*3+i+sd)*.02,tx=x+Math.cos(ta)*(R+l),ty=hy-1+Math.sin(ta)*(R+l);
-      ctx.beginPath();ctx.moveTo(x+Math.cos(a-w)*R,hy-1+Math.sin(a-w)*R);ctx.quadraticCurveTo(x+Math.cos(a-w*.3)*(R+l*.55),hy-1+Math.sin(a-w*.3)*(R+l*.55),tx,ty);
-      ctx.quadraticCurveTo(x+Math.cos(a+w*.6)*(R+l*.5),hy-1+Math.sin(a+w*.6)*(R+l*.5),x+Math.cos(a+w)*R,hy-1+Math.sin(a+w)*R);ctx.closePath();fs();}};
-  const CROWN={0:[6,8.5],12:[6,9],13:[5,7],14:[5,3.2],15:[5,3.6],1:[5,3],2:[5,3.2],3:[5,3],6:[5,3],7:[6,3.6],10:[5,3.2],11:[4,2.6]};
   // ---- back layer: long hair, tails, braid, cape, hood, quiver ----
-  /* (v2.0.0) a scarf for novices and first jobs, in the job's colour: wrapped at the neck, two tails fluttering behind */
+  /* (v2.0.0) a scarf for novices and first jobs, in the job's colour: wrapped at the shoulders, two tails fluttering behind */
   const SCF=HERO2_SCARF[opt.cls]||null;
   const scarfTails=()=>{if(!SCF||opt.sit)return;const fl=walk?1.6:.7;ctx.fillStyle=SCF;ctx.strokeStyle=OL;ctx.lineWidth=1.3;
     for(const [k,len,ph] of [[0,17,0],[2.2,12.5,1.3]]){const top=[],bot=[];
@@ -67,9 +60,6 @@ function drawHuman2(x,y,body,hair,face,walk,opt={}){
     if(st===1){ctx.beginPath();ctx.roundRect(x-12.5,hy-4,25,25,8);fs();}
     if(st===11){ctx.beginPath();ctx.roundRect(x-13,hy-4,26,27,9);fs();for(const k of [-1,1])for(let i=0;i<3;i++){ctx.beginPath();ctx.arc(x+k*12.5,hy+5+i*7+Math.sin(now*3+i+k)*.6,3.6,0,7);fs();}} // (v1.52.5) Wavy
     if(st===4){ctx.beginPath();ctx.roundRect(x-13.5,hy-6,27,17,8);fs();}
-    if(st===15){const tx=bk?x:x-f*10,s2=sway*.6;for(let i=0;i<5;i++){ctx.beginPath();ctx.ellipse(tx-(bk?0:f*i*2.6)+s2*i*.5,hy+9+i*5,4.6-i*.6,4.4,bk?0:-f*.5,0,7);fs();}
-      ctx.fillStyle='#2a3a6a';ctx.beginPath();ctx.ellipse(tx-(bk?0:f*1.2)+s2*.2,hy+11.5,3.6,1.6,bk?0:-f*.5,0,7);fs();ctx.fillStyle=hair;}
-    if(st===12){const s2=sway*.5;ctx.beginPath();ctx.moveTo(x-13,hy-4);for(let i=0;i<=6;i++){const u=i/6,px=x-14+u*28-f*2,dn=hy+14+(i%2?-5:3)+Math.sin(u*3.1)*4;ctx.lineTo(px+s2-f*(i%2?0:2.5),dn);}ctx.lineTo(x+13,hy-4);ctx.closePath();fs();}
     if(st===2){ctx.beginPath();ctx.ellipse(bk?x:x-f*13,hy+(bk?7:3)+Math.sin(now*4+sd)*.8,4.5,10,f*.35+sway*.04,0,7);fs();}
     if(st===3)for(const k of [-1,1]){ctx.beginPath();ctx.ellipse(x+k*14,hy+5+Math.sin(now*4+k)*.8,4.5,10.5,k*-.25+sway*.03,0,7);fs();}
     if(st===6&&bk){for(let i=0;i<4;i++){ctx.beginPath();ctx.ellipse(x+Math.sin(now*3+i)*.6,hy+9+i*4.2,3.6-i*.3,2.8,0,0,7);fs();}}
@@ -277,7 +267,7 @@ function drawHuman2(x,y,body,hair,face,walk,opt={}){
   arm(-backArm);
   // ---- head (same size and place as before so hats and face gear still fit) ----
   ctx.lineWidth=1.5;ctx.strokeStyle=OL;ctx.fillStyle=L.skin;ctx.beginPath();ctx.roundRect(x-2.6,by-18.5,5.2,4,1.5);fs();scarfWrap();
-  if(bk){backLayer();if(CROWN[st])crown(CROWN[st][0],CROWN[st][1],1.02,1.98);ctx.fillStyle=hair;ctx.strokeStyle=OL;ctx.lineWidth=1.5;ctx.beginPath();ctx.ellipse(x,hy,12.8,12.3,0,0,7);fs();
+  if(bk){backLayer();ctx.fillStyle=hair;ctx.strokeStyle=OL;ctx.lineWidth=1.5;ctx.beginPath();ctx.ellipse(x,hy,12.8,12.3,0,0,7);fs();
     ctx.strokeStyle='rgba(0,0,0,.2)';ctx.lineWidth=1.2;for(const k of [-7,-2.5,2.5,7]){ctx.beginPath();ctx.moveTo(x+k*.5,hy-10);ctx.quadraticCurveTo(x+k*1.15,hy,x+k,hy+10);ctx.stroke();}
     ctx.strokeStyle=OL;ctx.lineWidth=1.5;if(st===2){ctx.fillStyle=hair;ctx.beginPath();ctx.ellipse(x,hy+10+Math.sin(now*4+sd)*.8,4.5,9.5,0,0,7);fs();}}
   else{ctx.fillStyle=L.skin;ctx.beginPath();ctx.ellipse(x,hy,12.5,12,0,0,7);fs();}
@@ -295,26 +285,11 @@ function drawHuman2(x,y,body,hair,face,walk,opt={}){
     ctx.fillStyle='rgba(240,120,120,.35)';for(const k of [-1,1]){ctx.beginPath();ctx.ellipse(ex+k*6.5,hy+6.5,2.2,1.2,0,0,7);ctx.fill();}
     ctx.strokeStyle='#7a3a2a';ctx.lineWidth=1.1;ctx.beginPath();ctx.arc(ex,hy+7,1.4,.2,Math.PI-.2);ctx.stroke();
     // fringe: zig-zag bangs swept to the facing side (Short: a neat, even fringe)
-    if(CROWN[st])crown(CROWN[st][0],CROWN[st][1]);
-    ctx.fillStyle=hair;ctx.strokeStyle=OL;ctx.lineWidth=1.5;ctx.beginPath();
-    if(st===7||st===5||st===8||st===9||st===4){ctx.moveTo(x-13,hy+2);
-      if(st===7){ctx.lineTo(x-12,hy-4);ctx.quadraticCurveTo(x+f*2,hy-6.5,x+12,hy-4);}
-      else{const sw=f*1.5;for(let i=0;i<5;i++){const px=x-13+i*5.2;ctx.lineTo(px+2.6+sw,hy-(i%2?2:5)+(st===4?1:0));ctx.lineTo(px+5.2,hy-6.5);}}
-      ctx.lineTo(x+13,hy+2);}
-    else if(st===14){const sw=f*1,pt=x+f*1.2,lk=(x0,ya,tx,ty,x1)=>{ctx.quadraticCurveTo(x0+(tx-x0)*.35,ya+(ty-ya)*.75,tx,ty);ctx.quadraticCurveTo(x1-(x1-tx)*.15,ty-(ty-ya)*.5,x1,ya);};
-      ctx.moveTo(x-13.2,hy+1);lk(x-13.2,hy-2,x-12.6+sw*.2,hy+10,x-10);lk(x-10,hy-3,x-7.6+sw,hy+2.5,x-5.2);
-      ctx.quadraticCurveTo(x-3,hy-3,pt-1.2,hy-6.5);ctx.lineTo(pt,hy-9);ctx.lineTo(pt+1.2,hy-6.5);ctx.quadraticCurveTo(x+3,hy-3,x+5.2,hy-3);
-      lk(x+5.2,hy-3,x+7.6+sw,hy+2.5,x+10);lk(x+10,hy-2,x+12.6+sw*.2,hy+10,x+13.2);ctx.lineTo(x+13.2,hy+1);}
-    else{/* (v2.0.0) anime bangs: side locks to the cheeks, sharp locks over the brow, all leaning to the facing side */
-      const sw=f*1.8,lk=(x0,ya,tx,ty,x1)=>{ctx.quadraticCurveTo(x0+(tx-x0)*.35,ya+(ty-ya)*.75,tx,ty);ctx.quadraticCurveTo(x1-(x1-tx)*.15,ty-(ty-ya)*.5,x1,ya);};
-      ctx.moveTo(x-13.2,hy+1);lk(x-13.2,hy-2,x-12.4+sw*.3,hy+9,x-9.8);
-      const tips=[[-9.8,-6.8,-1.6,-4.6],[-4.6,-1.6,-.6,0.4],[0.4,3.4,-1,5.2],[5.2,8.4,-2.2,9.8]];
-      for(const [a,t,dy,b] of tips)lk(x+a,hy-5.5,x+t+sw,hy+dy-(st===13?1:0),x+b);
-      lk(x+9.8,hy-2,x+12.4+sw*.3,hy+9,x+13.2);ctx.lineTo(x+13.2,hy+1);}
-    ctx.arc(x,hy-1,13.2,0.15,Math.PI-0.15,true);ctx.closePath();fs();
-    /* Hero fringe: one long lock falls over the eye on the facing side */
-    if(st===13){ctx.beginPath();ctx.moveTo(x+f*1,hy-9);ctx.quadraticCurveTo(x+f*9,hy-6,x+f*8.5,hy+7.5);ctx.quadraticCurveTo(x+f*6,hy+1,x+f*2,hy-3.5);ctx.closePath();fs();}}
-  if(false)for(let i=-2;i<=2;i++){const px=x+i*5;ctx.beginPath();ctx.moveTo(px-3.5,hy-11+Math.abs(i));ctx.lineTo(px+f*2+i*1.5,hy-18-(i%2?0:2)+Math.abs(i)*1.5);ctx.lineTo(px+3.5,hy-11+Math.abs(i));ctx.closePath();fs();}
+    ctx.fillStyle=hair;ctx.strokeStyle=OL;ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(x-13,hy+2);
+    if(st===7){ctx.lineTo(x-12,hy-4);ctx.quadraticCurveTo(x+f*2,hy-6.5,x+12,hy-4);}
+    else{const sw=f*1.5;for(let i=0;i<5;i++){const px=x-13+i*5.2;ctx.lineTo(px+2.6+sw,hy-(i%2?2:5)+(st===4?1:0));ctx.lineTo(px+5.2,hy-6.5);}}
+    ctx.lineTo(x+13,hy+2);ctx.arc(x,hy-1,13.2,0.15,Math.PI-0.15,true);ctx.closePath();fs();}
+  if(st===0)for(let i=-2;i<=2;i++){const px=x+i*5;ctx.beginPath();ctx.moveTo(px-3.5,hy-11+Math.abs(i));ctx.lineTo(px+f*2+i*1.5,hy-18-(i%2?0:2)+Math.abs(i)*1.5);ctx.lineTo(px+3.5,hy-11+Math.abs(i));ctx.closePath();fs();}
   if(st===5)for(let i=-1;i<=1;i++){ctx.beginPath();ctx.arc(x+i*6,hy-12+Math.abs(i)*2,4.5,0,7);fs();}
   // (v1.52.5) Top bun, Mohawk, Side sweep
   if(st===8){ctx.beginPath();ctx.arc(x-f*1,hy-15.5,5.8,0,7);fs();ctx.fillStyle='#e04a6a';ctx.beginPath();ctx.ellipse(x-f*1,hy-10.6,4,1.4,0,0,7);fs();ctx.fillStyle=hair;}

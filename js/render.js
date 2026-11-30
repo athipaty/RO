@@ -340,13 +340,13 @@ function lookFor(name){name=name||'?';let L=LOOKS.get(name);if(L)return L;
   let h=2166136261;for(const c of name)h=Math.imul(h^c.charCodeAt(0),16777619);h>>>=0;
   L={style:h%6,hair:HAIRS[(h>>>3)%HAIRS.length],eye:EYES[(h>>>8)%EYES.length],skin:SKINS[(h>>>12)%SKINS.length],seed:(h%1000)/97};
   LOOKS.set(name,L);return L;}
-const STYLE_NAMES=['Spiky','Long','Ponytail','Twin tails','Bob','Curly','Braid','Short','Top bun','Mohawk','Side sweep','Wavy','Wild mane','Hero fringe','Parted','Low tail'];
+const STYLE_NAMES=['Spiky','Long','Ponytail','Twin tails','Bob','Curly','Braid','Short','Top bun','Mohawk','Side sweep','Wavy'];
 // #1 build: 0 Standard, 1 Broad (wider shoulders, heavier brows), 2 Slender (narrower, lashes); presence field bt
 const BUILD_NAMES=['Standard','Broad','Slender','Stocky','Lithe'];const BUILD_W=[1,1.14,.86,1.26,.8];
-function lookOf(name,lk){const b=lookFor(name);return lk?{...b,...lk}:b;}
+function lookOf(name,lk){const b=lookFor(name);if(!lk)return b;const o={...b,...lk};if(!(o.style>=0&&o.style<STYLE_NAMES.length))o.style=0;return o;} /* (v2.0.2) styles 12-15 (v2.0.0-2.0.1, taken back) read as Spiky */
 function lookCode(lk){return lk?[lk.style,HAIRS.indexOf(lk.hair),EYES.indexOf(lk.eye),SKINS.indexOf(lk.skin)]:null;}
 function lookDecode(a){if(!Array.isArray(a)||a.length!==4)return null;const[st,h,e,k]=a.map(v=>Math.floor(fin(v)));
-  if(!(st>=0&&st<STYLE_NAMES.length)||!HAIRS[h]||!EYES[e]||!SKINS[k])return null;return {style:st,hair:HAIRS[h],eye:EYES[e],skin:SKINS[k]};}
+  if(!(st>=0&&st<16)||!HAIRS[h]||!EYES[e]||!SKINS[k])return null;return {style:st,hair:HAIRS[h],eye:EYES[e],skin:SKINS[k]};}
 // the body armour you wear shows over the class outfit (others see it too)
 function drawArmor(x,by,f,bk,id,OL){const it=ITEMS[id];if(!it||it.type!=='armor'||id==='tunic')return;const c=it.col||'#888';
   ctx.lineWidth=1.5;ctx.strokeStyle=OL;const fs=()=>{ctx.fill();ctx.stroke();};
