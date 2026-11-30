@@ -16,7 +16,7 @@ const HERO2_DRESS={
   arcanist:{pant:'#3a2a48',boot:'#3a2a40',trim:'#e8c25a',belt:'#e8c25a'},
   ranger:{pant:'#5a4a30',boot:'#5a3a22',trim:'#8a5a2b',belt:'#6b4423'},
   cleric:{pant:'#7a6a50',boot:'#7a6a50',trim:'#e8c25a',belt:'#c8a050'}};
-const HERO2_SCARF={novice:'#c8402a',ranger:'#3f8a3a',arcanist:'#6a3ab0',cleric:'#e8c25a',shade:'#8a1a2a'};
+const HERO2_SCARF={novice:'#c8402a',arcanist:'#6a3ab0',cleric:'#e8c25a',shade:'#8a1a2a'};
 function hero2Shade(hex,a){if(typeof mlShade==='function')return mlShade(hex,a);return hex;}
 // the Warden's full outfit (v1.22 preview): big shoulder guards, a crest, a long tabard, gauntlets and greaves
 var WARDEN_V2=true;
@@ -31,6 +31,14 @@ const WARDEN_LOOKS={
   bulwark:{kit:'fort',steel:'#eef1f6',steel2:'#b4bcc8',cloth:'#a3242a',trim:'#e8c25a',boot:'#b4bcc8',sleeve:'#dfe4ec',pant:'#6a7280',cape:true,capeStyle:'holy',capeCol:'#f2efe6',cross:'#c8202a'},
   /* (v2.0.6, user request) Warbringer = the knight: steel plate, a crimson tabard and crest, a long cape; the barbarian look
      it wore since v1.68.0 is kept as warbringer_bers */
+  /* (v2.0.8, user request) the Ranger family, the same way: the Ranger is a classic archer (the Warden's adventurer cut in
+     green, with a quiver), the Falconer a hunter (leather vest, feathered capelet, a perch pad for the falcon), the
+     Sharpshooter a leather-armoured marksman (the knight's shape in leather, a green split cape) and the Deadeye its
+     black-and-gold master. The Skywarden keeps its own look. */
+  ranger:{kit:'sword',shirt:'#4a7a3a',sleeve:'#3f6a34',pant:'#5a4630',boot:'#6a4426',glove:'#6a4426',leather:'#7a5432',belt:'#4a2e1a',metal:'#c8a868',cape:'#3f7a46',trim:'#c8a868'},
+  falconer:{kit:'sword',shirt:'#7a5434',sleeve:'#e8dcc0',pant:'#5a4630',boot:'#5a3a1e',glove:'#5a3a1e',leather:'#6a4426',belt:'#3a2416',metal:'#d8a850',cape:'#8a6a44',capelet:'#efe4c8',trim:'#a07040',feather:'#a07040',pad:'#5a3a1e'},
+  sharpshooter:{kit:'knight',steel:'#7a5434',steel2:'#52361f',cloth:'#2f5a3a',trim:'#d8b060',crest:'#3a7a4a',pz:.8,boot:'#52361f',sleeve:'#3a5a34',cape:true,capeStyle:'split'},
+  deadeye:{kit:'knight',steel:'#2e2a26',steel2:'#1a1816',cloth:'#1f4a40',trim:'#f0c040',crest:'#f0c040',pz:1.05,glow:1,boot:'#1a1816',sleeve:'#1f2a26',cape:true,capeStyle:'split'},
   /* (v2.0.7, user request) the Ravager is the knight too: darker steel, a blood-red tabard, the same split cape */
   ravager:{kit:'knight',steel:'#9aa2ae',steel2:'#646c78',cloth:'#7a1418',trim:'#c8a050',crest:'#9a1a1e',pz:.8,boot:'#646c78',sleeve:'#646c78',cape:true,capeStyle:'split'},
   /* (v2.0.7) the master: a black-and-gold war knight, bigger pauldrons, a gold crest, gold edges with a faint glow */
@@ -44,7 +52,7 @@ function drawHuman2(x,y,body,hair,face,walk,opt={}){
   const L=opt.look||{style:0,eye:'#5a3a22',skin:'#f6d6b8',seed:0};hair=L.hair||hair;
   const SHO=opt.shoes&&typeof ITEMS!=='undefined'&&ITEMS[opt.shoes]&&ITEMS[opt.shoes].type==='shoes'?ITEMS[opt.shoes]:null; // (v1.53.0) worn shoes colour the boots
   const f=face<0?-1:1,out=HERO2_DRESS[opt.outfit]?opt.outfit:'npc',D=HERO2_DRESS[out],OL='#2a1c14',st=L.style|0,bk=!!opt.back,sd=L.seed||0;
-  const WV=out==='warden'&&WARDEN_V2?WARDEN_LOOKS[opt.cls]:null,wv2=!!WV,KN=wv2&&WV.kit==='knight',SW=wv2&&WV.kit==='sword',SWF=SW&&((L.body|0)===2||(L.body|0)===4),FORT=wv2&&WV.kit==='fort',BERS=wv2&&WV.kit==='bers',RUNE=wv2&&WV.kit==='rune',GOLD=WV?WV.trim:'',STEEL=WV?WV.steel:'',STEEL2=WV?WV.steel2:'',RED=WV?WV.cloth:'';
+  const WV=(out==='warden'||out==='ranger')&&WARDEN_V2?WARDEN_LOOKS[opt.cls]||null:null,wv2=!!WV,KN=wv2&&WV.kit==='knight',SW=wv2&&WV.kit==='sword',SWF=SW&&((L.body|0)===2||(L.body|0)===4),FORT=wv2&&WV.kit==='fort',BERS=wv2&&WV.kit==='bers',RUNE=wv2&&WV.kit==='rune',GOLD=WV?WV.trim:'',STEEL=WV?WV.steel:'',STEEL2=WV?WV.steel2:'',RED=WV?WV.cloth:'';
   const glow=(fn)=>{if(WV&&WV.glow){ctx.save();ctx.shadowColor=WV.trim;ctx.shadowBlur=6;fn();ctx.restore();}else fn();};
   const G=opt.gait||{leg:1,bob:1,arm:1},wk=walk?Math.sin(walk*12):0,bob=walk?Math.abs(wk)*1.4*G.bob:0,br=walk||opt.sit?0:Math.sin(now*2.2+sd),sit=opt.sit?7:0;
   /* breathing: the whole body rises and settles a little (feet stay on the ground), the head follows a beat later */
@@ -71,7 +79,7 @@ function drawHuman2(x,y,body,hair,face,walk,opt={}){
     ctx.beginPath();ctx.moveTo(x-8*bw,by-15);ctx.lineTo(x+8*bw,by-15);ctx.quadraticCurveTo(x+11-f*1.5,by-6,cr,hem);
     for(let i=1;i<6;i++){const u=i/6;ctx.lineTo(cr+(cl-cr)*u+Math.cos(now*fq+i*1.3)*am*.6,hem+(i%2?1.6:0)+Math.sin(now*fq+i*1.3)*am);}ctx.lineTo(cl,hem);ctx.quadraticCurveTo(x-11-f*1.5,by-6,x-8*bw,by-15);ctx.closePath();fs();
     ctx.strokeStyle=WV.trim;ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(cl+1,hem-1.2);ctx.lineTo(cr-1,hem-1.2);ctx.stroke();};
-  const backLayer=()=>{scarfTails();swCape();ctx.lineWidth=1.5;ctx.strokeStyle=OL;ctx.fillStyle=hair;
+  const backLayer=()=>{scarfTails();swCape();if(WV&&out==='ranger'&&typeof outfitQuiver==='function')outfitQuiver(x,by,f,WV.belt||'#4a3220',WV.trim||'#c84a3a',OL,fs);ctx.lineWidth=1.5;ctx.strokeStyle=OL;ctx.fillStyle=hair;
     if(st===1){ctx.beginPath();ctx.roundRect(x-12.5,hy-4,25,25,8);fs();}
     if(st===11){ctx.beginPath();ctx.roundRect(x-13,hy-4,26,27,9);fs();for(const k of [-1,1])for(let i=0;i<3;i++){ctx.beginPath();ctx.arc(x+k*12.5,hy+5+i*7+Math.sin(now*3+i+k)*.6,3.6,0,7);fs();}} // (v1.52.5) Wavy
     if(st===4){ctx.beginPath();ctx.roundRect(x-13.5,hy-6,27,17,8);fs();}
@@ -311,10 +319,15 @@ function drawHuman2(x,y,body,hair,face,walk,opt={}){
   if(opt.armor&&!AK&&!WV)drawArmor(x,by-1,f,bk,opt.armor,OL);
   ctx.restore();
   arm(-backArm);
-  if(SW){const T0=by-11,H0=by-4.2+(walk?Math.abs(wk)*.7:0),R=12.6*bw,rp=walk?.6:.15;ctx.fillStyle=WV.cape;ctx.strokeStyle=OL;ctx.lineWidth=1.3;ctx.beginPath();ctx.moveTo(x-6,T0);ctx.quadraticCurveTo(x-R,T0,x-R,H0-1);
+  if(SW){const T0=by-11,H0=by-4.2+(walk?Math.abs(wk)*.7:0),R=12.6*bw,rp=walk?.6:.15;ctx.fillStyle=WV.capelet||WV.cape;ctx.strokeStyle=OL;ctx.lineWidth=1.3;ctx.beginPath();ctx.moveTo(x-6,T0);ctx.quadraticCurveTo(x-R,T0,x-R,H0-1);
     for(let i=1;i<8;i++){const u=i/8;ctx.lineTo(x-R+u*2*R,H0+(i%2?1.6:0)+Math.sin(u*Math.PI)*1.2+Math.sin(now*(walk?9:2.5)+i)*rp);}ctx.lineTo(x+R,H0-1);ctx.quadraticCurveTo(x+R,T0,x+6,T0);ctx.closePath();fs();
     ctx.strokeStyle=WV.trim;ctx.lineWidth=1.1;ctx.beginPath();ctx.moveTo(x-R+1,H0-.6);ctx.quadraticCurveTo(x,H0+2.6,x+R-1,H0-.6);ctx.stroke();
     ctx.fillStyle='rgba(255,255,255,.35)';ctx.beginPath();ctx.ellipse(x-f*6,H0-3.4,3,1.1,0,0,7);ctx.fill();
+    /* (v2.0.8) the Falconer: a row of feathers along the capelet's hem, and a leather perch pad on the far shoulder */
+    if(WV.feather){ctx.strokeStyle=WV.feather;ctx.lineWidth=1;for(let i=0;i<7;i++){const u=i/6,fx2=x-R+3.5+u*(2*R-7),fy2=H0-1.2+Math.sin(u*Math.PI)*1.1;
+        ctx.beginPath();ctx.moveTo(fx2-1.6,fy2-2.2);ctx.lineTo(fx2,fy2);ctx.lineTo(fx2+1.6,fy2-2.2);ctx.stroke();}}
+    if(WV.pad){const px=x-f*(R-.5),py=T0+2.6;ctx.fillStyle=WV.pad;ctx.strokeStyle=OL;ctx.lineWidth=1.1;ctx.beginPath();ctx.ellipse(px,py,5,3.2,-f*.4,0,7);fs();
+      ctx.strokeStyle=WV.trim;ctx.lineWidth=.9;ctx.beginPath();ctx.ellipse(px,py,3.4,1.9,-f*.4,0,7);ctx.stroke();}
     if(!bk){ctx.fillStyle=WV.metal;ctx.strokeStyle=OL;ctx.lineWidth=.9;ctx.beginPath();ctx.arc(x+f*2,H0-1,1.7,0,7);fs();}}
   // ---- head (same size and place as before so hats and face gear still fit) ----
   ctx.lineWidth=1.5;ctx.strokeStyle=OL;ctx.fillStyle=L.skin;ctx.beginPath();ctx.roundRect(x-2.6,by-18.5,5.2,4,1.5);fs();scarfWrap();

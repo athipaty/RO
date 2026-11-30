@@ -13,7 +13,7 @@
                 arm, shin wraps, light laced boots; its falcon hovers beside it
    Every Ranger calling's boots get a clear colour, a cuff and a toe cap (the uniforms' match their outfit). */
 const RANGER_MASTER_LOOKS={
-  deadeye:{fam:'rangerm',kit:'night',body:'#6a7488',sleeve:'#1e2848',coat:'#1e2848',coat2:'#141a32',metal:'#dfe6f0',metal2:'#9aa6b8',star:'#8fd4ff',scarf:'#c8282e',scarf2:'#8a1a20',leather:'#4a3428',wrap:'#d8d0c0',pant:'#2a2e40',boot:'#1e2848',tall:1},
+  deadeye_v1:{fam:'rangerm',kit:'night',body:'#6a7488',sleeve:'#1e2848',coat:'#1e2848',coat2:'#141a32',metal:'#dfe6f0',metal2:'#9aa6b8',star:'#8fd4ff',scarf:'#c8282e',scarf2:'#8a1a20',leather:'#4a3428',wrap:'#d8d0c0',pant:'#2a2e40',boot:'#1e2848',tall:1},
   skywarden:{fam:'rangerm',kit:'sky',body:'#f6f4ee',sleeve:'#f6f4ee',vest:'#5aa8e0',vest2:'#2f78b4',sky:'#5aa8e0',gold:'#e8c060',glove:'#8a5a32',cord:'#8a5a32',wrap:'#5aa8e0',pant:'#e8ecf2',boot:'#c89a62',tall:1}};
 if(typeof OUTFITS!=='undefined'&&OUTFITS.ranger)Object.assign(OUTFITS.ranger,RANGER_MASTER_LOOKS);
 // boots: a cuff band and a toe cap over the boot hero2 draws (roundRect fx-3, fy-7, 6x7)

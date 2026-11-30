@@ -6,10 +6,11 @@
      Wildstalker   beast hunter: a fur mantle with an eared hood, bare painted arms with wraps, a tooth necklace, a leaf kilt
      Falconer      a padded coat with a feather collar, a leather perch pad on one shoulder, a falconry glove, a feather-tipped cape */
 const RANGER_LOOKS={
-  ranger:{fam:'ranger',kit:'scout',body:'#6b4a2c',sleeve:'#3f6a3a',cloak:'#3f7a46',cloak2:'#2e5a34',leather:'#7a5432',trim:'#c8a868',pant:'#4a3a28',boot:'#7a4e2a',tall:1},
-  sharpshooter:{fam:'ranger',kit:'marksman',body:'#1f3e3a',sleeve:'#1f3e3a',coat:'#24504a',coat2:'#173634',leather:'#5a3a22',trim:'#e0c070',pant:'#2a2a2a',boot:'#24504a',tall:1},
+  /* (v2.0.8) the Ranger, Sharpshooter and Falconer now wear the looks in WARDEN_LOOKS (js/hero2.js); these are kept unused */
+  ranger_v1:{fam:'ranger',kit:'scout',body:'#6b4a2c',sleeve:'#3f6a3a',cloak:'#3f7a46',cloak2:'#2e5a34',leather:'#7a5432',trim:'#c8a868',pant:'#4a3a28',boot:'#7a4e2a',tall:1},
+  sharpshooter_v1:{fam:'ranger',kit:'marksman',body:'#1f3e3a',sleeve:'#1f3e3a',coat:'#24504a',coat2:'#173634',leather:'#5a3a22',trim:'#e0c070',pant:'#2a2a2a',boot:'#24504a',tall:1},
   wildstalker:{fam:'ranger',kit:'beast',body:'#6a5030',sleeve:'skin',fur:'#8a6a44',fur2:'#5e4628',leather:'#5a3e22',paint:'#5aa040',pant:'#4a3a22',boot:'#4a3420'},
-  falconer:{fam:'ranger',kit:'falcon',body:'#7a5434',sleeve:'#6a4a2a',coat:'#7a5434',pad:'#5a3a1e',feather:'#e8dcc0',trim:'#d8a850',pant:'#4a3a28',boot:'#6a4426',tall:1}};
+  falconer_v1:{fam:'ranger',kit:'falcon',body:'#7a5434',sleeve:'#6a4a2a',coat:'#7a5434',pad:'#5a3a1e',feather:'#e8dcc0',trim:'#d8a850',pant:'#4a3a28',boot:'#6a4426',tall:1}};
 if(typeof OUTFITS!=='undefined')OUTFITS.ranger=RANGER_LOOKS;
 // a quiver on the back
 function outfitQuiver(x,by,f,body,band,OL,fs,rough){ctx.save();ctx.translate(x-f*7,by-9);ctx.rotate(f*.4);ctx.fillStyle=body;ctx.strokeStyle=OL;ctx.lineWidth=1.2;ctx.beginPath();
