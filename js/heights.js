@@ -232,12 +232,9 @@ function lvReachable(z,L){const W=z.w,H=z.h,N=W*H,seen=new Uint8Array(N),free=i=
   return seen;}
 function lvGen(z){z.lvd=null;const des=LV_DESIGNS[z.id];if(!des)return;
   const W=z.w,H=z.h,hc=new Float32Array(W*H*4),L={W,Hh:H,H:0,lo:0,hc,hills:[],nodes:[],feats:[],wet:new Uint8Array(W*H),log:new Uint8Array(W*H),sand:new Uint8Array(W*H),arch:new Uint8Array(W*H),ford:new Uint8Array(W*H),style:new Uint8Array(W*H),used:new Uint8Array(W*H),crop:new Uint8Array(W*H),stone:new Uint8Array(W*H),dens:[],dwell:[]};
-  for(const h of des.hills||[])lvAddHill(z,L,h);
-  if(des.brook)lvBrook(z,L,des.brook);
-  for(const b of des.bowls||[])lvBowl(z,L,b);
-  for(const b of des.gullies||[])lvGully(z,L,b);
-  if(des.terraces)lvTerraces(z,L,des.terraces);
-  if(des.auto)lvAuto(z,L,des.auto);
+  /* (v1.99.0) only high ground with a gentle slope all the way round: no canals, gullies, pits, terraces or steep banks */
+  for(const h of des.hills||[])lvAddHill(z,L,{...h,bank:null});
+  if(des.auto)lvAuto(z,L,des.auto.filter(s=>s.k==='hill').map(s=>({...s,bank:null})));
   if(!L.feats.length)return;
   z.lvd=L;lvMini(z);}
 function lvAddHill(z,L,h){const W=L.W,H=L.Hh,hc=L.hc,own=[];let x0=1e9,y0=1e9,x1=-1,y1=-1;
