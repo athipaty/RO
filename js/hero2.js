@@ -27,6 +27,9 @@ const WARDEN_LOOKS={
      and tall armoured boots. The old silver-plate look stays below as warden_plate. */
   warden:{kit:'sword',shirt:'#7a5232',sleeve:'#6a4428',pant:'#6a4428',boot:'#5a3a22',glove:'#5a3a22',leather:'#8a5a32',belt:'#4a2e1a',metal:'#b8bec8',cape:'#ece6d6',trim:'#8a5a32',steel:'#b8bec8',steel2:'#8e96a3'},
   warden_plate:{kit:'knight',steel:'#c3cad4',steel2:'#8e96a3',cloth:'#a8281e',trim:'#e8b84a',crest:'#e8b84a',pz:.7,thin:1,boot:'#8e96a3',sleeve:'#8e96a3'},
+  /* (v2.0.8, user request) the Aegis Lord grows out of the Bulwark: the same crusader plate, thicker (thick: plates
+     scaled up, a fourth shoulder plate), a gold cross, gold edges that glow, the white holy cape */
+  aegislord:{kit:'fort',thick:1.25,steel:'#f8f6f0',steel2:'#d8ccaa',cloth:'#a3242a',trim:'#f0c040',boot:'#d8ccaa',sleeve:'#efe9dc',pant:'#6a7280',cape:true,capeStyle:'holy',capeCol:'#ffffff',cross:'#e8b93a',glow:1},
   /* (v2.0.6, user request) Bulwark = the holy defender: white-silver plate, a red cross on the breastplate, a long red cape */
   bulwark:{kit:'fort',steel:'#eef1f6',steel2:'#b4bcc8',cloth:'#a3242a',trim:'#e8c25a',boot:'#b4bcc8',sleeve:'#dfe4ec',pant:'#6a7280',cape:true,capeStyle:'holy',capeCol:'#f2efe6',cross:'#c8202a'},
   /* (v2.0.6, user request) Warbringer = the knight: steel plate, a crimson tabard and crest, a long cape; the barbarian look
@@ -206,18 +209,18 @@ function drawHuman2(x,y,body,hair,face,walk,opt={}){
     ctx.fillStyle=WV.metal;ctx.beginPath();ctx.roundRect(x-2,by-3.4,4,4,.8);fs();ctx.fillStyle=WV.belt;ctx.fillRect(x-.9,by-2.3,1.8,1.8);}
   else if(FORT){
     // a skirt of big steel plates down to the knees
-    ctx.strokeStyle=OL;ctx.lineWidth=1.2;for(const [a0,a1,c] of [[-9.6,-4,STEEL2],[4,9.6,STEEL2],[-4.6,4.6,STEEL]]){ctx.fillStyle=c;ctx.beginPath();ctx.moveTo(x+a0*.82,by-1.5);ctx.lineTo(x+a1*.82,by-1.5);ctx.lineTo(x+a1,hip+1.2);ctx.lineTo(x+a0,hip+1.2);ctx.closePath();fs();
+    const TH=WV.thick||1;ctx.strokeStyle=OL;ctx.lineWidth=1.2;for(const [a0,a1,c] of [[-9.6*TH,-4,STEEL2],[4,9.6*TH,STEEL2],[-4.6,4.6,STEEL]]){ctx.fillStyle=c;ctx.beginPath();ctx.moveTo(x+a0*.82,by-1.5);ctx.lineTo(x+a1*.82,by-1.5);ctx.lineTo(x+a1,hip+1.2);ctx.lineTo(x+a0,hip+1.2);ctx.closePath();fs();
       ctx.strokeStyle=GOLD;ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(x+a0+.5,hip+.4);ctx.lineTo(x+a1-.5,hip+.4);ctx.stroke();ctx.strokeStyle=OL;ctx.lineWidth=1.2;}
     // a barrel breastplate wider than the body, ribbed, with a gold boss
-    ctx.fillStyle=STEEL;ctx.beginPath();ctx.ellipse(x,by-8.4,9.8,7.4,0,0,7);fs();
+    ctx.fillStyle=STEEL;ctx.beginPath();ctx.ellipse(x,by-8.4,9.8*TH,7.4*(1+(TH-1)*.6),0,0,7);fs();
     ctx.strokeStyle='rgba(60,70,90,.45)';ctx.lineWidth=1;for(const yy of [-6,-3.2]){ctx.beginPath();ctx.ellipse(x,by+yy-2,9,3,0,Math.PI*.12,Math.PI*.88);ctx.stroke();}
     ctx.fillStyle='rgba(255,255,255,.4)';ctx.beginPath();ctx.ellipse(x-f*4,by-9,2,3.4,f*.25,0,7);ctx.fill();
     ctx.fillStyle=GOLD;ctx.strokeStyle=OL;ctx.lineWidth=1;ctx.beginPath();ctx.arc(x,by-3.6,1.9,0,7);fs();
     if(WV.cross&&!bk){ctx.fillStyle=WV.cross;ctx.strokeStyle=OL;ctx.lineWidth=.9;ctx.beginPath();ctx.moveTo(x-1.2,by-8.8);ctx.lineTo(x+1.2,by-8.8);ctx.lineTo(x+1.2,by-6.6);ctx.lineTo(x+3.4,by-6.6);ctx.lineTo(x+3.4,by-4.6);ctx.lineTo(x+1.2,by-4.6);ctx.lineTo(x+1.2,by-1.6);ctx.lineTo(x-1.2,by-1.6);ctx.lineTo(x-1.2,by-4.6);ctx.lineTo(x-3.4,by-4.6);ctx.lineTo(x-3.4,by-6.6);ctx.lineTo(x-1.2,by-6.6);ctx.closePath();fs();}
     ctx.fillStyle=RED;ctx.beginPath();ctx.roundRect(x-7.8,by-2.4,15.6,2.6,1);fs();
     // square shoulder slabs stacked three high
-    for(const k of [-1,1])for(let i=0;i<3;i++){ctx.save();ctx.translate(x+k*(12.4+i*.9),by-15+i*2.7);ctx.rotate(k*(.12+i*.06));ctx.fillStyle=i===0?STEEL:i===1?STEEL2:STEEL;ctx.strokeStyle=OL;ctx.lineWidth=1.2;
-      ctx.beginPath();ctx.roundRect(-5.4,-1.9,10.8,3.8,1.2);fs();if(i===0){ctx.strokeStyle=GOLD;ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(-4.8,-1.2);ctx.lineTo(4.8,-1.2);ctx.stroke();}ctx.restore();}
+    for(const k of [-1,1])for(let i=0;i<(TH>1?4:3);i++){ctx.save();ctx.translate(x+k*(12.4+(TH-1)*6+i*.9),by-15-(TH-1)*3+i*2.7*TH);ctx.rotate(k*(.12+i*.06));ctx.fillStyle=i%2?STEEL2:STEEL;ctx.strokeStyle=OL;ctx.lineWidth=1.2;
+      ctx.beginPath();ctx.roundRect(-5.4*TH,-1.9*TH,10.8*TH,3.8*TH,1.2);fs();if(i===0||TH>1){glow(()=>{ctx.strokeStyle=GOLD;ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(-4.8*TH,-1.2*TH);ctx.lineTo(4.8*TH,-1.2*TH);ctx.stroke();});}ctx.restore();}
     ctx.lineWidth=1.5;ctx.strokeStyle=OL;}
   else if(BERS){
     // leather harness: a vest, crossed straps with studs
