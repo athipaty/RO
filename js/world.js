@@ -184,7 +184,7 @@ function renderZone(z, r){
   const c=document.createElement('canvas'); c.width=W*TILE; c.height=H*TILE; const g=c.getContext('2d');
   const mini=document.createElement('canvas'); mini.width=W; mini.height=H; const mg=mini.getContext('2d');
   const R=seeded(99+W*H);
-  const tops=[],paths=[];
+  const tops=[],paths=[],waters=[],cobs=[];
   /* (v1.99.0) each tile's ground shade goes into a tiny picture laid under everything at the end, stretched smoothly, so
      the shades melt into each other instead of showing squares */
   const base=document.createElement('canvas');base.width=W;base.height=H;const bg=base.getContext('2d');
@@ -199,17 +199,25 @@ function renderZone(z, r){
     else{for(let k=0;k<3;k++){g.fillStyle='rgba(0,40,0,.18)';const gx=px+R()*30,gy=py+R()*30;g.fillRect(gx,gy,1.5,4);g.fillRect(gx+2,gy+1,1.5,3);}}
     let mc=th.g[0];
     if(v===1){paths.push(px,py,R()*28,R()*28,R()*28,R()*28,R()*28,R()*28);mc=th.path;} /* (v1.99.0) laid after the loop with soft edges (same draws from R, so the map stays the same) */
-    if(v===6){g.fillStyle=th.cob;g.fillRect(px,py,TILE,TILE);g.strokeStyle='rgba(60,55,50,.35)';g.lineWidth=1;
-      for(let k=0;k<2;k++){g.strokeRect(px+.5,py+k*16+.5,15,15);g.strokeRect(px+16.5,py+k*16+.5,15,15);}mc=th.cob;}
+    if(v===6){cobs.push(px,py);mc=th.cob;} /* (v1.99.2) soft edges too, laid after the loop */
     if(v===7){const cols=['#f2e46b','#f07ca0','#ffffff','#b9a0f0'];for(let k=0;k<3;k++){g.fillStyle=cols[Math.floor(R()*4)];g.beginPath();g.arc(px+4+R()*24,py+4+R()*24,2,0,7);g.fill();}}
-    if(v===3){g.fillStyle=th.water;g.fillRect(px,py,TILE,TILE);g.fillStyle=th.lava?'rgba(255,200,80,.35)':'rgba(255,255,255,.18)';g.fillRect(px+R()*20,py+R()*28,8,2);mc=th.water;}
+    if(v===3){waters.push(px,py,R()*20,R()*28);mc=th.water;} /* (v1.99.2) soft shores, laid after the loop */
     if(v===2){tops.push([px,py]);mc=th.canopy?th.canopy[0]:'#333';}
     if(v===4){tops.push([px,py,'rock']);mc=th.rock?th.rock[0]:'#555';}
     if(v===5)mc='#5a4a3a';
     mg.fillStyle=mc; mg.fillRect(x,y,1,1);
   }
   g.save();g.globalCompositeOperation='destination-over';g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';g.drawImage(base,0,0,W*TILE,H*TILE);g.restore();
-  if(paths.length)softPaths(g,W,H,th,paths);
+  if(waters.length)softLayer(g,W,H,waters,4,1,lg=>{lg.fillStyle=th.water;for(let k=0;k<waters.length;k+=4)lg.fillRect(waters[k]-TILE/2,waters[k+1]-TILE/2,TILE*2,TILE*2);
+    lg.fillStyle=th.lava?'rgba(255,200,80,.35)':'rgba(255,255,255,.18)';for(let k=0;k<waters.length;k+=4)lg.fillRect(waters[k]+waters[k+2],waters[k+1]+waters[k+3],8,2);});
+  /* (v1.99.2) water you can wade: a pale sandy shallow at the shore, darker toward the middle */
+  if(waters.length&&!th.lava){softLayer(g,W,H,waters,4,3,lg=>{lg.fillStyle='rgba(230,215,160,.22)';lg.fillRect(0,0,W*TILE,H*TILE);},.32);
+    softLayer(g,W,H,waters,4,4,lg=>{lg.fillStyle=th.water;lg.fillRect(0,0,W*TILE,H*TILE);},.6);
+    softLayer(g,W,H,waters,4,5,lg=>{lg.fillStyle='rgba(0,20,50,.28)';lg.fillRect(0,0,W*TILE,H*TILE);},.88);}
+  if(cobs.length)softLayer(g,W,H,cobs,2,2,lg=>{lg.fillStyle=th.cob;for(let k=0;k<cobs.length;k+=2)lg.fillRect(cobs[k]-TILE/2,cobs[k+1]-TILE/2,TILE*2,TILE*2);
+    lg.strokeStyle='rgba(60,55,50,.35)';lg.lineWidth=1;for(let k=0;k<cobs.length;k+=2){const px=cobs[k],py=cobs[k+1];for(let j=0;j<2;j++){lg.strokeRect(px+.5,py+j*16+.5,15,15);lg.strokeRect(px+16.5,py+j*16+.5,15,15);}}});
+  if(paths.length)softLayer(g,W,H,paths,8,0,lg=>{lg.fillStyle=th.path;for(let k=0;k<paths.length;k+=8)lg.fillRect(paths[k]-TILE/2,paths[k+1]-TILE/2,TILE*2,TILE*2);
+    lg.fillStyle='rgba(0,0,0,.12)';for(let k=0;k<paths.length;k+=8)for(let j=0;j<3;j++)lg.fillRect(paths[k]+paths[k+2+j*2],paths[k+1]+paths[k+3+j*2],3,2);});
   // upright objects (drawn per frame in the isometric view, depth-sorted with characters)
   z.objs=[];
   for(const [px,py,kind] of tops){const th2=z.D.theme;let k;
@@ -221,17 +229,14 @@ function renderZone(z, r){
   z.img=c; z.mini=mini;
 }
 
-/* (v1.99.0) dirt paths with soft, slightly ragged edges instead of hard squares of brown on green: the path is painted
+/* (v1.99.2 also water and paved stone) (v1.99.0) dirt paths with soft, slightly ragged edges instead of hard squares of brown on green: the path is painted
    on its own layer, then cut out by a small mask (4 cells per tile, a ragged fringe of part-see-through cells round the
    path) stretched smoothly to full size, so the dirt fades into the grass over a few pixels */
-function softPaths(g,W,H,th,paths){const T=TILE,S=4,mw=W*S,mh=H*S;
+function softLayer(g,W,H,cells,step,salt,paint,lo=.32){const T=TILE,S=4,mw=W*S,mh=H*S;
   const lay=document.createElement('canvas');lay.width=W*T;lay.height=H*T;const lg=lay.getContext('2d');
   const m=document.createElement('canvas');m.width=mw;m.height=mh;const mg=m.getContext('2d'),id=mg.createImageData(mw,mh),a=new Uint8Array(mw*mh);
-  lg.fillStyle=th.path;
-  for(let k=0;k<paths.length;k+=8){const px=paths[k],py=paths[k+1],tx=px/T,ty=py/T;
-    lg.fillRect(px-T/2,py-T/2,T*2,T*2); /* colour reaches under the fringe */
-    for(let yy=0;yy<S;yy++)for(let xx=0;xx<S;xx++)a[(ty*S+yy)*mw+tx*S+xx]=255;}
-  lg.fillStyle='rgba(0,0,0,.12)';for(let k=0;k<paths.length;k+=8)for(let j=0;j<3;j++)lg.fillRect(paths[k]+paths[k+2+j*2],paths[k+1]+paths[k+3+j*2],3,2);
+  paint(lg); /* the colour reaches half a tile past each cell, under the fringe */
+  for(let k=0;k<cells.length;k+=step){const tx=cells[k]/T,ty=cells[k+1]/T;for(let yy=0;yy<S;yy++)for(let xx=0;xx<S;xx++)a[(ty*S+yy)*mw+tx*S+xx]=255;}
   /* round the corners (blur the path field twice), then wobble the edge with soft value noise about a tile across */
   let f=new Float32Array(mw*mh);for(let i=0;i<f.length;i++)f[i]=a[i]/255;
   const blur=(src,r)=>{const t=new Float32Array(src.length),o=new Float32Array(src.length);
@@ -239,11 +244,11 @@ function softPaths(g,W,H,th,paths){const T=TILE,S=4,mw=W*S,mh=H*S;
     for(let x=0;x<mw;x++){let s=0;for(let y=-r;y<=r;y++)s+=t[Math.min(mh-1,Math.max(0,y))*mw+x];for(let y=0;y<mh;y++){o[y*mw+x]=s/(2*r+1);s+=t[Math.min(mh-1,y+r+1)*mw+x]-t[Math.max(0,y-r)*mw+x];}}
     return o;};
   f=blur(blur(f,2),2);
-  let seed=W*131+H*7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647,gw=W+2,gn=new Float32Array(gw*(H+2));for(let i=0;i<gn.length;i++)gn[i]=rnd();
+  let seed=W*131+H*7+salt*977;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647,gw=W+2,gn=new Float32Array(gw*(H+2));for(let i=0;i<gn.length;i++)gn[i]=rnd();
   const noise=(x,y)=>{const X=x/S,Y=y/S,x0=Math.floor(X),y0=Math.floor(Y),u=X-x0,v=Y-y0,su=u*u*(3-2*u),sv=v*v*(3-2*v),q=(i,j)=>gn[(j+0)*gw+i];
     return (q(x0,y0)*(1-su)+q(x0+1,y0)*su)*(1-sv)+(q(x0,y0+1)*(1-su)+q(x0+1,y0+1)*su)*sv;};
   for(let y=0;y<mh;y++)for(let x=0;x<mw;x++){const i=y*mw+x,e=f[i]+(noise(x,y)-.5)*.35;
-    const k=Math.min(1,Math.max(0,(e-.32)/.3));a[i]=(k*k*(3-2*k)*255)|0;}
+    const k=Math.min(1,Math.max(0,(e-lo)/.3));a[i]=(k*k*(3-2*k)*255)|0;}
   for(let i=0;i<a.length;i++)id.data[i*4+3]=a[i];mg.putImageData(id,0,0);
   lg.globalCompositeOperation='destination-in';lg.imageSmoothingEnabled=true;lg.imageSmoothingQuality='high';lg.drawImage(m,0,0,lay.width,lay.height);
   g.drawImage(lay,0,0);lay.width=lay.height=0;}
