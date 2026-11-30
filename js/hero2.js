@@ -16,13 +16,17 @@ const HERO2_DRESS={
   arcanist:{pant:'#3a2a48',boot:'#3a2a40',trim:'#e8c25a',belt:'#e8c25a'},
   ranger:{pant:'#5a4a30',boot:'#5a3a22',trim:'#8a5a2b',belt:'#6b4423'},
   cleric:{pant:'#7a6a50',boot:'#7a6a50',trim:'#e8c25a',belt:'#c8a050'}};
-const HERO2_SCARF={novice:'#c8402a',warden:'#b02a20',ranger:'#3f8a3a',arcanist:'#6a3ab0',cleric:'#e8c25a',shade:'#8a1a2a'};
+const HERO2_SCARF={novice:'#c8402a',ranger:'#3f8a3a',arcanist:'#6a3ab0',cleric:'#e8c25a',shade:'#8a1a2a'};
 function hero2Shade(hex,a){if(typeof mlShade==='function')return mlShade(hex,a);return hex;}
 // the Warden's full outfit (v1.22 preview): big shoulder guards, a crest, a long tabard, gauntlets and greaves
 var WARDEN_V2=true;
 // the Warden family's outfits: the advanced callings grow out of the Warden's (pz: shoulder-guard size)
 const WARDEN_LOOKS={
-  warden:{kit:'knight',steel:'#c3cad4',steel2:'#8e96a3',cloth:'#a8281e',trim:'#e8b84a',crest:'#e8b84a',pz:.7,thin:1,boot:'#8e96a3',sleeve:'#8e96a3'},
+  /* (v2.0.3, the user's design) the first-job Warden: a travelling swordsman in brown leather, a white shoulder capelet and short
+     cape, gloves and bracers, a belt with hanging leather flaps, shorts (a dress with a chest guard on Slender and Lithe builds)
+     and tall armoured boots. The old silver-plate look stays below as warden_plate. */
+  warden:{kit:'sword',shirt:'#7a5232',sleeve:'#6a4428',pant:'#6a4428',boot:'#5a3a22',glove:'#5a3a22',leather:'#8a5a32',belt:'#4a2e1a',metal:'#b8bec8',cape:'#ece6d6',trim:'#8a5a32',steel:'#b8bec8',steel2:'#8e96a3'},
+  warden_plate:{kit:'knight',steel:'#c3cad4',steel2:'#8e96a3',cloth:'#a8281e',trim:'#e8b84a',crest:'#e8b84a',pz:.7,thin:1,boot:'#8e96a3',sleeve:'#8e96a3'},
   bulwark:{kit:'fort',steel:'#dde2ea',steel2:'#9aa4b2',cloth:'#2a4a8a',trim:'#f0c860',boot:'#9aa4b2',sleeve:'#c3cad4',pant:'#5a6270'},
   warbringer:{kit:'bers', // (v1.68.0) swapped: the Warbringer wears the barbarian look, the Ravager the black iron (js/outfits_warden.js)
    leather:'#5a3a26',fur:'#6e4e32',iron:'#5c616a',cloth:'#7a1a12',trim:'#c8b890',boot:'#3a2a1c',pant:'#4a3426'},
@@ -33,7 +37,7 @@ function drawHuman2(x,y,body,hair,face,walk,opt={}){
   const L=opt.look||{style:0,eye:'#5a3a22',skin:'#f6d6b8',seed:0};hair=L.hair||hair;
   const SHO=opt.shoes&&typeof ITEMS!=='undefined'&&ITEMS[opt.shoes]&&ITEMS[opt.shoes].type==='shoes'?ITEMS[opt.shoes]:null; // (v1.53.0) worn shoes colour the boots
   const f=face<0?-1:1,out=HERO2_DRESS[opt.outfit]?opt.outfit:'npc',D=HERO2_DRESS[out],OL='#2a1c14',st=L.style|0,bk=!!opt.back,sd=L.seed||0;
-  const WV=out==='warden'&&WARDEN_V2?WARDEN_LOOKS[opt.cls]:null,wv2=!!WV,KN=wv2&&WV.kit==='knight',FORT=wv2&&WV.kit==='fort',BERS=wv2&&WV.kit==='bers',RUNE=wv2&&WV.kit==='rune',GOLD=WV?WV.trim:'',STEEL=WV?WV.steel:'',STEEL2=WV?WV.steel2:'',RED=WV?WV.cloth:'';
+  const WV=out==='warden'&&WARDEN_V2?WARDEN_LOOKS[opt.cls]:null,wv2=!!WV,KN=wv2&&WV.kit==='knight',SW=wv2&&WV.kit==='sword',SWF=SW&&((L.body|0)===2||(L.body|0)===4),FORT=wv2&&WV.kit==='fort',BERS=wv2&&WV.kit==='bers',RUNE=wv2&&WV.kit==='rune',GOLD=WV?WV.trim:'',STEEL=WV?WV.steel:'',STEEL2=WV?WV.steel2:'',RED=WV?WV.cloth:'';
   const glow=(fn)=>{if(WV&&WV.glow){ctx.save();ctx.shadowColor=WV.trim;ctx.shadowBlur=6;fn();ctx.restore();}else fn();};
   const G=opt.gait||{leg:1,bob:1,arm:1},wk=walk?Math.sin(walk*12):0,bob=walk?Math.abs(wk)*1.4*G.bob:0,br=walk||opt.sit?0:Math.sin(now*2.2+sd),sit=opt.sit?7:0;
   /* breathing: the whole body rises and settles a little (feet stay on the ground), the head follows a beat later */
@@ -41,7 +45,7 @@ function drawHuman2(x,y,body,hair,face,walk,opt={}){
   const by=y-9-bob+(opt.sit&&opt.sitPose&&opt.sitPose.hip!==undefined?opt.sitPose.hip+1:sit)-breath,hy=by-20-Math.sin(now*2.2+sd-.6)*.2,robe=(out==='arcanist'||out==='cleric')&&!(WARDEN_V2&&typeof OUTFITS!=='undefined'&&OUTFITS[out]&&OUTFITS[out][opt.cls]&&OUTFITS[out][opt.cls].legs),bw=BUILD_W[L.body|0]||1;LAST_HY=hy;
   // the Arcanist family's outfits are drawn by js/outfits.js (outfitPart); V hands it what it needs
   const AK=WARDEN_V2&&typeof OUTFITS!=='undefined'&&OUTFITS[out]?OUTFITS[out][opt.cls]||null:null;
-  const top=AK?(AK.robe||AK.body):out==='cleric'?'#f4efe2':body,dark=hero2Shade(top,-38),lite=hero2Shade(top,30);
+  const top=AK?(AK.robe||AK.body):SW?WV.shirt:out==='cleric'?'#f4efe2':body,dark=hero2Shade(top,-38),lite=hero2Shade(top,30);
   if(!HERO2_HI)shadow(x,y,12);ctx.lineJoin='round';ctx.lineCap='round';ctx.lineWidth=1.5;ctx.strokeStyle=OL;
   const fs=()=>{ctx.fill();ctx.stroke();};
   const sway=Math.sin(now*3+sd)*1.2+wk*1.5;
@@ -56,7 +60,11 @@ function drawHuman2(x,y,body,hair,face,walk,opt={}){
   const scarfWrap=()=>{if(!SCF)return;ctx.fillStyle=SCF;ctx.strokeStyle=OL;ctx.lineWidth=1.3;ctx.beginPath();ctx.roundRect(x-7.5*bw,by-10.2,15*bw,5,2.4);fs();
     ctx.strokeStyle=hero2Shade(SCF,-40);ctx.lineWidth=.8;ctx.beginPath();ctx.moveTo(x-5*bw,by-7.6);ctx.lineTo(x+5*bw,by-8);ctx.stroke();
     ctx.fillStyle=hero2Shade(SCF,30);ctx.beginPath();ctx.ellipse(x+f*4.5,by-7.4,2,1.5,0,0,7);ctx.fill();};
-  const backLayer=()=>{scarfTails();ctx.lineWidth=1.5;ctx.strokeStyle=OL;ctx.fillStyle=hair;
+  const swCape=()=>{if(!SW||opt.sit)return;const hem=by+4,cl=x-11-f*2+sway*.8,cr=x+11-f*2+sway*.8;ctx.fillStyle=WV.cape;ctx.strokeStyle=OL;ctx.lineWidth=1.3;
+    ctx.beginPath();ctx.moveTo(x-8*bw,by-15);ctx.lineTo(x+8*bw,by-15);ctx.quadraticCurveTo(x+11-f*1.5,by-6,cr,hem);
+    for(let i=1;i<6;i++){const u=i/6;ctx.lineTo(cr+(cl-cr)*u,hem+(i%2?1.6:0)+Math.sin(now*4+i)*.4);}ctx.lineTo(cl,hem);ctx.quadraticCurveTo(x-11-f*1.5,by-6,x-8*bw,by-15);ctx.closePath();fs();
+    ctx.strokeStyle=WV.trim;ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(cl+1,hem-1.2);ctx.lineTo(cr-1,hem-1.2);ctx.stroke();};
+  const backLayer=()=>{scarfTails();swCape();ctx.lineWidth=1.5;ctx.strokeStyle=OL;ctx.fillStyle=hair;
     if(st===1){ctx.beginPath();ctx.roundRect(x-12.5,hy-4,25,25,8);fs();}
     if(st===11){ctx.beginPath();ctx.roundRect(x-13,hy-4,26,27,9);fs();for(const k of [-1,1])for(let i=0;i<3;i++){ctx.beginPath();ctx.arc(x+k*12.5,hy+5+i*7+Math.sin(now*3+i+k)*.6,3.6,0,7);fs();}} // (v1.52.5) Wavy
     if(st===4){ctx.beginPath();ctx.roundRect(x-13.5,hy-6,27,17,8);fs();}
@@ -93,7 +101,8 @@ function drawHuman2(x,y,body,hair,face,walk,opt={}){
   if(!opt.sit){for(const k of [-1,1]){const s=k*wk*3.4*G.leg+k*(opt.stance||0),lift=walk?Math.max(0,-k*wk)*1.6:0,fx=x+k*3.6+s,fy=y-1.5-lift;
       if(!robe){ctx.strokeStyle=OL;ctx.lineWidth=6.2;ctx.beginPath();ctx.moveTo(x+k*3.6,hip-2);ctx.lineTo(fx,fy-2.5);ctx.stroke();
         ctx.strokeStyle=(WV&&WV.pant)||(AK&&AK.pant)||D.pant;ctx.lineWidth=FORT?4.6:3.6;ctx.beginPath();ctx.moveTo(x+k*3.6,hip-2);ctx.lineTo(fx,fy-2.5);ctx.stroke();}
-      ctx.lineWidth=1.5;ctx.strokeStyle=OL;ctx.fillStyle=(SHO?SHO.col:WV?WV.boot:AK&&AK.boot?AK.boot:D.boot);ctx.beginPath();ctx.roundRect(fx-3,fy-(RUNE||(AK&&AK.tall)||(SHO&&SHO.tall)?7:5),6,RUNE||(AK&&AK.tall)||(SHO&&SHO.tall)?7:5,2);fs();
+      ctx.lineWidth=1.5;ctx.strokeStyle=OL;ctx.fillStyle=(SHO?SHO.col:WV?WV.boot:AK&&AK.boot?AK.boot:D.boot);ctx.beginPath();ctx.roundRect(fx-3,fy-(SW||RUNE||(AK&&AK.tall)||(SHO&&SHO.tall)?7:5),6,SW||RUNE||(AK&&AK.tall)||(SHO&&SHO.tall)?7:5,2);fs();
+      if(SW){ctx.fillStyle=WV.metal;ctx.strokeStyle=OL;ctx.lineWidth=1;ctx.beginPath();ctx.roundRect(fx-3.3,fy-7.6,6.6,2.2,.8);fs();}
       if(AK)outfitPart(AK,'leg',{x,y,by,hip,f,bk,sway,OL,fs,fx,fy,k,skin:L.skin});
       ctx.beginPath();ctx.ellipse(fx+f*1.3,fy-.6,3.9,2.4,0,0,7);fs();
       ctx.fillStyle='rgba(255,255,255,.18)';ctx.fillRect(fx-2.6,fy-4.6,5.2,1.3);
@@ -125,11 +134,13 @@ function drawHuman2(x,y,body,hair,face,walk,opt={}){
         for(const o of [-2.2,0,2.2]){ctx.beginPath();ctx.roundRect(o-1,-2.6,2,5.2,.6);fs();}ctx.restore();}
     else if(RUNE){const mx=sx+(hx-sx)*.64,my=sy+(hy2-sy)*.64,ang=Math.atan2(hy2-sy,hx-sx);ctx.save();ctx.translate(mx,my);ctx.rotate(ang);ctx.fillStyle=STEEL;ctx.strokeStyle=OL;ctx.lineWidth=1;
         ctx.beginPath();ctx.roundRect(-3,-2.6,6,5.2,1.4);fs();glow(()=>{ctx.fillStyle=GOLD;ctx.fillRect(-2,-.5,4,1);});ctx.restore();}
+    else if(SW){const mx=sx+(hx-sx)*.7,my=sy+(hy2-sy)*.7,ang=Math.atan2(hy2-sy,hx-sx);ctx.save();ctx.translate(mx,my);ctx.rotate(ang);ctx.fillStyle=WV.leather;ctx.strokeStyle=OL;ctx.lineWidth=1.1;
+        ctx.beginPath();ctx.roundRect(-3,-2.8,6,5.6,1.4);fs();ctx.fillStyle=WV.metal;ctx.fillRect(-1,-2.6,1.8,5.2);ctx.restore();}
     else if(KN){const mx=sx+(hx-sx)*.62,my=sy+(hy2-sy)*.62,ang=Math.atan2(hy2-sy,hx-sx);ctx.save();ctx.translate(mx,my);ctx.rotate(ang);ctx.fillStyle=STEEL;ctx.strokeStyle=OL;ctx.lineWidth=1.1;
         ctx.beginPath();ctx.roundRect(-3.2,-3,6.4,6,1.6);fs();ctx.strokeStyle=GOLD;ctx.lineWidth=.9;ctx.beginPath();ctx.moveTo(-3,-2.2);ctx.lineTo(-3,2.2);ctx.stroke();ctx.restore();
       ctx.fillStyle=STEEL;ctx.strokeStyle=OL;ctx.lineWidth=1.1;ctx.beginPath();ctx.ellipse(hx,hy2-1.8,3.4,2.2,0,0,7);fs();}
     else{ctx.fillStyle=out==='warden'?'#8a909c':D.trim;ctx.strokeStyle=OL;ctx.lineWidth=1.2;ctx.beginPath();ctx.ellipse(hx,hy2-2.2,2.8,1.6,0,0,7);fs();}
-    ctx.lineWidth=1.5;ctx.strokeStyle=OL;ctx.fillStyle=L.skin;ctx.beginPath();ctx.arc(hx,hy2,2.7,0,7);fs();};
+    ctx.lineWidth=1.5;ctx.strokeStyle=OL;ctx.fillStyle=SW?WV.glove:L.skin;ctx.beginPath();ctx.arc(hx,hy2,2.7,0,7);fs();};
   /* the arm on the side the hero faces is behind the body, the other in front (casting, sitting, start-screen stances
      and the back view keep the old order) */
   const leadBehind=!opt.sit&&!opt.cast&&!opt.hands&&!bk,backArm=leadBehind?f:-f;
@@ -151,6 +162,16 @@ function drawHuman2(x,y,body,hair,face,walk,opt={}){
   const belt=(col,yy)=>{ctx.fillStyle=col;ctx.strokeStyle=OL;ctx.lineWidth=1.2;ctx.beginPath();ctx.roundRect(x-7.6,yy-1.6,15.2,3.2,1);fs();
     if(!bk){ctx.fillStyle='#e8c25a';ctx.beginPath();ctx.roundRect(x-1.8,yy-2,3.6,4,.8);fs();}};
   if(bk){ctx.fillStyle='rgba(0,0,0,.14)';ctx.fillRect(x-7.5,by-3,15,3);}
+  else if(SW){
+    if(SWF){ctx.fillStyle=WV.shirt;ctx.strokeStyle=OL;ctx.lineWidth=1.3;ctx.beginPath();ctx.moveTo(x-7.6,by-1);ctx.lineTo(x+7.6,by-1);ctx.lineTo(x+10.4,hip+5.5);ctx.quadraticCurveTo(x,hip+7.5,x-10.4,hip+5.5);ctx.closePath();fs();
+      ctx.fillStyle=WV.leather;ctx.beginPath();ctx.roundRect(x-6.2,by-13.5,12.4,8,3);fs();ctx.strokeStyle=hero2Shade(WV.leather,-45);ctx.lineWidth=.8;ctx.beginPath();ctx.moveTo(x,by-13);ctx.lineTo(x,by-6);ctx.stroke();
+      ctx.fillStyle=WV.metal;ctx.beginPath();ctx.arc(x,by-9.5,1.3,0,7);ctx.fill();}
+    else{ctx.strokeStyle=hero2Shade(WV.shirt,-40);ctx.lineWidth=.9;ctx.beginPath();ctx.moveTo(x-1.5,by-14);ctx.lineTo(x,by-11);ctx.lineTo(x+1.5,by-14);ctx.stroke();}
+    // the belt and the leather flaps hanging over the hips
+    ctx.strokeStyle=OL;ctx.lineWidth=1.1;for(const k of [-1,0,1]){const fx0=x+k*5.2-2.6;ctx.fillStyle=k?WV.leather:hero2Shade(WV.leather,-15);ctx.beginPath();ctx.moveTo(fx0,by-.5);ctx.lineTo(fx0+5.2,by-.5);ctx.lineTo(fx0+5,hip+(SWF?3.5:5));ctx.quadraticCurveTo(fx0+2.6,hip+(SWF?5:6.5),fx0+.2,hip+(SWF?3.5:5));ctx.closePath();fs();
+      ctx.fillStyle=WV.metal;ctx.beginPath();ctx.arc(fx0+2.6,hip+1.5,.6,0,7);ctx.fill();}
+    ctx.fillStyle=WV.belt;ctx.strokeStyle=OL;ctx.lineWidth=1.2;ctx.beginPath();ctx.roundRect(x-7.8,by-3,15.6,3.2,1);fs();
+    ctx.fillStyle=WV.metal;ctx.beginPath();ctx.roundRect(x-2,by-3.4,4,4,.8);fs();ctx.fillStyle=WV.belt;ctx.fillRect(x-.9,by-2.3,1.8,1.8);}
   else if(FORT){
     // a skirt of big steel plates down to the knees
     ctx.strokeStyle=OL;ctx.lineWidth=1.2;for(const [a0,a1,c] of [[-9.6,-4,STEEL2],[4,9.6,STEEL2],[-4.6,4.6,STEEL]]){ctx.fillStyle=c;ctx.beginPath();ctx.moveTo(x+a0*.82,by-1.5);ctx.lineTo(x+a1*.82,by-1.5);ctx.lineTo(x+a1,hip+1.2);ctx.lineTo(x+a0,hip+1.2);ctx.closePath();fs();
@@ -265,6 +286,11 @@ function drawHuman2(x,y,body,hair,face,walk,opt={}){
   if(opt.armor&&!AK&&!WV)drawArmor(x,by-1,f,bk,opt.armor,OL);
   ctx.restore();
   arm(-backArm);
+  if(SW){const T0=by-11,H0=by-4.2,R=12.6*bw;ctx.fillStyle=WV.cape;ctx.strokeStyle=OL;ctx.lineWidth=1.3;ctx.beginPath();ctx.moveTo(x-6,T0);ctx.quadraticCurveTo(x-R,T0,x-R,H0-1);
+    for(let i=1;i<8;i++){const u=i/8;ctx.lineTo(x-R+u*2*R,H0+(i%2?1.6:0)+Math.sin(u*Math.PI)*1.2);}ctx.lineTo(x+R,H0-1);ctx.quadraticCurveTo(x+R,T0,x+6,T0);ctx.closePath();fs();
+    ctx.strokeStyle=WV.trim;ctx.lineWidth=1.1;ctx.beginPath();ctx.moveTo(x-R+1,H0-.6);ctx.quadraticCurveTo(x,H0+2.6,x+R-1,H0-.6);ctx.stroke();
+    ctx.fillStyle='rgba(255,255,255,.35)';ctx.beginPath();ctx.ellipse(x-f*6,H0-3.4,3,1.1,0,0,7);ctx.fill();
+    if(!bk){ctx.fillStyle=WV.metal;ctx.strokeStyle=OL;ctx.lineWidth=.9;ctx.beginPath();ctx.arc(x+f*2,H0-1,1.7,0,7);fs();}}
   // ---- head (same size and place as before so hats and face gear still fit) ----
   ctx.lineWidth=1.5;ctx.strokeStyle=OL;ctx.fillStyle=L.skin;ctx.beginPath();ctx.roundRect(x-2.6,by-18.5,5.2,4,1.5);fs();scarfWrap();
   if(bk){backLayer();ctx.fillStyle=hair;ctx.strokeStyle=OL;ctx.lineWidth=1.5;ctx.beginPath();ctx.ellipse(x,hy,12.8,12.3,0,0,7);fs();
