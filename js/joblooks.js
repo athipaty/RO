@@ -76,7 +76,7 @@ const JOB_LOOK={
   bulwark:{h:['helm',{c:'#9aa3b0',t:'#e8c25a',visor:1}],b:[['shield',{c:'#7d8796',t:'#e8c25a'}]]},
   ravager:{h:['helm',{c:'#5a2a24',t:'#3a2a24',horns:'#e8dcc0'}],s:[['spikes',{c:'#4a2a24',t:'#d8d0c0'}]],b:[['cape',{c:'#7a1e18',t:'#2a1410'}]]},
   runeguard:{h:['helm',{c:'#5a6a8a',t:'#9fb0c8',rune:'#7fd3ff'}],s:[['runes',{c:'#7fd3ff'}]]},
-  stormcaller:{h:['wizard',{c:'#2e4fa8',t:'#9fe0ff',star:'#ffffff'}]}, // (v1.70.0) no lightning sparks beside it
+  stormcaller:{h:['wizard',{c:'#22306e',t:'#e8d080',star:'#ffe9a8'}]}, // (v2.0.17) dark blue with gold, like the robe // (v1.70.0) no lightning sparks beside it
   hexweaver:{h:['hood',{c:'#3a2456',gem:'#c58cff'}]}, // (v1.70.0) no void orb beside it
   chronomancer:{h:['hourglass',{c:'#c8a040',sand:'#fff0a0'}],b:[['clock',{c:'#e8c25a',t:'#fff0a0'}]]},
   sharpshooter:{h:['cap',{c:'#2f5a4a',feather:'#e0c070'}],b:[['cape',{c:'#2f6a5a',t:'#e0c070'}]]},
@@ -88,7 +88,7 @@ const JOB_LOOK={
   aegislord:{h:['helm',{c:'#e0c060',t:'#fff0b0',visor:1,crest:'#4a6ab8'}],b:[['wings',{c:'#e8e0c8',t:'#ffd76a'}],['shield',{c:'#c8a040',t:'#fff0b0'}]],aura:'#ffd76a'},
   warbringer:{h:['helm',{c:'#3a1410',t:'#6a2a24',horns:'#f4e6c4'}],s:[['spikes',{c:'#2a1410',t:'#ffb36a'}]],b:[['cape',{c:'#5a0e0a',t:'#ffb36a',long:1}]],aura:'#ff6a3a'},
   runelord:{h:['helm',{c:'#2e3a5a',t:'#bfefff',rune:'#bfefff',crest:'#7fd3ff'}],s:[['runes',{c:'#bfefff',n:5}]],b:[['cape',{c:'#2e3a5a',t:'#bfefff',long:1}]],aura:'#7fd3ff'},
-  tempestsage:{h:['wizard',{c:'#24408e',t:'#bfefff',star:'#bfefff',tall:1}],s:[['sparks',{c:'#bfefff'}]],b:[['cape',{c:'#24408e',t:'#bfefff',long:1}]],aura:'#9fe0ff'},
+  tempestsage:{h:['wizard',{c:'#4a2478',t:'#f0c040',star:'#ffe9a8',tall:1}],s:[['sparks',{c:'#ffe9a8'}]],aura:'#c89aff'}, // (v2.0.17) purple and gold, no long cape
   voidcaller:{h:['hood',{c:'#22122e',gem:'#e0a8ff'}],s:[['orb',{c:'#140a1c',t:'#e0a8ff',big:1}]],b:[['wings',{c:'#2e1a48',t:'#e0a8ff'}]],aura:'#b070ff'},
   timeweaver:{h:['hourglass',{c:'#e8c25a',sand:'#ffffff'}],b:[['clock',{c:'#fff0a0',t:'#ffffff',big:1}],['cape',{c:'#3a2e18',t:'#fff0a0',long:1}]],aura:'#fff0a0'},
   deadeye:{h:['cap',{c:'#1f4a40',feather:'#ffe08a'}],b:[['quiver',{c:'#3a2a1a',t:'#ffe08a'}],['cape',{c:'#1f4a40',t:'#ffe08a',long:1}]],aura:'#ffe08a'},

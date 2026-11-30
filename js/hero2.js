@@ -64,6 +64,11 @@ const WARDEN_LOOKS={
   deadeye:{kit:'sword',marksman:1,hoodUp:1,mask:'#1c1e24',shirt:'#2a2e34',sleeve:'#2a2e34',pant:'#1e2026',boot:'#16181c',glove:'#16181c',leather:'#3a2a20',belt:'#16181c',metal:'#e8c25a',cape:'#1c1e24',trim:'#e8c25a'},
   /* (v2.0.16, the user's description, the male look on every build) the Arcanist is the classic mage: a brown capelet
      over a white cape, a simple brown shirt, a brown leather belt, red trousers and brown shoes */
+  /* (v2.0.17, the user's descriptions, the male looks) Stormcaller = the wizard: a dark-blue robe with long sleeves and gold
+     cuffs, a layered shoulder mantle with gold trim, a belt with a charm, a long flowing robe, dark boots (the pointed hat
+     comes from js/joblooks.js); Tempest Sage = the high wizard: a purple robe with a dark-blue front panel, glowing gold trim */
+  stormcaller:{kit:'wiz',robe:'#2a3a8a',sleeve:'#2a3a8a',capelet:'#22306e',under:'#3a4ab0',trim:'#e8d080',metal:'#e8d080',boot:'#1a1a2a',pant:'#1a1a2a',layered:1},
+  tempestsage:{kit:'wiz',robe:'#5a2e8a',sleeve:'#5a2e8a',capelet:'#3e1e66',under:'#22306e',trim:'#f0c040',metal:'#f0c040',boot:'#1a1a2a',pant:'#1a1a2a',layered:1,panel:'#22306e',glow:1},
   arcanist:{kit:'sword',mage:1,male:1,low:1,shirt:'#6a4428',sleeve:'#6a4428',pant:'#a8322a',boot:'#5a3a22',leather:'#6b4423',belt:'#4a2e1a',metal:'#c8a868',cape:'#f2eee4',capelet:'#8a6038',trim:'#c8a868'},
   /* (v2.0.7, user request) the Ravager is the knight too: darker steel, a blood-red tabard, the same split cape */
   ravager:{kit:'knight',steel:'#9aa2ae',steel2:'#646c78',cloth:'#7a1418',trim:'#c8a050',crest:'#9a1a1e',pz:.8,boot:'#646c78',sleeve:'#646c78',cape:true,capeStyle:'split'},
@@ -78,7 +83,7 @@ function drawHuman2(x,y,body,hair,face,walk,opt={}){
   const L=opt.look||{style:0,eye:'#5a3a22',skin:'#f6d6b8',seed:0};hair=L.hair||hair;
   const SHO=opt.shoes&&typeof ITEMS!=='undefined'&&ITEMS[opt.shoes]&&ITEMS[opt.shoes].type==='shoes'?ITEMS[opt.shoes]:null; // (v1.53.0) worn shoes colour the boots
   const f=face<0?-1:1,out=HERO2_DRESS[opt.outfit]?opt.outfit:'npc',D=HERO2_DRESS[out],OL='#2a1c14',st=L.style|0,bk=!!opt.back,sd=L.seed||0;
-  const WV=(out==='warden'||out==='ranger'||out==='arcanist')&&WARDEN_V2?WARDEN_LOOKS[opt.cls]||null:null,wv2=!!WV,KN=wv2&&WV.kit==='knight',SW=wv2&&WV.kit==='sword',SWF=SW&&!WV.male&&((L.body|0)===2||(L.body|0)===4),FORT=wv2&&WV.kit==='fort',BERS=wv2&&WV.kit==='bers',RUNE=wv2&&WV.kit==='rune',GOLD=WV?WV.trim:'',STEEL=WV?WV.steel:'',STEEL2=WV?WV.steel2:'',RED=WV?WV.cloth:'';
+  const WV=(out==='warden'||out==='ranger'||out==='arcanist')&&WARDEN_V2?WARDEN_LOOKS[opt.cls]||null:null,wv2=!!WV,KN=wv2&&WV.kit==='knight',SW=wv2&&WV.kit==='sword',SWF=SW&&!WV.male&&((L.body|0)===2||(L.body|0)===4),FORT=wv2&&WV.kit==='fort',BERS=wv2&&WV.kit==='bers',RUNE=wv2&&WV.kit==='rune',WZ=wv2&&WV.kit==='wiz',GOLD=WV?WV.trim:'',STEEL=WV?WV.steel:'',STEEL2=WV?WV.steel2:'',RED=WV?WV.cloth:'';
   const glow=(fn)=>{if(WV&&WV.glow){ctx.save();ctx.shadowColor=WV.trim;ctx.shadowBlur=6;fn();ctx.restore();}else fn();};
   const G=opt.gait||{leg:1,bob:1,arm:1},wk=walk?Math.sin(walk*12):0,bob=walk?Math.abs(wk)*1.4*G.bob:0,br=walk||opt.sit?0:Math.sin(now*2.2+sd),sit=opt.sit?7:0;
   /* breathing: the whole body rises and settles a little (feet stay on the ground), the head follows a beat later */
@@ -86,7 +91,7 @@ function drawHuman2(x,y,body,hair,face,walk,opt={}){
   const by=y-9-bob+(opt.sit&&opt.sitPose&&opt.sitPose.hip!==undefined?opt.sitPose.hip+1:sit)-breath,hy=by-20-Math.sin(now*2.2+sd-.6)*.2,robe=(out==='arcanist'||out==='cleric')&&!(WV&&WV.kit==='sword')&&!(WARDEN_V2&&typeof OUTFITS!=='undefined'&&OUTFITS[out]&&OUTFITS[out][opt.cls]&&OUTFITS[out][opt.cls].legs),bw=BUILD_W[L.body|0]||1;LAST_HY=hy;
   // the Arcanist family's outfits are drawn by js/outfits.js (outfitPart); V hands it what it needs
   const AK=WARDEN_V2&&typeof OUTFITS!=='undefined'&&OUTFITS[out]?OUTFITS[out][opt.cls]||null:null;
-  const top=AK?(AK.robe||AK.body):SW?WV.shirt:out==='cleric'?'#f4efe2':body,dark=hero2Shade(top,-38),lite=hero2Shade(top,30);
+  const top=AK?(AK.robe||AK.body):SW?WV.shirt:WZ?WV.robe:out==='cleric'?'#f4efe2':body,dark=hero2Shade(top,-38),lite=hero2Shade(top,30);
   if(!HERO2_HI)shadow(x,y,12);ctx.lineJoin='round';ctx.lineCap='round';ctx.lineWidth=1.5;ctx.strokeStyle=OL;
   const fs=()=>{ctx.fill();ctx.stroke();};
   const sway=Math.sin(now*3+sd)*1.2+wk*1.5;
@@ -400,7 +405,12 @@ function drawHuman2(x,y,body,hair,face,walk,opt={}){
   arm(-backArm);
   if(SW&&WV.master){for(const k of [-1,1]){ctx.save();ctx.translate(x+k*9.4*bw,by-11);ctx.rotate(k*.35);ctx.fillStyle=WV.leather;ctx.strokeStyle=OL;ctx.lineWidth=1.1;ctx.beginPath();ctx.ellipse(0,0,4.6,3,0,Math.PI,0);ctx.lineTo(4.6,.8);ctx.quadraticCurveTo(0,2.2,-4.6,.8);ctx.closePath();fs();
     glow(()=>{ctx.strokeStyle=WV.metal;ctx.lineWidth=1;ctx.beginPath();ctx.ellipse(0,0,4.6,3,0,Math.PI,0);ctx.stroke();});ctx.restore();}}
-  if(SW&&!WV.archer&&!WV.hunter&&!WV.sniper&&!WV.marksman){const T0=by-11,H0=by-4.2+(walk?Math.abs(wk)*.7:0),R=12.6*bw,rp=walk?.6:.15;ctx.fillStyle=WV.capelet||WV.cape;ctx.strokeStyle=OL;ctx.lineWidth=1.3;ctx.beginPath();ctx.moveTo(x-6,T0);ctx.quadraticCurveTo(x-R,T0,x-R,H0-1);
+  if(WZ&&WV.panel&&!bk){ctx.fillStyle=WV.panel;ctx.strokeStyle=OL;ctx.lineWidth=1.1;ctx.beginPath();ctx.moveTo(x-3,by-1);ctx.lineTo(x+3,by-1);ctx.lineTo(x+4.4,y-2.4);ctx.lineTo(x-4.4,y-2.4);ctx.closePath();ctx.fill();ctx.stroke();
+    glow(()=>{ctx.strokeStyle=WV.trim;ctx.lineWidth=.9;ctx.beginPath();ctx.moveTo(x-2.6,by);ctx.lineTo(x-3.8,y-3);ctx.moveTo(x+2.6,by);ctx.lineTo(x+3.8,y-3);ctx.stroke();ctx.fillStyle=WV.trim;ctx.beginPath();ctx.moveTo(x,by+1.5);ctx.lineTo(x+1.4,by+3.4);ctx.lineTo(x,by+5.3);ctx.lineTo(x-1.4,by+3.4);ctx.closePath();ctx.fill();});}
+  if(WZ&&WV.layered){const R2=13.6*bw,H2=by-1.6;ctx.fillStyle=WV.under;ctx.strokeStyle=OL;ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(x-7,by-11);ctx.quadraticCurveTo(x-R2,by-11,x-R2,H2-1);
+    for(let i=1;i<8;i++){const u=i/8;ctx.lineTo(x-R2+u*2*R2,H2+(i%2?1.8:0)+Math.sin(u*Math.PI)*1.2+(walk?Math.sin(now*9+i)*.5:0));}ctx.lineTo(x+R2,H2-1);ctx.quadraticCurveTo(x+R2,by-11,x+7,by-11);ctx.closePath();ctx.fill();ctx.stroke();
+    glow(()=>{ctx.strokeStyle=WV.trim;ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(x-R2+1,H2-.4);ctx.quadraticCurveTo(x,H2+2.8,x+R2-1,H2-.4);ctx.stroke();});}
+  if((SW||WZ)&&!WV.archer&&!WV.hunter&&!WV.sniper&&!WV.marksman){const T0=by-11,H0=by-4.2+(walk?Math.abs(wk)*.7:0),R=12.6*bw,rp=walk?.6:.15;ctx.fillStyle=WV.capelet||WV.cape;ctx.strokeStyle=OL;ctx.lineWidth=1.3;ctx.beginPath();ctx.moveTo(x-6,T0);ctx.quadraticCurveTo(x-R,T0,x-R,H0-1);
     for(let i=1;i<8;i++){const u=i/8;ctx.lineTo(x-R+u*2*R,H0+(i%2?1.6:0)+Math.sin(u*Math.PI)*1.2+Math.sin(now*(walk?9:2.5)+i)*rp);}ctx.lineTo(x+R,H0-1);ctx.quadraticCurveTo(x+R,T0,x+6,T0);ctx.closePath();fs();
     ctx.strokeStyle=WV.trim;ctx.lineWidth=1.1;ctx.beginPath();ctx.moveTo(x-R+1,H0-.6);ctx.quadraticCurveTo(x,H0+2.6,x+R-1,H0-.6);ctx.stroke();
     ctx.fillStyle='rgba(255,255,255,.35)';ctx.beginPath();ctx.ellipse(x-f*6,H0-3.4,3,1.1,0,0,7);ctx.fill();

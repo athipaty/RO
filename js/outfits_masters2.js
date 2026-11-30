@@ -14,7 +14,7 @@
      Longshot      frontier marksman: a red-striped poncho over one shoulder, a bullet bandolier, spurs
      Blastmaster   demolition: a soot-black vest with orange hazard stripes, a belt of red dynamite, one padded glove */
 const MASTER2_LOOKS={
-  tempestsage:{fam:'master2',kit:'storm',robe:'#2e3038',robe2:'#1e2026',under:'#5a5e6a',sleeve:'#2e3038',metal:'#ffd84a',glow:'#ffe23a',belt:'#1a1a20',boot:'#1a1a20',cuff:'#ffe23a'},
+  tempestsage_v1:{fam:'master2',kit:'storm',robe:'#2e3038',robe2:'#1e2026',under:'#5a5e6a',sleeve:'#2e3038',metal:'#ffd84a',glow:'#ffe23a',belt:'#1a1a20',boot:'#1a1a20',cuff:'#ffe23a'},
   voidcaller:{fam:'master2',kit:'void',robe:'#ece6da',sleeve:'#ece6da',sleeve2:'#16161c',ink:'#16161c',crystal:'#22222c',glow:'#3ae8c8',chain:'#a8b0b8',boot:'#16161c',cuff:'#3ae8c8'},
   dawnknight:{fam:'master2',kit:'dawn',robe:'#7a1a2a',under:'#1a1416',sleeve:'#7a1a2a',bronze:'#c8803a',bronze2:'#8a5424',glow:'#ff9a3a',metal:'#c8803a',boot:'#1a1416',cuff:'#c8803a'},
   starseer:{fam:'master2',kit:'star',robe:'#14141e',robe2:'#08080e',sleeve:'#14141e',gold:'#e8c060',silver:'#e8c060',boot:'#14141e',cuff:'#e8c060'},
