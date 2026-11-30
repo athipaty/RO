@@ -28,10 +28,10 @@ const WARDEN_LOOKS={
   warden:{kit:'sword',shirt:'#7a5232',sleeve:'#6a4428',pant:'#6a4428',boot:'#5a3a22',glove:'#5a3a22',leather:'#8a5a32',belt:'#4a2e1a',metal:'#b8bec8',cape:'#ece6d6',trim:'#8a5a32',steel:'#b8bec8',steel2:'#8e96a3'},
   warden_plate:{kit:'knight',steel:'#c3cad4',steel2:'#8e96a3',cloth:'#a8281e',trim:'#e8b84a',crest:'#e8b84a',pz:.7,thin:1,boot:'#8e96a3',sleeve:'#8e96a3'},
   /* (v2.0.6, user request) Bulwark = the holy defender: white-silver plate, a red cross on the breastplate, a long red cape */
-  bulwark:{kit:'fort',steel:'#eef1f6',steel2:'#b4bcc8',cloth:'#a3242a',trim:'#e8c25a',boot:'#b4bcc8',sleeve:'#dfe4ec',pant:'#6a7280',cape:true,cross:'#c8202a'},
+  bulwark:{kit:'fort',steel:'#eef1f6',steel2:'#b4bcc8',cloth:'#a3242a',trim:'#e8c25a',boot:'#b4bcc8',sleeve:'#dfe4ec',pant:'#6a7280',cape:true,capeStyle:'holy',capeCol:'#f2efe6',cross:'#c8202a'},
   /* (v2.0.6, user request) Warbringer = the knight: steel plate, a crimson tabard and crest, a long cape; the barbarian look
      it wore since v1.68.0 is kept as warbringer_bers */
-  warbringer:{kit:'knight',steel:'#b4bcc8',steel2:'#7c8592',cloth:'#8a1a20',trim:'#e8b84a',crest:'#c8302a',pz:.9,boot:'#7c8592',sleeve:'#7c8592',cape:true},
+  warbringer:{kit:'knight',steel:'#b4bcc8',steel2:'#7c8592',cloth:'#8a1a20',trim:'#e8b84a',crest:'#c8302a',pz:.9,boot:'#7c8592',sleeve:'#7c8592',cape:true,capeStyle:'split'},
   warbringer_bers:{kit:'bers', // (v1.68.0) swapped: the Warbringer wears the barbarian look, the Ravager the black iron (js/outfits_warden.js)
    leather:'#5a3a26',fur:'#6e4e32',iron:'#5c616a',cloth:'#7a1a12',trim:'#c8b890',boot:'#3a2a1c',pant:'#4a3426'},
   runeguard:{kit:'rune',coat:'#22365e',steel:'#c4d4e6',trim:'#7fd3ff',boot:'#1e2236',sleeve:'#22365e',pant:'#2a2e48'},
@@ -75,7 +75,23 @@ function drawHuman2(x,y,body,hair,face,walk,opt={}){
     if(st===2){ctx.beginPath();ctx.ellipse(bk?x:x-f*13,hy+(bk?7:3)+Math.sin(now*4+sd)*.8,4.5,10,f*.35+sway*.04,0,7);fs();}
     if(st===3)for(const k of [-1,1]){ctx.beginPath();ctx.ellipse(x+k*14,hy+5+Math.sin(now*4+k)*.8,4.5,10.5,k*-.25+sway*.03,0,7);fs();}
     if(st===6&&bk){for(let i=0;i<4;i++){ctx.beginPath();ctx.ellipse(x+Math.sin(now*3+i)*.6,hy+9+i*4.2,3.6-i*.3,2.8,0,0,7);fs();}}
-    if((KN||FORT)&&WV.cape){const cl=x-16-f*3+sway*1.3,cr=x+16-f*3+sway*1.3;ctx.fillStyle=RED; /* (v1.67.1) first jobs wear nothing behind */ctx.beginPath();ctx.moveTo(x-9*bw,by-15);ctx.lineTo(x+9*bw,by-15);ctx.quadraticCurveTo(x+14-f*2,by-2,cr,y+1.5);
+    /* (v2.0.6) two different capes: the crusader's (capeStyle 'holy') is white with a red lining and a red cross, heavy and
+       slow; the knight's ('split') is crimson with a split, ragged hem that flutters fast and streams back while walking */
+    if((KN||FORT)&&WV.cape&&WV.capeStyle==='holy'&&!opt.sit){const run=walk?Math.abs(wk):0,sw2=sway*.55,blow=walk?2+run:0,cl=x-15.5-f*(2.5+blow)+sw2,cr=x+15.5-f*(2.5+blow)+sw2,hem=y+2+Math.sin(now*(walk?5:1.8))*.5;
+      const body=(off,col)=>{ctx.fillStyle=col;ctx.beginPath();ctx.moveTo(x-9*bw,by-15);ctx.lineTo(x+9*bw,by-15);ctx.quadraticCurveTo(x+14-f*2,by-2,cr+off,hem);
+        ctx.quadraticCurveTo(x+sw2*.5-f*2,hem+3.2,cl-off,hem);ctx.quadraticCurveTo(x-14-f*2,by-2,x-9*bw,by-15);ctx.closePath();fs();};
+      ctx.strokeStyle=OL;ctx.lineWidth=1.4;body(1.2,WV.cloth);body(-.6,WV.capeCol||'#f2efe6');
+      glow(()=>{ctx.strokeStyle=GOLD;ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(cl+1.5,hem-1);ctx.quadraticCurveTo(x+sw2*.5-f*2,hem+1.8,cr-1.5,hem-1);ctx.stroke();});
+      const cx=x-f*2+sw2*.6,cy=(by+y)/2+1;ctx.fillStyle=WV.cross||WV.cloth;ctx.strokeStyle=OL;ctx.lineWidth=.9;ctx.beginPath();ctx.rect(cx-1.4,cy-5.5,2.8,10);ctx.rect(cx-4.5,cy-2.6,9,2.8);ctx.fill();
+      ctx.strokeStyle='rgba(0,0,0,.14)';ctx.lineWidth=1;for(const k of [-6,6]){ctx.beginPath();ctx.moveTo(x+k,by-10);ctx.lineTo(x+k*1.3-f*3+sw2,y-1);ctx.stroke();}ctx.lineWidth=1.5;ctx.strokeStyle=OL;}
+    else if((KN||FORT)&&WV.cape&&WV.capeStyle==='split'&&!opt.sit){const run=walk?Math.abs(wk):0,blow=walk?4+run*3:0,fq=walk?11:4,am=walk?1.8:.7,cl=x-16-f*(3+blow)+sway*1.4,cr=x+16-f*(3+blow)+sway*1.4,lift=run*2;
+      const tip=(k,ph)=>y+3-lift+Math.sin(now*fq+ph)*am,notch=x-f*(3+blow)+sway*1.4;
+      ctx.fillStyle=RED;ctx.strokeStyle=OL;ctx.lineWidth=1.4;ctx.beginPath();ctx.moveTo(x-9*bw,by-15);ctx.lineTo(x+9*bw,by-15);ctx.quadraticCurveTo(x+14-f*2,by-2,cr,tip(1,0));
+      ctx.lineTo(cr-3.5,tip(1,1)-1.6);ctx.lineTo(cr-6.5,tip(1,2)+.8);ctx.lineTo(notch+1.5,y-4-lift*.5+Math.sin(now*fq+3)*am*.5);ctx.lineTo(notch-1.5,y-4-lift*.5+Math.sin(now*fq+3.4)*am*.5);
+      ctx.lineTo(cl+6.5,tip(-1,4)+.8);ctx.lineTo(cl+3.5,tip(-1,5)-1.6);ctx.lineTo(cl,tip(-1,6));ctx.quadraticCurveTo(x-14-f*2,by-2,x-9*bw,by-15);ctx.closePath();fs();
+      ctx.strokeStyle=hero2Shade(RED,-45);ctx.lineWidth=1;for(const k of [-7,-2.5,2.5,7]){ctx.beginPath();ctx.moveTo(x+k*.8,by-11);ctx.lineTo(x+k*1.25-f*(3+blow*.8)+sway*1.3,y-1-lift);ctx.stroke();}
+      glow(()=>{ctx.strokeStyle=GOLD;ctx.lineWidth=1.3;ctx.beginPath();ctx.moveTo(x-9*bw,by-14.4);ctx.lineTo(x+9*bw,by-14.4);ctx.stroke();});ctx.lineWidth=1.5;ctx.strokeStyle=OL;}
+    else if((KN||FORT)&&WV.cape){const cl=x-16-f*3+sway*1.3,cr=x+16-f*3+sway*1.3;ctx.fillStyle=RED; /* (v1.67.1) first jobs wear nothing behind */ctx.beginPath();ctx.moveTo(x-9*bw,by-15);ctx.lineTo(x+9*bw,by-15);ctx.quadraticCurveTo(x+14-f*2,by-2,cr,y+1.5);
       if(WV.ragged){for(let i=1;i<8;i++){const u=i/8,xx=cr+(cl-cr)*u;ctx.lineTo(xx,y+(i%2?-3.5:2.2)+Math.sin(now*5+i)*.5);}ctx.lineTo(cl,y+1.5);}
       else{ctx.lineTo(cr-6,y+.2);ctx.lineTo(x+(cr-x)*.35,y+2);ctx.lineTo(x+(cl-x)*.35,y+2);ctx.lineTo(cl+6,y+.2);ctx.lineTo(cl,y+1.5);}ctx.quadraticCurveTo(x-14-f*2,by-2,x-9*bw,by-15);ctx.closePath();fs();
       if(!WV.ragged)glow(()=>{ctx.strokeStyle=GOLD;ctx.lineWidth=1.7;ctx.beginPath();ctx.moveTo(x+12.5-f*2,by-4);ctx.quadraticCurveTo(x+14.5-f*2,by+3,cr-.6,y);ctx.moveTo(x-12.5-f*2,by-4);ctx.quadraticCurveTo(x-14.5-f*2,by+3,cl+.6,y);ctx.stroke();});
