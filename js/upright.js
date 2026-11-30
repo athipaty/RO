@@ -8,7 +8,7 @@
         and the region card goes after 3 s (calm.js)
      4. Menu, Auto and Sit leave the middle of the right edge (where they covered people and their names) for a row
         at the top right, under the map and the online badge; the buff icons go under that row
-     5. empty "+" slots in the ring around Attack are smaller and fainter, so the filled ones stand out (still tappable)
+     5. empty "+" slots in the ring around Attack are fainter, so the filled ones stand out (still tappable; same size and place)
    Sideways and on a computer nothing changes. */
 const UPR={on:false};
 function uprPlace(){
@@ -58,6 +58,7 @@ body.touchui.thumbq #zoneCard{top:calc(env(safe-area-inset-top) + 27vh)}
 body.touchui.thumbq #achToast{top:calc(env(safe-area-inset-top) + 27vh)!important}
 /* 4. Menu, Auto and Sit at the top right */
 body.thumbq #actions>.act.uprTop:active{transform:scale(.94)!important}
-/* 5. empty slots in the ring: smaller and fainter */
-body.thumbq #hotbar .slot.empty{scale:.72;opacity:.5!important}
+/* 5. empty slots in the ring: fainter. (v1.97.1) Not smaller any more: a CSS scale also shrank each slot's offset from
+   Attack, so an empty page pulled the ring inward and the page button jumped. Every page now has the same ring. */
+body.thumbq #hotbar .slot.empty{opacity:.5!important}
 body.thumbq #hotbar .slot.empty:active{opacity:.85!important}`;document.head.appendChild(st);}

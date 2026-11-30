@@ -38,6 +38,10 @@ module.exports = async t => {
       for (let i = 0; i < 8; i++) buff('t' + i, 'Test ' + i, 60, {}); await new Promise(r => setTimeout(r, 700)); hpPlace(); const c = b.style.left + ',' + b.style.top;
       for (let i = 0; i < 8; i++) delete P.buffs['t' + i]; return { a, c, shown: !b.hidden }; });
     t.ok(hp.shown && hp.a === hp.c, `the shortcut-page button stays where it was (${JSON.stringify(hp)})`);
+    // (v1.97.1) the ring and the page button look the same on every page, empty or not
+    const pages = await ev(async () => { const out = []; for (const pg of [0, 1, 2, 0]) { hpSet(pg); await new Promise(r => setTimeout(r, 300)); hpPlace();
+      const b = document.getElementById('hotPage'); out.push(b.style.left + ',' + b.style.top + '|' + [...document.querySelectorAll('#hotbar .slot')].filter(e => e.getBoundingClientRect().width > 0).map(e => { const r = e.getBoundingClientRect(); return Math.round(r.left + r.width / 2) + ',' + Math.round(r.top + r.height / 2); }).join(' ')); } return out; });
+    t.ok(pages.every(p => p === pages[0]), `the page button and the ring do not move between pages (${pages.join(' / ')})`);
     // slopes repaint after the graphics reset
     const hill = await ev(async () => { enterZone('meadow'); await new Promise(r => setTimeout(r, 1500)); const L = Z.lvd; if (!L || !L.feats.length) return { none: true };
       const before = L.feats.some(f => f.pic); document.dispatchEvent(new Event('visibilitychange')); const cleared = L.feats.every(f => !f.pic);
