@@ -74,7 +74,7 @@ function bowLean(k){return bowPose(typeof P!=='undefined'?P:null,k);}
 const WALK_GAIT={
   warden:{rate:.8,leg:1.25,bob:1.7,arm:1.1,roll:.05,lean:.02,lift:0},   // a heavy stomp
   arcanist:{rate:.85,leg:.45,bob:.3,arm:.5,roll:0,lean:0,lift:1.2},     // a light glide
-  ranger:{rate:1.25,leg:.9,bob:.9,arm:1.1,roll:0,lean:.07,lift:0},      // quick, light steps
+  ranger:{rate:1.3,leg:1.05,bob:1.35,arm:1.2,roll:0,lean:.08,lift:0},   // quick, light, springy steps (v2.0.12: the classic archer's bounce)
   cleric:{rate:.9,leg:.75,bob:.6,arm:.6,roll:0,lean:0,lift:0}};         // calm and upright
 const GAIT_PLAIN={rate:1,leg:1,bob:1,arm:1,roll:0,lean:0,lift:0};
 function walkGait(cls){const fam=typeof baseOf==='function'?baseOf(cls):null;return WALK_GAIT[fam]||GAIT_PLAIN;}
