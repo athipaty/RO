@@ -50,7 +50,10 @@ const WARDEN_LOOKS={
      fitted sleeveless green top with a high neck (bare shoulders), long brown arm guards to the elbows, a leather belt
      with pouches, a short layered green skirt, brown thigh-high stockings, brown boots and a quiver. Hair stays the
      player's own. */
-  skywarden:{kit:'sword',hunter:1,master:1,shirt:'#5a3a22',sleeve:'#ffffff',pant:'#4a3020',boot:'#3a2414',glove:'#4a3020',leather:'#6a4428',belt:'#3a2416',metal:'#e8c25a',jacket:'#ffffff',jtrim:'#e8c25a',cape:'#ffffff',featherTip:'#5aa8e0',trim:'#e8c25a'},
+  /* (v2.0.14, the user's description, in the Falconer's colours) fitted brown leather armour with gold decorations, a
+     reinforced chest and elegant shoulder guards, a long white cape split at the back with a gold edge, a layered skirt with
+     thigh guards and tall armoured boots; the quiver, the sky falcon and the aura stay */
+  skywarden:{kit:'knight',steel:'#8a5e38',steel2:'#5a3a22',cloth:'#f4f1ea',trim:'#e8c25a',crest:'#e8c25a',pz:.85,glow:1,boot:'#5a3a22',sleeve:'#6a4428',pant:'#4a3020',cape:true,capeStyle:'split',capeLong:1},
   falconer:{kit:'sword',hunter:1,shirt:'#6a4428',sleeve:'#f4f1ea',pant:'#6a4428',boot:'#5a3a22',glove:'#6a4428',leather:'#7a5432',belt:'#4a2e1a',metal:'#c8a868',jacket:'#f4f1ea',cape:'#8a6a44',trim:'#c8a868'},
   /* (v2.0.12) light archers now, not the knight's shape: the Sharpshooter a marksman in a teal cloak and a leather vest; the
      Deadeye its dark master, the hood up and a mask over the lower face */
@@ -123,9 +126,9 @@ function drawHuman2(x,y,body,hair,face,walk,opt={}){
       const cx=x-f*2+sw2*.6,cy=by-3;ctx.fillStyle=WV.cross||WV.cloth;ctx.strokeStyle=OL;ctx.lineWidth=.9;ctx.beginPath();ctx.rect(cx-1.2,cy-4.5,2.4,8);ctx.rect(cx-3.6,cy-2.2,7.2,2.4);ctx.fill();
       ctx.strokeStyle='rgba(0,0,0,.14)';ctx.lineWidth=1;for(const k of [-6,6]){ctx.beginPath();ctx.moveTo(x+k,by-10);ctx.lineTo(x+k*1.3-f*3+sw2,by+3.5);ctx.stroke();}ctx.lineWidth=1.5;ctx.strokeStyle=OL;}
     else if((KN||FORT)&&WV.cape&&WV.capeStyle==='split'&&!opt.sit){const run=walk?Math.abs(wk):0,blow=walk?4+run*3:0,fq=walk?11:4,am=walk?1.8:.7,cl=x-16-f*(3+blow)+sway*1.4,cr=x+16-f*(3+blow)+sway*1.4,lift=run*2;
-      const tip=(k,ph)=>by+6.5-lift+Math.sin(now*fq+ph)*am,notch=x-f*(3+blow)+sway*1.4;
+      const tip=(k,ph)=>(WV.capeLong?y+1.5:by+6.5)-lift+Math.sin(now*fq+ph)*am,notch=x-f*(3+blow)+sway*1.4;
       ctx.fillStyle=RED;ctx.strokeStyle=OL;ctx.lineWidth=1.4;ctx.beginPath();ctx.moveTo(x-9*bw,by-15);ctx.lineTo(x+9*bw,by-15);ctx.quadraticCurveTo(x+14-f*2,by-2,cr,tip(1,0));
-      ctx.lineTo(cr-3.5,tip(1,1)-1.6);ctx.lineTo(cr-6.5,tip(1,2)+.8);ctx.lineTo(notch+1.5,by+1-lift*.5+Math.sin(now*fq+3)*am*.5);ctx.lineTo(notch-1.5,by+1-lift*.5+Math.sin(now*fq+3.4)*am*.5);
+      ctx.lineTo(cr-3.5,tip(1,1)-1.6);ctx.lineTo(cr-6.5,tip(1,2)+.8);ctx.lineTo(notch+1.5,(WV.capeLong?by+5:by+1)-lift*.5+Math.sin(now*fq+3)*am*.5);ctx.lineTo(notch-1.5,(WV.capeLong?by+5:by+1)-lift*.5+Math.sin(now*fq+3.4)*am*.5);
       ctx.lineTo(cl+6.5,tip(-1,4)+.8);ctx.lineTo(cl+3.5,tip(-1,5)-1.6);ctx.lineTo(cl,tip(-1,6));ctx.quadraticCurveTo(x-14-f*2,by-2,x-9*bw,by-15);ctx.closePath();fs();
       ctx.strokeStyle=hero2Shade(RED,-45);ctx.lineWidth=1;for(const k of [-7,-2.5,2.5,7]){ctx.beginPath();ctx.moveTo(x+k*.8,by-11);ctx.lineTo(x+k*1.25-f*(3+blow*.8)+sway*1.3,by+3-lift);ctx.stroke();}
       glow(()=>{ctx.strokeStyle=GOLD;ctx.lineWidth=1.3;ctx.beginPath();ctx.moveTo(x-9*bw,by-14.4);ctx.lineTo(x+9*bw,by-14.4);ctx.stroke();});ctx.lineWidth=1.5;ctx.strokeStyle=OL;}
