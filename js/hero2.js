@@ -77,19 +77,19 @@ function drawHuman2(x,y,body,hair,face,walk,opt={}){
     if(st===6&&bk){for(let i=0;i<4;i++){ctx.beginPath();ctx.ellipse(x+Math.sin(now*3+i)*.6,hy+9+i*4.2,3.6-i*.3,2.8,0,0,7);fs();}}
     /* (v2.0.6) two different capes: the crusader's (capeStyle 'holy') is white with a red lining and a red cross, heavy and
        slow; the knight's ('split') is crimson with a split, ragged hem that flutters fast and streams back while walking */
-    if((KN||FORT)&&WV.cape&&WV.capeStyle==='holy'&&!opt.sit){const run=walk?Math.abs(wk):0,sw2=sway*.55,blow=walk?2+run:0,cl=x-15.5-f*(2.5+blow)+sw2,cr=x+15.5-f*(2.5+blow)+sw2,hem=y+2+Math.sin(now*(walk?5:1.8))*.5;
+    if((KN||FORT)&&WV.cape&&WV.capeStyle==='holy'&&!opt.sit){const run=walk?Math.abs(wk):0,sw2=sway*.55,blow=walk?2+run:0,cl=x-15.5-f*(2.5+blow)+sw2,cr=x+15.5-f*(2.5+blow)+sw2,hem=by+5.5+Math.sin(now*(walk?5:1.8))*.5;
       const body=(off,col)=>{ctx.fillStyle=col;ctx.beginPath();ctx.moveTo(x-9*bw,by-15);ctx.lineTo(x+9*bw,by-15);ctx.quadraticCurveTo(x+14-f*2,by-2,cr+off,hem);
         ctx.quadraticCurveTo(x+sw2*.5-f*2,hem+3.2,cl-off,hem);ctx.quadraticCurveTo(x-14-f*2,by-2,x-9*bw,by-15);ctx.closePath();fs();};
       ctx.strokeStyle=OL;ctx.lineWidth=1.4;body(1.2,WV.cloth);body(-.6,WV.capeCol||'#f2efe6');
       glow(()=>{ctx.strokeStyle=GOLD;ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(cl+1.5,hem-1);ctx.quadraticCurveTo(x+sw2*.5-f*2,hem+1.8,cr-1.5,hem-1);ctx.stroke();});
-      const cx=x-f*2+sw2*.6,cy=(by+y)/2+1;ctx.fillStyle=WV.cross||WV.cloth;ctx.strokeStyle=OL;ctx.lineWidth=.9;ctx.beginPath();ctx.rect(cx-1.4,cy-5.5,2.8,10);ctx.rect(cx-4.5,cy-2.6,9,2.8);ctx.fill();
-      ctx.strokeStyle='rgba(0,0,0,.14)';ctx.lineWidth=1;for(const k of [-6,6]){ctx.beginPath();ctx.moveTo(x+k,by-10);ctx.lineTo(x+k*1.3-f*3+sw2,y-1);ctx.stroke();}ctx.lineWidth=1.5;ctx.strokeStyle=OL;}
+      const cx=x-f*2+sw2*.6,cy=by-3;ctx.fillStyle=WV.cross||WV.cloth;ctx.strokeStyle=OL;ctx.lineWidth=.9;ctx.beginPath();ctx.rect(cx-1.2,cy-4.5,2.4,8);ctx.rect(cx-3.6,cy-2.2,7.2,2.4);ctx.fill();
+      ctx.strokeStyle='rgba(0,0,0,.14)';ctx.lineWidth=1;for(const k of [-6,6]){ctx.beginPath();ctx.moveTo(x+k,by-10);ctx.lineTo(x+k*1.3-f*3+sw2,by+3.5);ctx.stroke();}ctx.lineWidth=1.5;ctx.strokeStyle=OL;}
     else if((KN||FORT)&&WV.cape&&WV.capeStyle==='split'&&!opt.sit){const run=walk?Math.abs(wk):0,blow=walk?4+run*3:0,fq=walk?11:4,am=walk?1.8:.7,cl=x-16-f*(3+blow)+sway*1.4,cr=x+16-f*(3+blow)+sway*1.4,lift=run*2;
-      const tip=(k,ph)=>y+3-lift+Math.sin(now*fq+ph)*am,notch=x-f*(3+blow)+sway*1.4;
+      const tip=(k,ph)=>by+6.5-lift+Math.sin(now*fq+ph)*am,notch=x-f*(3+blow)+sway*1.4;
       ctx.fillStyle=RED;ctx.strokeStyle=OL;ctx.lineWidth=1.4;ctx.beginPath();ctx.moveTo(x-9*bw,by-15);ctx.lineTo(x+9*bw,by-15);ctx.quadraticCurveTo(x+14-f*2,by-2,cr,tip(1,0));
-      ctx.lineTo(cr-3.5,tip(1,1)-1.6);ctx.lineTo(cr-6.5,tip(1,2)+.8);ctx.lineTo(notch+1.5,y-4-lift*.5+Math.sin(now*fq+3)*am*.5);ctx.lineTo(notch-1.5,y-4-lift*.5+Math.sin(now*fq+3.4)*am*.5);
+      ctx.lineTo(cr-3.5,tip(1,1)-1.6);ctx.lineTo(cr-6.5,tip(1,2)+.8);ctx.lineTo(notch+1.5,by+1-lift*.5+Math.sin(now*fq+3)*am*.5);ctx.lineTo(notch-1.5,by+1-lift*.5+Math.sin(now*fq+3.4)*am*.5);
       ctx.lineTo(cl+6.5,tip(-1,4)+.8);ctx.lineTo(cl+3.5,tip(-1,5)-1.6);ctx.lineTo(cl,tip(-1,6));ctx.quadraticCurveTo(x-14-f*2,by-2,x-9*bw,by-15);ctx.closePath();fs();
-      ctx.strokeStyle=hero2Shade(RED,-45);ctx.lineWidth=1;for(const k of [-7,-2.5,2.5,7]){ctx.beginPath();ctx.moveTo(x+k*.8,by-11);ctx.lineTo(x+k*1.25-f*(3+blow*.8)+sway*1.3,y-1-lift);ctx.stroke();}
+      ctx.strokeStyle=hero2Shade(RED,-45);ctx.lineWidth=1;for(const k of [-7,-2.5,2.5,7]){ctx.beginPath();ctx.moveTo(x+k*.8,by-11);ctx.lineTo(x+k*1.25-f*(3+blow*.8)+sway*1.3,by+3-lift);ctx.stroke();}
       glow(()=>{ctx.strokeStyle=GOLD;ctx.lineWidth=1.3;ctx.beginPath();ctx.moveTo(x-9*bw,by-14.4);ctx.lineTo(x+9*bw,by-14.4);ctx.stroke();});ctx.lineWidth=1.5;ctx.strokeStyle=OL;}
     else if((KN||FORT)&&WV.cape){const cl=x-16-f*3+sway*1.3,cr=x+16-f*3+sway*1.3;ctx.fillStyle=RED; /* (v1.67.1) first jobs wear nothing behind */ctx.beginPath();ctx.moveTo(x-9*bw,by-15);ctx.lineTo(x+9*bw,by-15);ctx.quadraticCurveTo(x+14-f*2,by-2,cr,y+1.5);
       if(WV.ragged){for(let i=1;i<8;i++){const u=i/8,xx=cr+(cl-cr)*u;ctx.lineTo(xx,y+(i%2?-3.5:2.2)+Math.sin(now*5+i)*.5);}ctx.lineTo(cl,y+1.5);}
