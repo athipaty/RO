@@ -50,7 +50,9 @@ function hpPlace(){const on=hpPhone()&&running&&!!P;pageBtn.hidden=!on;if(!on)re
   const ck=W+'x'+H+'|'+Math.round(ax)+','+Math.round(ay);
   if(hpPlace.ck!==ck){hpPlace.ck=ck;const c=[];for(let x=W-8-S/2;x>W*.5;x-=8)for(let y=8+S/2;y<H-8-S/2;y+=8)c.push([x,y,(x-ax)*(x-ax)+(y-ay)*(y-ay)]);c.sort((a,b)=>a[2]-b[2]);hpPlace.cands=c;}
   let best=null;
-  for(const c of hpPlace.cands){const x=c[0],y=c[1];let ok=true;
+  /* (v1.99.4, user request) upright: the button sits ABOVE the shortcut ring, not between its slots */
+  let ringTop=1e9;if(document.body.classList.contains('thumbq'))for(const e of document.querySelectorAll('#hotbar .slot')){const r=e.getBoundingClientRect();if(r.width>2&&r.height>2)ringTop=Math.min(ringTop,r.top);}
+  for(const c of hpPlace.cands){const x=c[0],y=c[1];let ok=y+h<=ringTop-4;
     for(let i=0;i<busy.length;i++){const r=busy[i];if(!(x+h<=r.left||x-h>=r.right||y+h<=r.top||y-h>=r.bottom)){ok=false;break;}}
     if(ok){best=c;break;}}
   if(best){pageBtn.style.left=Math.round(best[0]-S/2)+'px';pageBtn.style.top=Math.round(best[1]-S/2)+'px';}}

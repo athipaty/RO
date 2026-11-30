@@ -36,7 +36,7 @@ const UPR_BOT={log:null,actions:null};
 function uprLift(){const hud=document.getElementById('hud'),on0=document.body.classList.contains('thumbq'),chat=document.body.classList.contains('chatopen');
   for(const id in UPR_BOT){const e=document.getElementById(id);if(!e)continue;
     const on=on0&&!(id==='log'&&chat);if(!on){if(UPR_BOT[id]!==null){e.style.removeProperty('bottom');UPR_BOT[id]=null;}continue;}
-    const gap=Math.max(14,Math.round(hud?hud.getBoundingClientRect().top:10)),v=gap+'px';
+    const gap=Math.max(14,Math.round(hud?hud.getBoundingClientRect().top:10))+(id==='log'?22:0),v=gap+'px'; /* (v1.99.4) the chat strip sits a little higher, off the phone's bottom edge */
     if(e.style.getPropertyValue('bottom')!==v||e.style.getPropertyPriority('bottom')!=='important'){e.style.setProperty('bottom',v,'important');UPR_BOT[id]=v;}}}
 
 setInterval(()=>{try{uprPlace();}catch(e){}},300);addEventListener('resize',()=>setTimeout(()=>{try{uprPlace();}catch(e){}},90));
