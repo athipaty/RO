@@ -8,7 +8,7 @@
    hairstyles (6 Braid, 7 Short). */
 /* HERO2_HI: set while a big portrait is drawn (portrait.js): extra detail that only shows at large size */
 let HERO2_HI=false;
-const HERO2_STYLE_NAMES=['Spiky','Long','Ponytail','Twin tails','Bob','Curly','Braid','Short','Top bun','Mohawk','Side sweep','Wavy','Wild mane','Hero fringe'];
+const HERO2_STYLE_NAMES=['Spiky','Long','Ponytail','Twin tails','Bob','Curly','Braid','Short','Top bun','Mohawk','Side sweep','Wavy','Wild mane','Hero fringe','Parted','Low tail'];
 const HERO2_DRESS={
   npc:{pant:'#4a3a2e',boot:'#3a2a20',trim:'#e8d8b0',belt:'#6b4423'},
   novice:{pant:'#5a4632',boot:'#4a3020',trim:'#efe2c0',belt:'#6b4423'},
@@ -51,7 +51,7 @@ function drawHuman2(x,y,body,hair,face,walk,opt={}){
       ta=a-f*.32*(1-mid*.4)+Math.sin(now*3+i+sd)*.02,tx=x+Math.cos(ta)*(R+l),ty=hy-1+Math.sin(ta)*(R+l);
       ctx.beginPath();ctx.moveTo(x+Math.cos(a-w)*R,hy-1+Math.sin(a-w)*R);ctx.quadraticCurveTo(x+Math.cos(a-w*.3)*(R+l*.55),hy-1+Math.sin(a-w*.3)*(R+l*.55),tx,ty);
       ctx.quadraticCurveTo(x+Math.cos(a+w*.6)*(R+l*.5),hy-1+Math.sin(a+w*.6)*(R+l*.5),x+Math.cos(a+w)*R,hy-1+Math.sin(a+w)*R);ctx.closePath();fs();}};
-  const CROWN={0:[6,8.5],12:[6,9],13:[5,7],1:[5,3],2:[5,3.2],3:[5,3],6:[5,3],7:[6,3.6],10:[5,3.2],11:[4,2.6]};
+  const CROWN={0:[6,8.5],12:[6,9],13:[5,7],14:[5,3.2],15:[5,3.6],1:[5,3],2:[5,3.2],3:[5,3],6:[5,3],7:[6,3.6],10:[5,3.2],11:[4,2.6]};
   // ---- back layer: long hair, tails, braid, cape, hood, quiver ----
   /* (v2.0.0) a scarf for novices and first jobs, in the job's colour: wrapped at the neck, two tails fluttering behind */
   const SCF=HERO2_SCARF[opt.cls]||null;
@@ -67,6 +67,8 @@ function drawHuman2(x,y,body,hair,face,walk,opt={}){
     if(st===1){ctx.beginPath();ctx.roundRect(x-12.5,hy-4,25,25,8);fs();}
     if(st===11){ctx.beginPath();ctx.roundRect(x-13,hy-4,26,27,9);fs();for(const k of [-1,1])for(let i=0;i<3;i++){ctx.beginPath();ctx.arc(x+k*12.5,hy+5+i*7+Math.sin(now*3+i+k)*.6,3.6,0,7);fs();}} // (v1.52.5) Wavy
     if(st===4){ctx.beginPath();ctx.roundRect(x-13.5,hy-6,27,17,8);fs();}
+    if(st===15){const tx=bk?x:x-f*10,s2=sway*.6;for(let i=0;i<5;i++){ctx.beginPath();ctx.ellipse(tx-(bk?0:f*i*2.6)+s2*i*.5,hy+9+i*5,4.6-i*.6,4.4,bk?0:-f*.5,0,7);fs();}
+      ctx.fillStyle='#2a3a6a';ctx.beginPath();ctx.ellipse(tx-(bk?0:f*1.2)+s2*.2,hy+11.5,3.6,1.6,bk?0:-f*.5,0,7);fs();ctx.fillStyle=hair;}
     if(st===12){const s2=sway*.5;ctx.beginPath();ctx.moveTo(x-13,hy-4);for(let i=0;i<=6;i++){const u=i/6,px=x-14+u*28-f*2,dn=hy+14+(i%2?-5:3)+Math.sin(u*3.1)*4;ctx.lineTo(px+s2-f*(i%2?0:2.5),dn);}ctx.lineTo(x+13,hy-4);ctx.closePath();fs();}
     if(st===2){ctx.beginPath();ctx.ellipse(bk?x:x-f*13,hy+(bk?7:3)+Math.sin(now*4+sd)*.8,4.5,10,f*.35+sway*.04,0,7);fs();}
     if(st===3)for(const k of [-1,1]){ctx.beginPath();ctx.ellipse(x+k*14,hy+5+Math.sin(now*4+k)*.8,4.5,10.5,k*-.25+sway*.03,0,7);fs();}
@@ -299,6 +301,10 @@ function drawHuman2(x,y,body,hair,face,walk,opt={}){
       if(st===7){ctx.lineTo(x-12,hy-4);ctx.quadraticCurveTo(x+f*2,hy-6.5,x+12,hy-4);}
       else{const sw=f*1.5;for(let i=0;i<5;i++){const px=x-13+i*5.2;ctx.lineTo(px+2.6+sw,hy-(i%2?2:5)+(st===4?1:0));ctx.lineTo(px+5.2,hy-6.5);}}
       ctx.lineTo(x+13,hy+2);}
+    else if(st===14){const sw=f*1,pt=x+f*1.2,lk=(x0,ya,tx,ty,x1)=>{ctx.quadraticCurveTo(x0+(tx-x0)*.35,ya+(ty-ya)*.75,tx,ty);ctx.quadraticCurveTo(x1-(x1-tx)*.15,ty-(ty-ya)*.5,x1,ya);};
+      ctx.moveTo(x-13.2,hy+1);lk(x-13.2,hy-2,x-12.6+sw*.2,hy+10,x-10);lk(x-10,hy-3,x-7.6+sw,hy+2.5,x-5.2);
+      ctx.quadraticCurveTo(x-3,hy-3,pt-1.2,hy-6.5);ctx.lineTo(pt,hy-9);ctx.lineTo(pt+1.2,hy-6.5);ctx.quadraticCurveTo(x+3,hy-3,x+5.2,hy-3);
+      lk(x+5.2,hy-3,x+7.6+sw,hy+2.5,x+10);lk(x+10,hy-2,x+12.6+sw*.2,hy+10,x+13.2);ctx.lineTo(x+13.2,hy+1);}
     else{/* (v2.0.0) anime bangs: side locks to the cheeks, sharp locks over the brow, all leaning to the facing side */
       const sw=f*1.8,lk=(x0,ya,tx,ty,x1)=>{ctx.quadraticCurveTo(x0+(tx-x0)*.35,ya+(ty-ya)*.75,tx,ty);ctx.quadraticCurveTo(x1-(x1-tx)*.15,ty-(ty-ya)*.5,x1,ya);};
       ctx.moveTo(x-13.2,hy+1);lk(x-13.2,hy-2,x-12.4+sw*.3,hy+9,x-9.8);

@@ -340,7 +340,7 @@ function lookFor(name){name=name||'?';let L=LOOKS.get(name);if(L)return L;
   let h=2166136261;for(const c of name)h=Math.imul(h^c.charCodeAt(0),16777619);h>>>=0;
   L={style:h%6,hair:HAIRS[(h>>>3)%HAIRS.length],eye:EYES[(h>>>8)%EYES.length],skin:SKINS[(h>>>12)%SKINS.length],seed:(h%1000)/97};
   LOOKS.set(name,L);return L;}
-const STYLE_NAMES=['Spiky','Long','Ponytail','Twin tails','Bob','Curly','Braid','Short','Top bun','Mohawk','Side sweep','Wavy','Wild mane','Hero fringe'];
+const STYLE_NAMES=['Spiky','Long','Ponytail','Twin tails','Bob','Curly','Braid','Short','Top bun','Mohawk','Side sweep','Wavy','Wild mane','Hero fringe','Parted','Low tail'];
 // #1 build: 0 Standard, 1 Broad (wider shoulders, heavier brows), 2 Slender (narrower, lashes); presence field bt
 const BUILD_NAMES=['Standard','Broad','Slender','Stocky','Lithe'];const BUILD_W=[1,1.14,.86,1.26,.8];
 function lookOf(name,lk){const b=lookFor(name);return lk?{...b,...lk}:b;}
