@@ -48,10 +48,12 @@ const WARDEN_LOOKS={
      fitted sleeveless green top with a high neck (bare shoulders), long brown arm guards to the elbows, a leather belt
      with pouches, a short layered green skirt, brown thigh-high stockings, brown boots and a quiver. Hair stays the
      player's own. */
-  skywarden:{kit:'sword',sniper:1,shirt:'#3f7a46',sleeve:'skin',pant:'#6a4428',boot:'#5a3a22',glove:'#6a4428',leather:'#7a5432',belt:'#4a2e1a',metal:'#e8c25a',cape:'#3f7a46',trim:'#e8c25a',hat:'#3f7a46',hatFeather:'#e8c25a',hatBand:'#e8c25a',skirt:'#3f7a46'},
+  skywarden:{kit:'sword',sniper:1,shirt:'#3f7a46',sleeve:'skin',pant:'#6a4428',boot:'#5a3a22',glove:'#6a4428',leather:'#7a5432',belt:'#4a2e1a',metal:'#e8c25a',cape:'#3f7a46',trim:'#e8c25a',hat:'#1e4a2c',hatFeather:'#e8c25a',hatBand:'#e8c25a',skirt:'#3f7a46'},
   falconer:{kit:'sword',hunter:1,shirt:'#6a4428',sleeve:'#f4f1ea',pant:'#6a4428',boot:'#5a3a22',glove:'#6a4428',leather:'#7a5432',belt:'#4a2e1a',metal:'#c8a868',jacket:'#f4f1ea',cape:'#8a6a44',trim:'#c8a868'},
-  sharpshooter:{kit:'knight',steel:'#7a5434',steel2:'#52361f',cloth:'#2f5a3a',trim:'#d8b060',crest:'#3a7a4a',pz:.8,boot:'#52361f',sleeve:'#3a5a34',cape:true,capeStyle:'split'},
-  deadeye:{kit:'knight',steel:'#2e2a26',steel2:'#1a1816',cloth:'#1f4a40',trim:'#f0c040',crest:'#f0c040',pz:1.05,glow:1,boot:'#1a1816',sleeve:'#1f2a26',cape:true,capeStyle:'split'},
+  /* (v2.0.12) light archers now, not the knight's shape: the Sharpshooter a marksman in a teal cloak and a leather vest; the
+     Deadeye its dark master, the hood up and a mask over the lower face */
+  sharpshooter:{kit:'sword',marksman:1,shirt:'#3f6a3a',sleeve:'#3f6a3a',pant:'#4a3a28',boot:'#5a3a22',glove:'#5a3a22',leather:'#6a4428',belt:'#3a2416',metal:'#d8b060',cape:'#2f5a4a',trim:'#d8b060'},
+  deadeye:{kit:'sword',marksman:1,hoodUp:1,mask:'#1c1e24',shirt:'#2a2e34',sleeve:'#2a2e34',pant:'#1e2026',boot:'#16181c',glove:'#16181c',leather:'#3a2a20',belt:'#16181c',metal:'#e8c25a',cape:'#1c1e24',trim:'#e8c25a'},
   /* (v2.0.7, user request) the Ravager is the knight too: darker steel, a blood-red tabard, the same split cape */
   ravager:{kit:'knight',steel:'#9aa2ae',steel2:'#646c78',cloth:'#7a1418',trim:'#c8a050',crest:'#9a1a1e',pz:.8,boot:'#646c78',sleeve:'#646c78',cape:true,capeStyle:'split'},
   /* (v2.0.7) the master: a black-and-gold war knight, bigger pauldrons, a gold crest, gold edges with a faint glow */
@@ -97,7 +99,7 @@ function drawHuman2(x,y,body,hair,face,walk,opt={}){
     ctx.beginPath();ctx.moveTo(x-8*bw,by-15);ctx.lineTo(x+8*bw,by-15);ctx.quadraticCurveTo(x+11-f*1.5,by-6,cr,hem);
     for(let i=1;i<6;i++){const u=i/6;ctx.lineTo(cr+(cl-cr)*u+Math.cos(now*fq+i*1.3)*am*.6,hem+(i%2?1.6:0)+Math.sin(now*fq+i*1.3)*am);}ctx.lineTo(cl,hem);ctx.quadraticCurveTo(x-11-f*1.5,by-6,x-8*bw,by-15);ctx.closePath();fs();
     ctx.strokeStyle=WV.trim;ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(cl+1,hem-1.2);ctx.lineTo(cr-1,hem-1.2);ctx.stroke();};
-  const backLayer=()=>{scarfTails();swCape();if(WV&&(WV.archer||WV.hunter||WV.sniper))archerQuiver();else if(WV&&out==='ranger'&&typeof outfitQuiver==='function')outfitQuiver(x,by,f,WV.belt||'#4a3220',WV.trim||'#c84a3a',OL,fs);ctx.lineWidth=1.5;ctx.strokeStyle=OL;ctx.fillStyle=hair;
+  const backLayer=()=>{scarfTails();swCape();if(WV&&(WV.archer||WV.hunter||WV.sniper||WV.marksman))archerQuiver();else if(WV&&out==='ranger'&&typeof outfitQuiver==='function')outfitQuiver(x,by,f,WV.belt||'#4a3220',WV.trim||'#c84a3a',OL,fs);ctx.lineWidth=1.5;ctx.strokeStyle=OL;ctx.fillStyle=hair;
     if(st===1){ctx.beginPath();ctx.roundRect(x-12.5,hy-4,25,25,8);fs();}
     if(st===11){ctx.beginPath();ctx.roundRect(x-13,hy-4,26,27,9);fs();for(const k of [-1,1])for(let i=0;i<3;i++){ctx.beginPath();ctx.arc(x+k*12.5,hy+5+i*7+Math.sin(now*3+i+k)*.6,3.6,0,7);fs();}} // (v1.52.5) Wavy
     if(st===4){ctx.beginPath();ctx.roundRect(x-13.5,hy-6,27,17,8);fs();}
@@ -217,19 +219,19 @@ function drawHuman2(x,y,body,hair,face,walk,opt={}){
   const belt=(col,yy)=>{ctx.fillStyle=col;ctx.strokeStyle=OL;ctx.lineWidth=1.2;ctx.beginPath();ctx.roundRect(x-7.6,yy-1.6,15.2,3.2,1);fs();
     if(!bk){ctx.fillStyle='#e8c25a';ctx.beginPath();ctx.roundRect(x-1.8,yy-2,3.6,4,.8);fs();}};
   if(bk){ctx.fillStyle='rgba(0,0,0,.14)';ctx.fillRect(x-7.5,by-3,15,3);}
-  else if(SW&&WV.sniper){
-    const sk=WV.skirt,sk2=hero2Shade(sk,30);ctx.strokeStyle=OL;ctx.lineWidth=1.3;
+  else if(SW&&WV.sniper){const shorts=()=>{ctx.fillStyle=WV.pant;ctx.strokeStyle=OL;ctx.lineWidth=1.3;ctx.beginPath();ctx.moveTo(x-7.6,by-2);ctx.lineTo(x+7.6,by-2);ctx.lineTo(x+8.2,hip+2.6);ctx.lineTo(x+.8,hip+2.6);ctx.lineTo(x,hip);ctx.lineTo(x-.8,hip+2.6);ctx.lineTo(x-8.2,hip+2.6);ctx.closePath();fs();};
+    const sk=WV.skirt,sk2=hero2Shade(sk,30);ctx.strokeStyle=OL;ctx.lineWidth=1.3;if(!SWF)shorts();else{
     ctx.fillStyle=sk;ctx.beginPath();ctx.moveTo(x-7.4,by-1.6);ctx.lineTo(x+7.4,by-1.6);ctx.lineTo(x+10.6,hip+4.6);ctx.quadraticCurveTo(x,hip+6.4,x-10.6,hip+4.6);ctx.closePath();fs();
-    ctx.fillStyle=sk2;ctx.beginPath();ctx.moveTo(x-7.4,by-1.6);ctx.lineTo(x+7.4,by-1.6);ctx.lineTo(x+9,hip+1.6);ctx.quadraticCurveTo(x,hip+3.2,x-9,hip+1.6);ctx.closePath();fs();
+    ctx.fillStyle=sk2;ctx.beginPath();ctx.moveTo(x-7.4,by-1.6);ctx.lineTo(x+7.4,by-1.6);ctx.lineTo(x+9,hip+1.6);ctx.quadraticCurveTo(x,hip+3.2,x-9,hip+1.6);ctx.closePath();fs();}
     ctx.fillStyle=WV.belt;ctx.strokeStyle=OL;ctx.lineWidth=1.1;ctx.beginPath();ctx.roundRect(x-7.8,by-3,15.6,2.8,1);fs();
     ctx.fillStyle=WV.metal;ctx.beginPath();ctx.roundRect(x-1.6,by-3.3,3.2,3.4,.7);fs();
     for(const k of [-1,1]){ctx.fillStyle=WV.leather;ctx.strokeStyle=OL;ctx.lineWidth=1;ctx.beginPath();ctx.roundRect(x+k*5.4-2,by-1.6,4,4.2,1.2);fs();ctx.strokeStyle=hero2Shade(WV.leather,-40);ctx.lineWidth=.7;ctx.beginPath();ctx.moveTo(x+k*5.4-2,by);ctx.lineTo(x+k*5.4+2,by);ctx.stroke();}
     ctx.strokeStyle=hero2Shade(WV.shirt,-35);ctx.lineWidth=.8;ctx.beginPath();ctx.moveTo(x-6.4,by-12);ctx.quadraticCurveTo(x,by-10.4,x+6.4,by-12);ctx.stroke();}
-  else if(SW&&WV.hunter){
-    ctx.fillStyle=L.skin;ctx.strokeStyle=OL;ctx.lineWidth=1.1;ctx.beginPath();ctx.roundRect(x-6.6,by-7.2,13.2,5.4,1.5);ctx.fill();
-    ctx.fillStyle='rgba(120,60,40,.35)';ctx.beginPath();ctx.ellipse(x,by-4.2,.7,.9,0,0,7);ctx.fill();
-    ctx.fillStyle=WV.pant;ctx.strokeStyle=OL;ctx.lineWidth=1.3;ctx.beginPath();ctx.moveTo(x-7.4,by-2);ctx.lineTo(x+7.4,by-2);ctx.lineTo(x+9.4,hip+3.6);ctx.quadraticCurveTo(x,hip+5.2,x-9.4,hip+3.6);ctx.closePath();fs();
-    ctx.strokeStyle=hero2Shade(WV.pant,-40);ctx.lineWidth=.8;for(const k of [-4,0,4]){ctx.beginPath();ctx.moveTo(x+k*.8,by-1);ctx.lineTo(x+k*1.1,hip+3.4);ctx.stroke();}
+  else if(SW&&WV.hunter){const shorts=()=>{ctx.fillStyle=WV.pant;ctx.strokeStyle=OL;ctx.lineWidth=1.3;ctx.beginPath();ctx.moveTo(x-7.6,by-2);ctx.lineTo(x+7.6,by-2);ctx.lineTo(x+8.2,hip+2.6);ctx.lineTo(x+.8,hip+2.6);ctx.lineTo(x,hip);ctx.lineTo(x-.8,hip+2.6);ctx.lineTo(x-8.2,hip+2.6);ctx.closePath();fs();};
+    if(SWF){ctx.fillStyle=L.skin;ctx.strokeStyle=OL;ctx.lineWidth=1.1;ctx.beginPath();ctx.roundRect(x-6.6,by-7.2,13.2,5.4,1.5);ctx.fill();
+    ctx.fillStyle='rgba(120,60,40,.35)';ctx.beginPath();ctx.ellipse(x,by-4.2,.7,.9,0,0,7);ctx.fill();}
+    if(!SWF)shorts();else{ctx.fillStyle=WV.pant;ctx.strokeStyle=OL;ctx.lineWidth=1.3;ctx.beginPath();ctx.moveTo(x-7.4,by-2);ctx.lineTo(x+7.4,by-2);ctx.lineTo(x+9.4,hip+3.6);ctx.quadraticCurveTo(x,hip+5.2,x-9.4,hip+3.6);ctx.closePath();fs();
+    ctx.strokeStyle=hero2Shade(WV.pant,-40);ctx.lineWidth=.8;for(const k of [-4,0,4]){ctx.beginPath();ctx.moveTo(x+k*.8,by-1);ctx.lineTo(x+k*1.1,hip+3.4);ctx.stroke();}}
     ctx.fillStyle=WV.belt;ctx.strokeStyle=OL;ctx.lineWidth=1;ctx.beginPath();ctx.roundRect(x-7.6,by-2.8,15.2,2.2,.8);fs();
     for(const k of [-1,1]){ctx.fillStyle=WV.jacket;ctx.strokeStyle=OL;ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(x+k*2.6,by-15.4);ctx.lineTo(x+k*9.6*bw,by-15);ctx.lineTo(x+k*9.8*bw,by-5.2);
       ctx.quadraticCurveTo(x+k*7,by-4.6,x+k*4.4,by-6.6);ctx.lineTo(x+k*2.6,by-11);ctx.closePath();fs();ctx.strokeStyle=hero2Shade(WV.jacket,-30);ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(x+k*9.6*bw,by-6.4);ctx.lineTo(x+k*5.2,by-6.8);ctx.stroke();ctx.strokeStyle=OL;ctx.lineWidth=1.2;}
@@ -242,6 +244,8 @@ function drawHuman2(x,y,body,hair,face,walk,opt={}){
     if(WV.archer){ctx.strokeStyle=WV.metal;ctx.lineWidth=.7;for(let i=0;i<3;i++){ctx.beginPath();ctx.moveTo(x-1.4,by-10.6+i*1.8);ctx.lineTo(x+1.4,by-9.8+i*1.8);ctx.stroke();}
       ctx.strokeStyle=OL;ctx.lineWidth=3.2;ctx.beginPath();ctx.moveTo(x-f*7,by-13.5);ctx.lineTo(x+f*6.6,by-3.2);ctx.stroke();ctx.strokeStyle=WV.leather;ctx.lineWidth=2;ctx.stroke();
       ctx.fillStyle=WV.metal;ctx.beginPath();ctx.arc(x+f*1,by-8.2,.9,0,7);ctx.fill();}
+    if(WV.marksman){for(const k of [-1,1]){ctx.fillStyle=WV.leather;ctx.strokeStyle=OL;ctx.lineWidth=1.1;ctx.beginPath();ctx.moveTo(x+k*1.6,by-15);ctx.lineTo(x+k*8.4*bw,by-14.6);ctx.lineTo(x+k*8.2*bw,by-2);ctx.lineTo(x+k*2.2,by-2);ctx.closePath();fs();
+      ctx.fillStyle=WV.metal;for(const yy of [-11,-7.5,-4]){ctx.beginPath();ctx.arc(x+k*2.8,by+yy,.6,0,7);ctx.fill();}}}
     // the belt and the leather flaps hanging over the hips
     ctx.strokeStyle=OL;ctx.lineWidth=1.1;for(const k of [-1,0,1]){const fx0=x+k*5.2-2.6,rot=walk?-k*wk*.2+(k?0:wk*.06):Math.sin(now*2.2+k*1.7)*.035;ctx.save();ctx.translate(fx0+2.6,by-.5);ctx.rotate(rot);ctx.translate(-(fx0+2.6),-(by-.5));
       ctx.fillStyle=k?WV.leather:hero2Shade(WV.leather,-15);ctx.beginPath();ctx.moveTo(fx0,by-.5);ctx.lineTo(fx0+5.2,by-.5);ctx.lineTo(fx0+5,hip+(SWF?3.5:5));ctx.quadraticCurveTo(fx0+2.6,hip+(SWF?5:6.5),fx0+.2,hip+(SWF?3.5:5));ctx.closePath();fs();
@@ -415,6 +419,10 @@ function drawHuman2(x,y,body,hair,face,walk,opt={}){
     ctx.strokeStyle='rgba(255,255,255,.25)';ctx.lineWidth=.8;ctx.beginPath();ctx.arc(x-f*1.5,hy+3,10.4,Math.PI*1.22,Math.PI*1.45);ctx.stroke();ctx.restore();}
   else{ctx.fillStyle='rgba(255,255,255,.22)';ctx.beginPath();ctx.ellipse(x-f*4,hy-9,4,1.5,-f*.3,0,7);ctx.fill();}
   if(!bk&&(opt.fc||opt.mo)&&typeof drawFaceGear==='function')drawFaceGear(opt.fc,opt.mo,x,hy,f);
+  if(WV&&WV.mask&&!bk){ctx.save();ctx.beginPath();ctx.ellipse(x,hy,12.5,12,0,0,7);ctx.clip();ctx.fillStyle=WV.mask;ctx.strokeStyle=OL;ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(x-14,hy+6.4);ctx.quadraticCurveTo(x+f*2,hy+5,x+14,hy+6.4);ctx.lineTo(x+14,hy+14);ctx.lineTo(x-14,hy+14);ctx.closePath();ctx.fill();ctx.stroke();ctx.restore();}
+  if(WV&&WV.hoodUp&&!opt.hat){ctx.fillStyle=WV.cape;ctx.strokeStyle=OL;ctx.lineWidth=1.5;ctx.beginPath();ctx.ellipse(x,hy-1.5,15.2,15,0,0,7);if(!bk)ctx.ellipse(x+f*1.2,hy+2.8,10.8,10.6,0,0,7);ctx.fill('evenodd');ctx.stroke();
+    ctx.beginPath();ctx.moveTo(x-f*8,hy-12);ctx.quadraticCurveTo(x-f*17,hy-15+Math.sin(now*3)*.5,x-f*20,hy-8+Math.sin(now*3)*.6);ctx.quadraticCurveTo(x-f*14,hy-7,x-f*12,hy-4);ctx.closePath();ctx.fill();ctx.stroke();
+    ctx.strokeStyle=WV.trim;ctx.lineWidth=1;if(!bk){ctx.beginPath();ctx.ellipse(x+f*1.2,hy+2.8,11.6,11.4,0,Math.PI*1.08,Math.PI*1.92);ctx.stroke();}}
   if(WV&&WV.hat&&!opt.hat){const tilt=-f*.12;ctx.save();ctx.translate(x,hy-6);ctx.rotate(tilt);ctx.strokeStyle=OL;ctx.lineWidth=1.4;
     /* the feather first, sweeping back */ctx.fillStyle=WV.hatFeather;ctx.beginPath();ctx.moveTo(-f*3,-3);ctx.quadraticCurveTo(-f*12,-14+Math.sin(now*3)*.6,-f*19,-12+Math.sin(now*3)*.8);ctx.quadraticCurveTo(-f*12,-9,-f*2,-1);ctx.closePath();ctx.fill();ctx.stroke();
     ctx.fillStyle=WV.hat;ctx.beginPath();ctx.moveTo(-14,1.5);ctx.quadraticCurveTo(-12,-8,-f*1,-11);ctx.quadraticCurveTo(-f*8,-14,-f*15,-16);ctx.quadraticCurveTo(f*6,-12,14,1.5);ctx.quadraticCurveTo(0,4.5,-14,1.5);ctx.closePath();ctx.fill();ctx.stroke();
