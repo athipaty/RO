@@ -11,7 +11,8 @@
    (Bulwark keeps its silver plate and tower shield; the Warbringer wears the bare arms, fur and spikes.) */
 const WARDEN_MASTER_LOOKS={
   aegislord:{fam:'wardenm',kit:'sun',body:'#f6f3ec',sleeve:'#f6f3ec',metal:'#e8b93a',metal2:'#b8861e',gem:'#4aa8ff',cloth:'#ffffff',edge:'#e8b93a',pant:'#e4dccb',boot:'#c8962a',tall:1},
-  ravager:{fam:'wardenm',kit:'war',body:'#9a2228',sleeve:'#4a2e24',metal:'#5a606e',metal2:'#3a3e48',leather:'#4a2e20',stud:'#f0c860',wrap:'#d8d0c0',cloth:'#b0141f',edge:'#c8283a',spike:'#e0d6c0',pant:'#2a1e1c',boot:'#1e1410',tall:1}};
+  /* (v2.0.7) the Ravager now wears the knight's plate (WARDEN_LOOKS in js/hero2.js); its berserker look is kept here unused */
+  ravager_war:{fam:'wardenm',kit:'war',body:'#9a2228',sleeve:'#4a2e24',metal:'#5a606e',metal2:'#3a3e48',leather:'#4a2e20',stud:'#f0c860',wrap:'#d8d0c0',cloth:'#b0141f',edge:'#c8283a',spike:'#e0d6c0',pant:'#2a1e1c',boot:'#1e1410',tall:1}};
 if(typeof OUTFITS!=='undefined')OUTFITS.warden=WARDEN_MASTER_LOOKS;
 /* the Aegis Lord's sun shield, held in the off hand: big and round (the Bulwark's is a grey upright slab), a thick gold
    rim, a white face, gold rays to the rim, a glowing sky gem at the boss and a slow shine; the hand is drawn over its middle */
