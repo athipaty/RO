@@ -33,7 +33,8 @@ const WARDEN_LOOKS={
      it wore since v1.68.0 is kept as warbringer_bers */
   /* (v2.0.7, user request) the Ravager is the knight too: darker steel, a blood-red tabard, the same split cape */
   ravager:{kit:'knight',steel:'#9aa2ae',steel2:'#646c78',cloth:'#7a1418',trim:'#c8a050',crest:'#9a1a1e',pz:.8,boot:'#646c78',sleeve:'#646c78',cape:true,capeStyle:'split'},
-  warbringer:{kit:'knight',steel:'#b4bcc8',steel2:'#7c8592',cloth:'#8a1a20',trim:'#e8b84a',crest:'#c8302a',pz:.9,boot:'#7c8592',sleeve:'#7c8592',cape:true,capeStyle:'split'},
+  /* (v2.0.7) the master: a black-and-gold war knight, bigger pauldrons, a gold crest, gold edges with a faint glow */
+  warbringer:{kit:'knight',steel:'#4a505c',steel2:'#2c3038',cloth:'#8a1a20',trim:'#f0c040',crest:'#f0c040',pz:1.1,glow:1,boot:'#2c3038',sleeve:'#2c3038',cape:true,capeStyle:'split'},
   warbringer_bers:{kit:'bers', // (v1.68.0) swapped: the Warbringer wears the barbarian look, the Ravager the black iron (js/outfits_warden.js)
    leather:'#5a3a26',fur:'#6e4e32',iron:'#5c616a',cloth:'#7a1a12',trim:'#c8b890',boot:'#3a2a1c',pant:'#4a3426'},
   runeguard:{kit:'rune',coat:'#22365e',steel:'#c4d4e6',trim:'#7fd3ff',boot:'#1e2236',sleeve:'#22365e',pant:'#2a2e48'},
