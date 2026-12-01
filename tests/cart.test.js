@@ -20,6 +20,14 @@ module.exports = async t => {
     t.ok(mv.btn, 'the Items window has a Cart button once you own one');
     t.ok(mv.inCart && mv.lighter && mv.stacked, 'items put in the cart leave your bag weight, and stacks merge');
     t.ok(mv.back, 'and come back out into the bag');
+    const all = await g.ev(() => { P.cart = []; P.inv = P.inv.filter(e => itemCat(e.id) !== 'etc'); P.inv.push({ id: 'pelt', n: 7 }, { id: 'sap', n: 3 }); openPanel('cart'); PANEL_ACTS.carttab('etc');
+      const row = panel.querySelector('.cartrow'), info = !!row && /Weight \d/.test(row.textContent) && !!row.querySelector('.cartpic[data-item]');
+      row.querySelector('.cartpic').click(); const card = !!document.querySelector('#itemCard:not([hidden])'); hideItemCard();
+      __q('[data-act="cartinall"]').click(); const inAll = !P.inv.some(e => itemCat(e.id) === 'etc') && P.cart.length === 2 && !document.querySelector('#qtyPick:not([hidden])');
+      __q('[data-act="cartoutall"]').click(); const outAll = !P.cart.length && (invFind('pelt') || {}).n === 7 && (invFind('sap') || {}).n === 3; closePanel();
+      return { info, card, inAll, outAll }; });
+    t.ok(all.info && all.card, 'each cart row shows what the item does and its weight, and its picture opens the item card');
+    t.ok(all.inAll && all.outAll, 'Put all in / Take all out move every stack of the open tab in one tap');
     const lim = await g.ev(() => { P.cart = []; for (let i = 0; i < 100; i++) P.cart.push({ id: 'club', uid: 9000 + i, s: [] }); const ok = cartPut({ id: 'spiked', uid: 9999, s: [] }); const n = P.cart.length; P.cart = [];
       const heavy = cartPut({ id: 'pelt', n: 100000 }); return { full: !ok && n === 100, heavy: !heavy }; });
     t.ok(lim.full && lim.heavy, 'the cart has its own limits: 100 stacks and 8,000 weight');

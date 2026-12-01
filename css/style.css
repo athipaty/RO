@@ -1830,6 +1830,10 @@ body.touchui #panel.npcfull.wtPad:has(>.pendbar){padding-bottom:calc(max(16px,en
   body.touchui #panel.npcfull .pendbar .pendtx{flex:1 1 auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   body.touchui #panel.npcfull .pendbar .btn{min-height:32px!important;padding:2px 12px!important;font-size:12.5px!important}
 }
+/* v2.0.23 pushcart: Put all in / Take all out row, tappable item pictures (item card), weight line */
+#panel .cartall{justify-content:flex-start;margin:0 0 6px}
+#panel .cartpic,#panel .cartrow .nm[data-item]{cursor:pointer}
+#panel .cartwt{opacity:.75}
 /* v1.45.4 pushcart: wide screens (phones sideways, computers) show your bag on the left and the cart on the right */
 @media (min-width:600px){
   #panel .cartcols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 16px;align-items:start}
