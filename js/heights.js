@@ -237,13 +237,26 @@ function lvGen(z){z.lvd=null;const des=LV_DESIGNS[z.id];if(!des)return;
   if(des.auto)lvAuto(z,L,des.auto.filter(s=>s.k==='hill').map(s=>({...s,bank:null})));
   if(!L.feats.length)return;
   z.lvd=L;lvMini(z);}
+/* (v2.0.22, user request: roads should not be blocked by high ground) a road stays on flat ground: a hill sinks
+   smoothly to nothing within LV_ROAD_FADE tiles of a road or cobbles. Heights are taken per corner, and a corner is
+   shared by its four tiles, so the slope stays gentle and no wall appears. */
+const LV_ROAD_FADE=3;
+function lvRoadDist(z,L){if(L.rd)return L.rd;const W=z.w,H=z.h,d=new Uint8Array(W*H).fill(255),q=[];
+  for(let i=0;i<W*H;i++)if(z.t[i]===1||z.t[i]===6){d[i]=0;q.push(i);}
+  for(let k=0;k<q.length;k++){const i=q[k],x=i%W,y=(i/W)|0;if(d[i]>=LV_ROAD_FADE+1)continue;
+    for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]]){const nx=x+dx,ny=y+dy;if(nx<0||ny<0||nx>=W||ny>=H)continue;const j=ny*W+nx;if(d[j]>d[i]+1){d[j]=d[i]+1;q.push(j);}}}
+  return L.rd=d;}
+// how much of the hill a corner keeps: 0 on a road's corners, rising smoothly to 1 at LV_ROAD_FADE tiles away
+function lvRoadKeep(z,L,cx,cy){const d=lvRoadDist(z,L),W=z.w,H=z.h;let m=255;
+  for(const [x,y] of [[cx-1,cy-1],[cx,cy-1],[cx-1,cy],[cx,cy]])if(x>=0&&y>=0&&x<W&&y<H)m=Math.min(m,d[y*W+x]);
+  if(m>=LV_ROAD_FADE+1)return 1;const u=m/(LV_ROAD_FADE+1);return u*u*(3-2*u);}
 function lvAddHill(z,L,h){const W=L.W,H=L.Hh,hc=L.hc,own=[];let x0=1e9,y0=1e9,x1=-1,y1=-1;
   for(let ty=Math.max(1,Math.floor(h.cy-h.ry));ty<=Math.min(H-2,Math.ceil(h.cy+h.ry));ty++)for(let tx=Math.max(1,Math.floor(h.cx-h.rx));tx<=Math.min(W-2,Math.ceil(h.cx+h.rx));tx++){
     // the bank: past this line the hill is cut off sharply (its face looks toward you)
     if(h.bank){const off=h.bank.ax==='y'?(ty+.5-h.cy)/h.ry:(tx+.5-h.cx)/h.rx,cross=h.bank.ax==='y'?(tx+.5-h.cx)/h.rx:(ty+.5-h.cy)/h.ry;
       // a pass: a gap in the bank where the hill slopes down gently, so nobody walks all the way round
       const inPass=h.bank.pass&&cross>=h.bank.pass[0]&&cross<=h.bank.pass[1];if(off>h.bank.at&&!inPass)continue;}
-    const c=[lvHill(h,tx,ty),lvHill(h,tx+1,ty),lvHill(h,tx+1,ty+1),lvHill(h,tx,ty+1)];if(!(c[0]||c[1]||c[2]||c[3]))continue;
+    const c=[lvHill(h,tx,ty)*lvRoadKeep(z,L,tx,ty),lvHill(h,tx+1,ty)*lvRoadKeep(z,L,tx+1,ty),lvHill(h,tx+1,ty+1)*lvRoadKeep(z,L,tx+1,ty+1),lvHill(h,tx,ty+1)*lvRoadKeep(z,L,tx,ty+1)];if(!(c[0]||c[1]||c[2]||c[3]))continue;
     const i=(ty*W+tx)*4;for(let k=0;k<4;k++)hc[i+k]=Math.max(hc[i+k],c[k]);own.push(ty*W+tx);x0=Math.min(x0,tx);y0=Math.min(y0,ty);x1=Math.max(x1,tx);y1=Math.max(y1,ty);}
   if(!own.length)return null;L.H=Math.max(L.H,h.H);
   const hill={...h,tiles:own,x:x0,y:y0,w:x1-x0+1,hh:y1-y0+1};L.hills.push(hill);L.feats.push(hill);

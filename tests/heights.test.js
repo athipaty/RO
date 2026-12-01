@@ -11,7 +11,7 @@ module.exports = async t => {
       enterZone('meadow'); const L = Z.lvd;
       out.hills = L ? L.hills.map(h => h.name).join(', ') : 'none';
       out.flat = ['town', 'capital', 'deep1', 'arena'].every(id => { const z = getZone(id); if (z.lvd === undefined) lvGen(z); return !z.lvd; });
-      const top = at(50, 9), hTop = lvH(L, top.x, top.y);
+      const top = at(50, 7), hTop = lvH(L, top.x, top.y); // (v2.0.22) north of the road's flat strip
       out.raised = hTop > 50 && Math.round(proj(top.x, top.y).y) === Math.round((top.x + top.y) * ISO / 2 - hTop);
       const sp = proj(top.x, top.y), back = unproj(sp.x, sp.y); out.tap = Math.hypot(back.x - top.x, back.y - top.y) < 3;
       // every region with land: only hills, no water channels, dry gullies or pits, every edge walkable, nothing cut off
