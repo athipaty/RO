@@ -210,7 +210,7 @@ Object.assign(TH,{
   // Hall of Callings: rebirth
   'The rite of rebirth':'พิธีเกิดใหม่','You go back to':'คุณจะกลับไปที่','base level 1, stats reset':'เลเวลฐาน 1 รีเซ็ตสถานะ','You keep':'สิ่งที่เก็บไว้',
   'calling, skills, job level, gear, gold left':'อาชีพ สกิล เลเวลอาชีพ อุปกรณ์ และโกลด์ที่เหลือ','You start with':'เริ่มต้นด้วย','Every level':'ทุกเลเวล','+1 extra stat point':'แต้มสถานะเพิ่ม +1',
-  'For good':'ถาวร','+25% Max HP and SP, a golden aura':'HP และ SP สูงสุด +25% และออร่าสีทอง','Earn an advanced calling first.':'ได้อาชีพขั้นสูงก่อน',
+  'For good':'ถาวร','A gift':'ของขวัญ','one free stat and skill reset (Corvin)':'รีเซ็ตสถานะและสกิลฟรีหนึ่งครั้ง (คอร์วิน)','free: your rebirth gift':'ฟรี: ของขวัญจากการเกิดใหม่','+25% Max HP and SP, a golden aura':'HP และ SP สูงสุด +25% และออร่าสีทอง','Earn an advanced calling first.':'ได้อาชีพขั้นสูงก่อน',
   'You have already been reborn.':'คุณเกิดใหม่แล้ว','Be reborn':'เกิดใหม่','You are Reborn. Valen bows to you.':'คุณเป็นผู้เกิดใหม่แล้ว วาเลนโค้งให้คุณ',
 });
 TH_PAT.unshift(

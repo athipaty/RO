@@ -12,7 +12,9 @@ function statSpent(v){let n=0;for(let u=1;u<v;u++)n+=statCost(u);return n;}
 let resetAsk=null; // which reset is waiting for a second click
 // test server: stat and skill resets at the Guild Hall cost nothing (set to false to charge gold again)
 const FREE_RESETS=true;
-const resetCost=k=>FREE_RESETS?0:(k==='stats'?statResetCost():skillResetCost());
+// (v2.0.20) rebirth gives one free stat reset and one free skill reset, kept until used (P.freeReset)
+const rebornGift=k=>!!(P&&P.freeReset&&P.freeReset[k]);
+const resetCost=k=>FREE_RESETS||rebornGift(k)?0:(k==='stats'?statResetCost():skillResetCost());
 
 function innHtml(){const c=innCost(),r=isRested();
   // v1.40.5 a paid EXP boost only: healing is the Chapel's (free), so the bunk no longer refills HP and SP
@@ -26,14 +28,14 @@ function respecHtml(){
   if(!spentStats&&!spentSkills)return '';
   let h=`<h3>Retraining</h3><div class="ds" style="margin-bottom:4px">${FREE_RESETS?'Corvin undoes your training for free while Embervale is being tested, so try every build you like.':'Corvin can undo your training for a fee.'} You get every point back to spend again.</div>`;
   const row=(k,name,pts,cost)=>{if(!pts)return '';const ask=resetAsk===k;
-    return `<div class="row"><div class="grow"><div class="nm">${name}</div><div class="ds">Gives back ${pts} point${pts>1?'s':''}${ask?' · <span style="color:#ffcf5a">click again to confirm</span>':''}</div></div><span class="gold">${cost?fmt(cost):'Free'}</span><button class="btn small${ask?' on':''}" data-act="respec" data-arg="${k}" ${P.gold>=cost?'':'disabled'}>${ask?'Confirm':'Reset'}</button></div>`;};
+    return `<div class="row"><div class="grow"><div class="nm">${name}</div><div class="ds">Gives back ${pts} point${pts>1?'s':''}${!FREE_RESETS&&rebornGift(k)?' · <span style="color:#ffd27a">free: your rebirth gift</span>':''}${ask?' · <span style="color:#ffcf5a">click again to confirm</span>':''}</div></div><span class="gold">${cost?fmt(cost):'Free'}</span><button class="btn small${ask?' on':''}" data-act="respec" data-arg="${k}" ${P.gold>=cost?'':'disabled'}>${ask?'Confirm':'Reset'}</button></div>`;};
   h+=row('stats','Reset stat points',spentStats,resetCost('stats'));
   h+=row('skills','Reset skill points',spentSkills,resetCost('skills'));
   return h;}
 PANEL_ACTS.respec=k=>{
   const cost=resetCost(k);if(P.gold<cost)return;
   if(resetAsk!==k){resetAsk=k;refreshPanel();return;}
-  resetAsk=null;P.gold-=cost;sfx('coin');
+  resetAsk=null;P.gold-=cost;sfx('coin');if(!FREE_RESETS&&rebornGift(k))delete P.freeReset[k]; // the rebirth gift is used up (kept while resets are free anyway)
   if(k==='stats'){let n=0;for(const s in P.st){n+=statSpent(P.st[s]);P.st[s]=1;}P.statPts+=n;S=computeStats();P.hp=Math.min(P.hp,S.maxhp);P.sp=Math.min(P.sp,S.maxsp);
     addLog(`Your stats are reset. ${n} stat points to spend again (C).`,'l-good');}
   // First Aid is kept as it is (level and chosen cast level): only the other skills give their points back
