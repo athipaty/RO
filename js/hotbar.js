@@ -33,7 +33,7 @@ rebuildHotbar=function(){_rebuildHotbarF();if(!P)return;const hb=$('#hotbar');
   [...hb.querySelectorAll('.slot')].forEach((el,i)=>{el.dataset.i=i;
     if(el.disabled){el.disabled=false;el.classList.add('empty');el.title=`Empty slot ${i+1}: tap to choose`;el.setAttribute('aria-label',el.title);el.onclick=()=>{barSel=i;openPanel('hotbar');};}
     el.draggable=true;});
-  if(!hb.querySelector('#hbEdit')){const e=document.createElement('button');e.id='hbEdit';e.type='button';e.className='slot edit';e.title='Edit the hotbar';e.setAttribute('aria-label','Edit the hotbar');e.textContent='✎';
+  if(!document.getElementById('hbEdit')){ /* (v2.0.18) one edit button only: on phones it lives outside the ring (js/hotpage.js) */const e=document.createElement('button');e.id='hbEdit';e.type='button';e.className='slot edit';e.title='Edit the hotbar';e.setAttribute('aria-label','Edit the hotbar');e.textContent='✎';
     e.addEventListener('click',()=>{sfx('click');togglePanel('hotbar');});hb.appendChild(e);}};
 // drag and drop (mouse): slot onto slot swaps; a skill or item from the editor onto a slot puts it there
 let barDrag=null;

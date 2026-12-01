@@ -11,7 +11,7 @@ Object.assign(ITEMS,{
   dagger:{name:'Iron Dagger',type:'weapon',wt:'dagger',atk:24,price:500,lv:1,slots:1,col:'#b8b0d0',g:'W'},
   nightfang:{name:'Nightfang',type:'weapon',wt:'dagger',atk:66,price:3400,lv:25,slots:1,col:'#b8b0d0',g:'W'}});
 WEAPON_W.dagger=30;
-{const i=SHOP.indexOf('mace');SHOP.splice(i<0?SHOP.length:i+1,0,'dagger');const j=SHOP.indexOf('sunmace');SHOP.splice(j<0?SHOP.length:j+1,0,'nightfang');}
+{const i=SHOP.indexOf('mace');SHOP.splice(i<0?SHOP.length:i+1,0,'dagger');const j=SHOP.indexOf('solmace');SHOP.splice(j<0?SHOP.length:j+1,0,'nightfang');}
 
 // ---- the job ----
 CLASSES.shade={name:'Shade',hp:1.05,sp:1,aspd:.72,weapons:['club','dagger'],col:'#5a4e78',hair:'#2b2633',gift:'dagger',

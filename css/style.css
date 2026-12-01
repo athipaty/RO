@@ -914,6 +914,9 @@ body.touchui.fightui #quickL{opacity:0;pointer-events:none;transform:translateY(
 #autoPick.ring .apT{position:absolute;transform:translate(-50%,-50%) scale(.6);opacity:0;font:700 10.5px Inter,var(--ui);letter-spacing:.08em;text-transform:uppercase;color:#ffe7a0;
   padding:2px 7px;border-radius:999px;background:rgba(14,18,26,.82);border:1px solid rgba(240,181,74,.45);transition:opacity .2s .12s,transform .25s .12s;white-space:nowrap;margin:0}
 #autoPick.ring.show .apT{opacity:1;transform:translate(-50%,-50%)}
+/* (v2.0.18) the screen dims behind the open choices, so their labels never sit on top of other buttons and text */
+#autoPick.ring::before{content:'';position:absolute;inset:0;background:rgba(6,9,16,.6);opacity:0;transition:opacity .18s}
+#autoPick.ring.show::before{opacity:1}
 #autoPick.ring .apOpt{position:absolute;pointer-events:auto;width:46px;height:46px;margin:0;padding:0;border:0;background:none;display:block;cursor:pointer;
   transform:translate(-50%,-50%) translate(var(--fx),var(--fy)) scale(.2);opacity:0;transition:transform .34s cubic-bezier(.2,1.5,.35,1),opacity .18s}
 #autoPick.ring.show .apOpt{transform:translate(-50%,-50%);opacity:1}
@@ -951,6 +954,11 @@ body.touchui #partyBox .pmr{grid-template-columns:minmax(52px,1fr) 46px auto aut
 #hotPage{position:fixed;z-index:3;width:40px;height:40px;border-radius:50%;padding:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;cursor:pointer;
   color:#ffe7a0;background:radial-gradient(circle at 35% 28%,#3a3220,#120e07 72%);border:2px solid #c9a050;box-shadow:0 0 0 1px #000,0 4px 10px rgba(0,0,0,.5);transition:opacity .45s ease,transform .45s ease}
 #hotPage[hidden]{display:none}
+/* (v2.0.18) phones: the hotbar edit button, fixed beside the page button */
+body.touchui #hbEdit.hpEdit{position:fixed;z-index:3;width:34px;height:34px;margin:0;padding:0;border-radius:50%;transform:none;display:grid;place-items:center;font-size:15px;cursor:pointer;
+  color:#ffe7a0;background:radial-gradient(circle at 35% 28%,#3a3220,#120e07 72%);border:2px solid #c9a050;box-shadow:0 0 0 1px #000,0 4px 10px rgba(0,0,0,.5);opacity:1}
+body.touchui #hbEdit.hpEdit[hidden]{display:none}
+body.touchui #hbEdit.hpEdit:active{transform:scale(.92)}
 #hotPage b{font:800 15px/1 Inter,var(--ui)}
 #hotPage .dots{display:flex;gap:3px}#hotPage .dots i{width:4px;height:4px;border-radius:50%;background:rgba(255,231,160,.3)}#hotPage .dots i.on{background:#ffcf5a;box-shadow:0 0 4px #ffcf5a}
 #hotPage:active{transform:scale(.92)}

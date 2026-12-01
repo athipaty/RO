@@ -18,18 +18,21 @@ function wsmGate(id){const L=ZONES[id].links||{};let best=null;
 // (v1.54.1) drawn the way the game and the minimap draw the world: at an angle, so east runs down-right, north up-right,
 // south down-left and west up-left; each region a diamond like a floor tile, the roads as lines between them
 function wsmIso(id){const [x,y]=WORLD_GRID[id];return [x-y,x+y];}
+// (v2.0.18) the region the pinned quest wants you in gets a 📌 and a glow, so the map shows where to travel
+function wsmPinZone(){if(!P||!P.track||typeof goalWhat!=='function')return null;try{const w=goalWhat();return w&&w.zone||null;}catch(e){return null;}}
 function wsmTile(id,best,box){const D=ZONES[id],here=zoneId===id,seen=P.visited.includes(id)||here,city=!!D.safe,sel=WSMAP.sel===id;
   const lv=typeof worldLowLv==='function'?worldLowLv(id):null,mk=seen&&typeof tcMarks==='function'?tcMarks(id):[];
   const boss=mk.some(m=>m[2]==='w'),quest=mk.some(m=>m[2]==='q');
-  const cls=['wsmt',here?'here':'',seen?'':'locked',city?'city':'',id===best?'best':'',sel?'sel':''].filter(Boolean).join(' ');
+  const pinq=WSMAP.pinz===id;
+  const cls=['wsmt',here?'here':'',pinq?'pinq':'',seen?'':'locked',city?'city':'',id===best?'best':'',sel?'sel':''].filter(Boolean).join(' ');
   const bg=typeof tcBanner==='function'?`background-image:url(${tcBanner(id)});`:'';
   const [u,v]=wsmIso(id),X=(u-box.u0+1)/box.U*100,Y=(v-box.v0+1)/box.V*100;
   return `<button type="button" class="${cls}" data-act="wsmsel" data-arg="${id}" style="left:${X.toFixed(3)}%;top:${Y.toFixed(3)}%;width:${(200/box.U).toFixed(3)}%;height:${(200/box.V).toFixed(3)}%" aria-pressed="${sel}" aria-label="${esc(D.name)}${lv?`, level ${lv} and up`:''}${seen?'':', locked'}">`+
     `<span class="wsmo" aria-hidden="true"></span><span class="wsmd" aria-hidden="true" style="${bg}background-color:${((THEMES[D.theme]||THEMES.meadow).g||['#555'])[0]}"></span>`+
     `<b>${city?(id==='capital'?'♛':'⌂'):(lv||'')}</b>`+
-    (here?'<i class="wsmpin">📍</i>':id===best?'<i class="wsmbest">⭐</i>':'')+(boss?'<i class="wsmwb">👑</i>':quest?'<i class="wsmq">📜</i>':'')+
+    (here?'<i class="wsmpin">📍</i>':id===best?'<i class="wsmbest">⭐</i>':'')+(boss?'<i class="wsmwb">👑</i>':quest?'<i class="wsmq">📜</i>':'')+(pinq?'<i class="wsmpq">📌</i>':'')+
     (sel?`<span class="wsmtag">${esc(D.name)}</span>`:city?`<span class="wsmcity wsmcity-${id}">${esc(D.name)}</span>`:'')+`</button>`;}
-function wsmMapHtml(best){const ids=Object.keys(WORLD_GRID).filter(id=>ZONES[id]),iso=ids.map(wsmIso);
+function wsmMapHtml(best){WSMAP.pinz=wsmPinZone();const ids=Object.keys(WORLD_GRID).filter(id=>ZONES[id]),iso=ids.map(wsmIso);
   const u0=Math.min(...iso.map(p=>p[0])),u1=Math.max(...iso.map(p=>p[0])),v0=Math.min(...iso.map(p=>p[1])),v1=Math.max(...iso.map(p=>p[1]));
   const box={u0,v0,U:u1-u0+2,V:v1-v0+2};
   // roads: a line between every two neighbours; dashed while one end is still unknown
@@ -44,7 +47,7 @@ function wsmMapHtml(best){const ids=Object.keys(WORLD_GRID).filter(id=>ZONES[id]
     const [u,v]=wsmIso(end),X=(u-u0+1)/box.U*100,Y=(v-v0+1)/box.V*100;return `<span class="wsmc wsmc-${lbl}" style="left:${X.toFixed(2)}%;top:${Y.toFixed(2)}%" aria-hidden="true">${lbl}</span>`;};
   h+=arm('North road','N')+arm('East road','E')+arm('South road','S')+arm('West road','W');
   for(const id of ids)h+=wsmTile(id,best,box);
-  return h+`</div><div class="wsmkey"><span>⭐ best for you</span><span>📍 you</span><span>📜 quest</span><span>👑 world boss</span><span>grey: walk there first</span><span>numbers: lowest monster level</span></div>`;}
+  return h+`</div><div class="wsmkey"><span>⭐ best for you</span><span>📍 you</span><span>📌 pinned quest</span><span>📜 quest</span><span>👑 world boss</span><span>grey: walk there first</span><span>numbers: lowest monster level</span></div>`;}
 function wsmDetailHtml(id,ids,best,shard){const D=ZONES[id],here=zoneId===id,seen=P.visited.includes(id)||here,L=D.links||{};
   const road=wsmRoad(id),ring=WORLD_GRID[id]?worldRing(id):0;
   let x=`<div class="wsmwhere">${road?`${road} · ${ring===1?'next to the city':`${ring} regions from the city`}`:(id==='capital'?'The capital, west of Hearthvale':'Home: the middle of the world')}</div>`;
@@ -98,6 +101,9 @@ PANEL_ACTS.wsmsel=id=>{if(!ZONES[id])return;WSMAP.sel=id;sfx('click');refreshPan
 #panel .wsmt.sel{transform:translate(-50%,-50%) scale(1.3);z-index:6;filter:drop-shadow(0 0 6px rgba(255,200,90,.9))}#panel .wsmt.sel .wsmo{background:#fff3c4}#panel .wsmt.sel .wsmd{filter:none}
 #panel .wsmt i{position:absolute;font-style:normal;line-height:1;font-size:9px;z-index:4;filter:drop-shadow(0 1px 1px #000)}
 #panel .wsmpin,#panel .wsmbest{left:2px;top:-5px}#panel .wsmwb,#panel .wsmq{right:2px;top:-5px}#panel .wsmlock{right:4px;bottom:-4px;font-size:8px}
+#panel .wsmt i.wsmpq{left:50%;bottom:-8px;transform:translateX(-50%);font-size:15px;animation:wsmpqb 1.2s ease-in-out infinite}
+#panel .wsmt.pinq .wsmo{background:#ff7a9a}#panel .wsmt.pinq{filter:drop-shadow(0 0 6px rgba(255,110,150,.85))}
+@keyframes wsmpqb{0%,100%{margin-bottom:0}50%{margin-bottom:3px}}
 #panel .wsmtag,#panel .wsmcity{position:absolute;bottom:calc(100% + 2px);left:50%;transform:translateX(-50%);white-space:nowrap;padding:1px 6px;border-radius:8px;font:800 10px var(--ui,system-ui);text-shadow:none;pointer-events:none;z-index:5}
 #panel .wsmtag{background:#2a1a04;color:#ffe08a;border:1px solid #e0a83a;font-size:8.5px}
 #panel .wsmcity-town{bottom:auto;top:calc(100% + 2px)}#panel .wsmcity-capital{left:auto;right:55%;transform:none}
@@ -129,7 +135,7 @@ PANEL_ACTS.wsmsel=id=>{if(!ZONES[id])return;WSMAP.sel=id;sfx('click');refreshPan
 
 if(typeof TH!=='undefined'){Object.assign(TH,{'North road':'ถนนเหนือ','East road':'ถนนตะวันออก','South road':'ถนนใต้','West road':'ถนนตะวันตก','next to the city':'ติดกับเมือง',
   'Roads to':'ถนนไป','📍 You are here':'📍 คุณอยู่ที่นี่','Walk home through the city gates':'เดินกลับผ่านประตูเมือง','The capital, west of Hearthvale':'เมืองหลวง ทางตะวันตกของเฮิร์ธเวล',
-  'Home: the middle of the world':'บ้าน: ใจกลางโลก','⭐ best for you':'⭐ เหมาะกับคุณที่สุด','📍 you':'📍 คุณ','📜 quest':'📜 เควส','👑 world boss':'👑 บอสโลก','grey: walk there first':'สีเทา: ต้องเดินไปก่อน',
+  'Home: the middle of the world':'บ้าน: ใจกลางโลก','⭐ best for you':'⭐ เหมาะกับคุณที่สุด','📍 you':'📍 คุณ','📌 pinned quest':'📌 เควสที่ปักหมุด','📜 quest':'📜 เควส','👑 world boss':'👑 บอสโลก','grey: walk there first':'สีเทา: ต้องเดินไปก่อน',
   'numbers: lowest monster level':'ตัวเลข: เลเวลมอนสเตอร์ต่ำสุด','Walk there along the roads from a place you know.':'เดินไปตามถนนจากที่ที่คุณเคยไป'});
   if(typeof TH_PAT!=='undefined')TH_PAT.unshift([/^(North|East|South|West) road · (\d+) regions from the city$/,(m,a,n)=>`${({North:'ถนนเหนือ',East:'ถนนตะวันออก',South:'ถนนใต้',West:'ถนนตะวันตก'})[a]} · ห่างจากเมือง ${n} ภูมิภาค`]);}
 

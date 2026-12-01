@@ -84,7 +84,10 @@ for(const [id,path] of Object.entries(ICONS)){const b=document.getElementById(id
     // moves past the hotbar ring when it would land on it (phones held sideways), and up so all of it fits on screen
     const extra=card.querySelectorAll('.apSk,.apSt').length,span=spread+58*extra;
     let colY=Math.max(R+8+spread,Math.min(ay,innerHeight-R-8-span)),colX=ax+dir*dx;
-    const keep=[...document.querySelectorAll('#hotbar .slot, #atkBtn, #hotPage')].map(e=>e.getBoundingClientRect()).filter(r=>r.width>0&&r.height>0);
+    // (v2.0.18) upright phones: the column starts under the top row of buttons, so it never covers Sit, the HP box or the quest chip
+    if(innerHeight>innerWidth){const ac=$('#actions'),tb=ac?ac.getBoundingClientRect().bottom:0;if(tb>0)colY=Math.max(colY,Math.min(tb+34+R+spread,innerHeight-R-8-span));}
+    else colY=Math.max(colY,Math.min(124+spread,innerHeight-R-8-span)); // sideways: under the quest banner and the daily gift chip
+    const keep=[...document.querySelectorAll('#hotbar .slot, #atkBtn, #hotPage, #hbEdit.hpEdit')].map(e=>e.getBoundingClientRect()).filter(r=>r.width>0&&r.height>0);
     const hits=x=>{for(let k=-1;k<=1+extra;k++){const y=colY+(k<0?-spread:k===0?spread:spread+58*k);if(keep.some(r=>x+R+6>r.left&&x-R-6<r.right&&y+R+6>r.top&&y-R-6<r.bottom))return true;}return false;};
     // first try lifting the column (upright phones have room above); only if that is not enough, move it past the ring
     if(keep.length&&hits(colX)){const y0=colY;for(let y=y0;y>=R+8+spread;y-=8){colY=y;if(!hits(colX))break;}
@@ -97,7 +100,8 @@ for(const [id,path] of Object.entries(ICONS)){const b=document.getElementById(id
       const sx=ax+dir*(b.width/2-2),ex=ox-dir*R,cx=(sx+ex)/2,cy=(ay+oy)/2+(oy-ay)*-.35;const d=`M${sx} ${ay} Q${cx} ${cy} ${ex} ${oy}`;
       for(const p of card.querySelectorAll(`path[data-for="${k}"]`)){p.setAttribute('d',d);const L=p.getTotalLength?p.getTotalLength():120;p.style.setProperty('--len',L);}});
     // the little 'Pick up' label sits just beside Auto, between the two lines
-    const t=card.querySelector('.apT');t.style.left=(ax+dir*(b.width/2+8))+'px';t.style.top=ay+'px';
+    // (v2.0.18) the little 'Pick up' title sits just above the first choice, not beside Auto where it covered the next button
+    const t=card.querySelector('.apT'),o1=card.querySelector('.apOpt[data-loot="1"]');t.style.left=o1.style.left;t.style.top=Math.max(10,parseFloat(o1.style.top)-R-13)+'px';
     requestAnimationFrame(()=>requestAnimationFrame(()=>card.classList.add('show')));};
   // start auto-hunt with the chosen pick-up rule
   card.addEventListener('click',ev=>{const o=ev.target.closest('.apOpt');if(!o)return;ev.stopPropagation();setAutoLoot(o.dataset.loot==='1',true);
@@ -159,7 +163,9 @@ for(const [id,path] of Object.entries(ICONS)){const b=document.getElementById(id
   place();setInterval(place,600);addEventListener('resize',place);})();
 // phones: the hotbar's ✎ edit button lives in the ☰ menu (tapping an empty slot still opens the editor)
 (()=>{const move=()=>{const e=$('#hbEdit'),dx=$('#dockExtra'),hb=$('#hotbar');if(!e)return;const touch=document.body.classList.contains('touchui');
-    if(touch&&e.parentElement!==dx&&dx){dx.appendChild(e);e.classList.add('act');}else if(!touch&&hb&&e.parentElement!==hb){hb.appendChild(e);e.classList.remove('act');}};
+    if(!e._hpStop){e._hpStop=1;['pointerdown','pointerup'].forEach(t=>e.addEventListener(t,ev=>{if(e.classList.contains('hpEdit'))ev.stopPropagation();}));}
+    if(touch&&e.parentElement!==document.body){document.body.appendChild(e);e.classList.add('hpEdit');if(typeof hpPlace==='function'){hpPlace.sig=null;hpPlace();}}else if(!touch&&hb&&e.parentElement!==hb){hb.appendChild(e);e.classList.remove('hpEdit');e.style.left=e.style.top='';e.hidden=false;}};
+  /* (v2.0.18) phones: the edit button sits at one fixed spot beside the shortcut-page button (placed in js/hotpage.js) */
   move();setInterval(move,1000);addEventListener('resize',()=>setTimeout(move,60));})();
 // the who's-online list also closes when you tap anywhere else
 addEventListener('pointerdown',e=>{const l=$('#whoList'),b=$('#onlineBadge');if(!l||l.hidden)return;if(l.contains(e.target)||(b&&b.contains(e.target)))return;l.hidden=true;},true);

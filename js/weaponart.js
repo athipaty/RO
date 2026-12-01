@@ -91,6 +91,7 @@ const WA={
   splitter:()=>waAxe({double:true,head:'#c89a5a',haft:'#5a3a22',crack:'#ffb040',len:25}),
   mace:()=>waMace({head:'#c8ccd4'}),
   sunmace:()=>waMace({head:'#e8c25a',flange:'#f0d070',gem:'#ff8a3a',glow:'#ffcf5a'}),
+  solmace:()=>waMace({head:'#e8c25a',flange:'#f0d070',gem:'#ff8a3a',glow:'#ffcf5a'}),
   trollmaul:()=>waMace({maul:true,head:'#6a7a5a',len:19}),
   dawnmace:()=>waMace({head:'#f4efe2',flange:'#e8d8a0',gem:'#ffe9a0',halo:'#fff3c0',glow:'#fff3c0'}),
   wand:()=>waWand({}),

@@ -1,6 +1,6 @@
 "use strict";
 /* ================= constants & data ================= */
-const VERSION='2.0.17';
+const VERSION='2.0.18';
 // chance that a normal monster drops its sigil (card); bosses set their own sigChance
 const SIG_CHANCE=.01;
 /* (v1.51.0) one damage for everyone: heroes have 3x the HP they had, and monsters hit 3x as hard, tonics and fixed heals
@@ -50,7 +50,7 @@ const ITEMS={
   bow:{name:'Hunter Bow',type:'weapon',wt:'bow',atk:30,price:500,lv:1,slots:1,col:'#8fc28a',g:'W'},
   longbow:{name:'Gale Longbow',type:'weapon',wt:'bow',atk:76,price:3400,lv:25,slots:1,col:'#8fc28a',g:'W'},
   mace:{name:'Iron Mace',type:'weapon',wt:'mace',atk:28,matk:15,price:500,lv:1,slots:1,col:'#e3cf86',g:'W'},
-  sunmace:{name:'Sun Mace',type:'weapon',wt:'mace',atk:64,matk:56,price:3400,lv:25,slots:1,col:'#e3cf86',g:'W'},
+  solmace:{name:'Sun Mace',type:'weapon',wt:'mace',atk:64,matk:56,price:3400,lv:25,slots:1,col:'#e3cf86',g:'W'},
   tunic:{name:'Cotton Tunic',type:'armor',def:3,price:30,lv:1,slots:0,col:'#d6cbb3',g:'A'},
   vest:{name:'Leather Vest',type:'armor',def:10,price:400,lv:8,slots:1,col:'#a8774a',g:'A'},
   robe:{name:'Sage Robe',type:'armor',def:8,b:{int:3,maxsp:40},price:1500,lv:15,slots:1,col:'#7d6ad0',g:'A'},
@@ -106,7 +106,7 @@ function refineBonus(e){const r=e.r||0;if(!r)return {};const it=ITEMS[e.id];
   if(it.type==='weapon'){const o={atk:r*Math.max(3,Math.round((it.atk||0)*.06))};if(it.matk)o.matk=r*Math.max(2,Math.round(it.matk*.06));return o;}
   return {def:r};}
 function itemName(e){return (e.r?`+${e.r} `:'')+ITEMS[e.id].name;}
-const SHOP=['red','orange','blue','remedy','leaf','scroll','waystone','kinship','strawhat','ribbon','spiked','sword','wand','bow','mace','bastion','rod','longbow','sunmace','axe','tunic','vest','robe','scale','plate','ring','clip','charm'];
+const SHOP=['red','orange','blue','remedy','leaf','scroll','waystone','kinship','strawhat','ribbon','spiked','sword','wand','bow','mace','bastion','rod','longbow','solmace','axe','tunic','vest','robe','scale','plate','ring','clip','charm'];
 
 const MOBS={
   sproutling:{name:'Sproutling',lv:2,hp:42,atk:6,def:0,flee:3,exp:12,jexp:10,spd:38,shape:'blob',col:'#8fd16a',size:12,leaf:true,drops:[['sap',.55],['red',.08],['sprout',.012]],sig:{kind:'armor',b:{maxhp:80},txt:'+80 Max HP'}},

@@ -36,11 +36,12 @@ function hpDraw(){pageBtn.querySelector('b').textContent=String(HP.page+1);
   pageBtn.querySelectorAll('.dots i').forEach((d,i)=>d.classList.toggle('on',i===HP.page));
   const t=`Shortcut page ${HP.page+1} of 3: tap for page ${(HP.page+1)%3+1}`;pageBtn.title=t;pageBtn.setAttribute('aria-label',t);}
 // place it on the right side, at the free spot nearest the Attack button
-function hpPlace(){const on=hpPhone()&&running&&!!P;pageBtn.hidden=!on;if(!on)return;if(document.body.classList.contains('chatopen')&&hpPlace.sig)return; /* (v1.97.0) keeps its spot while the chat sheet is open */
+function hpPlace(){const on=hpPhone()&&running&&!!P;pageBtn.hidden=!on;const ed=document.getElementById('hbEdit'),edOn=ed&&ed.classList.contains('hpEdit');if(edOn)ed.hidden=!on;if(!on)return;
+  if(edOn&&hpPlace.spot){ed.style.left=Math.round(hpPlace.spot[0]-HPE_GAP-HPE_S/2)+'px';ed.style.top=Math.round(hpPlace.spot[1]-HPE_S/2)+'px';}if(document.body.classList.contains('chatopen')&&hpPlace.sig)return; /* (v1.97.0) keeps its spot while the chat sheet is open */
   const vis=e=>{const s=getComputedStyle(e);if(s.display==='none'||s.visibility==='hidden')return false;const r=e.getBoundingClientRect();return r.width>2&&r.height>2;};
   /* (v1.97.0) the button keeps ONE spot so thumbs learn it: only things that never come and go count as busy (not buffs,
      the party box or the status box). The chat strip stays, since the button's old spot was found with it */
-  const busy=[...document.querySelectorAll('#hotbar .slot,#actions>.act,#hotbar button,#minibox,#quick .qk,#quickL>button,#onlineBadge,#log')].filter(e=>e!==pageBtn&&vis(e)).map(e=>e.getBoundingClientRect());
+  const busy=[...document.querySelectorAll('#hotbar .slot,#actions>.act,#hotbar button,#minibox,#quick .qk,#quickL>button,#onlineBadge,#log')].filter(e=>e!==pageBtn&&e.id!=='hbEdit'&&vis(e)).map(e=>e.getBoundingClientRect());
   const atk=$('#atkBtn'),ar=atk&&vis(atk)?atk.getBoundingClientRect():{left:innerWidth-90,top:innerHeight-90,width:80,height:80};
   const sig=innerWidth+'x'+innerHeight+'|'+Math.round(ar.left)+','+Math.round(ar.top)+'|'+busy.map(r=>Math.round(r.left)+','+Math.round(r.top)+','+Math.round(r.width)+','+Math.round(r.height)).join(';');
   if(sig===hpPlace.sig)return;hpPlace.sig=sig;
@@ -52,10 +53,16 @@ function hpPlace(){const on=hpPhone()&&running&&!!P;pageBtn.hidden=!on;if(!on)re
   let best=null;
   /* (v1.99.4, user request) upright: the button sits ABOVE the shortcut ring, not between its slots */
   let ringTop=1e9;if(document.body.classList.contains('thumbq'))for(const e of document.querySelectorAll('#hotbar .slot')){const r=e.getBoundingClientRect();if(r.width>2&&r.height>2)ringTop=Math.min(ringTop,r.top);}
-  for(const c of hpPlace.cands){const x=c[0],y=c[1];let ok=y+h<=ringTop-4;
-    for(let i=0;i<busy.length;i++){const r=busy[i];if(!(x+h<=r.left||x-h>=r.right||y+h<=r.top||y-h>=r.bottom)){ok=false;break;}}
+  /* (v2.0.18, user request) the edit button sits just left of the page button, so the spot must have room for both;
+     the edit button never counts as busy, so the page button no longer jumps away from it */
+  const he=HPE_S/2+m;
+  for(const c of hpPlace.cands){const x=c[0],y=c[1],ex=x-HPE_GAP;let ok=y+h<=ringTop-4&&ex-he>0;
+    for(let i=0;i<busy.length&&ok;i++){const r=busy[i];if(!(x+h<=r.left||x-h>=r.right||y+h<=r.top||y-h>=r.bottom))ok=false;
+      else if(!(ex+he<=r.left||ex-he>=r.right||y+he<=r.top||y-he>=r.bottom))ok=false;}
     if(ok){best=c;break;}}
-  if(best){pageBtn.style.left=Math.round(best[0]-S/2)+'px';pageBtn.style.top=Math.round(best[1]-S/2)+'px';}}
+  if(best){hpPlace.spot=[best[0],best[1]];pageBtn.style.left=Math.round(best[0]-S/2)+'px';pageBtn.style.top=Math.round(best[1]-S/2)+'px';
+    if(edOn){ed.style.left=Math.round(best[0]-HPE_GAP-HPE_S/2)+'px';ed.style.top=Math.round(best[1]-HPE_S/2)+'px';}}}
+const HPE_S=34,HPE_GAP=46; // the edit button's size, and how far left of the page button's centre it sits
 hpDraw();setInterval(hpPlace,2000); /* v1.40.7 was 0.7 s: each run measures ~30 elements and forces a layout */addEventListener('resize',()=>setTimeout(hpPlace,120));
 // a new hero starts on page 1
 if(typeof startWith==='function'){const _swHP=startWith;startWith=function(data){if(!data){HP.page=0;try{localStorage.setItem("embervale.hotPage","0");}catch(e){}hpDraw();}return _swHP.apply(this,arguments);};}

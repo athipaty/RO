@@ -59,6 +59,7 @@ const GEAR_ART={
   aurelbow:g=>bow(g,GOLD,'#fff6d8',g=>{gem(g,4.2,0,1.8,'#e04a6a');for(const s of [-1,1]){g.beginPath();g.arc(-3,s*13.5,1.6,0,7);gp(g,'#f4efe2');}}),
   // ---------- maces ----------
   sunmace:g=>tilt(g,()=>{g.beginPath();g.roundRect(-1.6,-4,3.2,19,1);gp(g,'#8a6a3a');star(g,0,-9,9,5.5,8);gp(g,'#ffcf5a');g.beginPath();g.arc(0,-9,4,0,7);gp(g,'#fff0a0');}),
+  solmace:g=>tilt(g,()=>{g.beginPath();g.roundRect(-1.6,-4,3.2,19,1);gp(g,'#8a6a3a');star(g,0,-9,9,5.5,8);gp(g,'#ffcf5a');g.beginPath();g.arc(0,-9,4,0,7);gp(g,'#fff0a0');}),
   trollmaul:g=>tilt(g,()=>{g.beginPath();g.roundRect(-2,-6,4,22,1.5);gp(g,'#6b4a2a');g.beginPath();g.roundRect(-8,-16,16,11,3);gp(g,'#6a7a5a');
     gline(g,'#4a5a3a',1.2,()=>{g.moveTo(-5,-13);g.lineTo(-2,-11);g.moveTo(3,-14);g.lineTo(5,-9);});gline(g,'#c8b890',2,()=>{g.moveTo(-8,-8);g.lineTo(8,-8);});}),
   dawnmace:g=>tilt(g,()=>{g.beginPath();g.roundRect(-1.6,-4,3.2,19,1);gp(g,'#f4efe2');
