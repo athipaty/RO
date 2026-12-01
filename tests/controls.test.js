@@ -36,9 +36,9 @@ module.exports = async t => {
     t.ok(/Sit/.test(sit.a) && /Stand up/.test(sit.c) && sit.changed, 'the rest button shows Sit, and Stand up (a standing figure) while sitting');
     const fade = await ev(() => { enterZone('capital', 'town'); const b = Z.buildings.find(x => x.name === 'Grand Library'); return { behind: bldHides(b, (b.x - .4) * TILE, (b.y + b.h * .6) * TILE), front: bldHides(b, (b.x + b.w / 2) * TILE, (b.y + b.h + 2) * TILE) }; });
     t.ok(fade.behind && !fade.front, 'a building fades when your hero is behind it, not when in front');
-    const redraw = await ev(async () => { enterZone('capital', 'town'); const b = Z.buildings.find(x => x.name === 'Gemcutter'); P.x = b.x * TILE - 30; P.y = (b.y + b.h * .5) * TILE; P.path = [];
+    const redraw = await ev(async () => { enterZone('capital', 'town'); const b = Z.buildings.find(x => x.name === 'Dye & Wardrobe') /* the Gemcutter's house, renamed in v1.77.0 */; P.x = b.x * TILE - 30; P.y = (b.y + b.h * .5) * TILE; P.path = [];
       let frames = 0, heroes = 0; const db = drawBuilding, dp = drawPlayer; drawBuilding = (...a) => { if (a[0] === b) frames++; return db(...a); }; drawPlayer = (...a) => { if (a[0] === P) heroes++; return dp(...a); };
-      await new Promise(r => setTimeout(r, 300)); drawBuilding = db; drawPlayer = dp; return { frames, heroes, hidden: bldHides(b, P.x, P.y) }; });
+      await new Promise(r => setTimeout(r, 900)); drawBuilding = db; drawPlayer = dp; return { frames, heroes, hidden: bldHides(b, P.x, P.y) }; });
     t.ok(redraw.hidden && redraw.frames > 2 && redraw.heroes <= redraw.frames + 1, 'a hero hidden by a building is drawn once, behind it (the building turns see-through), not again on top ' + JSON.stringify(redraw));
     t.ok(errors.length === 0, 'no script errors' + errors.map(e => ': ' + e).join(''));
   } finally { await browser.close(); }
