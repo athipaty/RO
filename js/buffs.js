@@ -5,12 +5,13 @@ const fmtSecs=s=>s>=60?`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`:`${
 function buffList(){const out=[];if(!P)return out;
   for(const id in P.buffs){const b=P.buffs[id];const s=buffSecs(b);if(s>0)out.push({id,name:b.name,s,from:b.from});}
   if(typeof isRested==='function'&&isRested())out.push({id:'rested',name:'Well rested',s:Math.ceil(restedLeft()/1000),rest:true});
+  if(typeof blessLeft==='function'&&blessLeft()>0)out.push({id:'dgbless',name:'Daily Blessing',s:Math.ceil(blessLeft()/1000),bless:true});
   // (v1.53.2) stun, freeze, poison and the rest show here too, first in the row, with their own colour and countdown
   if(P.ail&&typeof AILS!=='undefined'){const ails=[];for(const k in AILS){const u=P.ail[k];if(u>now){const curse=!!(P.curse&&P.curse[k]>now);
     ails.push({id:'ail-'+k,ail:k,name:AILS[k].name,s:Math.max(1,Math.ceil(u-now)),curse});}}out.unshift(...ails);}
   return out;}
 const buffTip=b=>b.ail?`${b.name}${b.curse?' · boss curse':''} · ${AILS[b.ail].desc} · ${fmtSecs(b.s)} left`
-  :`${b.name}${b.from?` · from ${b.from}`:''} · ${fmtSecs(b.s)} left${b.rest?' · +10% EXP':''}`;
+  :`${b.name}${b.from?` · from ${b.from}`:''} · ${fmtSecs(b.s)} left${b.rest?' · +10% EXP':''}${b.bless?' · +25% EXP':''}`;
 let buffSig='';
 let buffShape='',buffT=0;
 function renderBuffs(){const el=$('#buffs');if(!el)return;
@@ -26,7 +27,7 @@ function renderBuffs(){const el=$('#buffs');if(!el)return;
   if(!list.length)el.innerHTML='';
   else el.innerHTML=list.map(b=>{const tip=buffTip(b);
     if(b.ail){const a=AILS[b.ail];return `<span class="buff ail${b.curse?' curse':''}" data-buff="${esc(b.id)}" role="button" tabindex="0" title="${esc(tip)}" aria-label="${esc(tip)}" style="--ac:${a.col}"><span class="bg">${esc(a.g)}</span><b>${fmtSecs(b.s)}</b></span>`;}
-    const sk=SKILLS[b.id],src=buffIcon(b.id),pic=src?`<img src="${src}" alt="">`:`<span class="bg">${b.rest?'☾':(sk?sk.g:'✦')}</span>`;
+    const sk=SKILLS[b.id],src=buffIcon(b.id),pic=src?`<img src="${src}" alt="">`:`<span class="bg">${b.rest?'☾':b.bless?'✦':(sk?sk.g:'✦')}</span>`;
     return `<span class="buff${b.s<=5?' ending':''}${b.from?' given':''}" data-buff="${esc(b.id)}" role="button" tabindex="0" title="${esc(tip)}" aria-label="${esc(tip)}">${pic}<b>${fmtSecs(b.s)}</b></span>`;}).join('');
   // the party box sits right under the status box: move it when the row grows or shrinks
   if((el.hidden?0:el.offsetHeight)!==h0&&typeof renderParty==='function')renderParty();}

@@ -46,7 +46,7 @@ function bRow(x,i){const r=bReward(x),done=bDone(x),pic=x.k==='bring'?itemChip(x
 function bountyHtml(){const b=bState();if(!b)return '';const pts=Math.min(10,b.pts||0);
   let h=`<h3>Bounty board</h3><div class="ds" style="margin-bottom:4px">New bounties every day (and a weekly one every Monday). Kills count by themselves; claim here.</div>`;
   b.d.forEach((x,i)=>{h+=bRow(x,i);});if(b.w)h+=bRow(b.w,'w');
-  {const d=loginNext();if(d)h+=`<div class="row bgift"><span class="cmi nt"><b>🎁</b></span><div class="grow"><div class="nm">Daily gift: day ${d}</div><div class="ds">${esc(LOGIN_GIFTS[d-1].t)}</div></div><button class="btn small" data-act="bgift">Claim</button></div>`;}
+  {const d=loginNext();if(d)h+=`<div class="row bgift"><span class="cmi nt"><b>🎁</b></span><div class="grow"><div class="nm">Daily gift: day ${d}</div><div class="ds">${esc(dgT(LOGIN_GIFTS[d-1]))}</div></div><button class="btn small" data-act="bgift">Claim</button></div>`;}
   h+=`<div class="bpts"><div class="bbar"><i style="width:${pts*10}%"></i></div><span>${pts}/10 points</span><button class="btn small" data-act="bchest" ${pts>=10&&!b.chest?'':'disabled'}>${b.chest?'Chest opened':'Open weekly chest'}</button></div>`;
   return h;}
 PANEL_ACTS.bclaim=arg=>{const b=bState(),x=arg==='w'?b.w:b.d[+arg];if(!x||x.claimed||!bDone(x))return;
@@ -61,9 +61,32 @@ PANEL_ACTS.bchest=()=>{const b=bState();if(!b||b.chest||(b.pts||0)<10)return;b.c
 {const _rpBo=refreshPanel;refreshPanel=function(){const r=_rpBo.apply(this,arguments);try{if(panelKind==='job'&&P&&!panel.querySelector('.bpts'))panel.insertAdjacentHTML('beforeend',bountyHtml());}catch(e){}return r;};}
 
 /* ---- daily login gifts ---- */
-const LOGIN_GIFTS=[{t:'5 Red Tonics',g:()=>giveItem('red',5),i:'red'},{t:'500 gold',g:()=>{P.gold+=500;},gold:1},{t:'5 Amber Tonics',g:()=>giveItem('orange',5),i:'orange'},
-  {t:'Ember Ore + Glintstone',g:()=>{giveItem('emberore',1);giveItem('glintstone',1);},i:'glintstone'},{t:'5 Blue Tonics',g:()=>giveItem('blue',5),i:'blue'},{t:'2,000 gold',g:()=>{P.gold+=2000;},gold:1},
-  {t:'A sigil',g:()=>{const s=Object.values(MOBS).filter(m=>!m.boss&&Math.abs(m.lv-P.lv)<=8&&ITEMS[m.id+'_sig']);const m=s.length?s[Math.floor(Math.random()*s.length)]:MOBS.sproutling;giveItem(m.id+'_sig',1);return ITEMS[m.id+'_sig'].name;},i:'sproutling_sig'}];
+/* (v2.0.21, user request: the gifts were too small to matter) the gifts grow with your level, day 3 brings an hour of
+   +25% EXP (the Daily Blessing), day 7 is a grand prize, and every full week in a row adds +25% to the amounts
+   (up to +100% from week 5). */
+const DG_BLESS=.25;
+const dgL=()=>P?Math.max(P.lv,P.reborn?60:1):1; // reborn heroes are not treated as beginners
+// full weeks in a row so far; 0 when a day was missed (the run is over even before today's gift is taken)
+function dgWeeks(){const L=P&&P.login;if(!L||!L.weeks)return 0;if(L.last===THDAY())return L.day===7?L.weeks-1:L.weeks;
+  const y=new Date(Date.now()+7*3600e3-864e5).toISOString().slice(0,10);return L.last===y?L.weeks:0;}
+const dgWk=()=>1+.25*Math.min(4,dgWeeks());
+const dgN=n=>Math.max(1,Math.round(n*dgWk()));
+const dgGold=(a,b)=>Math.round((a*dgL()+b)*dgWk()/10)*10;
+const dgHeal=()=>{const L=dgL();return L>=60?['phoenix',4]:L>=25?['orange',10]:['red',10];};
+const blessLeft=()=>P&&P.blessUntil?Math.max(0,P.blessUntil-Date.now()):0;
+function dgBless(min){P.blessUntil=Math.max(Date.now(),P.blessUntil||0)+min*60000;}
+function dgRadiant(){if(typeof radId!=='function')return null;const pool=Object.values(MOBS).filter(m=>m.sig&&!m.world&&ITEMS[radId(m.id+'_sig')]).map(m=>({m,d:Math.abs(m.lv-dgL())})).sort((a,b)=>a.d-b.d).slice(0,8);
+  if(!pool.length)return null;const out=radId(pool[Math.floor(Math.random()*pool.length)].m.id+'_sig');giveItem(out,1);return ITEMS[out].name;}
+const LOGIN_GIFTS=[
+  {t:()=>{const [h,n]=dgHeal();return `${dgN(n)} ${ITEMS[h].name}s + ${dgN(5)} Blue Tonics`;},g:()=>{const [h,n]=dgHeal();giveItem(h,dgN(n));giveItem('blue',dgN(5));},i:()=>dgHeal()[0]},
+  {t:()=>`${fmt(dgGold(100,500))} gold`,g:()=>{P.gold+=dgGold(100,500);},gold:1},
+  {t:()=>'Daily Blessing: +25% EXP for 1 hour',g:()=>{dgBless(60);},gl:'✦'},
+  {t:()=>`${dgN(3)} Ember Ore + ${dgN(3)} Glintstone`,g:()=>{giveItem('emberore',dgN(3));giveItem('glintstone',dgN(3));},i:'glintstone'},
+  {t:()=>`${dgN(2)} Golden Soup + ${dgN(2)} Waystone Shards`,g:()=>{giveItem('goldsoup',dgN(2));giveItem('waystone',dgN(2));},i:'goldsoup'},
+  {t:()=>`${fmt(dgGold(250,1000))} gold`,g:()=>{P.gold+=dgGold(250,1000);},gold:1},
+  {t:()=>'Grand prize: a Radiant sigil + 2 hours of Blessing',g:()=>{dgBless(120);const r=dgRadiant();if(!r){const s=Object.values(MOBS).filter(m=>!m.boss&&Math.abs(m.lv-dgL())<=8&&ITEMS[m.id+'_sig']);const m=s.length?s[Math.floor(Math.random()*s.length)]:MOBS.sproutling;giveItem(m.id+'_sig',1);return `${ITEMS[m.id+'_sig'].name} and 2 hours of Blessing`;}return `${r} and 2 hours of Blessing`;},gl:'✦',grand:1}];
+const dgT=g=>typeof g.t==='function'?g.t():g.t;
+const dgI=g=>typeof g.i==='function'?g.i():g.i;
 function loginNext(){const L=P.login||{},today=THDAY();if(L.last===today)return null;
   const y=new Date(Date.now()+7*3600e3-864e5).toISOString().slice(0,10);return L.last===y?(L.day%7)+1:1;}
 function loginCard(){if(!P||!running)return;const day=loginNext();if(!day)return;let el=document.getElementById('loginCard');
@@ -71,12 +94,13 @@ function loginCard(){if(!P||!running)return;const day=loginNext();if(!day)return
     el.addEventListener('click',ev=>{const b=ev.target.closest('[data-lg]');if(!b)return;ev.stopPropagation();if(b.dataset.lg==='claim')loginClaim();el.classList.remove('show');});
     // taps outside the button go to the game and put the card away (the gift waits on the bounty board)
     addEventListener('pointerdown',ev=>{if(el.classList.contains('show')&&!ev.target.closest('#loginCard [data-lg]'))setTimeout(()=>el.classList.remove('show'),120);},true);}
-  el.innerHTML=`<div class="lgt">Daily gift · day ${day} of 7</div><div class="lgd">`+LOGIN_GIFTS.map((g,i)=>`<div class="lgx${i+1<day?' got':i+1===day?' today':''}"><span>Day ${i+1}</span>${g.gold?'<b class="lgc">◉</b>':`<img src="${itemIconURL(g.i)}" alt="">`}<small>${esc(g.t)}</small></div>`).join('')+`</div>`+
-    `<div class="lgs">Come back every day: missing a day starts again at day 1.</div><div class="tbtns"><button class="btn" data-lg="claim">Claim day ${day}</button></div>`;
+  el.innerHTML=`<div class="lgt">Daily gift · day ${day} of 7</div><div class="lgd">`+LOGIN_GIFTS.map((g,i)=>`<div class="lgx${i+1<day?' got':i+1===day?' today':''}${g.grand?' grand':''}"><span>Day ${i+1}</span>${g.gold?'<b class="lgc">◉</b>':g.gl?`<b class="lgc">${g.gl}</b>`:`<img src="${itemIconURL(dgI(g))}" alt="">`}<small>${esc(dgT(g))}</small></div>`).join('')+`</div>`+
+    (dgWk()>1?`<div class="lgw">🔥 Week ${dgWeeks()+1} in a row: gifts +${Math.round((dgWk()-1)*100)}%</div>`:'')+
+    `<div class="lgs">Come back every day: missing a day starts again at day 1. Every full week in a row makes the gifts bigger.</div><div class="tbtns"><button class="btn" data-lg="claim">Claim day ${day}</button></div>`;
   el.classList.add('show');}
 PANEL_ACTS.bgift=()=>loginClaim();
-function loginClaim(){const day=loginNext();if(!day)return;setTimeout(()=>{try{giftPill();}catch(e){}},0);const g=LOGIN_GIFTS[day-1],extra=g.g();P.login={last:THDAY(),day};sfx('fanfare');
-  addLog(`Daily gift, day ${day}: ${extra||g.t}!`,'l-rare');floatT(P.x,P.y-50,`Day ${day} gift!`,'#ffcf5a',15);refreshPanel();save();}
+function loginClaim(){const day=loginNext();if(!day)return;setTimeout(()=>{try{giftPill();}catch(e){}},0);const weeks=dgWeeks();const g=LOGIN_GIFTS[day-1],extra=g.g();P.login={last:THDAY(),day,weeks:day===7?weeks+1:weeks};sfx('fanfare');
+  addLog(`Daily gift, day ${day}: ${extra||dgT(g)}!`+(day===7?' A full week! Next week brings bigger gifts.':''),'l-rare');floatT(P.x,P.y-50,`Day ${day} gift!`,'#ffcf5a',15);refreshPanel();save();}
 // nothing pops up over the game by itself: a small pill at the top says a gift is waiting; tapping it opens the calendar
 function giftPill(){let el=document.getElementById('giftPill');const d=P&&running?loginNext():null;
   if(!d){if(el)el.hidden=true;return;}
@@ -87,7 +111,7 @@ function giftPill(){let el=document.getElementById('giftPill');const d=P&&runnin
   if(el.style.top!==top)el.style.top=top;}
 setInterval(()=>{try{giftPill();}catch(e){}},1000);
 
-if(typeof SAVE_EXTRA!=='undefined')SAVE_EXTRA.push('bounty','login');
+if(typeof SAVE_EXTRA!=='undefined')SAVE_EXTRA.push('bounty','login','blessUntil');
 if(typeof TH!=='undefined')Object.assign(TH,{'Bounty board':'กระดานค่าหัว','New bounties every day (and a weekly one every Monday). Kills count by themselves; claim here.':'ค่าหัวใหม่ทุกวัน (และค่าหัวประจำสัปดาห์ทุกวันจันทร์) การปราบนับเองอัตโนมัติ รับรางวัลที่นี่',
   'Claim':'รับ','Claimed':'รับแล้ว','Weekly':'ประจำสัปดาห์','Open weekly chest':'เปิดหีบประจำสัปดาห์','Chest opened':'เปิดหีบแล้ว','Bounty done!':'ค่าหัวสำเร็จ!','BOUNTY CLAIMED':'รับค่าหัวแล้ว',
   'Come back every day: missing a day starts again at day 1.':'กลับมาทุกวัน: ถ้าขาดวันจะเริ่มใหม่ที่วันที่ 1','5 Red Tonics':'ยาแดง 5 ขวด','500 gold':'500 โกลด์','5 Amber Tonics':'ยาส้ม 5 ขวด','Ember Ore + Glintstone':'Ember Ore + Glintstone','5 Blue Tonics':'ยาฟ้า 5 ขวด','2,000 gold':'2,000 โกลด์','A sigil':'ซิกิล 1 อัน'});

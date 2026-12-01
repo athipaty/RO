@@ -82,6 +82,7 @@ const EXPLOG=[];
 function gainExp(e,j){
   if(P.lv>=99)P.exp=0;
   if(isRested()){e=Math.round(e*(1+REST_BONUS));j=Math.round(j*(1+REST_BONUS));}
+  if(typeof blessLeft==='function'&&blessLeft()>0){e=Math.round(e*(1+DG_BLESS));j=Math.round(j*(1+DG_BLESS));} // (v2.0.21) the daily gift's Blessing
   {const eb=typeof eventExpBonus==='function'?eventExpBonus():0;if(eb){e=Math.round(e*(1+eb));j=Math.round(j*(1+eb));}}
   // no floating +EXP / +Job over the hero after a kill since v1.21.5: the status box bars show it, and fights stay clearer
   if(e>0&&P.lv<99){EXPLOG.push({t:Date.now(),e});while(EXPLOG.length>500)EXPLOG.shift();}

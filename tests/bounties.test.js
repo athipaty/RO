@@ -19,8 +19,8 @@ module.exports = async t => {
       b.pts = 10; refreshPanel(); const inv0 = P.inv.length, g1 = P.gold; panel.querySelector('[data-act="bchest"]').click(); out.chest = b.chest === 1 && P.gold > g1;
       closePanel();
       // login gift
-      P.login = null; const red0 = (invFind('red') || {}).n || 0; giftPill(); out.pill = !document.getElementById('giftPill').hidden; document.getElementById('giftPill').click(); out.card = document.getElementById('loginCard').classList.contains('show') && /day 1 of 7/.test(document.getElementById('loginCard').textContent);
-      document.querySelector('#loginCard [data-lg="claim"]').click(); out.gift = ((invFind('red') || {}).n || 0) === red0 + 5 && loginNext() === null;
+      P.login = null; const [hid, hn] = dgHeal(), red0 = (invFind(hid) || {}).n || 0; /* (v2.0.21) the tonic suits your level */ giftPill(); out.pill = !document.getElementById('giftPill').hidden; document.getElementById('giftPill').click(); out.card = document.getElementById('loginCard').classList.contains('show') && /day 1 of 7/.test(document.getElementById('loginCard').textContent);
+      document.querySelector('#loginCard [data-lg="claim"]').click(); out.gift = ((invFind(hid) || {}).n || 0) === red0 + hn && loginNext() === null;
       // next day continues the streak, a missed day restarts it
       const yd = new Date(Date.now() + 7 * 3600e3 - 864e5).toISOString().slice(0, 10); P.login = { last: yd, day: 3 }; out.streak = loginNext() === 4;
       P.login = { last: '2020-01-01', day: 5 }; out.reset = loginNext() === 1;
@@ -32,7 +32,7 @@ module.exports = async t => {
     t.ok(r.done && r.claimed, 'kills count by themselves and claiming pays and adds a point');
     t.ok(r.bring, 'a bring bounty takes the items when claimed');
     t.ok(r.chest, '10 points open the weekly chest');
-    t.ok(r.pill && r.card && r.gift, 'a gift pill shows; tapping it opens the calendar, which gives day 1: 5 Red Tonics');
+    t.ok(r.pill && r.card && r.gift, 'a gift pill shows; tapping it opens the calendar, which gives day 1: healing tonics for your level');
     t.ok(r.streak && r.reset, 'coming back the next day continues the streak; a missed day restarts it');
     t.ok(r.saved, 'bounties and the gift streak are saved with the character');
     t.ok(g.page.errors.length === 0, 'no script errors' + g.page.errors.map(e => ': ' + e).join(''));

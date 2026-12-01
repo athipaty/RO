@@ -1245,7 +1245,9 @@ body.touchui #bossBar{width:min(380px,56vw)}body.touchui #bossBar .bbn{font-size
 #loginCard .lgx span{font:700 10px Inter,var(--ui);color:#c8b890}#loginCard .lgx img{width:28px;height:28px}#loginCard .lgx small{font-size:9px;color:#9fb0c4;line-height:1.1}
 #loginCard .lgc{font-size:20px;color:#ffcf5a;line-height:28px}
 #loginCard .lgx.got{opacity:.45}#loginCard .lgx.today{border-color:#ffcf5a;background:rgba(255,207,90,.15);box-shadow:0 0 12px rgba(255,190,70,.4)}
-#loginCard .lgs{font-size:11px;color:#c8b890}#loginCard .tbtns{justify-content:center;margin-top:10px}
+#loginCard .lgs{font-size:11px;color:#c8b890}
+#loginCard .lgx.grand{border-color:rgba(200,150,255,.7);background:linear-gradient(180deg,rgba(160,110,255,.22),rgba(255,207,90,.1))}#loginCard .lgx.grand .lgc{color:#e0c0ff;text-shadow:0 0 8px rgba(200,150,255,.9)}
+#loginCard .lgw{font:700 12px Inter,var(--ui);color:#ffb060;margin:-2px 0 6px}#loginCard .tbtns{justify-content:center;margin-top:10px}
 .bgift .cmi b{position:static;font-size:20px;background:none;padding:0}
 .lrow.cur{background:rgba(159,211,255,.07);border-radius:8px}
 /* gathering timing game (js/gathering.js) */
