@@ -624,7 +624,7 @@ function frame(ts){requestAnimationFrame(frame);try{let dt=Math.min(.05,(ts-last
   if(running){update(dt);if(ts-(frame.hud||0)>=60||ts<(frame.hud||0)){frame.hud=ts;updateHud();}}
   render();if(running){if(ts-(frame.mini||0)>=48||ts<(frame.mini||0)){frame.mini=ts;renderMini();}if(typeof renderBuffs==='function')renderBuffs();} /* the minimap at ~20 a second is plenty */else drawLookPreview();}
   catch(err){const k=String(err&&err.message);frame.told=frame.told||new Set();if(!frame.told.has(k)){frame.told.add(k);setTimeout(()=>{throw err;});}}}
-function showBanner(a,b){const el=$('#zoneBanner');el.querySelector('b').textContent=a;el.querySelector('span').textContent=b;
+function showBanner(a,b,big){const el=$('#zoneBanner');el.querySelector('b').textContent=a;el.querySelector('span').textContent=b;el.classList.toggle('mile',!!big); /* (v2.0.19) big moments sit above everything, on a dark plate */
   el.hidden=false;el.classList.remove('show');void el.offsetWidth;el.classList.add('show');clearTimeout(showBanner.t);showBanner.t=setTimeout(()=>{el.hidden=true;},3300);}
 cv.addEventListener('contextmenu',ev=>{ev.preventDefault();if(!P||!running)return;const m=mobAt(screenAt(ev));if(m)openPanel('mob',m.d.id);});
 $('#tInfo').addEventListener('click',()=>{if(P&&P.target&&P.target.d&&MOBS[P.target.d.id])openPanel('mob',P.target.d.id);});

@@ -126,7 +126,7 @@ PANEL_ACTS.ascendyes=arg=>{if(ascendAsk!==arg)return;ascendAsk=null;ascendNow(ar
 function ascendNow(arg){if(!trial3Done()||!JOB3[arg]||JOB3[arg].from!==P.cls)return;const T=trial3Of(),k=CLASSES[arg];
   takeItem(T.item,T.items);P.gold-=JOB3_GOLD;P.trial3=null;P.cls=arg;P.jl=1;P.jexp=0;NET.lastSent='';NET.sendT=0;
   fx.push({k:'lvpillar',o:P,x:P.x,y:P.y,t0:now,dur:3});fx.push({k:'lvl',x:P.x,y:P.y,t0:now,dur:2.4,txt:k.name.toUpperCase(),col:k.acc});sfx('fanfare');announce('job',arg);
-  if(typeof showBanner==='function')showBanner(k.name,`${P.name} has ascended`);
+  if(typeof showBanner==='function')showBanner(k.name,`${P.name} has ascended`,true);
   addLog(`You are now a ${k.name}! You keep every skill. New ones are waiting in the skill tree (K): ${k.own.map(s=>SKILLS[s].name).join(', ')}.`,'l-rare');
   S=computeStats();rebuildHotbar();refreshPanel();save(true);}
 // skill tree: three groups for a master calling

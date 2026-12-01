@@ -346,7 +346,7 @@ PANEL_ACTS.jsyes=id=>{if(!talk||talk.jconfirm!==id)return;talk.jconfirm=null;PAN
 
 /* ---- the last chapter makes you that job ---- */
 {const _qf=PANEL_ACTS.qfinish;PANEL_ACTS.qfinish=function(id){const q=QUESTS[id],grant=q&&q.grant&&qReady(id)&&talk&&q.to===talk.npc?q.grant:null;
-  const r=_qf.apply(this,arguments);if(grant&&QS().done.includes(id)&&typeof becomeJob==='function'){becomeJob(grant);if(typeof showBanner==='function')showBanner(CLASSES[grant].name,JS_L('Your story is complete','เรื่องราวของคุณจบสมบูรณ์'));}return r;};}
+  const r=_qf.apply(this,arguments);if(grant&&QS().done.includes(id)&&typeof becomeJob==='function'){becomeJob(grant);if(typeof showBanner==='function')showBanner(CLASSES[grant].name,JS_L('Your story is complete','เรื่องราวของคุณจบสมบูรณ์'),true);}return r;};}
 
 /* ---- the goal chip and arrow lead to the next place or person ---- */
 {const _gw=goalWhat;goalWhat=function(){const w=_gw.apply(this,arguments);if(!P)return w;const s=QS(),act=Object.keys(s.active);const id=P.track&&s.active[P.track]?P.track:act[0];

@@ -76,6 +76,7 @@ button{font:inherit;color:inherit}
 #weight{margin-top:2px}#weight.heavy{color:var(--warn);font-weight:700}
 #zoneBanner{position:fixed;left:50%;top:20%;transform:translateX(-50%);text-align:center;pointer-events:none;z-index:3;opacity:0;white-space:nowrap}
 #zoneBanner.show{animation:zoneb 3.2s ease forwards}
+#zoneBanner.mile{z-index:200;padding:12px 26px 14px;border-radius:16px;background:rgba(10,12,20,.88);border:1px solid rgba(240,181,74,.6);box-shadow:0 0 0 1px #000,0 8px 30px rgba(0,0,0,.6),0 0 24px rgba(255,200,90,.25);max-width:calc(100vw - 24px);white-space:normal}
 #zoneBanner b{display:block;font-family:var(--display);font-weight:700;font-size:clamp(30px,7vw,48px);color:var(--exp);text-shadow:0 2px 0 #3a2a10,0 0 26px rgba(0,0,0,.7)}
 #zoneBanner span{font-size:14px;letter-spacing:.12em;color:var(--ink);text-shadow:0 1px 3px #000}
 @keyframes zoneb{0%{opacity:0;transform:translate(-50%,10px)}12%{opacity:1;transform:translate(-50%,0)}75%{opacity:1}100%{opacity:0}}
@@ -117,6 +118,8 @@ button{font:inherit;color:inherit}
 .dv{display:grid;grid-template-columns:1fr 1fr;gap:2px 16px;font-variant-numeric:tabular-nums}
 .dv div{display:flex;justify-content:space-between}
 .dv span:first-child{color:var(--muted)}
+/* (v2.0.19) Valen's rebirth list: one row per line on a narrow screen, so no label or value gets squeezed */
+@media (max-width:560px){.dv.rbdv{grid-template-columns:1fr;gap:5px}.dv.rbdv div{gap:12px}.dv.rbdv span:last-child{text-align:right}}
 .ico{width:26px;height:26px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:12px;color:#10141b}
 .tabs{display:flex;gap:6px;margin:6px 0 8px}
 .tabs .btn.on{border-color:var(--exp);color:var(--exp)}

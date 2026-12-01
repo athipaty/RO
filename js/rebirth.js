@@ -17,7 +17,7 @@ function rebirthWhy(){if(P.reborn)return 'You have already been reborn.';
 PANELS.rebirth=()=>{const why=rebirthWhy();
   let h=`<h2>Seer Valen</h2><div class="say">"Some heroes walk the long road twice, and walk it stronger. Give up your years of experience and I will give you a second beginning."</div>`;
   h+=`<h3>The rite of rebirth</h3><div class="sub">Needs base level ${REBIRTH_LV}+, an advanced calling at job level 50, and ${fmt(REBIRTH_GOLD)} gold.</div>`;
-  h+=`<div class="dv"><div><span>You go back to</span><span>base level 1, stats reset</span></div><div><span>You keep</span><span>calling, skills, job level, gear, gold left</span></div>`+
+  h+=`<div class="dv rbdv"><div><span>You go back to</span><span>base level 1, stats reset</span></div><div><span>You keep</span><span>calling, skills, job level, gear, gold left</span></div>`+
     `<div><span>You start with</span><span>${REBIRTH_PTS} stat points</span></div><div><span>Every level</span><span>+1 extra stat point</span></div><div><span>For good</span><span>+25% Max HP and SP, a golden aura</span></div></div>`;
   h+=P.reborn?`<div class="sub" style="color:#ffd27a">You are Reborn. Valen bows to you.</div>`:
     `<div class="tbtns"><button class="btn" data-act="rebirth" ${why?'disabled':''}>${why?esc(why):'Be reborn'}</button></div>`;
@@ -25,7 +25,7 @@ PANELS.rebirth=()=>{const why=rebirthWhy();
 PANEL_ACTS.rebirth=()=>{if(rebirthWhy())return;
   P.gold-=REBIRTH_GOLD;P.reborn=1;P.lv=1;P.exp=0;for(const s in P.st)P.st[s]=1;P.statPts=REBIRTH_PTS;
   S=computeStats();P.hp=S.maxhp;P.sp=S.maxsp;NET.lastSent='';NET.sendT=0;
-  fx.push({k:'lvpillar',o:P,x:P.x,y:P.y,t0:now,dur:3});sfx('fanfare');showBanner('Reborn',`${P.name} begins again, stronger`);
+  fx.push({k:'lvpillar',o:P,x:P.x,y:P.y,t0:now,dur:3});sfx('fanfare');showBanner('Reborn',`${P.name} begins again, stronger`,true);
   addLog(`You are reborn! Base level 1 with ${REBIRTH_PTS} stat points, +25% HP and SP, and an extra stat point every level.`,'l-rare');
   if(typeof announce==='function')try{announce('lv',1);}catch(e){}
   save();refreshPanel();};

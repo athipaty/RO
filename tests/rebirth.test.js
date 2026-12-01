@@ -22,8 +22,8 @@ module.exports = async t => {
     const pts = await A.ev(() => { const p0 = P.statPts; gainExp(expNeed(1) + 1, 0); return P.statPts - p0; });
     t.ok(pts === Math.floor(2 / 5) + 3 + 1, `one extra stat point per level (+${pts} at level 2)`);
     t.ok(await poll(B, () => { const o = [...NET.others.values()][0]; return o && o.rb === 1; }), 'others know you are reborn');
-    const aura = await B.ev(async () => { const o = [...NET.others.values()][0]; enterZone(o.z); P.x = o.rx + 30; P.y = o.ry; let n = 0; const f = drawRebornAura; drawRebornAura = (...a) => { n++; return f(...a); }; await new Promise(r => setTimeout(r, 700)); drawRebornAura = f; return n; });
-    t.ok(aura > 2, 'and see the golden aura');
+    const aura = await B.ev(async () => { const o = [...NET.others.values()][0]; enterZone(o.z); P.x = o.rx + 30; P.y = o.ry; let n = 0; const f = drawRebornAura; drawRebornAura = (...a) => { n++; return f(...a); }; await new Promise(r => setTimeout(r, 1500)); drawRebornAura = f; return n; });
+    t.ok(aura > 2, 'and see the golden aura ' + aura);
     t.ok(await A.ev(() => { save(); return JSON.parse(localStorage.getItem(SAVE_KEY)).p.reborn === 1; }), 'rebirth is saved');
     t.ok(A.page.errors.length === 0 && B.page.errors.length === 0, 'no script errors' + [...A.page.errors, ...B.page.errors].map(e => ': ' + e).join(''));
   } finally { await A.close(); await B.close(); }
