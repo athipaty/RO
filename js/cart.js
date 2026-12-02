@@ -24,9 +24,21 @@ PANELS.cart=()=>{if(!hasCart())return `<h2>Pushcart</h2><p class="say">You don't
   if(!(CART_TAB in cnt))CART_TAB='use';
   h+=`<div class="tabs itabs" role="tablist">`+tabs.map(([k,l])=>`<button class="btn small ${CART_TAB===k?'on':''}" role="tab" aria-selected="${CART_TAB===k}" data-act="carttab" data-arg="${k}">${l} <span class="muted">${cnt[k]}</span></button>`).join('')+`</div>`;
   const inTab=e=>itemCat(e.id)===CART_TAB,bag=P.inv.map((e,i)=>[e,i]).filter(([e])=>inTab(e)),cart=P.cart.map((e,i)=>[e,i]).filter(([e])=>inTab(e));
-  h+=`<div class="cartcols"><div class="cartcol"><h3>Your bag</h3>`;if(bag.length)h+=`<div class="tbtns cartall"><button class="btn small" data-act="cartinall">Put all in</button></div>`;h+=bag.length?bag.map(([e,i])=>row(e,i,'cartin','Keep')).join(''):`<p class="muted">${P.inv.length?'Nothing of this kind in your bag.':'Empty.'}</p>`;h+=`</div><div class="cartcol">`;
-  h+=`<h3>In the cart</h3>`;if(cart.length)h+=`<div class="tbtns cartall"><button class="btn small" data-act="cartoutall">Take all out</button></div>`;h+=cart.length?cart.map(([e,i])=>row(e,i,'cartout','Take')).join(''):`<p class="muted">${P.cart.length?'Nothing of this kind in the cart.':'Nothing in the cart yet. Loot, potions and spare gear can ride here.'}</p>`;h+=`</div></div>`;
+  h+=`<div class="cartcols"><div class="cartcol"><h3>Your bag</h3>`;if(bag.length)h+=`<div class="tbtns cartall"><button class="btn small" data-act="cartinall">Put all in</button></div>`;h+=bag.length?cartGroups(bag,([e,i])=>row(e,i,'cartin','Keep')):`<p class="muted">${P.inv.length?'Nothing of this kind in your bag.':'Empty.'}</p>`;h+=`</div><div class="cartcol">`;
+  h+=`<h3>In the cart</h3>`;if(cart.length)h+=`<div class="tbtns cartall"><button class="btn small" data-act="cartoutall">Take all out</button></div>`;h+=cart.length?cartGroups(cart,([e,i])=>row(e,i,'cartout','Take')):`<p class="muted">${P.cart.length?'Nothing of this kind in the cart.':'Nothing in the cart yet. Loot, potions and spare gear can ride here.'}</p>`;h+=`</div></div>`;
   return h;};
+/* v2.0.36 (user request) grouped like the bag: on the Equip tab by gear type (Weapon, Armour, Head ...), on the Sigils tab
+   by the gear the sigil goes into; each group has a heading with its count */
+function cartGroups(list,rowFn){const th=typeof LANG!=='undefined'&&LANG==='th';
+  if(CART_TAB==='equip'){const T=typeof GEAR_TABS!=='undefined'?GEAR_TABS:[];let h='';const done=new Set();
+    for(const [k,l] of T){const part=list.filter(([e])=>ITEMS[e.id].type===k);if(!part.length)continue;part.forEach(x=>done.add(x));h+=`<h4 class="sgk cartgk">${esc(l)} <i>${part.length}</i></h4>`+part.map(rowFn).join('');}
+    const rest=list.filter(x=>!done.has(x));return h+rest.map(rowFn).join('');}
+  if(CART_TAB==='sigil'){const KN={weapon:['Weapon','อาวุธ'],armor:['Armour','ชุดเกราะ'],head:['Head','หมวก'],shoes:['Shoes','รองเท้า'],accessory:['Accessory','เครื่องประดับ']},order=['weapon','armor','head','shoes','accessory'];
+    const kindOf=e=>{const k=ITEMS[e.id].kind;return order.includes(k)?k:'other';};let h='';
+    for(const k of [...order,'other']){const part=list.filter(([e])=>kindOf(e)===k);if(!part.length)continue;
+      h+=`<h4 class="sgk sgk-${k} cartgk">${KN[k]?KN[k][th?1:0]:(th?'อื่น ๆ':'Other')} <i>${part.reduce((a,[e])=>a+(e.n||1),0)}</i></h4>`+part.map(rowFn).join('');}
+    return h;}
+  return list.map(rowFn).join('');}
 let CART_TAB=(()=>{try{return localStorage.getItem('embervale.cartTab')||'use';}catch(e){return 'use';}})();
 PANEL_ACTS.carttab=k=>{CART_TAB=k;try{localStorage.setItem('embervale.cartTab',k);}catch(e){}sfx('click');refreshPanel();};
 PANEL_ACTS.cartin=i=>{const e=P.inv[+i];if(!e||!hasCart())return;if(!cartPut(e))return;P.inv.splice(+i,1);sfx('click');rebuildHotbar();refreshPanel();save();};
