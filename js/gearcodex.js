@@ -73,3 +73,23 @@ PANEL_ACTS.gxsort=v=>{CODEX.gsort=v;saveCodex();sfx('click');refreshPanel();};
 if(typeof TH!=='undefined')Object.assign(TH,{'Source':'แหล่งที่มา','Job':'อาชีพ','No equipment matches. Try another job, slot, source or ability.':'ไม่มีอุปกรณ์ที่ตรงกัน ลองเลือกอาชีพ ช่อง แหล่งที่มา หรือความสามารถอื่น','Slot':'ช่อง','Monster drop':'ดรอปจากมอนสเตอร์','Shop':'ร้านค้า','Forge':'ตีขึ้น','Quests & events':'เควสและอีเวนต์',
   'Face':'ใบหน้า','Most slots':'ช่องมากที่สุด','No sigil slots':'ไม่มีช่องซิกิล','Mouth':'ปาก','Best drop chance':'โอกาสดรอปสูงสุด','Forged by Brannoc':'แบรนน็อกตีให้ได้','Quests, festivals or bosses':'เควส เทศกาล หรือบอส',
   'No equipment matches. Try another slot, source or ability.':'ไม่มีอุปกรณ์ที่ตรงกัน ลองเลือกช่อง แหล่งที่มา หรือความสามารถอื่น'});
+/* v2.0.27 (user request) Sigil Codex: once an ability is picked (STR, say), a Show row swaps the list between the
+   sigils and the equipment that gives that ability, strongest first (same cards as the Equipment tab; the
+   Equipment row above narrows it to that slot) */
+if(typeof codexHtml==='function'){const _cxSigGear=codexHtml;codexHtml=function(){let h=_cxSigGear.apply(this,arguments);
+  if(CODEX.ab==='all'){CODEX.sgear=0;return h;}
+  const ab=CODEX.ab,slot=GEAR_SLOTS.some(s=>s[0]===CODEX.slot)?CODEX.slot:'all';
+  const gear=gearAll().filter(x=>gearStat(x.it,ab)>0&&(slot==='all'||x.it.type===slot));
+  const sigN=(h.match(/class="cxcard/g)||[]).length,on=!!CODEX.sgear;
+  const chip=(v,l,n,sel)=>`<button type="button" class="cxchip${sel?' on':''}" aria-pressed="${sel}" data-act="cxsgear" data-arg="${v}">${l} <span>${n}</span></button>`;
+  const row=`<div class="cxrow cxshow"><span class="cxlbl">Show</span><div class="cxchips">${chip(0,'Sigils',sigN,!on)}${chip(1,`Equipment with ${esc(gearAbName(ab))}`,gear.length,on)}</div></div>`;
+  const cut=h.search(/<div class="cxlist|<p class="muted">No sigils match/);
+  const head=cut<0?h:h.slice(0,cut);
+  if(!on)return head+row+(cut<0?'':h.slice(cut));
+  if(!gear.length)return head+row+`<p class="muted">No equipment gives ${esc(gearAbName(ab))}${slot!=='all'?' in this slot':''}.</p>`;
+  const keep={gslot:CODEX.gslot,gsrc:CODEX.gsrc,gab:CODEX.gab,gsort:CODEX.gsort,gjob:CODEX.gjob};let g='';
+  try{Object.assign(CODEX,{gslot:slot,gsrc:'all',gab:ab,gsort:'stat',gjob:'all'});g=gearCodexHtml();}finally{Object.assign(CODEX,keep);}
+  const k=g.indexOf('<div class="cxlist gxlist">');return head+row+(k<0?'':g.slice(k));};}
+PANEL_ACTS.cxsgear=v=>{CODEX.sgear=+v?1:0;saveCodex();sfx('click');refreshPanel();};
+if(typeof TH!=='undefined')Object.assign(TH,{'Show':'แสดง','Sigils':'ซิกิล'});
+if(typeof TH_PAT!=='undefined')TH_PAT.unshift([/^Equipment with (.+)$/,'อุปกรณ์ที่ให้ $1'],[/^No equipment gives (.+?)( in this slot)?\.$/,'ไม่มีอุปกรณ์ที่ให้ $1']);

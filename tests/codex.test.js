@@ -34,8 +34,12 @@ module.exports = async t => {
       const jobOk = !!panel.querySelector('[data-act="gxjob"][data-arg="ranger"].on') && rW.length > 0 && rW.length < allW && rW.every(it => it && CLASSES.ranger.weapons.includes(it.wt));
       PANEL_ACTS.gxslot('armor'); const armorAll = panel.querySelectorAll('.gxcard').length; PANEL_ACTS.gxjob('all'); const jobArmor = armorAll === panel.querySelectorAll('.gxcard').length && armorAll > 0;
       PANEL_ACTS.gxslot('all'); PANEL_ACTS.gxsrc('drop');
+      PANEL_ACTS.cxtab('sig'); PANEL_ACTS.cxslot('all'); PANEL_ACTS.cxab('str'); const showRow = !!panel.querySelector('[data-act=cxsgear][data-arg="1"]'); PANEL_ACTS.cxsgear(1);
+      const sgc = [...panel.querySelectorAll('.gxcard')], gvals = sgc.map(c => +((c.querySelector('.cxon') || {}).textContent || '').replace(/[^\d-]/g, ''));
+      const sigGear = showRow && sgc.length > 0 && !panel.querySelector('.cxcard:not(.gxcard)') && gvals.every((v, i) => v > 0 && (!i || v <= gvals[i - 1]));
+      PANEL_ACTS.cxsgear(0); const sigBack = !panel.querySelector('.gxcard') && !!panel.querySelector('.cxcard'); PANEL_ACTS.cxab('all');
       PANEL_ACTS.cxtab('beast'); const back = /Bestiary:/.test(panel.textContent);
-      return { tabs, total, expect, weaponsOnly, best, atk, first, abc, kept, back, pics, quiet, gearOk, n: gcards.length, expectDrop, byChance, shop, heads, slotsShown, rollNote, jobOk, jobArmor };
+      return { sigGear, sigBack, tabs, total, expect, weaponsOnly, best, atk, first, abc, kept, back, pics, quiet, gearOk, n: gcards.length, expectDrop, byChance, shop, heads, slotsShown, rollNote, jobOk, jobArmor };
     });
     t.ok(r.jobOk && r.jobArmor, 'the Job filter shows only the weapons that job can use, and every armour');
     t.ok(r.tabs && r.total === r.expect, `the library has a Sigil Codex tab listing every sigil (${r.total} of ${r.expect}; world-boss ones hidden until defeated)`);
@@ -50,6 +54,7 @@ module.exports = async t => {
     t.ok(r.shop && r.heads, 'the Store source shows store prices, and the Head slot shows only headgear');
     t.ok(r.slotsShown, 'every piece shows its sigil slots, and Most slots sorts by them');
     t.ok(r.rollNote, 'monster drops say how many slots they can roll');
+    t.ok(r.sigGear && r.sigBack, 'Sigil Codex: picking STR offers a Show row that swaps to the equipment giving STR, most first, and back');
     t.ok(r.back, 'the Bestiary tab still shows the monster records');
     t.ok(g.page.errors.length === 0, 'no script errors' + g.page.errors.map(e => ': ' + e).join(''));
   } finally { await g.close(); }
