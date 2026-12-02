@@ -26,12 +26,12 @@ module.exports = async t => {
       refreshPanel(); btn('take', P.storage.indexOf(st)).click(); pick(2); await sleep(100);
       const st2 = P.storage.find(e => e.id === 'sap'); out.taken = st2 && st2.n === 2 && invFind('sap').n === 5;
       closePanel();
-      // pushcart: put 3 of 5 in, take 1 out
-      P.cart = []; openPanel('cart'); PANEL_ACTS.carttab(itemCat('sap')); await sleep(50); btn('cartin', P.inv.findIndex(e => e.id === 'sap')).click(); pick(3);
-      out.cartIn = P.cart.find(e => e.id === 'sap').n === 3 && invFind('sap').n === 2;
-      btn('cartout', 0).click(); pick(1); out.cartOut = P.cart.find(e => e.id === 'sap').n === 2 && invFind('sap').n === 3;
-      // cancel does nothing
-      btn('cartout', 0).click(); document.querySelector('#qtyPick [data-q="cancel"]').click(); out.cancel = P.cart.find(e => e.id === 'sap').n === 2;
+      // pushcart: Keep one twice and Take one, with no how-many box; Keep all / Take all move the whole stack
+      P.cart = []; openPanel('cart'); PANEL_ACTS.carttab(itemCat('sap')); await sleep(50); btn('cartin1', P.inv.findIndex(e => e.id === 'sap')).click(); refreshPanel(); btn('cartin1', P.inv.findIndex(e => e.id === 'sap')).click();
+      out.cartIn = P.cart.find(e => e.id === 'sap').n === 2 && invFind('sap').n === 3 && !document.querySelector('#qtyPick:not([hidden])');
+      refreshPanel(); btn('cartout1', 0).click(); out.cartOut = P.cart.find(e => e.id === 'sap').n === 1 && invFind('sap').n === 4;
+      refreshPanel(); btn('cartin', P.inv.findIndex(e => e.id === 'sap')).click(); const allIn = P.cart.find(e => e.id === 'sap').n === 5 && !invFind('sap');
+      refreshPanel(); btn('cartout', 0).click(); out.cancel = allIn && !P.cart.length && invFind('sap').n === 5;
       // +10 adds ten each press (and never goes past what you have)
       { const q = document.getElementById('qtyPick'); P.inv.push({ id: 'pelt', n: 25 }); qtyAsk({ id: 'pelt', max: 25, def: 1 }, () => {}); const num = () => +q.querySelector('input[type=number]').value;
         q.querySelector('[data-q="1"]').click(); q.querySelector('[data-q="a10"]').click(); const a1 = num(); q.querySelector('[data-q="a10"]').click(); const a2 = num(); q.querySelector('[data-q="a10"]').click(); const a3 = num();
@@ -42,9 +42,9 @@ module.exports = async t => {
     t.ok(r.sold, 'selling 3 of a stack of 10 leaves 7 and pays for 3');
     t.ok(r.gearOneTap, 'a single piece of gear still sells with one tap');
     t.ok(r.stored && r.taken, 'storage takes part of a stack and gives part back');
-    t.ok(r.cartIn && r.cartOut, 'the pushcart takes part of a stack and gives part back');
+    t.ok(r.cartIn && r.cartOut, 'the pushcart has Keep one / Take one (one tap each) beside Keep all / Take all');
     t.ok(r.plus10, '+10 adds ten more on every press, up to what you have (1 → 11 → 21 → 25)');
-    t.ok(r.cancel, 'Cancel leaves everything as it was');
+    t.ok(r.cancel, 'Keep all / Take all move the whole stack');
     t.ok(g.page.errors.length === 0, 'no script errors' + g.page.errors.map(e => ': ' + e).join(''));
   } finally { await g.close(); }
 };

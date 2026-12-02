@@ -67,16 +67,13 @@ PANEL_ACTS.take=i=>{const e=P.storage[+i];if(!e||CS.busy||CS.oldSt)return;
       ()=>{if(into){into.n-=moved.n;if(into.n<=0){const j=P.inv.indexOf(into);if(j>=0)P.inv.splice(j,1);}}else{const j=P.inv.indexOf(moved);if(j>=0)P.inv.splice(j,1);}});};
   if(e.n!==undefined&&e.n>1)qtyAsk({id:e.id,max:Math.min(e.n,Math.max(1,roomFor(e.id))),def:Math.min(e.n,Math.max(1,roomFor(e.id))),verb:'Take'},go);else go(1);};
 
-/* ---- pushcart: put in and take out (part of a stack) ---- */
-if(PANEL_ACTS.cartin){const _cin=PANEL_ACTS.cartin,_cout=PANEL_ACTS.cartout;
-  PANEL_ACTS.cartin=i=>{const e=P.inv[+i];if(!e||!hasCart())return;if(e.n===undefined||e.n<=1)return _cin(i);
-    qtyAsk({id:e.id,max:e.n,def:e.n,verb:'Put in'},n=>{const k=P.inv.indexOf(e);if(k<0)return;if(n>=e.n)return _cin(k);
-      const part={...e,n};if(!cartPut(part))return;e.n-=n;sfx('click');qtyDone();});};
-  PANEL_ACTS.cartout=i=>{const e=hasCart()&&P.cart[+i];if(!e)return;if(e.n===undefined||e.n<=1)return _cout(i);
-    const cap=Math.min(e.n,Math.max(1,roomFor(e.id)));
-    qtyAsk({id:e.id,max:cap,def:cap,verb:'Take'},n=>{const k=P.cart.indexOf(e);if(k<0)return;if(n>=e.n)return _cout(k);
-      if(carryWeight()+itemWeight(e.id)*n>maxWeight()){addLog(`Too heavy to carry ${itemName(e)}.`,'l-bad');return;}
-      e.n-=n;const bag=invFind(e.id);if(bag)bag.n+=n;else P.inv.push({...e,n});sfx('click');qtyDone();});};}
+/* ---- pushcart (v2.0.25, like the shop's Sell / Sell all): a stack row has Keep one / Keep all and Take one / Take all,
+   each one tap with no how-many box; a single piece has one Keep / Take button ---- */
+PANEL_ACTS.cartin1=i=>{const e=P.inv[+i];if(!e||!hasCart())return;if(e.n===undefined||e.n<=1)return PANEL_ACTS.cartin(i);
+  if(!cartPut({...e,n:1}))return;e.n-=1;sfx('click');qtyDone();};
+PANEL_ACTS.cartout1=i=>{const e=hasCart()&&P.cart[+i];if(!e)return;if(e.n===undefined||e.n<=1)return PANEL_ACTS.cartout(i);
+  if(carryWeight()+itemWeight(e.id)>maxWeight()){addLog(`Too heavy to carry ${itemName(e)}.`,'l-bad');return;}
+  e.n-=1;const bag=invFind(e.id);if(bag)bag.n+=1;else P.inv.push({...e,n:1});sfx('click');qtyDone();};
 
 if(typeof TH!=='undefined')Object.assign(TH,{'Half':'ครึ่งหนึ่ง','Cancel':'ยกเลิก','Put in':'ใส่','Sell':'ขาย','How many':'จำนวน','One less':'ลดหนึ่ง','One more':'เพิ่มหนึ่ง'});
 if(typeof TH_PAT!=='undefined')TH_PAT.unshift([/^How many\? \(up to (\d+)\)$/,'จำนวนเท่าไร? (สูงสุด $1)'],[/^All \((\d+)\)$/,'ทั้งหมด ($1)'],

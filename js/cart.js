@@ -15,7 +15,7 @@ function cartPut(e){if(!hasCart())return false;if(cartWeight()+itemWeight(e.id)*
 PANELS.cart=()=>{if(!hasCart())return `<h2>Pushcart</h2><p class="say">You don't have a pushcart. Wenna the Keeper in Hearthvale rents them out for ${fmt(CART_PRICE)} gold.</p>`;
   /* v2.0.23 each row reads like an item card: what it does and how heavy it is; tap the picture or name for the full card */
   const row=(e,i,act,label)=>{let d='';try{d=itemDesc(e,e.s&&e.s.length);}catch(x){d=(ITEMS[e.id]||{}).desc||'';}
-    return `<div class="row cartrow"><span class="cartpic" data-item="${e.id}" role="button" tabindex="0" aria-label="${esc(itemName(e))}">${icon(ITEMS[e.id])}</span><div class="grow"><div class="nm" data-item="${e.id}" style="color:${rarityCol(e.id)}">${esc(itemName(e))}${e.n!==undefined?` <span class="muted">×${e.n}</span>`:''}</div>${d?`<div class="ds">${d}</div>`:''}${wtLine(e)}</div><button class="btn small" data-act="${act}" data-arg="${i}">${label}</button></div>`;};
+    return `<div class="row cartrow"><span class="cartpic" data-item="${e.id}" role="button" tabindex="0" aria-label="${esc(itemName(e))}">${icon(ITEMS[e.id])}</span><div class="grow"><div class="nm" data-item="${e.id}" style="color:${rarityCol(e.id)}">${esc(itemName(e))}${e.n!==undefined?` <span class="muted">×${e.n}</span>`:''}</div>${d?`<div class="ds">${d}</div>`:''}${wtLine(e)}</div>${e.n>1?`<button class="btn small" data-act="${act}1" data-arg="${i}">${label} one</button><button class="btn small" data-act="${act}" data-arg="${i}">${label} all</button>`:`<button class="btn small" data-act="${act}" data-arg="${i}">${label}</button>`}</div>`;};
   let h=`<h2>🛒 Pushcart</h2><div class="sub">Cart ${P.cart.length}/${CART_MAX} · cart weight ${fmt(cartWeight())}/${fmt(CART_WEIGHT)} · bag ${fmt(carryWeight())}/${fmt(maxWeight())}</div>`;
   // v1.45.4 tabs like the bag and the shops (Use, Equip, Sigils, Etc): one choice filters both lists; the counts cover both
   const tabs=[['use','Use'],['equip','Equip'],['sigil','Sigils'],['etc','Etc']],cnt={use:0,equip:0,sigil:0,etc:0};
@@ -23,7 +23,7 @@ PANELS.cart=()=>{if(!hasCart())return `<h2>Pushcart</h2><p class="say">You don't
   if(!(CART_TAB in cnt))CART_TAB='use';
   h+=`<div class="tabs itabs" role="tablist">`+tabs.map(([k,l])=>`<button class="btn small ${CART_TAB===k?'on':''}" role="tab" aria-selected="${CART_TAB===k}" data-act="carttab" data-arg="${k}">${l} <span class="muted">${cnt[k]}</span></button>`).join('')+`</div>`;
   const inTab=e=>itemCat(e.id)===CART_TAB,bag=P.inv.map((e,i)=>[e,i]).filter(([e])=>inTab(e)),cart=P.cart.map((e,i)=>[e,i]).filter(([e])=>inTab(e));
-  h+=`<div class="cartcols"><div class="cartcol"><h3>Your bag</h3>`;if(bag.length)h+=`<div class="tbtns cartall"><button class="btn small" data-act="cartinall">Put all in</button></div>`;h+=bag.length?bag.map(([e,i])=>row(e,i,'cartin','Put in')).join(''):`<p class="muted">${P.inv.length?'Nothing of this kind in your bag.':'Empty.'}</p>`;h+=`</div><div class="cartcol">`;
+  h+=`<div class="cartcols"><div class="cartcol"><h3>Your bag</h3>`;if(bag.length)h+=`<div class="tbtns cartall"><button class="btn small" data-act="cartinall">Put all in</button></div>`;h+=bag.length?bag.map(([e,i])=>row(e,i,'cartin','Keep')).join(''):`<p class="muted">${P.inv.length?'Nothing of this kind in your bag.':'Empty.'}</p>`;h+=`</div><div class="cartcol">`;
   h+=`<h3>In the cart</h3>`;if(cart.length)h+=`<div class="tbtns cartall"><button class="btn small" data-act="cartoutall">Take all out</button></div>`;h+=cart.length?cart.map(([e,i])=>row(e,i,'cartout','Take')).join(''):`<p class="muted">${P.cart.length?'Nothing of this kind in the cart.':'Nothing in the cart yet. Loot, potions and spare gear can ride here.'}</p>`;h+=`</div></div>`;
   return h;};
 let CART_TAB=(()=>{try{return localStorage.getItem('embervale.cartTab')||'use';}catch(e){return 'use';}})();
@@ -39,7 +39,7 @@ PANEL_ACTS.cartoutall=()=>{if(!hasCart())return;let moved=0;for(const e of P.car
     if(carryWeight()+itemWeight(e.id)*(e.n||1)>maxWeight()){addLog(`Too heavy to carry ${itemName(e)}.`,'l-bad');break;}
     P.cart.splice(P.cart.indexOf(e),1);const bag=e.n!==undefined?invFind(e.id):null;if(bag)bag.n+=e.n;else P.inv.push(e);moved++;}
   if(moved){sfx('click');addLog(`Took ${moved} item${moved>1?'s':''} out of your cart.`,'l-sys');rebuildHotbar();save();}refreshPanel();};
-if(typeof TH!=='undefined')Object.assign(TH,{'Put all in':'ใส่ทั้งหมด','Take all out':'เอาออกทั้งหมด'});
+if(typeof TH!=='undefined')Object.assign(TH,{'Put all in':'ใส่ทั้งหมด','Take all out':'เอาออกทั้งหมด','Keep':'เก็บ','Keep one':'เก็บหนึ่ง','Keep all':'เก็บทั้งหมด','Take one':'หยิบหนึ่ง','Take all':'หยิบทั้งหมด'});
 if(typeof TH_PAT!=='undefined')TH_PAT.unshift([/^Weight ([\d,]+)$/,'น้ำหนัก $1'],[/^Weight ([\d,]+) · ×(\d+) = ([\d,]+)$/,'น้ำหนัก $1 · ×$2 = $3'],
   [/^Put (\d+) items? in your cart\.$/,'ใส่ของ $1 ชิ้นลงในรถเข็นแล้ว'],[/^Took (\d+) items? out of your cart\.$/,'เอาของ $1 ชิ้นออกจากรถเข็นแล้ว']);
 PANEL_ACTS.cartrent=()=>{if(hasCart()||P.gold<CART_PRICE)return;P.gold-=CART_PRICE;P.cart=[];sfx('coin');fx.push({k:'ring',x:P.x,y:P.y,r:36,col:'#c8a060',t0:now,dur:.6});
