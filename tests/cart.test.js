@@ -28,6 +28,9 @@ module.exports = async t => {
       return { info, card, inAll, outAll }; });
     t.ok(all.info && all.card, 'each cart row shows what the item does and its weight, and its picture opens the item card');
     t.ok(all.inAll && all.outAll, 'Put all in / Take all out move every stack of the open tab in one tap');
+    const sl = await g.ev(() => { const sig = Object.keys(ITEMS).find(id => ITEMS[id].type === 'sigil'); P.cart = [{ id: 'club', uid: 4242, s: [sig, null] }]; openPanel('cart'); PANEL_ACTS.carttab('equip');
+      const row = panel.querySelector('.cartrow'), ok = !!row && row.querySelectorAll('.sigslot').length === 2 && !!row.querySelector(`.sigslot.full[data-item="${sig}"]`); P.cart = []; closePanel(); return ok; });
+    t.ok(sl, 'gear in the cart shows its sigil slots and the sigils in them');
     const wt = await g.ev(() => { P.inv.push({ id: 'pelt', n: 5 }); const w5 = () => /Weight 2 · ×5 = 10/.test(panel.textContent);
       const r = {}; openPanel('items'); { const b = panel.querySelector('[data-arg="etc"]'); if (b) b.click(); } r.bag = w5();
       openPanel('storage'); { const b = panel.querySelector('[data-arg="etc"]'); if (b) b.click(); } r.storage = w5();
