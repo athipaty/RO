@@ -28,6 +28,12 @@ module.exports = async t => {
       return { info, card, inAll, outAll }; });
     t.ok(all.info && all.card, 'each cart row shows what the item does and its weight, and its picture opens the item card');
     t.ok(all.inAll && all.outAll, 'Put all in / Take all out move every stack of the open tab in one tap');
+    const wt = await g.ev(() => { P.inv.push({ id: 'pelt', n: 5 }); const w5 = () => /Weight 2 · ×5 = 10/.test(panel.textContent);
+      const r = {}; openPanel('items'); { const b = panel.querySelector('[data-arg="etc"]'); if (b) b.click(); } r.bag = w5();
+      openPanel('storage'); { const b = panel.querySelector('[data-arg="etc"]'); if (b) b.click(); } r.storage = w5();
+      openPanel('shop'); r.buy = /Weight \d/.test(panel.textContent);
+      panel.querySelector('[data-act="tab"][data-arg="sell"]').click(); r.sell = w5(); closePanel(); return r; });
+    t.ok(wt.bag && wt.storage && wt.buy && wt.sell, 'the bag, storage and shop (buy and sell) show each item\'s weight too ' + JSON.stringify(wt));
     const lim = await g.ev(() => { P.cart = []; for (let i = 0; i < 100; i++) P.cart.push({ id: 'club', uid: 9000 + i, s: [] }); const ok = cartPut({ id: 'spiked', uid: 9999, s: [] }); const n = P.cart.length; P.cart = [];
       const heavy = cartPut({ id: 'pelt', n: 100000 }); return { full: !ok && n === 100, heavy: !heavy }; });
     t.ok(lim.full && lim.heavy, 'the cart has its own limits: 100 stacks and 8,000 weight');

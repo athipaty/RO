@@ -14,8 +14,8 @@ function cartPut(e){if(!hasCart())return false;if(cartWeight()+itemWeight(e.id)*
 
 PANELS.cart=()=>{if(!hasCart())return `<h2>Pushcart</h2><p class="say">You don't have a pushcart. Wenna the Keeper in Hearthvale rents them out for ${fmt(CART_PRICE)} gold.</p>`;
   /* v2.0.23 each row reads like an item card: what it does and how heavy it is; tap the picture or name for the full card */
-  const row=(e,i,act,label)=>{const w=itemWeight(e.id),n=e.n||1;let d='';try{d=itemDesc(e,e.s&&e.s.length);}catch(x){d=(ITEMS[e.id]||{}).desc||'';}
-    return `<div class="row cartrow"><span class="cartpic" data-item="${e.id}" role="button" tabindex="0" aria-label="${esc(itemName(e))}">${icon(ITEMS[e.id])}</span><div class="grow"><div class="nm" data-item="${e.id}" style="color:${rarityCol(e.id)}">${esc(itemName(e))}${e.n!==undefined?` <span class="muted">×${e.n}</span>`:''}</div>${d?`<div class="ds">${d}</div>`:''}<div class="ds cartwt">Weight ${fmt(w)}${n>1?` · ×${n} = ${fmt(w*n)}`:''}</div></div><button class="btn small" data-act="${act}" data-arg="${i}">${label}</button></div>`;};
+  const row=(e,i,act,label)=>{let d='';try{d=itemDesc(e,e.s&&e.s.length);}catch(x){d=(ITEMS[e.id]||{}).desc||'';}
+    return `<div class="row cartrow"><span class="cartpic" data-item="${e.id}" role="button" tabindex="0" aria-label="${esc(itemName(e))}">${icon(ITEMS[e.id])}</span><div class="grow"><div class="nm" data-item="${e.id}" style="color:${rarityCol(e.id)}">${esc(itemName(e))}${e.n!==undefined?` <span class="muted">×${e.n}</span>`:''}</div>${d?`<div class="ds">${d}</div>`:''}${wtLine(e)}</div><button class="btn small" data-act="${act}" data-arg="${i}">${label}</button></div>`;};
   let h=`<h2>🛒 Pushcart</h2><div class="sub">Cart ${P.cart.length}/${CART_MAX} · cart weight ${fmt(cartWeight())}/${fmt(CART_WEIGHT)} · bag ${fmt(carryWeight())}/${fmt(maxWeight())}</div>`;
   // v1.45.4 tabs like the bag and the shops (Use, Equip, Sigils, Etc): one choice filters both lists; the counts cover both
   const tabs=[['use','Use'],['equip','Equip'],['sigil','Sigils'],['etc','Etc']],cnt={use:0,equip:0,sigil:0,etc:0};
