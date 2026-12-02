@@ -41,6 +41,7 @@ function placeRows(force){const box=$('#hotrows'),hb=$('#hotbar');if(!box||!hb||
 // cooldowns, counts and greyed-out slots, same as the main bar
 function tickRows(){for(const el of rowEls){const s=el._slot;if(!s)continue;let frac=0,off=false,n='';
     if(s.skill){const L=P.skills[s.skill]||0,l=L?castLv(s.skill):0;off=!l||P.sp<SKILLS[s.skill].sp(l||1);const r=(P.cd[s.skill]||0)-now;if(r>0)frac=r/SKILLS[s.skill].cd;n=l?String(l):'';}
+    else if(typeof barGear==='function'&&barGear(s.item)){const g=barGearState(s.item);n=g.n;off=g.off;}
     else{const e=invFind(s.item);n=e?String(e.n):'0';off=!e;const it=ITEMS[s.item];if(it&&typeof potGroup==='function'){const g=potGroup(it),r=(P.cd[g]||0)-now;if(r>0)frac=Math.min(1,r/((P.cdLen&&P.cdLen[g])||potCd(it)));}}
     const key=frac.toFixed(2)+off+n;if(el._k!==key){el._k=key;el.querySelector('.cd').style.height=(frac*100)+'%';el.classList.toggle('off',off);el.querySelector('.n').textContent=n;}}}
 const _updateHudRows=updateHud;

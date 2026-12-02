@@ -7,7 +7,20 @@
 const BAR_N=8;
 let barSel=0;
 const barSkillOk=id=>!!(SKILLS[id]&&SKILLS[id].kind!=='passive'&&CLASSES[P.cls].skills.includes(id));
-const barItemOk=id=>!!(ITEMS[id]&&ITEMS[id].type==='use');
+const BAR_GEAR=['weapon','armor','head','accessory','face','mouth','shoes'];
+const barGear=id=>!!(ITEMS[id]&&BAR_GEAR.includes(ITEMS[id].type));
+const barItemOk=id=>!!(ITEMS[id]&&(ITEMS[id].type==='use'||barGear(id)));
+/* v2.0.28 (user request) gear on the hotbar: tap it to put that piece on (handy for swapping weapons between
+   monsters). The slot is lit with ✓ while you wear it and greyed out when you have none. */
+const barWorn=id=>Object.values(P.eq||{}).some(e=>e&&e.id===id);
+function barGearState(id){const worn=barWorn(id),have=P.inv.some(e=>e.id===id);return {n:worn?'✓':'',off:!worn&&!have};}
+function hotEquip(id){const it=ITEMS[id];if(P.dead)return;
+  const i=P.inv.findIndex(e=>e.id===id);
+  if(i<0){if(barWorn(id))floatT(P.x,P.y-44,`Wearing ${it.name}`,'#aab4c4',12);else addLog(`You have no ${it.name}.`,'l-bad');return;}
+  const why=canEquip(it);if(why){addLog(why,'l-bad');return;}
+  /* the same accessory twice: a second copy fills the empty accessory slot, otherwise it replaces the first one */
+  useInv(i);sfx('click');rebuildHotbar();}
+{const _useItemHB=useItem;useItem=function(id){if(barGear(id))return hotEquip(id);return _useItemHB.apply(this,arguments);};}
 function barEntry(e){if(!e||typeof e!=='object')return null;if(typeof e.s==='string'&&barSkillOk(e.s))return {s:e.s};if(typeof e.i==='string'&&barItemOk(e.i))return {i:e.i};return null;}
 function getBar(){
   if(!Array.isArray(P.bar)){const sk=hotSkills();P.bar=[...sk.map(s=>s?{s}:null),{i:'red'},{i:'orange'},{i:'blue'},{i:'scroll'}];}
@@ -67,10 +80,14 @@ PANELS.hotbar=()=>{const b=getBar(),c=CLASSES[P.cls];
   h+=`<h3>Skills</h3>`+(skills.length?[0,1,2].map(g=>{const ids=skills.filter(id=>grp(id)===g);return ids.length?`<h4 class="hbgrp g${g}">${GRP[g]} <i>${ids.length}</i></h4><div class="hbpick">`+ids.map(btn).join('')+`</div>`:'';}).join(''):`<div class="sub">No skills learned yet. Learn them in the Skills window.</div>`);
   const items=[...new Set(P.inv.filter(e=>barItemOk(e.id)).map(e=>e.id)),...['red','orange','blue','scroll'].filter(id=>ITEMS[id])];
   const uniq=[...new Set(items)];
-  h+=`<h3>Items</h3><div class="hbpick">`+uniq.map(id=>{const n=invFind(id);return `<button class="hbp${on('i:'+id)?' used':''}" draggable="true" data-bar="i:${id}" data-act="hbput" data-arg="i:${id}" title="${esc(ITEMS[id].name)}">${icon({i:id})}<span>${esc(ITEMS[id].name)} <i>×${n?n.n:0}</i></span></button>`;}).join('')+`</div>`;
+  h+=`<h3>Items</h3><div class="hbpick">`+uniq.filter(id=>!barGear(id)).map(id=>{const n=invFind(id);return `<button class="hbp${on('i:'+id)?' used':''}" draggable="true" data-bar="i:${id}" data-act="hbput" data-arg="i:${id}" title="${esc(ITEMS[id].name)}">${icon({i:id})}<span>${esc(ITEMS[id].name)} <i>×${n?n.n:0}</i></span></button>`;}).join('')+`</div>`;
+  {const gear=[...new Set([...Object.values(P.eq||{}).filter(Boolean).map(e=>e.id),...P.inv.map(e=>e.id)].filter(barGear))];
+    h+=`<h3>Equipment</h3>`+(gear.length?`<div class="sub">Tap it on the bar to put it on, to swap gear for each monster.</div><div class="hbpick">`+gear.map(id=>`<button class="hbp${on('i:'+id)?' used':''}" draggable="true" data-bar="i:${id}" data-act="hbput" data-arg="i:${id}" title="${esc(ITEMS[id].name)}">${icon({i:id})}<span>${esc(ITEMS[id].name)}${barWorn(id)?' <i>✓ worn</i>':''}</span></button>`).join('')+`</div>`:`<div class="sub">No equipment in your bag.</div>`);}
   h+=`<div class="tbtns"><button class="btn small" data-act="hbreset">Reset to the usual layout</button><button class="btn small" data-act="close">Done</button></div>`;return h;};
 PANEL_ACTS.hbsel=i=>{barSel=clamp(+i||0,0,BAR_N-1);refreshPanel();};
 PANEL_ACTS.hbput=arg=>{const [k,id]=arg.split(':');barSet(barSel,k==='s'?{s:id}:{i:id});sfx('click');
   const b=getBar(),next=b.findIndex((x,j)=>j>barSel&&!x);barSel=next>=0?next:barSel;refreshPanel();};
 PANEL_ACTS.hbclear=()=>{barSet(barSel,null);refreshPanel();};
 PANEL_ACTS.hbreset=()=>{P.bar=null;P.hot=null;getBar();rebuildHotbar();save();refreshPanel();};
+if(typeof TH!=='undefined')Object.assign(TH,{'Equipment':'อุปกรณ์','Tap it on the bar to put it on, to swap gear for each monster.':'แตะบนแถบเพื่อสวมใส่ เปลี่ยนอุปกรณ์ตามมอนสเตอร์','No equipment in your bag.':'ไม่มีอุปกรณ์ในกระเป๋า','✓ worn':'✓ สวมอยู่'});
+if(typeof TH_PAT!=='undefined')TH_PAT.unshift([/^Wearing (.+)$/,'สวมอยู่: $1']);
