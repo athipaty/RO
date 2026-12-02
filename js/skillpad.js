@@ -25,11 +25,14 @@ const skpOn=()=>true; // since v1.0.7 desktop uses the icon tree too (lines betw
     const L=skillBranchLayout(ids.filter(id=>SKILLS[id])),hl=(()=>{const ps=skillPathSet(SKP.sel);return ps&&ids.some(i=>ps.has(i))?ps:null;})(); // fade in every section the chosen skill's path goes through
     left+=`<div class="skpgrid" style="--cols:${L.cols};--rows:${L.rows}">`+[...L.pos].map(([id,q])=>{const sk=SKILLS[id],l=P.skills[id]||0,locked=skillMissing(id).length>0;
       return `<button class="skpic${l?' has':''}${l&&l>=sk.max?' max':''}${!l&&!locked?' open':''}${locked?' locked':''}${SKP.sel===id?' sel':''}${nx&&nx.id===id?' next':''}${sk.kind==='passive'?' pas':''}${hl&&!hl.has(id)?' dim':''}" style="--c:${q.col};--r:${q.row}" data-act="sksel" data-arg="${id}" aria-label="${esc(sk.name)} level ${l} of ${sk.max}">`+
-        `<img src="${skillIconURL(id)}" alt="">${sk.party?'<span class="skpparty">party</span>':''}${locked&&!l?'<span class="skplock" aria-hidden="true">🔒</span>':''}${typeof skKindBadge==='function'?skKindBadge(id):''}<span class="skplv">${l>=sk.max?'MAX':l+'/'+sk.max}</span><span class="skpnm">${esc(sk.name)}</span></button>`;}).join('')+`</div>`;}
+        `<img src="${skillIconURL(id)}" alt="">${sk.party?'<span class="skpparty">party</span>':''}${locked&&!l?'<span class="skplock" aria-hidden="true">🔒</span>':''}${typeof skKindBadge==='function'?skKindBadge(id):''}${skpSpTag(id)}<span class="skplv">${l>=sk.max?'MAX':l+'/'+sk.max}</span><span class="skpnm">${esc(sk.name)}</span></button>`;}).join('')+`</div>`;}
   const card=skillTiers([SKP.sel]).replace('<div class="ttier">','<div class="ttier skpcard">');
   const sk=SKILLS[SKP.sel],nl=Math.min(sk.max,(P.skills[SKP.sel]||0)+1);
   const more=(P.skills[SKP.sel]||0)<sk.max?`<div class="skpnext"><span class="muted">At Lv ${nl}:</span> ${esc(sk.desc(nl))}</div>`:'';
   return head+`<div class="skpwrap"><div class="skpleft">${left}</div><div class="skpright">${card}${typeof skillLeadsHtml==='function'?skillLeadsHtml(SKP.sel):''}${(P.skills[SKP.sel]||0)?more:''}</div></div>`;};}
+/* v2.0.32 (user request) every skill in the tree shows its SP cost (at the level you cast it; level 1 if not learned yet) */
+function skpSpTag(id){const sk=SKILLS[id];if(!sk||sk.kind==='passive'||typeof sk.sp!=='function')return '';const L=P.skills[id]||0,l=L?(typeof castLv==='function'?castLv(id)||L:L):1;
+  let v=0;try{v=Math.round(sk.sp(l));}catch(e){return '';}return `<span class="skpsp" title="${v} SP">${v} SP</span>`;}
 PANEL_ACTS.sksel=id=>{if(!SKILLS[id])return;SKP.sel=id;sfx('click');refreshPanel();};
 /* ---- branch layout for one section: {pos: Map(id -> {row, col}), cols, rows} ----
    depth = 1 + the deepest skill it needs (in this section); each skill hangs under its deepest requirement; a

@@ -1993,3 +1993,6 @@ body.touchui #panel .eqrm{width:26px;height:26px}
 @keyframes needName{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
 /* v2.0.29 sigils shown on a piece of gear in the shop's Sell list */
 .sellsig{color:#f0b46a}.sellsig b{color:#ffd88a;font-weight:700}
+/* v2.0.32 SP cost on every skill in the tree */
+.skpsp{position:absolute;top:34px;right:2px;z-index:2;font-size:9px;font-weight:800;line-height:1;padding:2px 4px;border-radius:7px;background:#1d3a66;color:#bcd8ff;border:1px solid #4a86d8;font-variant-numeric:tabular-nums;pointer-events:none;white-space:nowrap}
+@media (max-width:440px){.skpsp{top:29px;font-size:8.5px;padding:1.5px 3px}}
