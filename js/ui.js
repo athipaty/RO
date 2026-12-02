@@ -100,6 +100,9 @@ function icon(it){return `<span class="ico" style="background:${it.col}">${it.g}
 function sigStripHtml(e){if(!e||!Array.isArray(e.s)||!e.s.length)return '';
   return `<div class="sigstrip" aria-label="Sigil slots">`+e.s.map(s=>s&&ITEMS[s]?`<span class="sigslot full" data-item="${s}" tabindex="0" title="${esc(ITEMS[s].name)}" aria-label="${esc(ITEMS[s].name)}"><img src="${typeof itemIconURL==='function'?itemIconURL(s):''}" alt=""></span>`:
     `<span class="sigslot" title="Empty slot" aria-label="Empty slot"></span>`).join('')+`</div>`;}
+/* v2.0.29 (user request) the shop's Sell list shows the sigils (cards) in a piece of gear, so you can see what goes with it */
+function sellSigHtml(e){if(!e||!Array.isArray(e.s))return '';const got=e.s.filter(x=>x&&ITEMS[x]);if(!got.length)return sigStripHtml(e);
+  return sigStripHtml(e)+`<div class="ds sellsig">With ${got.length>1?'sigils':'sigil'}: ${got.map(x=>`<b>${esc(ITEMS[x].name)}</b>`).join(', ')} · sold with it</div>`;}
 // (v1.60.7) gear always shows what it does: its stats and abilities first, then its description. Before, an item with a
 // description showed only that, so boss relics read "Boss relic: dropped only by ..." with no ATK, DEF or bonuses at all.
 const GEAR_TYPES=['weapon','armor','head','accessory','face','mouth','shoes'],ALL_STATS=['str','agi','vit','int','dex','luk'];
@@ -231,7 +234,7 @@ function refreshPanel(){
     else{const etc=P.inv.filter(e=>ITEMS[e.id].type==='etc'&&!ITEMS[e.id].keep);const tot=etc.reduce((a,e)=>a+sellValue(e.id)*e.n,0);
       if(shopCat==='etc')h+=`<div class="row"><div class="grow">Sell all monster loot</div><span class="gold">${fmt(tot)}</span><button class="btn small" data-act="sellall" ${tot?'':'disabled'}>Sell all</button></div>`;
       if(!P.inv.length)h+=`<p class="muted">Nothing to sell.</p>`;
-      const sellRow=([e,i])=>{const it=ITEMS[e.id];return `<div class="row">${icon(it)}<div class="grow"><div class="nm" style="color:${rarityCol(e.id)}">${itemName(e)}${e.n!==undefined?` <span class="muted">×${e.n}</span>`:''}</div>${typeof itemUsesHtml==='function'?itemUsesHtml(e.id):''}${wtLine(e)}</div><span class="gold">${fmt((typeof sellValueOf==='function'?sellValueOf(e):sellValue(e.id)))}</span><button class="btn small" data-act="sell" data-arg="${i}">Sell</button>${e.n>1?`<button class="btn small" data-act="sellstack" data-arg="${i}" title="Sell all ${e.n} for ${fmt((typeof sellValueOf==='function'?sellValueOf(e):sellValue(e.id))*e.n)} gold">Sell all</button>`:''}</div>`;};
+      const sellRow=([e,i])=>{const it=ITEMS[e.id];return `<div class="row">${icon(it)}<div class="grow"><div class="nm" style="color:${rarityCol(e.id)}">${itemName(e)}${e.n!==undefined?` <span class="muted">×${e.n}</span>`:''}</div>${typeof itemUsesHtml==='function'?itemUsesHtml(e.id):''}${sellSigHtml(e)}${wtLine(e)}</div><span class="gold">${fmt((typeof sellValueOf==='function'?sellValueOf(e):sellValue(e.id)))}</span><button class="btn small" data-act="sell" data-arg="${i}">Sell</button>${e.n>1?`<button class="btn small" data-act="sellstack" data-arg="${i}" title="Sell all ${e.n} for ${fmt((typeof sellValueOf==='function'?sellValueOf(e):sellValue(e.id))*e.n)} gold">Sell all</button>`:''}</div>`;};
       const mine=P.inv.map((e,i)=>[e,i]).filter(([e])=>itemCat(e.id)===shopCat);
       if(shopCat==='equip'){const [jh,jl]=typeof gearJobFilter==='function'?gearJobFilter(mine,([e])=>e.id):['',mine];h+=jh+gearTabsHtml(jl,([e])=>ITEMS[e.id].type,sellRow,null);}else h+=mine.map(sellRow).join('');}
   }
@@ -694,3 +697,4 @@ function tabWarn(){if(tabWarned||!running)return;tabWarned=true;
   showBanner('Open in another tab','Use another browser or device for a second character');}
 if(TABS){TABS.onmessage=ev=>{const m=ev.data||{};if(m.k==='hello'&&running){TABS.postMessage({k:'here'});tabWarn();}else if(m.k==='here')tabWarn();};
   setInterval(()=>{if(running&&!tabWarned)TABS.postMessage({k:'hello'});},3000);}
+if(typeof TH_PAT!=='undefined')TH_PAT.unshift([/^With sigils?: (.+) · sold with it$/,'มีซิกิล: $1 · ขายไปพร้อมกัน'],[/^With sigils?:$/,'มีซิกิล:'],[/^· sold with it$/,'· ขายไปพร้อมกัน']);

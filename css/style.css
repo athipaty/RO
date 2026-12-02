@@ -1991,3 +1991,5 @@ body.touchui #panel .eqrm{width:26px;height:26px}
 #title .pwEye[aria-pressed="true"]{opacity:1}
 #title #nameIn.needName{outline:2px solid #ff7a6a;outline-offset:1px;animation:needName .35s}
 @keyframes needName{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+/* v2.0.29 sigils shown on a piece of gear in the shop's Sell list */
+.sellsig{color:#f0b46a}.sellsig b{color:#ffd88a;font-weight:700}
