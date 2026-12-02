@@ -20,8 +20,8 @@ if(typeof regionCard==='function'){const _rcC=regionCard;regionCard=function(){c
   calmPush(()=>{_rcC.apply(this,a);if(calmPhone()){const el=document.getElementById('zoneCard');if(el){clearTimeout(regionCard.t);regionCard.t=setTimeout(()=>el.classList.remove('show'),ms);}}},ms);};}
 if(typeof achToast==='function'){const _atC=achToast;achToast=function(){const a=arguments;calmPush(()=>_atC.apply(this,a),4500);};}
 // the first-steps tip steps aside while the region card or an achievement toast shows
-setInterval(()=>{try{const z=document.getElementById('zoneCard'),a=document.getElementById('achToast');
-  document.body.classList.toggle('calmpop',!!(z&&z.classList.contains('show'))||!!(a&&a.classList.contains('show')));}catch(e){}},200);
+setInterval(()=>{try{const z=document.getElementById('zoneCard'),a=document.getElementById('achToast'),h=document.getElementById('huntCard'); /* v2.0.35 and the hunt summary */
+  document.body.classList.toggle('calmpop',!!(z&&z.classList.contains('show'))||!!(a&&a.classList.contains('show'))||!!(h&&h.classList.contains('show')));}catch(e){}},200);
 // empty hotbar slots: (v1.93.0) always shown as dashed boxes again (tap one to fill it); they used to hide on a phone
 /* (v1.74.1) phones upright: Ride joins the column of round buttons on the left (Stats, Skills, Equip, Items), so the right
    column (Menu, Auto, Sit) is one button shorter and Sit no longer sits on the hotbar's ✎ button. Sideways and on a computer

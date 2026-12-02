@@ -36,8 +36,11 @@ const HUNT={on:false,t0:0,kills:0,exp:0,jexp:0,items:new Map(),hiddenAt:0};
 function huntCard(title){const mins=Math.max(1,Math.round((performance.now()-HUNT.t0)/60000));if(HUNT.kills<3)return;
   let el=document.getElementById('huntCard');if(!el){el=document.createElement('div');el.id='huntCard';el.setAttribute('role','status');document.body.appendChild(el);}
   const items=[...HUNT.items.entries()].sort((a,b)=>(typeof rarityOf==='function'?rarityOf(b[0])-rarityOf(a[0]):0)||b[1]-a[1]),nItems=items.reduce((a,[,n])=>a+n,0);
-  el.innerHTML=`<b>${esc(title)}</b><span>${mins} min</span><span>${fmt(HUNT.kills)} defeated</span><span>+${fmt(HUNT.exp)} EXP</span>`+(nItems?`<span class="hci">${items.slice(0,4).map(([id])=>`<img src="${itemIconURL(id)}" alt="">`).join('')}${nItems} items</span>`:'');
-  el.classList.remove('show');void el.offsetWidth;el.classList.add('show');clearTimeout(huntCard.t);huntCard.t=setTimeout(()=>el.classList.remove('show'),5000);
+  /* v2.0.35 (user request) title on its own line, the numbers under it: on upright phones the card wraps instead of running under the status box and buttons */
+  el.innerHTML=`<b>${esc(title)}</b><div class="hcrow"><span>${mins} min</span><span>${fmt(HUNT.kills)} defeated</span><span>+${fmt(HUNT.exp)} EXP</span>`+(nItems?`<span class="hci">${items.slice(0,4).map(([id])=>`<img src="${itemIconURL(id)}" alt="">`).join('')}${nItems} items</span>`:'')+`</div>`;
+  /* v2.0.35 on a phone it takes its turn with the region card and achievement toasts (js/calm.js) instead of showing on top of them */
+  const html=el.innerHTML,show=()=>{el.innerHTML=html;el.classList.remove('show');void el.offsetWidth;el.classList.add('show');clearTimeout(huntCard.t);huntCard.t=setTimeout(()=>el.classList.remove('show'),5000);};
+  if(typeof calmPush==='function'&&typeof calmPhone==='function'&&calmPhone())calmPush(show,5000);else show();
   addLog(`${title}: ${mins} min, ${fmt(HUNT.kills)} defeated, ${fmt(HUNT.exp)} EXP, ${fmt(HUNT.jexp)} job EXP${items.length?'. Items: '+items.map(([id,n])=>`${ITEMS[id]?ITEMS[id].name:id} ×${n}`).join(', '):''}.`,'l-good');}
 function huntReset(){HUNT.t0=performance.now();HUNT.kills=0;HUNT.exp=0;HUNT.jexp=0;HUNT.items.clear();}
 setInterval(()=>{try{if(!P||!running)return;const on=!!P.auto;if(on&&!HUNT.on){HUNT.on=true;huntReset();}else if(!on&&HUNT.on){HUNT.on=false;huntCard('Auto-hunt summary');}}catch(e){}},500);
