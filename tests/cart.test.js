@@ -45,6 +45,11 @@ module.exports = async t => {
       openPanel('storage'); PANEL_ACTS.stotab('etc'); panel.querySelector('[data-act="storeall"]').click(); const etc = P.inv.map(e => e.id).join() === 'red,club' && P.storage.some(e => e.id === 'pelt' && e.n === 2);
       PANEL_ACTS.stotab('all'); panel.querySelector('[data-act="storeall"]').click(); const all = P.inv.length === 0 && P.storage.length === 3 && !panel.querySelector('[data-act="storeall"]');
       P.storage = keep; P.inv = inv; closePanel(); return { etc, all }; });
+    const tall = await g.ev(() => { const keep = P.storage, inv = P.inv; P.inv = [{ id: 'red', n: 1 }]; P.storage = [{ id: 'red', n: 4 }, { id: 'pelt', n: 2 }, { id: 'club', uid: 5301, s: [] }];
+      openPanel('storage'); PANEL_ACTS.stotab('use'); panel.querySelector('[data-act="takeall"]').click(); const use = invFind('red').n === 5 && P.storage.length === 2;
+      PANEL_ACTS.stotab('all'); panel.querySelector('[data-act="takeall"]').click(); const all = P.storage.length === 0 && P.inv.length === 3 && !panel.querySelector('[data-act="takeall"]');
+      P.storage = keep; P.inv = inv; closePanel(); return { use, all }; });
+    t.ok(tall.use && tall.all, 'Take all brings everything under the chosen tab back to the bag, adding to stacks ' + JSON.stringify(tall));
     t.ok(sall.etc && sall.all, 'Store all puts everything under the chosen tab into storage ' + JSON.stringify(sall));
     t.ok(sgrp.eq.includes('Weapon 2') && sgrp.eq.includes('Armour 1') && sgrp.take === 3 && sgrp.sg.includes('Weapon 3') && sgrp.sg.includes('Armour 1') && sgrp.all === 0,
       'storage groups gear by type and sigils by the gear they go into ' + JSON.stringify(sgrp));

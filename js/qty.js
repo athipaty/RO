@@ -65,6 +65,15 @@ PANEL_ACTS.storeall=()=>{if(CS.busy||CS.oldSt)return;const show=typeof stoShow==
   if(moved.length<list.length)addLog('Storage is full.','l-bad');
   storageApply(next,()=>{P.inv=P.inv.filter(e=>!moved.includes(e));},()=>{P.inv.push(...moved);});
   addLog(`Stored ${moved.length} item${moved.length>1?'s':''}.`,'l-sys');};
+/* (v2.0.41, user request) Take all: everything in storage under the chosen tab comes back to your bag, as much as you can carry */
+PANEL_ACTS.takeall=()=>{if(CS.busy||CS.oldSt)return;const show=typeof stoShow==='function'?stoShow:()=>true,list=P.storage.filter(show);if(!list.length)return;
+  let w=carryWeight();const moved=[];for(const e of list){const ew=itemWeight(e.id)*(e.n||1);if(w+ew>maxWeight())continue;w+=ew;moved.push(e);}
+  if(!moved.length){addLog('Too heavy to carry any more.','l-bad');return;}
+  if(moved.length<list.length)addLog('Too heavy to carry any more.','l-bad');
+  const next=P.storage.filter(e=>!moved.includes(e)).map(x=>({...x}));let undo=[];
+  storageApply(next,()=>{undo=[];for(const m of moved){const it={...m},into=it.n!==undefined?invFind(it.id):null;if(into){into.n+=it.n;undo.push([into,it.n]);}else{P.inv.push(it);undo.push([it,null]);}}},
+    ()=>{for(const [x,n] of undo){if(n!==null){x.n-=n;}else{const j=P.inv.indexOf(x);if(j>=0)P.inv.splice(j,1);}}});
+  addLog(`Took ${moved.length} item${moved.length>1?'s':''} from storage.`,'l-sys');};
 PANEL_ACTS.take=i=>{const e=P.storage[+i];if(!e||CS.busy||CS.oldSt)return;
   const go=n=>{const k=P.storage.indexOf(e);if(k<0||CS.busy||CS.oldSt)return;n=e.n===undefined?1:Math.min(n,e.n);
     if(carryWeight()+itemWeight(e.id)*n>maxWeight()){addLog(`Too heavy to carry ${itemName(e)}.`,'l-bad');return;}

@@ -198,7 +198,7 @@ function refreshPanel(){
     // (v2.0.37, user request) Equip tab grouped by gear type, Sigils tab by the gear the sigil goes into (like the bag and cart)
     const stoList=(arr,act,l)=>{const list=arr.map((e,i)=>[e,i]).filter(([e])=>show(e)),tab=typeof stoTab!=='undefined'?stoTab:'all';return typeof cartGroups==='function'&&(tab==='equip'||tab==='sigil')?cartGroups(list,stoRow(act,l),tab):list.map(stoRow(act,l)).join('');};
     h+=stoList(P.inv,'store','Store');
-    h+=`</div><div class="cartcol"><h3>In storage</h3>`;if(!P.storage.length)h+=`<p class="muted">Nothing stored yet.</p>`;else if(!P.storage.some(show))h+=`<p class="muted">Nothing of this kind here.</p>`;
+    h+=`</div><div class="cartcol"><h3>In storage</h3>`;if(P.storage.some(show))h+=`<div class="tbtns cartall"><button class="btn small" data-act="takeall" ${CS.busy||CS.oldSt?'disabled':''}>Take all</button></div>`;if(!P.storage.length)h+=`<p class="muted">Nothing stored yet.</p>`;else if(!P.storage.some(show))h+=`<p class="muted">Nothing of this kind here.</p>`;
     h+=stoList(P.storage,'take','Take');h+=`</div></div>`;
   }
   else if(panelKind==='equip'){S=computeStats();
