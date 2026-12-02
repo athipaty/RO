@@ -58,6 +58,13 @@ PANEL_ACTS.store=i=>{const e=P.inv[+i];if(!e||CS.busy||CS.oldSt)return;
     if(all)storageApply(next,()=>{const k=P.inv.indexOf(e);if(k>=0)P.inv.splice(k,1);},()=>{P.inv.push(e);});
     else storageApply(next,()=>{e.n-=n;},()=>{e.n+=n;});};
   if(e.n!==undefined&&e.n>1)qtyAsk({id:e.id,max:e.n,def:e.n,verb:'Store'},go);else go(1);};
+/* (v2.0.40, user request) Store all: everything in your bag under the chosen tab goes into storage in one go */
+PANEL_ACTS.storeall=()=>{if(CS.busy||CS.oldSt)return;const show=typeof stoShow==='function'?stoShow:()=>true,list=P.inv.filter(show);if(!list.length)return;
+  let next=P.storage.map(x=>({...x}));const moved=[];for(const e of list){const t=storageWith(next,e);if(!t)break;next=t;moved.push(e);}
+  if(!moved.length){addLog('Storage is full.','l-bad');return;}
+  if(moved.length<list.length)addLog('Storage is full.','l-bad');
+  storageApply(next,()=>{P.inv=P.inv.filter(e=>!moved.includes(e));},()=>{P.inv.push(...moved);});
+  addLog(`Stored ${moved.length} item${moved.length>1?'s':''}.`,'l-sys');};
 PANEL_ACTS.take=i=>{const e=P.storage[+i];if(!e||CS.busy||CS.oldSt)return;
   const go=n=>{const k=P.storage.indexOf(e);if(k<0||CS.busy||CS.oldSt)return;n=e.n===undefined?1:Math.min(n,e.n);
     if(carryWeight()+itemWeight(e.id)*n>maxWeight()){addLog(`Too heavy to carry ${itemName(e)}.`,'l-bad');return;}

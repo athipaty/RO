@@ -41,6 +41,11 @@ module.exports = async t => {
       const heads = () => [...panel.querySelectorAll('h4.cartgk')].map(x => x.textContent.trim());
       openPanel('storage'); PANEL_ACTS.stotab('equip'); const eq = heads(); const take = panel.querySelectorAll('[data-act="take"]').length;
       PANEL_ACTS.stotab('sigil'); const sg = heads(); PANEL_ACTS.stotab('all'); const all = heads().length; P.storage = keep; closePanel(); return { eq, sg, take, all }; });
+    const sall = await g.ev(() => { const keep = P.storage, inv = P.inv; P.storage = []; P.inv = [{ id: 'red', n: 4 }, { id: 'pelt', n: 2 }, { id: 'club', uid: 5201, s: [] }];
+      openPanel('storage'); PANEL_ACTS.stotab('etc'); panel.querySelector('[data-act="storeall"]').click(); const etc = P.inv.map(e => e.id).join() === 'red,club' && P.storage.some(e => e.id === 'pelt' && e.n === 2);
+      PANEL_ACTS.stotab('all'); panel.querySelector('[data-act="storeall"]').click(); const all = P.inv.length === 0 && P.storage.length === 3 && !panel.querySelector('[data-act="storeall"]');
+      P.storage = keep; P.inv = inv; closePanel(); return { etc, all }; });
+    t.ok(sall.etc && sall.all, 'Store all puts everything under the chosen tab into storage ' + JSON.stringify(sall));
     t.ok(sgrp.eq.includes('Weapon 2') && sgrp.eq.includes('Armour 1') && sgrp.take === 3 && sgrp.sg.includes('Weapon 3') && sgrp.sg.includes('Armour 1') && sgrp.all === 0,
       'storage groups gear by type and sigils by the gear they go into ' + JSON.stringify(sgrp));
     const wt = await g.ev(() => { P.inv.push({ id: 'pelt', n: 5 }); const w5 = () => /Weight 2 · ×5 = 10/.test(panel.textContent);

@@ -193,7 +193,7 @@ function refreshPanel(){
     if(CS.shared)h+=`<p class="muted">${CS.busy||CS.oldSt?'Saving…':'Shared by all your characters.'}</p>`;
     const show=typeof stoShow==='function'?stoShow:()=>true;if(typeof stoTabsHtml==='function')h+=stoTabsHtml(); // (v1.54.0) Use · Equip · Sigils · Etc
     // (v2.0.38, user request) wide screens (phones sideways): your bag on the left, storage on the right, like the pushcart
-    h+=`<div class="cartcols stocols"><div class="cartcol"><h3>Your bag</h3>`;if(!P.inv.length)h+=`<p class="muted">Empty.</p>`;else if(!P.inv.some(show))h+=`<p class="muted">Nothing of this kind here.</p>`;
+    h+=`<div class="cartcols stocols"><div class="cartcol"><h3>Your bag</h3>`;if(P.inv.some(show))h+=`<div class="tbtns cartall"><button class="btn small" data-act="storeall" ${CS.busy||CS.oldSt?'disabled':''}>Store all</button></div>`;if(!P.inv.length)h+=`<p class="muted">Empty.</p>`;else if(!P.inv.some(show))h+=`<p class="muted">Nothing of this kind here.</p>`;
     const stoRow=(act,l)=>([e,i])=>`<div class="row">${icon(ITEMS[e.id])}<div class="grow"><div class="nm" style="color:${rarityCol(e.id)}">${itemName(e)}${e.n!==undefined?` <span class="muted">×${e.n}</span>`:''}</div>${wtLine(e)}</div><button class="btn small" data-act="${act}" data-arg="${i}">${l}</button></div>`;
     // (v2.0.37, user request) Equip tab grouped by gear type, Sigils tab by the gear the sigil goes into (like the bag and cart)
     const stoList=(arr,act,l)=>{const list=arr.map((e,i)=>[e,i]).filter(([e])=>show(e)),tab=typeof stoTab!=='undefined'?stoTab:'all';return typeof cartGroups==='function'&&(tab==='equip'||tab==='sigil')?cartGroups(list,stoRow(act,l),tab):list.map(stoRow(act,l)).join('');};

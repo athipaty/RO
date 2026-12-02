@@ -52,9 +52,9 @@ PANEL_ACTS.cartoutall=()=>{if(!hasCart())return;let moved=0;for(const e of P.car
     if(carryWeight()+itemWeight(e.id)*(e.n||1)>maxWeight()){addLog(`Too heavy to carry ${itemName(e)}.`,'l-bad');break;}
     P.cart.splice(P.cart.indexOf(e),1);const bag=e.n!==undefined?invFind(e.id):null;if(bag)bag.n+=e.n;else P.inv.push(e);moved++;}
   if(moved){sfx('click');addLog(`Took ${moved} item${moved>1?'s':''} out of your cart.`,'l-sys');rebuildHotbar();save();}refreshPanel();};
-if(typeof TH!=='undefined')Object.assign(TH,{'Put all in':'ใส่ทั้งหมด','Take all out':'เอาออกทั้งหมด','Keep':'เก็บ','Keep one':'เก็บหนึ่ง','Keep all':'เก็บทั้งหมด','Take one':'หยิบหนึ่ง','Take all':'หยิบทั้งหมด'});
+if(typeof TH!=='undefined')Object.assign(TH,{'Put all in':'ใส่ทั้งหมด','Store all':'ฝากทั้งหมด','Take all out':'เอาออกทั้งหมด','Keep':'เก็บ','Keep one':'เก็บหนึ่ง','Keep all':'เก็บทั้งหมด','Take one':'หยิบหนึ่ง','Take all':'หยิบทั้งหมด'});
 if(typeof TH_PAT!=='undefined')TH_PAT.unshift([/^Weight ([\d,]+)$/,'น้ำหนัก $1'],[/^Weight ([\d,]+) · ×(\d+) = ([\d,]+)$/,'น้ำหนัก $1 · ×$2 = $3'],
-  [/^Put (\d+) items? in your cart\.$/,'ใส่ของ $1 ชิ้นลงในรถเข็นแล้ว'],[/^Took (\d+) items? out of your cart\.$/,'เอาของ $1 ชิ้นออกจากรถเข็นแล้ว']);
+  [/^Put (\d+) items? in your cart\.$/,'ใส่ของ $1 ชิ้นลงในรถเข็นแล้ว'],[/^Stored (\d+) items?\.$/,'ฝากของ $1 ชิ้นแล้ว'],[/^Took (\d+) items? out of your cart\.$/,'เอาของ $1 ชิ้นออกจากรถเข็นแล้ว']);
 PANEL_ACTS.cartrent=()=>{if(hasCart()||P.gold<CART_PRICE)return;P.gold-=CART_PRICE;P.cart=[];sfx('coin');fx.push({k:'ring',x:P.x,y:P.y,r:36,col:'#c8a060',t0:now,dur:.6});
   addLog(`You rent a pushcart for ${fmt(CART_PRICE)} gold. Open it from the Items window or with /cart.`,'l-good');refreshPanel();save();};
 PANEL_ACTS.opencart=()=>openPanel('cart');
