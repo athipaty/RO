@@ -29,11 +29,11 @@ PANELS.cart=()=>{if(!hasCart())return `<h2>Pushcart</h2><p class="say">You don't
   return h;};
 /* v2.0.36 (user request) grouped like the bag: on the Equip tab by gear type (Weapon, Armour, Head ...), on the Sigils tab
    by the gear the sigil goes into; each group has a heading with its count */
-function cartGroups(list,rowFn){const th=typeof LANG!=='undefined'&&LANG==='th';
-  if(CART_TAB==='equip'){const T=typeof GEAR_TABS!=='undefined'?GEAR_TABS:[];let h='';const done=new Set();
+function cartGroups(list,rowFn,tab){if(tab===undefined)tab=CART_TAB;const th=typeof LANG!=='undefined'&&LANG==='th';
+  if(tab==='equip'){const T=typeof GEAR_TABS!=='undefined'?GEAR_TABS:[];let h='';const done=new Set();
     for(const [k,l] of T){const part=list.filter(([e])=>ITEMS[e.id].type===k);if(!part.length)continue;part.forEach(x=>done.add(x));h+=`<h4 class="sgk cartgk">${esc(l)} <i>${part.length}</i></h4>`+part.map(rowFn).join('');}
     const rest=list.filter(x=>!done.has(x));return h+rest.map(rowFn).join('');}
-  if(CART_TAB==='sigil'){const KN={weapon:['Weapon','อาวุธ'],armor:['Armour','ชุดเกราะ'],head:['Head','หมวก'],shoes:['Shoes','รองเท้า'],accessory:['Accessory','เครื่องประดับ']},order=['weapon','armor','head','shoes','accessory'];
+  if(tab==='sigil'){const KN={weapon:['Weapon','อาวุธ'],armor:['Armour','ชุดเกราะ'],head:['Head','หมวก'],shoes:['Shoes','รองเท้า'],accessory:['Accessory','เครื่องประดับ']},order=['weapon','armor','head','shoes','accessory'];
     const kindOf=e=>{const k=ITEMS[e.id].kind;return order.includes(k)?k:'other';};let h='';
     for(const k of [...order,'other']){const part=list.filter(([e])=>kindOf(e)===k);if(!part.length)continue;
       h+=`<h4 class="sgk sgk-${k} cartgk">${KN[k]?KN[k][th?1:0]:(th?'อื่น ๆ':'Other')} <i>${part.reduce((a,[e])=>a+(e.n||1),0)}</i></h4>`+part.map(rowFn).join('');}

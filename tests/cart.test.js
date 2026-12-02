@@ -36,6 +36,13 @@ module.exports = async t => {
       const heads = () => [...panel.querySelectorAll('.cartcol:last-child h4.cartgk')].map(x => x.textContent.replace(/\s*\d+$/, '').trim());
       PANEL_ACTS.carttab('equip'); const eq = heads(); PANEL_ACTS.carttab('sigil'); const sg = heads(); P.cart = []; closePanel(); return { eq, sg }; });
     t.ok(grp.eq.join() === 'Weapon,Armour' && grp.sg.join() === 'Weapon,Armour', 'the cart groups gear by type and sigils by the gear they go into ' + JSON.stringify(grp));
+    const sgrp = await g.ev(() => { const pick = (ty, k) => Object.keys(ITEMS).find(id => ITEMS[id].type === ty && (!k || ITEMS[id].kind === k)), keep = P.storage;
+      P.storage = [{ id: pick('weapon'), uid: 5101, s: [] }, { id: pick('armor'), uid: 5102, s: [] }, { id: pick('weapon'), uid: 5103, s: [] }, { id: pick('sigil', 'armor'), n: 1 }, { id: pick('sigil', 'weapon'), n: 3 }];
+      const heads = () => [...panel.querySelectorAll('h4.cartgk')].map(x => x.textContent.trim());
+      openPanel('storage'); PANEL_ACTS.stotab('equip'); const eq = heads(); const take = panel.querySelectorAll('[data-act="take"]').length;
+      PANEL_ACTS.stotab('sigil'); const sg = heads(); PANEL_ACTS.stotab('all'); const all = heads().length; P.storage = keep; closePanel(); return { eq, sg, take, all }; });
+    t.ok(sgrp.eq.includes('Weapon 2') && sgrp.eq.includes('Armour 1') && sgrp.take === 3 && sgrp.sg.includes('Weapon 3') && sgrp.sg.includes('Armour 1') && sgrp.all === 0,
+      'storage groups gear by type and sigils by the gear they go into ' + JSON.stringify(sgrp));
     const wt = await g.ev(() => { P.inv.push({ id: 'pelt', n: 5 }); const w5 = () => /Weight 2 · ×5 = 10/.test(panel.textContent);
       const r = {}; openPanel('items'); { const b = panel.querySelector('[data-arg="etc"]'); if (b) b.click(); } r.bag = w5();
       openPanel('storage'); { const b = panel.querySelector('[data-arg="etc"]'); if (b) b.click(); } r.storage = w5();
