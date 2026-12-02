@@ -459,7 +459,15 @@ function syncMobs(host,dt){
     if(dead){if(!m.dead)killMob(m);continue;}
     if(m.dead){m.dead=false;m.dying=0;m.x=nx;m.y=ny;m.hp=m.d.hp;m.myDmg=0;}
     else if(m.dying&&now-m.dying>1.6)m.dying=0; // the server says it lives after all: fight on
-    if(Math.hypot(nx-m.x,ny-m.y)>200){m.x=nx;m.y=ny;}else{const k=Math.min(1,dt*10);m.x+=(nx-m.x)*k;m.y+=(ny-m.y)*k;}
+    /* (v2.1.1, user request: boss fights felt laggy) a server update can come 0.4-1.2 s late over the internet; a walking
+       monster then froze and jumped. Now it keeps walking the way it was going (its speed from the last two updates,
+       for at most 0.8 s) and blends into the real spot when the next update arrives. */
+    let tx=nx,ty=ny;
+    if(m.svAt!==host.at){if(m.svAt!==undefined&&host.at>m.svAt&&Math.hypot(nx-m.svX,ny-m.svY)<200){const g=host.at-m.svAt,cap=Math.max(60,(m.d.spd||80)*1.5);
+        let vx=(nx-m.svX)/g,vy=(ny-m.svY)/g;const sp=Math.hypot(vx,vy);if(sp>cap){vx*=cap/sp;vy*=cap/sp;}m.svVx=vx;m.svVy=vy;}else{m.svVx=0;m.svVy=0;}
+      m.svX=nx;m.svY=ny;m.svAt=host.at;}
+    if((f&2)&&m.svVx!==undefined){const late=Math.min(.8,Math.max(0,now-host.at-.05));if(late>0){tx=nx+m.svVx*late;ty=ny+m.svVy*late;if(blockedT(Math.floor(tx/TILE),Math.floor(ty/TILE))){tx=nx;ty=ny;}}}
+    if(Math.hypot(tx-m.x,ty-m.y)>200){m.x=tx;m.y=ty;}else{const k=Math.min(1,dt*10);m.x+=(tx-m.x)*k;m.y+=(ty-m.y)*k;}
     const hp=clamp(fin(st[2]),0,1000)/1000*m.d.hp;if(now-m.hitF>.6||hp<m.hp)m.hp=Math.max(1,hp);
     m.moving=!!(f&2);m.face=f&4?-1:1;m.state=f&8?'chase':'idle';if(f&16)m.slowUntil=Math.max(m.slowUntil,now+.3);
     if(f&96){m.ail=f&32?'freeze':'stun';m.ailUntil=now+.3;}}
