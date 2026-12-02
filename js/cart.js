@@ -67,6 +67,12 @@ PANEL_ACTS.opencart=()=>openPanel('cart');
   // v1.45.4 the Cart button sits in the same row as Open a shop
   if(panelKind==='items'&&hasCart()&&!panel.querySelector('.cartbtn')){const v=panel.querySelector('[data-act="vendsetup"]'),cb=`<button class="btn small cartbtn" data-act="opencart">🛒 Cart <span class="muted">${P.cart.length}/${CART_MAX}</span></button>`;
     if(v)v.insertAdjacentHTML('beforebegin',cb);else{const h2=panel.querySelector('h2');if(h2)h2.insertAdjacentHTML('afterend',`<div class="tbtns" style="justify-content:flex-start;margin:4px 0">${cb}</div>`);}}
+  /* v2.0.39 (user request) the title, info and tabs sit at the top of the LEFT column, so the right list (storage or cart)
+     runs from the very top of the window on wide screens (phones sideways); upright phones keep the same order */
+  if((panelKind==='storage'||panelKind==='cart')&&P){const cols=panel.querySelector(':scope>.cartcols'),first=cols&&cols.firstElementChild;
+    if(first&&!first.querySelector('.carthead')){const head=document.createElement('div');head.className='carthead';
+      for(const c of [...panel.children]){if(c===cols)break;if(c.classList.contains('sheetgrip')||c.classList.contains('x')||c.id==='winTabs')continue;head.appendChild(c);}
+      first.prepend(head);cols.classList.add('colstop');}}
 }catch(e){}return r;};}
 if(typeof chatCommand==='function'){const _ccCart=chatCommand;chatCommand=function(k,arg){if(k==='cart'){openPanel('cart');return true;}return _ccCart.apply(this,arguments);};}
 
