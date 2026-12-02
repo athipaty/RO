@@ -85,6 +85,8 @@ let invTab=(()=>{try{return localStorage.getItem('embervale.invTab')||'use';}cat
 const PANELS={},PANEL_ACTS={},PANEL_CLOSE={};
 PANEL_ACTS.openach=()=>openPanel('ach');
 PANEL_ACTS.shopcat=k=>{shopCat=k;refreshPanel();};
+let invGear=(()=>{try{return localStorage.getItem('embervale.invGear')||'all';}catch(e){return 'all';}})();
+PANEL_ACTS.invgear=k=>{invGear=k;try{localStorage.setItem('embervale.invGear',k);}catch(e){}sfx('click');refreshPanel();};
 PANEL_ACTS.shopgear=k=>{shopGear=k;try{localStorage.setItem('embervale.shopGear',k);}catch(e){}sfx('click');refreshPanel();};
 PANEL_ACTS.invtab=k=>{invTab=k;try{localStorage.setItem('embervale.invTab',k);}catch(e){}refreshPanel();};
 const NPC_PANELS=['talk','shop','smith','storage','job','heal','warp'];
@@ -154,6 +156,11 @@ function refreshPanel(){
       const order=['weapon','armor','head','shoes','accessory'],kindOf=e=>{const k=ITEMS[e.id].kind;return order.includes(k)?k:'other';};
       for(const k of [...order,'other']){const list=P.inv.map((e,i)=>[e,i]).filter(([e])=>cat(e)==='sigil'&&kindOf(e)===k);if(!list.length)continue;
         h+=`<h4 class="sgk sgk-${k}">${KN[k]?KN[k][th?1:0]:(th?'อื่น ๆ':'Other')} <i>${list.reduce((a,[e])=>a+(e.n||1),0)}</i></h4>`;for(const [e,i] of list)rowOf(e,i);}}
+    /* v2.0.30 (user request) the Equip tab is grouped by gear type (Weapon, Armour, Head ...) with chips to show one type,
+       like the shop; the choice is kept apart from the shop's */
+    else if(invTab==='equip'){const list=P.inv.map((e,i)=>[e,i]).filter(([e])=>cat(e)==='equip'),row=([e,i])=>{const keep=h;h='';rowOf(e,i);const r=h;h=keep;return r;};
+      const shopKeep=shopGear;shopGear=invGear;let g='';try{g=gearTabsHtml(list,([e])=>ITEMS[e.id].type,row,null);}finally{invGear=shopGear;shopGear=shopKeep;}
+      h+=g.replace(/data-act="shopgear"/g,'data-act="invgear"');}
     else P.inv.forEach((e,i)=>{if(cat(e)===invTab)rowOf(e,i);});
   }
   else if(panelKind==='skills'){
