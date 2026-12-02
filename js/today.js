@@ -58,6 +58,9 @@ PANELS.today=()=>{const th=tdTh();let h=`<h2>${th?'วันนี้':'Today'}<
   for(const g of WK_GOALS){const v=Math.min(g.n,w.c[g.k]||0),got=!!w.got[g.k],r=wkReward(g);
     h+=`<div class="row${got?' claimed':''}"><span class="tdic">${g.k==='boss'?'☠':g.k==='party'?'⚑':g.k==='daily'?'❖':'⚔'}</span><div class="grow"><div class="nm">${th?g.th:g.en} <span class="muted">${v}/${g.n}</span></div>${tdBar(v,g.n)}<div class="ds">${fmt(r.gold)} gold · ${fmt(r.exp)} EXP · ${ITEMS[r.pot].name} ×${r.n}</div></div>`+
       (got?`<span class="muted">${th?'รับแล้ว':'Claimed'}</span>`:`<button class="btn small" data-act="tdwk" data-arg="${g.k}" ${v>=g.n?'':'disabled'}>${th?'รับ':'Claim'}</button>`)+`</div>`;}
+  // (v2.1.0, user request) all four done: the grand weekly prize
+  {const all=WK_GOALS.every(g=>w.got[g.k]),r=wkGrand();h+=`<div class="row wkgrand${w.grand?' claimed':''}"><span class="tdic">🏆</span><div class="grow"><div class="nm">${th?'รางวัลใหญ่: รับครบทั้ง 4 เป้าหมาย':'Grand prize: claim all 4 goals'} <span class="muted">${WK_GOALS.filter(g=>w.got[g.k]).length}/4</span></div><div class="ds">${fmt(r.gold)} gold · Glintstone ×2 · Ember Ore ×2 · ${th?'พร EXP +25% 2 ชั่วโมง':'+25% EXP for 2 hours'}</div></div>`+
+    (w.grand?`<span class="muted">${th?'รับแล้ว':'Claimed'}</span>`:`<button class="btn small" data-act="tdgrand" ${all?'':'disabled'}>${th?'รับ':'Claim'}</button>`)+`</div>`;}
   // looking for party
   h+=`<h3>${th?'หาเพื่อนเล่น':'Play together'}</h3><div class="row"><span class="tdic">⚑</span><div class="grow"><div class="nm">${th?'หาปาร์ตี้':'Looking for party'}</div><div class="ds">${th?'บอกทุกคนในแชท คนอื่นกดชวนคุณได้ทันที':'Tells everyone in chat; others get an Invite button on it'}</div></div><button class="btn small" data-act="tdlfg">${th?'ประกาศ':'Ask'}</button></div>`;
   // boss board
@@ -74,13 +77,17 @@ PANEL_ACTS.tdgift=()=>{closePanel();if(typeof loginCard==='function')loginCard()
 PANEL_ACTS.tdlfg=()=>tdLfg();
 PANEL_ACTS.tdwk=k=>{const w=wkState(),g=WK_GOALS.find(x=>x.k===k);if(!w||!g||w.got[k]||(w.c[k]||0)<g.n)return;const r=wkReward(g);w.got[k]=Date.now();P.gold+=r.gold;
   if(typeof giveItem==='function')giveItem(r.pot,r.n,true);if(typeof gainExp==='function')gainExp(r.exp,0);sfx('fanfare');addLog(`${tdTh()?'เป้าหมายประจำสัปดาห์':'Weekly goal'}: ${tdTh()?g.th:g.en} · +${fmt(r.gold)} gold, ${ITEMS[r.pot].name} ×${r.n}`,'l-rare');if(typeof save==='function')save();refreshPanel();};
+function wkGrand(){return {gold:Math.round(P.lv*600/10)*10};}
+PANEL_ACTS.tdgrand=()=>{const w=wkState();if(!w||w.grand||!WK_GOALS.every(g=>w.got[g.k]))return;w.grand=Date.now();const r=wkGrand();P.gold+=r.gold;giveItem('glintstone',2,true);giveItem('emberore',2,true);
+  if(typeof dgBless==='function')dgBless(120);sfx('fanfare');fx.push({k:'lvpillar',x:P.x,y:P.y,t0:now,dur:1.6});
+  addLog(tdTh()?`รางวัลใหญ่ประจำสัปดาห์: ${fmt(r.gold)} โกลด์, Glintstone ×2, Ember Ore ×2 และ EXP +25% 2 ชั่วโมง!`:`Grand weekly prize: ${fmt(r.gold)} gold, Glintstone ×2, Ember Ore ×2 and +25% EXP for 2 hours!`,'l-rare');save();refreshPanel();};
 PANEL_ACTS.tdway=a=>{if(a==='hollis')tdShowWay({zone:'town',npc:'Elder Hollis',text:tdTh()?'ไปหาผู้อาวุโสฮอลลิส':'Talk to Elder Hollis'});
   else if(a==='guild')tdShowWay({zone:'town',npc:'Guildmaster Corvin',text:tdTh()?'ไปที่กิลด์ฮอลล์':'Go to the Guild Hall'});};
 PANEL_ACTS.tdboss=a=>{const [id,z]=String(a).split('|');if(!MOBS[id]||!ZONES[z])return;tdShowWay({zone:z,mob:id,text:(tdTh()?'ล่า ':'Hunt ')+MOBS[id].name});};
 // the menu button (and a dot on ☰ when something can be claimed)
 {const menu=document.getElementById('menu');if(menu&&!document.getElementById('mToday')){const b=document.createElement('button');b.className='dk';b.id='mToday';b.title='Today: gifts, dailies, weekly goals, bosses';b.innerHTML='<i>☀</i><span>Today</span>';
   b.addEventListener('click',()=>{sfx('click');togglePanel('today');});menu.insertBefore(b,menu.firstChild);}}
-setInterval(()=>{try{if(!P||!running)return;const w=wkState(),gift=typeof loginNext==='function'&&!!loginNext(),wk=WK_GOALS.some(g=>!w.got[g.k]&&(w.c[g.k]||0)>=g.n);
+setInterval(()=>{try{if(!P||!running)return;const w=wkState(),gift=typeof loginNext==='function'&&!!loginNext(),wk=WK_GOALS.some(g=>!w.got[g.k]&&(w.c[g.k]||0)>=g.n)||(!w.grand&&WK_GOALS.every(g=>w.got[g.k]));
   const on=gift||wk;for(const id of ['mToday','menuBtn']){const e=document.getElementById(id);if(e)e.classList.toggle('tddot',on);}
   if(TODAY.over&&TODAY.over.mob&&zoneId===TODAY.over.zone&&(P.bossT||{})[TODAY.over.mob]>Date.now()-2000)TODAY.over=null; // you got it: back to quests
   if(TODAY.over&&TODAY.over.npc&&zoneId===TODAY.over.zone&&Z&&Z.npcs){const n=Z.npcs.find(x=>x.name===TODAY.over.npc);if(n&&Math.hypot(n.x-P.x,n.y-P.y)<90)TODAY.over=null;}}catch(e){}},1000);

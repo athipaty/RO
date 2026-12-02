@@ -19,7 +19,7 @@ function socialAttach(sock){SOCK=sock;tradeAttach(sock);
     renderParty();});
   sock.on('partyChat',m=>{if(m&&!(typeof isMuted==='function'&&isMuted(m.from)))logLine('party',`[Party] ${clean(m.from,16)}: `,clean(m.text,120));});
   sock.on('partyExp',m=>{if(!m||!P||P.dead)return;gainExp(clamp(Math.floor(fin(m.exp)),0,5e6),clamp(Math.floor(fin(m.jexp)),0,5e6));});
-  sock.on('friends',m=>{if(!m||!P)return;const on=new Set((Array.isArray(m.online)?m.online:[]).map(n=>clean(n,16).toLowerCase()));
+  sock.on('friends',m=>{if(!m||!P)return;if(typeof frGot==='function'&&frGot(m))return;const on=new Set((Array.isArray(m.online)?m.online:[]).map(n=>clean(n,16).toLowerCase()));
     const yes=P.friends.filter(f=>on.has(f.toLowerCase())),no=P.friends.filter(f=>!on.has(f.toLowerCase()));
     addLog(`Friends online: ${yes.join(', ')||'none'}`+(no.length?` · offline: ${no.join(', ')}`:''),'l-good');});
   sock.on('socialError',m=>{if(m)addLog(clean(m.error,120),'l-bad');});
