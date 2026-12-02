@@ -32,7 +32,7 @@ const SFX_CAP={leech:8,spleech:8,killhp:10,killsp:30,stun:15,freeze:15,slow:15,t
   try{if(dmg>0&&S){
     if(SFX.leech&&!P.dead){P.hp=Math.min(S.maxhp,P.hp+Math.min(dmg*SFX.leech/100,S.maxhp*.04));}
     if(SFX.spleech)P.sp=Math.min(S.maxsp,P.sp+SFX.spleech);
-    if(!m.pvp&&!m.dead&&!m.dying){const roll=x=>x&&Math.random()*100<x;
+    if(!m.dead&&!m.dying){const roll=x=>x&&Math.random()*100<x; /* (v2.1.2) on players too: js/pvpcc.js applies player-fight rules */
       if(roll(SFX.stun))ailMob(m,'stun',1.5);else if(roll(SFX.freeze))ailMob(m,'freeze',2);else if(roll(SFX.slow))slowMob(m,2.5);}
     // a kill: the monster is down (or going down) after this hit
     if(wasUp&&!m.pvp&&(m.dead||m.dying||m.hp<=0)){

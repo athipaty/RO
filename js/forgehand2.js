@@ -59,7 +59,7 @@ if(typeof SKILL_FX!=='undefined'){const FH_FX={
   for(const [id,fxf] of Object.entries(FH_FX)){SKILL_FX[id]=fxf;const sk=SKILLS[id];if(!sk||!sk.run)continue;const run=sk.run;sk.run=function(){try{fxf.apply(this,arguments);}catch(e){}return run.apply(this,arguments);};}}
 
 /* ================= the advanced callings ================= */
-const fhLive=t=>t&&!t.dead&&mobs.includes(t);
+const fhLive=t=>liveFoe(t);
 const FH2_SK={
   // ---- Runesmith (the Forge path)
   runecleave:{name:'Rune Cleave',max:10,col:'#ff7a2a',g:'ᚱ',sp:l=>16+l*2,cd:1.6,kind:'target',range:70,

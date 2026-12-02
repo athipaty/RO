@@ -38,7 +38,7 @@ const SH2_SKILLS={
   // ---- Phantom
   phantomedge:{name:'Phantom Edge',max:10,col:'#a8c8ff',g:'⫽',sp:l=>10+l,cd:1,kind:'target',range:55,
     desc:l=>`Strike from two places at once: ${110+l*18}% ATK plus 1% per AGI, twice. Never misses.`,
-    run:(l,t)=>{const m=1.1+l*.18+S.agi*.01;dealPhys(t,m,{sure:true});setTimeout(()=>{if(P&&t&&!t.dead&&mobs.includes(t))dealPhys(t,m,{sure:true});},150);}},
+    run:(l,t)=>{const m=1.1+l*.18+S.agi*.01;dealPhys(t,m,{sure:true});setTimeout(()=>{if(P&&liveFoe(t))dealPhys(t,m,{sure:true});},150);}},
   mirage:{name:'Mirage',max:10,col:'#c8d8ff',g:'◇',sp:l=>24,cd:30,kind:'self',
     desc:l=>`For 30s: +${20+l*5} FLEE and take ${l*2}% less damage.`,run:l=>buff('mirage','Mirage',30,{flee:20+l*5,dmgred:l*2})},
   shadowdouble:{name:'Shadow Double',max:10,col:'#8890c8',g:'⧉',sp:l=>32,cd:40,kind:'self',
@@ -46,8 +46,8 @@ const SH2_SKILLS={
   umbralgrace:{name:'Umbral Grace',max:10,col:'#b0b8e8',g:'◑',...PASSIVE(),desc:l=>`+${l*2} FLEE and +${l*2}% attack speed.`},
   shadowwaltz:{name:'Shadow Waltz',max:10,col:'#9aa8ff',g:'∿',sp:l=>22+l*2,cd:4,kind:'target',range:55,
     desc:l=>`Dance through up to ${2+Math.floor(l/4)} foes near the target: ${240+l*40}% ATK plus 1% per AGI to each.`,
-    run:(l,t)=>{const n=2+Math.floor(l/4),near=mobs.filter(m=>!m.dead&&m!==t&&Math.hypot(m.x-t.x,m.y-t.y)<120).slice(0,n-1),list=[t,...near];
-      list.forEach((m,k)=>setTimeout(()=>{if(P&&!m.dead&&mobs.includes(m)){fx.push({k:'ring',x:m.x,y:m.y,r:22,col:'#9aa8ff',t0:now,dur:.3});dealPhys(m,2.4+l*.4+S.agi*.01,{sure:true});}},k*130));}},
+    run:(l,t)=>{const n=2+Math.floor(l/4),near=[...mobs,...(typeof pvpNear==='function'?pvpNear(t.x,t.y,120):[])].filter(m=>!m.dead&&m!==t&&Math.hypot(m.x-t.x,m.y-t.y)<120).slice(0,n-1),list=[t,...near];
+      list.forEach((m,k)=>setTimeout(()=>{if(P&&liveFoe(m)){fx.push({k:'ring',x:m.x,y:m.y,r:22,col:'#9aa8ff',t0:now,dur:.3});dealPhys(m,2.4+l*.4+S.agi*.01,{sure:true});}},k*130));}},
 };
 Object.assign(SKILLS,SH2_SKILLS);
 Object.assign(SKILL_REQ,{shadowleap:{mortalcut:3},killingintent:{mortalcut:1},fanofblades:{edgemastery:3},
@@ -59,12 +59,12 @@ PASSIVE_MORE.push((add,L,wt)=>{if(wt==='dagger'){add('atk',L('edgemastery')*3);a
 
 // poison: ticks once a second while the monster lives; Toxicology makes every poison stronger
 const sh2Tox=()=>1+((P&&P.skills&&P.skills.toxicology)||0)*.05;
-function sh2Poison(t,mult,n){for(let k=1;k<=n;k++)setTimeout(()=>{if(!t||t.dead||!mobs.includes(t)||!P||P.dead)return;
+function sh2Poison(t,mult,n){for(let k=1;k<=n;k++)setTimeout(()=>{if(!liveFoe(t)||!P||P.dead)return;
   dealPhys(t,mult*sh2Tox(),{sure:true,el:'earth'});fx.push({k:'ring',x:t.x,y:t.y,r:16,col:'#9be35a',t0:now,dur:.35});},k*1000);}
 // Venom Coat poisons and the Shadow Double copies normal attacks
 {const _baSh2=basicAttack;basicAttack=function(t){const r=_baSh2.apply(this,arguments);try{const on=id=>P.buffs[id]&&P.buffs[id].until>now;
   if(t&&!t.dead){const vc=P.skills.venomcoat||0;if(vc&&on('venomcoat')&&Math.random()*100<vc*4)sh2Poison(t,.4+vc*.06,3);
-    const sd=P.skills.shadowdouble||0;if(sd&&on('shadowdouble'))setTimeout(()=>{if(P&&!t.dead&&mobs.includes(t)){fx.push({k:'ring',x:t.x,y:t.y,r:20,col:'#8890c8',t0:now,dur:.3});dealPhys(t,.4+sd*.06);}},160);}}catch(e){}return r;};}
+    const sd=P.skills.shadowdouble||0;if(sd&&on('shadowdouble'))setTimeout(()=>{if(P&&liveFoe(t)){fx.push({k:'ring',x:t.x,y:t.y,r:20,col:'#8890c8',t0:now,dur:.3});dealPhys(t,.4+sd*.06);}},160);}}catch(e){}return r;};}
 
 const SH2={
   nightblade:{base:'shade',name:'Nightblade',hp:1.15,sp:1.05,aspd:.7,col:'#2a2236',acc:'#ff5a7a',

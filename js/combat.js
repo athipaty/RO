@@ -8,6 +8,10 @@ function hurtNum(x,y,d,crit){floatT(x,y,'-'+fmt(d),crit?HURT_CRIT:HURT_COL,crit?
 // keep the log short, but never remove the chat tabs at its top
 function trimLog(el,max){while(el.children.length>max){const f=el.firstElementChild&&el.firstElementChild.id==='logTabs'?el.children[1]:el.firstElementChild;if(!f)break;f.remove();}}
 function addLog(msg,cls='l-sys'){const el=$('#log');const d=document.createElement('div');d.className=cls;d.textContent=msg;el.appendChild(d);trimLog(el,60);el.scrollTop=el.scrollHeight;}
+/* (v2.1.2) a target still in the fight: a monster here, or a player's stand-in in a duel / the arena / a guild war.
+   Skills with follow-up hits (Twin Fang's second stab, poison ticks, Thousand Cuts...) checked mobs.includes(t), which a
+   player never passes, so in player fights only their first hit landed. */
+function liveFoe(t){return !!t&&!t.dead&&(mobs.includes(t)||(!!t.pvp&&typeof pvpEnts==='function'&&pvpEnts().includes(t)));}
 function aoe(x,y,r,fn){for(const m of mobs)if(!m.dead&&Math.hypot(m.x-x,m.y-y)<=r+m.d.size)fn(m);}
 function shoot(from,to,kind,col,onHit,hostile){shots.push({x:from.x,y:from.y-10,to,kind,col,onHit,spd:kind==='arrow'?620:440,hostile});}
 function dealPhys(m,mult,o={}){
