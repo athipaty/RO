@@ -61,8 +61,8 @@ function gearCodexHtml(){
     const srcs=x.src.map(({m,ch})=>{const wh=typeof itemMobWhere==='function'?itemMobWhere(m):'',mp=typeof mobPicURL==='function'?mobPicURL(m.id):'';
       return `<div class="gxsrc">${mp?`<img src="${mp}" alt="" loading="lazy">`:''}<div class="grow"><b>${esc(m.name)}</b> <span class="muted">Lv ${m.lv}${m.boss?' · boss':''}</span>${wh?`<div class="ds">${wh.split(', ').map(z=>`<span>${esc(z)}</span>`).join(', ')}</div>`:''}</div><span class="gxpct">${pct(ch)}</span></div>`;}).join('');
     const price=(x.shop?`<span class="gxprice">Store · ${fmt(it.price||0)} gold</span>`:'')+(x.forge?`<span class="gxprice gxforge">Forged by Brannoc</span>`:'')+(x.other?`<span class="gxprice gxforge">Quests, festivals or bosses</span>`:''); // (v2.3.25, user request) the store price sits by the slot tag, top right
-    h+=`<div class="cxcard gxcard${own?' have':''}"><div class="gxhead">${icon(it).replace(/ data-item="[^"]*"/,'')}<div class="grow"><div class="cxtop"><span class="nm" style="color:${rarityCol(x.id)}">${esc(it.name)}</span>${price}<span class="cxslot">${esc(slot)}</span></div>`+
-      `<div class="ds">${desc}</div><div class="gxsl">${gearSlotsHtml(x)}</div>${own?`<span class="cxown">You have ${own}</span>`:''}</div></div>`+
+    h+=`<div class="cxcard gxcard${own?' have':''}"><div class="gxhead">${icon(it).replace(/ data-item="[^"]*"/,'')}<div class="grow"><div class="cxtop"><span class="nm" style="color:${rarityCol(x.id)}">${esc(it.name)}</span><span class="gxtagz">${own?`<span class="cxown">You have ${own}</span>`:''}${price}<span class="cxslot">${esc(slot)}</span></span></div>`+
+      `<div class="ds">${desc}</div><div class="gxsl">${gearSlotsHtml(x)}</div></div></div>`+
       (srcs?`<div class="gxsrcs">${srcs}</div>`:'')+`</div>`;}
   return h+`</div>`;}
 PANEL_ACTS.gxsrc=v=>{CODEX.gsrc=v;saveCodex();sfx('click');refreshPanel();};
