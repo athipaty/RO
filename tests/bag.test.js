@@ -30,9 +30,9 @@ module.exports = async t => {
     t.ok(shop.tabs.includes('use') && shop.tabs.includes('equip') && shop.eq.length && shop.eq.every(n => !/Tonic|Scroll|Draught|Leaf/.test(n)), 'the shop has type tabs when buying (Equip shows gear only)');
     t.ok(shop.sellTabs.includes('sigil') && shop.etc.some(n => /Lupe Pelt/.test(n)) && !shop.etc.some(n => /Sigil|Tonic/.test(n)), 'and when selling (Etc shows loot only, sigils have their own tab)');
     const sa = await g.ev(() => { giveItem('shell', 7); const g0 = P.gold; shopTab = 'sell'; shopCat = 'etc'; openPanel('shop');
-      const i = P.inv.findIndex(e => e.id === 'shell'); const b = panel.querySelector(`[data-act="sellstack"][data-arg="${i}"]`); b.click();
+      const i = P.inv.findIndex(e => e.id === 'shell'); const b = panel.querySelector(`[data-act="sellstack"][data-arg="${i}"]`); b.click(); const yes = document.querySelector('#sellAsk:not([hidden]) [data-k="yes"]'); if (yes) yes.click();
       return { gone: !invFind('shell'), gold: P.gold - g0, each: sellValue('shell') }; });
-    t.ok(sa.gone && sa.gold === sa.each * 7, 'Sell all sells the whole stack at once');
+    t.ok(sa.gone && sa.gold === sa.each * 7, 'Sell all sells the whole stack at once (after the yes on the ask)');
     const lock = await g.ev(async () => { const w = ms => new Promise(r => setTimeout(r, ms)); const x0 = P.x, y0 = P.y;
       window.dispatchEvent(new KeyboardEvent('keydown', { key: 'd' })); await w(400); window.dispatchEvent(new KeyboardEvent('keyup', { key: 'd' }));
       const r = document.getElementById('cv').getBoundingClientRect(); document.getElementById('cv').dispatchEvent(new PointerEvent('pointerdown', { clientX: r.left + 100, clientY: r.top + 500, bubbles: true }));

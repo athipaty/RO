@@ -180,3 +180,5 @@ if(typeof TH!=='undefined'){Object.assign(TH,{'Bad-luck reward ready: your next 
   'Bad-luck reward: a Radiant sigil, as promised.':'รางวัลดวงไม่ดี: ได้ซิกิล Radiant ตามสัญญา'});
   if(typeof TH_PAT!=='undefined')TH_PAT.unshift([/^Bad-luck reward: (\d+) fusions without a Radiant$/,'รางวัลดวงไม่ดี: หลอม $1 ครั้งยังไม่ได้ Radiant'],
     [/^After (\d+) fusions in a row without a Radiant sigil, the next one is Radiant\.$/,'ถ้าหลอม $1 ครั้งติดกันไม่ได้ Radiant ครั้งต่อไปได้ Radiant แน่นอน']);}
+// (v2.3.58) Thai for the quality names shown alone in the odds card (the test buildingsth found them in English)
+if(typeof TH!=='undefined')Object.assign(TH,{'Faint':'จาง','Bright':'สว่าง','Radiant':'เรเดียนต์'});
