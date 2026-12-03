@@ -68,7 +68,7 @@ addEventListener('resize',()=>{if(panelKind&&P)setTimeout(()=>{try{refreshPanel(
 #panel.pftwo .pfl .say{font-size:12px}
 #panel.pftwo>.pfl{min-width:0;overflow-x:hidden}#panel.pftwo .pfl h2{font-size:22px}
 /* (v2.3.10, user request) the store's buttons without counts: Use, Equip, Weapon, Warden... */
-#panel[data-kind="shop"] [data-act="shopcat"] span.muted,#panel[data-kind="shop"] .cxchip>span{display:none}
+#panel[data-kind="shop"] h3.fsec span.muted,#panel[data-kind="shop"] [data-act="shopcat"] span.muted,#panel[data-kind="shop"] .cxchip>span{display:none}
 /* (v2.3.10, user request) store rows on phones: no weight line, and shorter */
 #panel[data-kind="shop"] .row .wtln{display:none!important}
 body.touchui #panel[data-kind="shop"] .row{padding:4px 8px;margin:4px 0;gap:8px;min-height:0}
