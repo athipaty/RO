@@ -66,6 +66,16 @@ addEventListener('resize',()=>{if(panelKind&&P)setTimeout(()=>{try{refreshPanel(
 #panel.pftwo>.pfr,#panel.pftwo>.pfl{width:auto!important;max-width:none!important;justify-self:stretch!important}#panel.pftwo>.pfr{margin:0 44px 0 0!important}#panel.pftwo .pfr .bxlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));margin-top:0}
 #panel.pftwo>.sheetgrip{position:absolute;top:6px;left:50%;transform:translateX(-50%)}#panel.pftwo>.x{position:absolute;z-index:2}
 #panel.pftwo .pfl .say{font-size:12px}
+#panel.pftwo>.pfl{min-width:0;overflow-x:hidden}#panel.pftwo .pfl h2{font-size:22px}
+/* (v2.3.10, user request) the store's buttons without counts: Use, Equip, Weapon, Warden... */
+#panel[data-kind="shop"] [data-act="shopcat"] span.muted,#panel[data-kind="shop"] .cxchip>span{display:none}
+/* (v2.3.10, user request) store rows on phones: no weight line, and shorter */
+#panel[data-kind="shop"] .row .wtln{display:none!important}
+body.touchui #panel[data-kind="shop"] .row{padding:4px 8px;margin:4px 0;gap:8px;min-height:0}
+body.touchui #panel[data-kind="shop"] .row .ico.img{width:32px;height:32px;border-radius:7px}
+body.touchui #panel[data-kind="shop"] .row .nm{font-size:13.5px;line-height:1.2}
+body.touchui #panel[data-kind="shop"] .row .ds{font-size:11px;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+body.touchui #panel[data-kind="shop"] .row .btn.small{min-height:32px;padding:4px 12px}
 /* (v2.3.9, user request) sideways: Buy · gold and weight in the middle · Sell at the right */
 #panel.pftwo .pfl .tabs:has(.shopstat){flex-wrap:nowrap;align-items:center}
 #panel.pftwo .pfl .tabs .shopstat{flex:1 1 auto!important;order:2;min-width:0;margin:0 6px!important;display:flex!important;flex-direction:column;align-items:center;text-align:center!important}

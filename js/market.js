@@ -80,13 +80,17 @@ document.addEventListener('input',ev=>{if(ev.target&&ev.target.id==='mkPrice')MK
 
 // ways in: a button in Ilsa's General Store, and /market
 {const _rpM=refreshPanel;refreshPanel=function(){const r=_rpM.apply(this,arguments);try{if(panelKind==='shop'&&!panel.querySelector('.mkopen')){const h2=panel.querySelector('h2');
-  if(h2)h2.insertAdjacentHTML('afterend',`<button class="btn small mkopen" data-act="mkopen"><i class="coin"></i> Market Board: buy and sell with players</button>`);}}catch(e){}return r;};}
+  // (v2.3.10, user request) a short "Market Board" button beside the title, so the window has more room
+  if(h2){const row=document.createElement('div');row.className='mkhead';h2.replaceWith(row);row.appendChild(h2);
+    row.insertAdjacentHTML('beforeend',`<button class="btn small mkopen" data-act="mkopen" title="Market Board: buy and sell with players"><i class="coin"></i> Market Board</button>`);}}}catch(e){}return r;};}
 PANEL_ACTS.mkopen=()=>mkOpen();
 if(typeof chatCommand==='function'){const _ccM=chatCommand;chatCommand=function(k,arg){if(k==='market'||k==='mk'){mkOpen();return true;}return _ccM.apply(this,arguments);};
   if(typeof CMD_HELP!=='undefined')CMD_HELP.push(['/market','open the Market Board']);}
 
 (()=>{const st=document.createElement('style');st.textContent=`
-.mkopen{display:block;width:100%;margin:4px 0 8px;font-weight:700}
+.mkopen{font-weight:700;white-space:nowrap;flex:none}
+#panel .mkhead{display:flex;align-items:center;gap:8px;flex-wrap:nowrap;padding-right:44px;margin-bottom:4px}#panel .mkhead h2{flex:0 1 auto;width:auto!important;min-width:0;margin:0 auto 0 0!important;padding-right:0!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#panel.pftwo .mkhead{padding-right:0}#panel .mkhead .mkopen{padding:5px 10px}
 .mksearch input{width:100%;box-sizing:border-box;padding:8px 10px;margin:4px 0 8px;background:#0b0e13;border:1px solid var(--edge-dim);border-radius:7px;color:var(--ink);font:inherit}
 .mklist{display:flex;flex-direction:column;gap:2px}.mkrow{padding:6px 0}.mkby{color:#9fb8d8!important}
 .mkprice{flex:none;display:flex;align-items:center;gap:4px;color:#ffd76a;font-weight:800;font-size:13.5px;margin-right:4px}
