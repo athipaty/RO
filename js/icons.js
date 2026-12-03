@@ -2,6 +2,10 @@
 /* ================= item pictures: every item gets its own drawn icon (bag, shops, storage, hotbar, ground) ================= */
 for(const id in ITEMS)ITEMS[id].id=id;
 const ICON_CACHE={},ICON_CANVAS={};
+// (v2.3.29) a picture is kept as a short blob: link, not a long data: text. Long lists (the Grand Library) put hundreds
+// of pictures in one window, and 1.5 MB of picture text made every sort or filter tap freeze the game on a phone.
+function blobURL(d){try{const i=d.indexOf(','),b=atob(d.slice(i+1)),a=new Uint8Array(b.length);for(let k=0;k<b.length;k++)a[k]=b.charCodeAt(k);
+  return URL.createObjectURL(new Blob([a],{type:d.slice(5,d.indexOf(';'))}));}catch(e){return d;}}
 const OL='#2a1c14';
 // one shade for the whole game: -1..1 is a fraction (icons), anything bigger is an amount to add (render.js: roofs, monsters).
 // Before, this one replaced render.js's and turned every shade(col,-40) black.
@@ -98,7 +102,7 @@ function drawItemIcon(g,id){const it=ITEMS[id];if(!it)return;it.id=id;const c=it
 
 function itemIconCanvas(id){if(ICON_CANVAS[id])return ICON_CANVAS[id];const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d');g.scale(2,2);
   try{drawItemIcon(g,id);}catch(e){}ICON_CANVAS[id]=c;return c;}
-function itemIconURL(id){if(!ICON_CACHE[id])ICON_CACHE[id]=itemIconCanvas(id).toDataURL();return ICON_CACHE[id];}
+function itemIconURL(id){if(!ICON_CACHE[id])ICON_CACHE[id]=blobURL(itemIconCanvas(id).toDataURL());return ICON_CACHE[id];}
 // every window's item icon
 // items added by later modules (face gear, charms, festival prizes…) are tagged here the first time they are shown
 const itemIdOf=it=>{if(!it)return null;if(!it.id)for(const k in ITEMS)if(ITEMS[k]===it){it.id=k;break;}return it.id||null;};

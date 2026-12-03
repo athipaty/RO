@@ -5,7 +5,7 @@
    pinned tracker in the status box. Pictures are drawn once and cached. */
 const QPIC={};
 function picCanvas(key,draw,w=44,h=44){if(QPIC[key])return QPIC[key];const c=document.createElement('canvas');c.width=w*2;c.height=h*2;const g=c.getContext('2d');g.scale(2,2);
-  const main=ctx;ctx=g;try{draw(g);}catch(e){}finally{ctx=main;}return QPIC[key]=c.toDataURL();}
+  const main=ctx;ctx=g;try{draw(g);}catch(e){}finally{ctx=main;}return QPIC[key]=typeof blobURL==='function'?blobURL(c.toDataURL()):c.toDataURL();}
 // v1.36.4: the monster is drawn big on a scratch canvas first, its real outline is measured, and the whole of it is then
 // fitted in the middle of the picture with a little room around it, so no monster is cut off at any side
 function mobPicURL(id){const d=MOBS[id];if(!d)return '';

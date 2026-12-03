@@ -11,9 +11,14 @@ const GEAR_SRCS=[['all','All'],['drop','Monster drop'],['shop','Shop'],['forge',
 const GEAR_ABS=[...CODEX_ABS,['vs_beast','vs Beast'],['vs_insect','vs Insect'],['vs_plant','vs Plant'],['vs_spirit','vs Spirit'],['vs_undead','vs Undead']];
 const gearAbName=k=>(GEAR_ABS.find(a=>a[0]===k)||[k,k.toUpperCase()])[1];
 const gearStat=(it,k)=>k==='atk'||k==='matk'||k==='def'?(it[k]||0)+((it.b&&it.b[k])||0):((it.b&&it.b[k])||0);
+// (v2.3.29) who drops what, worked out once instead of on every tap (it went through every monster for every item)
+let GEAR_DROPS=null;
+function gearDropIdx(){if(GEAR_DROPS&&GEAR_DROPS.n===Object.keys(MOBS).length)return GEAR_DROPS.idx;const idx={};
+  for(const m of Object.values(MOBS))for(const [d,ch] of m.drops||[])(idx[d]||(idx[d]=[])).push({m,ch});
+  GEAR_DROPS={n:Object.keys(MOBS).length,idx};return idx;}
 function gearAll(){const kk=codexKills(),forged=new Set(typeof FORGES!=='undefined'?FORGES.map(r=>r[0]):[]);
   return Object.entries(ITEMS).filter(([,it])=>GEAR.includes(it.type)).map(([id,it])=>{
-    const src=[];for(const m of Object.values(MOBS))for(const [d,ch] of m.drops||[])if(d===id&&(!m.world||kk[m.id]))src.push({m,ch});
+    const src=(gearDropIdx()[id]||[]).filter(x=>!x.m.world||kk[x.m.id]);
     src.sort((a,b)=>b.ch-a.ch||a.m.lv-b.m.lv);
     const shop=typeof SHOP!=='undefined'&&(SHOP.includes(id)||(typeof ROYAL_SHOP!=='undefined'&&ROYAL_SHOP.includes(id))),forge=forged.has(id);
     return {id,it,src,shop,forge,other:!src.length&&!shop&&!forge,best:src.length?src[0].ch:0};});}

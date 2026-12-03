@@ -278,7 +278,8 @@ function refreshPanel(){
     h+=innHtml();
   }
   if(PANELS[panelKind])h+=PANELS[panelKind]();
-  panel.innerHTML=h;
+  if(typeof panelHtmlCut==="function")try{h=panelHtmlCut(h);}catch(e){}
+  panel.innerHTML=h;if(typeof panelHtmlDone==="function")try{panelHtmlDone();}catch(e){} // (v2.3.29) long lists are cut before anything measures them (js/panelfold.js)
   if(panelKind==='equip')drawEquipDoll();
 }
 const emThumbs={};function emoteThumb(k){if(!emThumbs[k]){const c=document.createElement('canvas');c.width=c.height=64;drawEmoteIcon(c.getContext('2d'),k,32,32,52);emThumbs[k]=c.toDataURL();}return emThumbs[k];}

@@ -9,7 +9,9 @@
    Both work on the window as drawn (refreshPanel), so the windows themselves are unchanged. */
 const PF={open:null,scroll:0,lscroll:0,kind:null};
 const pfPhone=()=>document.body.classList.contains('touchui');
-const pfSide=()=>pfPhone()&&innerWidth>innerHeight&&innerHeight<=520;
+// (v2.3.29) asked through a media query: reading innerWidth right after the window is drawn forced a full layout
+const PF_MQ=matchMedia('(orientation: landscape) and (max-height: 520px)');
+const pfSide=()=>pfPhone()&&PF_MQ.matches;
 const PF_TWO=['shop','library'];
 function pfFold(){
   // (v2.3.21, user request) the Library sideways has room: Job, Source, Ability and Sort stay open on the left
@@ -34,14 +36,34 @@ function pfTwo(){if(!pfSide()||!PF_TWO.includes(panelKind)){panel.classList.remo
   for(let i=0;i<kids.length;i++){const e=kids[i];if(e.classList.contains('sheetgrip')||e.classList.contains('x'))continue;(i<start?L:R).appendChild(e);}
   panel.appendChild(L);panel.appendChild(R);panel.classList.add('pftwo');
   // (v2.3.23, user request) the slots (Weapon, Armour...) stay on the left with the other open filters; the v2.3.15-2.3.22 pinned bar on the right is gone
-  if(PF.kind===panelKind+'|'+(typeof shopTab!=='undefined'?shopTab:'')){R.scrollTop=PF.scroll;L.scrollTop=PF.lscroll;}}
+  if(PF.kind===panelKind+'|'+(typeof shopTab!=='undefined'?shopTab:'')){pfFill(PF.scroll);R.scrollTop=PF.scroll;L.scrollTop=PF.lscroll;}}
+
+/* (v2.3.29, user request: tapping a sort in the Grand Library froze the game for a moment) a long list draws its first
+   20 cards; the rest join as you scroll near the bottom. Laying out all 200+ cards with their pictures took ~3 s on a phone. */
+const PF_CHUNK=20;
+function pfLists(){return panelKind==='library'?[...panel.querySelectorAll('.cxlist, .bxlist, .gxlist, .bxgrid')]:[];}
+// the window's text is cut before the browser reads it: cards past the first ones wait as text, read a few at a time
+const PF_CARD=/<div class="(?:cx|bx)card[ "]/g;
+function panelHtmlCut(h){PF.rest=null;if(panelKind!=='library')return h;const idx=[];let m;PF_CARD.lastIndex=0;while((m=PF_CARD.exec(h)))idx.push(m.index);
+  if(idx.length<=PF_CHUNK+10)return h;const end=h.lastIndexOf('</div>'),tail=h.slice(idx[idx.length-1]);
+  // only when the list is the last thing in the window (its closing tag ends the text)
+  if(end<idx[idx.length-1]||(tail.match(/<\/div>/g)||[]).length-(tail.match(/<div[ >]/g)||[]).length!==1||h.slice(end+6).trim())return h;
+  PF.rest=idx.slice(PF_CHUNK).map((a,i,arr)=>h.slice(a,i+1<arr.length?arr[i+1]:end));return h.slice(0,idx[PF_CHUNK])+'</div>';}
+function panelHtmlDone(){const r=PF.rest;PF.rest=null;if(!r)return;const cards=panel.querySelectorAll('.cxcard, .bxcard');const l=cards.length?cards[cards.length-1].parentNode:null;if(l)l._pfRest=r;}
+function pfMore(){let added=false;for(const l of pfLists()){const r=l._pfRest;if(!r||!r.length)continue;l.insertAdjacentHTML('beforeend',r.splice(0,PF_CHUNK).join(''));added=true;}return added;}
+const pfBox=()=>panel.querySelector('.pfr')||panel;
+// fill in until the place you were at (or the bottom of the screen) is drawn
+function pfFill(want){const box=pfBox();let n=0;while(n++<20&&box.scrollHeight-box.clientHeight<want+box.clientHeight&&pfMore());}
+panel.addEventListener('scroll',ev=>{const box=ev.target;if(box!==panel&&!box.classList.contains('pfr'))return;
+  if(box.scrollHeight-box.scrollTop-box.clientHeight<box.clientHeight*1.5)pfMore();},true);
 {const _rp=refreshPanel;refreshPanel=function(){
   // remember where the right-hand list was, so a buy or a sale does not jump it back to the top
   const oldR=panel.querySelector('.pfr');if(oldR&&!PF.fresh){PF.scroll=oldR.scrollTop;}PF.fresh=false;
   // (v2.3.7, user request) the left side (filters) keeps its place too when you pick a job or a sort
-  const oldL=panel.querySelector('.pfl');if(oldL)PF.lscroll=oldL.scrollTop;
+  const oldL=panel.querySelector('.pfl');if(oldL)PF.lscroll=oldL.scrollTop;const pTop=panel.scrollTop;
   const r=_rp.apply(this,arguments);
   try{if(panelKind&&pfPhone()){pfTwo();pfFold();}else panel.classList.remove('pftwo');
+    if(!panel.classList.contains('pftwo')&&pTop>0&&pfLists().some(l=>l._pfRest&&l._pfRest.length)){pfFill(pTop);panel.scrollTop=pTop;}
     PF.kind=panelKind+'|'+(typeof shopTab!=='undefined'?shopTab:'');}catch(e){}
   return r;};}
 // a filter button opens (or closes) its row; picking a choice closes it
