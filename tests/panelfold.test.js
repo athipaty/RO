@@ -1,0 +1,33 @@
+// v2.3.4: on phones filter rows fold into one short line of buttons; sideways the shop and the Grand Library split in two
+// (filters left, list right at full height); attack speed reads as an ASPD number (190 at the top).
+const pptr = require('puppeteer-core'); const { BROWSER, wait, newRoom } = require('./helpers'); const url = require('url');
+const GAME = process.env.GAME_URL || url.pathToFileURL(require('path').join(__dirname, '..', 'index.html')).href;
+module.exports = async t => {
+  const b = await pptr.launch({ executablePath: BROWSER, headless: true });
+  try {
+    const p = await b.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message));
+    await p.setViewport({ width: 844, height: 390, isMobile: true, hasTouch: true, deviceScaleFactor: 1 });
+    await p.goto(GAME + '?room=' + newRoom() + '&server=' + encodeURIComponent('http://127.0.0.1:9')); await wait(2000);
+    await p.evaluate(() => { localStorage.clear(); document.getElementById('nameIn').value = 'Folder'; document.getElementById('newBtn').click(); }); await wait(2500);
+    const r = await p.evaluate(async () => { const sleep = ms => new Promise(r => setTimeout(r, ms)); P.tut = 'done';
+      enterZone('capital'); await sleep(400); const n = Z.npcs.find(n => n.role === 'library'); P.x = n.x + 30; P.y = n.y + 30; openNpc(n); await sleep(300);
+      const rows = panel.querySelectorAll('.cxrow').length, shown = [...panel.querySelectorAll('.cxrow')].filter(e => e.getBoundingClientRect().height > 0).length, btns = panel.querySelectorAll('.pfbtn').length;
+      const L = panel.querySelector('.pfl').getBoundingClientRect(), R = panel.querySelector('.pfr').getBoundingClientRect();
+      const two = panel.classList.contains('pftwo') && R.left > L.right - 2 && R.height > innerHeight * .8 && !!panel.querySelector('.pfr .bxlist') && !!panel.querySelector('.pfl .pfbar');
+      panel.querySelector('.pfbtn').click(); await sleep(100); const open = !!panel.querySelector('.pfrow.pfopen');
+      const c = [...panel.querySelectorAll('.pfrow.pfopen .cxchip')][2]; c.click(); await sleep(100);
+      const picked = !panel.querySelector('.pfrow.pfopen') && panel.querySelector('.pfbtn').classList.contains('set');
+      // the shop keeps its list's place after a buy
+      enterZone('town'); await sleep(400); P.gold = 1e6; openNpc(Z.npcs.find(n => n.role === 'shop')); await sleep(300); const pr = panel.querySelector('.pfr'); pr.scrollTop = 120; const before = pr.scrollTop; refreshPanel(); const kept = Math.abs(panel.querySelector('.pfr').scrollTop - before) < 2 && before > 0;
+      closePanel();
+      // ASPD
+      S = computeStats(); const a = aspdOf(S.delay), top = aspdOf(.2), one = aspdOf(1); openPanel('status'); const shows = /ASPD/.test(panel.textContent) && !/Attacks\/sec/.test(panel.textContent); closePanel();
+      return { rows, shown, btns, two, open, picked, kept, a, top, one, shows }; });
+    t.ok(r.rows >= 4 && r.btns === r.rows && r.shown === 0, 'Grand Library: every filter row folds into one short line of buttons ' + JSON.stringify(r));
+    t.ok(r.open && r.picked, 'a filter button opens its choices; picking one applies it and folds it away');
+    t.ok(r.two, 'sideways: filters on the left, the list on the right at full height');
+    t.ok(r.kept, 'sideways shop: the list keeps its place when the window redraws (after a buy)');
+    t.ok(r.top === 190 && r.one === 150 && r.a > 0 && r.a < 190 && r.shows, 'attack speed reads as ASPD (1 a second = 150, the top = 190)');
+    t.ok(errs.length === 0, 'no script errors' + errs.map(e => ': ' + e).join(''));
+  } finally { await b.close(); }
+};

@@ -1,0 +1,63 @@
+"use strict";
+/* ================= shorter filters, and two columns sideways (v2.3.4, user request) =================
+   1. On a phone every filter row (Type, Size, Element, Show, Sort, Job, Slot, Ability, ...) folds into one small button
+      that says what is picked ("Type: All ▾"); tapping it opens that row's choices right under the buttons, and picking
+      one closes it. The Grand Library's five long rows become one short line.
+   2. A phone held sideways: the General Store and the Grand Library split in two. The title, tabs and filters stay on
+      the left; the list of items takes the whole height on the right and scrolls on its own (and keeps its place when
+      you buy or sell).
+   Both work on the window as drawn (refreshPanel), so the windows themselves are unchanged. */
+const PF={open:null,scroll:0,kind:null};
+const pfPhone=()=>document.body.classList.contains('touchui');
+const pfSide=()=>pfPhone()&&innerWidth>innerHeight&&innerHeight<=520;
+const PF_TWO=['shop','library'];
+function pfFold(){const rows=[...panel.querySelectorAll(':scope > .cxrow, :scope > .gjrow, :scope .pfl > .cxrow, :scope .pfl > .gjrow')];
+  if(rows.length<2)return;
+  const bar=document.createElement('div');bar.className='pfbar';let openRow=null;
+  rows.forEach((row,i)=>{const lb=row.querySelector('.cxlbl'),label=(lb?lb.textContent:'').trim()||'Filter';const key=panelKind+':'+label;
+    const on=row.querySelector('.cxchip.on'),pick=on?[...on.childNodes].filter(n=>n.nodeType===3||n.tagName==='I').map(n=>n.textContent).join('').trim():'';
+    const b=document.createElement('button');b.type='button';b.className='pfbtn'+(PF.open===key?' open':'')+(on&&on.dataset.arg!=='all'&&i<rows.length-1?' set':'');
+    b.innerHTML=`<span>${esc(label)}</span> ${esc(pick||'—')} <i>${PF.open===key?'▴':'▾'}</i>`;b.dataset.pf=key;bar.appendChild(b);
+    row.classList.add('pfrow');if(PF.open===key){row.classList.add('pfopen');openRow=row;}});
+  rows[0].parentNode.insertBefore(bar,rows[0]);
+  // the open row's choices come right under the buttons
+  if(openRow)bar.insertAdjacentElement('afterend',openRow);}
+function pfTwo(){if(!pfSide()||!PF_TWO.includes(panelKind)){panel.classList.remove('pftwo');return;}
+  const kids=[...panel.children],start=kids.findIndex(e=>e.matches('.row, .cxlist, .gxlist, .bxlist, p.muted, .cards, .bxgrid'));
+  if(start<0){panel.classList.remove('pftwo');return;}
+  const L=document.createElement('div');L.className='pfl';const R=document.createElement('div');R.className='pfr';
+  for(let i=0;i<kids.length;i++){const e=kids[i];if(e.classList.contains('sheetgrip')||e.classList.contains('x'))continue;(i<start?L:R).appendChild(e);}
+  panel.appendChild(L);panel.appendChild(R);panel.classList.add('pftwo');
+  if(PF.kind===panelKind+'|'+(typeof shopTab!=='undefined'?shopTab:''))R.scrollTop=PF.scroll;}
+{const _rp=refreshPanel;refreshPanel=function(){
+  // remember where the right-hand list was, so a buy or a sale does not jump it back to the top
+  const oldR=panel.querySelector('.pfr');if(oldR){PF.scroll=oldR.scrollTop;}
+  const r=_rp.apply(this,arguments);
+  try{if(panelKind&&pfPhone()){pfTwo();pfFold();}else panel.classList.remove('pftwo');
+    PF.kind=panelKind+'|'+(typeof shopTab!=='undefined'?shopTab:'');}catch(e){}
+  return r;};}
+// a filter button opens (or closes) its row; picking a choice closes it
+panel.addEventListener('click',ev=>{const b=ev.target.closest('.pfbtn');
+  if(b){ev.stopPropagation();PF.open=PF.open===b.dataset.pf?null:b.dataset.pf;sfx('click');refreshPanel();return;}
+  if(ev.target.closest('.pfrow .cxchip'))PF.open=null;},true);
+// a new window starts with every row folded
+{const _op=openPanel;openPanel=function(){PF.open=null;PF.scroll=0;PF.kind=null;return _op.apply(this,arguments);};}
+addEventListener('resize',()=>{if(panelKind&&P)setTimeout(()=>{try{refreshPanel();}catch(e){}},150);});
+
+{const st=document.createElement('style');st.textContent=`
+#panel .pfbar{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+#panel .pfbtn{display:inline-flex;align-items:center;gap:4px;padding:5px 10px;min-height:32px;border-radius:999px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.05);
+  color:var(--ink);font:600 12.5px Inter,var(--ui);white-space:nowrap;cursor:pointer}
+#panel .pfbtn span{color:var(--muted);font-weight:500;text-transform:uppercase;font-size:10.5px;letter-spacing:.04em}
+#panel .pfbtn i{font-style:normal;opacity:.7;font-size:10px}
+#panel .pfbtn.set{border-color:rgba(240,181,74,.55);background:rgba(240,181,74,.1)}
+#panel .pfbtn.open{border-color:#f0b54a;background:rgba(240,181,74,.16)}
+#panel .pfrow{display:none!important}
+#panel .pfrow.pfopen{display:block!important;margin:0 0 8px;padding:8px;border-radius:10px;background:rgba(0,0,0,.25);border:1px solid rgba(240,181,74,.3)}
+#panel .pfrow.pfopen .cxlbl{display:none}
+#panel.pftwo{display:grid!important;grid-template-columns:minmax(230px,38%) minmax(0,1fr);grid-template-rows:minmax(0,1fr);gap:0 12px;overflow:hidden!important}
+#panel.pftwo .pfl,#panel.pftwo .pfr{min-height:0;overflow-y:auto;overscroll-behavior:contain;padding-right:2px}
+#panel.pftwo .pfl{grid-column:1;grid-row:1}#panel.pftwo .pfr{grid-column:2;grid-row:1;padding-top:4px}
+#panel.pftwo>.pfr,#panel.pftwo>.pfl{width:auto!important;max-width:none!important;justify-self:stretch!important}#panel.pftwo>.pfr{margin:0 44px 0 0!important}#panel.pftwo .pfr .bxlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));margin-top:0}
+#panel.pftwo>.sheetgrip{position:absolute;top:6px;left:50%;transform:translateX(-50%)}#panel.pftwo>.x{position:absolute;z-index:2}
+#panel.pftwo .pfl .say{font-size:12px}`;document.head.appendChild(st);}

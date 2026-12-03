@@ -1,6 +1,6 @@
 "use strict";
 /* ================= constants & data ================= */
-const VERSION='2.3.3';
+const VERSION='2.3.4';
 // chance that a normal monster drops its sigil (card); bosses set their own sigChance
 const SIG_CHANCE=.01;
 /* (v1.51.0) one damage for everyone: heroes have 3x the HP they had, and monsters hit 3x as hard, tonics and fixed heals
@@ -254,6 +254,9 @@ function seeded(s){return function(){s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>
 const expNeed=lv=>Math.floor(20*Math.pow(lv,1.9)+20);
 const jexpNeed=jl=>Math.floor(15*Math.pow(jl,1.8)+15);
 const jobMax=c=>c==='novice'?10:50;
+// (v2.3.4, user request) attack speed as an ASPD number, as in the classic games: attacks a second = 50 / (200 - ASPD),
+// so 1 a second is 150, 3.33 is 185 and the 5-a-second top is 190. Only how it is shown: the game still runs on S.delay.
+const aspdOf=delay=>delay>0?Math.max(0,Math.min(190,Math.round(200-50*delay))):0;
 // the first jobs a Novice can choose (the Shade is added in js/shade.js)
 const JOB_FIRST=['warden','arcanist','ranger','cleric','shade'];
 const statCost=v=>Math.floor((v-1)/10)+2;

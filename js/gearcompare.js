@@ -10,12 +10,12 @@
    (they stay on it when you swap, so its numbers drop out). */
 const GC_STATS=[ // [key, label, Thai label, how to read it]
   ['atk','ATK','ATK'],['matk','MATK','MATK'],['def','DEF','DEF'],['maxhp','Max HP','HP สูงสุด'],['maxsp','Max SP','SP สูงสุด'],
-  ['hit','HIT','HIT'],['flee','FLEE','FLEE'],['crit','CRIT','CRIT','%'],['aspd','Attacks/sec','โจมตี/วิ','f2'],['speed','Move','ความเร็ว'],
+  ['hit','HIT','HIT'],['flee','FLEE','FLEE'],['crit','CRIT','CRIT','%'],['aspd','ASPD','ASPD'],['speed','Move','ความเร็ว'],
   ['range','Range','ระยะ'],['critdmg','Crit dmg','แรงคริ','%'],['dbl','Double','ตีเบิ้ล','%'],['cast','Cast time','ร่าย','%neg'],
   ['dmgred','Dmg taken','ลดดาเมจ','%neg'],['heal','Healing','ฮีล','%']];
 const gcTh=()=>typeof LANG!=='undefined'&&LANG==='th';
 let gcCache=new Map(),gcKey='';
-function gcRead(s){const o={};for(const [k] of GC_STATS)o[k]=k==='aspd'?(s.delay?1/s.delay:0):(+s[k]||0);
+function gcRead(s){const o={};for(const [k] of GC_STATS)o[k]=k==='aspd'?aspdOf(s.delay):(+s[k]||0);
   const x={};o.x=x; // the extras: read while the piece is on (computeStats() has just refreshed SFX)
   if(typeof SFX!=='undefined')for(const k in SFX)if(SFX[k])x['sfx:'+k]=SFX[k];
   if(typeof RACES!=='undefined'&&typeof raceBonus==='function')for(const r in RACES){const n=raceBonus(r);if(n)x['race:'+r]=n;}

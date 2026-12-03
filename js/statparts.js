@@ -4,9 +4,9 @@
    (stats, level and job), how much your skills' passives add, your gear (with refines and awakenings), the sigils in
    it, and your buffs (and pet) right now. Each part is the real difference computeStats() makes when that layer is
    taken away (buffs first, then sigils, gear and skills), so the parts always add up to the total shown. */
-const SP_STATS=[['atk','ATK'],['matk','MATK'],['def','DEF'],['hit','HIT'],['flee','FLEE'],['crit','CRIT'],['aspd','Attacks/sec']];
+const SP_STATS=[['atk','ATK'],['matk','MATK'],['def','DEF'],['hit','HIT'],['flee','FLEE'],['crit','CRIT'],['aspd','ASPD']];
 const SP_TH={base:'พื้นฐาน',skills:'สกิล',gear:'อุปกรณ์',sigils:'ซิจิล',buffs:'บัฟ','Attacks/sec':'โจมตี/วิ'};
-const spRead=s=>{const o={};for(const [k] of SP_STATS)o[k]=k==='aspd'?(s.delay?1/s.delay:0):(+s[k]||0);return o;};
+const spRead=s=>{const o={};for(const [k] of SP_STATS)o[k]=k==='aspd'?aspdOf(s.delay):(+s[k]||0);return o;};
 function statParts(){const eq=P.eq,sk=P.skills,bf=P.buffs,pet=P.pet;let out=null;
   try{const full=spRead(computeStats());
     P.buffs={};P.pet=null;const nb=spRead(computeStats());
@@ -17,11 +17,11 @@ function statParts(){const eq=P.eq,sk=P.skills,bf=P.buffs,pet=P.pet;let out=null
   }finally{P.eq=eq;P.skills=sk;P.buffs=bf;P.pet=pet;S=computeStats();}
   return out;}
 function statPartsHtml(){const th=typeof LANG!=='undefined'&&LANG==='th',L=k=>th&&SP_TH[k]||k,parts=statParts();if(!parts)return '';
-  const f=(k,v)=>k==='aspd'?v.toFixed(2):k==='crit'?(+v.toFixed(1)).toString():String(Math.round(v));
-  const z=(k,v)=>k==='aspd'?Math.abs(v)<.005:k==='crit'?Math.abs(v)<.05:Math.abs(v)<.5;
+  const f=(k,v)=>k==='crit'?(+v.toFixed(1)).toString():String(Math.round(v));
+  const z=(k,v)=>k==='crit'?Math.abs(v)<.05:Math.abs(v)<.5;
   // (v1.94.2) a table: one row per stat, a column for each part (base, skills, gear, sigils, buffs) and the total
   const PARTS=['base','skills','gear','sigils','buffs'],HEAD={base:['Base','ฐาน'],skills:['Skill','สกิล'],gear:['Gear','ของ'],sigils:['Sigil','ซิจิล'],buffs:['Buff','บัฟ']};
-  const SHORT={'Attacks/sec':th?'โจมตี/วิ':'Atk/s'};
+  const SHORT={};
   let h=`<div class="sptw"><table class="spt2"><thead><tr><th></th>`+PARTS.map(p=>`<th class="sp-${p}">${HEAD[p][th?1:0]}</th>`).join('')+`<th>${th?'รวม':'Total'}</th></tr></thead><tbody>`;
   for(const [k,name] of SP_STATS){const p=parts[k];
     h+=`<tr><th>${SHORT[name]||L(name)}</th>`+PARTS.map(part=>{const v=p[part];if(part==='base')return `<td class="sp-base">${f(k,v)}</td>`;
