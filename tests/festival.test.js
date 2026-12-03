@@ -15,8 +15,8 @@ module.exports = async t => {
     const sold = await A.ev(() => { P.inv = []; giveItem('gourdtok', 4); giveItem('pelt', 3); enterZone('town'); const shop = Z.npcs.find(n => n.role === 'shop'); openNpc(shop); shopTab = 'sell'; shopCat = 'etc'; refreshPanel(); const b = panel.querySelector('[data-act="sellall"]'); if (b) b.click(); const y = document.querySelector('#sellAsk:not([hidden]) [data-k="yes"]'); if (y) y.click(); closePanel(); return { tok: (invFind('gourdtok') || {}).n || 0, pelt: (invFind('pelt') || {}).n || 0 }; });
     t.ok(sold.tok === 4 && sold.pelt === 0, '"Sell all loot" keeps festival tokens');
     const look = await A.ev(async () => { const real = festNow; festNow = () => 'blossom'; P.inv = []; giveItem('blossomcrown'); useInv(0); enterZone('town'); let n = 0; const o = drawHat; drawHat = (id, ...a) => { if (id === 'blossomcrown') n++; return o(id, ...a); };
-      await new Promise(r => setTimeout(r, 400)); drawHat = o; festNow = real; return n; });
-    t.ok(look > 2, 'festival hats are drawn on your hero');
+      for (let i = 0; i < 30 && n <= 2; i++) await new Promise(r => setTimeout(r, 100)); drawHat = o; festNow = real; return [n, P.eq.head && P.eq.head.id]; }); // the first frames in town are slow while it loads: wait for a few, up to 3 s
+    t.ok(look[0] > 2, 'festival hats are drawn on your hero ' + JSON.stringify(look));
     t.ok(A.page.errors.length === 0, 'no script errors' + A.page.errors.map(e => ': ' + e).join(''));
   } finally { await A.close(); }
 };
