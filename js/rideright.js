@@ -34,7 +34,17 @@
   border-radius:50%;padding:0;display:grid;place-items:center;color:#f4e7c4;background:radial-gradient(circle at 35% 28%,#2c3546,#0e121a 70%);border:2px solid #9c7a3e;box-shadow:0 0 0 1px #000,0 4px 10px rgba(0,0,0,.5)}
 #rideR>#rideBtn[hidden]{display:none!important}#rideR>#rideBtn.none{opacity:.5}#rideR>#rideBtn:active{transform:scale(.94)!important}
 #rideR>#rideBtn.on{border-color:#ffcf5a;box-shadow:0 0 0 1px #000,0 0 12px rgba(255,207,90,.6)}`;document.head.appendChild(st);}
-// (v2.3.2, user request) the menu card is see-through, so the game shows behind it, and it sits over every button
+// (v2.3.2, user request) the menu card is see-through, so the game shows behind it, and it sits over every button.
+// (v2.3.5, user request) a bit darker so the names read well; sideways it is only as big as its buttons, top right under
+// the round buttons, instead of the whole width
 {const st=document.createElement('style');st.textContent=`
-body.touchui #dock.open{z-index:50;background:rgba(14,18,26,.38);box-shadow:0 8px 24px rgba(0,0,0,.35);backdrop-filter:none}
-body.touchui #dock.open .dk{background:rgba(20,26,38,.45);border-color:rgba(255,255,255,.14);text-shadow:0 1px 2px #000}`;document.head.appendChild(st);}
+body.touchui #dock.open{z-index:50;background:rgba(10,13,20,.66);box-shadow:0 8px 24px rgba(0,0,0,.4);backdrop-filter:none}
+body.touchui #dock.open .dk{background:rgba(16,21,32,.72);border-color:rgba(255,255,255,.16);text-shadow:0 1px 2px #000}
+body.touchui #dock.open .dk span{color:#d8dce6}
+@media (orientation:landscape) and (max-height:520px){
+  body.touchui #dock{left:auto!important;right:max(10px,env(safe-area-inset-right))!important;top:var(--dockTop,92px)!important;bottom:auto!important;width:auto!important;max-width:calc(100vw - 20px);padding:8px!important}
+  body.touchui #dock #menu{grid-template-columns:repeat(6,62px)!important;gap:6px!important;width:auto!important}
+  body.touchui #dock .dk{height:50px!important;gap:2px!important}body.touchui #dock .dk i{font-size:16px}body.touchui #dock .dk span{font-size:10px}}`;document.head.appendChild(st);
+  // sideways: just under the row of round buttons
+  setInterval(()=>{const m=document.getElementById('menuBtn');if(!m||!m.getClientRects().length)return;const v=Math.round(m.getBoundingClientRect().bottom+8)+'px';
+    if(document.body.style.getPropertyValue('--dockTop')!==v)document.body.style.setProperty('--dockTop',v);},400);}

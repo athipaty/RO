@@ -25,8 +25,9 @@ addEventListener('resize',()=>setTimeout(mapSideSync,80));setInterval(mapSideSyn
 function mapSideRow(){const a=$('#autoBtn'),mb=$('#minibox');if(!a||!mb)return;
   if(mapSideways()){const r=mb.getBoundingClientRect(),top=Math.round((miniBig?(mb._nameBottom||r.bottom):r.bottom)+8)+'px';if(!miniBig)mb._nameBottom=r.bottom;
     const right=Math.round(innerWidth-(miniBig?(mb._nameRight||r.right):r.right))+'px';if(!miniBig)mb._nameRight=r.right;
-    if(a.style.getPropertyValue('top')!==top)a.style.setProperty('top',top,'important');if(a.style.getPropertyValue('right')!==right)a.style.setProperty('right',right,'important');}
-  else if(a.style.getPropertyValue('top')){a.style.removeProperty('top');a.style.removeProperty('right');}}
+    if(a.style.getPropertyValue('top')!==top)a.style.setProperty('top',top,'important');if(a.style.getPropertyValue('right')!==right)a.style.setProperty('right',right,'important');a.dataset.msr='1';}
+  // (v2.3.5) only take back what this set: upright, js/upright.js places Auto itself (clearing its spot made Auto blink)
+  else if(a.dataset.msr){delete a.dataset.msr;a.style.removeProperty('top');a.style.removeProperty('right');}}
 setInterval(mapSideRow,250);addEventListener('resize',()=>setTimeout(mapSideRow,100));
 // a tap anywhere outside the big map makes it small again
 addEventListener('pointerdown',ev=>{if(!mapSideways()||!miniBig)return;const mb=$('#minibox');if(mb&&mb.contains(ev.target))return;setMiniBig(false);},true);
