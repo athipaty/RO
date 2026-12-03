@@ -4,7 +4,11 @@ function itemDropSources(id){const out=[];
   for(const m of Object.values(MOBS)){for(const [d,ch] of m.drops||[])if(d===id)out.push({m,ch});}
   if(/_sig$/.test(id)){const m=MOBS[id.slice(0,-4)];if(m)out.push({m,ch:m.sigChance||SIG_CHANCE});}
   return out.sort((a,b)=>b.ch-a.ch||a.m.lv-b.m.lv);}
-function itemMobWhere(m){if(typeof ZONES==='undefined')return '';return Object.values(ZONES).filter(z=>z.mobs&&z.mobs.some(([t])=>t===m.id)).map(z=>z.name).join(', ');}
+// (v2.3.43, user request) where each monster lives, worked out once (the Library asks for every card on every sort)
+const MOB_WHERE={n:-1,map:null};
+function itemMobWhere(m){if(typeof ZONES==='undefined')return '';const zs=Object.values(ZONES);
+  if(MOB_WHERE.n!==zs.length){const map={};for(const z of zs)for(const [t] of z.mobs||[]){(map[t]=map[t]||[]);if(!map[t].includes(z.name))map[t].push(z.name);}MOB_WHERE.map=map;MOB_WHERE.n=zs.length;}
+  return (MOB_WHERE.map[m.id]||[]).join(', ');}
 const pctTxt=ch=>{const p=ch*100;return (p>=10?Math.round(p):p>=1?Math.round(p*10)/10:Math.round(p*100)/100)+'%';};
 function itemRecipes(id){const all=[...(typeof BREWS!=='undefined'?BREWS.map(r=>[...r,'brew']):[]),...(typeof FORGES!=='undefined'?FORGES.map(r=>[...r,'forge']):[])];
   return {makes:all.filter(r=>r[0]===id),usedIn:all.filter(r=>r[2]&&r[2][id])};}

@@ -29,8 +29,12 @@ function gearSlotsHtml(x){const n=x.it.slots|0,max=typeof MAX_SLOTS!=='undefined
   if(x.src.length&&typeof rollSlots==='function'){const lo=Math.max(0,n-1),hi=Math.min(max,n+2);
     if(hi>lo)h+=`<div class="ds gxroll">From monsters: ${lo}–${hi} slots (usually ${n})</div>`;}
   return h;}
-function gearOwned(id){let n=0;for(const e of [...P.inv,...(P.storage||[])])if(e.id===id)n+=e.n||1;for(const e of Object.values(P.eq||{}))if(e&&e.id===id)n++;return n;}
-function gearCodexHtml(){
+// (v2.3.43, user request) counted once per Library list, not once per card
+let GEAR_OWN=null;
+function gearOwned(id){if(GEAR_OWN){if(!(id in GEAR_OWN))GEAR_OWN[id]=gearOwned0(id);return GEAR_OWN[id];}return gearOwned0(id);}
+function gearOwned0(id){let n=0;for(const e of [...P.inv,...(P.storage||[])])if(e.id===id)n+=e.n||1;for(const e of Object.values(P.eq||{}))if(e&&e.id===id)n++;return n;}
+function gearCodexHtml(){GEAR_OWN={};try{return gearCodexHtml0.apply(this,arguments);}finally{GEAR_OWN=null;}}
+function gearCodexHtml0(){
   const all=gearAll(),pct=c=>typeof pctTxt==='function'?pctTxt(c):Math.round(c*1000)/10+'%';
   const bySrc={all:x=>true,drop:x=>x.src.length,shop:x=>x.shop,forge:x=>x.forge,other:x=>x.other};
   const jobs=(typeof JOB_FIRST!=='undefined'?JOB_FIRST:[]).filter(j=>CLASSES[j]);
@@ -46,9 +50,9 @@ function gearCodexHtml(){
   if(CODEX.gsort==='chance'&&CODEX.gsrc!=='drop')CODEX.gsort='lv';
   let list=CODEX.gab==='all'?pool:pool.filter(x=>gearStat(x.it,CODEX.gab));
   const lv=x=>x.it.lv||1;
-  const sorters={lv:(a,b)=>lv(a)-lv(b)||a.it.name.localeCompare(b.it.name),lvd:(a,b)=>lv(b)-lv(a)||a.it.name.localeCompare(b.it.name),
+  const sorters={lv:(a,b)=>lv(a)-lv(b)||PF_COLL.compare(a.it.name,b.it.name),lvd:(a,b)=>lv(b)-lv(a)||PF_COLL.compare(a.it.name,b.it.name),
     chance:(a,b)=>b.best-a.best||lv(a)-lv(b),stat:(a,b)=>gearStat(b.it,CODEX.gab)-gearStat(a.it,CODEX.gab)||lv(a)-lv(b),
-    slots:(a,b)=>((b.it.slots|0)-(a.it.slots|0))||lv(a)-lv(b),name:(a,b)=>a.it.name.localeCompare(b.it.name),own:(a,b)=>(gearOwned(b.id)>0)-(gearOwned(a.id)>0)||lv(a)-lv(b)};
+    slots:(a,b)=>((b.it.slots|0)-(a.it.slots|0))||lv(a)-lv(b),name:(a,b)=>PF_COLL.compare(a.it.name,b.it.name),own:(()=>{const m={},o=x=>m[x.id]!==undefined?m[x.id]:(m[x.id]=gearOwned(x.id)>0);return (a,b)=>o(b)-o(a)||lv(a)-lv(b);})()};
   list=[...list].sort(sorters[CODEX.gsort]||sorters.lv);
   const chip=(act,val,label,on,n)=>`<button type="button" class="cxchip${on?' on':''}" aria-pressed="${on}" data-act="${act}" data-arg="${val}">${label}${n!==undefined?` <span>${n}</span>`:''}</button>`;
   const dropN=all.filter(x=>x.src.length).length;

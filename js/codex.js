@@ -21,22 +21,29 @@ function codexKills(){return (typeof achData==='function'?achData().kk:(P.ach&&P
 function codexAll(){const kk=codexKills();
   return Object.values(MOBS).filter(m=>m.sig&&ITEMS[m.id+'_sig']&&(!m.world||kk[m.id])).map(m=>({id:m.id+'_sig',m,kind:m.sig.kind,b:m.sig.b||{},ch:m.sigChance||SIG_CHANCE}));}
 // how many of a sigil you have: loose (bag + storage) and socketed in gear (worn, bag, storage)
-function codexOwned(id){let loose=0,sock=0;
+// (v2.3.43, user request) while the Library list is built, count everything you hold once instead of once per card
+let CODEX_OWN=null;
+function codexOwnAll(){const m={},add=(id,k,n)=>{(m[id]=m[id]||{loose:0,sock:0})[k]+=n;};
+  for(const e of [...P.inv,...(P.storage||[])]){if(e.n!==undefined)add(e.id,'loose',e.n);if(Array.isArray(e.s))for(const v of e.s)if(v)add(v,'sock',1);}
+  for(const e of Object.values(P.eq||{}))if(e&&Array.isArray(e.s))for(const v of e.s)if(v)add(v,'sock',1);return m;}
+function codexOwned(id){if(CODEX_OWN){const o=CODEX_OWN[id];return o?{loose:o.loose,sock:o.sock}:{loose:0,sock:0};}let loose=0,sock=0;
   for(const e of [...P.inv,...(P.storage||[])]){if(e.id===id&&e.n!==undefined)loose+=e.n;if(Array.isArray(e.s))sock+=e.s.filter(v=>v===id).length;}
   for(const e of Object.values(P.eq||{}))if(e&&Array.isArray(e.s))sock+=e.s.filter(v=>v===id).length;
   return {loose,sock};}
 function codexBonusHtml(b){return Object.entries(b).map(([k,v])=>{const on=CODEX.ab===k;const t=(typeof bonusLabel==='function'&&bonusLabel(k,v))||`+${v} ${codexAbName(k)}`;
   return on?`<b class="cxon">${t}</b>`:t;}).join(', ');}
-function codexHtml(){
+const PF_COLL=new Intl.Collator();
+function codexHtml(){CODEX_OWN=codexOwnAll();try{return codexHtml0.apply(this,arguments);}finally{CODEX_OWN=null;}}
+function codexHtml0(){
   const all=codexAll(),kk=codexKills();
   const bySlot=CODEX.slot==='all'?all:all.filter(s=>s.kind===CODEX.slot);
   const abs=codexAbList(bySlot).filter(([k])=>bySlot.some(s=>s.b[k]));
   if(CODEX.ab!=='all'&&!abs.some(a=>a[0]===CODEX.ab))CODEX.ab='all';
   if(CODEX.sort==='best'&&CODEX.ab==='all')CODEX.sort='lv';
   let list=CODEX.ab==='all'?bySlot:bySlot.filter(s=>s.b[CODEX.ab]);
-  const own=s=>{const o=codexOwned(s.id);return o.loose+o.sock;};
+  const ownM={},own=s=>ownM[s.id]!==undefined?ownM[s.id]:(ownM[s.id]=(o=>o.loose+o.sock)(codexOwned(s.id)));
   const sorters={lv:(a,b)=>a.m.lv-b.m.lv,lvd:(a,b)=>b.m.lv-a.m.lv,best:(a,b)=>(b.b[CODEX.ab]||0)-(a.b[CODEX.ab]||0)||a.m.lv-b.m.lv,
-    name:(a,b)=>ITEMS[a.id].name.localeCompare(ITEMS[b.id].name),own:(a,b)=>(own(b)>0)-(own(a)>0)||a.m.lv-b.m.lv};
+    name:(a,b)=>PF_COLL.compare(ITEMS[a.id].name,ITEMS[b.id].name),own:(a,b)=>(own(b)>0)-(own(a)>0)||a.m.lv-b.m.lv};
   list=[...list].sort(sorters[CODEX.sort]||sorters.lv);
   const kinds=all.filter(s=>own(s)>0).length;
   const chip=(act,val,label,on,n)=>`<button type="button" class="cxchip${on?' on':''}" aria-pressed="${on}" data-act="${act}" data-arg="${val}">${label}${n!==undefined?` <span>${n}</span>`:''}</button>`;

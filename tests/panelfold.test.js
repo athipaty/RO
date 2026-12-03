@@ -18,7 +18,7 @@ module.exports = async t => {
       const quote = panel.querySelector('.pfl>.say'), q2 = quote.getBoundingClientRect().height < parseFloat(getComputedStyle(quote).lineHeight) * 2.6;
       PANEL_ACTS.gxsrc('all'); await sleep(50); const box = panel.querySelector('.pfr'), first = panel.querySelectorAll('.gxcard').length, total = (gearCodexHtml().match(/class="cxcard/g) || []).length;
       for (let i = 0; i < 40 && panel.querySelectorAll('.gxcard').length < total; i++) { box.scrollTop = box.scrollHeight; await sleep(40); }
-      const lazy = first === 20 && total > 100 && panel.querySelectorAll('.gxcard').length === total; PANEL_ACTS.gxsrc('drop'); await sleep(50);
+      const lazy = first === PF_CHUNK && total > 100 && panel.querySelectorAll('.gxcard').length === total; PANEL_ACTS.gxsrc('drop'); await sleep(50);
       const slotRow = [...panel.querySelectorAll('.pfl > .cxrow')].find(e => /^slot$/i.test(e.querySelector('.cxlbl').textContent.trim())); const jobBar = !panel.querySelector('.pfjob') && !!slotRow && slotRow.getBoundingClientRect().height > 0 && /Weapon/.test(slotRow.textContent);
       // the shop keeps its list's place after a buy
       enterZone('town'); await sleep(400); P.gold = 1e6; openNpc(Z.npcs.find(n => n.role === 'shop')); await sleep(300); const pr = panel.querySelector('.pfr'); pr.scrollTop = 120; const before = pr.scrollTop; refreshPanel(); const kept = Math.abs(panel.querySelector('.pfr').scrollTop - before) < 2 && before > 0;
@@ -38,7 +38,7 @@ module.exports = async t => {
     t.ok(r.folded, 'upright Library: every filter row folds into one short line of buttons');
     t.ok(r.rows >= 4 && r.btns === 0 && r.shown === r.rows, 'sideways Grand Library: Job, Source, Ability and Sort stay open on the left ' + JSON.stringify(r));
     t.ok(r.open && r.picked, 'a filter button opens its choices; picking one applies it and folds it away');
-    t.ok(r.lazy, 'Library: a long list draws 20 cards at first and the rest as you scroll (a sort tap no longer freezes the game)');
+    t.ok(r.lazy, 'Library: a long list draws a screenful of cards at first and the rest as you scroll (a sort tap no longer freezes the game)');
     t.ok(r.q2, 'sideways Library: the quote at the top is at most two lines');
     t.ok(r.two, 'sideways: filters on the left, the list on the right at full height');
     t.ok(r.jobBar, 'sideways Library Equipment: the slots (Weapon, Armour...) are an open row on the left');

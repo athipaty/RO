@@ -60,7 +60,7 @@ function pfTwo(){if(!pfSide()||!PF_TWO.includes(panelKind)){panel.classList.remo
 
 /* (v2.3.29, user request: tapping a sort in the Grand Library froze the game for a moment) a long list draws its first
    20 cards; the rest join as you scroll near the bottom. Laying out all 200+ cards with their pictures took ~3 s on a phone. */
-const PF_CHUNK=20;
+const PF_CHUNK=12; // (v2.3.43, user request) 12 cards fill a phone screen; the rest come as you scroll
 function pfLists(){return panelKind==='library'?[...panel.querySelectorAll('.cxlist, .bxlist, .gxlist, .bxgrid')]:[];}
 // the window's text is cut before the browser reads it: cards past the first ones wait as text, read a few at a time
 const PF_CARD=/<div class="(?:cx|bx)card[ "]/g;

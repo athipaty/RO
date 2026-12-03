@@ -53,7 +53,7 @@ PANELS.library=()=>{const kk=(typeof achData==='function'?achData().kk:(P.ach&&P
   if(typeof ELEM!=='undefined')h+=row('Element','be',Object.entries(ELEM).map(([k,v])=>[k,v.name]),el);
   h+=`<div class="cxrow"><span class="cxlbl">Show</span><div class="cxchips">`+chip('bs','all','All',all.length)+chip('bs','seen','Recorded',seen.length)+chip('bs','unseen','Not yet',all.length-seen.length)+`</div></div>`;
   h+=`<div class="cxrow"><span class="cxlbl">Sort</span><div class="cxchips">`+[['lv','Level ↑'],['lvd','Level ↓'],['name','Name'],['most','Most defeated']].map(([k,l])=>{const on=st.bsort===k;return `<button type="button" class="cxchip${on?' on':''}" aria-pressed="${on}" data-act="bxsort" data-arg="${k}">${l}</button>`;}).join('')+`</div></div>`;
-  const sorters={lv:(a,b)=>a.lv-b.lv,lvd:(a,b)=>b.lv-a.lv,name:(a,b)=>a.name.localeCompare(b.name),most:(a,b)=>(kk[b.id]||0)-(kk[a.id]||0)||a.lv-b.lv};
+  const sorters={lv:(a,b)=>a.lv-b.lv,lvd:(a,b)=>b.lv-a.lv,name:(a,b)=>PF_COLL.compare(a.name,b.name),most:(a,b)=>(kk[b.id]||0)-(kk[a.id]||0)||a.lv-b.lv};
   const list=all.filter(d=>(st.br==='all'||race(d)===st.br)&&(st.bz==='all'||size(d)===st.bz)&&(st.be==='all'||el(d)===st.be)&&(st.bs==='all'||(st.bs==='seen')===!!kk[d.id])).sort(sorters[st.bsort]||sorters.lv);
   if(!list.length)return h+`<p class="muted">No monsters match. Try another type, size or element.</p>`;
   h+=`<div class="bxlist">`;
