@@ -15,7 +15,8 @@ const pfSide=()=>pfPhone()&&PF_MQ.matches;
 // (v2.3.30, user request) most townsfolk windows split too: who they are and what they say on the left, what you can do on the right.
 // The value says where the right side starts (the first part that matches).
 const PF_START={smith:k=>{const h=k.filter(e=>e.tagName==='H3');const r=h.find(e=>/refine|ตีบวก/i.test(e.textContent));return r||h[h.length-1];}, // (v2.3.35, user request) Materials and Re-smelt on the left, Refine on the right
-  job:'h3',stables:'h3',palace:'.pallist',alchemy:'.row',awaken:'.row',fuse:'.fusetray ~ .sub',gemcut:'.wardtop ~ *',craft:'h3.fsec, .row, p.muted'}; // the Waystation and Stylist already lay out sideways on their own
+  job:k=>k.find(e=>!e.matches('h2, .say, .sheetgrip, .x')),stables:'h3',palace:'.pallist',alchemy:'.row',awaken:'.row',fuse:'.fusetray ~ .sub',gemcut:'.wardtop ~ *',craft:'h3.fsec, .row, p.muted'}; // the Waystation and Stylist already lay out sideways on their own
+const PF_LEFT={job:/^(Loadouts|Retraining|ชุดตั้งค่า|ฝึกใหม่)/}; // Guild Hall: Loadouts and Retraining on the left
 const PF_TWO=['shop','library',...Object.keys(PF_START)];
 function pfFold(){
   // (v2.3.21, user request) the Library sideways has room: Job, Source, Ability and Sort stay open on the left
@@ -39,6 +40,8 @@ function pfTwo(){if(!pfSide()||!PF_TWO.includes(panelKind)){panel.classList.remo
   const L=document.createElement('div');L.className='pfl';const R=document.createElement('div');R.className='pfr';
   for(let i=0;i<kids.length;i++){const e=kids[i];if(e.classList.contains('sheetgrip')||e.classList.contains('x'))continue;(i<start?L:R).appendChild(e);}
   panel.appendChild(L);panel.appendChild(R);panel.classList.add('pftwo');
+  // (v2.3.37, user request) some sections belong on the left: a heading and everything after it up to the next heading
+  const lm=PF_LEFT[panelKind];if(lm)for(const h3 of [...R.querySelectorAll(':scope > h3')].filter(e=>lm.test(e.textContent.trim()))){const part=[h3];let n=h3.nextElementSibling;while(n&&n.tagName!=='H3'){part.push(n);n=n.nextElementSibling;}part.forEach(e=>L.appendChild(e));}
   // (v2.3.23, user request) the slots (Weapon, Armour...) stay on the left with the other open filters; the v2.3.15-2.3.22 pinned bar on the right is gone
   if(PF.kind===panelKind+'|'+(typeof shopTab!=='undefined'?shopTab:'')){pfFill(PF.scroll);R.scrollTop=PF.scroll;L.scrollTop=PF.lscroll;}}
 
@@ -156,6 +159,8 @@ body.touchui #panel[data-kind="smith"] .row{padding:4px 8px;margin:4px 0;gap:8px
 body.touchui #panel[data-kind="smith"] .row .nm{font-size:13.5px;line-height:1.2}body.touchui #panel[data-kind="smith"] .row .ds{font-size:11px;line-height:1.25}body.touchui #panel[data-kind="smith"] .row .btn.small{min-height:32px;padding:4px 12px}
 #panel.pftwo[data-kind="smith"] .pfl .row .ds{display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}body.touchui #panel[data-kind="smith"] .arbox.oreno{font-size:11.5px;padding:6px 8px;margin:4px 0}body.touchui #panel[data-kind="smith"] h3{margin:8px 0 4px}body.touchui #panel[data-kind="smith"] .sub{margin:0 0 4px}
 body.touchui #panel[data-kind="smith"] .row .cmi{width:30px;height:30px}body.touchui #panel[data-kind="smith"] .row .cmi img{width:22px;height:22px}
+/* (v2.3.37, user request) storage sideways: tighter rows and a smaller top part, so more of both lists shows */
+@media (orientation:landscape) and (max-height:520px){body.touchui #panel[data-kind="storage"] .row:not(.cartoffer){padding:2px 8px!important;margin:3px 0!important;gap:8px}body.touchui #panel[data-kind="storage"] .row .ico.img{width:26px!important;height:26px!important}body.touchui #panel[data-kind="storage"] .row .nm{font-size:13px}body.touchui #panel[data-kind="storage"] .row .btn.small{min-height:28px!important;padding:2px 12px!important}body.touchui #panel[data-kind="storage"] .row.cartoffer{padding:4px 8px;margin:4px 0}body.touchui #panel[data-kind="storage"] .row.cartoffer .ds{display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden;font-size:11px}body.touchui #panel[data-kind="storage"] h3{margin:6px 0 4px}body.touchui #panel[data-kind="storage"] .tbtns .btn,body.touchui #panel[data-kind="storage"] h3+.btn{min-height:30px}body.touchui #panel[data-kind="storage"] .say{font-size:12px}}
 /* (v2.3.18, user request) storage rows (and the bag, v2.3.20) as short as the store's */
 #panel:is([data-kind="storage"],[data-kind="items"]) .row .wtln{display:none!important}
 body.touchui #panel:is([data-kind="storage"],[data-kind="items"]) .row{padding:4px 8px;margin:4px 0;gap:8px;min-height:0}body.touchui #panel:is([data-kind="storage"],[data-kind="items"]) .row .ico.img{width:32px;height:32px;border-radius:7px}
