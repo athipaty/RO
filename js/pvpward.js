@@ -1,22 +1,23 @@
 "use strict";
-/* ================= skills that shape player fights (v2.2.1, roadmap #94, user request) =================
-   Counters for duels, the arena, open-field brawls and guild war, so fights are more than trading stuns:
-     Windveil      (Cleric line)      a circle of wind for 6-10 s: ranged physical hits from outside melee reach miss
-                                      everyone standing in it, players and monsters alike. Spells still land.
-     Stone Ward    (Arcanist line)    a small ring of standing stones for 11-20 s: it blocks the next 3-7 melee hits on
-                                      each hero standing on it (players and monsters). Spells and arrows still land.
-     Hushfield     (Hexweaver, Voidcaller) a field of silence for 9-15 s. In player fights, other heroes inside cannot
-                                      start a skill with a cast time or place a ground skill, and their ground skills
-                                      inside fade away. Monsters inside are slowed. Not in town.
-     Aegis Prayer  (Cleric line, advanced callings) a barrier on you and party members near you: it soaks whole hits
-                                      until it has taken 12-30% of your max HP or 3-7 hits, for 60 s.
+/* ================= skills that shape player fights (v2.2.1, roadmap #94; merged into main skills in v2.2.2, user request) =================
+   Counters for duels, the arena, open-field brawls and guild war, built into skills heroes use every day:
+     Haven         (Cleric line)      for its first 6-10 s it also turns away ranged physical hits from outside melee
+                                      reach on everyone in it, players and monsters alike. Spells still land.
+     Stone Ward    (Arcanist line, replaces Mana Shield) a small ring of standing stones for 11-20 s: it blocks the next
+                                      3-7 melee hits on each hero standing on it; placing it also gives you the mana shield.
+     Hushfield     (Hexweaver, Voidcaller; replaces Hex of Sloth) a field for 9-15 s: monsters inside are slowed and may be
+                                      stunned when it lands. In player fights, for its first 4-7 s other heroes inside
+                                      cannot start a skill with a cast time or place a ground skill, and their ground skills
+                                      inside fade away. Not in town.
+     Holy Aegis, Sanctuary (Templar, Oracle) also raise a holy barrier on you and party members near you: it soaks whole
+                                      hits until it has taken 12-30% of your max HP or 3-7 hits, for 60 s.
      Rally Call    (guild leader and officers, in Emberkeep during the war, once every 3 minutes) every guild member in
                                       the keep gets a "Go" button for 12 s that takes them to the leader's side.
    Purify (Cleric, js/skillgrant.js) now also stops stuns, freezes and slows from players, and clears slows.
    How it travels: the wards are ground zones (js/ground.js), so they already reach other players in the presence
    update and older games just don't draw them. Each player's own game decides whether a hit on them is blocked, from
    where the attacker stands (melee reach is 120 px) and the hit's type: hits now say "t": "p" (physical) or "g"
-   (spell); the game server passes it on. Nothing else new is sent. */
+   (spell); the game server passes it on. Nothing else new is sent. A Windveil zone from a v2.2.1 game still works. */
 const WB={melee:120,used:new Map(),kind:null,rallyAt:-999,rallyShown:new Map()};
 const WB_KINDS={hit:1,ah:1,gh:1,fa:1};
 const WB_R={windveil:70,stoneward:40,hushfield:90};
@@ -24,25 +25,54 @@ const wardHits=l=>2+Math.ceil(l/2);
 const aegisHits=l=>2+Math.ceil(l/2),aegisPct=l=>10+l*2;
 const RALLY_CD=180,RALLY_LIFE=12;
 
+/* v2.2.2 (user request): the PvP tools became part of skills heroes use every day, so no tree grew:
+     Windveil     -> Haven (Cleric): for its first 6-10 s a Haven also turns away ranged physical hits. Cooldown 12 s -> 20 s.
+     Aegis Prayer -> Holy Aegis (Templar) and Sanctuary (Oracle) also put up the barrier, on the party too.
+     Stone Ward   -> replaces Mana Shield (Arcanist): placing it also gives you the mana shield for 120 s.
+     Hushfield    -> replaces Hex of Sloth (Hexweaver): monsters inside may be stunned when it lands; the silence on
+                     players lasts only its first 4-7 s.
+   Saved heroes move over on loading (js/pvpward.js wbMigrate): Mana Shield and Hex of Sloth levels go to the skill that
+   replaced them; points in Windveil and Aegis Prayer come back to spend. */
+const WB_SWAP={manashield:'stoneward',hexofsloth:'hushfield'},WB_GONE=['windveil','aegisprayer'];
+const veilLife=l=>6+l*.4,hushLife=l=>4+l*.3;
 Object.assign(SKILLS,{
-  windveil:{name:'Windveil',max:10,col:'#bfefff',g:'≋',sp:l=>20+l,cd:10,kind:'ground',range:220,radius:WB_R.windveil,
-    desc:l=>`Raise a circle of wind for ${(6+l*.4).toFixed(1)}s: arrows and other ranged physical hits from outside melee reach miss everyone inside, from players and monsters. Spells still land.`},
-  stoneward:{name:'Stone Ward',max:10,col:'#c9b48a',g:'▣',sp:l=>20+l*2,cd:6,kind:'ground',range:200,radius:WB_R.stoneward,
-    desc:l=>`Raise a ring of standing stones for ${10+l}s: it blocks the next ${wardHits(l)} melee hits on each hero standing on it, from players and monsters. Up to 2 wards at once.`},
-  hushfield:{name:'Hushfield',max:10,col:'#9a6ad0',g:'∅',sp:l=>40,cd:30,kind:'ground',range:200,radius:WB_R.hushfield,
-    desc:l=>`Lay a field of silence for ${(8+l*.7).toFixed(1)}s. In player fights, other heroes inside cannot start skills with a cast time or place ground skills, and their ground skills inside fade. Monsters inside are slowed.`},
-  aegisprayer:{name:'Aegis Prayer',max:10,col:'#ffe7a0',g:'⛨',sp:l=>30+l,cd:12,kind:'self',
-    desc:l=>`For 60s a barrier soaks whole hits until it has taken ${aegisPct(l)}% of your max HP or ${aegisHits(l)} hits.`,
-    run:l=>aegisOn(l)},
+  stoneward:{name:'Stone Ward',max:10,col:'#c9b48a',g:'▣',sp:l=>30+l,cd:8,kind:'ground',range:200,radius:WB_R.stoneward,
+    desc:l=>`Raise a ring of standing stones for ${10+l}s: it blocks the next ${wardHits(l)} melee hits on each hero standing on it, from players and monsters. Up to 2 wards at once. You also get a mana shield for 120s: ${l*6}% of the damage you take is paid with SP instead of HP.`},
+  hushfield:{name:'Hushfield',max:10,col:'#9a6ad0',g:'∅',sp:l=>16+l,cd:10,kind:'ground',range:230,radius:WB_R.hushfield,
+    desc:l=>`Lay a field of silence for ${(8+l*.7).toFixed(1)}s. Monsters inside are slowed, and when it lands each has a ${20+l*4}% chance to be stunned for 2s. In player fights, for its first ${hushLife(l).toFixed(1)}s other heroes inside cannot start skills with a cast time or place ground skills, and their ground skills inside fade.`},
 });
-Object.assign(CAST,{stoneward:.6,hushfield:.8,aegisprayer:.5});
-Object.assign(SKILL_REQ,{windveil:{haven:1},stoneward:{emberwall:1},hushfield:{hexofsloth:3},aegisprayer:{windveil:3}});
-// who learns them
-{const fam=(c,b)=>c===b||baseOf(c)===b,tier=c=>(CLASSES[c]&&CLASSES[c].tier)||1;
-  const give=(id,ok)=>{for(const c in CLASSES)if(ok(c)&&!CLASSES[c].skills.includes(id))CLASSES[c].skills.push(id);};
-  give('windveil',c=>fam(c,'cleric'));give('aegisprayer',c=>fam(c,'cleric')&&tier(c)>=2);
-  give('stoneward',c=>fam(c,'arcanist'));// the Hexweaver and its master (masters carry their advanced calling's skills, Hex of Sloth among them)
-  give('hushfield',c=>c==='hexweaver'||(tier(c)>=3&&CLASSES[c].skills.includes('hexofsloth')));}
+SKILLS.haven.cd=20;
+{const d=SKILLS.haven.desc;SKILLS.haven.desc=function(l){return d.apply(this,arguments)+` For its first ${veilLife(l).toFixed(1)}s, arrows and other ranged physical hits from outside melee reach miss everyone inside. Spells still land.`;};}
+Object.assign(CAST,{stoneward:.6,hushfield:.6});
+// the new skills take the place of the old ones: in every tree, in what needs them, in the build guides and paths
+{const sw=id=>WB_SWAP[id]||id;
+  SKILL_REQ.stoneward=SKILL_REQ.manashield||{};SKILL_REQ.hushfield=SKILL_REQ.hexofsloth||{};delete SKILL_REQ.manashield;delete SKILL_REQ.hexofsloth;
+  const reqs=[SKILL_REQ,typeof CROSS_REQ!=='undefined'?CROSS_REQ:{}];
+  for(const R of reqs){for(const o in WB_SWAP)if(R[o]){R[WB_SWAP[o]]=Object.assign({},R[WB_SWAP[o]]||{},R[o]);delete R[o];}
+    for(const id in R){const r=R[id];for(const o in WB_SWAP)if(r&&o in r){r[WB_SWAP[o]]=r[o];delete r[o];}}}
+  const fixList=a=>[...new Set(a.map(sw))].filter(id=>!WB_GONE.includes(id));
+  for(const c in CLASSES){const k=CLASSES[c];if(Array.isArray(k.skills))k.skills=fixList(k.skills);if(Array.isArray(k.own))k.own=fixList(k.own);}
+  for(const T of [typeof JOB2!=='undefined'?JOB2:{},typeof JOB3!=='undefined'?JOB3:{}])for(const id in T)if(Array.isArray(T[id].skills))T[id].skills=fixList(T[id].skills);
+  if(typeof BUILD_OF!=='undefined')for(const c in BUILD_OF)if(Array.isArray(BUILD_OF[c]))BUILD_OF[c]=fixList(BUILD_OF[c]);
+  if(typeof BUILDS!=='undefined')for(const b of BUILDS)if(Array.isArray(b.skills))b.skills=b.skills.map(s=>Array.isArray(s)?[sw(s[0]),...s.slice(1)]:s);
+  if(typeof JOB_PATHS!=='undefined')for(const c in JOB_PATHS){const j=JOB_PATHS[c];if(Array.isArray(j.core))j.core=j.core.map(sw);for(const p of j.paths||[])if(Array.isArray(p.skills))p.skills=p.skills.map(sw);}}
+// a saved hero moves over (once): levels go to the new skill, points in the removed ones come back
+function wbMigrate(){if(!P||!P.skills)return 0;let back=0,moved=0;const sk=P.skills,sw=id=>WB_SWAP[id]||id;
+  for(const [o,n] of Object.entries(WB_SWAP))if(sk[o]){const max=SKILLS[n].max,have=sk[n]||0,add=Math.min(sk[o],max-have);sk[n]=have+add;back+=sk[o]-add;moved+=sk[o];delete sk[o];}
+  for(const id of WB_GONE)if(sk[id]){back+=sk[id];delete sk[id];}
+  if(P.useLv)for(const id of [...Object.keys(WB_SWAP),...WB_GONE])delete P.useLv[id];
+  const bar=e=>!e||!e.s?e:WB_GONE.includes(e.s)?null:WB_SWAP[e.s]?{...e,s:WB_SWAP[e.s]}:e,hot=s=>WB_GONE.includes(s)?null:sw(s);
+  const fixBar=()=>{if(Array.isArray(P.bar))P.bar=P.bar.map(bar);if(Array.isArray(P.bars))P.bars=P.bars.map(r=>Array.isArray(r)?r.map(bar):r);if(Array.isArray(P.hot))P.hot=P.hot.map(hot);};
+  fixBar();
+  if(P.loadouts&&Array.isArray(P.loadouts.slots))for(const s of P.loadouts.slots){if(!s)continue;
+    if(s.skills){for(const [o,n] of Object.entries(WB_SWAP))if(s.skills[o]){s.skills[n]=Math.min(SKILLS[n].max,(s.skills[n]||0)+s.skills[o]);delete s.skills[o];}for(const id of WB_GONE)delete s.skills[id];}
+    if(Array.isArray(s.bar))s.bar=s.bar.map(bar);if(Array.isArray(s.bars))s.bars=s.bars.map(r=>Array.isArray(r)?r.map(bar):r);if(Array.isArray(s.hot))s.hot=s.hot.map(hot);}
+  if(back)P.skillPts=(P.skillPts||0)+back;
+  if(back||moved){const th=typeof LANG!=='undefined'&&LANG==='th';
+    addLog(th?`สกิลสำหรับสู้ผู้เล่นถูกรวมเข้ากับสกิลหลักแล้ว${back?` ได้แต้มสกิลคืน ${back} แต้ม`:''}`:`The player-fight skills joined your main skills (Haven, Holy Aegis, Sanctuary, Stone Ward, Hushfield).${back?` ${back} skill point${back===1?'':'s'} back to spend.`:''}`,'l-rare');
+    if(typeof rebuildHotbar==='function')rebuildHotbar();if(typeof save==='function')save(true);}
+  return back;}
+{const _swW=startWith;startWith=function(){const r=_swW.apply(this,arguments);try{wbMigrate();}catch(e){}return r;};}
 // ground-zone plumbing (js/ground.js): new kinds travel and live like the old ones
 GZ_K.push('windveil','stoneward','hushfield','rally');
 Object.assign(GZ_LIFE,{windveil:l=>6+l*.4,stoneward:l=>10+l,hushfield:l=>8+l*.7,rally:()=>RALLY_LIFE});
@@ -50,6 +80,9 @@ if(typeof GZ_TOWN!=='undefined')GZ_TOWN.push('windveil','stoneward');
 {const _pz=placeZone;placeZone=function(k,l,x,y,ang){
   const cap={windveil:1,stoneward:2,hushfield:1,rally:1}[k];
   if(cap){const mine=GZ.filter(z=>z.k===k);while(mine.length>=cap)GZ.splice(GZ.indexOf(mine.shift()),1);}
+  if(k==='stoneward'&&P&&!P.dead)buff('manashield','Mana Shield',120,{msh:(l||1)*6});
+  if(k==='hushfield'){let n=0;for(const m of mobs){if(n>=8)break;if(m.dead||Math.hypot(m.x-x,m.y-y)>WB_R.hushfield)continue;n++;
+    slowMob(m,3+l*.5);if(Math.random()<.2+l*.04)ailMob(m,'stun',2);else if(zoneHost())sendHit(m,0,0);else provoke(m);}}
   // the rally flag is not a skill: placed here, without the skill ring and sound
   if(k==='rally'){GZ.push({k,l:1,x,y,ang:0,t0:now,until:now+RALLY_LIFE,tick:0,hit:new Map()});return;}
   return _pz.apply(this,arguments);};}
@@ -58,17 +91,21 @@ allZones=function(){const out=GZ.map(z=>({k:z.k,x:z.x,y:z.y,l:z.l,ang:z.ang,unti
   for(const o of NET.others.values()){if(o.z!==zoneId||!Array.isArray(o.gz))continue;for(const z of o.gz)out.push({...z,owner:o.peer,ownerName:o.n,og:o.guild&&o.guild.n||null});}
   return out;};
 const zonesAt=(k,x,y)=>allZones().filter(z=>z.k===k&&z.until>now&&Math.hypot(x-z.x,y-z.y)<=WB_R[k]);
+// how long a zone has been down (it travels as time left, so this works for other players' zones too)
+const zoneAge=z=>GZ_LIFE[z.k](z.l||1)-(z.until-now);
+const veilOn=z=>z.k==='haven'&&z.until>now&&zoneAge(z)<veilLife(z.l||1);
+const veiledAt=(x,y)=>allZones().some(z=>(z.k==='windveil'&&z.until>now&&Math.hypot(x-z.x,y-z.y)<=WB_R.windveil)||(veilOn(z)&&Math.hypot(x-z.x,y-z.y)<=SKILLS.haven.radius));
 
 /* ---- blocking hits ---- */
 // type: 'p' physical, 'g' spell, undefined = unknown (an older game: counted as physical)
 function wardBlock(ax,ay,type){if(!P||P.dead||type==='g')return null;
   const far=Math.hypot(ax-P.x,ay-P.y)>WB.melee;
-  if(far)return zonesAt('windveil',P.x,P.y).length?'windveil':null;
+  if(far)return veiledAt(P.x,P.y)?'windveil':null;
   for(const z of zonesAt('stoneward',P.x,P.y)){const key=z.owner+':'+Math.round(z.x)+','+Math.round(z.y)+':'+Math.round(z.until);
     const used=WB.used.get(key)||0;if(used<wardHits(z.l)){WB.used.set(key,used+1);if(WB.used.size>60)WB.used.delete(WB.used.keys().next().value);return 'stoneward';}}
   return null;}
-function wardShow(k){floatT(P.x,P.y-58,k==='windveil'?'Deflected!':'Blocked!',SKILLS[k].col,14);
-  fx.push({k:'ring',x:P.x,y:P.y,r:k==='windveil'?30:22,col:SKILLS[k].col,t0:now,dur:.3});if(typeof sfx==='function')sfx(k==='windveil'?'miss':'slam');}
+function wardShow(k){const col=k==='windveil'?'#bfefff':SKILLS.stoneward.col;floatT(P.x,P.y-58,k==='windveil'?'Deflected!':'Blocked!',col,14);
+  fx.push({k:'ring',x:P.x,y:P.y,r:k==='windveil'?30:22,col,t0:now,dur:.3});if(typeof sfx==='function')sfx(k==='windveil'?'miss':'slam');}
 // monsters: melee and ranged attacks (spell bolts are not blocked)
 {const _ma=mobAttack;mobAttack=function(m){try{if(m&&P&&!P.dead){const k=wardBlock(m.x,m.y,'p');if(k){wardShow(k);m.atkT=Math.max(m.atkT||0,.6);return;}}}catch(e){}return _ma.apply(this,arguments);};}
 // players: my hits say what kind they are
@@ -99,7 +136,8 @@ if(typeof purifyOn==='function'){const _po=purifyOn;purifyOn=function(){const r=
 
 /* ---- Hushfield ---- */
 const wbFighting=()=>typeof pvpActive==='function'&&pvpActive();
-const hushedHere=()=>!!(P&&wbFighting()&&allZones().some(z=>z.k==='hushfield'&&!z.mine&&z.until>now&&Math.hypot(P.x-z.x,P.y-z.y)<=WB_R.hushfield));
+const hushLive=z=>z.k==='hushfield'&&!z.mine&&z.until>now&&zoneAge(z)<hushLife(z.l||1);
+const hushedHere=()=>!!(P&&wbFighting()&&allZones().some(z=>hushLive(z)&&Math.hypot(P.x-z.x,P.y-z.y)<=WB_R.hushfield));
 const hushStops=id=>{const sk=SKILLS[id];return !!sk&&(sk.kind==='ground'||(typeof castTime==='function'&&castTime(id)>0));};
 const hushSay=()=>floatT(P.x,P.y-44,'Hushed!','#c9a8f0',13);
 {const _us=useSkill;useSkill=function(id){if(hushStops(id)&&hushedHere()){hushSay();return;}return _us.apply(this,arguments);};}
@@ -107,7 +145,7 @@ const hushSay=()=>floatT(P.x,P.y-44,'Hushed!','#c9a8f0',13);
 
 /* ---- every HUD frame: Hushfield fades zones, slows monsters; Rally Call reaches guild members ---- */
 {const _gt=groundTick;groundTick=function(){_gt.apply(this,arguments);if(!P)return;
-  if(wbFighting()){const hush=allZones().filter(z=>z.k==='hushfield'&&!z.mine&&z.until>now);
+  if(wbFighting()){const hush=allZones().filter(hushLive);
     if(hush.length)GZ=GZ.filter(z=>z.k==='hushfield'||z.k==='rally'||!hush.some(h=>Math.hypot(h.x-z.x,h.y-z.y)<=WB_R.hushfield));}
   for(const z of GZ)if(z.k==='hushfield'&&now>=(z.tick||0)){z.tick=now+1;for(const m of mobs)if(!m.dead&&Math.hypot(m.x-z.x,m.y-z.y)<WB_R.hushfield)slowMob(m,1.2);}
   rallyCheck();};}
@@ -139,7 +177,7 @@ if(typeof PANELS!=='undefined'&&PANELS.keep){const _pk=PANELS.keep;PANELS.keep=f
 
 /* ---- Aegis Prayer: a barrier that soaks whole hits ---- */
 function aegisOn(l){if(!P||P.dead)return;const mh=Math.max(1,(S&&S.maxhp)||1);
-  P.buffs.aegisprayer={name:'Aegis Prayer',until:now+60,b:{},pool:Math.round(mh*aegisPct(l)/100),hits:aegisHits(l)};
+  P.buffs.aegisprayer={name:'Holy Barrier',until:now+60,b:{},pool:Math.round(mh*aegisPct(l)/100),hits:aegisHits(l)};
   fx.push({k:'ring',x:P.x,y:P.y,r:38,col:'#ffe7a0',t0:now,dur:.6});}
 // soaks a hit: returns what gets through
 function aegisSoak(d){const b=P&&P.buffs&&P.buffs.aegisprayer;if(!b||!(d>0))return d;
@@ -151,9 +189,12 @@ function aegisSoak(d){const b=P&&P.buffs&&P.buffs.aegisprayer;if(!b||!(d>0))retu
 {const _hn=hurtNum;hurtNum=function(x,y,d){if(!(d>0))return;return _hn.apply(this,arguments);};}
 {const _hp=hurtPlayer;hurtPlayer=function(dmg,src){const r=aegisSoak(dmg);if(r<=0)return;return _hp.call(this,r,src);};}
 {const _pt=pvpTaken;pvpTaken=function(){return Math.max(0,Math.round(aegisSoak(_pt.apply(this,arguments))));};}
-if(typeof SUP!=='undefined'){SUP.aegisprayer={r:260,apply:l=>aegisOn(l)};
-  const sk=SKILLS.aegisprayer,run=sk.run,desc=sk.desc;sk.run=(l,...a)=>{run(l,...a);supportCast('aegisprayer',l);};
-  sk.desc=l=>desc(l)+` Party members within 260px get it too.`;sk.party=true;}
+// Holy Aegis and Sanctuary put the barrier up too, on you and on the party members they reach
+for(const id of ['holyaegis','sanctuary']){const sk=SKILLS[id];if(!sk)continue;const run=sk.run,desc=sk.desc;
+  sk.run=function(l){aegisOn(l);return run.apply(this,arguments);};
+  if(typeof SUP!=='undefined'&&SUP[id]){const ap=SUP[id].apply;SUP[id].apply=function(l){try{aegisOn(clamp(fin(l)|0,1,10));}catch(e){}return ap.apply(this,arguments);};}
+  sk.desc=function(l){const th=typeof LANG!=='undefined'&&LANG==='th';return desc.apply(this,arguments)+(th?` และกางเกราะศักดิ์สิทธิ์ 60 วินาที ดูดซับการโจมตีทั้งครั้งจนกว่าจะรับไป ${aegisPct(l)}% ของ HP สูงสุด หรือ ${aegisHits(l)} ครั้ง`:
+    ` Also raises a holy barrier for 60s that soaks whole hits until it has taken ${aegisPct(l)}% of max HP or ${aegisHits(l)} hits.`);};}
 
 /* ---- drawing (ground layer) ---- */
 {const _dg=drawGround;drawGround=function(){_dg.apply(this,arguments);if(!P)return;
@@ -178,22 +219,18 @@ if(typeof SUP!=='undefined'){SUP.aegisprayer={r:260,apply:l=>aegisOn(l)};
 
 /* ---- Thai ---- */
 if(typeof SKILL_TH!=='undefined'){Object.assign(SKILL_TH,{
-  windveil:['ม่านลม','สร้างวงลม {0} วินาที: ลูกธนูและการโจมตีกายภาพระยะไกลจากนอกระยะประชิดจะพลาดทุกคนที่อยู่ข้างใน ทั้งจากผู้เล่นและมอนสเตอร์ เวทยังโดนอยู่'],
-  stoneward:['ศิลาพิทักษ์','สร้างวงหินตั้ง {0} วินาที: กันการโจมตีประชิด {1} ครั้งถัดไปให้ทุกคนที่ยืนบนนั้น ทั้งจากผู้เล่นและมอนสเตอร์ ตั้งได้พร้อมกัน {2} อัน'],
-  hushfield:['ทุ่งเงียบงัน','สร้างทุ่งแห่งความเงียบ {0} วินาที ในการต่อสู้ระหว่างผู้เล่น ผู้เล่นอื่นข้างในร่ายสกิลที่ต้องร่ายหรือวางสกิลพื้นไม่ได้ และสกิลพื้นของพวกเขาข้างในจะหายไป มอนสเตอร์ข้างในจะช้าลง'],
-  aegisprayer:['บทสวดอีจิส','{0} วินาที: เกราะดูดซับการโจมตีทั้งครั้ง จนกว่าจะรับไป {1}% ของ HP สูงสุด หรือ {2} ครั้ง'],
+  stoneward:['ศิลาพิทักษ์','สร้างวงหินตั้ง {0} วินาที: กันการโจมตีประชิด {1} ครั้งถัดไปให้ทุกคนที่ยืนบนนั้น ทั้งจากผู้เล่นและมอนสเตอร์ ตั้งได้พร้อมกัน {2} อัน และคุณได้โล่มานา {3} วินาที: {4}% ของความเสียหายที่ได้รับจ่ายด้วย SP แทน HP'],
+  hushfield:['ทุ่งเงียบงัน','สร้างทุ่งแห่งความเงียบ {0} วินาที มอนสเตอร์ข้างในจะช้าลง และตอนที่ลงมีโอกาส {1}% ที่แต่ละตัวจะมึน {2} วินาที ในการต่อสู้ระหว่างผู้เล่น {3} วินาทีแรก ผู้เล่นอื่นข้างในร่ายสกิลที่ต้องร่ายหรือวางสกิลพื้นไม่ได้ และสกิลพื้นของพวกเขาข้างในจะหายไป'],
 });
-  if(typeof LANG!=='undefined'&&LANG==='th'&&typeof thSkillDesc==='function')for(const id of ['windveil','stoneward','hushfield','aegisprayer']){const sk=SKILLS[id],th=SKILL_TH[id];
+  if(typeof LANG!=='undefined'&&LANG==='th'&&typeof thSkillDesc==='function')for(const id of ['stoneward','hushfield']){const sk=SKILLS[id],th=SKILL_TH[id];
     TH[sk.name]=th[0];const d=sk.desc;sk.desc=function(){return thSkillDesc(id,d.apply(this,arguments));};sk.name=th[0];}}
-if(typeof TH!=='undefined')Object.assign(TH,{'Deflected!':'ปัดออก!','Blocked!':'กันไว้!','Hushed!':'เงียบงัน!','Absorbed':'ดูดซับ','Protected':'ป้องกัน','Go':'ไป','RALLY!':'รวมพล!',
+{const d=SKILLS.haven.desc;SKILLS.haven.desc=function(l){const t=d.apply(this,arguments);if(typeof LANG==='undefined'||LANG!=='th')return t;
+  return t.replace(/ For its first [0-9.]+s, arrows[^]*$/,'')+` ${veilLife(l).toFixed(1)} วินาทีแรก ลูกธนูและการโจมตีกายภาพระยะไกลจากนอกระยะประชิดจะพลาดทุกคนข้างใน เวทยังโดนอยู่`;};}
+if(typeof TH!=='undefined')Object.assign(TH,{'Deflected!':'ปัดออก!','Blocked!':'กันไว้!','Hushed!':'เงียบงัน!','Holy Barrier':'เกราะศักดิ์สิทธิ์','Absorbed':'ดูดซับ','Protected':'ป้องกัน','Go':'ไป','RALLY!':'รวมพล!',
   '⚑ Rally the guild':'⚑ รวมพลกิลด์','The rally is over.':'การรวมพลจบแล้ว','You rally your guild: members in the keep can come to your side.':'คุณเรียกรวมพลกิลด์: สมาชิกในปราสาทมาหาคุณได้',
   'Only the guild leader and officers can rally, in Emberkeep during the war.':'เฉพาะหัวหน้าและเจ้าหน้าที่กิลด์ ใน Emberkeep ระหว่างสงครามเท่านั้นที่เรียกรวมพลได้'});
 
 /* ---- signature effects (js/fxskills.js): a burst when cast or placed ---- */
-if(typeof fxF==='function'&&typeof SKILL_FX!=='undefined'){
-  SKILL_FX.aegisprayer=l=>{fxF({k:'dome',x:P.x,y:P.y,o:P,col:'#ffe7a0',r:40,dur:1.4});fxF({k:'motes',x:P.x,y:P.y,o:P,col:'#fff3c8',col2:'#ffd060',shape:'petal',n:12,r:30,dur:1});};
-  const sk=SKILLS.aegisprayer,run=sk.run,fxf=SKILL_FX.aegisprayer;sk.run=function(){try{fxf.apply(this,arguments);}catch(e){}return run.apply(this,arguments);};}
 if(typeof ZONE_FX!=='undefined'&&typeof fxF==='function')Object.assign(ZONE_FX,{
-  windveil:(l,x,y)=>{fxF({k:'motes',x,y,col:'#e6faff',col2:'#9fe0ff',n:18,r:70,dur:1.1});fxF({k:'ring',x,y,col:'#bfefff',r:70,dur:.6});},
   stoneward:(l,x,y)=>{fxF({k:'icicles',x,y,col:'#b8a67e',r:40,n:5,dur:.8});fxF({k:'flare',x,y,col:'#e8d8a8',r:40,dur:.3,h:4});},
   hushfield:(l,x,y)=>{fxF({k:'rune',x,y,col:'#9a6ad0',g:'∅',r:90,dur:1.4});fxF({k:'motes',x,y,col:'#c9a8f0',col2:'#6a3aa0',n:14,r:80,dur:1.2});}});
