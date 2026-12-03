@@ -17,8 +17,10 @@ module.exports = async t => {
     t.ok(r.mbH < 140, `the minimap is small (${Math.round(r.mbH)}px tall)`);
     t.ok(r.logRight - r.roomRight < 30 && r.logRight - r.roomRight > -2, 'the chat box ends just after the Room tab (' + Math.round(r.logRight - r.roomRight) + 'px)');
     t.ok(r.menuRow, 'Menu, Ride and Sit sit in one row on the right, under the right thumb (v2.3.0)');
-    const fold = await ev(() => { document.getElementById('zName').click(); const slim = document.getElementById('minibox').classList.contains('slim'); document.getElementById('zName').click(); return slim; });
-    t.ok(fold, 'tapping the region name folds the minimap away');
+    const fold = await ev(() => { const mb = document.getElementById('minibox'), mini = document.getElementById('mini'), small = mini.getBoundingClientRect().height === 0;
+      document.getElementById('zName').click(); const big = mb.classList.contains('big') && mini.getBoundingClientRect().height > 100;
+      document.getElementById('zName').click(); return small && big && !mb.classList.contains('big'); });
+    t.ok(fold, 'only the region name shows; tapping it opens the big map, tapping again closes it (v2.3.2)');
     await wait(700);
     const quick = await ev(() => { const q = document.getElementById('quick'), L = document.getElementById('quickL'), r = q.getBoundingClientRect(), mb = document.getElementById('minibox').getBoundingClientRect(), h = document.getElementById('hud').getBoundingClientRect(), lr = L.getBoundingClientRect();
       L.querySelector('[data-open="skills"]').click(); const k = panelKind; closePanel();

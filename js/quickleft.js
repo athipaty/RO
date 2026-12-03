@@ -53,7 +53,9 @@
     if(bf){const tops=['menuBtn'].map(id=>document.getElementById(id)).filter(vis).map(menuSpot);
       bf.style.flexDirection='row';bf.style.right='auto';
       if(tops.length){const l=Math.min(...tops.map(r=>r.left)),r=Math.max(...tops.map(r=>r.right)),b=Math.max(...tops.map(r=>r.bottom));
-        const w=bf.getBoundingClientRect().width||0;let top=b+6;const left=Math.max(8,(l+r)/2-w/2);
+        const w=bf.getBoundingClientRect().width||0;let top=b+6,left=Math.max(8,(l+r)/2-w/2);
+        // (v2.3.2, user request) with Menu on the right: level with the top of the status box, in the middle of the screen
+        {const m=document.getElementById('menuBtn');if(m&&m.parentElement&&m.parentElement.id==='menuR'){top=hr.top;left=Math.max(8,innerWidth/2-w/2);}}
         // (v1.53.2) a boss HP bar across the top: the buff row goes under it instead of over it
         const bb=document.getElementById('bossBar');if(vis(bb)){const br=bb.getBoundingClientRect();if(left<br.right&&left+w>br.left&&top<br.bottom+6&&top+(bf.getBoundingClientRect().height||32)>br.top)top=br.bottom+6;}
         bf.style.top=Math.round(top)+'px';bf.style.left=Math.round(left)+'px';}}}

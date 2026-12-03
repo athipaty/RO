@@ -25,7 +25,7 @@ module.exports = async t => {
         kinds: [...document.querySelectorAll('#panel .hbk')].map(b => b.textContent) };
     });
     t.ok(r.map && r.atk && r.same, 'on a phone the editor places slots like the real hotbar, around the Attack button ' + JSON.stringify({ map: r.map, atk: r.atk, same: r.same }));
-    t.ok(['Single target', 'Area', 'Around you', 'Heal', 'Ground (aim)'].every(k => r.kinds.includes(k)), 'every skill in the editor says its type (v2.2.2: the Arcanist's buff became Stone Ward, a ground skill) (' + r.kinds.join(', ') + ')');
+    t.ok(['Single target', 'Area', 'Around you', 'Heal', 'Ground (aim)'].every(k => r.kinds.includes(k)), 'every skill in the editor says its type (v2.2.2: the Arcanist buff became Stone Ward, a ground skill) (' + r.kinds.join(', ') + ')');
     // held sideways: skills and items on the left, the hotbar on the right
     await ev(() => closePanel());
     await page.setViewport({ width: 860, height: 400, isMobile: true, hasTouch: true, deviceScaleFactor: 1 });

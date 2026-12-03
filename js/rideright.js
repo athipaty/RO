@@ -34,6 +34,7 @@
   border-radius:50%;padding:0;display:grid;place-items:center;color:#f4e7c4;background:radial-gradient(circle at 35% 28%,#2c3546,#0e121a 70%);border:2px solid #9c7a3e;box-shadow:0 0 0 1px #000,0 4px 10px rgba(0,0,0,.5)}
 #rideR>#rideBtn[hidden]{display:none!important}#rideR>#rideBtn.none{opacity:.5}#rideR>#rideBtn:active{transform:scale(.94)!important}
 #rideR>#rideBtn.on{border-color:#ffcf5a;box-shadow:0 0 0 1px #000,0 0 12px rgba(255,207,90,.6)}`;document.head.appendChild(st);}
-// (v2.3.0, user request) the menu card sits over every button, solid, with the game dimmed behind it
+// (v2.3.2, user request) the menu card is see-through, so the game shows behind it, and it sits over every button
 {const st=document.createElement('style');st.textContent=`
-body.touchui #dock.open{z-index:50;background:linear-gradient(#1a2236,#10151f);box-shadow:0 0 0 100vmax rgba(4,6,10,.55),0 10px 30px rgba(0,0,0,.6)}`;document.head.appendChild(st);}
+body.touchui #dock.open{z-index:50;background:rgba(14,18,26,.38);box-shadow:0 8px 24px rgba(0,0,0,.35);backdrop-filter:none}
+body.touchui #dock.open .dk{background:rgba(20,26,38,.45);border-color:rgba(255,255,255,.14);text-shadow:0 1px 2px #000}`;document.head.appendChild(st);}
