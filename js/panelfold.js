@@ -15,7 +15,7 @@ const pfSide=()=>pfPhone()&&PF_MQ.matches;
 // (v2.3.30, user request) most townsfolk windows split too: who they are and what they say on the left, what you can do on the right.
 // The value says where the right side starts (the first part that matches).
 const PF_START={smith:k=>{const h=k.filter(e=>e.tagName==='H3');const r=h.find(e=>/refine|ตีบวก/i.test(e.textContent));return r||h[h.length-1];}, // (v2.3.35, user request) Materials and Re-smelt on the left, Refine on the right
-  job:k=>k.find(e=>!e.matches('h2, .say, .sheetgrip, .x')),stables:'h3',palace:'.pallist',alchemy:'.row',awaken:'.row',fuse:'.fusetray ~ .sub',gemcut:'.wardtop ~ *',craft:'h3.fsec, .row, p.muted',status:k=>{const g=k.find(e=>e.classList.contains('stgrid'));const i=k.indexOf(g);return i>=0?k[i+1]:null;},quests:pfHalf,settings:pfHalf,today:pfHalf}; // the Waystation and Stylist already lay out sideways on their own
+  job:k=>k.find(e=>!e.matches('h2, .say, .sheetgrip, .x')),stables:'h3',palace:'.pallist, .row, .halllist, .cards',alchemy:'.row',awaken:'.row',fuse:'.sigsort, .row, p.muted',gemcut:'.wardtop ~ *',craft:'h3.fsec, .row, p.muted',status:k=>{const g=k.find(e=>e.classList.contains('stgrid'));const i=k.indexOf(g);return i>=0?k[i+1]:null;},quests:pfHalf,settings:pfHalf,today:pfHalf}; // the Waystation and Stylist already lay out sideways on their own
 // (v2.3.38, user request) Status, Quests and Settings: split at the section heading nearest the middle, so both sides are about as tall
 function pfHalf(k){k=k.filter(e=>e.id!=='winTabs'&&!e.matches('.sheetgrip, .x'));const hs=k.map(e=>e.offsetHeight),tot=hs.reduce((a,b)=>a+b,0);let acc=0,best=null,bd=1e9;
   k.forEach((e,i)=>{if(e.tagName==='H3'&&i>0){const d=Math.abs(acc-tot/2);if(d<bd){bd=d;best=e;}}acc+=hs[i];});return best;}
@@ -52,6 +52,8 @@ function pfTwo(){if(!pfSide()||!PF_TWO.includes(panelKind)){panel.classList.remo
   // (v2.3.37, user request) some sections belong on the left: a heading and everything after it up to the next heading
   // Status: the stat list stays left, the Combat numbers start the right side
   if(panelKind==='status'){const cb=L.querySelector('.stgrid > .cbcol');if(cb)R.insertBefore(cb,R.firstChild);}
+  // (v2.3.41, user request) Sigil Forge: the sort and the sigil list on the left, the fusing tray on the right
+  if(panelKind==='fuse'){const keep=[...L.children].filter(e=>!e.matches('h2'));const r=[...R.children];r.forEach(e=>L.appendChild(e));keep.forEach(e=>R.appendChild(e));}
   const lm=PF_LEFT[panelKind];if(lm)for(const h3 of [...R.querySelectorAll(':scope > h3')].filter(e=>lm.test(e.textContent.trim()))){const part=[h3];let n=h3.nextElementSibling;while(n&&n.tagName!=='H3'){part.push(n);n=n.nextElementSibling;}part.forEach(e=>L.appendChild(e));}
   // (v2.3.23, user request) the slots (Weapon, Armour...) stay on the left with the other open filters; the v2.3.15-2.3.22 pinned bar on the right is gone
   if(PF.kind===panelKind+'|'+(typeof shopTab!=='undefined'?shopTab:'')){pfFill(PF.scroll);R.scrollTop=PF.scroll;L.scrollTop=PF.lscroll;}}
@@ -170,6 +172,14 @@ body.touchui #panel[data-kind="smith"] .row{padding:4px 8px;margin:4px 0;gap:8px
 body.touchui #panel[data-kind="smith"] .row .nm{font-size:13.5px;line-height:1.2}body.touchui #panel[data-kind="smith"] .row .ds{font-size:11px;line-height:1.25}body.touchui #panel[data-kind="smith"] .row .btn.small{min-height:32px;padding:4px 12px}
 #panel.pftwo[data-kind="smith"] .pfl .row .ds{display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}body.touchui #panel[data-kind="smith"] .arbox.oreno{font-size:11.5px;padding:6px 8px;margin:4px 0}body.touchui #panel[data-kind="smith"] h3{margin:8px 0 4px}body.touchui #panel[data-kind="smith"] .sub{margin:0 0 4px}
 body.touchui #panel[data-kind="smith"] .row .cmi{width:30px;height:30px}body.touchui #panel[data-kind="smith"] .row .cmi img{width:22px;height:22px}
+/* (v2.3.39, user request) Achievements, Sigil album and Build guide sideways */
+@media (orientation:landscape) and (max-height:520px){body.touchui #panel[data-kind="ach"] .achlist{display:grid;grid-template-columns:1fr 1fr;gap:4px 10px}body.touchui #panel[data-kind="ach"] .ach{padding:4px 8px;margin:0;min-height:0}body.touchui #panel[data-kind="ach"] .ach .nm{font-size:12.5px;line-height:1.2}body.touchui #panel[data-kind="ach"] .ach .ds{font-size:11px}body.touchui #panel[data-kind="ach"] .ach .abar{margin:3px 0 1px}
+body.touchui #panel[data-kind="album"] .pfgrid2{display:grid;grid-template-columns:1fr 1fr;gap:0 10px;align-items:start}body.touchui #panel[data-kind="album"] .pfgrid2 .albgrid{grid-template-columns:repeat(6,minmax(0,1fr))}
+body.touchui #panel[data-kind="buildguide"] .bgcard.bgtwo{display:grid;grid-template-columns:1fr 1fr;gap:0 14px;align-items:start}body.touchui #panel[data-kind="buildguide"] .bgtwo .bgroute{margin:4px 0}body.touchui #panel[data-kind="buildguide"] .bgtwo .bgjob canvas,body.touchui #panel[data-kind="buildguide"] .bgtwo .bgjob img{max-height:96px}}
+/* (v2.3.41, user request) store item pictures as big as the Library cards (42 px) when the list is on the right */
+#panel.pftwo[data-kind="shop"] .pfr .row>.ico{width:42px!important;height:42px!important;flex:0 0 42px}#panel.pftwo[data-kind="shop"] .pfr .row>.ico img,#panel.pftwo[data-kind="shop"] .pfr .row>.ico canvas{width:38px!important;height:38px!important}
+/* (v2.3.41, user request) Sigil Forge sideways: short chips and rows */
+#panel.pftwo[data-kind="fuse"] .sigsort .btn.small{min-height:28px;padding:3px 10px;font-size:12px}#panel.pftwo[data-kind="fuse"] .sigsort .chips{gap:4px;margin:3px 0}#panel.pftwo[data-kind="fuse"] .pfl>.row{padding:4px 8px;margin:3px 0;min-height:0}#panel.pftwo[data-kind="fuse"] .pfl>.row .ds{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#panel.pftwo[data-kind="fuse"] .pfl>.row .btn{min-height:34px}#panel.pftwo[data-kind="fuse"] .pfl,#panel.pftwo[data-kind="fuse"] .pfl>.row .grow{min-width:0}
 /* (v2.3.18, user request) storage rows (and the bag, v2.3.20) as short as the store's */
 #panel:is([data-kind="storage"],[data-kind="items"]) .row .wtln{display:none!important}
 body.touchui #panel:is([data-kind="storage"],[data-kind="items"]) .row{padding:4px 8px;margin:4px 0;gap:8px;min-height:0}body.touchui #panel:is([data-kind="storage"],[data-kind="items"]) .row .ico.img{width:32px;height:32px;border-radius:7px}
