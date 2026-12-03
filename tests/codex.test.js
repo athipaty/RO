@@ -33,7 +33,7 @@ module.exports = async t => {
       const allW = panel.querySelectorAll('.gxcard').length; PANEL_ACTS.gxjob('ranger');
       const rW = [...panel.querySelectorAll('.gxcard .nm')].map(n => Object.values(ITEMS).find(it => it.name === n.textContent));
       const jobOk = !!panel.querySelector('[data-act="gxjob"][data-arg="ranger"].on') && rW.length > 0 && rW.length < allW && rW.every(it => it && CLASSES.ranger.weapons.includes(it.wt));
-      PANEL_ACTS.gxslot('armor'); const armorAll = panel.querySelectorAll('.gxcard').length; PANEL_ACTS.gxjob('all'); const jobArmor = armorAll === panel.querySelectorAll('.gxcard').length && armorAll > 0;
+      PANEL_ACTS.gxslot('armor'); const armorAll = panel.querySelectorAll('.gxcard').length, jobHidden = !panel.querySelector('[data-act="gxjob"]'); PANEL_ACTS.gxjob('all'); const jobArmor = armorAll === panel.querySelectorAll('.gxcard').length && armorAll > 0 && jobHidden;
       PANEL_ACTS.gxslot('all'); PANEL_ACTS.gxsrc('drop');
       PANEL_ACTS.cxtab('sig'); PANEL_ACTS.cxslot('all'); PANEL_ACTS.cxab('str'); const showRow = !!panel.querySelector('[data-act=cxsgear][data-arg="1"]'); PANEL_ACTS.cxsgear(1);
       const sgc = [...panel.querySelectorAll('.gxcard')], gvals = sgc.map(c => +((c.querySelector('.cxon') || {}).textContent || '').replace(/[^\d-]/g, ''));
@@ -42,7 +42,7 @@ module.exports = async t => {
       PANEL_ACTS.cxtab('beast'); const back = /Bestiary:/.test(panel.textContent);
       return { sigGear, sigBack, tabs, total, expect, weaponsOnly, best, atk, first, abc, kept, back, pics, quiet, gearOk, n: gcards.length, expectDrop, byChance, shop, heads, slotsShown, rollNote, jobOk, jobArmor };
     });
-    t.ok(r.jobOk && r.jobArmor, 'the Job filter shows only the weapons that job can use, and every armour');
+    t.ok(r.jobOk && r.jobArmor, 'the Job filter shows only the weapons that job can use, and every armour; the Job row shows only for Weapon');
     t.ok(r.tabs && r.total === r.expect, `the library has a Sigil Codex tab listing every sigil (${r.total} of ${r.expect}; world-boss ones hidden until defeated)`);
     t.ok(r.weaponsOnly, 'the Weapon filter shows only weapon sigils');
     t.ok(r.best, `choosing ATK sorts by the biggest ATK bonus (${r.atk.join(', ')})`);

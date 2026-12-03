@@ -69,8 +69,21 @@ function panelHtmlCut(h){PF.rest=null;if(panelKind!=='library')return h;const id
   // only when the list is the last thing in the window (its closing tag ends the text)
   if(end<idx[idx.length-1]||(tail.match(/<\/div>/g)||[]).length-(tail.match(/<div[ >]/g)||[]).length!==1||h.slice(end+6).trim())return h;
   PF.rest=idx.slice(PF_CHUNK).map((a,i,arr)=>h.slice(a,i+1<arr.length?arr[i+1]:end));return h.slice(0,idx[PF_CHUNK])+'</div>';}
-function panelHtmlDone(){const r=PF.rest;PF.rest=null;if(!r)return;const cards=panel.querySelectorAll('.cxcard, .bxcard');const l=cards.length?cards[cards.length-1].parentNode:null;if(l)l._pfRest=r;}
-function pfMore(){let added=false;for(const l of pfLists()){const r=l._pfRest;if(!r||!r.length)continue;l.insertAdjacentHTML('beforeend',r.splice(0,PF_CHUNK).join(''));added=true;}return added;}
+// (v2.3.42, user request) the Grand Library no longer freezes: it used to draw every monster picture and item icon
+// (hundreds) before showing anything. Now a picture not drawn yet starts as a see-through dot and is drawn a few at a
+// time, the ones on screen first, while the game keeps running.
+const PF_GIF='data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7',PF_PIC={done:new Set(),busy:false,mob:null,item:null};
+if(typeof mobPicURL==='function'){PF_PIC.mob=mobPicURL;mobPicURL=function(id){if(panelKind==='library'&&MOBS[id]&&!PF_PIC.done.has('m:'+id)&&!(typeof QPIC!=='undefined'&&QPIC['m:'+id]))return PF_GIF+'#pfm:'+id;PF_PIC.done.add('m:'+id);return PF_PIC.mob.apply(this,arguments);};}
+if(typeof itemIconURL==='function'){PF_PIC.item=itemIconURL;itemIconURL=function(id){if(panelKind==='library'&&ITEMS[id]&&!PF_PIC.done.has('i:'+id)&&!(typeof ICON_CACHE!=='undefined'&&ICON_CACHE[id]))return PF_GIF+'#pfi:'+id;PF_PIC.done.add('i:'+id);return PF_PIC.item.apply(this,arguments);};}
+function pfPicURL(k){const id=k.slice(2);PF_PIC.done.add(k);return k[0]==='m'?PF_PIC.mob(id):PF_PIC.item(id);}
+function pfPics(){if(PF_PIC.busy)return;PF_PIC.busy=true;requestAnimationFrame(function step(){
+  const imgs=[...document.querySelectorAll('img[src*="#pf"]')];if(!imgs.length){PF_PIC.busy=false;return;}
+  const vh=innerHeight,on=imgs.filter(i=>{const r=i.getBoundingClientRect();return r.bottom>-50&&r.top<vh+200&&r.width>0;}),todo=on.length?on:imgs,t=performance.now();
+  for(const im of todo){const k=im.getAttribute('src').split('#pf')[1];let u='';try{u=pfPicURL(k);}catch(e){}
+    for(const o of document.querySelectorAll('img[src$="#pf'+k+'"]'))o.src=u||'';if(performance.now()-t>8)break;}
+  requestAnimationFrame(step);});}
+function panelHtmlDone(){pfPics();const r=PF.rest;PF.rest=null;if(!r)return;const cards=panel.querySelectorAll('.cxcard, .bxcard');const l=cards.length?cards[cards.length-1].parentNode:null;if(l)l._pfRest=r;}
+function pfMore(){let added=false;for(const l of pfLists()){const r=l._pfRest;if(!r||!r.length)continue;l.insertAdjacentHTML('beforeend',r.splice(0,PF_CHUNK).join(''));added=true;}if(added)pfPics();return added;}
 const pfBox=()=>panel.querySelector('.pfr')||panel;
 // fill in until the place you were at (or the bottom of the screen) is drawn
 function pfFill(want){const box=pfBox();let n=0;while(n++<20&&box.scrollHeight-box.clientHeight<want+box.clientHeight&&pfMore());}
