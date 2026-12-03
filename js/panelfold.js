@@ -76,7 +76,8 @@ addEventListener('resize',()=>{if(panelKind&&P)setTimeout(()=>{try{refreshPanel(
 #panel.pftwo .pfl .say{font-size:12px}
 #panel.pftwo .pfr>.pfjob{position:sticky;top:0;z-index:3;margin:0 0 6px;padding:4px 4px 6px;background:linear-gradient(#1a2236 85%,rgba(26,34,54,0));display:block}
 /* (v2.3.21, user request) no gap above the pinned slot bar: the list runs up to the top edge */
-#panel.pftwo[data-kind="library"]>.pfr{margin-top:-18px!important;padding-top:0}
+body.touchui #panel.npcfull.pftwo[data-kind="library"]{padding-top:0!important}#panel.pftwo[data-kind="library"]>.pfr{padding-top:0}#panel.pftwo[data-kind="library"]>.pfl{padding-top:calc(max(12px,env(safe-area-inset-top)) + 6px)}
+#panel.pftwo[data-kind="library"] .pfr>.pfjob{background:#141b2b;box-shadow:0 4px 8px rgba(0,0,0,.45);padding-top:calc(max(6px,env(safe-area-inset-top)) + 2px)}
 #panel.pftwo .pfr>.pfjob .cxlbl{display:none}
 /* (v2.3.21) the Library's open filters on the left: label above, small chips, no numbers */
 #panel.pftwo[data-kind="library"] .pfl>.say{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-bottom:8px}
