@@ -14,7 +14,8 @@ const PF_MQ=matchMedia('(orientation: landscape) and (max-height: 520px)');
 const pfSide=()=>pfPhone()&&PF_MQ.matches;
 // (v2.3.30, user request) most townsfolk windows split too: who they are and what they say on the left, what you can do on the right.
 // The value says where the right side starts (the first part that matches).
-const PF_START={smith:'h3',job:'h3',stables:'h3',palace:'.pallist',alchemy:'.row',awaken:'.row',fuse:'.fusetray ~ .sub',gemcut:'.wardtop ~ *'}; // the Waystation and Stylist already lay out sideways on their own
+const PF_START={smith:k=>{const h=k.filter(e=>e.tagName==='H3');const r=h.find(e=>/refine|ตีบวก/i.test(e.textContent));return r||h[h.length-1];}, // (v2.3.35, user request) Materials and Re-smelt on the left, Refine on the right
+  job:'h3',stables:'h3',palace:'.pallist',alchemy:'.row',awaken:'.row',fuse:'.fusetray ~ .sub',gemcut:'.wardtop ~ *',craft:'h3.fsec, .row, p.muted'}; // the Waystation and Stylist already lay out sideways on their own
 const PF_TWO=['shop','library',...Object.keys(PF_START)];
 function pfFold(){
   // (v2.3.21, user request) the Library sideways has room: Job, Source, Ability and Sort stay open on the left
@@ -31,7 +32,7 @@ function pfFold(){
   // the open row's choices come right under the buttons
   if(openRow)bar.insertAdjacentElement('afterend',openRow);}
 function pfTwo(){if(!pfSide()||!PF_TWO.includes(panelKind)){panel.classList.remove('pftwo');return;}
-  const kids=[...panel.children];let start=kids.findIndex(e=>e.matches(PF_START[panelKind]||'.row, .cxlist, .gxlist, .bxlist, p.muted, .cards, .bxgrid'));
+  const kids=[...panel.children];const ps=PF_START[panelKind];let start=typeof ps==='function'?kids.indexOf(ps(kids)):kids.findIndex(e=>e.matches(ps||'.row, .cxlist, .gxlist, .bxlist, p.muted, .cards, .bxgrid'));
   if(start<0){panel.classList.remove('pftwo');return;}
   // a section heading right before the list ("Weapon 4") goes with it, on the right
   while(start>0&&kids[start-1].matches('h3.fsec'))start--;
@@ -103,7 +104,7 @@ addEventListener('resize',()=>{if(panelKind&&P)setTimeout(()=>{try{refreshPanel(
 #panel.pftwo[data-kind="library"] .pfl>.cxrow .cxchips{gap:4px}#panel.pftwo[data-kind="library"] .pfl>.cxrow .cxchip{padding:3px 8px;min-height:26px;font-size:11.5px}#panel.pftwo[data-kind="library"] .pfl>.cxrow .cxchip>span{display:none}#panel.pftwo .pfr>.pfjob .cxchips{display:flex;flex-wrap:nowrap;gap:4px;overflow-x:auto;scrollbar-width:none;overscroll-behavior-x:contain}#panel.pftwo .pfr>.pfjob .cxchips::-webkit-scrollbar{display:none}
 #panel.pftwo>.pfl{min-width:0;overflow-x:hidden}#panel.pftwo .pfl h2{font-size:22px}
 /* (v2.3.10, user request) the store's buttons without counts: Use, Equip, Weapon, Warden... */
-#panel[data-kind="shop"] h3.fsec span.muted,#panel[data-kind="shop"] [data-act="shopcat"] span.muted,#panel[data-kind="shop"] .cxchip>span{display:none}
+#panel[data-kind="craft"] h3.fsec span.muted,#panel[data-kind="shop"] h3.fsec span.muted,#panel[data-kind="shop"] [data-act="shopcat"] span.muted,#panel[data-kind="shop"] .cxchip>span{display:none}
 /* (v2.3.10, user request) store rows on phones: no weight line, and shorter */
 #panel[data-kind="shop"] .row .wtln{display:none!important}
 body.touchui #panel[data-kind="shop"] .row{padding:4px 8px;margin:4px 0;gap:8px;min-height:0}
@@ -137,17 +138,24 @@ body.touchui #panel[data-kind="library"] .gxcard .gxsrc .grow{display:flex;flex-
 body.touchui #panel[data-kind="job"] .row{padding:4px 8px;margin:4px 0;gap:8px;min-height:0}body.touchui #panel[data-kind="job"] .row .cmi{width:32px;height:32px;border-radius:7px}body.touchui #panel[data-kind="job"] .row .cmi img{width:24px;height:24px}body.touchui #panel[data-kind="job"] .row .cmi b{font-size:9px;bottom:-4px}
 body.touchui #panel[data-kind="job"] .row .nm{font-size:13.5px;line-height:1.2}body.touchui #panel[data-kind="job"] .row .ds{font-size:11px;line-height:1.25;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
 body.touchui #panel[data-kind="job"] .row .btn.small{min-height:32px;padding:4px 12px}body.touchui #panel[data-kind="job"] .row.bty .ds{-webkit-line-clamp:2}
-/* (v2.3.32, user request) Alchemist rows shorter: smaller elixir, ingredients and button */
-body.touchui #panel[data-kind="alchemy"] .row{padding:5px 8px;margin:4px 0;gap:8px;min-height:0}body.touchui #panel[data-kind="alchemy"] .row>.ico.img{width:32px;height:32px;border-radius:7px}
-body.touchui #panel[data-kind="alchemy"] .row .nm{font-size:13.5px;line-height:1.2}body.touchui #panel[data-kind="alchemy"] .row .ds{font-size:11px;line-height:1.25;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
-body.touchui #panel[data-kind="alchemy"] .row .cms{margin-top:3px;gap:7px}body.touchui #panel[data-kind="alchemy"] .row .cmi{width:30px;height:30px;border-radius:7px}body.touchui #panel[data-kind="alchemy"] .row .cmi img{width:22px;height:22px}body.touchui #panel[data-kind="alchemy"] .row .cmi b{font-size:9px;bottom:-4px}
-body.touchui #panel[data-kind="alchemy"] .row .btn.small{min-height:32px;padding:4px 12px}
+/* (v2.3.36, user request) the Forge: filters on the left without counts */
+#panel.pftwo[data-kind="craft"] .pfl :is(.cxchip,.ftabs .cxchip,.gjrow button)>span{display:none}#panel.pftwo[data-kind="craft"] .pfl .gjrow,#panel.pftwo[data-kind="craft"] .pfl .ftabs{flex-wrap:wrap;gap:4px}#panel.pftwo[data-kind="craft"] .pfl .cxchip{padding:3px 8px;min-height:26px;font-size:11.5px}
+/* (v2.3.32, user request) Alchemist rows shorter (and the Forge's, v2.3.36): smaller elixir, ingredients and button */
+body.touchui #panel:is([data-kind="alchemy"],[data-kind="craft"]) .row{padding:5px 8px;margin:4px 0;gap:8px;min-height:0}body.touchui #panel:is([data-kind="alchemy"],[data-kind="craft"]) .row>.ico.img{width:32px;height:32px;border-radius:7px}
+body.touchui #panel:is([data-kind="alchemy"],[data-kind="craft"]) .row .nm{font-size:13.5px;line-height:1.2}body.touchui #panel:is([data-kind="alchemy"],[data-kind="craft"]) .row .ds{font-size:11px;line-height:1.25;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
+body.touchui #panel:is([data-kind="alchemy"],[data-kind="craft"]) .row .cms{margin-top:3px;gap:7px}body.touchui #panel:is([data-kind="alchemy"],[data-kind="craft"]) .row .cmi{width:30px;height:30px;border-radius:7px}body.touchui #panel:is([data-kind="alchemy"],[data-kind="craft"]) .row .cmi img{width:22px;height:22px}body.touchui #panel:is([data-kind="alchemy"],[data-kind="craft"]) .row .cmi b{font-size:9px;bottom:-4px}
+body.touchui #panel:is([data-kind="alchemy"],[data-kind="craft"]) .row .btn.small{min-height:32px;padding:4px 12px}
 /* (v2.3.34, user request) Dye & Wardrobe sideways: the hero and the five tabs on the left, colours and the Buy bar on the right */
 #panel.pftwo[data-kind="gemcut"] .pfl>.say{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:12px}
 #panel.pftwo[data-kind="gemcut"] .wardtop{flex-direction:row;align-items:flex-start;gap:8px;margin:4px 0}#panel.pftwo[data-kind="gemcut"] .wcv canvas{width:118px;height:130px}#panel.pftwo[data-kind="gemcut"] .wturn .btn{padding:3px 8px;min-height:30px}
 #panel.pftwo[data-kind="gemcut"] .wtabs{grid-template-columns:1fr;gap:4px;flex:1;min-width:0}#panel.pftwo[data-kind="gemcut"] .wtab{padding:4px 8px;min-height:32px;font-size:12.5px;flex-direction:row;gap:6px}
 #panel.pftwo[data-kind="gemcut"] .pfr{display:flex;flex-direction:column}#panel.pftwo[data-kind="gemcut"] .pfr>.ds{margin-top:2px}#panel.pftwo[data-kind="gemcut"] .wsws{grid-template-columns:repeat(auto-fill,minmax(58px,1fr));gap:6px;margin:6px 0}
 #panel.pftwo[data-kind="gemcut"] .wbar{margin:auto 0 0;padding:6px 8px}
+/* (v2.3.35, user request) Brannoc the Smith: shorter rows */
+body.touchui #panel[data-kind="smith"] .row{padding:4px 8px;margin:4px 0;gap:8px;min-height:0}body.touchui #panel[data-kind="smith"] .row>.ico.img{width:32px;height:32px;border-radius:7px}
+body.touchui #panel[data-kind="smith"] .row .nm{font-size:13.5px;line-height:1.2}body.touchui #panel[data-kind="smith"] .row .ds{font-size:11px;line-height:1.25}body.touchui #panel[data-kind="smith"] .row .btn.small{min-height:32px;padding:4px 12px}
+#panel.pftwo[data-kind="smith"] .pfl .row .ds{display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}body.touchui #panel[data-kind="smith"] .arbox.oreno{font-size:11.5px;padding:6px 8px;margin:4px 0}body.touchui #panel[data-kind="smith"] h3{margin:8px 0 4px}body.touchui #panel[data-kind="smith"] .sub{margin:0 0 4px}
+body.touchui #panel[data-kind="smith"] .row .cmi{width:30px;height:30px}body.touchui #panel[data-kind="smith"] .row .cmi img{width:22px;height:22px}
 /* (v2.3.18, user request) storage rows (and the bag, v2.3.20) as short as the store's */
 #panel:is([data-kind="storage"],[data-kind="items"]) .row .wtln{display:none!important}
 body.touchui #panel:is([data-kind="storage"],[data-kind="items"]) .row{padding:4px 8px;margin:4px 0;gap:8px;min-height:0}body.touchui #panel:is([data-kind="storage"],[data-kind="items"]) .row .ico.img{width:32px;height:32px;border-radius:7px}
