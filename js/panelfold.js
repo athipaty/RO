@@ -78,6 +78,11 @@ body.touchui #panel[data-kind="shop"] .row .ico.img{width:32px;height:32px;borde
 body.touchui #panel[data-kind="shop"] .row .nm{font-size:13.5px;line-height:1.2}
 body.touchui #panel[data-kind="shop"] .row .ds{font-size:11px;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 body.touchui #panel[data-kind="shop"] .row .btn.small{min-height:32px;padding:4px 12px}
+/* (v2.3.13, user request) Sell tab rows as short: the loot's use icons and the sigil slots in one small line */
+body.touchui #panel[data-kind="shop"] .row .iurow{flex-wrap:nowrap;overflow:hidden;max-height:19px;gap:2px;margin-top:2px}
+body.touchui #panel[data-kind="shop"] .row .iup{width:18px;height:18px;border-radius:4px;flex:none}body.touchui #panel[data-kind="shop"] .row .iup img{width:16px;height:16px}
+body.touchui #panel[data-kind="shop"] .row .iumore{font-size:10px;flex:none}
+body.touchui #panel[data-kind="shop"] .row .sigstrip{margin-top:2px;gap:2px}body.touchui #panel[data-kind="shop"] .row .sigslot{width:16px!important;height:16px!important;border-radius:4px}body.touchui #panel[data-kind="shop"] .row .sigslot img{width:14px!important;height:14px!important}
 /* (v2.3.9, user request) sideways: Buy · gold and weight in the middle · Sell at the right */
 #panel.pftwo .pfl .tabs:has(.shopstat){flex-wrap:nowrap;align-items:center}
 #panel.pftwo .pfl .tabs .shopstat{flex:1 1 auto!important;order:2;min-width:0;margin:0 6px!important;display:flex!important;flex-direction:column;align-items:center;text-align:center!important}
