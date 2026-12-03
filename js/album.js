@@ -48,3 +48,12 @@ PANEL_ACTS.albback=()=>{const f=albFrom;albFrom=null;if(f)openPanel(f.k,f.a);els
 // leaving the album any other way forgets where it came from
 {const _cpA=closePanel;closePanel=function(){if(panelKind==='album')albFrom=null;return _cpA.apply(this,arguments);};}
 if(typeof chatCommand==='function'){const _ccAl=chatCommand;chatCommand=function(k,arg){if(k==='album'){openPanel('album');return true;}return _ccAl.apply(this,arguments);};}
+
+// (v2.3.17, user request) shorter album pages on phones: title and bonus on one line, six small cells in a row
+{const st=document.createElement('style');st.textContent=`
+body.touchui #panel[data-kind="album"] .albpage{padding:6px 8px;margin:5px 0}
+body.touchui #panel[data-kind="album"] .albhead .grow{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 10px}body.touchui #panel[data-kind="album"] .albhead .nm{font-size:13.5px}body.touchui #panel[data-kind="album"] .albhead .ds{font-size:11.5px}
+body.touchui #panel[data-kind="album"] .albgrid{grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;margin-top:4px}
+body.touchui #panel[data-kind="album"] .albcell{padding:3px 2px;gap:1px;font-size:9.5px;min-width:0}body.touchui #panel[data-kind="album"] .albcell>span:last-child{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+body.touchui #panel[data-kind="album"] .albq{width:20px;height:20px;font-size:11px}body.touchui #panel[data-kind="album"] .albcell .ico{width:22px!important;height:22px!important}body.touchui #panel[data-kind="album"] .albcell .ico img{width:20px!important;height:20px!important}
+body.touchui #panel[data-kind="album"] .sub{font-size:11.5px;line-height:1.3}@media (min-width:600px){body.touchui #panel[data-kind="album"] .albgrid{grid-template-columns:repeat(9,minmax(0,1fr))}}`;document.head.appendChild(st);}
