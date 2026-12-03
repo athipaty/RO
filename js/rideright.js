@@ -67,3 +67,7 @@ body.touchui #menuBtn.mopen{border-color:#f0b54a!important}`;document.head.appen
     if(!m.querySelector('.mx')){const x=document.createElement('b');x.className='mx';x.textContent='✕';m.appendChild(x);}
     m.classList.toggle('mopen',d.classList.contains('open'));};
   const d=document.getElementById('dock');if(d)new MutationObserver(sync).observe(d,{attributes:true,attributeFilter:['class']});sync();}
+// (v2.3.18, user request) the title / login screen shows none of the in-game buttons or cards
+{const st=document.createElement('style');st.textContent=`body.ontitle :is(#rideR,#menuR,#menuBtn,#tutCard,#netBar,#dock){display:none!important}`;document.head.appendChild(st);
+  const t=()=>{const on=typeof running==='undefined'||!running;if(document.body.classList.contains('ontitle')!==on)document.body.classList.toggle('ontitle',on);};
+  t();setInterval(t,200);}
