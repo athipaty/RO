@@ -78,7 +78,7 @@ function dgBless(min){P.blessUntil=Math.max(Date.now(),P.blessUntil||0)+min*6000
 function dgRadiant(){if(typeof radId!=='function')return null;const pool=Object.values(MOBS).filter(m=>m.sig&&!m.world&&ITEMS[radId(m.id+'_sig')]).map(m=>({m,d:Math.abs(m.lv-dgL())})).sort((a,b)=>a.d-b.d).slice(0,8);
   if(!pool.length)return null;const out=radId(pool[Math.floor(Math.random()*pool.length)].m.id+'_sig');giveItem(out,1);return ITEMS[out].name;}
 const LOGIN_GIFTS=[
-  {t:()=>{const [h,n]=dgHeal();return `${dgN(n)} ${ITEMS[h].name}s + ${dgN(5)} Blue Tonics`;},g:()=>{const [h,n]=dgHeal();giveItem(h,dgN(n));giveItem('blue',dgN(5));},i:()=>dgHeal()[0]},
+  {t:()=>{const [h,n]=dgHeal();return typeof LANG!=='undefined'&&LANG==='th'?`${ITEMS[h].name} ${dgN(n)} ขวด + ${ITEMS.blue.name} ${dgN(5)} ขวด`:`${dgN(n)} ${ITEMS[h].name}s + ${dgN(5)} Blue Tonics`;},g:()=>{const [h,n]=dgHeal();giveItem(h,dgN(n));giveItem('blue',dgN(5));},i:()=>dgHeal()[0]},
   {t:()=>`${fmt(dgGold(100,500))} gold`,g:()=>{P.gold+=dgGold(100,500);},gold:1},
   {t:()=>'Daily Blessing: +25% EXP for 1 hour',g:()=>{dgBless(60);},gl:'✦'},
   {t:()=>`${dgN(3)} Ember Ore + ${dgN(3)} Glintstone`,g:()=>{giveItem('emberore',dgN(3));giveItem('glintstone',dgN(3));},i:'glintstone'},
