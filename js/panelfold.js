@@ -66,6 +66,9 @@ addEventListener('resize',()=>{if(panelKind&&P)setTimeout(()=>{try{refreshPanel(
 #panel.pftwo>.pfr,#panel.pftwo>.pfl{width:auto!important;max-width:none!important;justify-self:stretch!important}#panel.pftwo>.pfr{margin:0 44px 0 0!important}#panel.pftwo .pfr .bxlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));margin-top:0}
 #panel.pftwo>.sheetgrip{position:absolute;top:6px;left:50%;transform:translateX(-50%)}#panel.pftwo>.x{position:absolute;z-index:2}
 #panel.pftwo .pfl .say{font-size:12px}
-#panel.pftwo .pfl .tabs{flex-wrap:wrap}
-#panel.pftwo .pfl .tabs .shopstat{flex:1 0 100%!important;order:9;margin:2px 0 0!important;display:flex!important;align-items:center;gap:10px;justify-content:flex-start!important;text-align:left!important}
+/* (v2.3.9, user request) sideways: Buy · gold and weight in the middle · Sell at the right */
+#panel.pftwo .pfl .tabs:has(.shopstat){flex-wrap:nowrap;align-items:center}
+#panel.pftwo .pfl .tabs .shopstat{flex:1 1 auto!important;order:2;min-width:0;margin:0 6px!important;display:flex!important;flex-direction:column;align-items:center;text-align:center!important}
+#panel.pftwo .pfl .tabs .shopstat *{text-align:center!important;margin-left:auto!important;margin-right:auto!important}
+#panel.pftwo .pfl .tabs [data-arg="sell"]{order:3}
 #panel.pftwo .pfl .gjrow{display:block}#panel.pftwo .pfl .gjrow .cxlbl{display:block;margin-bottom:4px}`;document.head.appendChild(st);}

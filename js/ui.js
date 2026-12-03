@@ -247,7 +247,7 @@ function refreshPanel(){
       if(!P.inv.length)h+=`<p class="muted">Nothing to sell.</p>`;
       const sellRow=([e,i])=>{const it=ITEMS[e.id];return `<div class="row">${icon(it)}<div class="grow"><div class="nm" style="color:${rarityCol(e.id)}">${itemName(e)}${e.n!==undefined?` <span class="muted">×${e.n}</span>`:''}</div>${typeof itemUsesHtml==='function'?itemUsesHtml(e.id):''}${sellSigHtml(e)}${wtLine(e)}</div><span class="gold">${fmt((typeof sellValueOf==='function'?sellValueOf(e):sellValue(e.id)))}</span><button class="btn small" data-act="sell" data-arg="${i}">Sell</button>${e.n>1?`<button class="btn small" data-act="sellstack" data-arg="${i}" title="Sell all ${e.n} for ${fmt((typeof sellValueOf==='function'?sellValueOf(e):sellValue(e.id))*e.n)} gold">Sell all</button>`:''}</div>`;};
       const mine=P.inv.map((e,i)=>[e,i]).filter(([e])=>itemCat(e.id)===shopCat);
-      if(shopCat==='equip'){const [jh,jl]=typeof gearJobFilter==='function'?gearJobFilter(mine,([e])=>e.id):['',mine];h+=jh+gearTabsHtml(jl,([e])=>ITEMS[e.id].type,sellRow,null);}else h+=mine.map(sellRow).join('');}
+      if(shopCat==='equip'){h+=gearTabsHtml(mine,([e])=>ITEMS[e.id].type,sellRow,null);} /* (v2.3.9, user request) selling needs no Job filter: every piece you carry shows */else h+=mine.map(sellRow).join('');}
   }
   else if(panelKind==='job'){
     h+=`<h2>Guild Hall</h2>`;
