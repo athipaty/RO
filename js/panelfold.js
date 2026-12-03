@@ -15,10 +15,16 @@ const pfSide=()=>pfPhone()&&PF_MQ.matches;
 // (v2.3.30, user request) most townsfolk windows split too: who they are and what they say on the left, what you can do on the right.
 // The value says where the right side starts (the first part that matches).
 const PF_START={smith:k=>{const h=k.filter(e=>e.tagName==='H3');const r=h.find(e=>/refine|ตีบวก/i.test(e.textContent));return r||h[h.length-1];}, // (v2.3.35, user request) Materials and Re-smelt on the left, Refine on the right
-  job:k=>k.find(e=>!e.matches('h2, .say, .sheetgrip, .x')),stables:'h3',palace:'.pallist',alchemy:'.row',awaken:'.row',fuse:'.fusetray ~ .sub',gemcut:'.wardtop ~ *',craft:'h3.fsec, .row, p.muted',status:k=>{const g=k.find(e=>e.classList.contains('stgrid'));const i=k.indexOf(g);return i>=0?k[i+1]:null;},quests:pfHalf,settings:pfHalf}; // the Waystation and Stylist already lay out sideways on their own
+  job:k=>k.find(e=>!e.matches('h2, .say, .sheetgrip, .x')),stables:'h3',palace:'.pallist',alchemy:'.row',awaken:'.row',fuse:'.fusetray ~ .sub',gemcut:'.wardtop ~ *',craft:'h3.fsec, .row, p.muted',status:k=>{const g=k.find(e=>e.classList.contains('stgrid'));const i=k.indexOf(g);return i>=0?k[i+1]:null;},quests:pfHalf,settings:pfHalf,today:pfHalf}; // the Waystation and Stylist already lay out sideways on their own
 // (v2.3.38, user request) Status, Quests and Settings: split at the section heading nearest the middle, so both sides are about as tall
 function pfHalf(k){k=k.filter(e=>e.id!=='winTabs'&&!e.matches('.sheetgrip, .x'));const hs=k.map(e=>e.offsetHeight),tot=hs.reduce((a,b)=>a+b,0);let acc=0,best=null,bd=1e9;
   k.forEach((e,i)=>{if(e.tagName==='H3'&&i>0){const d=Math.abs(acc-tot/2);if(d<bd){bd=d;best=e;}}acc+=hs[i];});return best;}
+// (v2.3.39, user request) sideways: the Sigil album shows its pages two by two, and each Build guide card splits into
+// the route and stats (left) and the skills and gear (right). Achievements go two by two through CSS.
+function pfWide(){
+  if(panelKind==='album'){const pages=[...panel.querySelectorAll(':scope > .albpage')];if(pages.length>1){const g=document.createElement('div');g.className='pfgrid2';pages[0].before(g);pages.forEach(p=>g.appendChild(p));}}
+  if(panelKind==='buildguide')for(const c of panel.querySelectorAll('.bgcard')){const k=[...c.children];if(k.length<6)continue;const L=document.createElement('div'),R=document.createElement('div');L.className='bgL';R.className='bgR';
+    const cut=k.findIndex(e=>e.classList.contains('bgskills'));const at=cut>0?cut-1:5;k.forEach((e,i)=>(i<at?L:R).appendChild(e));c.append(L,R);c.classList.add('bgtwo');}}
 const PF_LEFT={job:/^(Loadouts|Retraining|ชุดตั้งค่า|ฝึกใหม่)/}; // Guild Hall: Loadouts and Retraining on the left
 const PF_TWO=['shop','library',...Object.keys(PF_START)];
 function pfFold(){
@@ -74,7 +80,7 @@ panel.addEventListener('scroll',ev=>{const box=ev.target;if(box!==panel&&!box.cl
   // (v2.3.7, user request) the left side (filters) keeps its place too when you pick a job or a sort
   const oldL=panel.querySelector('.pfl');if(oldL)PF.lscroll=oldL.scrollTop;const pTop=panel.scrollTop;
   const r=_rp.apply(this,arguments);
-  try{if(panelKind&&pfPhone()){pfTwo();pfFold();}else panel.classList.remove('pftwo');
+  try{if(panelKind&&pfPhone()){pfTwo();pfFold();if(pfSide())pfWide();}else panel.classList.remove('pftwo');
     if(!panel.classList.contains('pftwo')&&pTop>0&&pfLists().some(l=>l._pfRest&&l._pfRest.length)){pfFill(pTop);panel.scrollTop=pTop;}
     PF.kind=panelKind+'|'+(typeof shopTab!=='undefined'?shopTab:'');}catch(e){}
   return r;};}
@@ -168,6 +174,10 @@ body.touchui #panel[data-kind="smith"] .row .cmi{width:30px;height:30px}body.tou
 @media (orientation:landscape) and (max-height:520px){body.touchui #panel[data-kind="storage"] .row:not(.cartoffer){padding:2px 8px!important;margin:3px 0!important;gap:8px}body.touchui #panel[data-kind="storage"] .row .ico.img{width:26px!important;height:26px!important}body.touchui #panel[data-kind="storage"] .row .nm{font-size:13px}body.touchui #panel[data-kind="storage"] .row .btn.small{min-height:28px!important;padding:2px 12px!important}body.touchui #panel[data-kind="storage"] .row.cartoffer{padding:4px 8px;margin:4px 0}body.touchui #panel[data-kind="storage"] .row.cartoffer .ds{display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden;font-size:11px}body.touchui #panel[data-kind="storage"] h3{margin:6px 0 4px}body.touchui #panel[data-kind="storage"] .tbtns .btn,body.touchui #panel[data-kind="storage"] h3+.btn{min-height:30px}body.touchui #panel[data-kind="storage"] .say{font-size:12px}}
 /* (v2.3.38, user request) Status sideways: one stat column on the left, shorter stat rows */
 #panel.pftwo[data-kind="status"] .stgrid{display:block}#panel.pftwo[data-kind="status"] .pfr>.cbcol{margin-bottom:6px}#panel.pftwo[data-kind="status"] .st{padding:3px 8px;min-height:0;margin:3px 0}#panel.pftwo[data-kind="status"] .st .btn{min-height:30px}#panel.pftwo[data-kind="status"] .statauto{padding:6px 8px;margin-bottom:4px}
+/* (v2.3.39, user request) Achievements, Sigil album and Build guide sideways */
+@media (orientation:landscape) and (max-height:520px){body.touchui #panel[data-kind="ach"] .achlist{display:grid;grid-template-columns:1fr 1fr;gap:4px 10px}body.touchui #panel[data-kind="ach"] .ach{padding:4px 8px;margin:0;min-height:0}body.touchui #panel[data-kind="ach"] .ach .nm{font-size:12.5px;line-height:1.2}body.touchui #panel[data-kind="ach"] .ach .ds{font-size:11px}body.touchui #panel[data-kind="ach"] .ach .abar{margin:3px 0 1px}
+body.touchui #panel[data-kind="album"] .pfgrid2{display:grid;grid-template-columns:1fr 1fr;gap:0 10px;align-items:start}body.touchui #panel[data-kind="album"] .pfgrid2 .albgrid{grid-template-columns:repeat(6,minmax(0,1fr))}
+body.touchui #panel[data-kind="buildguide"] .bgcard.bgtwo{display:grid;grid-template-columns:1fr 1fr;gap:0 14px;align-items:start}body.touchui #panel[data-kind="buildguide"] .bgtwo .bgroute{margin:4px 0}body.touchui #panel[data-kind="buildguide"] .bgtwo .bgjob canvas,body.touchui #panel[data-kind="buildguide"] .bgtwo .bgjob img{max-height:96px}}
 /* (v2.3.18, user request) storage rows (and the bag, v2.3.20) as short as the store's */
 #panel:is([data-kind="storage"],[data-kind="items"]) .row .wtln{display:none!important}
 body.touchui #panel:is([data-kind="storage"],[data-kind="items"]) .row{padding:4px 8px;margin:4px 0;gap:8px;min-height:0}body.touchui #panel:is([data-kind="storage"],[data-kind="items"]) .row .ico.img{width:32px;height:32px;border-radius:7px}
