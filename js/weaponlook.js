@@ -122,7 +122,8 @@ drawItemIcon=function(g,id){const it=ITEMS[id];
   it.id=id;const L=wlLook(id,it),t=tierOf(it),n=it.name||id;g.save();g.lineJoin='round';g.lineCap='round';
   // a soft glow behind top weapons
   if(t>=3){const gr=g.createRadialGradient(16,16,2,16,16,15);gr.addColorStop(0,L.accent+'66');gr.addColorStop(1,L.accent+'00');g.fillStyle=gr;g.fillRect(0,0,32,32);}
-  if(it.wt==='bow')wlBow(g,L,n,t);
+  // (v2.3.55, user request) bows lie on the same diagonal as the Aurel Warbow (js/gearart.js), not upright
+  if(it.wt==='bow'){g.translate(16,16);g.rotate(Math.PI/4);g.scale(-.94,.94);g.translate(-16,-16);wlBow(g,L,n,t);}
   else{g.translate(16,16);g.rotate(-Math.PI/4);({axe:wlAxe,sword:wlSword,dagger:wlDagger,mace:wlMace,wand:wlWand})[it.wt](g,L,n,t);}
   g.restore();};
 for(const k in ICON_CACHE)delete ICON_CACHE[k];for(const k in ICON_CANVAS)delete ICON_CANVAS[k];
