@@ -65,7 +65,7 @@ addEventListener('resize',()=>{if(panelKind&&P)setTimeout(()=>{try{refreshPanel(
 #panel.pftwo:not([hidden]){display:grid!important;grid-template-columns:minmax(230px,38%) minmax(0,1fr);grid-template-rows:minmax(0,1fr);gap:0 12px;overflow:hidden!important}
 #panel.pftwo .pfl,#panel.pftwo .pfr{min-height:0;overflow-y:auto;overscroll-behavior:contain;padding-right:2px}
 #panel.pftwo .pfl{grid-column:1;grid-row:1}#panel.pftwo .pfr{grid-column:2;grid-row:1;padding-top:4px}
-#panel.pftwo>.pfr,#panel.pftwo>.pfl{width:auto!important;max-width:none!important;justify-self:stretch!important}#panel.pftwo>.pfr{margin:0 44px 0 0!important}#panel.pftwo .pfr .bxlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));margin-top:0}
+#panel.pftwo>.pfr,#panel.pftwo>.pfl{width:auto!important;max-width:none!important;justify-self:stretch!important}#panel.pftwo>.pfr{margin:0 44px 0 0!important}#panel.pftwo .pfr .bxlist{margin-top:0}
 #panel.pftwo>.sheetgrip{position:absolute;top:6px;left:50%;transform:translateX(-50%)}#panel.pftwo>.x{position:absolute;z-index:2}
 #panel.pftwo .pfl .say{font-size:12px}
 #panel.pftwo>.pfl{min-width:0;overflow-x:hidden}#panel.pftwo .pfl h2{font-size:22px}
@@ -88,4 +88,13 @@ body.touchui #panel[data-kind="shop"] .row .sigstrip{margin-top:2px;gap:2px}body
 #panel.pftwo .pfl .tabs .shopstat{flex:1 1 auto!important;order:2;min-width:0;margin:0 6px!important;display:flex!important;flex-direction:column;align-items:center;text-align:center!important}
 #panel.pftwo .pfl .tabs .shopstat *{text-align:center!important;margin-left:auto!important;margin-right:auto!important}
 #panel.pftwo .pfl .tabs [data-arg="sell"]{order:3}
-#panel.pftwo .pfl .gjrow{display:block}#panel.pftwo .pfl .gjrow .cxlbl{display:block;margin-bottom:4px}`;document.head.appendChild(st);}
+#panel.pftwo .pfl .gjrow{display:block}#panel.pftwo .pfl .gjrow .cxlbl{display:block;margin-bottom:4px}
+/* (v2.3.14, user request) Grand Library cards on phones: shorter */
+body.touchui #panel[data-kind="library"] .bxcard{padding:5px 8px;gap:8px;min-height:0}body.touchui #panel[data-kind="library"] .bxcard>.grow{flex:1 1 auto;min-width:0}body.touchui #panel[data-kind="library"] .bxcard>.btn{margin-left:auto;flex:none}body.touchui #panel[data-kind="library"] .bxcard .bxpic{width:40px;height:40px}
+body.touchui #panel[data-kind="library"] :is(.bxcard,.cxcard) .nm{font-size:13.5px;line-height:1.2}
+body.touchui #panel[data-kind="library"] :is(.bxcard,.cxcard) .ds{font-size:11px;line-height:1.25;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
+body.touchui #panel[data-kind="library"] .cxcard .cxb{font-size:11.5px;line-height:1.25}body.touchui #panel[data-kind="library"] .cxcard:not(.gxcard) .ds{-webkit-line-clamp:2}
+body.touchui #panel[data-kind="library"] .cxcard{padding:5px 8px;gap:8px;margin:4px 0}body.touchui #panel[data-kind="library"] .cxcard .cxmob img{width:34px;height:34px}body.touchui #panel[data-kind="library"] .cxcard .cxmob figcaption{font-size:9.5px}
+body.touchui #panel[data-kind="library"] .gxcard .gxslots{display:inline-flex;margin:1px 8px 0 0;font-size:10.5px}body.touchui #panel[data-kind="library"] .gxcard .gxroll{display:inline!important;font-size:10.5px}
+body.touchui #panel[data-kind="library"] .gxcard .gxsrcs{margin-top:4px;gap:3px}body.touchui #panel[data-kind="library"] .gxcard .gxsrc{padding:3px 8px;gap:8px;min-height:0}body.touchui #panel[data-kind="library"] .gxcard .gxsrc img{width:28px;height:28px}
+body.touchui #panel[data-kind="library"] .gxcard .gxsrc .grow{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 6px;font-size:12.5px}body.touchui #panel[data-kind="library"] .gxcard .gxsrc .grow .ds{-webkit-line-clamp:1;flex:1 1 100%}`;document.head.appendChild(st);}
