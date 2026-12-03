@@ -15,7 +15,7 @@ const pfSide=()=>pfPhone()&&PF_MQ.matches;
 // (v2.3.30, user request) most townsfolk windows split too: who they are and what they say on the left, what you can do on the right.
 // The value says where the right side starts (the first part that matches).
 const PF_START={smith:k=>{const h=k.filter(e=>e.tagName==='H3');const r=h.find(e=>/refine|ตีบวก/i.test(e.textContent));return r||h[h.length-1];}, // (v2.3.35, user request) Materials and Re-smelt on the left, Refine on the right
-  job:k=>k.find(e=>!e.matches('h2, .say, .sheetgrip, .x')),stables:'h3',palace:'.pallist, .row, .halllist, .cards',alchemy:'.row',awaken:'.row',fuse:'.sigsort, .row, p.muted',gemcut:'.wardtop ~ *',craft:'h3.fsec, .row, p.muted',status:k=>{const g=k.find(e=>e.classList.contains('stgrid'));const i=k.indexOf(g);return i>=0?k[i+1]:null;},quests:pfHalf,settings:pfHalf,today:pfHalf,worldmap:'.wroad'}; // the Waystation and Stylist already lay out sideways on their own
+  job:k=>k.find(e=>!e.matches('h2, .say, .sheetgrip, .x')),stables:'h3',palace:'.pallist, .row, .halllist, .cards',alchemy:'.row',awaken:'.row, .awbox, .awodds',fuse:'.sigsort, .row, p.muted',gemcut:'.wardtop ~ *',craft:'h3.fsec, .row, p.muted',status:k=>{const g=k.find(e=>e.classList.contains('stgrid'));const i=k.indexOf(g);return i>=0?k[i+1]:null;},quests:pfHalf,settings:pfHalf,today:pfHalf,worldmap:'.wroad'}; // the Waystation and Stylist already lay out sideways on their own
 // (v2.3.38, user request) Status, Quests and Settings: split at the section heading nearest the middle, so both sides are about as tall
 function pfHalf(k){k=k.filter(e=>e.id!=='winTabs'&&!e.matches('.sheetgrip, .x'));const hs=k.map(e=>e.offsetHeight),tot=hs.reduce((a,b)=>a+b,0);let acc=0,best=null,bd=1e9;
   k.forEach((e,i)=>{if(e.tagName==='H3'&&i>0){const d=Math.abs(acc-tot/2);if(d<bd){bd=d;best=e;}}acc+=hs[i];});return best;}
@@ -53,6 +53,8 @@ function pfTwo(){if(!pfSide()||!PF_TWO.includes(panelKind)){panel.classList.remo
   // Status: the stat list stays left, the Combat numbers start the right side
   if(panelKind==='status'){const cb=L.querySelector('.stgrid > .cbcol');if(cb)R.insertBefore(cb,R.firstChild);}
   // (v2.3.41, user request) Sigil Forge: the sort and the sigil list on the left, the fusing tray on the right
+  // (v2.3.46, user request) Hall of Awakening: your gear on the left, the odds of the picked piece on the right
+  if(panelKind==='awaken'){[...R.children].filter(e=>!e.matches('.awodds, .awbox')).forEach(e=>L.appendChild(e));L.querySelectorAll(':scope > .awodds').forEach(e=>R.appendChild(e));}
   if(panelKind==='fuse'){const keep=[...L.children].filter(e=>!e.matches('h2'));const r=[...R.children];r.forEach(e=>L.appendChild(e));keep.forEach(e=>R.appendChild(e));}
   const lm=PF_LEFT[panelKind];if(lm)for(const h3 of [...R.querySelectorAll(':scope > h3')].filter(e=>lm.test(e.textContent.trim()))){const part=[h3];let n=h3.nextElementSibling;while(n&&n.tagName!=='H3'){part.push(n);n=n.nextElementSibling;}part.forEach(e=>L.appendChild(e));}
   // (v2.3.23, user request) the slots (Weapon, Armour...) stay on the left with the other open filters; the v2.3.15-2.3.22 pinned bar on the right is gone

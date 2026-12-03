@@ -17,7 +17,7 @@ const statLabel=(k,v)=>(typeof bonusLabel==='function'&&bonusLabel(k,v))||`${k.t
 const awText=aw=>aw?`${AW_Q[aw.q||0].name}: ${statLabel(aw.k,aw.v)}`:'';
 function awRoll(e){const pool=awPool(e),[k,lo,hi]=pool[Math.floor(Math.random()*pool.length)],r=Math.random(),q=r>=.95?2:r>=.65?1:0;
   const v=q===2?hi:Math.max(lo,Math.round(lo+(hi-lo)*(q?(.55+Math.random()*.4):Math.random()*.5)));return {k,v,q};}
-const AWK={tab:'slots',pending:null,tray:[],fk:'all',fs:'lv'};
+const AWK={tab:'slots',pending:null,peek:null,tray:[],fk:'all',fs:'lv'};
 function awCan(e){const c=AW_COST[awTier(e)];return P.gold>=c.gold&&Object.entries(c.mats).every(([id,n])=>((invFind(id)||{}).n||0)>=n);}
 function awCostChips(e){const c=AW_COST[awTier(e)];return Object.entries(c.mats).map(([id,n])=>itemChip(id,n)).join('')+goldChip(c.gold);}
 function awCostText(e){const c=AW_COST[awTier(e)];return Object.entries(c.mats).map(([id,n])=>`${n} ${ITEMS[id].name} (${(invFind(id)||{}).n||0})`).join(' + ')+` + ${fmt(c.gold)} gold`;}
@@ -49,6 +49,23 @@ const awList=()=>gemList().filter(x=>x.where==='equipped');
 const looseSigils=()=>P.inv.filter(e=>ITEMS[e.id]&&ITEMS[e.id].type==='sigil'&&e.n>0);
 const trayCount=id=>AWK.tray.filter(x=>x===id).length;
 
+// (v2.3.46, user request) before you spend anything, Awaken shows every line the piece can roll and the odds.
+// Odds come straight from awRoll: each line the same chance, then Faint 65% · Bright 30% · Radiant 5% (the top value).
+const AW_QP=[65,30,5];
+function awStatParts(k){const lab=statLabel(k,'#'),m=lab.match(/^(.*?)\s*([+−-]?)#(%|\/s)?$/);return m?{name:m[1]||k.toUpperCase(),fmt:v=>`${m[2]}${v}${m[3]||''}`}:{name:lab.replace('#',''),fmt:v=>String(v)};}
+function awRange(lo,hi,a,b){const x=Math.max(lo,Math.round(lo+(hi-lo)*a)),y=Math.max(lo,Math.round(lo+(hi-lo)*b));return x===y?String(x):x+'–'+y;}
+function awQualHtml(){return `<div class="awq">`+AW_Q.map((q,i)=>`<span style="color:${q.col}">${q.name} <b>${AW_QP[i]}%</b></span>`).join('')+`</div>`;}
+function awOddsHtml(x){const e=x.e,pool=awPool(e),n=pool.length,can=awCan(e),cur=e.aw;
+  let h=`<div class="awodds"><div class="awoh">${icon({id:e.id})}<div class="grow"><div class="nm">${esc(itemName(e))}</div>`+
+    `<div class="ds">Now: ${cur?`<span style="color:${AW_Q[cur.q||0].col}">${esc(awText(cur))}</span>`:'not awakened'}</div></div></div>`;
+  h+=`<div class="awgo"><div class="cms">${awCostChips(e)}</div><button class="btn" data-act="awaken" data-arg="${e.uid}" ${can?'':'disabled'}>${cur?'Re-awaken':'Awaken'}</button></div>`;
+  if(!can)h+=`<div class="ds awneed">You need ${esc(awCostText(e))}.</div>`;
+  h+=`<div class="ds awlbl">Each try picks one of ${n} lines (${Math.round(100/n)}% each), then how strong it is:</div>`+awQualHtml();
+  h+=`<div class="awtbl"><div class="awtr awth"><span>Line</span><span style="color:${AW_Q[0].col}">Faint</span><span style="color:${AW_Q[1].col}">Bright</span><span style="color:${AW_Q[2].col}">Radiant</span></div>`+
+    pool.map(([k,lo,hi])=>{const p=awStatParts(k);return `<div class="awtr${cur&&cur.k===k?' cur':''}"><span>${esc(p.name)}${cur&&cur.k===k?' <i class="muted">(now)</i>':''}</span><span>${p.fmt(awRange(lo,hi,0,.4999))}</span><span>${p.fmt(awRange(lo,hi,.55,.9499))}</span><span>${p.fmt(hi)}</span></div>`;}).join('')+`</div>`;
+  h+=`<div class="ds awlbl">A Radiant line on this piece: ${(5/n).toFixed(1)}% each try. Don't like the new line? Keep the old one.</div>`;
+  return h+`</div>`;}
+PANEL_ACTS.awpeek=uid=>{AWK.peek=String(AWK.peek)===String(uid)?null:uid;sfx('click');refreshPanel();};
 /* ---- Sela's window: Slots (as before) · Awaken · Fuse sigils ---- */
 // v1.37.4: Awaken has its own building (the Hall of Awakening, Awakener Liora); Sela keeps the slots (and fusing until
 // the Sigil Forge opens). One page per place; SELA_TABS lists the tabs Sela still shows.
@@ -66,9 +83,12 @@ let SELA_TABS=[]; // v1.38.3 fusing moved to the Sigil Forge (Sigilwright Dorn);
         `<div class="tbtns"><button class="btn small" data-act="awkeep" data-arg="new">Keep the new one</button><button class="btn small ghost" data-act="awkeep" data-arg="old">Keep ${pd.old?'the old one':'it asleep'}</button></div></div>`;return h;}
     const list=awList();if(!list.length)return h+`<div class="sub">You have no gear equipped. Put a piece on to awaken it.</div>`;
     h+=`<div class="sub">${fmt(P.gold)} gold · lines: Faint, Bright, Radiant (rare, the top value)</div>`;h+=`<div class="ds">Only the gear you are wearing is shown. Put a piece on to awaken it.</div>`;
-    for(const {e,where} of list){h+=`<div class="row">${icon({id:e.id})}<div class="grow"><div class="nm">${esc(itemName(e))}</div>`+
+    const pk=list.find(x=>String(x.e.uid)===String(AWK.peek));if(!pk)AWK.peek=null;
+    for(const {e,where} of list){const on=pk&&pk.e===e;h+=`<div class="row awpick${on?' on':''}">${icon({id:e.id})}<div class="grow"><div class="nm">${esc(itemName(e))}</div>`+
       `<div class="ds">${where} · ${e.aw?`<span style="color:${AW_Q[e.aw.q||0].col}">${esc(awText(e.aw))}</span>`:'not awakened'}</div><div class="cms">${awCostChips(e)}</div></div>`+
-      `<button class="btn small" data-act="awaken" data-arg="${e.uid}" ${awCan(e)?'':'disabled'}>${e.aw?'Re-awaken':'Awaken'}</button></div>`;}
+      `<button class="btn small${on?' on':''}" data-act="awpeek" data-arg="${e.uid}" aria-expanded="${!!on}">${e.aw?'Re-awaken':'Awaken'}</button></div>`;
+      if(on)h+=awOddsHtml(pk);}
+    if(!pk)h+=`<div class="awodds awhint"><div class="nm">What can your gear become?</div><div class="ds">Tap Awaken on a piece to see every line it can roll and the odds, before you spend anything.</div>`+awQualHtml()+`<div class="ds">Radiant is always the top value for its line.</div></div>`;
     return h;}
   // fuse
   h+=`<div class="say">"Three sigils into one. The stone decides what it becomes, but now and then it comes out Radiant, and nobody else in Embervale can make those." — Sigilwright Dorn</div>`+tabs;
@@ -129,3 +149,10 @@ if(typeof TH!=='undefined')for(const [k,v] of [['Hall of Awakening','หอป�
 if(typeof TH!=='undefined')for(const [k,v] of [['Sigilwright Dorn','ช่างซิกิลดอร์น'],['Sigil Forge','โรงหลอมซิกิล']])if(!TH[k])TH[k]=v;
 if(typeof TH!=='undefined'&&!TH['The Hall of Awakening and the Sigil Forge'])TH['The Hall of Awakening and the Sigil Forge']='หอปลุกพลังและโรงหลอมซิกิล';
 if(typeof TH!=='undefined')Object.assign(TH,{'You have no gear equipped. Put a piece on to awaken it.':'คุณยังไม่ได้สวมอุปกรณ์ สวมชิ้นที่ต้องการก่อนแล้วจึงปลุกพลัง','Only the gear you are wearing is shown. Put a piece on to awaken it.':'แสดงเฉพาะอุปกรณ์ที่สวมอยู่ สวมชิ้นที่ต้องการก่อนแล้วจึงปลุกพลัง'});
+// (v2.3.46) Thai for the awakening odds
+if(typeof TH!=='undefined'){Object.assign(TH,{'What can your gear become?':'อุปกรณ์ของคุณจะกลายเป็นอะไรได้บ้าง?',
+  'Tap Awaken on a piece to see every line it can roll and the odds, before you spend anything.':'แตะ ปลุกพลัง ที่อุปกรณ์เพื่อดูทุกค่าที่สุ่มได้และโอกาส ก่อนจ่ายอะไร',
+  'Radiant is always the top value for its line.':'ระดับ Radiant ได้ค่าสูงสุดของค่านั้นเสมอ','Line':'ค่า','(now)':'(ตอนนี้)','Now:':'ตอนนี้:'});
+  if(typeof TH_PAT!=='undefined')TH_PAT.unshift([/^Each try picks one of (\d+) lines \((\d+)% each\), then how strong it is:$/,'แต่ละครั้งสุ่ม 1 จาก $1 ค่า (ค่าละ $2%) แล้วสุ่มความแรง:'],
+    [/^A Radiant line on this piece: (.+)% each try\. Don't like the new line\? Keep the old one\.$/,'โอกาสได้ Radiant กับชิ้นนี้: $1% ต่อครั้ง ไม่ชอบค่าใหม่? เก็บค่าเดิมไว้ได้'],
+    [/^You need (.+)\.$/,'ต้องใช้ $1']);}

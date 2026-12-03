@@ -12,12 +12,13 @@ module.exports = async t => {
       openPanel('awaken'); sela.hall = /Hall of Awakening/.test(document.getElementById('panel').textContent) && getZone('capital').npcs.some(n => n.role === 'awaken'); return sela; });
     t.ok(tabs.slots && tabs.cut && tabs.hall, 'the Dye & Wardrobe (v1.77.0, once Sela’s shop) does not cut slots, awaken or fuse; awakening has its own Hall of Awakening and fusing its own Sigil Forge');
     // awaken: costs materials + gold, rolls a line, keep-or-throw-back
-    const aw = await g.ev(() => { openPanel('awaken'); const g0 = P.gold, gl0 = invFind('glintstone').n, c0 = invFind('carapace').n;
+    const aw = await g.ev(() => { openPanel('awaken'); const g0 = P.gold, gl0 = invFind('glintstone').n, c0 = invFind('carapace').n; const noSpendYet = !document.querySelector('[data-act="awaken"]'); document.querySelector('[data-act="awpeek"][data-arg="701"]').click(); const odds = panel.querySelector('.awodds'); const oddsOk = noSpendYet && P.gold === g0 && !!odds && /65%/.test(odds.textContent) && /30%/.test(odds.textContent) && /5%/.test(odds.textContent) && odds.querySelectorAll('.awtr:not(.awth)').length === awPool(P.eq.weapon).length;
       document.querySelector('[data-act="awaken"][data-arg="701"]').click(); const pd = AWK.pending, txt = document.getElementById('panel').textContent;
       document.querySelector('[data-act="awkeep"][data-arg="old"]').click(); const keptOld = !P.eq.weapon.aw;
       document.querySelector('[data-act="awaken"][data-arg="701"]').click(); const roll = AWK.pending.roll; document.querySelector('[data-act="awkeep"][data-arg="new"]').click();
-      return { paid: g0 - P.gold, glint: gl0 - invFind('glintstone').n, mats: c0 - invFind('carapace').n, choice: /Keep the new one/.test(txt) && !!pd, keptOld, aw: P.eq.weapon.aw, roll }; });
+      return { paid: g0 - P.gold, glint: gl0 - invFind('glintstone').n, mats: c0 - invFind('carapace').n, choice: /Keep the new one/.test(txt) && !!pd, keptOld, oddsOk, aw: P.eq.weapon.aw, roll }; });
     t.ok(aw.paid === 16000 && aw.glint === 4 && aw.mats === 6, `awakening a level 26 weapon costs 2 Glintstone, 3 Scarab Carapace and 8,000 gold each time (paid ${aw.paid})`);
+    t.ok(aw.oddsOk, 'the first tap on Awaken spends nothing: it shows every line the piece can roll and the odds (Faint 65%, Bright 30%, Radiant 5%)');
     t.ok(aw.choice && aw.keptOld, 'after a roll you choose: keep the new line or keep the old one');
     t.ok(aw.aw && aw.aw.k === aw.roll.k && aw.aw.v === aw.roll.v, `keeping the new one awakens the gear (${aw.aw.k} ${aw.aw.v}, quality ${aw.aw.q})`);
     const st = await g.ev(() => { P.eq.weapon.aw = { k: 'critdmg', v: 16, q: 2 }; S = computeStats(); const a = S.critdmg; P.eq.weapon.aw = null; S = computeStats();

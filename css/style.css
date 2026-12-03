@@ -2014,3 +2014,16 @@ body.touchui #panel .eqrm{width:26px;height:26px}
 body.touchui #huntCard{box-sizing:border-box;flex-direction:column;gap:4px;white-space:normal;max-width:min(340px,calc(100vw - 32px));width:max-content;padding:8px 16px;border-radius:14px;text-align:center}
 body.touchui #huntCard b{font-size:13px}body.touchui #huntCard .hcrow{flex-wrap:wrap;justify-content:center;gap:4px 10px}
 @media (max-aspect-ratio:1/1){#huntCard{top:calc(env(safe-area-inset-top) + 24vh)}}
+/* (v2.3.46, user request) Hall of Awakening: the odds of every line, shown before you spend */
+.awodds{border:1px solid rgba(255,215,106,.35);border-radius:12px;padding:10px 12px;margin:6px 0 10px;background:rgba(255,215,106,.06)}
+.awoh{display:flex;gap:10px;align-items:center}.awoh .nm{font-weight:700}
+.awq{display:flex;gap:14px;flex-wrap:wrap;margin:4px 0 6px;font-size:13px}
+.awtbl{display:grid;gap:2px;margin:4px 0;font-size:12.5px}
+.awtr{display:grid;grid-template-columns:minmax(0,1.5fr) 1fr 1fr .9fr;gap:6px;padding:3px 6px;border-radius:6px;align-items:baseline}
+.awtr:nth-child(even){background:rgba(255,255,255,.04)}.awth{font-size:11px;font-weight:700}.awtr.cur{outline:1px solid rgba(255,215,106,.55)}
+.awgo{display:flex;align-items:center;gap:10px;justify-content:space-between;margin-top:8px;flex-wrap:wrap}.awlbl{margin-top:4px}.awneed{color:#ff9a8a;margin-top:4px}
+.row.awpick.on{border-color:rgba(255,215,106,.6);background:rgba(255,215,106,.08)}
+@media not ((orientation:landscape) and (max-height:520px)){.awhint{display:none}}
+@media (orientation:landscape) and (max-height:520px){#panel.pftwo[data-kind="awaken"] .pfl>.say{font-size:11.5px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}#panel.pftwo[data-kind="awaken"] .pfl>.sub{display:none}
+#panel.pftwo[data-kind="awaken"] .awodds{margin-top:0;padding:8px 10px}#panel.pftwo[data-kind="awaken"] .awtr{padding:1px 6px;font-size:12px}#panel.pftwo[data-kind="awaken"] .awgo{margin:4px 0 2px}#panel.pftwo[data-kind="awaken"] .awq{margin:2px 0 4px}}
+.awhint>.nm{font-weight:700;color:#ffe0a0}
