@@ -2034,3 +2034,21 @@ body.touchui #huntCard b{font-size:13px}body.touchui #huntCard .hcrow{flex-wrap:
 .awpitygot{color:#8fd0ff;margin-top:6px}
 /* (v2.3.48) the Sigil Forge meter turns gold when a Radiant is promised */
 .fusepity .awpips i.on{background:#c8b0ff}.awpity.rad{background:rgba(255,215,106,.14);box-shadow:0 0 0 1px #ffd76a inset}.awpity.rad .awpt{color:#ffd76a}.awpity.rad .awpips i{background:#ffd76a}
+/* (v2.3.54, user request) Equipment sideways: the hero on the left, each set of 4 slots in one row, so the stats table gets more room */
+@media (orientation:landscape) and (max-height:520px){
+  body.touchui #panel[data-kind="equip"] .eqgrid{grid-template-columns:clamp(80px,11vw,104px) minmax(0,1fr)!important;grid-template-rows:auto auto!important;gap:6px 8px!important;align-items:stretch!important}
+  body.touchui #panel[data-kind="equip"] .eqgrid>#eqCv{grid-column:1!important;grid-row:1/span 2!important;width:100%!important;height:auto!important;max-height:112px;align-self:center;justify-self:center}
+  body.touchui #panel[data-kind="equip"] .eqgrid>.eqcol{grid-column:2!important;display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;grid-template-rows:auto!important;gap:6px!important}
+  body.touchui #panel[data-kind="equip"] .eqgrid>.eqcol:first-of-type{grid-row:1!important}body.touchui #panel[data-kind="equip"] .eqgrid>.eqcol:last-of-type{grid-row:2!important}
+  body.touchui #panel[data-kind="equip"] .eqslot{min-height:46px;padding:4px 6px}}
+/* (v2.3.54, user request) Equipment sideways: each slot's picture small in the top-left corner next to the slot name; the item name and stats use the full width */
+@media (orientation:landscape) and (max-height:520px){
+  body.touchui #panel[data-kind="equip"] .eqslot{display:grid!important;grid-template-columns:26px minmax(0,1fr) auto!important;grid-template-areas:"ico k rm" "nm nm nm" "ds ds ds";column-gap:6px!important;row-gap:1px!important;align-items:center!important;align-content:start;position:relative}
+  body.touchui #panel[data-kind="equip"] .eqslot>.ico{grid-area:ico;width:26px!important;height:26px!important;min-width:0}
+  body.touchui #panel[data-kind="equip"] .eqslot>.ico img{width:24px!important;height:24px!important}
+  body.touchui #panel[data-kind="equip"] .eqslot>.grow{display:contents}
+  body.touchui #panel[data-kind="equip"] .eqslot .eqk{grid-area:k;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  body.touchui #panel[data-kind="equip"] .eqslot .nm{grid-area:nm;font-size:13px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  body.touchui #panel[data-kind="equip"] .eqslot .ds{grid-area:ds;font-size:11px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  body.touchui #panel[data-kind="equip"] .eqslot>.eqrm{grid-area:rm;position:static!important;width:24px!important;height:24px!important;margin:0!important}}
+@media (orientation:landscape) and (max-height:520px){body.touchui #panel[data-kind="equip"] .eqslot .grow>.muted{grid-area:nm;font-size:12.5px}body.touchui #panel[data-kind="equip"] .eqslot .eqk{font-size:10px}}
