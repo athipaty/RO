@@ -137,6 +137,11 @@ body.touchui #panel[data-kind="library"] .gxcard .gxsrc .grow{display:flex;flex-
 body.touchui #panel[data-kind="job"] .row{padding:4px 8px;margin:4px 0;gap:8px;min-height:0}body.touchui #panel[data-kind="job"] .row .cmi{width:32px;height:32px;border-radius:7px}body.touchui #panel[data-kind="job"] .row .cmi img{width:24px;height:24px}body.touchui #panel[data-kind="job"] .row .cmi b{font-size:9px;bottom:-4px}
 body.touchui #panel[data-kind="job"] .row .nm{font-size:13.5px;line-height:1.2}body.touchui #panel[data-kind="job"] .row .ds{font-size:11px;line-height:1.25;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
 body.touchui #panel[data-kind="job"] .row .btn.small{min-height:32px;padding:4px 12px}body.touchui #panel[data-kind="job"] .row.bty .ds{-webkit-line-clamp:2}
+/* (v2.3.32, user request) Alchemist rows shorter: smaller elixir, ingredients and button */
+body.touchui #panel[data-kind="alchemy"] .row{padding:5px 8px;margin:4px 0;gap:8px;min-height:0}body.touchui #panel[data-kind="alchemy"] .row>.ico.img{width:32px;height:32px;border-radius:7px}
+body.touchui #panel[data-kind="alchemy"] .row .nm{font-size:13.5px;line-height:1.2}body.touchui #panel[data-kind="alchemy"] .row .ds{font-size:11px;line-height:1.25;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
+body.touchui #panel[data-kind="alchemy"] .row .cms{margin-top:3px;gap:7px}body.touchui #panel[data-kind="alchemy"] .row .cmi{width:30px;height:30px;border-radius:7px}body.touchui #panel[data-kind="alchemy"] .row .cmi img{width:22px;height:22px}body.touchui #panel[data-kind="alchemy"] .row .cmi b{font-size:9px;bottom:-4px}
+body.touchui #panel[data-kind="alchemy"] .row .btn.small{min-height:32px;padding:4px 12px}
 /* (v2.3.18, user request) storage rows (and the bag, v2.3.20) as short as the store's */
 #panel:is([data-kind="storage"],[data-kind="items"]) .row .wtln{display:none!important}
 body.touchui #panel:is([data-kind="storage"],[data-kind="items"]) .row{padding:4px 8px;margin:4px 0;gap:8px;min-height:0}body.touchui #panel:is([data-kind="storage"],[data-kind="items"]) .row .ico.img{width:32px;height:32px;border-radius:7px}
