@@ -18,7 +18,7 @@ module.exports = async t => {
       const c = [...panel.querySelectorAll('.pfrow.pfopen .cxchip')][2]; c.click(); await sleep(100);
       const picked = !panel.querySelector('.pfrow.pfopen') && panel.querySelector('.pfbtn').classList.contains('set');
       [...panel.querySelectorAll('.cxtabs button')].find(b => /Equipment/.test(b.textContent)).click(); await sleep(200);
-      const jobBar = panel.querySelector('.pfr') && panel.querySelector('.pfr').firstElementChild.classList.contains('pfjob') && getComputedStyle(panel.querySelector('.pfjob')).position === 'sticky' && !panel.querySelector('.pfl [data-act="gxjob"]');
+      const jobBar = panel.querySelector('.pfr') && panel.querySelector('.pfr').firstElementChild.classList.contains('pfjob') && getComputedStyle(panel.querySelector('.pfjob')).position === 'sticky' && /Weapon/.test(panel.querySelector('.pfjob').textContent) && !/Warden/.test(panel.querySelector('.pfjob').textContent);
       // the shop keeps its list's place after a buy
       enterZone('town'); await sleep(400); P.gold = 1e6; openNpc(Z.npcs.find(n => n.role === 'shop')); await sleep(300); const pr = panel.querySelector('.pfr'); pr.scrollTop = 120; const before = pr.scrollTop; refreshPanel(); const kept = Math.abs(panel.querySelector('.pfr').scrollTop - before) < 2 && before > 0;
       [...panel.querySelectorAll('button')].find(b => /Equip/.test(b.textContent)).click(); await sleep(200);
@@ -31,7 +31,7 @@ module.exports = async t => {
     t.ok(r.rows >= 4 && r.btns === r.rows && r.shown === 0, 'Grand Library: every filter row folds into one short line of buttons ' + JSON.stringify(r));
     t.ok(r.open && r.picked, 'a filter button opens its choices; picking one applies it and folds it away');
     t.ok(r.two, 'sideways: filters on the left, the list on the right at full height');
-    t.ok(r.jobBar, 'sideways Library Equipment: the jobs sit pinned at the top of the list');
+    t.ok(r.jobBar, 'sideways Library Equipment: the slots (Weapon, Armour...) sit pinned at the top of the list');
     t.ok(r.kept, 'sideways shop: the list keeps its place when the window redraws (after a buy)');
     t.ok(r.eqTwo && r.eqPick, 'sideways shop Equip tab: two columns with headings on the right, and picking a slot filters the list');
     t.ok(r.closedGone, 'sideways: closing the store takes it off the screen');

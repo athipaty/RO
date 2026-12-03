@@ -30,8 +30,8 @@ function pfTwo(){if(!pfSide()||!PF_TWO.includes(panelKind)){panel.classList.remo
   const L=document.createElement('div');L.className='pfl';const R=document.createElement('div');R.className='pfr';
   for(let i=0;i<kids.length;i++){const e=kids[i];if(e.classList.contains('sheetgrip')||e.classList.contains('x'))continue;(i<start?L:R).appendChild(e);}
   panel.appendChild(L);panel.appendChild(R);panel.classList.add('pftwo');
-  // (v2.3.15, user request) the Library's Equipment tab: every job across the top of the list, pinned while it scrolls
-  if(panelKind==='library'){const jr=[...L.querySelectorAll(':scope > .cxrow')].find(e=>/^job$/i.test((e.querySelector('.cxlbl')||{}).textContent||'')||e.querySelector('[data-act="gxjob"]'));
+  // (v2.3.15, user request) the Library's Equipment tab: one filter row across the top of the list, pinned while it scrolls
+  if(panelKind==='library'){const jr=[...L.querySelectorAll(':scope > .cxrow')].find(e=>/^slot$/i.test(((e.querySelector('.cxlbl')||{}).textContent||'').trim())); // (v2.3.19, user request) the slots (Weapon, Armour...) instead of the jobs
     if(jr){jr.classList.add('pfjob');R.insertBefore(jr,R.firstChild);}}
   if(PF.kind===panelKind+'|'+(typeof shopTab!=='undefined'?shopTab:'')){R.scrollTop=PF.scroll;L.scrollTop=PF.lscroll;}}
 {const _rp=refreshPanel;refreshPanel=function(){
