@@ -240,7 +240,10 @@ function refreshPanel(){
     if(shopTab==='buy'){const buyRow=id=>{const it=ITEMS[id];const why=it.type==='use'?null:canEquip(it);
       return `<div class="row">${icon(it)}<div class="grow"><div class="nm">${it.name}</div><div class="ds">${itemDesc({id,s:it.slots?Array(it.slots).fill(null):[]})}${why&&it.type!=='use'?` · <span style="color:#ef7a6f">${why.replace('Requires ','')}</span>`:''}</div>${wtLine({id})}</div><span class="gold" style="font-variant-numeric:tabular-nums">${fmt(it.price)}</span><button class="btn small" data-act="buy" data-arg="${id}" ${P.gold<it.price?'disabled':''}>Buy</button></div>`;};
       const ids=shopStock().filter(id=>itemCat(id)===shopCat);
-      if(shopCat==='equip'){const [jh,jl]=typeof gearJobFilter==='function'?gearJobFilter(ids,id=>id):['',ids];h+=jh+gearTabsHtml(jl,id=>ITEMS[id].type,buyRow,id=>P.gold>=ITEMS[id].price&&!canEquip(ITEMS[id]));} // (v1.54.0) Job chips, js/jobfilter.js
+      // (v2.3.36, user request) the slot row comes first; the Job row shows only once Weapon is picked (most other gear fits every job)
+      if(shopCat==='equip'){let jh='',list=ids;
+        if(shopGear==='weapon'&&typeof gearJobFilter==='function'){const w=ids.filter(id=>ITEMS[id].type==='weapon'),[a,b]=gearJobFilter(w,id=>id);jh=a;list=ids.filter(id=>ITEMS[id].type!=='weapon'||b.includes(id));}
+        const g=gearTabsHtml(list,id=>ITEMS[id].type,buyRow,id=>P.gold>=ITEMS[id].price&&!canEquip(ITEMS[id])),cut=g.indexOf('</div>')+6;h+=g.slice(0,cut)+jh+g.slice(cut);}
       else h+=ids.map(buyRow).join('');}
     else{const etc=P.inv.filter(e=>ITEMS[e.id].type==='etc'&&!ITEMS[e.id].keep);const tot=etc.reduce((a,e)=>a+sellValue(e.id)*e.n,0);
       if(shopCat==='etc')h+=`<div class="row"><div class="grow">Sell all monster loot</div><span class="gold">${fmt(tot)}</span><button class="btn small" data-act="sellall" ${tot?'':'disabled'}>Sell all</button></div>`;
