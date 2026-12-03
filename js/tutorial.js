@@ -6,6 +6,8 @@
    Saved as P.tut (the step number, or 'done'). Loaded after js/quests.js, js/combat.js and js/bounties.js. */
 const TUT_STEPS=[
   {k:'walk',t:()=>true?'Drag anywhere on the screen to walk.':'Click the ground (or use WASD) to walk.',th:()=>true?'ลากนิ้วบนหน้าจอเพื่อเดิน':'คลิกที่พื้น (หรือกด WASD) เพื่อเดิน'},
+  // (v2.3.7) second: a new hero has 24 stat points; spending them before the first fight makes it much easier
+  {k:'points',t:()=>`You have ${P.statPts} stat points: tap the glowing Stats button, then ✨ Recommended.`,th:()=>`คุณมีแต้มสถานะ ${P.statPts} แต้ม: แตะปุ่มสถานะที่เรืองแสง แล้วกด ✨ แนะนำ`},
   {k:'talk',t:()=>'Talk to Elder Hollis in Chapel Close: tap the person with a ! over their head.',th:()=>'คุยกับผู้เฒ่าฮอลลิสที่ย่านโบสถ์: แตะคนที่มี ! อยู่เหนือหัว'},
   {k:'meadow',t:()=>'Head out the east gate to Greenmoss Meadow. The gold arrow shows the way.',th:()=>'ออกประตูตะวันออกไปทุ่งหญ้ากรีนมอส ลูกศรสีทองจะชี้ทางให้'},
   {k:'kill',t:()=>true?'Tap a monster, or press the red sword button, to fight.':'Click a monster to fight it.',th:()=>true?'แตะมอนสเตอร์ หรือกดปุ่มดาบสีแดงเพื่อต่อสู้':'คลิกมอนสเตอร์เพื่อต่อสู้'},
@@ -14,6 +16,7 @@ const TUT_STEPS=[
 const TUT={x:null,y:null,kill:false,loot:false,pts:null,el:null};
 const tutTh=()=>typeof LANG!=='undefined'&&LANG==='th';
 function tutStart(){if(!P)return;
+  if(typeof P.tut==='number'&&P.tutV!==2){if(P.tut>=1)P.tut++;P.tutV=2;}
   if(P.tut===undefined){const old=P.lv>3||(typeof QS==='function'&&((QS().done||[]).length||Object.keys(QS().active||{}).length));P.tut=old?'done':0;}}
 function tutDone(i){const s=TUT_STEPS[i];if(!s||!P)return false;
   if(s.k==='walk')return TUT.x!=null&&Math.hypot(P.x-TUT.x,P.y-TUT.y)>90;
@@ -22,6 +25,7 @@ function tutDone(i){const s=TUT_STEPS[i];if(!s||!P)return false;
   if(s.k==='kill')return TUT.kill;
   if(s.k==='loot')return TUT.loot;
   if(s.k==='stats')return TUT.pts!=null&&P.statPts<TUT.pts;
+  if(s.k==='points')return (P.statPts|0)===0||(TUT.pts!=null&&P.statPts<TUT.pts);
   return false;}
 function tutTick(){if(!P||!running)return;tutStart();if(P.tut==='done'||typeof P.tut!=='number'){if(TUT.el){if(TUT.fin&&Date.now()<TUT.fin)TUT.el.hidden=!!(panelKind&&!panel.hidden);else{TUT.fin=0;TUT.el.hidden=true;}}return;}
   const i=P.tut;if(TUT.x==null){TUT.x=P.x;TUT.y=P.y;}if(TUT.pts==null)TUT.pts=P.statPts;
@@ -47,13 +51,18 @@ setInterval(()=>{try{tutTick();}catch(e){}},300);
 // what happened since the last check
 {const _qkT=questKill;questKill=function(){TUT.kill=true;return _qkT.apply(this,arguments);};}
 {const _puT=pickUp;pickUp=function(){TUT.loot=true;return _puT.apply(this,arguments);};}
-if(typeof SAVE_EXTRA!=='undefined')SAVE_EXTRA.push('tut');
+if(typeof SAVE_EXTRA!=='undefined')SAVE_EXTRA.push('tut','tutV');
+// (v2.3.7) the button the current step needs glows
+setInterval(()=>{try{const k=P&&running&&typeof P.tut==='number'&&TUT_STEPS[P.tut]&&TUT_STEPS[P.tut].k;
+  for(const b of document.querySelectorAll('.qk[data-open="status"]'))b.classList.toggle('tutGlow',k==='points'||k==='stats'&&P.statPts>0);}catch(e){}},400);
 // the quest log can turn the tips back on
 if(typeof PANELS!=='undefined'&&PANELS.quests){const _pqT=PANELS.quests;PANELS.quests=function(){let h=_pqT.apply(this,arguments);
   if(P&&P.tut==='done'&&P.lv<=15)h+=`<div class="tbtns" style="justify-content:flex-start"><button class="btn small ghost" data-act="tutagain">${tutTh()?'แสดงคำแนะนำก้าวแรกอีกครั้ง':'Show the first-steps tips again'}</button></div>`;return h;};}
 if(typeof PANEL_ACTS!=='undefined')PANEL_ACTS.tutagain=()=>{P.tut=0;TUT.x=TUT.y=TUT.pts=null;closePanel();};
 
 (()=>{const st=document.createElement('style');st.textContent=`
+@keyframes tutGlow{0%,100%{box-shadow:0 0 0 2px #f0b54a,0 0 6px 2px rgba(240,181,74,.5)}50%{box-shadow:0 0 0 3px #ffe08a,0 0 18px 6px rgba(255,214,110,.75)}}
+.qk.tutGlow{animation:tutGlow 1.1s ease-in-out infinite;border-color:#ffe08a!important}
 #tutCard{position:fixed;left:50%;transform:translateX(-50%);z-index:7;width:min(320px,calc(100vw - 32px));box-sizing:border-box;padding:9px 12px 8px;border-radius:12px;
   border:1.5px solid #e8c25a;background:linear-gradient(180deg,#2a2412,#15130c);color:#f4ead6;box-shadow:0 0 0 3px rgba(232,194,90,.12),0 10px 26px rgba(0,0,0,.5);font-size:14px;line-height:1.4}
 #tutCard.side{width:min(250px,34vw);padding:6px 9px;font-size:12px;line-height:1.3}#tutCard.side .tuthd{margin-bottom:1px}#tutCard.side .tutx{margin-top:2px;font-size:11px}

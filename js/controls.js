@@ -182,5 +182,5 @@ addEventListener('pointerdown',e=>{const l=$('#whoList'),b=$('#onlineBadge');if(
     if(fighting()){calm=0;since=since||performance.now();if(performance.now()-since>1500)set(true);}
     else{since=0;calm=calm||performance.now();if(performance.now()-calm>3000)set(false);}},250);
   // a tap on a faded piece brings everything back for a while
-  addEventListener('pointerdown',e=>{if(!on)return;const r=['#minibox','#quick','#log'].map(s=>$(s)).filter(Boolean);
+  addEventListener('pointerdown',e=>{if(!on)return;const r=['#quick','#log'].map(s=>$(s)).filter(Boolean);
     if(r.some(el=>{const b=el.getBoundingClientRect();return e.clientX>=b.left&&e.clientX<=b.right&&e.clientY>=b.top&&e.clientY<=b.bottom;})){set(false);since=performance.now()+6000;e.stopPropagation();e.preventDefault();}},true);})();

@@ -8,11 +8,12 @@ module.exports = async t => {
     const r = await g.ev(async () => {
       const w = ms => new Promise(r => setTimeout(r, ms)), out = {}, card = () => document.getElementById('tutCard'), txt = () => card() && !card().hidden ? card().textContent : '';
       out.start = P.tut === 0 && /walk/i.test(txt());
-      P.x += 140; await w(500); out.walk = P.tut === 1 && /Elder Hollis/.test(txt());
-      const id = Object.keys(QUESTS).find(k => QUESTS[k].from === 'hollis'); QS().active[id] = { k: {} }; await w(500); out.talk = P.tut === 2 && /Greenmoss/.test(txt());
-      enterZone('meadow'); await w(800); out.meadow = P.tut === 3;
-      const m = mobs.find(x => !x.dead); questKill(m.d.id); await w(500); out.kill = P.tut === 4 && /Pick up/.test(txt());
-      loot.push({ uid: 99999, id: 'red', n: 1, x: P.x, y: P.y, t0: now - 1, exp: now + 60 }); pickUp(loot[loot.length - 1]); await w(500); out.loot = P.tut === 5;
+      P.x += 140; await w(500); out.walk = P.tut === 1 && /stat points/.test(txt()) && document.querySelector('.qk[data-open="status"]').classList.contains('tutGlow');
+      P.statPts = 0; await w(500); out.points = P.tut === 2 && /Elder Hollis/.test(txt()) && !document.querySelector('.qk[data-open="status"]').classList.contains('tutGlow');
+      const id = Object.keys(QUESTS).find(k => QUESTS[k].from === 'hollis'); QS().active[id] = { k: {} }; await w(500); out.talk = P.tut === 3 && /Greenmoss/.test(txt());
+      enterZone('meadow'); await w(800); out.meadow = P.tut === 4;
+      const m = mobs.find(x => !x.dead); questKill(m.d.id); await w(500); out.kill = P.tut === 5 && /Pick up/.test(txt());
+      P.statPts = 5; loot.push({ uid: 99999, id: 'red', n: 1, x: P.x, y: P.y, t0: now - 1, exp: now + 60 }); pickUp(loot[loot.length - 1]); await w(500); out.loot = P.tut === 6;
       openPanel('status'); await w(400); out.hiddenInWindow = card().hidden; panel.querySelector('[data-act="stat"][data-arg="str"]').click(); PANEL_ACTS.pendsave(); closePanel(); await w(600);
       out.stats = P.tut === 'done' && /Well done/.test(txt());
       card().querySelector('[data-tut]').click(); await w(400); out.closed = card().hidden;
@@ -21,7 +22,7 @@ module.exports = async t => {
       return out;
     });
     t.ok(r.start, 'a new character gets the first tip: walk');
-    t.ok(r.walk && r.talk && r.meadow, 'walking, talking to Elder Hollis and reaching the meadow tick off in order');
+    t.ok(r.walk && r.points && r.talk && r.meadow, 'walking, spending stat points (Stats glows), talking to Elder Hollis and reaching the meadow tick off in order');
     t.ok(r.kill && r.loot, 'a fight and picking up loot tick off');
     t.ok(r.hiddenInWindow, 'the tip hides while a window is open');
     t.ok(r.stats && r.closed, 'spending stat points finishes the steps, and Got it closes the card');

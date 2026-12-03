@@ -7,7 +7,7 @@
       the left; the list of items takes the whole height on the right and scrolls on its own (and keeps its place when
       you buy or sell).
    Both work on the window as drawn (refreshPanel), so the windows themselves are unchanged. */
-const PF={open:null,scroll:0,kind:null};
+const PF={open:null,scroll:0,lscroll:0,kind:null};
 const pfPhone=()=>document.body.classList.contains('touchui');
 const pfSide=()=>pfPhone()&&innerWidth>innerHeight&&innerHeight<=520;
 const PF_TWO=['shop','library'];
@@ -25,13 +25,17 @@ function pfFold(){const rows=[...panel.querySelectorAll(':scope > .cxrow, :scope
 function pfTwo(){if(!pfSide()||!PF_TWO.includes(panelKind)){panel.classList.remove('pftwo');return;}
   const kids=[...panel.children],start=kids.findIndex(e=>e.matches('.row, .cxlist, .gxlist, .bxlist, p.muted, .cards, .bxgrid'));
   if(start<0){panel.classList.remove('pftwo');return;}
+  // a section heading right before the list ("Weapon 4") goes with it, on the right
+  while(start>0&&kids[start-1].matches('h3.fsec'))start--;
   const L=document.createElement('div');L.className='pfl';const R=document.createElement('div');R.className='pfr';
   for(let i=0;i<kids.length;i++){const e=kids[i];if(e.classList.contains('sheetgrip')||e.classList.contains('x'))continue;(i<start?L:R).appendChild(e);}
   panel.appendChild(L);panel.appendChild(R);panel.classList.add('pftwo');
-  if(PF.kind===panelKind+'|'+(typeof shopTab!=='undefined'?shopTab:''))R.scrollTop=PF.scroll;}
+  if(PF.kind===panelKind+'|'+(typeof shopTab!=='undefined'?shopTab:'')){R.scrollTop=PF.scroll;L.scrollTop=PF.lscroll;}}
 {const _rp=refreshPanel;refreshPanel=function(){
   // remember where the right-hand list was, so a buy or a sale does not jump it back to the top
-  const oldR=panel.querySelector('.pfr');if(oldR){PF.scroll=oldR.scrollTop;}
+  const oldR=panel.querySelector('.pfr');if(oldR&&!PF.fresh){PF.scroll=oldR.scrollTop;}PF.fresh=false;
+  // (v2.3.7, user request) the left side (filters) keeps its place too when you pick a job or a sort
+  const oldL=panel.querySelector('.pfl');if(oldL)PF.lscroll=oldL.scrollTop;
   const r=_rp.apply(this,arguments);
   try{if(panelKind&&pfPhone()){pfTwo();pfFold();}else panel.classList.remove('pftwo');
     PF.kind=panelKind+'|'+(typeof shopTab!=='undefined'?shopTab:'');}catch(e){}
@@ -39,7 +43,8 @@ function pfTwo(){if(!pfSide()||!PF_TWO.includes(panelKind)){panel.classList.remo
 // a filter button opens (or closes) its row; picking a choice closes it
 panel.addEventListener('click',ev=>{const b=ev.target.closest('.pfbtn');
   if(b){ev.stopPropagation();PF.open=PF.open===b.dataset.pf?null:b.dataset.pf;sfx('click');refreshPanel();return;}
-  if(ev.target.closest('.pfrow .cxchip'))PF.open=null;},true);
+  if(ev.target.closest('.pfrow .cxchip'))PF.open=null;
+  if(ev.target.closest('.pfl .cxchip, .pfl .tabs button')){PF.fresh=true;PF.scroll=0;}},true);
 // a new window starts with every row folded
 {const _op=openPanel;openPanel=function(){PF.open=null;PF.scroll=0;PF.kind=null;return _op.apply(this,arguments);};}
 addEventListener('resize',()=>{if(panelKind&&P)setTimeout(()=>{try{refreshPanel();}catch(e){}},150);});
@@ -60,4 +65,7 @@ addEventListener('resize',()=>{if(panelKind&&P)setTimeout(()=>{try{refreshPanel(
 #panel.pftwo .pfl{grid-column:1;grid-row:1}#panel.pftwo .pfr{grid-column:2;grid-row:1;padding-top:4px}
 #panel.pftwo>.pfr,#panel.pftwo>.pfl{width:auto!important;max-width:none!important;justify-self:stretch!important}#panel.pftwo>.pfr{margin:0 44px 0 0!important}#panel.pftwo .pfr .bxlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));margin-top:0}
 #panel.pftwo>.sheetgrip{position:absolute;top:6px;left:50%;transform:translateX(-50%)}#panel.pftwo>.x{position:absolute;z-index:2}
-#panel.pftwo .pfl .say{font-size:12px}`;document.head.appendChild(st);}
+#panel.pftwo .pfl .say{font-size:12px}
+#panel.pftwo .pfl .tabs{flex-wrap:wrap}
+#panel.pftwo .pfl .tabs .shopstat{flex:1 0 100%!important;order:9;margin:2px 0 0!important;display:flex!important;align-items:center;gap:10px;justify-content:flex-start!important;text-align:left!important}
+#panel.pftwo .pfl .gjrow{display:block}#panel.pftwo .pfl .gjrow .cxlbl{display:block;margin-bottom:4px}`;document.head.appendChild(st);}
