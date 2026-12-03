@@ -1,0 +1,13 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.embervale.game",
+      "sha256_cert_fingerprints": [
+        "PASTE:THE:SHA-256:OF:THE:APP:SIGNING:KEY:FROM:PLAY:CONSOLE",
+        "PASTE:THE:SHA-256:OF:THE:UPLOAD:KEY:FROM:PWABUILDER"
+      ]
+    }
+  }
+]
