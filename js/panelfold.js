@@ -15,7 +15,10 @@ const pfSide=()=>pfPhone()&&PF_MQ.matches;
 // (v2.3.30, user request) most townsfolk windows split too: who they are and what they say on the left, what you can do on the right.
 // The value says where the right side starts (the first part that matches).
 const PF_START={smith:k=>{const h=k.filter(e=>e.tagName==='H3');const r=h.find(e=>/refine|ตีบวก/i.test(e.textContent));return r||h[h.length-1];}, // (v2.3.35, user request) Materials and Re-smelt on the left, Refine on the right
-  job:k=>k.find(e=>!e.matches('h2, .say, .sheetgrip, .x')),stables:'h3',palace:'.pallist',alchemy:'.row',awaken:'.row',fuse:'.fusetray ~ .sub',gemcut:'.wardtop ~ *',craft:'h3.fsec, .row, p.muted'}; // the Waystation and Stylist already lay out sideways on their own
+  job:k=>k.find(e=>!e.matches('h2, .say, .sheetgrip, .x')),stables:'h3',palace:'.pallist',alchemy:'.row',awaken:'.row',fuse:'.fusetray ~ .sub',gemcut:'.wardtop ~ *',craft:'h3.fsec, .row, p.muted',status:k=>{const g=k.find(e=>e.classList.contains('stgrid'));const i=k.indexOf(g);return i>=0?k[i+1]:null;},quests:pfHalf,settings:pfHalf}; // the Waystation and Stylist already lay out sideways on their own
+// (v2.3.38, user request) Status, Quests and Settings: split at the section heading nearest the middle, so both sides are about as tall
+function pfHalf(k){k=k.filter(e=>e.id!=='winTabs'&&!e.matches('.sheetgrip, .x'));const hs=k.map(e=>e.offsetHeight),tot=hs.reduce((a,b)=>a+b,0);let acc=0,best=null,bd=1e9;
+  k.forEach((e,i)=>{if(e.tagName==='H3'&&i>0){const d=Math.abs(acc-tot/2);if(d<bd){bd=d;best=e;}}acc+=hs[i];});return best;}
 const PF_LEFT={job:/^(Loadouts|Retraining|ชุดตั้งค่า|ฝึกใหม่)/}; // Guild Hall: Loadouts and Retraining on the left
 const PF_TWO=['shop','library',...Object.keys(PF_START)];
 function pfFold(){
@@ -38,9 +41,11 @@ function pfTwo(){if(!pfSide()||!PF_TWO.includes(panelKind)){panel.classList.remo
   // a section heading right before the list ("Weapon 4") goes with it, on the right
   while(start>0&&kids[start-1].matches('h3.fsec'))start--;
   const L=document.createElement('div');L.className='pfl';const R=document.createElement('div');R.className='pfr';
-  for(let i=0;i<kids.length;i++){const e=kids[i];if(e.classList.contains('sheetgrip')||e.classList.contains('x'))continue;(i<start?L:R).appendChild(e);}
+  for(let i=0;i<kids.length;i++){const e=kids[i];if(e.classList.contains('sheetgrip')||e.classList.contains('x')||e.id==='winTabs')continue;(i<start?L:R).appendChild(e);}
   panel.appendChild(L);panel.appendChild(R);panel.classList.add('pftwo');
   // (v2.3.37, user request) some sections belong on the left: a heading and everything after it up to the next heading
+  // Status: the stat list stays left, the Combat numbers start the right side
+  if(panelKind==='status'){const cb=L.querySelector('.stgrid > .cbcol');if(cb)R.insertBefore(cb,R.firstChild);}
   const lm=PF_LEFT[panelKind];if(lm)for(const h3 of [...R.querySelectorAll(':scope > h3')].filter(e=>lm.test(e.textContent.trim()))){const part=[h3];let n=h3.nextElementSibling;while(n&&n.tagName!=='H3'){part.push(n);n=n.nextElementSibling;}part.forEach(e=>L.appendChild(e));}
   // (v2.3.23, user request) the slots (Weapon, Armour...) stay on the left with the other open filters; the v2.3.15-2.3.22 pinned bar on the right is gone
   if(PF.kind===panelKind+'|'+(typeof shopTab!=='undefined'?shopTab:'')){pfFill(PF.scroll);R.scrollTop=PF.scroll;L.scrollTop=PF.lscroll;}}
@@ -161,6 +166,8 @@ body.touchui #panel[data-kind="smith"] .row .nm{font-size:13.5px;line-height:1.2
 body.touchui #panel[data-kind="smith"] .row .cmi{width:30px;height:30px}body.touchui #panel[data-kind="smith"] .row .cmi img{width:22px;height:22px}
 /* (v2.3.37, user request) storage sideways: tighter rows and a smaller top part, so more of both lists shows */
 @media (orientation:landscape) and (max-height:520px){body.touchui #panel[data-kind="storage"] .row:not(.cartoffer){padding:2px 8px!important;margin:3px 0!important;gap:8px}body.touchui #panel[data-kind="storage"] .row .ico.img{width:26px!important;height:26px!important}body.touchui #panel[data-kind="storage"] .row .nm{font-size:13px}body.touchui #panel[data-kind="storage"] .row .btn.small{min-height:28px!important;padding:2px 12px!important}body.touchui #panel[data-kind="storage"] .row.cartoffer{padding:4px 8px;margin:4px 0}body.touchui #panel[data-kind="storage"] .row.cartoffer .ds{display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden;font-size:11px}body.touchui #panel[data-kind="storage"] h3{margin:6px 0 4px}body.touchui #panel[data-kind="storage"] .tbtns .btn,body.touchui #panel[data-kind="storage"] h3+.btn{min-height:30px}body.touchui #panel[data-kind="storage"] .say{font-size:12px}}
+/* (v2.3.38, user request) Status sideways: one stat column on the left, shorter stat rows */
+#panel.pftwo[data-kind="status"] .stgrid{display:block}#panel.pftwo[data-kind="status"] .pfr>.cbcol{margin-bottom:6px}#panel.pftwo[data-kind="status"] .st{padding:3px 8px;min-height:0;margin:3px 0}#panel.pftwo[data-kind="status"] .st .btn{min-height:30px}#panel.pftwo[data-kind="status"] .statauto{padding:6px 8px;margin-bottom:4px}
 /* (v2.3.18, user request) storage rows (and the bag, v2.3.20) as short as the store's */
 #panel:is([data-kind="storage"],[data-kind="items"]) .row .wtln{display:none!important}
 body.touchui #panel:is([data-kind="storage"],[data-kind="items"]) .row{padding:4px 8px;margin:4px 0;gap:8px;min-height:0}body.touchui #panel:is([data-kind="storage"],[data-kind="items"]) .row .ico.img{width:32px;height:32px;border-radius:7px}

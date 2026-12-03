@@ -4,7 +4,7 @@ module.exports = async t => {
   const A = await player('Seeker', newRoom(), { server: 'http://127.0.0.1:9' });
   try {
     const r = await A.ev(() => {
-      const blank = u => { const i = new Image(); i.src = u; return !u || u.length < 300; };
+      const blank = u => { const i = new Image(); i.src = u; return !u || (!/^blob:/.test(u) && u.length < 300); }; // (v2.3.29) pictures are short blob: links now
       const mob = mobPicURL('mossbug'), npc = npcPicURL('hollis'), town = npcPicURL('ilsa');
       // a kill quest and an item quest in the log, one of them pinned
       const s = QS(); s.active.mossbugs = { k: {} }; P.track = 'mossbugs'; openPanel('quests'); const log = panel.innerHTML; closePanel();
