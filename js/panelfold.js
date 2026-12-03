@@ -23,7 +23,7 @@ function pfFold(){const rows=[...panel.querySelectorAll(':scope > .cxrow, :scope
   // the open row's choices come right under the buttons
   if(openRow)bar.insertAdjacentElement('afterend',openRow);}
 function pfTwo(){if(!pfSide()||!PF_TWO.includes(panelKind)){panel.classList.remove('pftwo');return;}
-  const kids=[...panel.children],start=kids.findIndex(e=>e.matches('.row, .cxlist, .gxlist, .bxlist, p.muted, .cards, .bxgrid'));
+  const kids=[...panel.children];let start=kids.findIndex(e=>e.matches('.row, .cxlist, .gxlist, .bxlist, p.muted, .cards, .bxgrid'));
   if(start<0){panel.classList.remove('pftwo');return;}
   // a section heading right before the list ("Weapon 4") goes with it, on the right
   while(start>0&&kids[start-1].matches('h3.fsec'))start--;
