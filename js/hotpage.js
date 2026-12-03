@@ -41,7 +41,7 @@ function hpPlace(){const on=hpPhone()&&running&&!!P;pageBtn.hidden=!on;const ed=
   const vis=e=>{const s=getComputedStyle(e);if(s.display==='none'||s.visibility==='hidden')return false;const r=e.getBoundingClientRect();return r.width>2&&r.height>2;};
   /* (v1.97.0) the button keeps ONE spot so thumbs learn it: only things that never come and go count as busy (not buffs,
      the party box or the status box). The chat strip stays, since the button's old spot was found with it */
-  const busy=[...document.querySelectorAll('#hotbar .slot,#actions>.act,#hotbar button,#minibox,#quick .qk,#quickL>button,#onlineBadge,#log')].filter(e=>e!==pageBtn&&e.id!=='hbEdit'&&vis(e)).map(e=>e.getBoundingClientRect());
+  const busy=[...document.querySelectorAll('#hotbar .slot,#actions>.act,#hotbar button,#minibox,#quick .qk,#quickL>button,#onlineBadge,#log')].filter(e=>e!==pageBtn&&e.id!=='hbEdit'&&vis(e)&&!(e.id==='minibox'&&e.classList.contains('sidemap')&&e.classList.contains('big'))) /* (v2.3.0) the big sideways map only lies over it for a moment: the page button never moves */.map(e=>e.getBoundingClientRect());
   const atk=$('#atkBtn'),ar=atk&&vis(atk)?atk.getBoundingClientRect():{left:innerWidth-90,top:innerHeight-90,width:80,height:80};
   const sig=innerWidth+'x'+innerHeight+'|'+Math.round(ar.left)+','+Math.round(ar.top)+'|'+busy.map(r=>Math.round(r.left)+','+Math.round(r.top)+','+Math.round(r.width)+','+Math.round(r.height)).join(';');
   if(sig===hpPlace.sig)return;hpPlace.sig=sig;

@@ -124,7 +124,9 @@ for(const [id,path] of Object.entries(ICONS)){const b=document.getElementById(id
   // (v1.94.4) a phone held upright shows only the region name; tapping it opens the big minimap under it (and closes it)
   zn.addEventListener('click',ev=>{if(!document.body.classList.contains('touchui'))return;ev.stopPropagation();
     if(innerHeight>innerWidth){const on=mb.classList.toggle('pmap');sfx('click');
-      if(typeof setMiniBig==='function'){if(on){mb._wasBig=typeof miniBig!=='undefined'&&miniBig;setMiniBig(true);}else setMiniBig(!!mb._wasBig);}return;}
+      if(typeof setMiniBig==='function'){if(on){mb._wasBig=typeof miniBig!=='undefined'&&miniBig;setMiniBig(true);}else setMiniBig(!!mb._wasBig);}
+      // (v2.3.0) open at its final width at once (it used to show wide for a moment, then shrink to the status box)
+      {const hud=$('#hud');mb.style.width=on&&hud?Math.round(hud.getBoundingClientRect().width)+'px':'';}return;}
     mb.classList.toggle('slim');sfx('click');try{localStorage.setItem('embervale.miniSlim',mb.classList.contains('slim')?'1':'0');}catch(e){}});})();
 // ---- phones: quick buttons on the right for the windows used most (Stats, Skills, Items, Equip, Quests) ----
 (()=>{if($('#quick'))return;const q=document.createElement('div');q.id='quick';q.setAttribute('role','toolbar');q.setAttribute('aria-label','Quick windows');

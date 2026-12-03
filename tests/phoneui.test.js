@@ -18,7 +18,7 @@ module.exports = async t => {
       mk('touchstart', 100); mk('touchmove', 200); mk('touchmove', 330); mk('touchend', 330); out.swiped = panel.hidden;
       // upright: thumb column; top bars
       await sleep(500); out.thumb = document.body.classList.contains('thumbq'); const q = document.getElementById('quick').getBoundingClientRect(), log = document.getElementById('log').getBoundingClientRect();
-      out.colAboveLog = q.left < 60 && q.bottom <= log.top && q.height > q.width;
+      out.colAboveLog = q.left < 60 && q.bottom <= log.top && q.height >= q.width - 4; /* (v2.3.0) Ride left the column for the right side, so it is about square now */
       updateHud(); out.bars = !document.getElementById('topBars').hidden;
       // new region card: only the first time, and taps pass through
       enterZone('woods'); await sleep(900); const c = document.getElementById('zoneCard'); out.card = c && c.classList.contains('show') && /Whispering Woods/.test(c.textContent) && c.querySelectorAll('.zcm').length >= 4;

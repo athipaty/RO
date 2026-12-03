@@ -8,7 +8,7 @@
   const row=document.createElement('div');row.id='quickL';row.setAttribute('role','toolbar');row.setAttribute('aria-label','Character windows');row.hidden=true;document.body.appendChild(row);
   const home=[]; // [element, original parent, original next sibling], in the order they were moved
   const sideways=()=>document.body.classList.contains('touchui')&&innerWidth>innerHeight&&innerHeight<=520;
-  const wanted=()=>[...ids.map(k=>document.querySelector(`#quick .qk[data-open="${k}"],#quickL .qk[data-open="${k}"]`)),document.getElementById('rideBtn')].filter(Boolean);
+  const wanted=()=>ids.map(k=>document.querySelector(`#quick .qk[data-open="${k}"],#quickL .qk[data-open="${k}"]`)).filter(Boolean); // (v2.3.0) Ride moved to the right (js/rideright.js)
   function sync(){
     {const pbw=document.getElementById('partyBox');if(pbw&&innerHeight<=innerWidth&&pbw.style.width)pbw.style.width='';} // the status-box width is only for upright phones
     if(sideways()){
@@ -26,6 +26,8 @@
     else row.hidden=true;
     if(!sideways()){placeSit(false);placeGW(false);if(document.body.classList.contains('touchui'))stackUpright();}}
   const vis=e=>e&&!e.hidden&&getComputedStyle(e).display!=='none'&&e.getBoundingClientRect().height>0;
+  // (v2.3.0) Menu may sit on the right now (js/rideright.js): things placed by it keep its old top-centre spot
+  const menuSpot=m=>m&&m.parentElement&&m.parentElement.id==='menuR'?{left:innerWidth*.42-21,right:innerWidth*.42+21,top:4,bottom:46,width:42,height:42}:m.getBoundingClientRect();
   // sideways: the party box goes under the left row and stops above the chat box (it scrolls if it is long);
   // the buffs become a small row at the top centre, under Menu and Sit
   // sideways: Sit goes on the right, just left of Auto (same height); upright the stylesheet places it again
@@ -37,7 +39,7 @@
   function placeGW(side){const gw=document.getElementById('gwBar');if(!gw)return;
     if(!side){if(gw.classList.contains('gwTop')){gw.classList.remove('gwTop');gw.style.left=gw.style.top=gw.style.maxWidth='';}return;}
     if(gw.hidden)return;const m=document.getElementById('menuBtn'),q=document.querySelector('#quick .qk'),mini=document.getElementById('minibox');if(!m||!vis(m))return;
-    const mr=m.getBoundingClientRect(),stop=(q&&vis(q)?q.getBoundingClientRect().left:mini?mini.getBoundingClientRect().left:innerWidth)-10,left=Math.round(mr.right+10);
+    const mr=menuSpot(m),stop=(q&&vis(q)?q.getBoundingClientRect().left:mini?mini.getBoundingClientRect().left:innerWidth)-10,left=Math.round(mr.right+10);
     gw.classList.add('gwTop');
     if(stop-left>=240){gw.style.left=left+'px';gw.style.maxWidth=Math.round(stop-left)+'px';gw.style.top=Math.round(mr.top+Math.max(0,(mr.height-gw.getBoundingClientRect().height)/2))+'px';}
     else{ // narrow phones: just under the top row (and under the buff icons when there are any)
@@ -48,7 +50,7 @@
     const above=vis(row)?row.getBoundingClientRect().bottom:hr.bottom;
     if(pb){const top=Math.round(above+8),lt=vis(log)?log.getBoundingClientRect().top:innerHeight;pb.style.width='';pb.style.top=top+'px';pb.style.left=Math.round(hr.left)+'px';
       pb.style.maxHeight=Math.max(30,Math.round(lt-top-8))+'px';pb.style.overflowY='auto';}
-    if(bf){const tops=['menuBtn'].map(id=>document.getElementById(id)).filter(vis).map(e=>e.getBoundingClientRect());
+    if(bf){const tops=['menuBtn'].map(id=>document.getElementById(id)).filter(vis).map(menuSpot);
       bf.style.flexDirection='row';bf.style.right='auto';
       if(tops.length){const l=Math.min(...tops.map(r=>r.left)),r=Math.max(...tops.map(r=>r.right)),b=Math.max(...tops.map(r=>r.bottom));
         const w=bf.getBoundingClientRect().width||0;let top=b+6;const left=Math.max(8,(l+r)/2-w/2);
