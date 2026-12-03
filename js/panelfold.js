@@ -14,7 +14,7 @@ const PF_MQ=matchMedia('(orientation: landscape) and (max-height: 520px)');
 const pfSide=()=>pfPhone()&&PF_MQ.matches;
 // (v2.3.30, user request) most townsfolk windows split too: who they are and what they say on the left, what you can do on the right.
 // The value says where the right side starts (the first part that matches).
-const PF_START={smith:'h3',job:'h3',stables:'h3',palace:'.pallist',alchemy:'.row',awaken:'.row',fuse:'.fusetray ~ .sub'}; // the Waystation, Dye & Wardrobe and Stylist already lay out sideways on their own
+const PF_START={smith:'h3',job:'h3',stables:'h3',palace:'.pallist',alchemy:'.row',awaken:'.row',fuse:'.fusetray ~ .sub',gemcut:'.wardtop ~ *'}; // the Waystation and Stylist already lay out sideways on their own
 const PF_TWO=['shop','library',...Object.keys(PF_START)];
 function pfFold(){
   // (v2.3.21, user request) the Library sideways has room: Job, Source, Ability and Sort stay open on the left
@@ -142,6 +142,12 @@ body.touchui #panel[data-kind="alchemy"] .row{padding:5px 8px;margin:4px 0;gap:8
 body.touchui #panel[data-kind="alchemy"] .row .nm{font-size:13.5px;line-height:1.2}body.touchui #panel[data-kind="alchemy"] .row .ds{font-size:11px;line-height:1.25;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
 body.touchui #panel[data-kind="alchemy"] .row .cms{margin-top:3px;gap:7px}body.touchui #panel[data-kind="alchemy"] .row .cmi{width:30px;height:30px;border-radius:7px}body.touchui #panel[data-kind="alchemy"] .row .cmi img{width:22px;height:22px}body.touchui #panel[data-kind="alchemy"] .row .cmi b{font-size:9px;bottom:-4px}
 body.touchui #panel[data-kind="alchemy"] .row .btn.small{min-height:32px;padding:4px 12px}
+/* (v2.3.34, user request) Dye & Wardrobe sideways: the hero and the five tabs on the left, colours and the Buy bar on the right */
+#panel.pftwo[data-kind="gemcut"] .pfl>.say{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:12px}
+#panel.pftwo[data-kind="gemcut"] .wardtop{flex-direction:row;align-items:flex-start;gap:8px;margin:4px 0}#panel.pftwo[data-kind="gemcut"] .wcv canvas{width:118px;height:130px}#panel.pftwo[data-kind="gemcut"] .wturn .btn{padding:3px 8px;min-height:30px}
+#panel.pftwo[data-kind="gemcut"] .wtabs{grid-template-columns:1fr;gap:4px;flex:1;min-width:0}#panel.pftwo[data-kind="gemcut"] .wtab{padding:4px 8px;min-height:32px;font-size:12.5px;flex-direction:row;gap:6px}
+#panel.pftwo[data-kind="gemcut"] .pfr{display:flex;flex-direction:column}#panel.pftwo[data-kind="gemcut"] .pfr>.ds{margin-top:2px}#panel.pftwo[data-kind="gemcut"] .wsws{grid-template-columns:repeat(auto-fill,minmax(58px,1fr));gap:6px;margin:6px 0}
+#panel.pftwo[data-kind="gemcut"] .wbar{margin:auto 0 0;padding:6px 8px}
 /* (v2.3.18, user request) storage rows (and the bag, v2.3.20) as short as the store's */
 #panel:is([data-kind="storage"],[data-kind="items"]) .row .wtln{display:none!important}
 body.touchui #panel:is([data-kind="storage"],[data-kind="items"]) .row{padding:4px 8px;margin:4px 0;gap:8px;min-height:0}body.touchui #panel:is([data-kind="storage"],[data-kind="items"]) .row .ico.img{width:32px;height:32px;border-radius:7px}
