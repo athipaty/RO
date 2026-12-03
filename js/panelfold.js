@@ -11,7 +11,10 @@ const PF={open:null,scroll:0,lscroll:0,kind:null};
 const pfPhone=()=>document.body.classList.contains('touchui');
 const pfSide=()=>pfPhone()&&innerWidth>innerHeight&&innerHeight<=520;
 const PF_TWO=['shop','library'];
-function pfFold(){const rows=[...panel.querySelectorAll(':scope > .cxrow, :scope > .gjrow, :scope .pfl > .cxrow, :scope .pfl > .gjrow')];
+function pfFold(){
+  // (v2.3.21, user request) the Library sideways has room: Job, Source, Ability and Sort stay open on the left
+  if(panelKind==='library'&&panel.classList.contains('pftwo'))return;
+  const rows=[...panel.querySelectorAll(':scope > .cxrow, :scope > .gjrow, :scope .pfl > .cxrow, :scope .pfl > .gjrow')];
   if(rows.length<2)return;
   const bar=document.createElement('div');bar.className='pfbar';let openRow=null;
   rows.forEach((row,i)=>{const lb=row.querySelector('.cxlbl'),label=(lb?lb.textContent:'').trim()||'Filter';const key=panelKind+':'+label;
@@ -71,8 +74,14 @@ addEventListener('resize',()=>{if(panelKind&&P)setTimeout(()=>{try{refreshPanel(
 #panel.pftwo>.pfr,#panel.pftwo>.pfl{width:auto!important;max-width:none!important;justify-self:stretch!important}#panel.pftwo>.pfr{margin:0 44px 0 0!important}#panel.pftwo .pfr .bxlist{margin-top:0}
 #panel.pftwo>.sheetgrip{position:absolute;top:6px;left:50%;transform:translateX(-50%)}#panel.pftwo>.x{position:absolute;z-index:2}
 #panel.pftwo .pfl .say{font-size:12px}
-#panel.pftwo .pfr>.pfjob{position:sticky;top:0;z-index:3;margin:0 0 6px;padding:6px 4px 6px;background:linear-gradient(#1a2236 85%,rgba(26,34,54,0));display:block}
-#panel.pftwo .pfr>.pfjob .cxlbl{display:none}#panel.pftwo .pfr>.pfjob .cxchips{display:flex;flex-wrap:nowrap;gap:4px;overflow-x:auto;scrollbar-width:none;overscroll-behavior-x:contain}#panel.pftwo .pfr>.pfjob .cxchips::-webkit-scrollbar{display:none}
+#panel.pftwo .pfr>.pfjob{position:sticky;top:0;z-index:3;margin:0 0 6px;padding:4px 4px 6px;background:linear-gradient(#1a2236 85%,rgba(26,34,54,0));display:block}
+/* (v2.3.21, user request) no gap above the pinned slot bar: the list runs up to the top edge */
+#panel.pftwo[data-kind="library"]>.pfr{margin-top:-18px!important;padding-top:0}
+#panel.pftwo .pfr>.pfjob .cxlbl{display:none}
+/* (v2.3.21) the Library's open filters on the left: label above, small chips, no numbers */
+#panel.pftwo[data-kind="library"] .pfl>.say{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-bottom:8px}
+#panel.pftwo[data-kind="library"] .pfl>.cxrow{flex-direction:column;gap:3px;margin:4px 0 6px}#panel.pftwo[data-kind="library"] .pfl>.cxrow .cxlbl{width:auto;padding:0;font-size:10.5px}
+#panel.pftwo[data-kind="library"] .pfl>.cxrow .cxchips{gap:4px}#panel.pftwo[data-kind="library"] .pfl>.cxrow .cxchip{padding:3px 8px;min-height:26px;font-size:11.5px}#panel.pftwo[data-kind="library"] .pfl>.cxrow .cxchip>span{display:none}#panel.pftwo .pfr>.pfjob .cxchips{display:flex;flex-wrap:nowrap;gap:4px;overflow-x:auto;scrollbar-width:none;overscroll-behavior-x:contain}#panel.pftwo .pfr>.pfjob .cxchips::-webkit-scrollbar{display:none}
 #panel.pftwo .pfr>.pfjob .cxchip{padding:3px 8px;min-height:28px;font-size:12px;flex:none;white-space:nowrap}@media (max-width:780px){#panel.pftwo .pfr>.pfjob .cxchip{padding:3px 6px;font-size:11.5px}}#panel.pftwo .pfr>.pfjob .cxchip>span{display:none}
 #panel.pftwo>.pfl{min-width:0;overflow-x:hidden}#panel.pftwo .pfl h2{font-size:22px}
 /* (v2.3.10, user request) the store's buttons without counts: Use, Equip, Weapon, Warden... */

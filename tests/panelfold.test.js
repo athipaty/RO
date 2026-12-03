@@ -13,11 +13,9 @@ module.exports = async t => {
       enterZone('capital'); await sleep(400); const n = Z.npcs.find(n => n.role === 'library'); P.x = n.x + 30; P.y = n.y + 30; openNpc(n); await sleep(300);
       const rows = panel.querySelectorAll('.cxrow').length, shown = [...panel.querySelectorAll('.cxrow')].filter(e => e.getBoundingClientRect().height > 0).length, btns = panel.querySelectorAll('.pfbtn').length;
       const L = panel.querySelector('.pfl').getBoundingClientRect(), R = panel.querySelector('.pfr').getBoundingClientRect();
-      const two = panel.classList.contains('pftwo') && R.left > L.right - 2 && R.height > innerHeight * .8 && !!panel.querySelector('.pfr .bxlist') && !!panel.querySelector('.pfl .pfbar');
-      panel.querySelector('.pfbtn').click(); await sleep(100); const open = !!panel.querySelector('.pfrow.pfopen');
-      const c = [...panel.querySelectorAll('.pfrow.pfopen .cxchip')][2]; c.click(); await sleep(100);
-      const picked = !panel.querySelector('.pfrow.pfopen') && panel.querySelector('.pfbtn').classList.contains('set');
-      [...panel.querySelectorAll('.cxtabs button')].find(b => /Equipment/.test(b.textContent)).click(); await sleep(200);
+      const two = panel.classList.contains('pftwo') && R.left > L.right - 2 && R.height > innerHeight * .8 && !!panel.querySelector('.pfr .bxlist') && !panel.querySelector('.pfl .pfbar');
+            [...panel.querySelectorAll('.cxtabs button')].find(b => /Equipment/.test(b.textContent)).click(); await sleep(200);
+      const quote = panel.querySelector('.pfl>.say'), q2 = quote.getBoundingClientRect().height < parseFloat(getComputedStyle(quote).lineHeight) * 2.6;
       const jobBar = panel.querySelector('.pfr') && panel.querySelector('.pfr').firstElementChild.classList.contains('pfjob') && getComputedStyle(panel.querySelector('.pfjob')).position === 'sticky' && /Weapon/.test(panel.querySelector('.pfjob').textContent) && !/Warden/.test(panel.querySelector('.pfjob').textContent);
       // the shop keeps its list's place after a buy
       enterZone('town'); await sleep(400); P.gold = 1e6; openNpc(Z.npcs.find(n => n.role === 'shop')); await sleep(300); const pr = panel.querySelector('.pfr'); pr.scrollTop = 120; const before = pr.scrollTop; refreshPanel(); const kept = Math.abs(panel.querySelector('.pfr').scrollTop - before) < 2 && before > 0;
@@ -27,9 +25,17 @@ module.exports = async t => {
       closePanel(); await sleep(300); const closedGone = panel.hidden && getComputedStyle(panel).display === 'none';
       // ASPD
       S = computeStats(); const a = aspdOf(S.delay), top = aspdOf(.2), one = aspdOf(1); openPanel('status'); const shows = /ASPD/.test(panel.textContent) && !/Attacks\/sec/.test(panel.textContent); closePanel();
-      return { jobBar, rows, shown, btns, two, open, picked, kept, eqTwo, eqPick, closedGone, a, top, one, shows }; });
-    t.ok(r.rows >= 4 && r.btns === r.rows && r.shown === 0, 'Grand Library: every filter row folds into one short line of buttons ' + JSON.stringify(r));
+      return { q2, jobBar, rows, shown, btns, two, kept, eqTwo, eqPick, closedGone, a, top, one, shows }; });
+    await p.setViewport({ width: 390, height: 844, isMobile: true, hasTouch: true, deviceScaleFactor: 1 }); await wait(300);
+    Object.assign(r, await p.evaluate(async () => { const sleep = ms => new Promise(r => setTimeout(r, ms)); enterZone('capital'); await sleep(400); openNpc(Z.npcs.find(n => n.role === 'library')); await sleep(300);
+      const rows = panel.querySelectorAll('.cxrow').length, folded = rows >= 4 && panel.querySelectorAll('.pfbtn').length === rows && [...panel.querySelectorAll('.cxrow')].every(e => e.getBoundingClientRect().height === 0);
+      panel.querySelector('.pfbtn').click(); await sleep(100); const open = !!panel.querySelector('.pfrow.pfopen');
+      [...panel.querySelectorAll('.pfrow.pfopen .cxchip')][2].click(); await sleep(100);
+      const picked = !panel.querySelector('.pfrow.pfopen') && panel.querySelector('.pfbtn').classList.contains('set'); closePanel(); return { folded, open, picked }; }));
+    t.ok(r.folded, 'upright Library: every filter row folds into one short line of buttons');
+    t.ok(r.rows >= 4 && r.btns === 0 && r.shown === r.rows, 'sideways Grand Library: Job, Source, Ability and Sort stay open on the left ' + JSON.stringify(r));
     t.ok(r.open && r.picked, 'a filter button opens its choices; picking one applies it and folds it away');
+    t.ok(r.q2, 'sideways Library: the quote at the top is at most two lines');
     t.ok(r.two, 'sideways: filters on the left, the list on the right at full height');
     t.ok(r.jobBar, 'sideways Library Equipment: the slots (Weapon, Armour...) sit pinned at the top of the list');
     t.ok(r.kept, 'sideways shop: the list keeps its place when the window redraws (after a buy)');
