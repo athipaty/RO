@@ -30,6 +30,9 @@ function pfTwo(){if(!pfSide()||!PF_TWO.includes(panelKind)){panel.classList.remo
   const L=document.createElement('div');L.className='pfl';const R=document.createElement('div');R.className='pfr';
   for(let i=0;i<kids.length;i++){const e=kids[i];if(e.classList.contains('sheetgrip')||e.classList.contains('x'))continue;(i<start?L:R).appendChild(e);}
   panel.appendChild(L);panel.appendChild(R);panel.classList.add('pftwo');
+  // (v2.3.15, user request) the Library's Equipment tab: every job across the top of the list, pinned while it scrolls
+  if(panelKind==='library'){const jr=[...L.querySelectorAll(':scope > .cxrow')].find(e=>/^job$/i.test((e.querySelector('.cxlbl')||{}).textContent||'')||e.querySelector('[data-act="gxjob"]'));
+    if(jr){jr.classList.add('pfjob');R.insertBefore(jr,R.firstChild);}}
   if(PF.kind===panelKind+'|'+(typeof shopTab!=='undefined'?shopTab:'')){R.scrollTop=PF.scroll;L.scrollTop=PF.lscroll;}}
 {const _rp=refreshPanel;refreshPanel=function(){
   // remember where the right-hand list was, so a buy or a sale does not jump it back to the top
@@ -68,6 +71,9 @@ addEventListener('resize',()=>{if(panelKind&&P)setTimeout(()=>{try{refreshPanel(
 #panel.pftwo>.pfr,#panel.pftwo>.pfl{width:auto!important;max-width:none!important;justify-self:stretch!important}#panel.pftwo>.pfr{margin:0 44px 0 0!important}#panel.pftwo .pfr .bxlist{margin-top:0}
 #panel.pftwo>.sheetgrip{position:absolute;top:6px;left:50%;transform:translateX(-50%)}#panel.pftwo>.x{position:absolute;z-index:2}
 #panel.pftwo .pfl .say{font-size:12px}
+#panel.pftwo .pfr>.pfjob{position:sticky;top:0;z-index:3;margin:0 0 6px;padding:6px 4px 6px;background:linear-gradient(#1a2236 85%,rgba(26,34,54,0));display:block}
+#panel.pftwo .pfr>.pfjob .cxlbl{display:none}#panel.pftwo .pfr>.pfjob .cxchips{display:flex;flex-wrap:nowrap;gap:4px;overflow-x:auto;scrollbar-width:none;overscroll-behavior-x:contain}#panel.pftwo .pfr>.pfjob .cxchips::-webkit-scrollbar{display:none}
+#panel.pftwo .pfr>.pfjob .cxchip{padding:3px 8px;min-height:28px;font-size:12px;flex:none;white-space:nowrap}@media (max-width:780px){#panel.pftwo .pfr>.pfjob .cxchip{padding:3px 6px;font-size:11.5px}}#panel.pftwo .pfr>.pfjob .cxchip>span{display:none}
 #panel.pftwo>.pfl{min-width:0;overflow-x:hidden}#panel.pftwo .pfl h2{font-size:22px}
 /* (v2.3.10, user request) the store's buttons without counts: Use, Equip, Weapon, Warden... */
 #panel[data-kind="shop"] h3.fsec span.muted,#panel[data-kind="shop"] [data-act="shopcat"] span.muted,#panel[data-kind="shop"] .cxchip>span{display:none}
