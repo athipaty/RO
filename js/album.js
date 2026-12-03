@@ -38,5 +38,13 @@ PANELS.album=()=>{let h=`<h2>Sigil album</h2><div class="sub">Every sigil you ha
   h+=`<div class="ds">All pages: ${esc(albumBonusText(ALBUM_ALL))}</div>`;return h;};
 {const _rpAl=refreshPanel;refreshPanel=function(){const r=_rpAl.apply(this,arguments);try{if(panelKind==='library'&&P&&!panel.querySelector('.albbtn')){const t=panel.querySelector('.cxtabs');
   if(t)t.insertAdjacentHTML('afterend',`<div class="tbtns albbtn" style="justify-content:flex-start;margin:4px 0"><button class="btn small" data-act="openalbum">📔 Sigil album <span class="muted">${albumDone()}/${ALBUM.length}</span></button></div>`);}}catch(e){}return r;};}
-PANEL_ACTS.openalbum=()=>openPanel('album');
+// (v2.3.16, user request) opened from the Grand Library, the album has a Back button to it (same tab, same place)
+let albFrom=null;
+PANEL_ACTS.openalbum=()=>{albFrom=panelKind&&panelKind!=='album'?{k:panelKind,a:panelArg}:null;openPanel('album');};
+PANEL_ACTS.albback=()=>{const f=albFrom;albFrom=null;if(f)openPanel(f.k,f.a);else closePanel();};
+{const _pa=PANELS.album;PANELS.album=function(){const h=_pa.apply(this,arguments);if(!albFrom)return h;
+  const th=typeof LANG!=='undefined'&&LANG==='th',nm=albFrom.k==='library'?(th?'หอสมุดใหญ่':'the Grand Library'):(th?'หน้าก่อน':'the last page');
+  return `<div class="tbtns" style="justify-content:flex-start;margin:0 0 4px"><button class="btn small" data-act="albback">‹ ${th?'กลับไป':'Back to'} ${nm}</button></div>`+h;};}
+// leaving the album any other way forgets where it came from
+{const _cpA=closePanel;closePanel=function(){if(panelKind==='album')albFrom=null;return _cpA.apply(this,arguments);};}
 if(typeof chatCommand==='function'){const _ccAl=chatCommand;chatCommand=function(k,arg){if(k==='album'){openPanel('album');return true;}return _ccAl.apply(this,arguments);};}
