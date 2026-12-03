@@ -860,7 +860,8 @@ body.npcopen #itemCard{z-index:50}
 .cxslot{flex:none;font-size:11px;padding:1px 7px;border-radius:999px;background:rgba(255,255,255,.07);color:var(--muted)}
 .cxb{margin:3px 0 2px;color:#ffe7a0;font-weight:600;font-size:13px}
 .cxb .cxon{color:#ffcf5a;text-decoration:underline;text-underline-offset:3px}
-.cxown{display:inline-block;margin-top:4px;font-size:11.5px;color:#7fd38a}
+.cxown{display:inline-block;font-size:11.5px;color:#7fd38a}
+.cxtop .cxown{flex:none;margin-left:auto;padding:1px 7px;border-radius:999px;background:rgba(127,211,138,.12);white-space:nowrap}.cxtop .cxown+.cxslot{margin-left:0}
 @media (max-width:420px){.cxlbl{width:auto;padding-top:0}.cxrow{flex-direction:column;gap:4px}.cxlist{grid-template-columns:1fr}}
 /* codex cards: the monster that drops the sigil */
 .cxcard{align-items:center}
