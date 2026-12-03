@@ -56,7 +56,9 @@ function gearCodexHtml(){
   if(!list.length)return h+`<p class="muted">No equipment matches. Try another job, slot, source or ability.</p>`;
   h+=`<div class="cxlist gxlist">`;
   for(const x of list){const it=x.it,own=gearOwned(x.id),slot=(GEAR_SLOTS.find(s=>s[0]===it.type)||[0,it.type])[1];
-    let desc='';try{desc=itemDesc({id:x.id,s:[]});}catch(e){desc='';} // slots get their own line below
+    let desc='';try{desc=itemDesc({id:x.id,s:[]});}catch(e){desc='';}
+    // (v2.3.28, user request) no 'Dropped by ...' line: the monster card under it already says who drops it
+    desc=desc.replace(/(?:\s*·\s*)?(?:Boss relic: )?[Dd]ropped (?:only )?by [^.]*\.?/g,'').replace(/\s*·\s*$/,'').trim(); // slots get their own line below
     if(CODEX.gab!=='all'){const k=CODEX.gab,v=gearStat(it,k);desc+=` · <b class="cxon">${gearAbName(k)} ${v>0?'+':''}${v}</b>`;}
     const srcs=x.src.map(({m,ch})=>{const wh=typeof itemMobWhere==='function'?itemMobWhere(m):'',mp=typeof mobPicURL==='function'?mobPicURL(m.id):'';
       return `<div class="gxsrc">${mp?`<img src="${mp}" alt="" loading="lazy">`:''}<div class="grow"><b>${esc(m.name)}</b> <span class="muted">Lv ${m.lv}${m.boss?' · boss':''}</span>${wh?`<div class="ds">${wh.split(', ').map(z=>`<span>${esc(z)}</span>`).join(', ')}</div>`:''}</div><span class="gxpct">${pct(ch)}</span></div>`;}).join('');
