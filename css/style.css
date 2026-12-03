@@ -2032,3 +2032,5 @@ body.touchui #huntCard b{font-size:13px}body.touchui #huntCard .hcrow{flex-wrap:
 .awpips{display:flex;gap:3px;margin:4px 0 2px}.awpips i{flex:1;height:6px;border-radius:3px;background:rgba(255,255,255,.12)}.awpips i.on{background:#a8b4c8}
 .awpity.due{background:rgba(143,208,255,.16);box-shadow:0 0 0 1px #8fd0ff inset}.awpity.due .awpt{color:#8fd0ff}.awpity.due .awpips i{background:#8fd0ff}
 .awpitygot{color:#8fd0ff;margin-top:6px}
+/* (v2.3.48) the Sigil Forge meter turns gold when a Radiant is promised */
+.fusepity .awpips i.on{background:#c8b0ff}.awpity.rad{background:rgba(255,215,106,.14);box-shadow:0 0 0 1px #ffd76a inset}.awpity.rad .awpt{color:#ffd76a}.awpity.rad .awpips i{background:#ffd76a}

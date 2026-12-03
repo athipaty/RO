@@ -60,6 +60,16 @@ module.exports = async t => {
       return { used: before - after, paid: g0 - P.gold, third, rad: rad / 3000, rad2: rad2 / 3000, minLv: Math.min(...lv) }; });
     t.ok(fu.used === 2 && fu.paid === 2000 && fu.third, 'three sigils (you cannot add more than you own) and 2,000 gold become one new sigil');
     t.ok(fu.rad > .08 && fu.rad < .16 && fu.rad2 > fu.rad + .1, `Radiant about 12% of the time (${(fu.rad * 100).toFixed(1)}%), more with Radiant sigils put in (${(fu.rad2 * 100).toFixed(1)}%)`);
+    // (v2.3.48) bad-luck reward at the Sigil Forge: 15 fusions without a Radiant and the next one is Radiant
+    const fp = await g.ev(() => { let ok = true; for (let i = 0; i < 200; i++) { P.fusePity = 15; if (!ITEMS[fuseResult(['hopper_sig', 'hopper_sig', 'greylupe_sig'])].radiant) ok = false; }
+      P.fusePity = 15; P.gold = 1e6; for (const id of ['hopper_sig', 'greylupe_sig']) { const e = invFind(id); if (e) e.n += 30; else P.inv.push({ id, n: 30 }); }
+      openPanel('fuse'); const due = /next fusion is Radiant/.test(panel.textContent);
+      AWK.tray = ['hopper_sig', 'hopper_sig', 'greylupe_sig']; refreshPanel(); const shows100 = /100%/.test(panel.querySelector('.fuseprev').textContent);
+      PANEL_ACTS.fusego(); const reset = P.fusePity === 0 && P.inv.some(e => ITEMS[e.id] && ITEMS[e.id].radiant);
+      let count = true; for (let i = 0; i < 10; i++) { const b = P.fusePity; const before = P.inv.filter(e => ITEMS[e.id] && ITEMS[e.id].radiant).reduce((a, e) => a + e.n, 0);
+        AWK.tray = ['hopper_sig', 'hopper_sig', 'greylupe_sig']; PANEL_ACTS.fusego(); const got = P.inv.filter(e => ITEMS[e.id] && ITEMS[e.id].radiant).reduce((a, e) => a + e.n, 0) > before; if (P.fusePity !== (got ? 0 : b + 1)) count = false; }
+      closePanel(); return { ok, due, shows100, reset, count, saved: snapshot().p.fusePity !== undefined }; });
+    t.ok(fp.ok && fp.due && fp.shows100 && fp.reset && fp.count && fp.saved, 'Sigil Forge bad-luck reward: after 15 fusions without a Radiant the next is Radiant (shown as 100%), the count resets and is saved ' + JSON.stringify(fp));
     t.ok(fu.minLv >= 36, `high-level sigils fuse into high-level ones (lowest result level ${fu.minLv})`);
     // radiant sigil socketing shows its own text
     const sock = await g.ev(() => { P.inv.push({ id: 'hopper_sigr', n: 1 }); P.eq.accessory = { id: 'quickgrip', uid: 702, s: [null] }; SIGPICK.sig = 'hopper_sigr'; openPanel('socket');

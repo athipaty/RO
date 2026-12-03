@@ -46,7 +46,14 @@ function fusePool(ins){const lv=ins.reduce((a,id)=>a+((sigMob(id)||{}).lv||10),0
   let pool=base.filter(m=>m.lv>=lv-8&&m.lv<=lv+12);if(pool.length<3)pool=base.slice().sort((a,b)=>Math.abs(a.lv-lv)-Math.abs(b.lv-lv)).slice(0,Math.min(6,base.length));
   return {lv,kind,pool,lo:Math.min(...pool.map(m=>m.lv)),hi:Math.max(...pool.map(m=>m.lv))};}
 const fuseRadChance=ins=>.12+.08*ins.filter(id=>ITEMS[id].radiant).length;
-function fuseResult(ins){const {pool}=fusePool(ins),m=pool[Math.floor(Math.random()*pool.length)],rad=Math.random()<fuseRadChance(ins);return rad?radId(m.id+'_sig'):m.id+'_sig';}
+// (v2.3.48, user request) bad-luck reward: after 15 fusions in a row without a Radiant sigil, the next one is Radiant. Saved per character.
+const FUSE_PITY=15,fusePityDue=()=>(P&&P.fusePity||0)>=FUSE_PITY;
+if(typeof SAVE_EXTRA!=='undefined')SAVE_EXTRA.push('fusePity');
+function fusePityHtml(){const n=Math.min(FUSE_PITY,P.fusePity||0),due=n>=FUSE_PITY;
+  return `<div class="awpity fusepity${due?' due rad':''}"><div class="awpt">${due?'Bad-luck reward ready: your next fusion is Radiant!':`Bad-luck reward: ${n} fusions without a Radiant`}</div>`+
+    `<div class="awpips" aria-hidden="true">${Array.from({length:FUSE_PITY},(_,i)=>`<i class="${i<n?'on':''}"></i>`).join('')}</div>`+
+    (due?'':`<div class="ds">After ${FUSE_PITY} fusions in a row without a Radiant sigil, the next one is Radiant.</div>`)+`</div>`;}
+function fuseResult(ins){const {pool}=fusePool(ins),m=pool[Math.floor(Math.random()*pool.length)],rad=fusePityDue()||Math.random()<fuseRadChance(ins);return rad?radId(m.id+'_sig'):m.id+'_sig';}
 const FUSE_GOLD=2000;
 // (v1.54.0) only the gear you are wearing can be awakened: put a piece on to awaken it
 const awList=()=>gemList().filter(x=>x.where==='equipped');
@@ -104,7 +111,7 @@ let SELA_TABS=[]; // v1.38.3 fusing moved to the Sigil Forge (Sigilwright Dorn);
   const loose=looseSigils();
   h+=`<div class="fusetray">`+[0,1,2].map(i=>{const id=AWK.tray[i];return id?`<button class="fuseslot full" data-act="fuseout" data-arg="${i}" title="${esc(ITEMS[id].name)}">${icon({id})}<span>${esc(ITEMS[id].name.replace(' Sigil',''))}</span></button>`:`<div class="fuseslot"><span class="muted">empty</span></div>`;}).join('')+`</div>`;
   // the preview: what can come out of the three in the tray
-  if(AWK.tray.length===3){const fp=fusePool(AWK.tray),rc=Math.round(fuseRadChance(AWK.tray)*100);
+  if(AWK.tray.length===3){const fp=fusePool(AWK.tray),rc=fusePityDue()?100:Math.round(fuseRadChance(AWK.tray)*100);
     h+=`<div class="fuseprev"><div class="fpt">What can come out</div>`+
       `<div class="fpr"><span>Level</span><b>Lv ${fp.lo}–${fp.hi}</b></div>`+
       `<div class="fpr"><span>Kind</span><b>${fp.kind?`${SIG_KN[fp.kind]||fp.kind} <span class="muted">(all three are ${(SIG_KN[fp.kind]||fp.kind).toLowerCase()})</span>`:`Any kind <span class="muted">(mix of kinds)</span>`}</b></div>`+
@@ -112,7 +119,7 @@ let SELA_TABS=[]; // v1.38.3 fusing moved to the Sigil Forge (Sigilwright Dorn);
       `<div class="fpr"><span>Possible sigils</span><b>${fp.pool.length}</b></div>`+
       `<div class="fpmobs">${fp.pool.slice().sort((a,b)=>a.lv-b.lv).map(m=>`<figure><img src="${typeof mobPicURL==='function'?mobPicURL(m.id):''}" alt="" loading="lazy"><figcaption>${esc(m.name)}<br><span class="muted">Lv ${m.lv}</span></figcaption></figure>`).join('')}</div></div>`;}
   else h+=`<div class="sub">Add ${3-AWK.tray.length} more sigil${3-AWK.tray.length>1?'s':''}. Three of the same kind always give that kind back.</div>`;
-  h+=`<div class="tbtns"><button class="btn small" data-act="fusego" ${AWK.tray.length===3&&P.gold>=FUSE_GOLD?'':'disabled'}>Fuse (${fmt(FUSE_GOLD)} gold)</button></div>`;
+  h+=`<div class="tbtns"><button class="btn small" data-act="fusego" ${AWK.tray.length===3&&P.gold>=FUSE_GOLD?'':'disabled'}>Fuse (${fmt(FUSE_GOLD)} gold)</button></div>`+fusePityHtml();
   h+=`<div class="sub">Radiant chance 12%, +8% for each Radiant sigil you put in. The result is near the level of the three; three of the same kind give that kind.</div>`;
   if(!loose.length)h+=`<p class="muted">No loose sigils in your bag. Monsters drop them now and then.</p>`;
   // v1.36.6: show only one kind (weapon, armor, accessory) and sort by level, name or how many you hold
@@ -141,9 +148,9 @@ PANEL_ACTS.fusein=id=>{const e=invFind(id);if(!e||AWK.tray.length>=3||trayCount(
 PANEL_ACTS.fuseout=i=>{AWK.tray.splice(+i,1);sfx('click');refreshPanel();};
 PANEL_ACTS.fusego=()=>{if(AWK.tray.length!==3||P.gold<FUSE_GOLD)return;const need={};for(const id of AWK.tray)need[id]=(need[id]||0)+1;
   if(!Object.entries(need).every(([id,n])=>((invFind(id)||{}).n||0)>=n)){AWK.tray=[];refreshPanel();return;}
-  const out=fuseResult(AWK.tray);for(const [id,n] of Object.entries(need))takeItem(id,n);P.gold-=FUSE_GOLD;AWK.tray=[];giveItem(out,1);
+  const pity=fusePityDue(),out=fuseResult(AWK.tray);P.fusePity=ITEMS[out].radiant?0:(P.fusePity||0)+1;for(const [id,n] of Object.entries(need))takeItem(id,n);P.gold-=FUSE_GOLD;AWK.tray=[];giveItem(out,1);
   const rad=ITEMS[out].radiant;sfx(rad?'fanfare':'rare');fx.push({k:'ring',x:P.x,y:P.y,r:40,col:rad?'#ffd76a':'#c8b0ff',t0:now,dur:.7});if(rad)fx.push({k:'critburst',x:P.x,y:P.y-30,t0:now,dur:.5});
-  addLog(`The sigils fuse into ${rad?'a RADIANT ':'a '}${ITEMS[out].name.replace('Radiant ','')}!`,rad?'l-rare':'l-good');save();refreshPanel();};
+  if(pity&&rad)addLog('Bad-luck reward: a Radiant sigil, as promised.','l-rare');addLog(`The sigils fuse into ${rad?'a RADIANT ':'a '}${ITEMS[out].name.replace('Radiant ','')}!`,rad?'l-rare':'l-good');save();refreshPanel();};
 
 // show the awakened line wherever gear is described
 {const _idA=itemDesc;itemDesc=function(e){const d=_idA.apply(this,arguments);return e&&e.aw?`${d} · ✧ ${awText(e.aw)}`:d;};}
@@ -169,3 +176,7 @@ if(typeof TH!=='undefined'){Object.assign(TH,{'Bad-luck reward ready: your next 
   'Bad-luck reward: Bright or better, as promised.':'รางวัลดวงไม่ดี: ได้ Bright ขึ้นไปตามสัญญา'});
   if(typeof TH_PAT!=='undefined')TH_PAT.unshift([/^Bad-luck reward: (\d+) Faint in a row$/,'รางวัลดวงไม่ดี: ได้ Faint ติดกัน $1 ครั้ง'],
     [/^After (\d+) Faint lines in a row, the next try is Bright or better\.$/,'ถ้าได้ Faint ติดกัน $1 ครั้ง ครั้งต่อไปได้ Bright ขึ้นไปแน่นอน']);}
+if(typeof TH!=='undefined'){Object.assign(TH,{'Bad-luck reward ready: your next fusion is Radiant!':'รางวัลดวงไม่ดีพร้อมแล้ว: การหลอมครั้งต่อไปได้ Radiant แน่นอน!',
+  'Bad-luck reward: a Radiant sigil, as promised.':'รางวัลดวงไม่ดี: ได้ซิกิล Radiant ตามสัญญา'});
+  if(typeof TH_PAT!=='undefined')TH_PAT.unshift([/^Bad-luck reward: (\d+) fusions without a Radiant$/,'รางวัลดวงไม่ดี: หลอม $1 ครั้งยังไม่ได้ Radiant'],
+    [/^After (\d+) fusions in a row without a Radiant sigil, the next one is Radiant\.$/,'ถ้าหลอม $1 ครั้งติดกันไม่ได้ Radiant ครั้งต่อไปได้ Radiant แน่นอน']);}
