@@ -48,3 +48,22 @@ body.touchui #dock.open .dk span{color:#d8dce6}
   // sideways: just under the row of round buttons
   setInterval(()=>{const m=document.getElementById('menuBtn');if(!m||!m.getClientRects().length)return;const v=Math.round(m.getBoundingClientRect().bottom+8)+'px';
     if(document.body.style.getPropertyValue('--dockTop')!==v)document.body.style.setProperty('--dockTop',v);},400);}
+// (v2.3.6, user request) with the menu card open, the first tap outside it only closes it: the hero does not walk, no
+// button under the finger fires, and the joystick does not start
+{let eat=0;const dk=()=>document.getElementById('dock');
+  const out=t=>{const d=dk();return d&&d.classList.contains('open')&&!(t.closest&&(t.closest('#dock')||t.closest('#menuBtn')));};
+  const first=ev=>{if(!out(ev.target))return;const d=dk();d.classList.remove('open');const m=document.getElementById('menuBtn');if(m)m.setAttribute('aria-expanded','false');
+    eat=performance.now()+500;ev.preventDefault();ev.stopImmediatePropagation();};
+  const swallow=ev=>{if(performance.now()<eat){ev.preventDefault();ev.stopImmediatePropagation();}};
+  addEventListener('pointerdown',first,{capture:true,passive:false});
+  for(const k of ['touchstart','mousedown','pointerup','touchend','mouseup','click'])addEventListener(k,swallow,{capture:true,passive:false});}
+// (v2.3.6, user request) while the menu is open its ☰ button shows ✕, so it is clear how to close it
+{const st=document.createElement('style');st.textContent=`
+#menuBtn .mx{display:none}
+body.touchui #menuBtn.mopen>:not(.mx){display:none!important}
+body.touchui #menuBtn.mopen .mx{display:block;font:700 19px/1 Inter,var(--ui);color:#ffe2a8;pointer-events:none}
+body.touchui #menuBtn.mopen{border-color:#f0b54a!important}`;document.head.appendChild(st);
+  const sync=()=>{const d=document.getElementById('dock'),m=document.getElementById('menuBtn');if(!d||!m)return;
+    if(!m.querySelector('.mx')){const x=document.createElement('b');x.className='mx';x.textContent='✕';m.appendChild(x);}
+    m.classList.toggle('mopen',d.classList.contains('open'));};
+  const d=document.getElementById('dock');if(d)new MutationObserver(sync).observe(d,{attributes:true,attributeFilter:['class']});sync();}

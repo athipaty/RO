@@ -53,7 +53,7 @@ function serverRoom(){
       const joined=(m.peers||[]).filter(p=>!seen.has(p.peer));for(const p of m.peers||[])seen.set(p.peer,p);
       if(cb&&(left.length||joined.length))cb({joined,updated:[],left});
       if(last)sock.emit('presence',last);
-      if(!ready){ready=true;clearTimeout(fail);res(room);}else updateOnline();});
+      if(!ready){ready=true;clearTimeout(fail);res(room);}else{NET.status='online';updateOnline();}});
     sock.on('peer',p=>{if(!p||!p.peer)return;const was=seen.has(p.peer);seen.set(p.peer,p);if(cb)cb({joined:was?[]:[p],updated:was?[p]:[],left:[]});});
     // server-run monsters: the server acts as the region's monster host (wb: the world boss, if one is in this region)
     // (v1.84.0) between full lists the server sends only the monsters that changed (md: [index, x, y, hp, flags]); a change
