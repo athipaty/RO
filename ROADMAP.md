@@ -169,4 +169,4 @@ Size: S small · M medium · L big · (server) needs Stage 2b. Ticked items are 
 - [x] 91. S First steps for new players: a tip card that ticks off the basics (v1.21.0)
 - [x] 92. M (server) Leaderboards: highest level, richest, top hunters, per season and all time (v1.83.0: ☰ → Ranks, monthly seasons with a Hall of Fame)
 - [x] 93. M Google Play launch kit: app icon set, store screenshots, short and long description (English and Thai) (v2.2.0: store/, privacy page, Delete account; publishing steps in store/ANDROID.md)
-- [ ] 94. M PvP support skills: Windveil (ranged ward), Stone Ward (melee ward), Aegis Prayer, Purify, Hushfield, Ember Sight, Rally Call, and a stun limit
+- [x] 94. M PvP support skills (v2.2.1, js/pvpward.js): Windveil, Stone Ward, Hushfield, Aegis Prayer, Rally Call; Purify now works in player fights; the stun limit was already there (v2.1.2: 4 s immunity). Ember Sight dropped: the game has no hiding to reveal

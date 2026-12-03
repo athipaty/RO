@@ -23,6 +23,7 @@ for(const [base,id] of [['ranger','thornsnare'],['arcanist','emberwall'],['cleri
   for(const c in CLASSES)if((c===base||(typeof baseOf==='function'&&baseOf(c)===base))&&!CLASSES[c].skills.includes(id))CLASSES[c].skills.push(id);
 
 let GZ=[],AIM=null,aimAt=null;
+const GZ_TOWN=['haven']; // ground skills that may be placed in town (js/pvpward.js adds the wards)
 const GZ_LIFE={thornsnare:()=>40,emberwall:l=>5+l*.5,haven:l=>10+l};
 function wallNodes(z){const out=[];for(let i=-2;i<=2;i++)out.push({x:z.x+Math.cos(z.ang)*i*26,y:z.y+Math.sin(z.ang)*i*26});return out;}
 
@@ -44,7 +45,7 @@ function aimStart(id){const sk=SKILLS[id];if(!sk)return false;
   if(!skillReady(id))return false;if(P.heavy>1){tooHeavy();return false;}
   if(ailHeld()||ailOn('silence')){floatT(P.x,P.y-40,ailOn('silence')?'Silenced':'Cannot act','#c58cff',12);return false;}
   if(P.sp<sk.sp(l)){floatT(P.x,P.y-30,'Not enough SP','#7ab0f0',13);return false;}
-  if(sk.kind==='ground'&&id!=='haven'&&Z.D.safe){floatT(P.x,P.y-40,'Not in town','#aab4c4',12);return false;}
+  if(sk.kind==='ground'&&!GZ_TOWN.includes(id)&&Z.D.safe){floatT(P.x,P.y-40,'Not in town','#aab4c4',12);return false;}
   AIM={id,l};cv.style.cursor='crosshair';return true;}
 function aimCancel(){AIM=null;aimAt=null;if(cv)cv.style.cursor='';}
 function aimCast(w){const a=AIM;aimCancel();if(!a||P.dead||P.casting)return;const sk=SKILLS[a.id],l=castLv(a.id)||a.l,cost=sk.sp(l);

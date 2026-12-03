@@ -22,14 +22,14 @@ arenaAttach=function(sock){_arenaAttachPS(sock);PVPS.sock=sock;PVPS.on=false;PVP
 const _dlSendPS=dlSend;
 dlSend=function(to,k,extra){
   if(PVP_HIT_KINDS[k]&&pvpSrvOn()){const o=dlOther(to);
-    if(o&&o.pv===1&&o.peer){NET.dlId++;const x=extra||{};PVPS.sock.emit('pvpHit',{to:o.peer,k,d:x.d,c:x.c?1:0,...(x.m?{m:x.m}:{})});return;}}
+    if(o&&o.pv===1&&o.peer){NET.dlId++;const x=extra||{};PVPS.sock.emit('pvpHit',{to:o.peer,k,d:x.d,c:x.c?1:0,...(x.m?{m:x.m}:{}),...(x.t?{t:x.t}:{})});return;}}
   return _dlSendPS(to,k,extra);};
 
 // hits on me that the server passed on: handled by the same code as before (duel.js, arena.js, guildwar.js),
 // through a stand-in of the attacker so their own message counters are left alone
 function pvpHurt(m){if(!m||!PVP_HIT_KINDS[m.k])return;const o=NET.others.get(String(m.from||''));if(!o)return;
   const px=Object.create(o);px.__srv=true;px.dlSeen=0;px.arSeen=0;px.ghSeen=0;
-  duelRecv(px,[{i:1,to:NET.myId,k:m.k,d:fin(m.d),c:m.c?1:0,...(m.m?{m:String(m.m)}:{})}],false);}
+  duelRecv(px,[{i:1,to:NET.myId,k:m.k,d:fin(m.d),c:m.c?1:0,...(m.m?{m:String(m.m)}:{}),...(m.t==='p'||m.t==='g'?{t:m.t}:{})}],false);}
 
 // hits riding in presence from a player whose game uses the server: ignored (they must come through it)
 const _duelRecvPS=duelRecv;

@@ -308,7 +308,10 @@ function computeStats(){
   s.matk=Math.round((st.int+(st.int/7|0)**2+lv/4+(b.matk||0))*(1+(b.matkpct||0)/100));
   s.def=Math.round((b.def||0)+st.vit/2);
   s.hit=Math.round(lv+st.dex+(b.hit||0)); s.flee=Math.round(lv+st.agi+(b.flee||0)); s.crit=+(1+st.luk*.3+(b.crit||0)).toFixed(1);
-  s.delay=Math.max(.3,(1.5-st.agi*.011-st.dex*.003)*c.aspd/(1+(b.aspd||0)/100));
+  // attack speed (v2.2.1, user request): it used to stop dead at 3.33 attacks a second (0.3 s), so more AGI, Attacks/sec
+  // sigils and skills did nothing past that. Now speed above 3.33/s still counts at half value, up to 5 a second (0.2 s).
+  {const raw=Math.max(.08,(1.5-st.agi*.011-st.dex*.003)*c.aspd/(1+(b.aspd||0)/100)),r=1/raw,SOFT=1/.3;
+    s.delay=1/Math.min(5,r<=SOFT?r:SOFT+(r-SOFT)*.5);}
   // build stats (js/builds.js): % faster casting, extra crit damage, double attack chance, damage taken cut, healing power
   s.cast=Math.min(70,b.cast||0);s.critdmg=b.critdmg||0;s.dbl=Math.min(60,b.dbl||0);s.dmgred=Math.min(50,b.dmgred||0);s.heal=b.healpct||0;
   s.magic=!!c.magic; s.ranged=bow||!!c.magic;
