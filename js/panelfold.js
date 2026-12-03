@@ -47,6 +47,8 @@ panel.addEventListener('click',ev=>{const b=ev.target.closest('.pfbtn');
   if(ev.target.closest('.pfl .cxchip, .pfl .tabs button')){PF.fresh=true;PF.scroll=0;}},true);
 // a new window starts with every row folded
 {const _op=openPanel;openPanel=function(){PF.open=null;PF.scroll=0;PF.kind=null;return _op.apply(this,arguments);};}
+// (v2.3.12) a closed window drops the two-column look (it kept a closed store drawn on screen, sideways)
+{const _cp=closePanel;closePanel=function(){const r=_cp.apply(this,arguments);panel.classList.remove('pftwo');return r;};}
 addEventListener('resize',()=>{if(panelKind&&P)setTimeout(()=>{try{refreshPanel();}catch(e){}},150);});
 
 {const st=document.createElement('style');st.textContent=`
@@ -60,7 +62,7 @@ addEventListener('resize',()=>{if(panelKind&&P)setTimeout(()=>{try{refreshPanel(
 #panel .pfrow{display:none!important}
 #panel .pfrow.pfopen{display:block!important;margin:0 0 8px;padding:8px;border-radius:10px;background:rgba(0,0,0,.25);border:1px solid rgba(240,181,74,.3)}
 #panel .pfrow.pfopen .cxlbl{display:none}
-#panel.pftwo{display:grid!important;grid-template-columns:minmax(230px,38%) minmax(0,1fr);grid-template-rows:minmax(0,1fr);gap:0 12px;overflow:hidden!important}
+#panel.pftwo:not([hidden]){display:grid!important;grid-template-columns:minmax(230px,38%) minmax(0,1fr);grid-template-rows:minmax(0,1fr);gap:0 12px;overflow:hidden!important}
 #panel.pftwo .pfl,#panel.pftwo .pfr{min-height:0;overflow-y:auto;overscroll-behavior:contain;padding-right:2px}
 #panel.pftwo .pfl{grid-column:1;grid-row:1}#panel.pftwo .pfr{grid-column:2;grid-row:1;padding-top:4px}
 #panel.pftwo>.pfr,#panel.pftwo>.pfl{width:auto!important;max-width:none!important;justify-self:stretch!important}#panel.pftwo>.pfr{margin:0 44px 0 0!important}#panel.pftwo .pfr .bxlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));margin-top:0}

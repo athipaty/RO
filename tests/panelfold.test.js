@@ -22,15 +22,16 @@ module.exports = async t => {
       [...panel.querySelectorAll('button')].find(b => /Equip/.test(b.textContent)).click(); await sleep(200);
       const eqTwo = !!panel.querySelector('.pfl') && !!panel.querySelector('.pfr h3.fsec') && !panel.querySelector('.pfl h3.fsec');
       const head = [...panel.querySelectorAll('.pfl button')].find(b => /^Head/.test(b.textContent.trim())); head.click(); await sleep(200); const eqPick = !!panel.querySelector('.pfl') && [...panel.querySelectorAll('.pfr .row')].length > 0 && [...panel.querySelectorAll('.pfr .row')].length < 10;
-      closePanel();
+      closePanel(); await sleep(300); const closedGone = panel.hidden && getComputedStyle(panel).display === 'none';
       // ASPD
       S = computeStats(); const a = aspdOf(S.delay), top = aspdOf(.2), one = aspdOf(1); openPanel('status'); const shows = /ASPD/.test(panel.textContent) && !/Attacks\/sec/.test(panel.textContent); closePanel();
-      return { rows, shown, btns, two, open, picked, kept, eqTwo, eqPick, a, top, one, shows }; });
+      return { rows, shown, btns, two, open, picked, kept, eqTwo, eqPick, closedGone, a, top, one, shows }; });
     t.ok(r.rows >= 4 && r.btns === r.rows && r.shown === 0, 'Grand Library: every filter row folds into one short line of buttons ' + JSON.stringify(r));
     t.ok(r.open && r.picked, 'a filter button opens its choices; picking one applies it and folds it away');
     t.ok(r.two, 'sideways: filters on the left, the list on the right at full height');
     t.ok(r.kept, 'sideways shop: the list keeps its place when the window redraws (after a buy)');
     t.ok(r.eqTwo && r.eqPick, 'sideways shop Equip tab: two columns with headings on the right, and picking a slot filters the list');
+    t.ok(r.closedGone, 'sideways: closing the store takes it off the screen');
     t.ok(r.top === 190 && r.one === 150 && r.a > 0 && r.a < 190 && r.shows, 'attack speed reads as ASPD (1 a second = 150, the top = 190)');
     t.ok(errs.length === 0, 'no script errors' + errs.map(e => ': ' + e).join(''));
   } finally { await b.close(); }
