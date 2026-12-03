@@ -29,7 +29,8 @@ const PF_LEFT={job:/^(Loadouts|Retraining|ชุดตั้งค่า|ฝึ�
 const PF_TWO=['shop','library',...Object.keys(PF_START)];
 function pfFold(){
   // (v2.3.21, user request) the Library sideways has room: Job, Source, Ability and Sort stay open on the left
-  if(panelKind==='library'&&panel.classList.contains('pftwo'))return;
+  // (v2.3.56, user request) and upright too: every Library filter row stays open on phones held either way
+  if(panelKind==='library')return;
   const rows=[...panel.querySelectorAll(':scope > .cxrow, :scope > .gjrow, :scope .pfl > .cxrow, :scope .pfl > .gjrow')];
   if(rows.length<2)return;
   const bar=document.createElement('div');bar.className='pfbar';let openRow=null;
@@ -196,6 +197,12 @@ body.touchui #panel[data-kind="buildguide"] .bgcard.bgtwo{display:grid;grid-temp
 /* (v2.3.41, user request) store item pictures as big as the Library cards (42 px) when the list is on the right */
 /* (v2.3.52, user request) the store's item pictures are 42px upright too */
 body.touchui #panel[data-kind="shop"] .row>.ico{width:42px!important;height:42px!important;flex:0 0 42px}body.touchui #panel[data-kind="shop"] .row>.ico img,body.touchui #panel[data-kind="shop"] .row>.ico canvas{width:38px!important;height:38px!important}
+/* (v2.3.56, user request) upright Library: every filter row open, compact: label on the same line, small chips, no counts */
+body.touchui #panel[data-kind="library"]:not(.pftwo) .cxrow{display:flex;flex-direction:row;align-items:flex-start;gap:6px;margin:3px 0}body.touchui #panel[data-kind="library"]:not(.pftwo) .cxrow .cxlbl{flex:0 0 52px;width:52px;padding:6px 0 0;font-size:10px;line-height:1.1}body.touchui #panel[data-kind="library"]:not(.pftwo) .cxrow .cxchips{flex:1;min-width:0;gap:4px}body.touchui #panel[data-kind="library"]:not(.pftwo) .cxrow .cxchip{padding:2px 8px;min-height:26px;font-size:11.5px}body.touchui #panel[data-kind="library"]:not(.pftwo) .cxrow .cxchip>span{display:none}
+/* the long Ability row: two lines you swipe sideways, so the cards stay near the top */
+body.touchui #panel[data-kind="library"]:not(.pftwo) .cxrow:has([data-act="cxab"],[data-act="gxab"]) .cxchips{display:grid;grid-auto-flow:column;grid-template-rows:auto auto;grid-auto-columns:max-content;justify-items:start;justify-content:start;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;padding-bottom:2px;-webkit-mask-image:linear-gradient(90deg,#000 88%,transparent)}body.touchui #panel[data-kind="library"]:not(.pftwo) .cxrow:has([data-act="cxab"],[data-act="gxab"]) .cxchip{white-space:nowrap}
+/* (v2.3.56, user request) Library cards easier to read on phones: 42px pictures, bigger names and details */
+body.touchui #panel[data-kind="library"] :is(.cxcard,.bxcard) .ico{width:42px!important;height:42px!important;flex:0 0 42px}body.touchui #panel[data-kind="library"] :is(.cxcard,.bxcard) .ico img,body.touchui #panel[data-kind="library"] :is(.cxcard,.bxcard) img.ico{width:42px!important;height:42px!important}body.touchui #panel[data-kind="library"] :is(.cxcard,.bxcard) .nm{font-size:15px!important;line-height:1.25}body.touchui #panel[data-kind="library"] :is(.cxcard,.bxcard) :is(.ds,.cxb){font-size:12.5px!important;line-height:1.35}body.touchui #panel[data-kind="library"] .cxcard .cxslot{font-size:12px!important}body.touchui #panel[data-kind="library"] .cxcard figure img,body.touchui #panel[data-kind="library"] .gxcard .gxsrc img,body.touchui #panel[data-kind="library"] .cxcard img:not(.ico){width:40px!important;height:40px!important}body.touchui #panel[data-kind="library"] .bxcard .bxpic{width:56px!important;height:56px!important}body.touchui #panel[data-kind="library"] .gxcard .pip{width:14px!important;height:14px!important}body.touchui #panel[data-kind="library"] .gxcard .gxsrc b{font-size:13.5px!important}
 /* v2.3.44 (user request): every building, not only the store */
 #panel.pftwo .pfr .row>.ico,#panel.pftwo[data-kind="fuse"] .pfl>.row>.ico{width:42px!important;height:42px!important;flex:0 0 42px}#panel.pftwo .pfr .row>.ico img,#panel.pftwo[data-kind="fuse"] .pfl>.row>.ico img,#panel.pftwo .pfr .row>.ico canvas,#panel.pftwo[data-kind="fuse"] .pfl>.row>.ico canvas{width:38px!important;height:38px!important}
 /* (v2.3.45, user request) World map sideways: the map on the left (wider), the road list on the right; a tap on a square scrolls the list to it */

@@ -31,13 +31,11 @@ module.exports = async t => {
       return { lazy, q2, jobBar, rows, shown, btns, two, kept, eqTwo, eqPick, closedGone, a, top, one, shows }; });
     await p.setViewport({ width: 390, height: 844, isMobile: true, hasTouch: true, deviceScaleFactor: 1 }); await wait(300);
     Object.assign(r, await p.evaluate(async () => { const sleep = ms => new Promise(r => setTimeout(r, ms)); enterZone('capital'); await sleep(400); openNpc(Z.npcs.find(n => n.role === 'library')); await sleep(300);
-      const rows = panel.querySelectorAll('.cxrow').length, folded = rows >= 4 && panel.querySelectorAll('.pfbtn').length === rows && [...panel.querySelectorAll('.cxrow')].every(e => e.getBoundingClientRect().height === 0);
-      panel.querySelector('.pfbtn').click(); await sleep(100); const open = !!panel.querySelector('.pfrow.pfopen');
-      [...panel.querySelectorAll('.pfrow.pfopen .cxchip')][2].click(); await sleep(100);
-      const picked = !panel.querySelector('.pfrow.pfopen') && panel.querySelector('.pfbtn').classList.contains('set'); closePanel(); return { folded, open, picked }; }));
-    t.ok(r.folded, 'upright Library: every filter row folds into one short line of buttons');
+      const rows = panel.querySelectorAll('.cxrow').length, open = rows >= 4 && !panel.querySelector('.pfbtn') && [...panel.querySelectorAll('.cxrow')].every(e => e.getBoundingClientRect().height > 0);
+      PANEL_ACTS.cxtab('sig'); await sleep(200); const ab = panel.querySelector('.cxrow:has([data-act="cxab"]) .cxchips'), card = panel.querySelector('.cxcard');
+      const swipe = ab.scrollWidth > ab.clientWidth && ab.getBoundingClientRect().height < 80, near = card && card.getBoundingClientRect().top < innerHeight * .6; closePanel(); return { open, swipe, near }; }));
+    t.ok(r.open && r.swipe && r.near, 'upright Library: every filter row stays open; the long Ability row is two lines you swipe, so the cards start high on the screen ' + JSON.stringify({ open: r.open, swipe: r.swipe, near: r.near }));
     t.ok(r.rows >= 4 && r.btns === 0 && r.shown === r.rows, 'sideways Grand Library: Job, Source, Ability and Sort stay open on the left ' + JSON.stringify(r));
-    t.ok(r.open && r.picked, 'a filter button opens its choices; picking one applies it and folds it away');
     t.ok(r.lazy, 'Library: a long list draws a screenful of cards at first and the rest as you scroll (a sort tap no longer freezes the game)');
     t.ok(r.q2, 'sideways Library: the quote at the top is at most two lines');
     t.ok(r.two, 'sideways: filters on the left, the list on the right at full height');
