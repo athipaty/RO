@@ -15,7 +15,7 @@ module.exports = async t => {
       const ent = { pvp: true, x: foe.x, y: foe.y, hp: 100, dead: false, hitF: -9, idx: -1, state: 'idle', d: { id: 'duel', name: 'Foe', lv: 60, hp: 100, size: 12, flee: 0, def: 0, el: 'neutral', drops: [] } };
       DUEL = { id: 'foe', peer: 'p', name: 'Foe', fightAt: now - 5, until: now + 999, ent, farT: 0 }; for (const m of mobs) { m.dead = true; m.respawnAt = now + 1e6; }
       // follow-up hits: Twin Fang stabs twice
-      P.cls = 'shade'; P.skills = { twinfang: 5 }; S = computeStats(); P.sp = S.maxsp; P.cd = {}; P.atkT = 1e9; P.target = ent; useSkill('twinfang'); await sleep(600);
+      P.cls = 'shade'; P.skills = { twinfang: 5 }; P.st.dex = 99; S = computeStats(); /* a duel foe has real FLEE (60 here): with low DEX a stab misses about 1 time in 5, so the count was flaky */ P.sp = S.maxsp; P.cd = {}; P.atkT = 1e9; P.target = ent; useSkill('twinfang'); await sleep(600);
       const stabs = sent.filter(s => s[1] === 'hit').length;
       // sending control effects
       sent.length = 0; ailMob(ent, 'stun', 3); slowMob(ent, 2); ailMob(ent, 'stun', 3);
