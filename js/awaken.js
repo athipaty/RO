@@ -15,7 +15,11 @@ const awTier=e=>{const lv=(ITEMS[e.id]&&ITEMS[e.id].lv)||1;return lv<20?0:lv<35?
 const awPool=e=>{const t=ITEMS[e.id].type;return AW_POOL[t==='weapon'?'weapon':t==='armor'?'armor':'other'];};
 const statLabel=(k,v)=>(typeof bonusLabel==='function'&&bonusLabel(k,v))||`${k.toUpperCase().replace('MAXHP','Max HP').replace('MAXSP','Max SP')} +${v}`;
 const awText=aw=>aw?`${AW_Q[aw.q||0].name}: ${statLabel(aw.k,aw.v)}`:'';
-function awRoll(e){const pool=awPool(e),[k,lo,hi]=pool[Math.floor(Math.random()*pool.length)],r=Math.random(),q=r>=.95?2:r>=.65?1:0;
+// (v2.3.47, user request) bad-luck reward: after 10 Faint lines in a row, the next try is Bright or better
+// (Bright and Radiant keep their 30:5 share). The streak is per character and saved with it.
+const AW_PITY=10,awPityDue=()=>(P&&P.awPity||0)>=AW_PITY;
+if(typeof SAVE_EXTRA!=='undefined')SAVE_EXTRA.push('awPity');
+function awRoll(e){const pool=awPool(e),[k,lo,hi]=pool[Math.floor(Math.random()*pool.length)],r=awPityDue()?.65+Math.random()*.35:Math.random(),q=r>=.95?2:r>=.65?1:0;
   const v=q===2?hi:Math.max(lo,Math.round(lo+(hi-lo)*(q?(.55+Math.random()*.4):Math.random()*.5)));return {k,v,q};}
 const AWK={tab:'slots',pending:null,peek:null,tray:[],fk:'all',fs:'lv'};
 function awCan(e){const c=AW_COST[awTier(e)];return P.gold>=c.gold&&Object.entries(c.mats).every(([id,n])=>((invFind(id)||{}).n||0)>=n);}
@@ -55,6 +59,10 @@ const AW_QP=[65,30,5];
 function awStatParts(k){const lab=statLabel(k,'#'),m=lab.match(/^(.*?)\s*([+−-]?)#(%|\/s)?$/);return m?{name:m[1]||k.toUpperCase(),fmt:v=>`${m[2]}${v}${m[3]||''}`}:{name:lab.replace('#',''),fmt:v=>String(v)};}
 function awRange(lo,hi,a,b){const x=Math.max(lo,Math.round(lo+(hi-lo)*a)),y=Math.max(lo,Math.round(lo+(hi-lo)*b));return x===y?String(x):x+'–'+y;}
 function awQualHtml(){return `<div class="awq">`+AW_Q.map((q,i)=>`<span style="color:${q.col}">${q.name} <b>${AW_QP[i]}%</b></span>`).join('')+`</div>`;}
+function awPityHtml(){const n=Math.min(AW_PITY,P.awPity||0),due=n>=AW_PITY;
+  return `<div class="awpity${due?' due':''}"><div class="awpt">${due?'Bad-luck reward ready: your next try is Bright or better!':`Bad-luck reward: ${n} Faint in a row`}</div>`+
+    `<div class="awpips" aria-hidden="true">${Array.from({length:AW_PITY},(_,i)=>`<i class="${i<n?'on':''}"></i>`).join('')}</div>`+
+    (due?'':`<div class="ds">After ${AW_PITY} Faint lines in a row, the next try is Bright or better.</div>`)+`</div>`;}
 function awOddsHtml(x){const e=x.e,pool=awPool(e),n=pool.length,can=awCan(e),cur=e.aw;
   let h=`<div class="awodds"><div class="awoh">${icon({id:e.id})}<div class="grow"><div class="nm">${esc(itemName(e))}</div>`+
     `<div class="ds">Now: ${cur?`<span style="color:${AW_Q[cur.q||0].col}">${esc(awText(cur))}</span>`:'not awakened'}</div></div></div>`;
@@ -63,6 +71,7 @@ function awOddsHtml(x){const e=x.e,pool=awPool(e),n=pool.length,can=awCan(e),cur
   h+=`<div class="ds awlbl">Each try picks one of ${n} lines (${Math.round(100/n)}% each), then how strong it is:</div>`+awQualHtml();
   h+=`<div class="awtbl"><div class="awtr awth"><span>Line</span><span style="color:${AW_Q[0].col}">Faint</span><span style="color:${AW_Q[1].col}">Bright</span><span style="color:${AW_Q[2].col}">Radiant</span></div>`+
     pool.map(([k,lo,hi])=>{const p=awStatParts(k);return `<div class="awtr${cur&&cur.k===k?' cur':''}"><span>${esc(p.name)}${cur&&cur.k===k?' <i class="muted">(now)</i>':''}</span><span>${p.fmt(awRange(lo,hi,0,.4999))}</span><span>${p.fmt(awRange(lo,hi,.55,.9499))}</span><span>${p.fmt(hi)}</span></div>`;}).join('')+`</div>`;
+  h+=awPityHtml();
   h+=`<div class="ds awlbl">A Radiant line on this piece: ${(5/n).toFixed(1)}% each try. Don't like the new line? Keep the old one.</div>`;
   return h+`</div>`;}
 PANEL_ACTS.awpeek=uid=>{AWK.peek=String(AWK.peek)===String(uid)?null:uid;sfx('click');refreshPanel();};
@@ -79,7 +88,7 @@ let SELA_TABS=[]; // v1.38.3 fusing moved to the Sigil Forge (Sigilwright Dorn);
     const pd=AWK.pending;
     if(pd){const found=awList().find(x=>x.e.uid===pd.uid);if(!found){AWK.pending=null;return PANELS.awaken();}
       h+=`<div class="awbox"><div class="nm">${esc(itemName(found.e))}</div><div class="awrow"><span class="muted">Now</span><b>${pd.old?esc(awText(pd.old)):'<span class="muted">nothing</span>'}</b></div>`+
-        `<div class="awrow"><span class="muted">New</span><b style="color:${AW_Q[pd.roll.q].col}">${esc(awText(pd.roll))}</b></div>`+
+        `<div class="awrow"><span class="muted">New</span><b style="color:${AW_Q[pd.roll.q].col}">${esc(awText(pd.roll))}</b></div>`+(pd.pity?`<div class="ds awpitygot">Bad-luck reward: Bright or better, as promised.</div>`:'')+
         `<div class="tbtns"><button class="btn small" data-act="awkeep" data-arg="new">Keep the new one</button><button class="btn small ghost" data-act="awkeep" data-arg="old">Keep ${pd.old?'the old one':'it asleep'}</button></div></div>`;return h;}
     const list=awList();if(!list.length)return h+`<div class="sub">You have no gear equipped. Put a piece on to awaken it.</div>`;
     h+=`<div class="sub">${fmt(P.gold)} gold · lines: Faint, Bright, Radiant (rare, the top value)</div>`;h+=`<div class="ds">Only the gear you are wearing is shown. Put a piece on to awaken it.</div>`;
@@ -88,7 +97,7 @@ let SELA_TABS=[]; // v1.38.3 fusing moved to the Sigil Forge (Sigilwright Dorn);
       `<div class="ds">${where} · ${e.aw?`<span style="color:${AW_Q[e.aw.q||0].col}">${esc(awText(e.aw))}</span>`:'not awakened'}</div><div class="cms">${awCostChips(e)}</div></div>`+
       `<button class="btn small${on?' on':''}" data-act="awpeek" data-arg="${e.uid}" aria-expanded="${!!on}">${e.aw?'Re-awaken':'Awaken'}</button></div>`;
       if(on)h+=awOddsHtml(pk);}
-    if(!pk)h+=`<div class="awodds awhint"><div class="nm">What can your gear become?</div><div class="ds">Tap Awaken on a piece to see every line it can roll and the odds, before you spend anything.</div>`+awQualHtml()+`<div class="ds">Radiant is always the top value for its line.</div></div>`;
+    if(!pk)h+=`<div class="awodds awhint"><div class="nm">What can your gear become?</div><div class="ds">Tap Awaken on a piece to see every line it can roll and the odds, before you spend anything.</div>`+awQualHtml()+awPityHtml()+`<div class="ds">Radiant is always the top value for its line.</div></div>`;
     return h;}
   // fuse
   h+=`<div class="say">"Three sigils into one. The stone decides what it becomes, but now and then it comes out Radiant, and nobody else in Embervale can make those." — Sigilwright Dorn</div>`+tabs;
@@ -122,7 +131,7 @@ PANEL_ACTS.fusesort=k=>{AWK.fs=k;sfx('click');refreshPanel();};
 PANEL_ACTS.gemtab=k=>{AWK.tab=k;AWK.pending=null;sfx('click');refreshPanel();};
 PANEL_ACTS.awaken=uid=>{const found=awList().find(x=>String(x.e.uid)===String(uid));if(!found)return;const e=found.e;if(!awCan(e)){refreshPanel();return;}
   const c=AW_COST[awTier(e)];for(const [id,n] of Object.entries(c.mats))takeItem(id,n);P.gold-=c.gold;
-  const roll=awRoll(e);AWK.pending={uid:e.uid,old:e.aw||null,roll};sfx(roll.q===2?'rare':'jobup');
+  const pity=awPityDue(),roll=awRoll(e);P.awPity=roll.q?0:(P.awPity||0)+1;AWK.pending={uid:e.uid,old:e.aw||null,roll,pity};sfx(roll.q===2?'rare':'jobup');
   fx.push({k:'ring',x:P.x,y:P.y,r:36,col:AW_Q[roll.q].col,t0:now,dur:.6});if(roll.q===2){fx.push({k:'critburst',x:P.x,y:P.y-30,t0:now,dur:.5});addLog(`A Radiant line! ${statLabel(roll.k,roll.v)}.`,'l-rare');}
   save();refreshPanel();};
 PANEL_ACTS.awkeep=which=>{const pd=AWK.pending;if(!pd)return;const found=awList().find(x=>x.e.uid===pd.uid);AWK.pending=null;
@@ -156,3 +165,7 @@ if(typeof TH!=='undefined'){Object.assign(TH,{'What can your gear become?':'อ�
   if(typeof TH_PAT!=='undefined')TH_PAT.unshift([/^Each try picks one of (\d+) lines \((\d+)% each\), then how strong it is:$/,'แต่ละครั้งสุ่ม 1 จาก $1 ค่า (ค่าละ $2%) แล้วสุ่มความแรง:'],
     [/^A Radiant line on this piece: (.+)% each try\. Don't like the new line\? Keep the old one\.$/,'โอกาสได้ Radiant กับชิ้นนี้: $1% ต่อครั้ง ไม่ชอบค่าใหม่? เก็บค่าเดิมไว้ได้'],
     [/^You need (.+)\.$/,'ต้องใช้ $1']);}
+if(typeof TH!=='undefined'){Object.assign(TH,{'Bad-luck reward ready: your next try is Bright or better!':'รางวัลดวงไม่ดีพร้อมแล้ว: ครั้งต่อไปได้ Bright ขึ้นไปแน่นอน!',
+  'Bad-luck reward: Bright or better, as promised.':'รางวัลดวงไม่ดี: ได้ Bright ขึ้นไปตามสัญญา'});
+  if(typeof TH_PAT!=='undefined')TH_PAT.unshift([/^Bad-luck reward: (\d+) Faint in a row$/,'รางวัลดวงไม่ดี: ได้ Faint ติดกัน $1 ครั้ง'],
+    [/^After (\d+) Faint lines in a row, the next try is Bright or better\.$/,'ถ้าได้ Faint ติดกัน $1 ครั้ง ครั้งต่อไปได้ Bright ขึ้นไปแน่นอน']);}

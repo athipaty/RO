@@ -30,6 +30,16 @@ module.exports = async t => {
       for (let i = 0; i < n; i++) { const r = awRoll(i % 2 ? w : a), pool = awPool(i % 2 ? w : a), p = pool.find(x => x[0] === r.k); if (!p || r.v < p[1] || r.v > p[2]) bad++; if (r.q === 2) { rad++; if (r.v !== p[2]) bad++; } }
       return { rad: rad / n, bad }; });
     t.ok(rolls.bad === 0 && rolls.rad > .03 && rolls.rad < .08, `rolls stay inside each slot's ranges; Radiant comes up ${(rolls.rad * 100).toFixed(1)}% of the time at the top value`);
+    // (v2.3.47) bad-luck reward: 10 Faint in a row and the next try is Bright or better; any Bright or Radiant resets it
+    const pity = await g.ev(() => { const w = { id: 'twinfang' }; let ok = true; for (let i = 0; i < 300; i++) { P.awPity = 10; if (awRoll(w).q < 1) ok = false; }
+      P.awPity = 0; let faint = 0; for (let i = 0; i < 2000; i++) if (awRoll(w).q === 0) faint++;
+      P.gold = 1e6; for (const id of ['glintstone', 'carapace']) { const e = invFind(id); if (e) e.n += 50; else P.inv.push({ id, n: 50 }); }
+      P.awPity = 10; openPanel('awaken'); AWK.peek = 701; refreshPanel(); const due = /Bad-luck reward ready/.test(panel.textContent);
+      PANEL_ACTS.awaken(701); const got = AWK.pending.roll.q >= 1 && AWK.pending.pity && P.awPity === 0 && /as promised/.test(panel.textContent); PANEL_ACTS.awkeep('old');
+      let streak = true; P.awPity = 3; for (let i = 0; i < 20; i++) { const before = P.awPity; PANEL_ACTS.awaken(701); const q = AWK.pending.roll.q; PANEL_ACTS.awkeep('old'); if (P.awPity !== (q ? 0 : Math.min(before, 10) + 1) && !(before >= 10 && q)) streak = false; }
+      return { ok, faint: faint / 2000, due, got, streak, saved: snapshot().p.awPity !== undefined }; });
+    t.ok(pity.ok && pity.faint > .58 && pity.faint < .72, `after 10 Faint in a row the next try is always Bright or better; otherwise Faint stays ~65% (${(pity.faint * 100).toFixed(1)}%)`);
+    t.ok(pity.due && pity.got && pity.streak && pity.saved, 'the Hall shows the Faint streak and the ready reward, counts each Faint, resets on Bright or Radiant, and saves it ' + JSON.stringify(pity));
 
     // radiant sigils exist for every sigil, stronger, with their own picture
     const rs = await g.ev(() => ({ n: Object.keys(ITEMS).filter(id => ITEMS[id].radiant).length, base: Object.values(MOBS).filter(m => m.sig && ITEMS[m.id + '_sig']).length,
