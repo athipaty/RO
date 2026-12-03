@@ -5,6 +5,7 @@ module.exports = async t => {
   try {
     const r = await g.ev(() => {
       giveItem('thornling_sig'); giveItem('vest'); const v = P.inv.find(e => e.id === 'vest'); P.inv.splice(P.inv.indexOf(v), 1); P.eq.armor = v; v.s = ['mossbug_sig'];
+      panelHtmlCut = h => h; // this test reads every card; drawing 20 at a time is checked in panelfold.test.js
       enterZone('capital'); openNpc(Z.npcs.find(n => n.role === 'library'));
       const tabs = !!panel.querySelector('[data-act=cxtab][data-arg=sig]'); PANEL_ACTS.cxtab('sig');
       const cards = () => [...panel.querySelectorAll('.cxcard')];

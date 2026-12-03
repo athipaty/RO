@@ -24,7 +24,7 @@ module.exports = async t => {
     t.ok(seen > 1, 'and see them on your character');
     t.ok(await A.ev(() => { save(); const s = JSON.parse(localStorage.getItem(SAVE_KEY)).p; return s.eq.face.id === 'roundspecs' && s.eq.mouth.id === 'trailscarf'; }), 'saved with your character');
     t.ok(await A.ev(() => { unequip('face'); return !P.eq.face && P.inv.some(e => e.id === 'roundspecs'); }), 'Remove puts them back in the bag');
-    t.ok(await A.ev(() => itemIconURL('sunshades').length > 200 && itemIconURL('grassstalk').length > 200), 'they have icons');
+    t.ok(await A.ev(() => ['sunshades', 'grassstalk'].every(k => { const u = itemIconURL(k); return u.length > 200 || /^blob:/.test(u); })), 'they have icons');
     t.ok(A.page.errors.length === 0 && B.page.errors.length === 0, 'no script errors' + [...A.page.errors, ...B.page.errors].map(e => ': ' + e).join(''));
     if (process.env.SHOTS) { await A.ev(() => { useInv(P.inv.findIndex(e => e.id === 'roundspecs')); openPanel('equip'); }); await wait(800); await A.page.screenshot({ path: process.env.SHOTS + '/facegear.png' }); }
   } finally { await A.close(); await B.close(); }

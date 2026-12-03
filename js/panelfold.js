@@ -12,7 +12,10 @@ const pfPhone=()=>document.body.classList.contains('touchui');
 // (v2.3.29) asked through a media query: reading innerWidth right after the window is drawn forced a full layout
 const PF_MQ=matchMedia('(orientation: landscape) and (max-height: 520px)');
 const pfSide=()=>pfPhone()&&PF_MQ.matches;
-const PF_TWO=['shop','library'];
+// (v2.3.30, user request) most townsfolk windows split too: who they are and what they say on the left, what you can do on the right.
+// The value says where the right side starts (the first part that matches).
+const PF_START={smith:'h3',job:'h3',stables:'h3',palace:'.pallist',alchemy:'.row',awaken:'.row',fuse:'.fusetray ~ .sub'}; // the Waystation, Dye & Wardrobe and Stylist already lay out sideways on their own
+const PF_TWO=['shop','library',...Object.keys(PF_START)];
 function pfFold(){
   // (v2.3.21, user request) the Library sideways has room: Job, Source, Ability and Sort stay open on the left
   if(panelKind==='library'&&panel.classList.contains('pftwo'))return;
@@ -28,7 +31,7 @@ function pfFold(){
   // the open row's choices come right under the buttons
   if(openRow)bar.insertAdjacentElement('afterend',openRow);}
 function pfTwo(){if(!pfSide()||!PF_TWO.includes(panelKind)){panel.classList.remove('pftwo');return;}
-  const kids=[...panel.children];let start=kids.findIndex(e=>e.matches('.row, .cxlist, .gxlist, .bxlist, p.muted, .cards, .bxgrid'));
+  const kids=[...panel.children];let start=kids.findIndex(e=>e.matches(PF_START[panelKind]||'.row, .cxlist, .gxlist, .bxlist, p.muted, .cards, .bxgrid'));
   if(start<0){panel.classList.remove('pftwo');return;}
   // a section heading right before the list ("Weapon 4") goes with it, on the right
   while(start>0&&kids[start-1].matches('h3.fsec'))start--;

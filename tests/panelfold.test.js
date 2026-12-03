@@ -16,6 +16,9 @@ module.exports = async t => {
       const two = panel.classList.contains('pftwo') && R.left > L.right - 2 && R.height > innerHeight * .8 && !!panel.querySelector('.pfr .bxlist') && !panel.querySelector('.pfl .pfbar');
             [...panel.querySelectorAll('.cxtabs button')].find(b => /Equipment/.test(b.textContent)).click(); await sleep(200);
       const quote = panel.querySelector('.pfl>.say'), q2 = quote.getBoundingClientRect().height < parseFloat(getComputedStyle(quote).lineHeight) * 2.6;
+      PANEL_ACTS.gxsrc('all'); await sleep(50); const box = panel.querySelector('.pfr'), first = panel.querySelectorAll('.gxcard').length, total = (gearCodexHtml().match(/class="cxcard/g) || []).length;
+      for (let i = 0; i < 40 && panel.querySelectorAll('.gxcard').length < total; i++) { box.scrollTop = box.scrollHeight; await sleep(40); }
+      const lazy = first === 20 && total > 100 && panel.querySelectorAll('.gxcard').length === total; PANEL_ACTS.gxsrc('drop'); await sleep(50);
       const slotRow = [...panel.querySelectorAll('.pfl > .cxrow')].find(e => /^slot$/i.test(e.querySelector('.cxlbl').textContent.trim())); const jobBar = !panel.querySelector('.pfjob') && !!slotRow && slotRow.getBoundingClientRect().height > 0 && /Weapon/.test(slotRow.textContent);
       // the shop keeps its list's place after a buy
       enterZone('town'); await sleep(400); P.gold = 1e6; openNpc(Z.npcs.find(n => n.role === 'shop')); await sleep(300); const pr = panel.querySelector('.pfr'); pr.scrollTop = 120; const before = pr.scrollTop; refreshPanel(); const kept = Math.abs(panel.querySelector('.pfr').scrollTop - before) < 2 && before > 0;
@@ -25,7 +28,7 @@ module.exports = async t => {
       closePanel(); await sleep(300); const closedGone = panel.hidden && getComputedStyle(panel).display === 'none';
       // ASPD
       S = computeStats(); const a = aspdOf(S.delay), top = aspdOf(.2), one = aspdOf(1); openPanel('status'); const shows = /ASPD/.test(panel.textContent) && !/Attacks\/sec/.test(panel.textContent); closePanel();
-      return { q2, jobBar, rows, shown, btns, two, kept, eqTwo, eqPick, closedGone, a, top, one, shows }; });
+      return { lazy, q2, jobBar, rows, shown, btns, two, kept, eqTwo, eqPick, closedGone, a, top, one, shows }; });
     await p.setViewport({ width: 390, height: 844, isMobile: true, hasTouch: true, deviceScaleFactor: 1 }); await wait(300);
     Object.assign(r, await p.evaluate(async () => { const sleep = ms => new Promise(r => setTimeout(r, ms)); enterZone('capital'); await sleep(400); openNpc(Z.npcs.find(n => n.role === 'library')); await sleep(300);
       const rows = panel.querySelectorAll('.cxrow').length, folded = rows >= 4 && panel.querySelectorAll('.pfbtn').length === rows && [...panel.querySelectorAll('.cxrow')].every(e => e.getBoundingClientRect().height === 0);
@@ -35,6 +38,7 @@ module.exports = async t => {
     t.ok(r.folded, 'upright Library: every filter row folds into one short line of buttons');
     t.ok(r.rows >= 4 && r.btns === 0 && r.shown === r.rows, 'sideways Grand Library: Job, Source, Ability and Sort stay open on the left ' + JSON.stringify(r));
     t.ok(r.open && r.picked, 'a filter button opens its choices; picking one applies it and folds it away');
+    t.ok(r.lazy, 'Library: a long list draws 20 cards at first and the rest as you scroll (a sort tap no longer freezes the game)');
     t.ok(r.q2, 'sideways Library: the quote at the top is at most two lines');
     t.ok(r.two, 'sideways: filters on the left, the list on the right at full height');
     t.ok(r.jobBar, 'sideways Library Equipment: the slots (Weapon, Armour...) are an open row on the left');
