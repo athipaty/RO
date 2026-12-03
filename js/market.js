@@ -15,7 +15,7 @@ function mkAttach(s){if(!s||s.__mk||typeof s.on!=='function')return;s.__mk=1;
       purse:b.purse?{gold:clamp(Math.floor(fin(b.purse.gold)),0,1e12),log:(Array.isArray(b.purse.log)?b.purse.log:[]).slice(0,20).map(x=>({e:validEntry(x&&x.e,true),price:clamp(Math.floor(fin(x&&x.price)),0,1e9),buyer:clean(x&&x.buyer,16)})).filter(x=>x.e)}:null,
       account:!!b.account,max:clamp(Math.floor(fin(b.max)),1,50)||8};
     MK.at=Date.now();MK.busy=false;if(panelKind==='market')refreshPanel();});
-  s.on('mkPosted',m=>{const e=MK.pend[m&&m.ref];if(!e)return;delete MK.pend[m.ref];addLog(`Listed ${entryLabel(e)} on the Market Board.`,'l-good');sfx('coin');save(true);});
+  s.on('mkPosted',m=>{const e=MK.pend[m&&m.ref];if(!e)return;delete MK.pend[m.ref];addLog(`Listed ${entryLabel(e)} on the Market Board.`,'l-good');sfx('coin');save(true);if(panelKind==='market')mkSend('mkBrowse');});
   s.on('mkError',m=>{const r=m&&m.ref,e=r&&MK.pend[r];if(e){delete MK.pend[r];bagAdd(e);afterItemsChanged();}MK.busy=false;
     addLog(clean(m&&m.error,140)||'The market could not do that.','l-bad');if(panelKind==='market')refreshPanel();});
   s.on('mkBought',m=>{const e=validEntry(m&&m.e);if(!e)return;const price=clamp(Math.floor(fin(m.price)),0,1e9);P.gold=Math.max(0,P.gold-price);bagAdd(e);
@@ -29,6 +29,13 @@ if(typeof pendingEscrow==='function'){const _peM=pendingEscrow;pendingEscrow=fun
 
 function mkOpen(){openPanel('market');MK.busy=true;mkSend('mkBrowse');}
 const mkPic=id=>typeof itemIconURL==='function'?`<img src="${itemIconURL(id)}" alt="">`:icon(ITEMS[id]);
+// (v2.3.33) selling helpers: how many of a stack, the store price for them, and the cheapest one other players list
+const mkCount=e=>e.n!==undefined?Math.min(e.n,MK.n||e.n):1;
+const mkBase=e=>Math.max(1,Math.round((ITEMS[e.id].price||sellValue(e.id)*2||10)*mkCount(e)));
+function mkLowest(id){const b=MK.board;if(!b)return null;let each=0,count=0;
+  for(const l of b.items){if(l.mine||l.e.id!==id||(l.e.r||0)>0||(Array.isArray(l.e.s)&&l.e.s.some(Boolean)))continue;
+    const u=Math.max(1,Math.round(l.price/(l.e.n||1)));if(!count||u<each)each=u;count++;}
+  return count?{each,count}:null;}
 const mkRow=(l,btn)=>`<div class="trrow mkrow">${mkPic(l.e.id)}<span class="trtx"><b style="color:${rarityCol(l.e.id)}">${esc(itemName(l.e))}${l.e.n!==undefined&&l.e.n>1?` <span class="trn">×${l.e.n}</span>`:''}</b><small>${itemDesc(l.e)}</small><small class="mkby">${esc(l.seller)}</small></span><span class="mkprice">${fmt(l.price)}<i class="coin"></i></span>${btn||''}</div>`;
 PANELS.market=()=>{const b=MK.board;let h=`<h2>Market Board</h2><div class="sub">Sell to players who are not online, and buy what they left. You have <span class="gold">${fmt(P.gold)}</span> gold.</div>`;
   const nMine=b?b.mine.length:0,purse=b&&b.purse?b.purse.gold:0;
@@ -45,12 +52,19 @@ PANELS.market=()=>{const b=MK.board;let h=`<h2>Market Board</h2><div class="sub"
     if(!b.account)return h+`<p class="muted">Selling on the market needs an account, so your items are kept safe while they wait for a buyer. Log in from the title screen.</p>`;
     if(nMine>=b.max)return h+`<p class="muted">You have ${nMine} items listed, the most at a time. Take one back or wait for a sale.</p>`;
     const sel=MK.sel!=null?P.inv[MK.sel]:null;
-    if(sel){const n=sel.n!==undefined?Math.min(sel.n,MK.n||sel.n):undefined,base=Math.max(1,Math.round((ITEMS[sel.id].price||sellValue(sel.id)*2||10)*(n||1)));
-      h+=`<div class="mksell">${mkPic(sel.id)}<span class="trtx"><b style="color:${rarityCol(sel.id)}">${esc(itemName(sel))}${n?` ×${n}`:''}</b><small>${itemDesc(sel)}</small></span></div>`+
-        `<div class="trgoldset"><label>Price <input id="mkPrice" type="number" inputmode="numeric" min="1" max="1000000000" value="${MK.price||base}"></label><span class="muted mkhint">store price ${fmt(base)}</span></div>`+
+    if(sel){const n=mkCount(sel),base=mkBase(sel),low=mkLowest(sel.id),price=MK.price||base,each=n>1?Math.max(1,Math.round(price/n)):0;
+      h+=`<div class="mksell">${mkPic(sel.id)}<span class="trtx"><b style="color:${rarityCol(sel.id)}">${esc(itemName(sel))}${n>1?` ×${n}`:''}</b><small>${itemDesc(sel)}</small></span></div>`+
+        // (v2.3.33, user request: make selling easier) what others ask for it, and one-tap prices instead of typing
+        `<div class="mkmkt">${low?`Others sell it for <b class="gold">${fmt(low.each)}</b>${n>1||low.n>1?' each':''} · ${low.count} listed`:'No one else is selling this right now.'}</div>`+
+        `<div class="trgoldset"><label>Price${n>1?' for all':''} <input id="mkPrice" type="number" inputmode="numeric" min="1" max="1000000000" value="${price}"></label>${each?`<span class="muted mkhint">${fmt(each)} each</span>`:''}</div>`+
+        `<div class="trchips mkpq"><button class="btn small trq" data-act="mkpq" data-arg="m10">−10%</button><button class="btn small trq" data-act="mkpq" data-arg="store">Store ${fmt(base)}</button>`+
+        (low?`<button class="btn small trq" data-act="mkpq" data-arg="low">Match ${fmt(low.each*n)}</button>`:'')+`<button class="btn small trq" data-act="mkpq" data-arg="p10">+10%</button></div>`+
         `<div class="tbtns"><button class="btn trmain" data-act="mkpost">List for sale</button><button class="btn" data-act="mkunsel">Back</button></div>`;}
-    else{h+=`<h3 class="trbagh">Your bag <span class="muted">· tap an item to sell (${nMine}/${b.max} listed)</span></h3><div class="trbag">`+
-      (P.inv.map((e,i)=>`<button class="trtile" data-act="mksel" data-arg="${i}" title="${esc(itemName(e))}">${mkPic(e.id)}${e.n!==undefined&&e.n>1?`<span class="trc">${e.n}</span>`:''}<span class="trnm" style="color:${rarityCol(e.id)}">${esc(itemName(e))}</span></button>`).join('')||'<p class="muted">Your bag is empty.</p>')+`</div>`;}}
+    else{const cats=[['all','All'],['equip','Equip'],['use','Use'],['etc','Etc']],cat=MK.cat||'all';
+      const inCat=e=>{const t=ITEMS[e.id].type;return cat==='all'||(cat==='equip'?GEAR_TYPES.includes(t):cat==='use'?t==='use':!GEAR_TYPES.includes(t)&&t!=='use');};
+      h+=`<h3 class="trbagh">Your bag <span class="muted">· tap an item to sell (${nMine}/${b.max} listed)</span></h3>`+
+        `<div class="trchips mkcats">${cats.map(([k,l])=>`<button class="btn small trq${cat===k?' on':''}" data-act="mkcat" data-arg="${k}">${l}</button>`).join('')}</div><div class="trbag">`+
+      (P.inv.map((e,i)=>inCat(e)?`<button class="trtile" data-act="mksel" data-arg="${i}" title="${esc(itemName(e))}">${mkPic(e.id)}${e.n!==undefined&&e.n>1?`<span class="trc">${e.n}</span>`:''}<span class="trnm" style="color:${rarityCol(e.id)}">${esc(itemName(e))}</span>${mkLowest(e.id)?'<span class="mkdot" title="Others are selling this"></span>':''}</button>`:'').join('')||'<p class="muted">Nothing here in your bag.</p>')+`</div>`;}}
   else{
     if(!b.account)return h+`<p class="muted">Log in to sell on the market.</p>`;
     const p=b.purse||{gold:0,log:[]};
@@ -68,9 +82,13 @@ PANEL_ACTS.mksel=i=>{const e=P.inv[+i];if(!e)return;MK.price=0;MK.n=0;
   if(e.n!==undefined&&e.n>1&&typeof qtyAsk==='function')qtyAsk({id:e.id,max:e.n,def:e.n,verb:'Sell'},v=>{MK.sel=+i;MK.n=v;refreshPanel();});
   else{MK.sel=+i;refreshPanel();}};
 PANEL_ACTS.mkunsel=()=>{MK.sel=null;refreshPanel();};
+PANEL_ACTS.mkcat=k=>{MK.cat=k;sfx('click');refreshPanel();};
+// one-tap prices: store price, match the cheapest other seller, or 10% down / up from what is in the box
+PANEL_ACTS.mkpq=k=>{const e=P.inv[MK.sel];if(!e)return;const base=mkBase(e),low=mkLowest(e.id),cur=MK.price||base;
+  MK.price=Math.max(1,Math.min(1e9,k==='store'?base:k==='low'&&low?low.each*mkCount(e):k==='m10'?Math.round(cur*.9):k==='p10'?Math.round(cur*1.1):cur));sfx('click');refreshPanel();};
 PANEL_ACTS.mkpost=()=>{const i=MK.sel,e0=P.inv[i];if(e0==null)return;const price=clamp(Math.floor(+(document.getElementById('mkPrice')||{}).value||0),1,1e9);
   if(!mkSock())return mkSend('mkPost');const e=bagTake(i,e0.n!==undefined?(MK.n||e0.n):0);if(!e)return;
-  const ref='m'+(++MK.ref)+Date.now().toString(36);MK.pend[ref]=e;MK.sel=null;MK.tab='mine';
+  const ref='m'+(++MK.ref)+Date.now().toString(36);MK.pend[ref]=e;MK.sel=null;MK.price=0; // (v2.3.33) stay on Sell, ready for the next item
   mkSend('mkPost',{e:wireEntry(e),price,ref});afterItemsChanged();};
 PANEL_ACTS.mkcancel=k=>mkSend('mkCancel',{k});
 PANEL_ACTS.mkclaim=()=>mkSend('mkClaim');
@@ -98,10 +116,12 @@ if(typeof chatCommand==='function'){const _ccM=chatCommand;chatCommand=function(
 .mkgo{background:#3f8a4c;border-color:#62bf86;color:#fff}.mktag{flex:none;font-size:11px;color:#8a93a3;padding:0 6px}
 .mksell{display:flex;align-items:center;gap:10px;margin:8px 0;padding:10px;border:1px solid var(--edge-dim);border-radius:10px;background:#10141b}.mksell img{width:44px;height:44px}
 .mkhint{font-size:12px}.mkpurse{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:8px 0;padding:10px;border:1px solid #e8c25a;border-radius:10px;background:#2a2412}
-.mkpurse .trmain{flex:none}`;document.head.appendChild(st);})();
+.mkpurse .trmain{flex:none}
+.mkmkt{font-size:12.5px;margin:2px 0 4px;color:#c9d3e2}.mkpq{flex-wrap:wrap}.mkpq .trq{flex:1 1 auto;min-height:36px}.mkcats{margin:2px 0 8px;flex-wrap:wrap}.mkcats .trq{flex:0 0 auto;min-width:64px;min-height:32px}.mksell .trtx b{font-size:15px}.mkcats .trq.on{border-color:#f0b54a;background:rgba(240,181,74,.18);color:#ffe7a0}
+.trtile .mkdot{position:absolute;left:4px;top:4px;width:7px;height:7px;border-radius:50%;background:#62bf86;box-shadow:0 0 0 2px #10141b}`;document.head.appendChild(st);})();
 
 if(typeof TH!=='undefined'){Object.assign(TH,{'Market Board':'กระดานตลาด','Browse':'เลือกซื้อ','Sell':'ขาย','Buy':'ซื้อ','Confirm':'ยืนยัน','yours':'ของคุณ','Search items':'ค้นหาไอเทม',
-  'Nothing matches.':'ไม่พบไอเทม','Nothing is for sale yet. Be the first: open Sell.':'ยังไม่มีของขาย ลงขายเป็นคนแรกได้ที่แท็บขาย','List for sale':'ลงขาย','Back':'กลับ','Price':'ราคา',
+  'Nothing matches.':'ไม่พบไอเทม','No one else is selling this right now.':'ตอนนี้ยังไม่มีใครขายของชิ้นนี้','Nothing here in your bag.':'ไม่มีของประเภทนี้ในกระเป๋า','Others are selling this':'มีคนอื่นกำลังขายของชิ้นนี้','Equip':'สวมใส่','Use':'ใช้','Etc':'อื่นๆ','All':'ทั้งหมด','Nothing is for sale yet. Be the first: open Sell.':'ยังไม่มีของขาย ลงขายเป็นคนแรกได้ที่แท็บขาย','List for sale':'ลงขาย','Back':'กลับ','Price':'ราคา',
   'Take back':'เอาคืน','Collect':'รับเงิน','Recent sales':'ขายล่าสุด','Market Board: buy and sell with players':'กระดานตลาด: ซื้อขายกับผู้เล่น',
   'Loading the board…':'กำลังโหลดกระดาน…','Your bag':'กระเป๋าของคุณ','Not enough gold.':'โกลด์ไม่พอ','Log in to sell on the market.':'เข้าสู่ระบบเพื่อขายในตลาด',
   'Nothing listed. Open Sell to put something up.':'ยังไม่ได้ลงขาย ไปที่แท็บขายเพื่อลงขาย',
@@ -109,7 +129,7 @@ if(typeof TH!=='undefined'){Object.assign(TH,{'Market Board':'กระดาน
   'The market needs a connection to the game server. Try again in a moment.':'ตลาดต้องเชื่อมต่อกับเซิร์ฟเวอร์เกม ลองใหม่อีกสักครู่'});
   if(typeof TH_PAT!=='undefined')TH_PAT.unshift([/^Sell to players who are not online, and buy what they left\. You have (.+) gold\.$/,'ขายให้ผู้เล่นที่ไม่ได้ออนไลน์ และซื้อของที่คนอื่นลงขายไว้ คุณมี $1 โกลด์'],
     [/^My listings(.*)$/,'ของที่ลงขาย$1'],[/^Sales waiting: (.+) gold$/,'ยอดขายรอรับ: $1 โกลด์'],[/^For sale \((\d+)\/(\d+)\)$/,'กำลังขาย ($1/$2)'],
-    [/^· tap an item to sell \((\d+)\/(\d+) listed\)$/,'· แตะไอเทมเพื่อขาย (ลงขาย $1/$2)'],[/^store price (.+)$/,'ราคาร้าน $1'],
+    [/^· tap an item to sell \((\d+)\/(\d+) listed\)$/,'· แตะไอเทมเพื่อขาย (ลงขาย $1/$2)'],[/^store price (.+)$/,'ราคาร้าน $1'],[/^Store (.+)$/,'ราคาร้าน $1'],[/^Match (.+)$/,'เท่าราคาถูกสุด $1'],[/^(.+) each$/,'ชิ้นละ $1'],[/^Others sell it for (.+)$/,'คนอื่นขาย $1'],
     [/^(.+) bought (.+) for (.+) gold$/,'$1 ซื้อ $2 ราคา $3 โกลด์'],[/^Bought (.+) from (.+) for (.+) gold\.$/,'ซื้อ $1 จาก $2 ราคา $3 โกลด์'],
     [/^Listed (.+) on the Market Board\.$/,'ลงขาย $1 ในกระดานตลาดแล้ว'],[/^Collected (.+) gold from your market sales\.$/,'รับเงิน $1 โกลด์จากการขายในตลาด'],
     [/^(.+) is back in your bag\.$/,'$1 กลับเข้ากระเป๋าแล้ว'],[/^★ (.+) bought your (.+) for (.+) gold\. Collect it at the Market Board\.$/,'★ $1 ซื้อ $2 ของคุณ ราคา $3 โกลด์ ไปรับเงินที่กระดานตลาด']);}
