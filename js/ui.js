@@ -176,15 +176,15 @@ function refreshPanel(){
       h+=`<div class="row">${icon(it)}<div class="grow"><div class="nm">${it.name} <span class="muted">×${have}</span></div><div class="ds">${it.desc}</div>${typeof oreLeft==='function'?`<div class="ds orel">${left} of ${ORE_DAILY} left today</div>`:''}</div><span class="gold">${it.price}</span><button class="btn small" data-act="buyore" data-arg="${id}" ${P.gold<it.price||left<=0?'disabled':''}>${left<=0?'Sold out':'Buy'}</button></div>`;}
     if(typeof resmeltHtml==='function')h+=resmeltHtml(); // (v1.65.1) swap one ore for the other at the anvil (js/orestock.js)
     if(typeof FORGES!=='undefined')h+=`<div class="tbtns" style="justify-content:flex-start;margin:6px 0"><button class="btn small" data-act="openforge">⚒ Forge gear from monster materials</button></div>`;
-    h+=`<h3>Refine</h3><div class="sub">${fmt(P.gold)} gold</div>`+refPityHtml();
+    h+=`<h3>Refine</h3><div class="sub">${fmt(P.gold)} gold</div>`;
     // only the gear you are wearing can be refined (bag items are left out: equip a piece to refine it)
     const gear=['weapon','armor','head','accessory','acc2','shoes'].filter(s=>P.eq[s]).map(s=>({e:P.eq[s],key:'eq:'+s,where:'equipped'}));
     if(!gear.length)h+=`<p class="muted">You have no gear equipped. Put a piece on to refine it.</p>`;
     for(const {e,key,where} of gear){const r=e.r||0,next=r+1,mat=refineMat(e.id),has=!!invFind(mat),fee=refineFee(next);
-      const armed=refineArm===key,sure=refineOdds(next)<1&&refPityDue(),risk=refineOdds(next)<1&&!sure,cap=refineCap();
+      const armed=refineArm===key,risk=refineOdds(next)<1,cap=refineCap();
       h+=`<div class="row">${icon(ITEMS[e.id])}<div class="grow"><div class="nm" style="color:${rarityCol(e.id)}">${itemName(e)} <span class="muted">${where}</span></div>`+
         (r>=10?`<div class="ds">Fully refined.</div></div>`:r>=cap?`<div class="ds">+${cap} is as far as Brannoc goes. Smith Garrow in Aurelmark can take it to +10.</div></div>`:
-        `<div class="ds">To +${next}: ${sure?'<b style="color:#ffd76a">100% (bad-luck reward)</b>':Math.round(refineOdds(next)*100)+'%'}${risk?' · <span style="color:var(--warn)">breaks on failure</span>':''}</div><div class="cms">${itemChip(mat,1)}${goldChip(fee)}</div></div>`+
+        `<div class="ds">To +${next}: ${Math.round(refineOdds(next)*100)}%${risk?' · <span style="color:var(--warn)">breaks on failure</span>':''}</div><div class="cms">${itemChip(mat,1)}${goldChip(fee)}</div></div>`+
         `<button class="btn small" data-act="refine" data-arg="${key}" ${!has||P.gold<fee?'disabled':''}>${armed?'Sure?':'Refine'}</button>`)+`</div>`;}
   }
   else if(panelKind==='storage'){
@@ -288,21 +288,15 @@ function refreshPanel(){
 const emThumbs={};function emoteThumb(k){if(!emThumbs[k]){const c=document.createElement('canvas');c.width=c.height=64;drawEmoteIcon(c.getContext('2d'),k,32,32,52);emThumbs[k]=c.toDataURL();}return emThumbs[k];}
 const STORAGE_MAX=120;let refineArm=null;
 function findGear(key){const[w,v]=key.split(':');if(w==='eq')return P.eq[v]?{e:P.eq[v],slot:v}:null;const i=P.inv.findIndex(e=>String(e.uid)===v);return i<0?null:{e:P.inv[i],idx:i};}
-// (v2.3.49, user request) bad-luck reward: after 5 failed refines in a row (ones that could break), the next refine cannot fail
-const REF_PITY=5;function refPityDue(){return !!P&&(P.refPity||0)>=REF_PITY;}
-function refPityHtml(){const n=Math.min(REF_PITY,P.refPity||0),due=n>=REF_PITY;
-  return `<div class="awpity refpity${due?' due rad':''}"><div class="awpt">${due?'Bad-luck reward ready: your next refine cannot fail!':`Bad-luck reward: ${n} failed refines in a row`}</div>`+
-    `<div class="awpips" aria-hidden="true">${Array.from({length:REF_PITY},(_,i)=>`<i class="${i<n?'on':''}"></i>`).join('')}</div>`+
-    (due?'':`<div class="ds">After ${REF_PITY} failed refines in a row, the next one is sure to work.</div>`)+`</div>`;}
 function doRefine(key){const g=findGear(key);if(!g){refineArm=null;refreshPanel();return;}const e=g.e,next=(e.r||0)+1;if(next>refineCap())return;
-  const mat=refineMat(e.id),fee=refineFee(next),risky=refineOdds(next)<1,pity=risky&&refPityDue(),chance=pity?1:refineOdds(next);
+  const mat=refineMat(e.id),fee=refineFee(next),chance=refineOdds(next);
   if(!invFind(mat)||P.gold<fee){addLog(`You need ${ITEMS[mat].name} and ${fmt(fee)} gold.`,'l-bad');return;}
   if(chance<1&&refineArm!==key){refineArm=key;refreshPanel();return;} // risky: ask once more
   refineArm=null;takeItem(mat);P.gold-=fee;
-  if(Math.random()<chance){e.r=next;if(risky)P.refPity=0;if(pity)addLog('Bad-luck reward: a sure refine, as promised.','l-rare');sfx('refineOk');fx.push({k:'ring',x:P.x,y:P.y,r:46,col:'#ffcf5a',t0:now,dur:.5});
+  if(Math.random()<chance){e.r=next;sfx('refineOk');fx.push({k:'ring',x:P.x,y:P.y,r:46,col:'#ffcf5a',t0:now,dur:.5});
     addLog(`Success! It is now ${itemName(e)}.`,'l-good');floatT(P.x,P.y-50,`+${next}!`,'#ffcf5a',20);
     if(next>=7)announce('refine',`${next}:${e.id}`);}
-  else{sfx('refineFail');P.refPity=(P.refPity||0)+1;shakeUntil=now+.25;fx.push({k:'poof',x:P.x,y:P.y-10,col:'#9aa0aa',t0:now,dur:.6});
+  else{sfx('refineFail');shakeUntil=now+.25;fx.push({k:'poof',x:P.x,y:P.y-10,col:'#9aa0aa',t0:now,dur:.6});
     if(g.slot)P.eq[g.slot]=null;else P.inv.splice(g.idx,1);
     addLog(`The refine failed. Your ${itemName(e)} shattered.`,'l-bad');floatT(P.x,P.y-50,'Shattered!','#ff8a7a',18);}
   S=computeStats();P.hp=Math.min(P.hp,S.maxhp);P.sp=Math.min(P.sp,S.maxsp);rebuildHotbar();refreshPanel();save(true);}

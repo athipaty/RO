@@ -180,9 +180,3 @@ if(typeof TH!=='undefined'){Object.assign(TH,{'Bad-luck reward ready: your next 
   'Bad-luck reward: a Radiant sigil, as promised.':'รางวัลดวงไม่ดี: ได้ซิกิล Radiant ตามสัญญา'});
   if(typeof TH_PAT!=='undefined')TH_PAT.unshift([/^Bad-luck reward: (\d+) fusions without a Radiant$/,'รางวัลดวงไม่ดี: หลอม $1 ครั้งยังไม่ได้ Radiant'],
     [/^After (\d+) fusions in a row without a Radiant sigil, the next one is Radiant\.$/,'ถ้าหลอม $1 ครั้งติดกันไม่ได้ Radiant ครั้งต่อไปได้ Radiant แน่นอน']);}
-// (v2.3.49) the refine streak is saved with the character too (js/ui.js doRefine)
-if(typeof SAVE_EXTRA!=='undefined')SAVE_EXTRA.push('refPity');
-if(typeof TH!=='undefined'){Object.assign(TH,{'Bad-luck reward ready: your next refine cannot fail!':'รางวัลดวงไม่ดีพร้อมแล้ว: ตีบวกครั้งต่อไปไม่พังแน่นอน!',
-  'Bad-luck reward: a sure refine, as promised.':'รางวัลดวงไม่ดี: ตีบวกสำเร็จแน่นอนตามสัญญา','100% (bad-luck reward)':'100% (รางวัลดวงไม่ดี)'});
-  if(typeof TH_PAT!=='undefined')TH_PAT.unshift([/^Bad-luck reward: (\d+) failed refines in a row$/,'รางวัลดวงไม่ดี: ตีบวกพังติดกัน $1 ครั้ง'],
-    [/^After (\d+) failed refines in a row, the next one is sure to work\.$/,'ถ้าตีบวกพังติดกัน $1 ครั้ง ครั้งต่อไปสำเร็จแน่นอน']);}

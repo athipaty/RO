@@ -25,20 +25,10 @@ const labHere=()=>typeof zoneId!=='undefined'&&zoneId==='capital'&&Z.npcs.some(n
 const labHave=id=>(invFind(id)||{}).n||0;
 const labCan=([out,n,mats,gold])=>P.gold>=gold&&Object.entries(mats).every(([id,k])=>labHave(id)>=k);
 const labDrops=id=>Object.values(MOBS).filter(m=>!m.boss&&(m.drops||[]).some(([d])=>d===id)).map(m=>m.name);
-// (v2.3.50, user request) lucky brew + bad-luck reward: an elixir or oil has a 10% chance to come out with one extra;
-// after 10 brews in a row without one, the next is lucky. Transmutation never doubles (ore and Glintstone turn into each
-// other, so a free extra there could be cycled forever). The count is saved with the character.
-const LAB_LUCK=.1,LAB_PITY=10,labPityDue=()=>(P&&P.labPity||0)>=LAB_PITY;
-if(typeof SAVE_EXTRA!=='undefined')SAVE_EXTRA.push('labPity');
-function labPityHtml(){const n=Math.min(LAB_PITY,P.labPity||0),due=n>=LAB_PITY;
-  return `<div class="awpity labpity${due?' due rad':''}"><div class="awpt">${due?'Bad-luck reward ready: your next brew makes one extra!':`Lucky brew: 10% chance of one extra · ${n} brews without one`}</div>`+
-    `<div class="awpips" aria-hidden="true">${Array.from({length:LAB_PITY},(_,i)=>`<i class="${i<n?'on':''}"></i>`).join('')}</div>`+
-    (due?'':`<div class="ds">After ${LAB_PITY} brews in a row without a lucky one, the next is lucky.</div>`)+`</div>`;}
 PANELS.alchemy=()=>{const list=LAB[LAB.tab]||LAB.elixir;
   let h=`<h2>Alchemist's Laboratory</h2><div class="say">"Anyone can stir a tonic. What I make takes rare things and a steady hand: elixirs that turn a battle, oils that give your blade an element, and a little transmutation besides." — Alchemist Verena</div>`;
   h+=`<div class="tabs" role="tablist">`+[['elixir','Grand elixirs'],['oil','Elemental oils'],['trans','Transmutation']].map(([k,l])=>`<button class="btn small ${LAB.tab===k?'on':''}" role="tab" aria-selected="${LAB.tab===k}" data-act="labtab" data-arg="${k}">${l}</button>`).join('')+`</div>`;
   h+=`<div class="sub">${fmt(P.gold)} gold${LAB.tab==='oil'?' · one oil at a time; a new one replaces the last':''}</div>`;
-  if(LAB.tab!=='trans')h+=labPityHtml();
   const oil=labOilNow();if(LAB.tab==='oil'&&oil)h+=`<div class="arbox">Your weapon is coated with ${LAB_OIL[oil.el][0]} Oil for ${Math.max(0,Math.ceil(oil.until-now))}s more.</div>`;
   list.forEach(([out,n,mats,gold],i)=>{const it=ITEMS[out],ok=labCan([out,n,mats,gold]);
     h+=`<div class="row craftrow">${icon({id:out})}<div class="grow"><div class="nm">${esc(it.name)}${n>1?` <span class="muted">×${n}</span>`:''}</div><div class="ds">${esc(it.desc||'')}</div>`+
@@ -48,8 +38,6 @@ PANELS.alchemy=()=>{const list=LAB[LAB.tab]||LAB.elixir;
 PANEL_ACTS.labtab=k=>{if(LAB[k]){LAB.tab=k;sfx('click');refreshPanel();panel.scrollTop=0;}};
 PANEL_ACTS.labmake=arg=>{const [t,i]=String(arg).split(':'),r=LAB[t]&&LAB[t][+i];if(!r||!labHere()||!labCan(r))return;const [out,n,mats,gold]=r;
   for(const [id,k] of Object.entries(mats))takeItem(id,k);P.gold-=gold;giveItem(out,n);sfx('pop');
-  let lucky=false;if(t!=='trans'){const due=labPityDue();lucky=due||Math.random()<LAB_LUCK;P.labPity=lucky?0:(P.labPity||0)+1;
-    if(lucky){giveItem(out,1);sfx('rare');floatT(P.x,P.y-50,'Lucky brew! +1','#9fe0c0',18);addLog(due?`Bad-luck reward: a lucky brew, as promised. One extra ${ITEMS[out].name}!`:`Lucky brew! One extra ${ITEMS[out].name}.`,'l-rare');}}
   fx.push({k:'ring',x:P.x,y:P.y,r:36,col:ITEMS[out].col||'#9fe0c0',t0:now,dur:.5});addLog(`Verena hands you ${ITEMS[out].name}${n>1?' ×'+n:''}.`,'l-good');
   if(P.ach){P.ach.c=P.ach.c||{};P.ach.c.craft=(P.ach.c.craft||0)+1;}if(typeof achCheck==='function')achCheck();save();refreshPanel();};
 // the oils: a buff that gives weapon attacks an element
@@ -64,7 +52,3 @@ if(typeof TH!=='undefined'){for(const [k,v] of [["Alchemist's Laboratory",'ห�
   ['"Anyone can stir a tonic. What I make takes rare things and a steady hand: elixirs that turn a battle, oils that give your blade an element, and a little transmutation besides." — Alchemist Verena','"ใคร ๆ ก็คนยาได้ แต่ของที่ข้าทำต้องใช้ของหายากและมือที่นิ่ง ยาที่พลิกการต่อสู้ น้ำมันที่ให้ธาตุแก่อาวุธ และการแปรธาตุอีกเล็กน้อย" — นักเล่นแร่เวเรนา']])if(!TH[k])TH[k]=v;
   if(typeof TH_PAT!=='undefined')TH_PAT.unshift([/^([\d,]+) gold · one oil at a time; a new one replaces the last$/,'$1 โกลด์ · ใช้น้ำมันได้ทีละชนิด ชนิดใหม่จะแทนที่ชนิดเดิม'],
     [/^Your weapon is coated with (\w+) Oil for (\d+)s more\.$/,(m,e,s)=>`อาวุธเคลือบ${thText(e+' Oil')}อีก ${s} วินาที`]);}
-if(typeof TH!=='undefined'){Object.assign(TH,{'Bad-luck reward ready: your next brew makes one extra!':'รางวัลดวงไม่ดีพร้อมแล้ว: ปรุงครั้งต่อไปได้เพิ่มอีก 1 ชิ้น!'});
-  if(typeof TH_PAT!=='undefined')TH_PAT.unshift([/^Lucky brew: 10% chance of one extra · (\d+) brews without one$/,'ปรุงนำโชค: โอกาส 10% ได้เพิ่ม 1 ชิ้น · ปรุงมาแล้ว $1 ครั้งยังไม่ได้'],
-    [/^After (\d+) brews in a row without a lucky one, the next is lucky\.$/,'ถ้าปรุง $1 ครั้งติดกันไม่ได้โชค ครั้งต่อไปได้แน่นอน'],
-    [/^Bad-luck reward: a lucky brew, as promised\. One extra (.+)!$/,'รางวัลดวงไม่ดี: ปรุงนำโชคตามสัญญา ได้ $1 เพิ่มอีก 1 ชิ้น!'],[/^Lucky brew! One extra (.+)\.$/,'ปรุงนำโชค! ได้ $1 เพิ่มอีก 1 ชิ้น']);}
