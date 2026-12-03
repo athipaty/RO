@@ -148,11 +148,11 @@ body.touchui #panel[data-kind="shop"] .row .iurow{flex-wrap:nowrap;overflow:hidd
 body.touchui #panel[data-kind="shop"] .row .iup{width:18px;height:18px;border-radius:4px;flex:none}body.touchui #panel[data-kind="shop"] .row .iup img{width:16px;height:16px}
 body.touchui #panel[data-kind="shop"] .row .iumore{font-size:10px;flex:none}
 body.touchui #panel[data-kind="shop"] .row .sigstrip{margin-top:2px;gap:2px}body.touchui #panel[data-kind="shop"] .row .sigslot{width:16px!important;height:16px!important;border-radius:4px}body.touchui #panel[data-kind="shop"] .row .sigslot img{width:14px!important;height:14px!important}
-/* (v2.3.9, user request) sideways: Buy · gold and weight in the middle · Sell at the right */
-#panel.pftwo .pfl .tabs:has(.shopstat){flex-wrap:nowrap;align-items:center}
-#panel.pftwo .pfl .tabs .shopstat{flex:1 1 auto!important;order:2;min-width:0;margin:0 6px!important;display:flex!important;flex-direction:column;align-items:center;text-align:center!important}
-#panel.pftwo .pfl .tabs .shopstat *{text-align:center!important;margin-left:auto!important;margin-right:auto!important}
-#panel.pftwo .pfl .tabs [data-arg="sell"]{order:3}
+/* (v2.3.9, user request) sideways (and upright since v2.3.53): Buy · gold and weight in the middle · Sell at the right */
+:is(#panel.pftwo .pfl, body.touchui #panel[data-kind="shop"]) .tabs:has(.shopstat){flex-wrap:nowrap;align-items:center}
+:is(#panel.pftwo .pfl, body.touchui #panel[data-kind="shop"]) .tabs .shopstat{flex:1 1 auto!important;order:2;min-width:0;margin:0 6px!important;display:flex!important;flex-direction:column;align-items:center;text-align:center!important}
+:is(#panel.pftwo .pfl, body.touchui #panel[data-kind="shop"]) .tabs .shopstat *{text-align:center!important;margin-left:auto!important;margin-right:auto!important}
+:is(#panel.pftwo .pfl, body.touchui #panel[data-kind="shop"]) .tabs [data-arg="sell"]{order:3}
 #panel.pftwo .pfl .gjrow{display:block}#panel.pftwo .pfl .gjrow .cxlbl{display:block;margin-bottom:4px}
 /* (v2.3.14, user request) Grand Library cards on phones: shorter */
 body.touchui #panel[data-kind="library"] .bxcard{padding:5px 8px;gap:8px;min-height:0}body.touchui #panel[data-kind="library"] .bxcard>.grow{flex:1 1 auto;min-width:0}body.touchui #panel[data-kind="library"] .bxcard>.btn{margin-left:auto;flex:none}body.touchui #panel[data-kind="library"] .bxcard .bxpic{width:40px;height:40px}
