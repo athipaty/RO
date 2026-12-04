@@ -8,7 +8,9 @@
    again for 5 s. The hidden player's game is told with an "rv" message, like the duel messages.
    Other players learn I am hidden from my presence ("ck"; "hd" was taken: it means the game is in the background). */
 const HIDE={on:false,until:0,l:0,noHideUntil:0};
-const hideDur=l=>+(6+l*.9).toFixed(1),hideDrain=l=>+(2.5-l*.1).toFixed(1),hideSpeed=l=>Math.round((55+l*3));
+// (v2.3.64) Night Veil (Umbral Dancer passive) makes hiding longer, cheaper and faster
+const hideVeil=()=>(P&&P.skills&&P.skills.nightveil)||0;
+const hideDur=l=>+(6+l*.9+hideVeil()*.4).toFixed(1),hideDrain=l=>+((2.5-l*.1)*(1-hideVeil()*.05)).toFixed(2),hideSpeed=l=>Math.min(100,Math.round(55+l*3+hideVeil()*2));
 const hidden=()=>!!(HIDE.on&&P&&!P.dead);
 const hideTh=()=>typeof LANG!=='undefined'&&LANG==='th';
 const hideSync=()=>{if(typeof NET!=='undefined'){NET.lastSent='';NET.sendT=0;}};
