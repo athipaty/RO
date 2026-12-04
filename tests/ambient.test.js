@@ -12,7 +12,7 @@ module.exports = async t => {
     t.ok(ground.town === 'dirt' && ground.meadowRoad === 'dirt' && ground.meadowGrass === 'grass' && ground.dunes === 'sand' && ground.frost === 'snow' && ['cave', 'stone'].includes(ground.cave),
       `the ground is told apart (${Object.entries(ground).map(([k, v]) => k + ': ' + v).join(', ')})`);
     // footsteps while walking
-    const steps = await g.ev(async () => { audioInit(); enterZone('meadow'); const kinds = []; const orig = footstep; footstep = k => { kinds.push(k); return orig(k); };
+    const steps = await g.ev(async () => { audioInit(); enterZone('meadow'); await new Promise(r => setTimeout(r, 1200)); /* let the zone change finish: the hero is held for a moment on arrival */ const kinds = []; const orig = footstep; footstep = k => { kinds.push(k); return orig(k); };
       keys.d = true; await new Promise(r => setTimeout(r, 1300)); keys.d = false; await new Promise(r => setTimeout(r, 500)); const n = kinds.length; await new Promise(r => setTimeout(r, 600)); const after = kinds.length; footstep = orig; return { n, after, kinds }; });
     t.ok(steps.n >= 2 && steps.after === steps.n, `walking makes footsteps (${steps.n} in about a second), and they stop when you stop`);
     // a background per region

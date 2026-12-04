@@ -37,7 +37,8 @@ module.exports = async t => {
     t.ok(r.off, 'the second accessory comes off like any other piece');
     t.ok(r.slots.includes('shoes') && r.slots.includes('accessory II') && r.slots.length === 8, 'the Equipment window has 8 slots: ' + r.slots.join(', '));
     t.ok(r.sigKind === 'shoes' && r.sockOpts >= 1, 'a shoe sigil can be socketed into shoes');
-    t.ok(r.leech === 8, `sigil abilities stack only so far (life steal from seven sigils: ${r.leech}%)`);
+    // (v2.3.59, user request: no hard caps) past 8% more still counts, less and less, never above 20% (js/sigfx.js SFX_CAP / SFX_TOP)
+    t.ok(r.leech > 8 && r.leech < 20, `sigil abilities stack with a soft cap: full value to 8%, then slower, below 20% (life steal from seven sigils: ${r.leech}%)`);
     t.ok(r.shop && r.drop && r.relic, 'shoes are sold, dropped by monsters, and the Elder Antlerking drops relic boots');
     t.ok(/sh:P\.eq\.shoes/.test(require('fs').readFileSync(require('path').join(__dirname, '..', 'js', 'net.js'), 'utf8')), 'other players are sent your shoes');
     t.ok(A.page.errors.length === 0, 'no script errors' + A.page.errors.map(e => ': ' + e).join(''));

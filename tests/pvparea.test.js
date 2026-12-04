@@ -18,6 +18,9 @@ module.exports = async t => {
       for (const id of ['arcstorm', 'arrowrain', 'frostnova', 'whirl', 'cartcrash', 'hammerquake', 'cinderfall', 'meteor']) {
         const s = SKILLS[id]; if (!s || typeof s.run !== 'function') continue; const h0 = hits;
         try { if (s.kind === 'self') s.run(1); else s.run(1, ent.x, ent.y); } catch (e) { errs.push(id + ': ' + e.message); }
+        // (v2.3.68) in player fights an area skill shows a warning circle first and lands 0.4-0.6s later (js/aimshot.js)
+        // land it now (the delay itself is tested in aimshot.test.js)
+        if (typeof AW !== 'undefined') while (AW.length) { const w = AW.shift(); try { w.fire(); } catch (e) { errs.push(id + ': ' + e.message); } }
         if (hits > h0 || shots.some(x => x.to === ent)) hitBy.push(id);
       }
       for (const [id, s] of Object.entries(SKILLS)) { if (!['area', 'ground', 'self'].includes(s.kind) || typeof s.run !== 'function') continue;
