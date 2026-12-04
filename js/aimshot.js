@@ -2,7 +2,7 @@
 /* ================= aimed skills, Ranger pilot (v2.3.68, user request: "player skill" like ROV) =================
    Doc "Embervale aimed skills: review list". A quick tap on a skill works as before (locks onto the target, auto-hunt
    unchanged). On phones, dragging a skill button aims it yourself:
-   - Line shots (Ranger family for now: Twin Shot, Piercing Shot, Rapid Fire, Headshot, Horizon Shot): drag to point a
+   - Line shots (Ranger family; since v2.3.69 also the Arcanist family's bolts, see AIM_ORB: Twin Shot, Piercing Shot, Rapid Fire, Headshot, Horizon Shot): drag to point a
      line, let go to fire. The arrow flies 20% farther than the skill's reach and hits the FIRST foe in its path
      (monster or player), so it can miss and can be dodged by stepping out of the line. Piercing Shot goes through
      everyone in the line.
@@ -11,7 +11,9 @@
    - In player fights (duel, arena, brawl, guild war) an area skill shows a warning circle on the ground for 0.4s
      (0.6s for big ones, radius 140px+) before it lands, to you and to the other players, so it can be dodged too.
      The PvP safety rules are untouched. */
-const AIM_LINE=new Set(['twinshot','piercingshot','rapidfire','headshot','horizonshot']);
+// (v2.3.69) the Arcanist family's bolts aim the same way; they fly as a glowing ball, not an arrow
+const AIM_ORB=new Set(['emberbolt','glaciallance','chainlightning','shadowlance','frailty','stasis','thunderlance','lifedrain']);
+const AIM_LINE=new Set(['twinshot','piercingshot','rapidfire','headshot','horizonshot',...AIM_ORB]);
 const AIM_PIERCE=new Set(['piercingshot']);
 const AIM_REACH=1.2,AIM_SPD=640;
 const aimLine=id=>AIM_LINE.has(id)&&!!SKILLS[id]&&SKILLS[id].kind==='target';
@@ -56,7 +58,9 @@ function awIn(o,s){const a=Array.isArray(s.aw)?s.aw.slice(0,4):[];o.awl=a.map(v=
     const a=proj(P.x,P.y),b=proj(ex,ey);ctx.save();ctx.lineCap='round';ctx.strokeStyle=AIM.cancel?'rgba(255,90,70,.35)':'rgba(255,233,168,.3)';ctx.lineWidth=16;
     ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();ctx.strokeStyle=AIM.cancel?'rgba(255,120,100,.9)':'rgba(255,240,190,.9)';ctx.lineWidth=2;ctx.setLineDash([8,6]);
     ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();ctx.restore();}
-  for(const s of LSHOTS){const a=proj(s.x,s.y),b=proj(s.x-s.ux*22,s.y-s.uy*22);ctx.save();ctx.strokeStyle=s.col;ctx.lineWidth=3;ctx.lineCap='round';
+  for(const s of LSHOTS){const a=proj(s.x,s.y),b=proj(s.x-s.ux*22,s.y-s.uy*22);
+    if(AIM_ORB.has(s.id)){ctx.save();const g=ctx.createRadialGradient(a.x,a.y-12,1,a.x,a.y-12,11);g.addColorStop(0,'#fff');g.addColorStop(.4,s.col);g.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(a.x,a.y-12,11,0,7);ctx.fill();ctx.restore();continue;}
+    ctx.save();ctx.strokeStyle=s.col;ctx.lineWidth=3;ctx.lineCap='round';
     ctx.beginPath();ctx.moveTo(a.x,a.y-10);ctx.lineTo(b.x,b.y-10);ctx.stroke();ctx.restore();}
   const warn=[...AW];if(typeof NET!=='undefined'&&NET.others)for(const o of NET.others.values())if(o.z===zoneId&&Array.isArray(o.awl))for(const w of o.awl)if(w.until>now)warn.push(w);
   for(const w of warn){const left=Math.max(0,w.until-now);at(w.x,w.y,()=>{ctx.fillStyle=`rgba(255,80,60,${.12+.18*(1-Math.min(1,left/.6))})`;ctx.strokeStyle='rgba(255,110,90,.8)';ctx.lineWidth=2;
@@ -64,4 +68,7 @@ function awIn(o,s){const a=Array.isArray(s.aw)?s.aw.slice(0,4):[];o.awl=a.map(v=
 
 // descriptions say how to aim (English / Thai)
 for(const id of AIM_LINE){const sk=SKILLS[id];if(!sk||typeof sk.desc!=='function')continue;const d=sk.desc;
-  sk.desc=function(l){const th=typeof LANG!=='undefined'&&LANG==='th';const pr=AIM_PIERCE.has(id);return d.apply(this,arguments)+(th?(pr?' ลากปุ่มเพื่อเล็งเป็นแนว (ไกลขึ้น 20%) ลูกธนูทะลุทุกตัวในแนวและหลบได้':' ลากปุ่มเพื่อเล็งเป็นแนว (ไกลขึ้น 20%) ลูกธนูโดนตัวแรกที่ขวางและหลบได้'):(pr?' Drag the button to aim a line (20% farther): the arrow goes through everyone in its path and can be dodged.':' Drag the button to aim a line (20% farther): the arrow hits the first foe in its path and can be dodged.'));};}
+  sk.desc=function(l){const th=typeof LANG!=='undefined'&&LANG==='th',pr=AIM_PIERCE.has(id),orb=AIM_ORB.has(id);
+    const w=th?(orb?'เวท':'ลูกธนู'):(orb?'the spell':'the arrow');
+    return d.apply(this,arguments)+(th?` ลากปุ่มเพื่อเล็งเป็นแนว (ไกลขึ้น 20%) ${w}${pr?'ทะลุทุกตัวในแนว':'โดนตัวแรกที่ขวาง'}และหลบได้`
+      :` Drag the button to aim a line (20% farther): ${w} ${pr?'goes through everyone in its path':'hits the first foe in its path'} and can be dodged.`);};}

@@ -21,11 +21,14 @@ module.exports = async t => {
       const ms = mobs.filter(m => !m.dead); for (const m of ms) { m.d = { ...m.d, atk: 0, aggro: false, spd: 0, hp: 1e7, flee: 0, def: 0 }; m.hp = m.maxhp = 1e7; m.x = P.x + 2000; m.y = P.y + 2000; }
       window.__A = ms[0]; window.__B = ms[1]; P.target = null;
       // the line a drag to the right points along on screen (the ground is drawn at an angle)
-      window.__place = () => { const hs = proj(P.x, P.y), w = unproj(hs.x + 100, hs.y), dx = w.x - P.x, dy = w.y - P.y, d = Math.hypot(dx, dy); const ux = dx / d, uy = dy / d; __A.x = P.x + ux * 120; __A.y = P.y + uy * 120; __B.x = P.x + ux * 190; __B.y = P.y + uy * 190; __A.hp = __B.hp = 1e7; for (const m of [__A, __B]) { m.state = 'idle'; m.path = []; m.sx = m.x; m.sy = m.y; m.tx = null; m.wT = 99; } }; // home = where the test puts it, so it never runs back to heal
+      window.__place = () => { const b0 = getBar()[0], sk = SKILLS[b0 && b0.s] || SKILLS.twinshot, hs = proj(P.x, P.y), w = unproj(hs.x + sk.range * 1.1, hs.y), // where a full drag to the right aims (js/dragaim.js daAimFrom)
+        dx = w.x - P.x, dy = w.y - P.y, d = Math.hypot(dx, dy); const ux = dx / d, uy = dy / d; __A.x = P.x + ux * 120; __A.y = P.y + uy * 120; __B.x = P.x + ux * 190; __B.y = P.y + uy * 190; __A.hp = __B.hp = 1e7; for (const m of [__A, __B]) { m.state = 'idle'; m.path = []; m.sx = m.x; m.sy = m.y; m.tx = null; m.wT = 99; } }; // home = where the test puts it, so it never runs back to heal
       __place(); const b = getBar(); b[0] = { s: 'twinshot' }; b[1] = { s: 'piercingshot' }; P.bar = b; document.getElementById('hotbar')._sig = null; rebuildHotbar(); await sleep(300);
       const sl = [...document.querySelectorAll('#hotbar .slot')].slice(0, 2).map(e => { const r = e.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; });
       return sl; });
-    const drag = async ([x, y], dx, dy) => { await page.evaluate(() => { P.path = []; P.target = null; P.queued = null; __place(); }); await touch('touchStart', [[x, y, 1]]); await wait(60);
+    const drag = async ([x, y], dx, dy) => { await page.evaluate(() => { P.path = []; P.target = null; P.queued = null; });
+      for (let i = 0; i < 30 && await page.evaluate(() => shots.length > 0 || P.meleeHit); i++) await wait(100); // no normal attack still in the air
+      await page.evaluate(() => __place()); await touch('touchStart', [[x, y, 1]]); await wait(60);
       for (let i = 1; i <= 5; i++) { await touch('touchMove', [[x + dx * i / 5, y + dy * i / 5, 1]]); await wait(40); } await wait(80); await touch('touchEnd', [[x + dx, y + dy, 1]]); await wait(300);
       for (let i = 0; i < 40 && await page.evaluate(() => LSHOTS.length > 0 || !!P.casting); i++) await wait(100); await wait(300); }; // until the arrow has finished flying
     const st = () => page.evaluate(() => { const r = { a: 1e7 - __A.hp, b: 1e7 - __B.hp }; P.cd = {}; P.target = null; P.queued = null; __place(); return r; });
@@ -57,8 +60,14 @@ module.exports = async t => {
       return { pending, sent: Array.isArray(out.aw) && out.aw.length === 1, read: Array.isArray(o.awl) && o.awl.length === 1 && o.awl[0].r >= 100, landed, now0 }; });
     t.ok(warn.pending && warn.sent && warn.read && warn.landed, 'in a player fight an area skill shows a warning circle (sent to the others) and lands a moment later ' + JSON.stringify(warn));
     t.ok(warn.now0, 'against monsters outside player fights it lands at once, as before');
-    const desc = await page.evaluate(() => [SKILLS.twinshot.desc(5), SKILLS.piercingshot.desc(5)]);
-    t.ok(/Drag the button to aim a line/.test(desc[0]) && /goes through everyone/.test(desc[1]), 'the skill descriptions say how to aim');
+    // 7. (v2.3.69) the Arcanist family's bolts: an aimed Ember Bolt hits the first in line, a wrong aim misses
+    await page.evaluate(() => { P.cls = 'arcanist'; P.skills = { emberbolt: 5, thunderlance: 5 }; S = computeStats(); SKILLS.emberbolt.sp = () => 0; const b = getBar(); b[0] = { s: 'emberbolt' }; b[1] = null; P.bar = b; document.getElementById('hotbar')._sig = null; rebuildHotbar(); });
+    await wait(300); await drag(slot[0], 70, 0); const bolt = await st(); await drag(slot[0], -70, 0); const boltMiss = await st();
+    t.ok(bolt.a > 0 && bolt.b === 0 && boltMiss.a === 0 && boltMiss.b === 0, `an aimed Ember Bolt hits the first in line and misses when aimed away (${bolt.a} / ${bolt.b}, ${boltMiss.a})`);
+    const orbs = await page.evaluate(() => ['emberbolt', 'glaciallance', 'chainlightning', 'shadowlance', 'frailty', 'stasis', 'thunderlance', 'lifedrain'].filter(k => aimLine(k)).length);
+    t.ok(orbs === 8, `all 8 Arcanist-family bolts can be aimed (${orbs})`);
+    const desc = await page.evaluate(() => [SKILLS.twinshot.desc(5), SKILLS.piercingshot.desc(5), SKILLS.emberbolt.desc(5)]);
+    t.ok(/Drag the button to aim a line/.test(desc[0]) && /goes through everyone/.test(desc[1]) && /the spell hits the first foe/.test(desc[2]), 'the skill descriptions say how to aim');
     t.ok(errors.length === 0, 'no script errors' + errors.map(e => ': ' + e).join(''));
   } finally { await browser.close(); }
 };
