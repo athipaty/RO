@@ -138,7 +138,7 @@ if(typeof purifyOn==='function'){const _po=purifyOn;purifyOn=function(){const r=
 const wbFighting=()=>typeof pvpActive==='function'&&pvpActive();
 const hushLive=z=>z.k==='hushfield'&&!z.mine&&z.until>now&&zoneAge(z)<hushLife(z.l||1);
 const hushedHere=()=>!!(P&&wbFighting()&&allZones().some(z=>hushLive(z)&&Math.hypot(P.x-z.x,P.y-z.y)<=WB_R.hushfield));
-const hushStops=id=>{const sk=SKILLS[id];return !!sk&&(sk.kind==='ground'||(typeof castTime==='function'&&castTime(id)>0));};
+const hushStops=id=>{const sk=SKILLS[id];return !!sk&&(sk.kind==='ground'||(typeof CAST!=='undefined'&&!!CAST[id]));};
 const hushSay=()=>floatT(P.x,P.y-44,'Hushed!','#c9a8f0',13);
 {const _us=useSkill;useSkill=function(id){if(hushStops(id)&&hushedHere()){hushSay();return;}return _us.apply(this,arguments);};}
 {const _as=aimStart;aimStart=function(id){if(hushStops(id)&&hushedHere()){hushSay();return false;}return _as.apply(this,arguments);};}

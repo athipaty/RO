@@ -27,8 +27,9 @@ function duelAnswer(yes){const a=DASK.in;DASK.in=null;hideDuelAsk();if(!a)return
   dlSend(a.id,'yes');duelStart(o);}
 
 /* ---- player-fight rules for the defender's own gear (v1.49.0) ----
-   Damage taken: a hit from a player is cut by my "Damage taken" bonus too (at most 30% in player fights, half the
-     50% allowed against monsters, so a wall of damage-cut gear can still be beaten).
+   Damage taken: a hit from a player is cut by my "Damage taken" bonus too (in full up to 30% in player fights, then
+     more slowly toward 50% (v2.3.59); against monsters it is 50% then slowly toward 90%,
+     so a wall of damage-cut gear can still be beaten).
    FLEE: my opponent's stand-in uses my real FLEE (sent as "fl"), but only half of what is above my level counts, and
      an attacker always keeps at least a 60% chance to land a hit. */
 const PVP_RED_CAP=30;
@@ -43,7 +44,7 @@ const PVP_RED_CAP=30;
    have time to answer. DEF, "Damage taken" sigils, VIT and level all still count. */
 const PVP_DMG=1,PVP_HIT=.3,PVP_HIT_CRIT=.4,PVP_BURST=.5,PVP_BURST_T=1.2;
 function pvpTaken(raw,o,crit){const cap=400+clamp((o&&o.lv)||1,1,99)*150;let d=(fin(raw)-S.def*.6)*PVP_DMG;
-  if(S.dmgred)d*=1-Math.min(PVP_RED_CAP,S.dmgred)/100;
+  if(S.dmgred)d*=1-softCap(S.dmgred,PVP_RED_CAP,50)/100; // (v2.3.59) past 30% it still counts, slowly, toward 50%
   const mh=Math.max(1,S.maxhp||1);d=Math.min(d,mh*(crit?PVP_HIT_CRIT:PVP_HIT));
   // the same attacker in the last moment: what is left of their burst allowance
   const src=o&&o.__srv?Object.getPrototypeOf(o):o;if(src){const b=(src.pvBurst||[]).filter(x=>now-x.t<PVP_BURST_T);const used=b.reduce((s,x)=>s+x.d,0);

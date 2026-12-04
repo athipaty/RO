@@ -309,11 +309,14 @@ function computeStats(){
   s.def=Math.round((b.def||0)+st.vit/2);
   s.hit=Math.round(lv+st.dex+(b.hit||0)); s.flee=Math.round(lv+st.agi+(b.flee||0)); s.crit=+(1+st.luk*.3+(b.crit||0)).toFixed(1);
   // attack speed (v2.2.1, user request): it used to stop dead at 3.33 attacks a second (0.3 s), so more AGI, Attacks/sec
-  // sigils and skills did nothing past that. Now speed above 3.33/s still counts at half value, up to 5 a second (0.2 s).
-  {const raw=Math.max(.08,(1.5-st.agi*.011-st.dex*.003)*c.aspd/(1+(b.aspd||0)/100)),r=1/raw,SOFT=1/.3;
-    s.delay=1/Math.min(5,r<=SOFT?r:SOFT+(r-SOFT)*.5);}
-  // build stats (js/builds.js): % faster casting, extra crit damage, double attack chance, damage taken cut, healing power
-  s.cast=Math.min(70,b.cast||0);s.critdmg=b.critdmg||0;s.dbl=Math.min(60,b.dbl||0);s.dmgred=Math.min(50,b.dmgred||0);s.heal=b.healpct||0;
+  // sigils and skills did nothing past that. Now speed above 3.33/s still counts at half value; (v2.3.59) and past
+  // 5 a second (0.2 s, the old top) it keeps rising, more slowly, toward 8 a second.
+  {const raw=Math.max(.02,(1.5-st.agi*.011-st.dex*.003)*c.aspd/(1+(b.aspd||0)/100)),r=1/raw,SOFT=1/.3;
+    s.delay=1/softCap(r<=SOFT?r:SOFT+(r-SOFT)*.5,5,8);}
+  // build stats (js/builds.js): % faster casting, extra crit damage, double attack chance, damage taken cut, healing power.
+  // (v2.3.59, user request) the old hard tops (cast 70%, double 60%, damage cut 50%) are now soft: past them more still
+  // counts, slowly, toward 100% / 100% / 90% (js/data.js softCap).
+  s.cast=soft1(b.cast||0,70,100);s.critdmg=b.critdmg||0;s.dbl=soft1(b.dbl||0,60,100);s.dmgred=soft1(b.dmgred||0,50,90);s.heal=b.healpct||0;
   s.magic=!!c.magic; s.ranged=bow||!!c.magic;
   s.range=c.magic?175:bow?235:44;
   s.speed=145; s.regen=s.maxhp*.004+(st.vit*.08+(b.regen||0))*HP_K; s.spregen=s.maxsp*.006+st.int*.05+(b.spregen||0);

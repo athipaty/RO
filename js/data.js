@@ -1,6 +1,6 @@
 "use strict";
 /* ================= constants & data ================= */
-const VERSION='2.3.58';
+const VERSION='2.3.59';
 // chance that a normal monster drops its sigil (card); bosses set their own sigChance
 const SIG_CHANCE=.01;
 /* (v1.51.0) one damage for everyone: heroes have 3x the HP they had, and monsters hit 3x as hard, tonics and fixed heals
@@ -248,6 +248,11 @@ const CAST={emberbolt:.6,frostnova:.8,arcstorm:1.4,smite:.5,mend:.7,arrowrain:.4
 const $=s=>document.querySelector(s);
 const rnd=(a,b)=>a+Math.random()*(b-a);
 const clamp=(v,a,b)=>v<a?a:v>b?b:v;
+// (v2.3.59, user request) no stat stops growing: below `knee` a bonus counts in full (as before); above it every bit
+// more still counts, less and less, getting ever closer to `top` without reaching it. So a new item always raises the
+// number on the Status window, but nothing becomes 100% (never hit, always double, no damage at all).
+const softCap=(v,knee,top)=>v<=knee?v:knee+(top-knee)*(1-Math.exp(-(v-knee)/(top-knee)));
+const soft1=(v,knee,top)=>Math.min(top-.1,Math.round(softCap(v,knee,top)*10)/10); // shown with one decimal so small gains still show
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 const fmt=n=>{n=Math.round(n);const s=String(Math.abs(n));let o=s.length>3?s.replace(/\B(?=(\d{3})+(?!\d))/g,','):s;return n<0?'-'+o:o;};
 function seeded(s){return function(){s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
@@ -255,8 +260,9 @@ const expNeed=lv=>Math.floor(20*Math.pow(lv,1.9)+20);
 const jexpNeed=jl=>Math.floor(15*Math.pow(jl,1.8)+15);
 const jobMax=c=>c==='novice'?10:50;
 // (v2.3.4, user request) attack speed as an ASPD number, as in the classic games: attacks a second = 50 / (200 - ASPD),
-// so 1 a second is 150, 3.33 is 185 and the 5-a-second top is 190. Only how it is shown: the game still runs on S.delay.
-const aspdOf=delay=>delay>0?Math.max(0,Math.min(190,Math.round(200-50*delay))):0;
+// so 1 a second is 150, 3.33 is 185 and 5 a second is 190. (v2.3.59) no top any more: it creeps on toward 200 (8 a
+// second is 194). Only how it is shown: the game still runs on S.delay.
+const aspdOf=delay=>delay>0?Math.max(0,Math.min(199,Math.round(200-50*delay))):0;
 // the first jobs a Novice can choose (the Shade is added in js/shade.js)
 const JOB_FIRST=['warden','arcanist','ranger','cleric','shade'];
 const statCost=v=>Math.floor((v-1)/10)+2;

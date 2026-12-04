@@ -28,7 +28,7 @@ module.exports = async t => {
       P.buffs = { t: { name: 't', until: now + 99, b: { aspd: 600 } } }; S = computeStats(); const fast = 1 / S.delay;
       P.buffs = { t: { name: 't', until: now + 99, b: { aspd: 5000 } } }; S = computeStats(); const top = 1 / S.delay;
       P.buffs = keep; S = computeStats(); return { base: +base.toFixed(2), fast: +fast.toFixed(2), top: +top.toFixed(2) }; });
-    t.ok(sp.fast > 3.34 && sp.top <= 5.001 && sp.top > sp.fast && sp.base < sp.fast, 'attack speed counts past 3.33/s (at half value) up to 5/s ' + JSON.stringify(sp));
+    t.ok(sp.fast > 3.34 && sp.top > 5 && sp.top < 8 && sp.top > sp.fast && sp.base < sp.fast, 'attack speed counts past 3.33/s (at half value), and past 5/s toward 8/s (v2.3.59) ' + JSON.stringify(sp));
 
     // monsters: Windveil stops ranged attacks, not melee; Stone Ward stops melee a few times
     const pve = await g.ev(() => { P.hp = S.maxhp = Math.max(S.maxhp, 5000); S.flee = 0; S.luk = 0; const m = mobs.find(x => !x.dead); m.d.hit = 999;

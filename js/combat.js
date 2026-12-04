@@ -72,7 +72,7 @@ function hurtPlayer(dmg,src){
   if(P.hp<=0){P.hp=0;die(src);}
 }
 function mobAttack(m){
-  if(Math.random()*100<Math.min(10,1+S.luk*.1)){floatT(P.x,P.y-30,'Lucky!','#7fe08a',14);fx.push({k:'ring',x:P.x,y:P.y,r:26,col:'#9ff0a8',t0:now,dur:.3});return;}
+  if(Math.random()*100<softCap(1+S.luk*.1,10,25)){floatT(P.x,P.y-30,'Lucky!','#7fe08a',14);fx.push({k:'ring',x:P.x,y:P.y,r:26,col:'#9ff0a8',t0:now,dur:.3});return;}
   const hc=clamp(85+m.d.hit-S.flee,5,95);
   if(Math.random()*100>hc){floatT(P.x,P.y-30,'Dodge','#9fd3ff',13);return;}
   hurtPlayer(Math.max(1,Math.round(m.d.atk*rnd(.85,1.1)-S.def*.6)),m.d.name);
@@ -190,7 +190,12 @@ function useSkill(id){
   }
   beginCast(id,l,cost,()=>sk.run(l));
 }
-function castTime(id){const c=CAST[id];return c?c*Math.max(.25,1-S.dex/120)*(1-(S.cast||0)/100):0;}
+// (v2.3.59, user request) DEX cuts casting by 1% for every 1.2 DEX as before up to 75% (DEX 90), and past that keeps
+// cutting more slowly toward 100%; the "Cast time" bonus works the same way (js/world.js). A cast that comes out
+// shorter than 0.1 s is instant: no cast bar at all, so a strong enough caster has no casting.
+const CAST_INSTANT=.1;
+function castCut(){return Math.min(.999,softCap(Math.max(0,S.dex)/1.2,75,100)/100);}
+function castTime(id){const c=CAST[id];if(!c)return 0;const t=c*(1-castCut())*(1-(S.cast||0)/100);return t<CAST_INSTANT?0:t;}
 function beginCast(id,l,cost,fn){const ct=castTime(id);if(!ct)return castNow(id,l,cost,fn);
   P.casting={id,l,cost,fn,t0:now,dur:ct,tgt:P.target};P.queued=null;P.sitting=false;P.path=[];sfx('cast');}
 function castTick(){const c=P.casting;if(!c)return;
