@@ -26,7 +26,7 @@ module.exports = async t => {
     const ex = await g.ev(async () => { const w = ms => new Promise(r => setTimeout(r, ms)); enterZone('meadow'); await w(300);
       const m = mobs.find(x => !x.dead); P.x = m.x - 30; P.y = m.y; P.target = m; P.skills.execution = 5; P.sp = 999; P.buffs.__t = { name: 't', until: now + 99, b: { crit: -999 } }; S = computeStats();
       const hit = hp => { m.hp = hp; P.cd = {}; const _r = Math.random; Math.random = () => .5; const before = m.hp; useSkill('execution'); Math.random = _r; return before - m.hp; };
-      m.d = { ...m.d, hp: 1e6, def: 0 }; const high = hit(9e5); const low = hit(1e5); delete P.buffs.__t; return { high, low }; });
+      m.d = { ...m.d, hp: 1e6, def: 0 }; if (typeof TRIM_RDY !== 'undefined') TRIM_RDY.heavenfist = now + 999; /* (v2.3.61) the merged Heaven Fist waits */ const high = hit(9e5); const low = hit(1e5); delete P.buffs.__t; return { high, low }; });
     t.ok(ex.low > ex.high * 1.8, `Execution: ${ex.high} on a healthy foe, ${ex.low} under 30% HP`);
 
     // Curse of Frailty makes your hits land harder; Chain Lightning jumps

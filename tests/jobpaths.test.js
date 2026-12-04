@@ -35,16 +35,17 @@ module.exports = async t => {
     t.ok(bg.every(b => b.ok), 'every build guide learns, as a first job and within its points, what its advanced calling needs' + bg.filter(b => !b.ok).map(b => ': ' + b.id).join(''));
     t.ok(bg.every(b => b.pts >= 30), 'every build guide has a plan for at least 30 of the 39 first-job points' + bg.filter(b => b.pts < 30).map(b => `: ${b.id} ${b.pts}`).join(''));
     const learn = await g.ev(() => {
-      P.cls = 'bulwark'; P.skillPts = 20; P.skills = { cleave: 2, ironwill: 1 }; S = computeStats();
-      PANEL_ACTS.sksel('shieldbash'); const miss = skillMissing('shieldbash').join(); runAct('learn', 'shieldbash'); const blocked = !P.skills.shieldbash;
-      P.skills.stalwart = 3; runAct('learn', 'shieldbash'); const opened = P.skills.shieldbash === 1;
+      // (v2.3.61) Shield Bash merged into Shield Charge: Unbreakable is the Bulwark skill that grows from Stoneblood
+      P.cls = 'bulwark'; P.skillPts = 20; P.skills = { cleave: 2 }; S = computeStats();
+      PANEL_ACTS.sksel('unbreakable'); const miss = skillMissing('unbreakable').join(); runAct('learn', 'unbreakable'); const blocked = !P.skills.unbreakable;
+      P.skills.stoneblood = 3; runAct('learn', 'unbreakable'); const opened = P.skills.unbreakable === 1;
       // a hero who learned it before these links keeps raising it
       P.skills = { unbreakable: 2 }; runAct('learn', 'unbreakable'); const old = P.skills.unbreakable === 3;
       P.skills = {}; runAct('learn', 'unbreakable'); const fresh = !P.skills.unbreakable;
       return { miss, blocked, opened, old, fresh };
       function runAct(a, arg) { const b = document.createElement('button'); b.dataset.act = a; b.dataset.arg = arg; (window.panel || document.body).appendChild(b); b.click(); b.remove(); }
     });
-    t.ok(learn.blocked && /Stalwart Strike 3/.test(learn.miss), `an advanced skill needs its first-job skill first (Shield Bash needs: ${learn.miss})`);
+    t.ok(learn.blocked && /Stoneblood 3/.test(learn.miss), `an advanced skill needs its first-job skill first (Unbreakable needs: ${learn.miss})`);
     t.ok(learn.opened, 'with that first-job skill learned it can be learned');
     t.ok(learn.old && learn.fresh, 'a skill learned before the links can still be raised; a new one cannot skip them');
 
@@ -58,15 +59,15 @@ module.exports = async t => {
     t.ok(hit.main > 0 && hit.side.every(x => x > 0 && x < hit.main), `Stalwart Strike hits its target and the foes beside it take less (${hit.main}; ${hit.side})`);
 
     const ui = await g.ev(() => {
-      P.cls = 'warden'; P.jl = 20; P.skills = { cleave: 2, ironwill: 1, stalwart: 3 }; openPanel('job'); const hall = panel.textContent;
+      P.cls = 'warden'; P.jl = 20; P.skills = { cleave: 2, stoneblood: 3 }; openPanel('job'); const hall = panel.textContent;
       const ok = [...panel.querySelectorAll('.jpneed .cm.ok')].map(e => e.textContent); closePanel();
-      openPanel('skills'); PANEL_ACTS.sksel('stoneblood'); const card = panel.querySelector('.skpright').textContent; P.cls = 'bulwark'; PANEL_ACTS.sksel('shieldbash'); const card2 = panel.querySelector('.skpright').textContent; closePanel(); P.cls = 'warden';
+      openPanel('skills'); PANEL_ACTS.sksel('stoneblood'); const card = panel.querySelector('.skpright').textContent; P.cls = 'bulwark'; PANEL_ACTS.sksel('unbreakable'); const card2 = panel.querySelector('.skpright').textContent; closePanel(); P.cls = 'warden';
       return { hall, ok, card, card2 };
     });
     t.ok(/Needs from your first job/.test(ui.hall) && /Guard path/.test(ui.hall) && /Blade path/.test(ui.hall), 'Corvin shows the path and first-job needs under each advanced calling');
-    t.ok(ui.ok.some(s => /Stalwart Strike 3/.test(s)), 'needs you already meet are ticked');
+    t.ok(ui.ok.some(s => /Stoneblood 3/.test(s)), 'needs you already meet are ticked');
     t.ok(/Guard path/.test(ui.card) && /Leads to/.test(ui.card) && /Bulwark/.test(ui.card), 'a first-job skill card says its path and which calling it leads to');
-    t.ok(/Grows from/.test(ui.card2) && /Stalwart Strike 3/.test(ui.card2), 'an advanced skill card says which first-job skill it grows from');
+    t.ok(/Grows from/.test(ui.card2) && /Stoneblood 3/.test(ui.card2), 'an advanced skill card says which first-job skill it grows from');
     t.ok(g.page.errors.length === 0, 'no script errors' + g.page.errors.map(e => ': ' + e).join(''));
   } finally { await g.close(); }
 };

@@ -7,7 +7,7 @@ module.exports = async t => {
     await wait(500);
     const r = await g.ev(() => ({ adv: ['warden', 'arcanist', 'ranger', 'cleric'].map(b => jobsFrom(b).join('/')), master: ['runeguard', 'chronomancer', 'falconer', 'ascetic'].map(c => job3From(c).join('/')),
       skills: ['runeguard', 'chronomancer', 'falconer', 'ascetic', 'runelord', 'timeweaver', 'skywarden', 'lotussage'].every(c => CLASSES[c].own.every(s => SKILLS[s] && CLASSES[c].skills.includes(s))),
-      inherit: CLASSES.runelord.skills.includes('runestrike') && CLASSES.runelord.skills.includes('cleave') && CLASSES.runelord.skills.includes('bladecraft') }));
+      inherit: CLASSES.runelord.skills.includes('runecleave') && CLASSES.runelord.skills.includes('cleave') && CLASSES.runelord.skills.includes('bladecraft') }));
     t.ok(r.adv.join(' ') === 'bulwark/ravager stormcaller/hexweaver sharpshooter/falconer templar/oracle', 'each first job has two advanced callings: ' + r.adv.join(' '));
     t.ok(r.master.join(',') === ',,skywarden,', 'the retired callings lead nowhere; the Falconer still rises to the Skywarden: ' + r.master.join(' '));
     t.ok(r.skills && r.inherit, 'their skills are in their trees, and the master keeps every earlier skill');

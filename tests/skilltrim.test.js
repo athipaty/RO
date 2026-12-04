@@ -1,0 +1,47 @@
+// v2.3.61 (user request): fewer, fuller skills. Near-copies are merged into one skill that keeps both effects;
+// saved heroes get their points back and their buttons move to the kept skill.
+const { player, wait, newRoom } = require('./helpers');
+
+module.exports = async t => {
+  const g = await player('Trim', newRoom(), { server: 'http://127.0.0.1:9' });
+  try {
+    await wait(500); await g.ev(() => enterZone('meadow')); await wait(1500);
+    const r = await g.ev(async () => {
+      const out = {}, w = ms => new Promise(res => setTimeout(res, ms));
+      const n = c => CLASSES[c].skills.length;
+      out.counts = Object.fromEntries(['warden', 'aegislord', 'warbringer', 'tempestsage', 'voidcaller', 'deadeye', 'skywarden', 'dawnknight', 'starseer', 'soulreaper', 'plaguelord', 'forgemaster', 'goldlord'].map(c => [c, n(c)]));
+      out.noneLeft = Object.values(CLASSES).every(c => !(c.skills || []).some(s => s in SKILL_TRIM));
+      out.reqOk = Object.keys(SKILL_REQ).every(id => !(id in SKILL_TRIM) && Object.keys(SKILL_REQ[id]).every(r => !(r in SKILL_TRIM)));
+      out.shadowlanceReq = JSON.stringify(SKILL_REQ.shadowlance);
+      // a saved hero: points back, buttons moved, no duplicate
+      const keep = { cls: P.cls, skills: P.skills, pts: P.skillPts, bar: P.bar, hot: P.hot };
+      P.cls = 'ravager'; P.skills = { cleave: 5, lethaledge: 4, flurry: 3, rendingblow: 2 }; P.skillPts = 0;
+      P.bar = [{ s: 'flurry' }, { s: 'rendingblow' }, { s: 'lethaledge' }, null]; P.hot = ['lethaledge', null];
+      const back = skillTrimMigrate();
+      out.mig = { back, pts: P.skillPts, sk: JSON.stringify(P.skills), bar: JSON.stringify(P.bar), hot: JSON.stringify(P.hot), again: skillTrimMigrate() };
+      // a merged attack: Rending Blow fires Flurry when Flurry is ready, then itself
+      const m = mobs.find(x => !x.dead); m.hp = m.maxhp = 1e7; P.x = m.x - 30; P.y = m.y; P.sp = 9999; S = computeStats();
+      P.skills = { rendingblow: 5 }; const used = []; const fr = SKILLS.flurry.run; SKILLS.flurry.run = function () { used.push('flurry'); return fr.apply(this, arguments); };
+      for (const k in TRIM_RDY) delete TRIM_RDY[k];
+      SKILLS.rendingblow.run(5, m); SKILLS.rendingblow.run(5, m); SKILLS.flurry.run = fr;
+      out.rot = { used: used.length, cd: SKILLS.rendingblow.cd }; out.desc = SKILLS.rendingblow.desc(5);
+      // a merged passive: Bloodlust also gives Still Mind's damage cut
+      P.skills = { bloodlust: 5 }; S = computeStats(); out.passive = S.dmgred;
+      P.cls = 'warden'; S = computeStats(); out.passiveGated = S.dmgred;
+      // a merged buff: Second Wind also gives Iron Will (every 20 s)
+      P.skills = { secondwind: 5 }; for (const k in TRIM_RDY) delete TRIM_RDY[k]; P.buffs = {}; SKILLS.secondwind.run(5); out.buffs = Object.keys(P.buffs).sort().join(',');
+      P.cls = keep.cls; P.skills = keep.skills; P.skillPts = keep.pts; P.bar = keep.bar; P.hot = keep.hot; P.buffs = {}; S = computeStats();
+      openPanel('skills'); await w(300); out.tree = !!document.getElementById('panel').textContent; closePanel();
+      return out;
+    });
+    t.ok(Object.entries(r.counts).every(([c, x]) => c === 'warden' || (x >= 15 && x <= 18)) && r.counts.warden === 9, 'master jobs have 15-18 skills, Warden 9 ' + JSON.stringify(r.counts));
+    t.ok(r.noneLeft && r.reqOk, 'no tree and no requirement names a removed skill; Shadow Lance needs ' + r.shadowlanceReq);
+    t.ok(r.mig.back === 7 && r.mig.pts === 7 && r.mig.sk === '{"cleave":5,"rendingblow":2}' && r.mig.again === 0, 'levels in removed skills come back as points, once ' + JSON.stringify(r.mig));
+    t.ok(r.mig.bar.startsWith('[null,{"s":"rendingblow"},{"s":"cleave"}') && r.mig.hot === '["cleave",null]', 'hotbar buttons move to the kept skill, without doubles ' + r.mig.bar + ' ' + r.mig.hot);
+    t.ok(r.rot.used === 1 && r.rot.cd === 1, 'Rending Blow fires Flurry when it is ready, then itself ' + JSON.stringify(r.rot));
+    t.ok(r.passive === 5 && r.passiveGated === 0, `Bloodlust also gives Still Mind's damage cut, only to jobs that had it (${r.passive}%, ${r.passiveGated}%)`);
+    t.ok(/ironwill/.test(r.buffs) && /secondwind/.test(r.buffs), 'Second Wind also gives Iron Will: ' + r.buffs);
+    t.ok(/Flurry/.test(r.desc), 'the description names what was merged in: ' + r.desc);
+    t.ok(r.tree, 'the Skills window opens');
+  } finally { await g.close(); }
+};

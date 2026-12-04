@@ -20,7 +20,7 @@ module.exports = async t => {
       const c = CLASSES[P.cls]; const sk = c.skills;
       P.skills.titanslam = 3; P.skillPts = 0; openPanel('skills'); const tree = [...panel.querySelectorAll('.skpsec')].map(e => e.textContent).join('|');
       const descs = c.own.map(id => SKILLS[id].desc(5));
-      return { cards, ask, back, early, canStart, choices, cls: P.cls, jl: P.jl, gold: P.gold, fur: invFind('fur') ? invFind('fur').n : 0, tier: c.tier, keeps: sk.includes('cleave') && sk.includes('shieldbash') && sk.includes('titanslam') && sk.includes('fortress'),
+      return { cards, ask, back, early, canStart, choices, cls: P.cls, jl: P.jl, gold: P.gold, fur: invFind('fur') ? invFind('fur').n : 0, tier: c.tier, keeps: sk.includes('cleave') && sk.includes('shieldcharge') && sk.includes('titanslam') && sk.includes('fortress'),
         tree3: tree === 'Warden|Bulwark|Aegis Lord', descs,
         allTier3: Object.keys(JOB3).length, party: !!SKILLS.fortress.party };
     });

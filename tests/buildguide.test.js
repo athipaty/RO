@@ -22,7 +22,7 @@ module.exports = async t => {
     // following a build: the next skill respects requirements, then moves on
     const nx = await g.ev(() => { P.cls = 'warden'; P.jl = 30; P.skills = {}; P.skillPts = 30; const b = buildById('duel'); const steps = [];
       for (let i = 0; i < 25; i++) { const n = buildNextSkill(b); if (!n) break; steps.push(n.id + n.lv); if (!skillUnlocked(n.id)) return { bad: n.id }; P.skills[n.id] = n.lv; }
-      return { steps: steps.slice(0, 8).join(' '), ok: steps.length > 10, lethal: steps.indexOf('lethaledge1') > steps.indexOf('duelist3') }; });
+      return { steps: steps.slice(0, 8).join(' '), ok: steps.length > 10, lethal: steps.indexOf('duelist1') > steps.indexOf('bladecraft3') }; });
     t.ok(!nx.bad && nx.ok && nx.lethal, `the next step always takes requirements first: ${nx.steps} …`);
     const ui = await g.ev(() => { P.skills = { cleave: 3 }; P.skillPts = 5; P.statPts = 6; P.st = { str: 1, agi: 1, vit: 1, int: 1, dex: 1, luk: 1 };
       openPanel('buildguide'); const s0 = document.getElementById('panel').textContent; document.querySelector('[data-act="buildpick"][data-arg="duel"]').click();

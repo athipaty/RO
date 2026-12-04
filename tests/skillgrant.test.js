@@ -11,11 +11,11 @@ module.exports = async t => {
     await wait(5000);
     // every job has its granted skills (and passes them on), and each skill exists
     const g = await A.ev(() => { const bad = []; for (const [job, list] of Object.entries(SKILL_GRANT)) for (const sk of list) { if (!SKILLS[sk]) bad.push(sk + ' missing'); else if (!CLASSES[job].skills.includes(sk)) bad.push(job + ' lacks ' + sk); }
-      const kidsOk = CLASSES.tempestsage.skills.includes('haste') && CLASSES.starseer.skills.includes('revive') && !CLASSES.cleric.skills.includes('revive') && !CLASSES.oracle.skills.includes('revive') && !CLASSES.dawnknight.skills.includes('revive') && CLASSES.soulreaper.skills.includes('phantomedge') && CLASSES.goldlord.skills.includes('runemastery');
+      const kidsOk = CLASSES.tempestsage.skills.includes('haste') && CLASSES.starseer.skills.includes('revive') && !CLASSES.cleric.skills.includes('revive') && !CLASSES.oracle.skills.includes('revive') && !CLASSES.dawnknight.skills.includes('revive') && CLASSES.soulreaper.skills.includes('backstab') && CLASSES.goldlord.skills.includes('luckycoin');
       const fam = {}; for (const c in CLASSES) { if (JOB_RETIRE[c] || (typeof GUN_RETIRE !== 'undefined' && GUN_RETIRE[c]) || c === 'novice') continue; const b = baseOf(c); fam[b] = fam[b] || CLASSES[c].skills.some(s => SKILLS[s] && SKILLS[s].party); }
       return { bad, kidsOk, fam }; });
     t.ok(!g.bad.length, 'every job has its new skills ' + g.bad.join(', '));
-    t.ok(g.kidsOk, 'the jobs after them inherit them (Haste for the Tempest Sage, Revive for the Starseer only, Rune Mastery for the Goldlord)');
+    t.ok(g.kidsOk, 'the jobs after them inherit them (Haste for the Tempest Sage, Revive for the Starseer only, Lucky Coin (with Rune Mastery) for the Goldlord)');
     t.ok(Object.values(g.fam).every(Boolean), 'every family has a party support skill ' + JSON.stringify(g.fam));
 
     // each new skill casts without an error, and the skill window opens for every job

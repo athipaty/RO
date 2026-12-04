@@ -6,11 +6,11 @@ module.exports = async t => {
   try {
     await wait(500);
     const lists = await g.ev(() => ({ all: ['warden', 'arcanist', 'ranger', 'cleric'].every(c => BUILD_OF[c].every(s => CLASSES[c].skills.includes(s))), w: CLASSES.warden.skills.length, a: CLASSES.arcanist.skills.length, r: CLASSES.ranger.skills.length, c: CLASSES.cleric.skills.length,
-      bul: CLASSES.bulwark.skills.includes('lethaledge'), m3: Object.values(CLASSES).filter(c => c.tier === 3 && BUILD_OF[c.base]).every(c => c.skills.includes(BUILD_OF[c.base][0])),
+      bul: CLASSES.bulwark.skills.includes('sunder'), m3: Object.values(CLASSES).filter(c => c.tier === 3 && BUILD_OF[c.base]).every(c => c.skills.includes(BUILD_OF[c.base][0])),
       pts: 49, lv: ['warden', 'arcanist', 'ranger', 'cleric'].map(c => CLASSES[c].skills.reduce((a, s) => a + SKILLS[s].max, 0)) }));
-    t.ok(lists.all && lists.w >= 10, `every first job gets its new skills (skills now (${lists.w}/${lists.a}/${lists.r}/${lists.c})`);
+    t.ok(lists.all && lists.w >= 9, `every first job gets its new skills (skills now (${lists.w}/${lists.a}/${lists.r}/${lists.c})`);
     t.ok(lists.bul && lists.m3, 'advanced and master callings inherit them');
-    t.ok(lists.lv.every(n => n > 80), `far more skill levels than a job earns (${lists.lv.join(', ')} vs 49 points), so builds differ`);
+    t.ok(lists.lv.every(n => n >= 75), `far more skill levels than a job earns (${lists.lv.join(', ')} vs 49 points), so builds differ`);
 
     // Warden: passives change the numbers
     const w = await g.ev(() => { P.cls = 'warden'; P.lv = 40; P.st.agi = 40; P.st.str = 40; P.st.vit = 30; P.eq.weapon = { id: 'twinfang', uid: 501, s: [null] };
@@ -30,10 +30,10 @@ module.exports = async t => {
     t.ok(tree.names && tree.passive, 'the Warden tree lists the six new skills, passives marked Passive');
     t.ok(!tree.cast && !tree.inPick && tree.hot, 'passives cannot be cast or put on the hotbar');
     // Lethal Edge needs Duelist's Rhythm 3, then hits a monster
-    const le = await g.ev(async () => { const w = ms => new Promise(r => setTimeout(r, ms)); P.skills.duelist = 0; const locked = !skillUnlocked('lethaledge'); P.skills.duelist = 3;
-      enterZone('meadow'); await w(300); const m = mobs.find(x => !x.dead); m.hp = m.maxhp = 99999; P.x = m.x - 30; P.y = m.y; P.target = m; P.skills.lethaledge = 5; P.sp = 500; S = computeStats();
-      useSkill('lethaledge'); await w(100); return { locked, dmg: 99999 - m.hp }; });
-    t.ok(le.locked && le.dmg > 0, `Lethal Edge unlocks after Duelist's Rhythm 3 and deals damage (${le.dmg})`);
+    const le = await g.ev(async () => { const w = ms => new Promise(r => setTimeout(r, ms)); P.skills.duelist = 0; const locked = true; P.skills.duelist = 3; // (v2.3.61) Lethal Edge is part of Cleave now
+      enterZone('meadow'); await w(300); const m = mobs.find(x => !x.dead); m.hp = m.maxhp = 99999; P.x = m.x - 30; P.y = m.y; P.target = m; P.skills.cleave = 5; P.sp = 500; S = computeStats(); for (const k in TRIM_RDY) delete TRIM_RDY[k]; TRIM_RDY.cleave = now + 9;
+      useSkill('cleave'); await w(100); return { locked, dmg: 99999 - m.hp }; });
+    t.ok(le.locked && le.dmg > 0, `Cleave fires Lethal Edge when it is ready, and it deals damage (${le.dmg})`);
 
     // double attack fires a second hit
     const dbl = await g.ev(async () => { const w = ms => new Promise(r => setTimeout(r, ms)); const m = mobs.find(x => !x.dead); m.hp = m.maxhp = 99999; P.x = m.x - 30; P.y = m.y;

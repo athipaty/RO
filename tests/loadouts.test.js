@@ -13,15 +13,15 @@ module.exports = async t => {
       out.section = !!panel.querySelector('.lrow');
       panel.querySelector('[data-act="lsave"][data-arg="0"]').click(); out.after0 = JSON.stringify(P.loadouts && P.loadouts.slots.map(s => s && s.cls));
       // setup B: VIT build
-      P.st = { str: 1, agi: 1, vit: 30, int: 1, dex: 1, luk: 1 }; P.statPts = st0 - statSpent(30); P.skills = { ironwill: 5, firstaid: 3 }; P.skillPts = sk0 - 8;
+      P.st = { str: 1, agi: 1, vit: 30, int: 1, dex: 1, luk: 1 }; P.statPts = st0 - statSpent(30); P.skills = { endure: 5, firstaid: 3 }; P.skillPts = sk0 - 8;
       refreshPanel(); out.btn1 = !!panel.querySelector('[data-act="lsave"][data-arg="1"]'); panel.querySelector('[data-act="lsave"][data-arg="1"]').click(); out.cur1 = P.loadouts.cur;
       // switch back to A
       refreshPanel(); panel.querySelector('[data-act="luse"][data-arg="0"]').click();
       out.dbg = JSON.stringify({ after0: out.after0, btn1: out.btn1, cur1: out.cur1, kind: panelKind, slots: P.loadouts.slots.map(s => !!s), st: P.st, sk: P.skills, stT: lStatTotal(), st0, skT: lSkillTotal(), sk0 });
-      out.a = P.st.str === 40 && P.st.vit === 1 && P.skills.cleave === 10 && !P.skills.ironwill && lStatTotal() === st0 && lSkillTotal() === sk0;
+      out.a = P.st.str === 40 && P.st.vit === 1 && P.skills.cleave === 10 && !P.skills.endure && lStatTotal() === st0 && lSkillTotal() === sk0;
       // more points later: switching keeps the extra as free points
       P.statPts += 10; P.skillPts += 2; refreshPanel(); panel.querySelector('[data-act="luse"][data-arg="1"]').click();
-      out.b = P.st.vit === 30 && P.skills.ironwill === 5 && lStatTotal() === st0 + 10 && lSkillTotal() === sk0 + 2;
+      out.b = P.st.vit === 30 && P.skills.endure === 5 && lStatTotal() === st0 + 10 && lSkillTotal() === sk0 + 2;
       // slot 3 costs gold
       P.gold = 25000; refreshPanel(); panel.querySelector('[data-act="lopen"]').click(); out.open = P.loadouts.open3 && P.gold === 5000;
       // another job clears the old setups
