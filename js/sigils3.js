@@ -48,21 +48,35 @@ const SIG3={
 };
 // the words for the new abilities (also used by the library filter and item cards)
 // written as "Name value" like the other bonuses, so lists of them read (and translate) the same way
+/* (v2.3.60, user request) PvP counters on cards: instead of capping stats in player fights, each strong build has an
+   answer you can socket. The value here is a placeholder: like thorns, it grows with the monster's level (2% → 8%).
+     Pierce       ignore part of the target's "Damage taken −%" (and of a monster's DEF)   vs damage-cut walls
+     Wound        your hits cut the target's healing for 4 s                                 vs healers
+     Silence      chance on hit to silence a player for a moment                             vs instant casters
+     True Strike  chance a hit cannot miss                                                   vs high FLEE
+     Steady cast  chance a hit does not interrupt your spell                                 casters vs fast attackers */
+{const ADD={ridgeram:'pierce',webspinner:'pierce',bonearcher:'pierce',gloamstag:'pierce',frostbeak:'pierce',
+  thornling:'wound',cavebat:'wound',vineviper:'wound',salamander:'wound',
+  cropweevil:'truestrike',hollowowl:'truestrike',reefstalker:'truestrike',skygriffin:'truestrike',
+  miragewisp:'silence',deepshade:'silence',marshwisp:'silence',ashrevenant:'silence',
+  puffcap:'steady',gloomcap:'steady',rotcap:'steady',tuskwalrus:'steady',hellimp:'steady'};
+  for(const id in ADD)if(SIG3[id])SIG3[id][ADD[id]]=1;}
 const SIG3_NAME={leech:'Life steal',spleech:'SP per hit',killhp:'HP on a kill',killsp:'SP on a kill',stun:'Stun chance',freeze:'Freeze chance',
   slow:'Slow chance',thorns:'Reflect melee damage',res_fire:'Fire damage taken',res_water:'Water damage taken',res_wind:'Wind damage taken',
   res_earth:'Earth damage taken',res_shadow:'Shadow damage taken',ailres:'Ailment resist',exp:'EXP',gold:'Gold',move:'Move speed',
-  lowhp:'Last Stand (HP below 35%)',bossdmg:'Giant Slayer (vs bosses)',firstdmg:'Ambush (unhurt foes)'};
+  lowhp:'Last Stand (HP below 35%)',bossdmg:'Giant Slayer (vs bosses)',firstdmg:'Ambush (unhurt foes)',
+  pierce:'Pierce',wound:'Wound',silence:'Silence chance',truestrike:'True Strike',steady:'Steady cast'};
 const SIG3_LABEL={};
 for(const k in SIG3_NAME)SIG3_LABEL[k]=k.startsWith('res_')?v=>`${SIG3_NAME[k]} −${v}%`:k==='spleech'||k==='killsp'?v=>`${SIG3_NAME[k]} +${v}`:
-  k==='leech'||k==='stun'||k==='freeze'||k==='slow'||k==='thorns'||k==='ailres'?v=>`${SIG3_NAME[k]} ${v}%`:v=>`${SIG3_NAME[k]} +${v}%`;
+  k==='leech'||k==='stun'||k==='freeze'||k==='slow'||k==='thorns'||k==='ailres'||k==='wound'||k==='silence'||k==='truestrike'||k==='steady'?v=>`${SIG3_NAME[k]} ${v}%`:v=>`${SIG3_NAME[k]} +${v}%`;
 if(typeof BONUS_LABEL!=='undefined')Object.assign(BONUS_LABEL,SIG3_LABEL);
 // Thai: the names (lists of bonuses are put into Thai name by name)
-if(typeof TH_BONUS!=='undefined')Object.assign(TH_BONUS,{'Life steal':'ดูดเลือด','SP per hit':'SP ต่อการโจมตี','HP on a kill':'ฟื้น HP เมื่อล้มศัตรู','SP on a kill':'ฟื้น SP เมื่อล้มศัตรู',
+if(typeof TH_BONUS!=='undefined')Object.assign(TH_BONUS,{'Pierce':'เจาะเกราะ','Wound':'บาดแผล','Silence chance':'โอกาสทำให้ใบ้','True Strike':'โจมตีไม่พลาด','Steady cast':'ร่ายไม่สะดุด','Life steal':'ดูดเลือด','SP per hit':'SP ต่อการโจมตี','HP on a kill':'ฟื้น HP เมื่อล้มศัตรู','SP on a kill':'ฟื้น SP เมื่อล้มศัตรู',
   'Stun chance':'โอกาสทำให้มึน','Freeze chance':'โอกาสแช่แข็ง','Slow chance':'โอกาสทำให้ช้า','Reflect melee damage':'สะท้อนความเสียหายระยะประชิด',
   'Fire damage taken':'ความเสียหายไฟที่ได้รับ','Water damage taken':'ความเสียหายน้ำที่ได้รับ','Wind damage taken':'ความเสียหายลมที่ได้รับ',
   'Earth damage taken':'ความเสียหายดินที่ได้รับ','Shadow damage taken':'ความเสียหายเงามืดที่ได้รับ','Ailment resist':'ต้านทานสถานะผิดปกติ','Gold':'ทอง',
   'Move speed':'ความเร็วเดิน','Last Stand (HP below 35%)':'ยืนหยัด (HP ต่ำกว่า 35%)','Giant Slayer (vs bosses)':'นักล่ายักษ์ (ต่อบอส)','Ambush (unhurt foes)':'ซุ่มโจมตี (ศัตรูที่ยังไม่บาดเจ็บ)'});
-if(typeof TH!=='undefined')Object.assign(TH,{'Life steal':'ดูดเลือด','SP per hit':'SP ต่อการโจมตี','HP on a kill':'ฟื้น HP เมื่อล้มศัตรู','SP on a kill':'ฟื้น SP เมื่อล้มศัตรู',
+if(typeof TH!=='undefined')Object.assign(TH,{'Pierce':'เจาะเกราะ','Wound':'บาดแผล','Silence chance':'โอกาสทำให้ใบ้','True Strike':'โจมตีไม่พลาด','Steady cast':'ร่ายไม่สะดุด','Life steal':'ดูดเลือด','SP per hit':'SP ต่อการโจมตี','HP on a kill':'ฟื้น HP เมื่อล้มศัตรู','SP on a kill':'ฟื้น SP เมื่อล้มศัตรู',
   'Stun chance':'โอกาสทำให้มึน','Freeze chance':'โอกาสแช่แข็ง','Slow chance':'โอกาสทำให้ช้า','Reflect melee damage':'สะท้อนความเสียหาย','Fire damage taken':'ความเสียหายไฟที่ได้รับ',
   'Water damage taken':'ความเสียหายน้ำที่ได้รับ','Wind damage taken':'ความเสียหายลมที่ได้รับ','Earth damage taken':'ความเสียหายดินที่ได้รับ','Shadow damage taken':'ความเสียหายเงามืดที่ได้รับ',
   'Ailment resist':'ต้านทานสถานะผิดปกติ','Gold':'ทอง','Move speed':'ความเร็วเดิน','Last Stand':'ยืนหยัด','Giant Slayer':'นักล่ายักษ์','Ambush':'ซุ่มโจมตี',
@@ -73,9 +87,9 @@ if(typeof TH!=='undefined')Object.assign(TH,{'Life steal':'ดูดเลือ
 const SIG_PCT_MAX=8,SIG_PCT_RADIANT=10;
 const SIG_PCT_KEYS=['leech','stun','freeze','slow','thorns','res_fire','res_water','res_wind','res_earth','res_shadow','ailres','exp','gold','move',
   'lowhp','bossdmg','firstdmg','vs_beast','vs_insect','vs_plant','vs_spirit','vs_undead','vs_fiend','vs_construct',
-  'critdmg','hppct','healpct','aspd','cast','dbl','atkpct','matkpct','dmgred','sppct','crit'];
+  'critdmg','hppct','healpct','aspd','cast','dbl','atkpct','matkpct','dmgred','sppct','crit','pierce','wound','silence','truestrike','steady'];
 {const grow=(lv,lo)=>Math.max(lo,Math.min(SIG_PCT_MAX,Math.round(lo+(SIG_PCT_MAX-lo)*lv/99)));
-  const LEVELED=/^(res_|vs_)|^(thorns|ailres|gold)$/,BOSSONLY=/^(lowhp|bossdmg|firstdmg)$/;
+  const LEVELED=/^(res_|vs_)|^(thorns|ailres|gold|pierce|wound|silence|truestrike|steady)$/,BOSSONLY=/^(lowhp|bossdmg|firstdmg)$/;
   for(const id in SIG3){const b=SIG3[id],lv=(MOBS[id]&&MOBS[id].lv)||1;
     for(const k in b){if(BOSSONLY.test(k))b[k]=grow(lv,3);else if(LEVELED.test(k))b[k]=grow(lv,2);else if(SIG_PCT_KEYS.includes(k))b[k]=Math.min(SIG_PCT_MAX,b[k]);}}}
 {const NM={maxhp:'Max HP',maxsp:'Max SP'};

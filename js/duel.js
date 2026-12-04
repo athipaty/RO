@@ -27,12 +27,10 @@ function duelAnswer(yes){const a=DASK.in;DASK.in=null;hideDuelAsk();if(!a)return
   dlSend(a.id,'yes');duelStart(o);}
 
 /* ---- player-fight rules for the defender's own gear (v1.49.0) ----
-   Damage taken: a hit from a player is cut by my "Damage taken" bonus too (in full up to 30% in player fights, then
-     more slowly toward 50% (v2.3.59); against monsters it is 50% then slowly toward 90%,
-     so a wall of damage-cut gear can still be beaten).
-   FLEE: my opponent's stand-in uses my real FLEE (sent as "fl"), but only half of what is above my level counts, and
-     an attacker always keeps at least a 60% chance to land a hit. */
-const PVP_RED_CAP=30;
+   (v2.3.60, user request) no player-fight limits on your own stats any more: "Damage taken" and FLEE count in full,
+   as against monsters. Strong builds are answered by counters instead (js/pvpcounter.js): Pierce ignores part of
+   the damage cut, HIT and True Strike beat FLEE. Before: damage cut stopped at 30%, only half of FLEE above your
+   level counted and an attacker always kept a 60% chance to hit. */
 /* (v1.50.0, v1.51.0) player-fight damage, so nobody falls to one hit. Skills are made to fight monsters, which have
    10-20x the HP of a player: measured at Lv 60, the strongest skills hit for 2,400-4,000 against 900-2,000 HP.
    Since v1.51.0 heroes have 3x HP instead (js/hpscale.js), so hits from players do the same damage as against
@@ -44,14 +42,15 @@ const PVP_RED_CAP=30;
    have time to answer. DEF, "Damage taken" sigils, VIT and level all still count. */
 const PVP_DMG=1,PVP_HIT=.3,PVP_HIT_CRIT=.4,PVP_BURST=.5,PVP_BURST_T=1.2;
 function pvpTaken(raw,o,crit){const cap=400+clamp((o&&o.lv)||1,1,99)*150;let d=(fin(raw)-S.def*.6)*PVP_DMG;
-  if(S.dmgred)d*=1-softCap(S.dmgred,PVP_RED_CAP,50)/100; // (v2.3.59) past 30% it still counts, slowly, toward 50%
+  // (v2.3.60, user request) damage cut counts in full, as against monsters; the attacker's Pierce ("pc") ignores part of it
+  if(S.dmgred)d*=1-S.dmgred*(1-clamp(fin(o&&o.cPierce),0,95)/100)/100;
   const mh=Math.max(1,S.maxhp||1);d=Math.min(d,mh*(crit?PVP_HIT_CRIT:PVP_HIT));
   // the same attacker in the last moment: what is left of their burst allowance
   const src=o&&o.__srv?Object.getPrototypeOf(o):o;if(src){const b=(src.pvBurst||[]).filter(x=>now-x.t<PVP_BURST_T);const used=b.reduce((s,x)=>s+x.d,0);
     d=Math.min(d,Math.max(1,mh*PVP_BURST-used));d=clamp(Math.round(d),1,cap);b.push({t:now,d});src.pvBurst=b;return d;}
   return clamp(Math.round(d),1,cap);}
-function pvpFlee(o){const lv=clamp((o&&o.lv)||1,1,99),fl=fin(o&&o.fl);let f=fl>lv?lv+(fl-lv)*.5:lv;
-  if(S)f=Math.min(f,S.hit+20);return Math.max(1,Math.round(f));}
+// (v2.3.60, user request) FLEE counts in full, as against monsters; HIT and True Strike are the answer to it
+function pvpFlee(o){const lv=clamp((o&&o.lv)||1,1,99),fl=fin(o&&o.fl);return Math.max(1,Math.round(Math.max(lv,fl)));}
 /* ---- the fight ---- */
 function duelStart(o){DASK.out=null;
   const ent={pvp:true,x:o.rx,y:o.ry,hp:o.hp||100,dead:false,hitF:-9,idx:-1,state:'idle',

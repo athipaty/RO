@@ -13,12 +13,16 @@ let SFX={};
 function sfxSum(){const t={};if(!P||!P.eq)return t;const add=b=>{if(!b)return;for(const k of SFX_KEYS)if(b[k])t[k]=(t[k]||0)+b[k];};
   for(const slot of ['weapon','armor','accessory','acc2','head','face','mouth','shoes']){const e=P.eq[slot];if(!e||!ITEMS[e.id])continue;add(ITEMS[e.id].b);
     for(const s of e.s||[])if(s&&ITEMS[s])add(ITEMS[s].b);if(e.aw&&SFX_KEYS.includes(e.aw.k))t[e.aw.k]=(t[e.aw.k]||0)+(+e.aw.v||0);}
-  for(const k in t){const cap=SFX_CAP[k]||(k.startsWith('res_')?30:null);if(cap!=null&&t[k]>cap)t[k]=cap;}
+  if(typeof passiveB==='function'){const pb=passiveB();for(const k of SFX_KEYS)if(pb[k])t[k]=(t[k]||0)+pb[k];} // (v2.3.60) job passives too
+  // (v2.3.59, user request) past the old top an ability still grows, more slowly, toward SFX_TOP (never reached)
+  for(const k in t){const cap=SFX_CAP[k]||(k.startsWith('res_')?30:null);if(cap!=null&&t[k]>cap)t[k]=soft1(t[k],cap,SFX_TOP[k]||(k.startsWith('res_')?70:cap*2));}
   return t;}
 // (v1.53.0) the most each ability can add up to from all your gear together (with two accessories and shoes, several
 // sigils of the same kind could otherwise stack far past what one sigil gives)
 const SFX_CAP={leech:8,spleech:8,killhp:10,killsp:30,stun:15,freeze:15,slow:15,thorns:20,ailres:40,exp:20,gold:30,move:25,lowhp:15,bossdmg:15,firstdmg:15};
-{const _csFX=computeStats;computeStats=function(){const s=_csFX.apply(this,arguments);try{SFX=sfxSum();if(SFX.move&&s)s.speed=Math.round(s.speed*(1+Math.min(40,SFX.move)/100));}catch(e){}return s;};}
+// (v2.3.59, user request) the caps above are now where full value ends, not a wall: more keeps counting toward these
+const SFX_TOP={leech:20,spleech:20,killhp:25,killsp:60,stun:35,freeze:35,slow:35,thorns:50,ailres:85,exp:50,gold:75,move:50,lowhp:35,bossdmg:35,firstdmg:35};
+{const _csFX=computeStats;computeStats=function(){const s=_csFX.apply(this,arguments);try{SFX=sfxSum();if(SFX.move&&s)s.speed=Math.round(s.speed*(1+SFX.move/100));}catch(e){}return s;};}
 
 // my hits: damage bonuses before, the rest after
 {const _hmFX=hurtMob;hurtMob=function(m,dmg,crit,kind){
@@ -47,11 +51,11 @@ let SFX_ATK=null;
     if(took>0)hurtMob(m,Math.max(1,Math.round(took*SFX.thorns/100)),false,'phys');}}catch(e){}}};}
 for(const fn of ['slamLand','mobBolt']){if(typeof window[fn]!=='function')continue;const o=window[fn];window[fn]=function(m){SFX_ATK=m;try{return o.apply(this,arguments);}finally{SFX_ATK=null;}};}
 {const _hpFX=hurtPlayer;hurtPlayer=function(dmg,src){const m=SFX_ATK;
-  if(m&&m.d){const el=m.d.el||'neutral',res=SFX['res_'+el];if(res)dmg=Math.max(1,Math.round(dmg*(1-Math.min(60,res)/100)));}
+  if(m&&m.d){const el=m.d.el||'neutral',res=SFX['res_'+el];if(res)dmg=Math.max(1,Math.round(dmg*(1-res/100)));}
   return _hpFX.call(this,dmg,src);};}
 
 // ailments, EXP, gold
-if(typeof tryAilment==='function'){const _taFX=tryAilment;tryAilment=function(){if(SFX.ailres&&Math.random()*100<Math.min(80,SFX.ailres)){if(P)floatT(P.x,P.y-44,'Resist!','#cfe8ff',12);return;}return _taFX.apply(this,arguments);};}
+if(typeof tryAilment==='function'){const _taFX=tryAilment;tryAilment=function(){if(SFX.ailres&&Math.random()*100<SFX.ailres){if(P)floatT(P.x,P.y-44,'Resist!','#cfe8ff',12);return;}return _taFX.apply(this,arguments);};}
 {const _geFX=gainExp;gainExp=function(e,j){if(SFX.exp){e=Math.round(e*(1+SFX.exp/100));j=Math.round(j*(1+SFX.exp/100));}return _geFX.call(this,e,j);};}
 function sfxGold(g){return SFX.gold?Math.round(g*(1+SFX.gold/100)):g;}
 if(typeof TH!=='undefined')Object.assign(TH,{'Resist!':'ต้านทาน!'});

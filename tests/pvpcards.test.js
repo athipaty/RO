@@ -13,7 +13,7 @@ module.exports = async t => {
       S.dmgred = 50; const capped = pvpTaken(1000, { lv: 50 });
       Object.assign(S, keep); return { plain, ten, capped };
     });
-    t.ok(red.plain === 1000 && red.ten === 900 && red.capped === 700, 'a player hit does the same damage as hunting, cut by Damage taken, at most 30% ' + JSON.stringify(red));
+    t.ok(red.plain === 1000 && red.ten === 900 && red.capped === 500, 'a player hit does the same damage as hunting, cut by Damage taken in full (v2.3.60: no PvP top) ' + JSON.stringify(red));
 
     // nobody falls to one hit: at most 30% of max HP a hit (40% crit), 50% from one attacker in a moment
     const caps = await A.ev(() => {
@@ -24,12 +24,12 @@ module.exports = async t => {
     });
     t.ok(caps.one === 300 && caps.crit === 400 && caps.burst.join() === '300,200,1', 'one hit takes at most 30% of max HP (40% crit), one attacker at most 50% in a moment ' + JSON.stringify(caps));
 
-    // FLEE counts against players: half of what is above the level, and an attacker keeps at least 60% to hit
+    // (v2.3.60, user request) FLEE counts in full against players, as against monsters (HIT and True Strike answer it)
     const fl = await A.ev(() => {
       const keep = S.hit; S.hit = 200; const half = pvpFlee({ lv: 50, fl: 150 }), none = pvpFlee({ lv: 50 });
       S.hit = 60; const capped = pvpFlee({ lv: 50, fl: 300 }); S.hit = keep; return { half, none, capped };
     });
-    t.ok(fl.half === 100 && fl.none === 50 && fl.capped === 80, 'an opponent\'s FLEE counts by half, and never below 60% to hit ' + JSON.stringify(fl));
+    t.ok(fl.half === 150 && fl.none === 50 && fl.capped === 300, 'an opponent\'s FLEE counts in full (v2.3.60) ' + JSON.stringify(fl));
     t.ok(/fl:S\?Math\.round\(S\.flee\)/.test(require('fs').readFileSync(require('path').join(__dirname, '..', 'js', 'net.js'), 'utf8')), 'my FLEE is sent to other players');
 
     // boss sigils beat ordinary sigils of nearby levels

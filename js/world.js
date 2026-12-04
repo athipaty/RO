@@ -317,6 +317,9 @@ function computeStats(){
   // (v2.3.59, user request) the old hard tops (cast 70%, double 60%, damage cut 50%) are now soft: past them more still
   // counts, slowly, toward 100% / 100% / 90% (js/data.js softCap).
   s.cast=soft1(b.cast||0,70,100);s.critdmg=b.critdmg||0;s.dbl=soft1(b.dbl||0,60,100);s.dmgred=soft1(b.dmgred||0,50,90);s.heal=b.healpct||0;
+  // (v2.3.60, user request) counters (js/pvpcounter.js): Pierce, Wound, Silence chance, True Strike, Steady cast
+  s.pierce=soft1(b.pierce||0,40,90);s.wound=soft1(b.wound||0,30,70);s.silence=soft1(b.silence||0,10,35);
+  s.truestrike=soft1(b.truestrike||0,20,70);s.steady=soft1(b.steady||0,40,90);
   s.magic=!!c.magic; s.ranged=bow||!!c.magic;
   s.range=c.magic?175:bow?235:44;
   s.speed=145; s.regen=s.maxhp*.004+(st.vit*.08+(b.regen||0))*HP_K; s.spregen=s.maxsp*.006+st.int*.05+(b.spregen||0);

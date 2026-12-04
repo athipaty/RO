@@ -16,8 +16,8 @@ function aoe(x,y,r,fn){for(const m of mobs)if(!m.dead&&Math.hypot(m.x-x,m.y-y)<=
 function shoot(from,to,kind,col,onHit,hostile){shots.push({x:from.x,y:from.y-10,to,kind,col,onHit,spd:kind==='arrow'?620:440,hostile});}
 function dealPhys(m,mult,o={}){
   if(m.dead)return;const crit=Math.random()*100<S.crit+(o.critPlus||0);
-  if(!o.sure&&!crit){const hc=clamp(80+S.hit-m.d.flee-(ailOn('blind')?45:0),5,100);if(Math.random()*100>hc){floatT(m.x,m.y-m.d.size-8,'Miss','#aab4c4',13);sfx('miss');if(zoneHost())sendHit(m,0,0);else provoke(m);return;}}
-  const em=elemMult(o.el,m.d.el);let dmg=S.atk*mult*rnd(.9,1.1);dmg=crit?dmg*(1.5+(S.critdmg||0)/100):dmg-m.d.def*.6;dmg*=em*(typeof sizeRaceMult==='function'?sizeRaceMult(m,'phys'):1);
+  if(!o.sure&&!crit&&!(S.truestrike&&Math.random()*100<S.truestrike)){const hc=clamp(80+S.hit-m.d.flee-(ailOn('blind')?45:0),5,100);if(Math.random()*100>hc){floatT(m.x,m.y-m.d.size-8,'Miss','#aab4c4',13);sfx('miss');if(zoneHost())sendHit(m,0,0);else provoke(m);return;}}
+  const em=elemMult(o.el,m.d.el);let dmg=S.atk*mult*rnd(.9,1.1);dmg=crit?dmg*(1.5+(S.critdmg||0)/100):dmg-m.d.def*.6*(1-(S.pierce||0)/100);dmg*=em*(typeof sizeRaceMult==='function'?sizeRaceMult(m,'phys'):1);
   if(em!==1)elemHint(m,em);if(o.ail&&Math.random()<o.ail[1])ailMob(m,o.ail[0],o.ail[2]);
   hurtMob(m,em===0?0:Math.max(1,Math.round(dmg)),crit,'phys');}
 function dealMag(m,mult,el,ail){
