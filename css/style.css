@@ -2076,3 +2076,5 @@ body.touchui #huntCard b{font-size:13px}body.touchui #huntCard .hcrow{flex-wrap:
   html body.touchui #panel[data-kind="equip"] .eqslot .nm,
   html body.touchui #panel[data-kind="equip"] .eqslot .ds{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;display:block!important;-webkit-line-clamp:unset!important;overflow-wrap:anywhere}
   html body.touchui #panel[data-kind="equip"] .eqslot .eqk{font-size:10px!important;letter-spacing:0!important}}
+/* (v2.3.68) drag-aim: the stick turns red over the button, where letting go cancels */
+#daStick.cancel{border-color:rgba(255,110,90,.9)!important;box-shadow:0 0 12px rgba(255,90,70,.6)}#daStick.cancel i{background:radial-gradient(circle at 40% 35%,#ffd0c8,#e8503a)}
