@@ -20,6 +20,15 @@ module.exports = async t => {
     t.ok(r.radMob === r.radBase, `a Radiant sigil shows the same monster as its plain one (${r.radMob})`);
     t.ok(r.diff && r.filled > 500, `each sigil is drawn with its own monster (${r.m0}: ${r.filled} pixels of monster)`);
     t.ok(r.wind === null && r.windOk, 'a sigil no monster drops keeps its old picture');
+    // (v2.3.73) Storage opens without making pictures: everything you own is drawn ahead in idle moments
+    const warm = await g.ev(async () => { P.tut = 'done'; const ids = Object.keys(ITEMS); P.storage = [];
+      for (const k of ids.filter(k => ITEMS[k].type === 'sigil').slice(100, 140)) P.storage.push({ id: k, n: 1 });
+      for (const k of ids.filter(k => ITEMS[k].type === 'etc').slice(10, 50)) P.storage.push({ id: k, n: 2 });
+      const before = iconWarmList().length; await new Promise(r => setTimeout(r, 6000)); const after = iconWarmList().length;
+      let made = 0; const f0 = itemIconCanvas; itemIconCanvas = function () { made++; return f0.apply(this, arguments); };
+      const t0 = performance.now(); openPanel('storage'); const ms = Math.round(performance.now() - t0); itemIconCanvas = f0; closePanel();
+      return { before, after, made, ms }; });
+    t.ok(warm.before >= 60 && warm.after === 0 && warm.made === 0, `the pictures of everything in storage are made ahead, so opening it draws none (${warm.before} to make, ${warm.after} left, ${warm.made} drawn on open, ${warm.ms}ms)`);
     t.ok(g.page.errors.length === 0, 'no script errors' + g.page.errors.map(e => ': ' + e).join(''));
   } finally { await g.close(); }
 };
