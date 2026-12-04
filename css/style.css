@@ -2078,3 +2078,10 @@ body.touchui #huntCard b{font-size:13px}body.touchui #huntCard .hcrow{flex-wrap:
   html body.touchui #panel[data-kind="equip"] .eqslot .eqk{font-size:10px!important;letter-spacing:0!important}}
 /* (v2.3.68) drag-aim: the stick turns red over the button, where letting go cancels */
 #daStick.cancel{border-color:rgba(255,110,90,.9)!important;box-shadow:0 0 12px rgba(255,90,70,.6)}#daStick.cancel i{background:radial-gradient(circle at 40% 35%,#ffd0c8,#e8503a)}
+/* (v2.3.72, user request: "storage on desktop overlaps") on a computer Storage and the pushcart show two columns (bag and
+   storage) side by side, which squeezed into the 400px window: names ran under the Take buttons and the tabs spilled over.
+   They get a wide window instead, and the tabs wrap rather than spill into the other column. */
+body:not(.touchui) #panel:is([data-kind="storage"],[data-kind="cart"]){width:min(880px,calc(100vw - 24px))!important;max-width:none!important;max-height:min(86vh,780px);z-index:45} /* above the gift pill (8), goal chip (6) and weight chip (40) that covered its top; under the item card (50) and how-many box (60) */
+body:not(.touchui) #panel:is([data-kind="storage"],[data-kind="cart"]) .cartcol .tbtns{flex-wrap:wrap}
+body:not(.touchui) #panel:is([data-kind="storage"],[data-kind="cart"]) .cartcol .row .grow{min-width:0}
+body:not(.touchui) #panel:is([data-kind="storage"],[data-kind="cart"]) .cartcol .row .nm{overflow-wrap:anywhere}

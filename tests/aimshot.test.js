@@ -75,6 +75,20 @@ module.exports = async t => {
     await drag(slot[0], -70, 0);
     const dashMiss = await page.evaluate(() => ({ moved: Math.round(Math.hypot(P.x - __p1.x, P.y - __p1.y)), a: 1e7 - __A.hp, b: 1e7 - __B.hp })); await page.evaluate(() => { P.x = __p0.x; P.y = __p0.y; }); await st();
     t.ok(dashMiss.moved > 40 && dashMiss.a === 0 && dashMiss.b === 0, `aimed away it charges into empty ground (moved ${dashMiss.moved}px, ${dashMiss.a})`);
+    // 9. (v2.3.72) Ember Wave aims as a fan: what is in front is hit three times, what is behind is not
+    await page.evaluate(() => { P.cls = 'runesmith'; P.skills = { emberwave: 5 }; S = computeStats(); SKILLS.emberwave.sp = () => 0; const b = getBar(); b[0] = { s: 'emberwave' }; P.bar = b; document.getElementById('hotbar')._sig = null; rebuildHotbar(); });
+    await wait(300);
+    const fanPlace = () => page.evaluate(() => { if (!window.__p00) { window.__p00 = __place; __place = () => { __p00(); __B.x = P.x - (__A.x - P.x); __B.y = P.y - (__A.y - P.y); __B.sx = __B.x; __B.sy = __B.y; }; } __place(); window.__hitsA = 0; const dp = dealPhys; if (!window.__dpw) { window.__dpw = 1; dealPhys = function (t) { if (t === __A) __hitsA++; return dp.apply(this, arguments); }; } });
+    await fanPlace(); await drag(slot[0], 70, 0); await wait(1300);
+    const fan = await page.evaluate(() => ({ a: 1e7 - __A.hp, b: 1e7 - __B.hp, n: __hitsA, cone: AIM_CONE.has('emberwave') })); await st();
+    t.ok(fan.cone && fan.a > 0 && fan.n === 3 && fan.b === 0, `Ember Wave dragged forward rolls out in a fan: the monster in front is hit 3 times, the one behind is not (${fan.n} hits, ${fan.a} / ${fan.b})`);
+    // 10. Settings: Skill aim = Tap only turns drag-aiming off (a drag casts nothing); back to Drag turns it on
+    const setRow = await page.evaluate(async () => { const w = ms => new Promise(r => setTimeout(r, ms)); openPanel('settings'); await w(200); const b = document.getElementById('aimModeBtn'); const before = b && b.textContent; b.click(); await w(200); const after = document.getElementById('aimModeBtn').textContent; closePanel && closePanel(); return { before, after, tap: aimTapOnly() }; });
+    t.ok(setRow.before === 'Drag' && setRow.after === 'Tap only' && setRow.tap, `Settings has a Skill aim switch: Drag / Tap only (${setRow.before} -> ${setRow.after})`);
+    await page.evaluate(() => { P.cd = {}; }); await fanPlace(); await drag(slot[0], 70, 0); await wait(1300);
+    const off = await page.evaluate(() => ({ a: 1e7 - __A.hp, aim: !!AIM })); await st();
+    await page.evaluate(() => { localStorage.setItem('em_aimmode', 'drag'); __place = __p00; });
+    t.ok(off.a === 0 && !off.aim, `with Tap only a drag does not aim or cast (${off.a})`);
     const smite = await page.evaluate(() => aimLine('smite') && AIM_ORB.has('smite'));
     t.ok(smite, 'Smite (Cleric) aims like the mage bolts');
     const desc = await page.evaluate(() => [SKILLS.twinshot.desc(5), SKILLS.piercingshot.desc(5), SKILLS.emberbolt.desc(5), SKILLS.shieldcharge.desc(5)]);

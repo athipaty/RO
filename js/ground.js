@@ -104,7 +104,7 @@ function drawGround(){if(!P)return;
         ctx.fillStyle='rgba(220,255,230,.7)';for(let i=0;i<5;i++){const a=now*.8+i*1.26,r=(now*30+i*19)%90;ctx.beginPath();ctx.arc(z.x+Math.cos(a)*r*1.1,z.y+Math.sin(a)*r*.55-((now*20+i*7)%14),1.4,0,7);ctx.fill();}
         ctx.globalAlpha=1;});}
   /* drag-aim (phones): the skill's reach as a ring around the hero, and a line to the aim */
-  const lineAim=AIM&&typeof aimLine==='function'&&aimLine(AIM.id); // (v2.3.68) a line shot draws its own aim (js/aimshot.js)
+  const lineAim=AIM&&typeof aimDir==='function'&&aimDir(AIM.id); // (v2.3.68) a line shot draws its own aim (js/aimshot.js)
   if(AIM&&AIM.drag&&aimAt&&P&&!lineAim){const sk=SKILLS[AIM.id],R=sk.range;at(P.x,P.y,()=>{ctx.fillStyle='rgba(255,233,168,.08)';ctx.strokeStyle='rgba(255,233,168,.55)';ctx.lineWidth=2;
       ctx.beginPath();ctx.ellipse(P.x,P.y,R*1.1,R*.55,0,0,7);ctx.fill();ctx.stroke();ctx.strokeStyle='rgba(255,233,168,.7)';ctx.setLineDash([4,6]);ctx.beginPath();ctx.moveTo(P.x,P.y);ctx.lineTo(aimAt.x,aimAt.y);ctx.stroke();ctx.setLineDash([]);});
     at(aimAt.x,aimAt.y,()=>{const r=sk.radius||40;ctx.fillStyle=AIM.cancel?'rgba(255,90,70,.18)':'rgba(255,200,90,.22)';ctx.beginPath();ctx.ellipse(aimAt.x,aimAt.y,r*1.1,r*.55,0,0,7);ctx.fill();});}

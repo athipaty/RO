@@ -83,3 +83,35 @@ for(const id of AIM_LINE){const sk=SKILLS[id];if(!sk||typeof sk.desc!=='function
     const w=th?(orb?'เวท':'ลูกธนู'):(orb?'the spell':'the arrow');
     return d.apply(this,arguments)+(th?` ลากปุ่มเพื่อเล็งเป็นแนว (ไกลขึ้น 20%) ${w}${pr?'ทะลุทุกตัวในแนว':'โดนตัวแรกที่ขวาง'}และหลบได้`
       :` Drag the button to aim a line (20% farther): ${w} ${pr?'goes through everyone in its path':'hits the first foe in its path'} and can be dodged.`);};}
+
+/* ---- (v2.3.72) fan shapes: Ember Wave (Runesmith) ----
+   Drag to point it: the embers roll forward from you in a fan (200px long, about 110° wide), hitting everything in it
+   three times. A tap still drops it on your target's spot as before. */
+const AIM_CONE=new Set(['emberwave']);const CONE_LEN=200,CONE_HALF=.95;
+const aimDir=id=>aimLine(id)||(AIM_CONE.has(id)&&!!SKILLS[id]); // skills aimed by direction (a full-length drag)
+const inCone=(o,ux,uy,t)=>{const dx=t.x-o.x,dy=t.y-o.y,d=Math.hypot(dx,dy);if(d>CONE_LEN+((t.d&&t.d.size)||14))return false;if(d<20)return true;return Math.acos(Math.max(-1,Math.min(1,(dx*ux+dy*uy)/d)))<=CONE_HALF;};
+{const _aimCastC=aimCast;aimCast=function(w){if(AIM&&AIM_CONE.has(AIM.id)){const a=AIM;aimCancel();coneCast(a.id,w);return;}return _aimCastC.apply(this,arguments);};}
+function coneCast(id,w){if(!P||P.dead||P.casting||!w)return;const sk=SKILLS[id],l=castLv(id);if(!l)return;const cost=sk.sp(l);
+  if(!skillReady(id)||P.sp<cost)return;if(Z.D&&Z.D.safe){floatT(P.x,P.y-40,'Not in town','#aab4c4',12);return;}
+  const dx=w.x-P.x,dy=w.y-P.y,d=Math.hypot(dx,dy)||1,ux=dx/d,uy=dy/d;P.face=sface(dx,dy);P.path=[];P.sitting=false;P.queued=null;
+  beginCast(id,l,cost,()=>{const o={x:P.x,y:P.y};
+    for(let k=0;k<3;k++)setTimeout(()=>{if(!P||P.dead)return;
+      for(let i=1;i<=3;i++){const r=CONE_LEN*(i/3);for(const s of [-.6,0,.6])fx.push({k:'ring',x:o.x+(ux*Math.cos(s*CONE_HALF)-uy*Math.sin(s*CONE_HALF))*r,y:o.y+(uy*Math.cos(s*CONE_HALF)+ux*Math.sin(s*CONE_HALF))*r,r:22,col:'#ff7a2a',t0:now+i*.06,dur:.4});}
+      for(const t of lineCands())if(inCone(o,ux,uy,t)){const pt=P.target;try{P.target=t;dealPhys(t,.52+l*.09,{sure:true,el:'fire'});}catch(e){}finally{P.target=pt;}}},k*450);});}
+{const _dgCone=drawGround;drawGround=function(){_dgCone();if(!P||!AIM||!AIM.drag||!aimAt||!AIM_CONE.has(AIM.id))return;
+  const dx=aimAt.x-P.x,dy=aimAt.y-P.y,a0=Math.atan2(dy,dx),N=14;ctx.save();ctx.beginPath();const c=proj(P.x,P.y);ctx.moveTo(c.x,c.y);
+  for(let i=0;i<=N;i++){const a=a0-CONE_HALF+2*CONE_HALF*i/N,p=proj(P.x+Math.cos(a)*CONE_LEN,P.y+Math.sin(a)*CONE_LEN);ctx.lineTo(p.x,p.y);}
+  ctx.closePath();ctx.fillStyle=AIM.cancel?'rgba(255,90,70,.16)':'rgba(255,150,70,.2)';ctx.fill();ctx.strokeStyle=AIM.cancel?'rgba(255,120,100,.9)':'rgba(255,190,120,.9)';ctx.lineWidth=2;ctx.setLineDash([7,5]);ctx.stroke();ctx.restore();};}
+{const sk=SKILLS.emberwave;if(sk&&typeof sk.desc==='function'){const d=sk.desc;sk.desc=function(){const th=typeof LANG!=='undefined'&&LANG==='th';
+  return d.apply(this,arguments)+(th?` ลากปุ่มเพื่อเล็ง: ถ่านไฟกลิ้งออกไปข้างหน้าเป็นรูปพัด (${CONE_LEN}px)`:` Drag the button to aim: the embers roll forward from you in a fan (${CONE_LEN}px).`);};}}
+
+/* ---- (v2.3.72) Settings: Skill aim, Drag or Tap only (phones) ----
+   Drag (default): dragging a skill button aims it. Tap only: no aiming, a drag does nothing special; tapping works as always. */
+const aimTapOnly=()=>{try{return localStorage.getItem('em_aimmode')==='tap';}catch(e){return false;}};
+if(typeof PANELS!=='undefined'&&PANELS.settings){const _psA=PANELS.settings;PANELS.settings=()=>{let h=_psA();
+  if(document.body.classList.contains('touchui')||'ontouchstart' in window){const tap=aimTapOnly();
+    const row=`<div class="setlist"><div class="setrow"><div class="grow"><div class="nm">Skill aim</div><div class="ds">${tap?'Tap only: skills lock onto your target':'Drag a skill button to aim it; a tap still locks onto your target'}</div></div><button class="btn small" data-act="aimmode" id="aimModeBtn">${tap?'Tap only':'Drag'}</button></div></div>`;
+    h=h.includes('<h3>Mouse</h3>')?h.replace('<h3>Mouse</h3>',row+'<h3>Mouse</h3>'):h+row;}return h;};
+  PANEL_ACTS.aimmode=()=>{try{localStorage.setItem('em_aimmode',aimTapOnly()?'drag':'tap');}catch(e){}if(typeof sfx==='function')sfx('click');if(panelKind==='settings')refreshPanel();};}
+if(typeof TH!=='undefined')Object.assign(TH,{'Skill aim':'การเล็งสกิล','Drag':'ลาก','Tap only':'แตะอย่างเดียว',
+  'Tap only: skills lock onto your target':'แตะอย่างเดียว: สกิลล็อกเป้าหมายให้เอง','Drag a skill button to aim it; a tap still locks onto your target':'ลากปุ่มสกิลเพื่อเล็งเอง แตะยังล็อกเป้าหมายเหมือนเดิม'});

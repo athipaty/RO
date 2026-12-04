@@ -10,7 +10,8 @@
 const DA={on:null,swallow:null,R:80,START:16};
 // (v1.95.0) also the shortcut page button, Ride and the other round buttons, which had moved out of #actions
 const daBtnSel='#hotbar .slot, #actions > .act, #hotPage, #rideBtn, #quick .qk, #quickL > button, #hotrows .slot';
-const daAimable=id=>{const k=SKILLS[id]&&SKILLS[id].kind;return k==='area'||k==='ground'||(typeof aimLine==='function'&&aimLine(id));}; // (v2.3.68) line shots too (js/aimshot.js)
+const daAimable=id=>{if(typeof aimTapOnly==='function'&&aimTapOnly())return false; // (v2.3.72) Settings: Skill aim = Tap only
+  const k=SKILLS[id]&&SKILLS[id].kind;return k==='area'||k==='ground'||(typeof aimLine==='function'&&aimLine(id));}; // (v2.3.68) line shots too (js/aimshot.js)
 function daCancelEl(){let el=document.getElementById('daCancel');
   if(!el){el=document.createElement('div');el.id='daCancel';el.hidden=true;el.setAttribute('aria-hidden','true');
     el.innerHTML='<b>✕</b><span>Cancel</span>';document.body.appendChild(el);}return el;}
@@ -20,7 +21,7 @@ function daOverCancel(x,y){const c=document.getElementById('daCancel');if(!c||c.
   return x>=r.left-m&&x<=r.right+m&&y>=r.top-m&&y<=r.bottom+m;}
 /* finger offset from where the press began -> a spot around the hero, in the same screen direction */
 function daAimFrom(dx,dy){const sk=SKILLS[DA.on.id],d=Math.hypot(dx,dy)||1,hs=proj(P.x,P.y);
-  const f=typeof aimLine==='function'&&aimLine(DA.on.id)?1:Math.min(1,d/DA.R); // a line always points its full length
+  const f=typeof aimDir==='function'&&aimDir(DA.on.id)?1:Math.min(1,d/DA.R); // a line always points its full length
   const w=unproj(hs.x+dx/d*f*sk.range*1.1,hs.y+dy/d*f*sk.range*.55);
   let ox=w.x-P.x,oy=w.y-P.y;const wd=Math.hypot(ox,oy)||1;if(wd>sk.range){ox*=sk.range/wd;oy*=sk.range/wd;}
   return {x:P.x+ox,y:P.y+oy};}
