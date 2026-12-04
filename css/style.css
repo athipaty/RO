@@ -2085,3 +2085,8 @@ body:not(.touchui) #panel:is([data-kind="storage"],[data-kind="cart"]){width:min
 body:not(.touchui) #panel:is([data-kind="storage"],[data-kind="cart"]) .cartcol .tbtns{flex-wrap:wrap}
 body:not(.touchui) #panel:is([data-kind="storage"],[data-kind="cart"]) .cartcol .row .grow{min-width:0}
 body:not(.touchui) #panel:is([data-kind="storage"],[data-kind="cart"]) .cartcol .row .nm{overflow-wrap:anywhere}
+/* (v2.3.74) Aurelmark's district is added to the region name, top right (js/citylife.js): it glows briefly on change */
+#zName.flash{animation:distflash 1.4s ease}
+@keyframes distflash{0%{color:#fff3c8;text-shadow:0 0 10px rgba(240,181,74,.9)}100%{text-shadow:none}}
+/* (v2.3.74) the arrival title on short (sideways phone) screens: smaller and higher, so it does not sit on people's names */
+@media (max-height:520px){#zoneBanner:not(.mile){top:12%}#zoneBanner:not(.mile) b{font-size:clamp(22px,5vw,32px)}#zoneBanner:not(.mile) span{font-size:11px!important}}

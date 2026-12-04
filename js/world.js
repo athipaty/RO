@@ -114,7 +114,7 @@ function getZone(id){
     zone.npcs.push({name:'Lune the Stylist',role:'stylist',col:'#d86a9a',hair:'#7a4fb0',x:6.5*TILE,y:10.2*TILE});
     zone.npcs.push({name:'Festival Keeper Pim',role:'festival',col:'#e07ab0',hair:'#f0c040',x:27.5*TILE,y:26.2*TILE});
     // district signposts where each district meets the plaza (drawn by drawObj, kind 'dsign')
-    zone.signs=[{x:15.2,y:10.6,name:'Market Row'},{x:24.8,y:10.6,name:'Adventurers\' Yard'},{x:15.2,y:19.4,name:'Chapel Close'},{x:23.4,y:24.4,name:'Travellers\' Green'}];
+    zone.signs=[{x:15.2,y:10.6,name:'Market Lane'}, /* (v2.3.74) was Market Row, the same name as a district of Aurelmark */{x:24.8,y:10.6,name:'Adventurers\' Yard'},{x:15.2,y:19.4,name:'Chapel Close'},{x:23.4,y:24.4,name:'Travellers\' Green'}];
     zone.spawn={x:20*TILE,y:19.5*TILE};
   } else if(D.theme==='keep'){
     // a walled courtyard with four gates; cobbled inside, the golden capture ring around the crystal

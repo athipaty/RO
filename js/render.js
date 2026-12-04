@@ -73,7 +73,7 @@ function drawObj(o){
   const sp=sprite(Z.D.theme,o.kind,o.v),p=proj(o.x,o.y),w=sp.c.width*o.sc,h=sp.c.height*o.sc;
   ctx.drawImage(sp.c,p.x-sp.ax*o.sc,p.y-sp.ay*o.sc,w,h);}
 // v1.27.0 a district signpost in Hearthvale: a wooden post with a painted board and the district's name
-const DSIGN_TH={'Market Row':'ย่านตลาด',"Adventurers' Yard":'ลานนักผจญภัย','Chapel Close':'ย่านโบสถ์',"Travellers' Green":'ลานนักเดินทาง',"Scholars' Quarter":'ย่านปราชญ์','Noble Gardens':'สวนขุนนาง','Grand Gate':'ประตูใหญ่'};
+const DSIGN_TH={'Market Row':'ถนนตลาดหลวง','Market Lane':'ย่านตลาด',"Adventurers' Yard":'ลานนักผจญภัย','Chapel Close':'ย่านโบสถ์',"Travellers' Green":'ลานนักเดินทาง',"Scholars' Quarter":'ย่านปราชญ์','Noble Gardens':'สวนขุนนาง','Grand Gate':'ประตูใหญ่'};
 // (v1.49.2) each sign is drawn once into a small picture at the current resolution and reused: measuring and
 // painting text every frame cost about 5% of a frame in Hearthvale on desktop
 const DSIGN_CACHE=new Map();
@@ -163,6 +163,7 @@ function render(){
   ctx.setTransform(DPR,0,0,DPR,0,0);ctx.fillStyle='#0b0d12';ctx.fillRect(0,0,VW,VH);
   if(!Z||!P)return;
   const ps=proj(P.x,P.y);camFollow(ps.x-VW/2,ps.y-VH/2+10);
+  if(typeof offMapFill==='function')offMapFill(); // (v2.3.74) past the map's edge: its ground colour and a forest, not black (js/citylife.js)
   ctx.save();ctx.translate(-camX,-camY);
   // shake: a smooth wobble that fades out (random jumps every frame looked like stutter); gentler in boss fights
   if(now<shakeUntil){const k=Math.min(1,(shakeUntil-now)*3.5)*(typeof BS!=='undefined'&&BS.bossOn?.6:1);ctx.translate(Math.sin(now*58)*4*k,Math.cos(now*47)*3*k);}
@@ -231,7 +232,7 @@ function render(){
     if(show){const w=Math.max(30,m.d.size*2.4),y=m.y-m.d.size*2-10;ctx.fillStyle='#000';ctx.fillRect(m.x-w/2-1,y-1,w+2,6);ctx.fillStyle='#d9483f';ctx.fillRect(m.x-w/2,y,m.dying?0:w*m.hp/m.d.hp,4);}
   });
   // NPC names show when you are near or point at them; from afar the role icon over their head says who they are
-  for(const n of Z.npcs){const d=Math.hypot(n.x-P.x,n.y-P.y),a=n===hoverNpc?1:clamp((260-d)/80,0,1);if(a<=0)continue;
+  for(const n of Z.npcs){if(n.folk)continue; /* townsfolk have no name tag (js/citylife.js) */const d=Math.hypot(n.x-P.x,n.y-P.y),a=n===hoverNpc?1:clamp((260-d)/80,0,1);if(a<=0)continue;
     at(n.x,n.y,()=>{ctx.globalAlpha=a;label(n.name,n.x,n.y+22,'#ffe7a0',12);ctx.globalAlpha=1;});}
   for(const o of others)at(o.rx,o.ry,()=>{if(o.vd)shopSign(o.rx,o.ry,o.vd);label(o.n,o.rx,o.ry+22,o.guest?'#b8c4d4':inParty(o.peer)?'#8fe0a8':'#9fd3ff',12);if(o.guild)guildLabel(o.guild,o.rx,o.ry+44);if(o.ti&&typeof titleLabel==='function')titleLabel(o.ti,o.rx,o.ry+(o.guild?60:36));if(typeof bondLabel==='function')bondLabel(o,o.rx,o.ry-62);
     if(Math.hypot(o.x-P.x,o.y-P.y)<520){ctx.fillStyle='#000';ctx.fillRect(o.rx-17,o.ry+27,34,5);ctx.fillStyle='#62bf86';ctx.fillRect(o.rx-16,o.ry+28,32*(o.hpShow!=null?o.hpShow:(o.hp||0))/100,3);if(o.pg&&typeof pingDot==='function')pingDot(o);}
@@ -817,7 +818,7 @@ function renderMini(){
     if(dir){const r=5.5;mctx.beginPath();if(dir==='down'){mctx.moveTo(p.x-r,p.y-r*.7);mctx.lineTo(p.x+r,p.y-r*.7);mctx.lineTo(p.x,p.y+r*.9);}else{mctx.moveTo(p.x-r,p.y+r*.7);mctx.lineTo(p.x+r,p.y+r*.7);mctx.lineTo(p.x,p.y-r*.9);}
       mctx.closePath();mctx.fillStyle=dir==='down'?'#ffb040':'#bfe8ff';mctx.fill();mctx.lineWidth=1.2;mctx.strokeStyle=`rgba(26,16,8,${.6+a*.4})`;mctx.stroke();continue;}
     mctx.beginPath();mctx.arc(p.x,p.y,4.5,0,7);mctx.strokeStyle=`rgba(143,240,255,${a+.3})`;mctx.lineWidth=1.5;mctx.stroke();dot(pt.x,pt.y,2,'#8ff0ff');}
-  for(const n of Z.npcs)dot(n.x,n.y,1.8,'#ffcf5a');
+  for(const n of Z.npcs)if(!n.folk)dot(n.x,n.y,1.8,'#ffcf5a');
   for(const m of mobs)if(!m.dead)dot(m.x,m.y,m.d.boss?3.2:1.5,m.d.boss?'#ff5a3a':'#e05050',m.d.boss?'#2a0a08':null);
   for(const [peer,o] of NET.others)if(o.z===zoneId&&!o.dead)dot(o.x,o.y,2,inParty(peer)?'#8fe0a8':'#9fd3ff','#0b1a12');
   if(MINI.goal&&now-MINI.goal.t<1.5){const p=miniPt(MINI.goal.x,MINI.goal.y),k=(now-MINI.goal.t)/1.5;mctx.beginPath();mctx.arc(p.x,p.y,3+k*6,0,7);mctx.strokeStyle=`rgba(255,240,180,${1-k})`;mctx.lineWidth=1.5;mctx.stroke();}

@@ -16,7 +16,7 @@ const npcName=k=>QNPC[k]?QNPC[k].name:Object.keys(NPC_KEY).find(n=>NPC_KEY[n]===
 const QUESTS={
   letter:{name:'A Letter for the Smith',from:'hollis',to:'brannoc',lv:1,obj:[],
     offer:['Ah, a new face in Hearthvale! Welcome, welcome.','Would you do an old man a kindness? Take this letter to Brannoc at the Smithy, just up the road.'],
-    wait:'The Smithy is the open forge with the smoking chimney in Market Row.',
+    wait:'The Smithy is the open forge with the smoking chimney in Market Lane.',
     done:['A letter from Hollis? He only writes when he wants something.','…Hah. He wants me to look after you. Fine. Here, take these, you will need them.'],
     reward:{exp:60,jexp:30,gold:100,items:[['red',5]]}},
   sprouts:{name:'Sprouts and Sap',from:'brannoc',to:'brannoc',lv:1,after:'letter',obj:[{kill:'sproutling',n:8},{item:'sap',n:5}],

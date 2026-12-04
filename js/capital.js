@@ -10,14 +10,15 @@
 ZONES.capital={name:'Aurelmark',w:56,h:42,theme:'town',safe:true,lvl:'Capital city',links:typeof worldLinks==='function'?worldLinks('capital'):{east:'town'}}; // v1.47.0 also a west gate to Goldleaf Downs
 if(!ZONE_ORDER.includes('capital'))ZONE_ORDER.push('capital');
 if(typeof WORLD_ROAD!=='undefined'&&!WORLD_ROAD.includes('capital'))WORLD_ROAD.unshift('capital');
-const DISTRICTS=[{name:'Market Row',sub:'Shops and the Gemcutter',x0:3,y0:3,x1:26,y1:19},
+const DISTRICTS=[{name:'Market Row',sub:'Shops and the Dye & Wardrobe',x0:3,y0:3,x1:26,y1:19},
   {name:"Scholars' Quarter",sub:'The Grand Library',x0:29,y0:3,x1:53,y1:19},
   {name:'Noble Gardens',sub:'The Hall of Awakening and the Sigil Forge',x0:3,y0:22,x1:26,y1:39},
   {name:'Grand Gate',sub:'The Forge Royal and the road east to Hearthvale',x0:29,y0:22,x1:53,y1:39}];
 let districtNow=null;
 function districtAt(x,y){const tx=x/TILE,ty=y/TILE;return DISTRICTS.find(d=>tx>=d.x0&&tx<=d.x1&&ty>=d.y0&&ty<=d.y1)||null;}
 setInterval(()=>{try{if(!running||!P||zoneId!=='capital'){districtNow=null;return;}const d=districtAt(P.x,P.y);
-  if(d&&d!==districtNow){districtNow=d;showBanner(d.name,d.sub);}else if(!d)districtNow=null;}catch(e){}},400);
+  // (v2.3.74) a small tag under the region name instead of a big title over the middle (it covered names; js/citylife.js)
+  if(d&&d!==districtNow){districtNow=d;if(typeof distTag==='function')distTag(d);else showBanner(d.name,d.sub);}else if(!d){districtNow=null;if(typeof distTag==='function')distTag(null);}}catch(e){}},400);
 
 /* ---- Gemcutter Sela (v1.76.0: she no longer cuts sigil slots) ----
    She used to cut a new slot into any gear, up to 4. Anyone could then fill every piece with four sigils (32 in all),
