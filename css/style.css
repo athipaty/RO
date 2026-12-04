@@ -2052,3 +2052,22 @@ body.touchui #huntCard b{font-size:13px}body.touchui #huntCard .hcrow{flex-wrap:
   body.touchui #panel[data-kind="equip"] .eqslot .ds{grid-area:ds;font-size:11px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   body.touchui #panel[data-kind="equip"] .eqslot>.eqrm{grid-area:rm;position:static!important;width:24px!important;height:24px!important;margin:0!important}}
 @media (orientation:landscape) and (max-height:520px){body.touchui #panel[data-kind="equip"] .eqslot .grow>.muted{grid-area:nm;font-size:12.5px}body.touchui #panel[data-kind="equip"] .eqslot .eqk{font-size:10px}}
+/* (v2.3.63, user request) Quests sideways: the two sides swap. Today's daily quests (wide) on the left, the quest log and the story on the right */
+#panel.pftwo[data-kind="quests"]:not([hidden]){grid-template-columns:minmax(0,1fr) minmax(230px,38%)}
+#panel.pftwo[data-kind="quests"]>.pfr{grid-column:1;margin:0!important}
+#panel.pftwo[data-kind="quests"]>.pfl{grid-column:2;margin:0 44px 0 0!important}
+/* (v2.3.63, user request) Equipment sideways: every slot is one full-width line (picture, slot, item name, then its stats),
+   so names and stats have room instead of being cut off in 4 small cards a row. The hero stays on the left. */
+@media (orientation:landscape) and (max-height:520px){
+  body.touchui #panel[data-kind="equip"] .eqgrid{grid-template-columns:clamp(80px,11vw,104px) minmax(0,1fr)!important;grid-template-rows:auto auto!important;gap:4px 8px!important}
+  body.touchui #panel[data-kind="equip"] .eqgrid>#eqCv{align-self:start!important;position:sticky;top:0}
+  body.touchui #panel[data-kind="equip"] .eqgrid>.eqcol{grid-template-columns:minmax(0,1fr)!important;gap:4px!important}
+  body.touchui #panel[data-kind="equip"] .eqslot{grid-template-columns:26px 62px minmax(90px,auto) minmax(0,1fr) auto!important;grid-template-areas:"ico k nm ds rm"!important;column-gap:8px!important;min-height:36px!important;padding:3px 6px!important;align-items:center!important}
+  body.touchui #panel[data-kind="equip"] .eqslot .nm{max-width:240px}
+  body.touchui #panel[data-kind="equip"] .eqslot .ds{font-size:11.5px;white-space:normal!important;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  body.touchui #panel[data-kind="equip"] .eqslot .grow>.muted{grid-area:nm / nm / nm / ds}
+  body.touchui #panel[data-kind="equip"] .eqslot .eqk{font-size:10.5px}}
+@media (orientation:landscape) and (max-height:520px){
+  body.touchui #panel[data-kind="equip"] .eqgrid{margin-right:0!important;width:calc(100% - 44px)!important;box-sizing:border-box} /* keeps the top slot's remove button clear of the window's close button */
+  body.touchui #panel[data-kind="equip"] .eqslot{grid-template-columns:26px 74px minmax(90px,auto) minmax(0,1fr) auto!important}
+  body.touchui #panel[data-kind="equip"] .eqslot .eqk{text-overflow:clip}}
