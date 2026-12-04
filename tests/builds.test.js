@@ -26,14 +26,14 @@ module.exports = async t => {
       const pasOk = !!document.querySelector('.skpic.pas[data-arg="duelist"]') && (PANEL_ACTS.sksel('duelist'), /Passive/.test(document.getElementById('panel').textContent));
       const sp = P.sp; P.sp = 999; useSkill('duelist'); const cast = P.sp !== 999; P.sp = sp;
       openPanel('hotbar'); const inPick = !!document.querySelector('[data-bar="s:duelist"]'); closePanel();
-      return { names: ['Blade Mastery', "Duelist's Rhythm", 'Lethal Edge', 'Sundering Blow', 'Stoneblood', 'Second Wind'].every(n => txt.includes(n)), passive: pasOk, cast, inPick, hot: hotSkills().every(s => !s || SKILLS[s].kind !== 'passive') }; });
-    t.ok(tree.names && tree.passive, 'the Warden tree lists the six new skills, passives marked Passive');
+      return { names: ['Blade Mastery', "Duelist's Rhythm", 'Sundering Blow', 'Stoneblood', 'Second Wind'].every(n => txt.includes(n)), passive: pasOk, cast, inPick, hot: hotSkills().every(s => !s || SKILLS[s].kind !== 'passive') }; });
+    t.ok(tree.names && tree.passive, 'the Warden tree lists its new skills, passives marked Passive');
     t.ok(!tree.cast && !tree.inPick && tree.hot, 'passives cannot be cast or put on the hotbar');
     // Lethal Edge needs Duelist's Rhythm 3, then hits a monster
     const le = await g.ev(async () => { const w = ms => new Promise(r => setTimeout(r, ms)); P.skills.duelist = 0; const locked = true; P.skills.duelist = 3; // (v2.3.61) Lethal Edge is part of Cleave now
-      enterZone('meadow'); await w(300); const m = mobs.find(x => !x.dead); m.hp = m.maxhp = 99999; P.x = m.x - 30; P.y = m.y; P.target = m; P.skills.cleave = 5; P.sp = 500; S = computeStats(); for (const k in TRIM_RDY) delete TRIM_RDY[k]; TRIM_RDY.cleave = now + 9;
+      enterZone('meadow'); await w(300); const m = mobs.find(x => !x.dead); m.hp = m.maxhp = 99999; P.x = m.x - 30; P.y = m.y; P.target = m; P.skills.cleave = 5; P.sp = 500; S = computeStats(); 
       useSkill('cleave'); await w(100); return { locked, dmg: 99999 - m.hp }; });
-    t.ok(le.locked && le.dmg > 0, `Cleave fires Lethal Edge when it is ready, and it deals damage (${le.dmg})`);
+    t.ok(le.locked && le.dmg > 0, `Cleave deals damage (${le.dmg})`);
 
     // double attack fires a second hit
     const dbl = await g.ev(async () => { const w = ms => new Promise(r => setTimeout(r, ms)); const m = mobs.find(x => !x.dead); m.hp = m.maxhp = 99999; P.x = m.x - 30; P.y = m.y;

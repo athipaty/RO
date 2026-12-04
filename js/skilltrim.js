@@ -67,6 +67,7 @@ const trimTh=()=>typeof LANG!=='undefined'&&LANG==='th';
       if(!Object.keys(r).length)delete R[id];}}}
 
 // ---- 2. what a kept skill does now ----
+const TRIM_ROTATE=false; // (v2.3.67) was true in v2.3.61-66: the button also fired the merged-in attack when its cooldown was ready
 // the target a merged-in skill would use, from the kept skill's own call
 function trimTarget(keptKind,a){let t=keptKind==='target'?a[0]:P.target;if(!t||t.dead)t=null;return t;}
 function trimRunAs(id,l,a,keptKind){const sk=SKILLS[id],t=trimTarget(keptKind,a);
@@ -83,7 +84,8 @@ function trimPay(id,kept,l){const sk=SKILLS[id],extra=Math.max(0,(typeof sk.sp==
 {const byKept={};for(const r of Object.keys(SKILL_TRIM)){const k=SKILL_TRIM[r];if(TRIM_NONE.includes(r)||!SKILLS[r]||!SKILLS[k])continue;(byKept[k]=byKept[k]||[]).push(r);}
   for(const kept in byKept){const sk=SKILLS[kept],list=byKept[kept],orig=sk.run;
     if(sk.kind==='passive'||typeof orig!=='function')continue;
-    const both=list.filter(r=>TRIM_BOTH.includes(r)),rot=list.filter(r=>!TRIM_BOTH.includes(r)&&SKILLS[r].kind!=='passive');
+    // (v2.3.67, user request) one press, one damage: a merged-in attack no longer fires from the kept skill's button
+    const both=list.filter(r=>TRIM_BOTH.includes(r)),rot=TRIM_ROTATE?list.filter(r=>!TRIM_BOTH.includes(r)&&SKILLS[r].kind!=='passive'):[];
     // the button cools down as fast as the quicker of the skills it fires
     if(rot.length)sk.cd=Math.min(TRIM_CD[kept]||sk.cd||0,...rot.map(r=>TRIM_CD[r]||0).filter(c=>c>0));
     sk.run=function(l,...a){
@@ -104,7 +106,7 @@ for(const kept of new Set(Object.values(SKILL_TRIM))){const sk=SKILLS[kept];if(!
   sk.desc=function(l){let s=d.apply(this,arguments);try{for(const r of trimFrom(kept)){if(P&&!trimOk(r))continue;const rs=SKILLS[r],rd=typeof rs.desc==='function'?rs.desc(l):rs.desc||'',th=trimTh();
       if(rs.kind==='passive')s+=th?` และ: ${rd}`:` Also: ${rd}`;
       else if(TRIM_BOTH.includes(r))s+=th?` และ (ทุก ${TRIM_CD[r]} วิ): ${rd}`:` Also (every ${TRIM_CD[r]}s): ${rd}`;
-      else s+=th?` ยังใช้ ${rs.name} เมื่อพร้อม (${TRIM_CD[r]} วิ): ${rd}`:` Fires ${rs.name} instead when it is ready (every ${TRIM_CD[r]}s): ${rd}`;}}catch(e){}
+      else if(TRIM_ROTATE)s+=th?` ยังใช้ ${rs.name} เมื่อพร้อม (${TRIM_CD[r]} วิ): ${rd}`:` Fires ${rs.name} instead when it is ready (every ${TRIM_CD[r]}s): ${rd}`;}}catch(e){}
     return s;};}
 
 // ---- 3. saved heroes: points back, buttons moved ----

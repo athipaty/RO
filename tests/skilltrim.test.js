@@ -19,12 +19,15 @@ module.exports = async t => {
       P.bar = [{ s: 'flurry' }, { s: 'rendingblow' }, { s: 'lethaledge' }, null]; P.hot = ['lethaledge', null];
       const back = skillTrimMigrate();
       out.mig = { back, pts: P.skillPts, sk: JSON.stringify(P.skills), bar: JSON.stringify(P.bar), hot: JSON.stringify(P.hot), again: skillTrimMigrate() };
-      // a merged attack: Rending Blow fires Flurry when Flurry is ready, then itself
+      // (v2.3.67, user request) one press, one damage: Rending Blow no longer fires Flurry, and keeps its own cooldown
       const m = mobs.find(x => !x.dead); m.hp = m.maxhp = 1e7; P.x = m.x - 30; P.y = m.y; P.sp = 9999; S = computeStats();
       P.skills = { rendingblow: 5 }; const used = []; const fr = SKILLS.flurry.run; SKILLS.flurry.run = function () { used.push('flurry'); return fr.apply(this, arguments); };
       for (const k in TRIM_RDY) delete TRIM_RDY[k];
       SKILLS.rendingblow.run(5, m); SKILLS.rendingblow.run(5, m); SKILLS.flurry.run = fr;
-      out.rot = { used: used.length, cd: SKILLS.rendingblow.cd }; out.desc = SKILLS.rendingblow.desc(5);
+      out.rot = { used: used.length, cd: SKILLS.rendingblow.cd, own: TRIM_CD.rendingblow }; out.desc = SKILLS.bloodlust.desc(5);
+      // the merged buffs that still go off with their kept skill never deal damage
+      let dmg = 0; const hm = hurtMob; hurtMob = function (mm, d) { if (d > 0) dmg++; return hm.apply(this, arguments); };
+      for (const b of TRIM_BOTH) { try { const sk = SKILLS[b]; P.target = m; if (sk.kind === 'target') sk.run(5, m); else if (sk.kind === 'area') sk.run(5, m.x, m.y); else sk.run(5); } catch (e) { } } hurtMob = hm; P.buffs = {}; out.bothDmg = dmg;
       // a merged passive: Bloodlust also gives Still Mind's damage cut
       P.skills = { bloodlust: 5 }; S = computeStats(); out.passive = S.dmgred;
       P.cls = 'warden'; S = computeStats(); out.passiveGated = S.dmgred;
@@ -38,10 +41,11 @@ module.exports = async t => {
     t.ok(r.noneLeft && r.reqOk, 'no tree and no requirement names a removed skill; Shadow Lance needs ' + r.shadowlanceReq);
     t.ok(r.mig.back === 7 && r.mig.pts === 7 && r.mig.sk === '{"cleave":5,"rendingblow":2}' && r.mig.again === 0, 'levels in removed skills come back as points, once ' + JSON.stringify(r.mig));
     t.ok(r.mig.bar.startsWith('[null,{"s":"rendingblow"},{"s":"cleave"}') && r.mig.hot === '["cleave",null]', 'hotbar buttons move to the kept skill, without doubles ' + r.mig.bar + ' ' + r.mig.hot);
-    t.ok(r.rot.used === 1 && r.rot.cd === 1, 'Rending Blow fires Flurry when it is ready, then itself ' + JSON.stringify(r.rot));
+    t.ok(r.rot.used === 0 && r.rot.cd === r.rot.own, 'one press, one damage: Rending Blow does not also fire Flurry, and keeps its own cooldown ' + JSON.stringify(r.rot));
+    t.ok(r.bothDmg === 0, 'the merged buffs that go off with their kept skill deal no damage (' + r.bothDmg + ' hits)');
     t.ok(r.passive === 5 && r.passiveGated === 0, `Bloodlust also gives Still Mind's damage cut, only to jobs that had it (${r.passive}%, ${r.passiveGated}%)`);
     t.ok(/ironwill/.test(r.buffs) && /secondwind/.test(r.buffs), 'Second Wind also gives Iron Will: ' + r.buffs);
-    t.ok(/Flurry/.test(r.desc), 'the description names what was merged in: ' + r.desc);
+    t.ok(/Also/.test(r.desc), 'a merged passive description says what it also gives: ' + r.desc);
     t.ok(r.tree, 'the Skills window opens');
   } finally { await g.close(); }
 };

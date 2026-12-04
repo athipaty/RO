@@ -14,7 +14,7 @@ module.exports = async t => {
 
     // Warbringer tree shows all three branches with the new skills
     const tx = await g.ev(() => { P.cls = 'warbringer'; P.lv = 80; P.jl = 30; P.skillPts = 5; P.skills = {}; openPanel('skills'); const s = document.getElementById('panel').textContent; closePanel();
-      return ['Lethal Edge', 'Bloodlust', 'Rampage', 'Bloodthirst', 'Execution'].every(n => s.includes(n)); });
+      return ['Sunder', 'Bloodlust', 'Rampage', 'Bloodthirst', 'Execution'].every(n => s.includes(n)); });
     t.ok(tx, 'a Warbringer\'s tree lists Warden, Ravager and Warbringer build skills');
 
     // passives: Ravager Bloodlust, Warbringer Bloodthirst
