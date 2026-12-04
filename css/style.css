@@ -2062,3 +2062,17 @@ body.touchui #huntCard b{font-size:13px}body.touchui #huntCard .hcrow{flex-wrap:
   body.touchui #panel[data-kind="equip"] .eqslot .sigstrip{grid-column:1/-1!important;grid-row:auto;display:flex!important;flex-wrap:nowrap!important;gap:3px!important;margin:3px -22px 0 0!important;min-width:0;overflow:hidden}
   body.touchui #panel[data-kind="equip"] .eqslot .sigslot{width:25px!important;height:25px!important;flex:0 0 25px}
   body.touchui #panel[data-kind="equip"] .eqslot .sigslot img{width:21px!important;height:21px!important}}
+/* (v2.3.66, user request) Equipment sideways: the hero in the middle, the head/face/mouth/accessory slots on the left and the
+   weapon/armor/shoes/accessory slots on the right, two by two (the same order as held upright) */
+@media (orientation:landscape) and (max-height:520px){
+  body.touchui #panel[data-kind="equip"] .eqgrid{grid-template-columns:minmax(0,1fr) clamp(80px,11vw,104px) minmax(0,1fr)!important;grid-template-rows:auto!important}
+  body.touchui #panel[data-kind="equip"] .eqgrid>.eqcol{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+  body.touchui #panel[data-kind="equip"] .eqgrid>.eqcol:first-of-type{grid-column:1!important;grid-row:1!important}
+  body.touchui #panel[data-kind="equip"] .eqgrid>#eqCv{grid-column:2!important;grid-row:1!important}
+  body.touchui #panel[data-kind="equip"] .eqgrid>.eqcol:last-of-type{grid-column:3!important;grid-row:1!important}}
+/* (v2.3.66, user request) Equipment sideways: no text is cut short with "…" any more; the slot name, item name and stats wrap onto more lines */
+@media (orientation:landscape) and (max-height:520px){
+  html body.touchui #panel[data-kind="equip"] .eqslot .eqk,
+  html body.touchui #panel[data-kind="equip"] .eqslot .nm,
+  html body.touchui #panel[data-kind="equip"] .eqslot .ds{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;display:block!important;-webkit-line-clamp:unset!important;overflow-wrap:anywhere}
+  html body.touchui #panel[data-kind="equip"] .eqslot .eqk{font-size:10px!important;letter-spacing:0!important}}

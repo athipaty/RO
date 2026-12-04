@@ -15,7 +15,8 @@ module.exports = async t => {
       o.status = panel.classList.contains('pftwo') && getComputedStyle(panel.querySelector('.stgrid')).display === 'block' && st && st.offsetWidth > L.clientWidth * .8;
       openPanel('equip'); await sleep(200); const cols = [...panel.querySelectorAll('.eqgrid > .eqcol')], sl = panel.querySelector('.eqslot'), ic = sl.querySelector('.ico').getBoundingClientRect(), sr = sl.getBoundingClientRect();
       const nm = sl.querySelector('.nm, .muted').getBoundingClientRect(), xb = panel.querySelector(':scope > .x').getBoundingClientRect(), rm = panel.querySelector('.eqslot .eqrm');
-      o.equip = cols.length === 2 && cols.every(c => getComputedStyle(c).gridTemplateColumns.split(' ').length === 4) && ic.top - sr.top < 12 && ic.left - sr.left < 12;
+      const cv = panel.querySelector('#eqCv').getBoundingClientRect(), c0 = cols[0].getBoundingClientRect(), c1 = cols[1].getBoundingClientRect();
+      o.equip = cols.length === 2 && cols.every(c => getComputedStyle(c).gridTemplateColumns.split(' ').length === 2) && c0.right <= cv.left && cv.right <= c1.left && Math.abs(c0.top - c1.top) < 2 && ic.top - sr.top < 12 && ic.left - sr.left < 12; // (v2.3.66) hero in the middle
       // (v2.3.65) the sigils in a piece of gear sit side by side on one line, all of them visible
       P.eq.weapon = { id: Object.keys(ITEMS).find(k => ITEMS[k].type === 'weapon'), r: 0, s: Object.keys(ITEMS).filter(k => ITEMS[k].type === 'sigil').slice(0, 4) }; refreshPanel(); await sleep(150);
       const ws = [...panel.querySelector('.eqslot[data-slot="weapon"]').querySelectorAll('.sigslot')].map(e => e.getBoundingClientRect()), wr = panel.querySelector('.eqslot[data-slot="weapon"]').getBoundingClientRect();
@@ -28,7 +29,7 @@ module.exports = async t => {
       openPanel('items'); await sleep(200); const bi = panel.querySelector('.row .ico.img'); o.bag = !!bi && bi.offsetWidth === 42;
       closePanel(); return o; });
     t.ok(r.status, 'sideways Stats: the stat list is one full-width column on the left');
-    t.ok(r.equip, 'sideways Equipment: each set of 4 slots sits in one row, picture in the top-left corner');
+    t.ok(r.equip, 'sideways Equipment: the hero in the middle, 4 slots two by two on each side, picture in the top-left corner');
     t.ok(r.sigs, 'sideways Equipment: the sigils in a piece of gear sit on one line, all 4 visible');
     t.ok(r.quests, 'sideways Quests: the daily quests on the smaller left side, the quest log and story on the right');
     t.ok(r.settings, 'sideways Settings: one column');
