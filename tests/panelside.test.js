@@ -1,5 +1,5 @@
 // v2.3.54: guards the sideways self windows (phone held landscape) so a CSS cleanup cannot quietly break them again:
-// Stats keeps one full-width stat column on the left; Equipment shows every slot as one full-width line (v2.3.63);
+// Stats keeps one full-width stat column on the left; Equipment shows each set of 4 slots in one row, sigils on one line (v2.3.65);
 // Quests has the dailies on the left (v2.3.63); Settings is one column; Achievements and the Sigil album go two by two; the bag pictures are 42px.
 const pptr = require('puppeteer-core'); const { BROWSER, wait, newRoom } = require('./helpers'); const url = require('url');
 const GAME = process.env.GAME_URL || url.pathToFileURL(require('path').join(__dirname, '..', 'index.html')).href;
@@ -15,17 +15,22 @@ module.exports = async t => {
       o.status = panel.classList.contains('pftwo') && getComputedStyle(panel.querySelector('.stgrid')).display === 'block' && st && st.offsetWidth > L.clientWidth * .8;
       openPanel('equip'); await sleep(200); const cols = [...panel.querySelectorAll('.eqgrid > .eqcol')], sl = panel.querySelector('.eqslot'), ic = sl.querySelector('.ico').getBoundingClientRect(), sr = sl.getBoundingClientRect();
       const nm = sl.querySelector('.nm, .muted').getBoundingClientRect(), xb = panel.querySelector(':scope > .x').getBoundingClientRect(), rm = panel.querySelector('.eqslot .eqrm');
-      o.equip = cols.length === 2 && cols.every(c => getComputedStyle(c).gridTemplateColumns.split(' ').length === 1) && ic.left - sr.left < 12 && Math.abs((nm.top + nm.bottom) / 2 - (ic.top + ic.bottom) / 2) < 12 && sr.height < 60 && (!rm || rm.getBoundingClientRect().right <= xb.left);
+      o.equip = cols.length === 2 && cols.every(c => getComputedStyle(c).gridTemplateColumns.split(' ').length === 4) && ic.top - sr.top < 12 && ic.left - sr.left < 12;
+      // (v2.3.65) the sigils in a piece of gear sit side by side on one line, all of them visible
+      P.eq.weapon = { id: Object.keys(ITEMS).find(k => ITEMS[k].type === 'weapon'), r: 0, s: Object.keys(ITEMS).filter(k => ITEMS[k].type === 'sigil').slice(0, 4) }; refreshPanel(); await sleep(150);
+      const ws = [...panel.querySelector('.eqslot[data-slot="weapon"]').querySelectorAll('.sigslot')].map(e => e.getBoundingClientRect()), wr = panel.querySelector('.eqslot[data-slot="weapon"]').getBoundingClientRect();
+      o.sigs = ws.length === 4 && ws.every(r => Math.abs(r.top - ws[0].top) < 2) && ws[3].right <= wr.right; delete P.eq.weapon;
       openPanel('quests'); await sleep(250); const qL = panel.querySelector('.pfl'), qR = panel.querySelector('.pfr');
-      o.quests = !!qL && !!qR && qR.getBoundingClientRect().left < qL.getBoundingClientRect().left && /Today|daily/i.test(qR.textContent) && /Quest log/.test(qL.textContent);
+      o.quests = !!qL && !!qR && qR.getBoundingClientRect().left < qL.getBoundingClientRect().left && qR.offsetWidth < qL.offsetWidth && /Today|daily/i.test(qR.textContent) && /Quest log/.test(qL.textContent);
       openPanel('settings'); await sleep(200); o.settings = !panel.classList.contains('pftwo');
       openPanel('ach'); await sleep(200); o.ach = getComputedStyle(panel.querySelector('.achlist')).gridTemplateColumns.split(' ').length === 2;
       openPanel('album'); await sleep(200); o.album = !!panel.querySelector('.pfgrid2') && getComputedStyle(panel.querySelector('.pfgrid2')).gridTemplateColumns.split(' ').length === 2;
       openPanel('items'); await sleep(200); const bi = panel.querySelector('.row .ico.img'); o.bag = !!bi && bi.offsetWidth === 42;
       closePanel(); return o; });
     t.ok(r.status, 'sideways Stats: the stat list is one full-width column on the left');
-    t.ok(r.equip, 'sideways Equipment: every slot is one full-width line (picture, slot, name, stats), its remove button clear of the close button');
-    t.ok(r.quests, 'sideways Quests: the daily quests are on the left, the quest log and story on the right');
+    t.ok(r.equip, 'sideways Equipment: each set of 4 slots sits in one row, picture in the top-left corner');
+    t.ok(r.sigs, 'sideways Equipment: the sigils in a piece of gear sit on one line, all 4 visible');
+    t.ok(r.quests, 'sideways Quests: the daily quests on the smaller left side, the quest log and story on the right');
     t.ok(r.settings, 'sideways Settings: one column');
     t.ok(r.ach && r.album, 'sideways Achievements and Sigil album: two by two');
     t.ok(r.bag, 'bag pictures are 42px');
