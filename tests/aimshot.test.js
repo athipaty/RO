@@ -66,8 +66,19 @@ module.exports = async t => {
     t.ok(bolt.a > 0 && bolt.b === 0 && boltMiss.a === 0 && boltMiss.b === 0, `an aimed Ember Bolt hits the first in line and misses when aimed away (${bolt.a} / ${bolt.b}, ${boltMiss.a})`);
     const orbs = await page.evaluate(() => ['emberbolt', 'glaciallance', 'chainlightning', 'shadowlance', 'frailty', 'stasis', 'thunderlance', 'lifedrain'].filter(k => aimLine(k)).length);
     t.ok(orbs === 8, `all 8 Arcanist-family bolts can be aimed (${orbs})`);
-    const desc = await page.evaluate(() => [SKILLS.twinshot.desc(5), SKILLS.piercingshot.desc(5), SKILLS.emberbolt.desc(5)]);
-    t.ok(/Drag the button to aim a line/.test(desc[0]) && /goes through everyone/.test(desc[1]) && /the spell hits the first foe/.test(desc[2]), 'the skill descriptions say how to aim');
+    // 8. (v2.3.70) Shield Charge dashes along the line: the hero moves and the first foe met is hit; aimed away, the hero moves and hits nothing
+    await page.evaluate(() => { P.cls = 'bulwark'; P.skills = { shieldcharge: 5 }; S = computeStats(); SKILLS.shieldcharge.sp = () => 0; const b = getBar(); b[0] = { s: 'shieldcharge' }; P.bar = b; document.getElementById('hotbar')._sig = null; rebuildHotbar(); window.__p0 = { x: P.x, y: P.y }; });
+    await wait(300); await drag(slot[0], 70, 0);
+    const dash = await page.evaluate(() => ({ moved: Math.round(Math.hypot(P.x - __p0.x, P.y - __p0.y)), a: 1e7 - __A.hp, b: 1e7 - __B.hp })); await st();
+    t.ok(dash.moved > 40 && dash.a > 0 && dash.b === 0, `Shield Charge dragged toward a monster charges into it and hits only the first (moved ${dash.moved}px, ${dash.a} / ${dash.b})`);
+    await page.evaluate(() => { P.x = __p0.x; P.y = __p0.y; __place(); window.__p1 = { x: P.x, y: P.y }; });
+    await drag(slot[0], -70, 0);
+    const dashMiss = await page.evaluate(() => ({ moved: Math.round(Math.hypot(P.x - __p1.x, P.y - __p1.y)), a: 1e7 - __A.hp, b: 1e7 - __B.hp })); await page.evaluate(() => { P.x = __p0.x; P.y = __p0.y; }); await st();
+    t.ok(dashMiss.moved > 40 && dashMiss.a === 0 && dashMiss.b === 0, `aimed away it charges into empty ground (moved ${dashMiss.moved}px, ${dashMiss.a})`);
+    const smite = await page.evaluate(() => aimLine('smite') && AIM_ORB.has('smite'));
+    t.ok(smite, 'Smite (Cleric) aims like the mage bolts');
+    const desc = await page.evaluate(() => [SKILLS.twinshot.desc(5), SKILLS.piercingshot.desc(5), SKILLS.emberbolt.desc(5), SKILLS.shieldcharge.desc(5)]);
+    t.ok(/Drag the button to aim a line/.test(desc[0]) && /goes through everyone/.test(desc[1]) && /the spell hits the first foe/.test(desc[2]) && /you charge along the line/.test(desc[3]), 'the skill descriptions say how to aim');
     t.ok(errors.length === 0, 'no script errors' + errors.map(e => ': ' + e).join(''));
   } finally { await browser.close(); }
 };
