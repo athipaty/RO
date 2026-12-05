@@ -169,9 +169,12 @@ function render(){
   if(now<shakeUntil){const k=Math.min(1,(shakeUntil-now)*3.5)*(typeof BS!=='undefined'&&BS.bossOn?.6:1);ctx.translate(Math.sin(now*58)*4*k,Math.cos(now*47)*3*k);}
   // ground: the flat map drawn through the isometric matrix (squares become diamonds)
   // (made once per region: the map already turned into the diamond view, so each frame only copies the visible part)
-  {const g=isoGround(Z);if(g){const sx=Math.max(0,camX+g._ox),sy=Math.max(0,camY),sw=Math.min(g.width-sx,VW+2),sh=Math.min(g.height-sy,VH+2);
+  // (v2.3.77) a ground picture the phone wiped or could not make no longer stops the rest of the world drawing: it is
+  // marked for a redraw (js/groundkeeper.js) and everything else still draws this frame
+  try{const g=isoGround(Z);if(g&&g.width){const sx=Math.max(0,camX+g._ox),sy=Math.max(0,camY),sw=Math.min(g.width-sx,VW+2),sh=Math.min(g.height-sy,VH+2);
       if(sw>0&&sh>0)ctx.drawImage(g,sx,sy,sw,sh,sx-g._ox,sy,sw,sh);}
-    else{ctx.save();ctx.transform(ISO,ISO/2,-ISO,ISO/2,0,0);ctx.drawImage(Z.img,0,0);ctx.restore();}}
+    else if(Z.img&&Z.img.width){ctx.save();ctx.transform(ISO,ISO/2,-ISO,ISO/2,0,0);ctx.drawImage(Z.img,0,0);ctx.restore();}
+    else Z._gkBad=true;}catch(e){Z._gkBad=true;}
   // the shape of the land (hills, a brook: js/heights.js) is part of the ground, under everyone standing on it
   if(typeof drawLowLand==='function')drawLowLand();
   // lava glow: paint only the screen (tinting the whole map through the diamond transform was the costliest fill in the crypt)

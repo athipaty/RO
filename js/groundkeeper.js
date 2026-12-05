@@ -29,7 +29,7 @@ const _enterZoneGK=enterZone;
 enterZone=function(){const before=Z;const r=_enterZoneGK.apply(this,arguments);if(before&&before!==Z)GK.prev=before;gkSweep();return r;};
 
 /* ---- is the ground picture still there? ---- */
-function gkBlank(z){const c=z&&z._iso;if(!c)return false;if(!c.width)return true;
+function gkBlank(z){if(!z)return false;if(z._gkBad)return true;const c=z._iso;if(!c)return true;if(!c.width)return true; // (v2.3.77) missing or marked bad: redraw
   try{const g=c.getContext('2d');if(!g||(g.isContextLost&&g.isContextLost()))return true;
     const T=TILE,cx=Math.round((z.w-z.h)/2*T*ISO+c._ox),cy=Math.round((z.w+z.h)/2*T*ISO/2);
     // read the pixel through a tiny canvas of its own: reading the big ground picture directly can make the browser
@@ -60,3 +60,14 @@ const gkSoon=()=>setTimeout(()=>gkCheck(false),150);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){gkHillsClear();gkSoon();}});
 addEventListener('pageshow',gkSoon);addEventListener('focus',gkSoon);
 if(typeof cv!=='undefined'&&cv){cv.addEventListener('contextrestored',()=>{gkClearCaches();gkCheck(true);});cv.addEventListener('contextlost',()=>{gkHillsClear();});}
+
+/* (v2.3.77) a wiped ground showed as a plain green field (the colour past the map's edge, js/citylife.js) with only the
+   buttons on top, for up to 20 seconds. Now the ground is checked right after every region change, when the page is
+   shown again (a reload or coming back from another app, including Safari's back-forward cache), when the window
+   regains focus or turns, and every 3 seconds for the first half minute in a region. */
+GK.zoneAt=0;
+{const _ezGK2=enterZone;enterZone=function(){const r=_ezGK2.apply(this,arguments);GK.zoneAt=performance.now();
+  setTimeout(()=>gkCheck(false),250);setTimeout(()=>gkCheck(false),1200);return r;};}
+addEventListener('pageshow',e=>{gkHillsClear();if(e.persisted&&Z)Z._gkBad=true;gkSoon();setTimeout(()=>gkCheck(false),1200);});
+addEventListener('focus',()=>gkSoon());addEventListener('orientationchange',()=>setTimeout(()=>gkCheck(false),400));
+setInterval(()=>{if(document.hidden||!GK.zoneAt||performance.now()-GK.zoneAt>30000)return;gkCheck(false);},3000);
