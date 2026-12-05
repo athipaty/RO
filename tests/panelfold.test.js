@@ -33,8 +33,8 @@ module.exports = async t => {
     Object.assign(r, await p.evaluate(async () => { const sleep = ms => new Promise(r => setTimeout(r, ms)); enterZone('capital'); await sleep(400); openNpc(Z.npcs.find(n => n.role === 'library')); await sleep(300);
       const rows = panel.querySelectorAll('.cxrow').length, open = rows >= 4 && !panel.querySelector('.pfbtn') && [...panel.querySelectorAll('.cxrow')].every(e => e.getBoundingClientRect().height > 0);
       PANEL_ACTS.cxtab('sig'); await sleep(200); const ab = panel.querySelector('.cxrow:has([data-act="cxab"]) .cxchips'), card = panel.querySelector('.cxcard');
-      const swipe = ab.scrollWidth > ab.clientWidth && ab.getBoundingClientRect().height < 80, near = card && card.getBoundingClientRect().top < innerHeight * .6; closePanel(); return { open, swipe, near }; }));
-    t.ok(r.open && r.swipe && r.near, 'upright Library: every filter row stays open; the long Ability row is two lines you swipe, so the cards start high on the screen ' + JSON.stringify({ open: r.open, swipe: r.swipe, near: r.near }));
+      const box = ab.getBoundingClientRect(), chips = [...ab.querySelectorAll('.cxchip')], all = chips.length > 10 && ab.scrollWidth <= ab.clientWidth + 1 && chips.every(c => { const r = c.getBoundingClientRect(); return r.height > 0 && r.left >= box.left - 1 && r.right <= box.right + 1; }); closePanel(); return { open, all, n: chips.length }; }));
+    t.ok(r.open && r.all, 'upright Library: every filter row stays open and every ability shows, none hidden off to the side (v2.3.78) ' + JSON.stringify({ open: r.open, all: r.all, n: r.n }));
     t.ok(r.rows >= 4 && r.btns === 0 && r.shown === r.rows, 'sideways Grand Library: Job, Source, Ability and Sort stay open on the left ' + JSON.stringify(r));
     t.ok(r.lazy, 'Library: a long list draws a screenful of cards at first and the rest as you scroll (a sort tap no longer freezes the game)');
     t.ok(r.q2, 'sideways Library: the quote at the top is at most two lines');
