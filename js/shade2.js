@@ -10,8 +10,8 @@
 const SH2_SKILLS={
   // ---- Nightblade
   mortalcut:{name:'Mortal Cut',max:10,col:'#ff5a7a',g:'✕',sp:l=>12+l*2,cd:1.2,kind:'target',range:55,
-    desc:l=>`A killing cut for ${460+l*80}% ATK with ${20+l*4}% more critical chance. Never misses.`,
-    run:(l,t)=>dealPhys(t,4.6+l*.8,{sure:true,critPlus:20+l*4})},
+    desc:l=>`A killing cut for ${400+l*65}% ATK with ${20+l*4}% more critical chance. Never misses.`,
+    run:(l,t)=>dealPhys(t,4+l*.65,{sure:true,critPlus:20+l*4})},
   shadowleap:{name:'Shadow Leap',max:10,col:'#c890a8',g:'⤳',sp:l=>14+l,cd:3,kind:'target',range:200,
     desc:l=>`Your shadow leaps at the target and strikes for ${370+l*58}% ATK plus 1% per AGI. Never misses.`,
     run:(l,t)=>dealPhys(t,3.7+l*.58+S.agi*.01,{sure:true})},
@@ -22,12 +22,12 @@ const SH2_SKILLS={
     desc:l=>`Spin and throw blades all around: ${280+l*50}% ATK to every foe within 100px, with ${10+l*2}% more critical chance.`,
     run:l=>aoe(P.x,P.y,100,m=>dealPhys(m,2.8+l*.5,{sure:true,critPlus:10+l*2}))},
   // ---- Venomancer
-  toxicfang:{name:'Toxic Fang',max:10,col:'#9be35a',g:'☣',sp:l=>8+l,cd:.9,kind:'target',range:55,
-    desc:l=>`A venomous bite for ${240+l*40}% ATK (Earth), then poison deals ${60+l*10}% ATK every second for 5s.`,
-    run:(l,t)=>{dealPhys(t,2.4+l*.4,{sure:true,el:'earth'});sh2Poison(t,.6+l*.1,5);}},
+  toxicfang:{name:'Toxic Fang',max:10,col:'#9be35a',g:'☣',sp:l=>8+l,cd:1.2,kind:'target',range:55,
+    desc:l=>`A venomous bite for ${240+l*25}% ATK (Earth), then poison deals ${40+l*6}% ATK every second for 5s.`,
+    run:(l,t)=>{dealPhys(t,2.4+l*.25,{sure:true,el:'earth'});sh2Poison(t,.4+l*.06,5);}},
   miasma:{name:'Miasma',max:10,col:'#7ac850',g:'☁',sp:l=>24+l*3,cd:5,kind:'area',range:220,radius:100,
-    desc:l=>`A cloud of venom on the target's area: ${100+l*20}% ATK (Earth) to all within 100px every second for 4s, and they are slowed.`,
-    run:(l,x,y)=>{for(let k=0;k<4;k++)setTimeout(()=>{if(!P||P.dead)return;aoe(x,y,100,m=>{dealPhys(m,(1+l*.2)*sh2Tox(),{sure:true,el:'earth'});slowMob(m,1.2);});},k*1000);}},
+    desc:l=>`A cloud of venom on the target's area: ${80+l*14}% ATK (Earth) to all within 100px every second for 4s, and they are slowed.`,
+    run:(l,x,y)=>{for(let k=0;k<4;k++)setTimeout(()=>{if(!P||P.dead)return;aoe(x,y,100,m=>{dealPhys(m,(.8+l*.14)*sh2Tox(),{sure:true,el:'earth'});slowMob(m,1.2);});},k*1000);}},
   venomcoat:{name:'Venom Coat',max:10,col:'#b8f080',g:'◍',sp:l=>28,cd:30,kind:'self',
     desc:l=>`For 60s: +${l*4}% ATK, and normal attacks have ${l*4}% chance to poison for ${40+l*6}% ATK three times.`,
     run:l=>buff('venomcoat','Venom Coat',60,{atkpct:l*4})},

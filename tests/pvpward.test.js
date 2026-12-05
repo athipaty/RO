@@ -12,7 +12,7 @@ module.exports = async t => {
         req: !!SKILL_REQ.stoneward.manaflow && !SKILL_REQ.stoneward.emberwall && !!SKILL_REQ.darkpact.stoneward && !!SKILL_REQ.soulsiphon.hushfield && !SKILL_REQ.hexofsloth,
         sizes: ['cleric', 'templar', 'oracle', 'arcanist', 'hexweaver'].map(c => CLASSES[c].skills.length).join(','), haven: SKILLS.haven.cd === 20 && /first [0-9.]+s, arrows/.test(SKILLS.haven.desc(5)),
         aegis: /holy barrier/.test(SKILLS.holyaegis.desc(5)) && /holy barrier/.test(SKILLS.sanctuary.desc(5)) }; });
-    t.ok(Object.values(who).every(Boolean) && who.sizes === '10,14,14,9,15', 'the PvP tools live inside main skills, and no skill tree grew (v2.3.61: trimmed; v2.3.79 adds one movement skill each) ' + JSON.stringify(who));
+    t.ok(Object.values(who).every(Boolean) && who.sizes === '9,13,13,8,14', 'the PvP tools live inside main skills, and no skill tree grew (v2.3.61: trimmed; v2.3.83: the moves live inside main skills too) ' + JSON.stringify(who));
 
     // a saved hero moves over: levels go to the new skill, points in removed skills come back, the hotbar follows
     const mig = await g.ev(() => { const keep = { cls: P.cls, skills: P.skills, pts: P.skillPts, bar: P.bar, hot: P.hot };

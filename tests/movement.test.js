@@ -6,10 +6,10 @@ module.exports = async t => {
     const r = await A.ev(async () => {
       const sleep = ms => new Promise(r => setTimeout(r, ms)); P.tut = 'done'; await sleep(1200);
       const out = {};
-      // every family has its move
-      const fam = { shade: ['shadowhop', 'shadowswap'], arcanist: ['blink'], ranger: ['backflip'], cleric: ['guardswap'], forgehand: ['hammerleap'] };
+      // (v2.3.83) the moves live inside main skills: no stand-alone move skill in any tree
+      const gone = ['shadowhop', 'shadowswap', 'blink', 'backflip', 'guardswap', 'hammerleap'];
       out.trees = [];
-      for (const c in CLASSES) { const b = CLASSES[c].base || c; if (fam[b]) for (const id of fam[b]) if (!CLASSES[c].skills.includes(id)) out.trees.push(c + ':' + id); }
+      for (const c in CLASSES) for (const id of gone) if (CLASSES[c].skills.includes(id)) out.trees.push(c + ':' + id);
       const ms = mobs.filter(m => !m.dead && !m.d.boss);
       for (const m of ms) { m.d = { ...m.d, atk: 0, aggro: false, spd: 0, hp: 1e7, flee: 0, def: 0 }; m.hp = 1e7; m.x = P.x + 3000; m.y = P.y + 3000; }
       // find open ground: a spot with 260px clear to the east
@@ -42,6 +42,18 @@ module.exports = async t => {
       reset(); put(160); m.hp = 1e7; const n0 = hitN(m); aimStart('hammerleap'); aimCast({ x: sx + 160, y: sy }); out.leapH = 0; const t1 = performance.now();
       while (MV.jump && performance.now() - t1 < 1500) { out.leapH = Math.max(out.leapH, mvHeight(MV.jump)); await sleep(10); }
       out.smash = fx.some(f => f.k === 'smash'); out.raised = typeof P.swingT === 'number' && now - P.swingT < 1; out.leapX = P.x - sx; out.leapHp = hitN(m) > n0;
+      // (v2.3.83) the main skills that carry the moves
+      P.skills = { backstab: 10, smokestep: 10, frostnova: 10, hawkeye: 10, anvildrop: 10 }; for (const k in P.skills) SKILLS[k].sp = () => 0;
+      { const js = []; const keep = mvJump; mvJump = function (x, y, o) { js.push(Math.round(x - sx)); return keep.apply(this, arguments); };
+        reset(); put(150); P.auto = false; P.target = m; useSkill('backstab'); await until(() => js.length >= 2 && !MV.jump); out.bsJumps = js.slice();
+        js.length = 0; reset(); put(150); P.target = m; useSkill('smokestep'); await until(() => !MV.jump && js.length); out.smoke = [Math.round(P.x - sx), Math.round(m.x - sx), m.ail, typeof hidden === 'function' && hidden()];
+        if (typeof hideEnd === 'function') try { hideEnd(); } catch (e) {}
+        js.length = 0; reset(); put(60); m.state = 'chase'; MVM.rdy = {}; useSkill('frostnova'); await until(() => js.length && !MV.jump); out.nova = Math.round(P.x - sx);
+        js.length = 0; reset(); put(120); P.target = m; useSkill('hawkeye'); await until(() => js.length && !MV.jump); out.eye = [Math.round(P.x - sx), !!(P.buffs.hawkeye && P.buffs.hawkeye.until > now)];
+        js.length = 0; reset(); put(160); const n0 = hitN(m); aimStart('anvildrop'); aimCast({ x: sx + 160, y: sy }); await until(() => js.length && !MV.jump); await sleep(600); out.anvil = [Math.round(P.x - sx), hitN(m) > n0];
+        mvJump = keep; }
+      // a saved hero with points in a stand-alone move skill gets them back, and the button moves
+      P.cls = 'nightblade'; P.skills = { backstab: 3, shadowhop: 4 }; P.skillPts = 0; P.bar = [{ s: 'shadowhop' }, null]; skillTrimMigrate(); out.mig = [P.skillPts, P.skills.shadowhop === undefined, typeof P.bar[0] === 'string' ? P.bar[0] : P.bar[0] && P.bar[0].s];
       // the presence update carries the jump
       reset(); aimStart('blink'); aimCast({ x: sx + 100, y: sy }); out.mj = awOut().mj; await until(() => !MV.jump);
       // a fake other player sees it
@@ -49,7 +61,13 @@ module.exports = async t => {
       // PvP reach is shorter
       out.range = SKILLS.blink.range; out.sameZone = zoneId === zone0;
       return out; });
-    t.ok(!r.trees.length, 'every class of each family has its move ' + r.trees.join(','));
+    t.ok(!r.trees.length, 'the moves live inside main skills: no extra skill in any tree ' + r.trees.join(','));
+    t.ok(r.bsJumps.length >= 2 && r.bsJumps[0] > 140 && Math.abs(r.bsJumps[1]) < 12, `Backstab from range leaps behind the target and back (${r.bsJumps})`);
+    t.ok(r.smoke[0] > 140 && Math.abs(r.smoke[1]) < 4 && r.smoke[2] === 'stun', `Smoke Step with a target trades places, stuns it, then hides (${r.smoke})`);
+    t.ok(r.nova < -100, `Frost Nova blinks you away from the monster (${r.nova}px)`);
+    t.ok(r.eye[0] < -80 && r.eye[1], `Hawk Eye flips you back and still gives the buff (${r.eye})`);
+    t.ok(Math.abs(r.anvil[0] - 160) < 6 && r.anvil[1], `Anvil Drop leaps onto the spot and hits (${r.anvil})`);
+    t.ok(r.mig[0] === 4 && r.mig[1] && r.mig[2] === 'backstab', `points in a removed move skill come back and its button moves (${r.mig})`);
     t.ok(r.scJump && r.scNear < 50 && r.scHp, `a tapped Shield Charge charges in and hits (${Math.round(r.scNear)}px away)`);
     t.ok(r.hopOut > 90 && r.hopBack < 12 && r.hopHp, `Shadow Hop leaps in (${Math.round(r.hopOut)}px), hits and comes back (${Math.round(r.hopBack)}px off) jumps ${r.hopDbg}`);
     t.ok(r.swapMe < 12 && r.swapMob < 4, `Shadow Swap trades places (${Math.round(r.swapMe)} / ${Math.round(r.swapMob)}px)`);

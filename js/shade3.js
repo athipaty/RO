@@ -9,8 +9,8 @@
 const SH3_SKILLS={
   // ---- Soulreaper
   deathmark:{name:'Death Mark',max:10,col:'#ff2a4a',g:'☩',sp:l=>22+l*2,cd:1.5,kind:'target',range:60,
-    desc:l=>`Carve a death mark: ${567+l*89}% ATK with ${30+l*3}% more critical chance. Never misses.`,
-    run:(l,t)=>dealPhys(t,5.67+l*.89,{sure:true,critPlus:30+l*3})},
+    desc:l=>`Carve a death mark: ${480+l*75}% ATK with ${30+l*3}% more critical chance. Never misses.`,
+    run:(l,t)=>dealPhys(t,4.8+l*.75,{sure:true,critPlus:30+l*3})},
   reapersharvest:{name:"Reaper's Harvest",max:10,col:'#c83a5a',g:'☾',sp:l=>40+l*4,cd:5,kind:'self',
     desc:l=>`One sweep of the scythe: ${410+l*68}% ATK to all within 120px, and you heal ${l*2}% of your Max HP for each monster cut.`,
     run:l=>{let n=0;aoe(P.x,P.y,120,m=>{n++;dealPhys(m,4.1+l*.68,{sure:true});});if(n)healP(S.maxhp*l*.02*n);}},
@@ -26,9 +26,9 @@ const SH3_SKILLS={
     desc:l=>`Release a plague on the spot: every monster within 140px is poisoned for ${110+l*18}% ATK every second for 6s.`,
     run:(l,x,y)=>aoe(x,y,140,m=>sh2Poison(m,1.1+l*.18,6))},
   virulence:{name:'Virulence',max:10,col:'#d0f0a0',g:'⚗',...PASSIVE(),desc:l=>`+${l*4}% ATK and +${l*4} HIT.`},
-  blightnova:{name:'Blight Nova',max:10,col:'#c8ff70',g:'✺',sp:l=>40+l*4,cd:5,kind:'self',
-    desc:l=>`The plague bursts out of you: ${423+l*68}% ATK (Earth) to all within 130px, and they are slowed for 3s.`,
-    run:l=>aoe(P.x,P.y,130,m=>{dealPhys(m,(4.23+l*.68)*sh2Tox(),{sure:true,el:'earth'});if(!m.dead)slowMob(m,3);})},
+  blightnova:{name:'Blight Nova',max:10,col:'#c8ff70',g:'✺',sp:l=>40+l*4,cd:6,kind:'self',
+    desc:l=>`The plague bursts out of you: ${320+l*50}% ATK (Earth) to all within 130px, and they are slowed for 3s.`,
+    run:l=>aoe(P.x,P.y,130,m=>{dealPhys(m,(3.2+l*.5)*sh2Tox(),{sure:true,el:'earth'});if(!m.dead)slowMob(m,3);})},
   // ---- Umbral Dancer
   thousandcuts:{name:'Thousand Cuts',max:10,col:'#c8b8ff',g:'⫻',sp:l=>30+l*3,cd:3,kind:'target',range:60,
     desc:l=>`Eight cuts in a heartbeat, each ${58+l*9}% ATK plus 1% per AGI. Never misses.`,

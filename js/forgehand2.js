@@ -76,8 +76,8 @@ const FH2_SK={
     desc:l=>`For 45s: +${l*2.5}% ATK and +${l*2} CRIT.`,run:l=>buff('temperedge','Tempered Edge',45,{atkpct:l*2.5,crit:l*2})},
   // ---- Coinbreaker (the Trade path)
   coinstrike:{name:'Coin Strike',max:10,col:'#ffd84a',g:'¤',sp:l=>12+l,cd:1.6,kind:'target',range:70,
-    desc:l=>`Pay ${10+l*5} gold for a blow worth it: ${475+l*65}% ATK. Without the gold, half as hard.`,
-    run:(l,t)=>{const cost=10+l*5,paid=P.gold>=cost;if(paid)P.gold-=cost;dealPhys(t,(4.75+l*.65)*(paid?1:.5));}},
+    desc:l=>`Pay ${10+l*5} gold for a blow worth it: ${560+l*80}% ATK. Without the gold, half as hard.`,
+    run:(l,t)=>{const cost=10+l*5,paid=P.gold>=cost;if(paid)P.gold-=cost;dealPhys(t,(5.6+l*.8)*(paid?1:.5));}},
   cartcrash:{name:'Cart Crash',max:10,col:'#c89a5a',g:'⛟',sp:l=>24+l*2,cd:5,kind:'self',
     desc:l=>`Ram your cart through the crowd: ${345+l*48}% ATK to all within 100px of you.`,
     run:l=>{shakeUntil=now+.15;aoe(P.x,P.y,100,m=>dealPhys(m,3.45+l*.48,{sure:true}));}},

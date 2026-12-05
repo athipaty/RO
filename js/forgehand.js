@@ -21,15 +21,15 @@ const fhNear=(x,y,r)=>{const a=mobs.filter(m=>!m.dead&&Math.hypot(m.x-x,m.y-y)<=
 // ---- its skills ----
 const FH_SK={
   hew:{name:'Hew',max:10,col:'#e8a060',g:'⚒',sp:l=>6+l,cd:.9,kind:'target',range:60,
-    desc:l=>`A hard chop for ${170+l*20}% ATK, with ${l*2}% more critical chance.`,
-    run:(l,t)=>dealPhys(t,1.7+l*.2,{critPlus:l*2})},
+    desc:l=>`A hard chop for ${220+l*30}% ATK, with ${l*2}% more critical chance.`,
+    run:(l,t)=>dealPhys(t,2.2+l*.3,{critPlus:l*2})},
   widechop:{name:'Wide Chop',max:10,col:'#d8b080',g:'⟳',sp:l=>12+l,cd:3,kind:'self',
-    desc:l=>`A wide swing: ${110+l*15}% ATK to every monster within 80px of you.`,
-    run:l=>{fx.push({k:'ring',x:P.x,y:P.y,r:80,col:'#e8c090',t0:now,dur:.35});for(const m of fhNear(P.x,P.y,80))dealPhys(m,1.1+l*.15);}},
-  anvildrop:{name:'Anvil Drop',max:10,col:'#9aa0aa',g:'⊥',sp:l=>16+l*2,cd:5,kind:'area',range:200,radius:90,
-    desc:l=>`An anvil falls on the spot: ${150+l*20}% ATK to all within 90px, and a ${20+l*4}% chance to stun each for 1.5s.`,
+    desc:l=>`A wide swing: ${160+l*22}% ATK to every monster within 80px of you.`,
+    run:l=>{fx.push({k:'ring',x:P.x,y:P.y,r:80,col:'#e8c090',t0:now,dur:.35});for(const m of fhNear(P.x,P.y,80))dealPhys(m,1.6+l*.22);}},
+  anvildrop:{name:'Anvil Drop',max:10,col:'#9aa0aa',g:'⊥',sp:l=>16+l*2,cd:4,kind:'area',range:200,radius:90,
+    desc:l=>`An anvil falls on the spot: ${260+l*34}% ATK to all within 90px, and a ${20+l*4}% chance to stun each for 1.5s.`,
     run:(l,x,y)=>setTimeout(()=>{if(!P||P.dead)return;shakeUntil=now+.15;fx.push({k:'ring',x,y,r:90,col:'#c8ccd4',t0:now,dur:.4});
-      for(const m of fhNear(x,y,90)){dealPhys(m,1.5+l*.2,{sure:true});if(!m.dead&&Math.random()*100<20+l*4&&typeof ailMob==='function')ailMob(m,'stun',1.5);}},250)},
+      for(const m of fhNear(x,y,90)){dealPhys(m,2.6+l*.34,{sure:true});if(!m.dead&&Math.random()*100<20+l*4&&typeof ailMob==='function')ailMob(m,'stun',1.5);}},250)},
   forgefire:{name:'Forge Fire',max:10,col:'#ff8a3a',g:'♨',sp:l=>20,cd:30,kind:'self',
     desc:l=>`Heat the blade in forge fire. For 40s: +${l*3}% ATK and +${l*2} HIT.`,run:l=>buff('forgefire','Forge Fire',40,{atkpct:l*3,hit:l*2})},
   axemastery:{name:'Axe Mastery',max:10,col:'#c8a070',g:'⚔',...PASSIVE(),desc:l=>`With an axe: +${l*3} ATK and +${l*2} HIT.`},

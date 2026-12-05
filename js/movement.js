@@ -217,6 +217,67 @@ for(const id of ['blink','guardswap']){const sk=SKILLS[id],f=sk.cd;Object.define
 // auto hunting leaves the moves that pick a place for you to the player
 if(typeof autoSkillList==='function'){const _asl=autoSkillList;autoSkillList=function(){return _asl.apply(this,arguments).filter(id=>!['blink','shadowswap','guardswap','backflip'].includes(id));};}
 
-mvAdd('shade','shadowhop');mvAdd('shade','shadowswap');mvAdd('arcanist','blink');mvAdd('ranger','backflip');mvAdd('cleric','guardswap');mvAdd('forgehand','hammerleap');
+/* ---- (v2.3.83, user request) each move lives inside a main skill: one button, no extra skill in the tree ----
+     Backstab     from farther than a stab away it leaps behind the target (up to 200px), strikes, and leaps back out
+     Smoke Step   with a monster targeted within 220px: trade places with it (it is stunned 1.5 s), then vanish
+     Frost Nova   after the blast you blink 150px away from the nearest monster (at most every 6 s)
+     Hawk Eye     fires one arrow at the nearest monster and flips you 110px back from it
+     Purify       also trades places with a party member below 70% HP within 260px (they and you get DEF for 5 s)
+     Anvil Drop   you leap onto the spot (up to 200px) and the anvil comes down as you land
+   The stand-alone skills (v2.3.79-82) are gone from the trees; points spent in them come back and their hotbar
+   buttons move to the main skill (js/skilltrim.js skillTrimMigrate, which reads SKILL_TRIM). */
+Object.assign(SKILL_TRIM,{shadowhop:'backstab',shadowswap:'smokestep',blink:'frostnova',backflip:'hawkeye',guardswap:'purify',hammerleap:'anvildrop'});
+for(const c in CLASSES){const k=CLASSES[c];if(!k||!Array.isArray(k.skills))continue;for(const id of ['shadowhop','shadowswap','blink','backflip','guardswap','hammerleap']){const i=k.skills.indexOf(id);if(i>=0)k.skills.splice(i,1);}
+  if(Array.isArray(k.own))k.own=k.own.filter(id=>!['shadowhop','shadowswap','blink','backflip','guardswap','hammerleap'].includes(id));}
+const MVM={rdy:{}};const mvmReady=(id,cd)=>{if((MVM.rdy[id]||0)>now)return false;MVM.rdy[id]=now+cd;return true;};
+const mvmAdd=(id,en,th)=>{const sk=SKILLS[id];if(!sk||typeof sk.desc!=='function')return;const d=sk.desc;sk.desc=function(){return d.apply(this,arguments)+' '+mvT(en,th);};};
+const mvmNear=r=>{let best=null,bd=r;for(const m of mobs)if(!m.dead&&!m.dying){const d=Math.hypot(m.x-P.x,m.y-P.y);if(d<bd){bd=d;best=m;}}return best;};
+// Backstab
+if(SKILLS.backstab){const sk=SKILLS.backstab,stab=sk.run,melee=sk.range||55;mvRange(sk,200,140);
+  sk.run=function(l,t){if(!t||t.dead)return;const reach=mvSize(t)+PR+melee;
+    if(Math.hypot(t.x-P.x,t.y-P.y)<=reach)return stab.call(this,l,t);
+    const home={x:P.x,y:P.y},dx=t.x-P.x,dy=t.y-P.y,d=Math.hypot(dx,dy)||1,k=mvSize(t)+PR+2,b={x:t.x+dx/d*k,y:t.y+dy/d*k};
+    let r=mvReach(P.x,P.y,b.x,b.y);if(!r.full){const s=mvBeside(t,0);r=mvReach(P.x,P.y,s.x,s.y);}const me=this;
+    mvJump(r.x,r.y,{dur:.24,arc:28,swing:true,land:()=>{if(!t.dead&&Math.hypot(t.x-P.x,t.y-P.y)<=reach+20)stab.call(me,l,t);
+      if(P.auto)return; // auto hunting stays in the fight
+      const back=mvReach(P.x,P.y,home.x,home.y);setTimeout(()=>{if(P&&!P.dead&&!MV.jump)mvJump(back.x,back.y,{dur:.26,arc:30,face:P.face});},70);}});};
+  mvmAdd('backstab','From farther away it leaps behind the target (up to 200px), strikes and leaps back out.','ถ้าอยู่ไกล จะกระโดดไปด้านหลังเป้าหมาย (ไกลสุด 200px) แทง แล้วกระโดดกลับ');}
+// Smoke Step
+if(SKILLS.smokestep){const sk=SKILLS.smokestep,hide=sk.run;
+  sk.run=function(l){const t=P.target;const me=this,a=arguments;
+    const can=t&&!t.dead&&!t.dying&&mvIsMob(t)&&!(typeof hidden==='function'&&hidden())&&Math.hypot(t.x-P.x,t.y-P.y)>70&&Math.hypot(t.x-P.x,t.y-P.y)<=(mvPvp()?150:220)&&!(t.d&&(t.d.boss||t.d.world))
+      &&clearLine(P.x,P.y,t.x,t.y)&&canStand(t.x,t.y,PR)&&canStand(P.x,P.y,Math.min(mvSize(t)*.6,11));
+    if(!can)return hide.apply(me,a);
+    const home={x:P.x,y:P.y},to={x:t.x,y:t.y};
+    if(typeof fxF==='function')fxF({k:'streak',x0:P.x,y0:P.y,x:t.x,y:t.y,col:'#9a78c8',w:8,dur:.25});
+    t.x=home.x;t.y=home.y;if(t.path)t.path=null;if(typeof ailMob==='function')ailMob(t,'stun',1.5);
+    if(typeof NET!=='undefined'&&NET.room&&typeof sendHit==='function')sendHit(t,0,0,{mx:Math.round(home.x),my:Math.round(home.y)});
+    P.target=null;mvJump(to.x,to.y,{dur:.22,arc:14,kind:'blink',col:'#9a78c8',land:()=>hide.apply(me,a)});};
+  mvmAdd('smokestep','With a monster targeted 70-220px away, you first trade places with it (it is stunned 1.5s). Up close it is a plain hide, ready for Ambush.','ถ้าเล็งมอนสเตอร์ห่าง 70-220px จะสลับที่กับมันก่อน (มันมึน 1.5 วินาที) ถ้าอยู่ใกล้จะซ่อนตัวเฉยๆ พร้อมใช้ Ambush');}
+// Frost Nova
+if(SKILLS.frostnova){const sk=SKILLS.frostnova,nova=sk.run;
+  sk.run=function(l){const r=nova.apply(this,arguments);try{const m=mvmNear(200);if(m&&mvmReady('frostnova',6)){const dx=P.x-m.x,dy=P.y-m.y,d=Math.hypot(dx,dy)||1,L=mvPvp()?110:150,to=mvReach(P.x,P.y,P.x+dx/d*L,P.y+dy/d*L);
+      setTimeout(()=>{if(P&&!P.dead&&!MV.jump)mvJump(to.x,to.y,{dur:.18,arc:0,kind:'blink',col:'#8fd0f0',land:()=>buff('blink',mvT('Blink','วาร์ป'),2,{flee:l*3})});},120);}}catch(e){}return r;};
+  mvmAdd('frostnova','Then you blink 150px away from the nearest monster (at most every 6s).','จากนั้นวาร์ปหนีมอนสเตอร์ที่ใกล้ที่สุด 150px (ทุก 6 วินาทีอย่างมาก)');}
+// Hawk Eye
+if(SKILLS.hawkeye){const sk=SKILLS.hawkeye,eye=sk.run;
+  sk.run=function(l){const r=eye.apply(this,arguments);try{const t=P.target&&!P.target.dead&&Math.hypot(P.target.x-P.x,P.target.y-P.y)<280?P.target:mvmNear(260);
+      if(t){const face=typeof sface==='function'?sface(t.x-P.x,t.y-P.y):P.face;shoot(P,t,'arrow','#d8f0a8',()=>{if(!t.dead)dealPhys(t,1.6+l*.12+S.dex*.01,{sure:true});});mvSfx('bow');
+        const dx=P.x-t.x,dy=P.y-t.y,d=Math.hypot(dx,dy)||1,L=mvPvp()?80:110,to=mvReach(P.x,P.y,P.x+dx/d*L,P.y+dy/d*L);mvJump(to.x,to.y,{dur:.3,arc:32,face});}}catch(e){}return r;};
+  mvmAdd('hawkeye',`Also fires one arrow at the nearest monster (${'{a}'}% ATK) and flips you 110px back from it.`,'และยิงธนูหนึ่งดอกใส่มอนสเตอร์ที่ใกล้ที่สุด แล้วตีลังกาถอยหลัง 110px');
+  {const d=sk.desc;sk.desc=function(l){return d.apply(this,arguments).replace('{a}',Math.round((1.6+(l||1)*.12)*100)+'% plus 1% per DEX');};}}
+// Purify
+if(SKILLS.purify){const sk=SKILLS.purify,cure=sk.run;
+  sk.run=function(l){const r=cure.apply(this,arguments);try{const o=typeof guardMate==='function'?guardMate():null;
+      if(o&&typeof o.hp==='number'&&o.hp<70){const home={x:Math.round(P.x),y:Math.round(P.y)},lv=Math.min(5,Math.ceil(l/2));
+        MV.gs=[...MV.gs.filter(g=>now-g.t<3),{i:++MV.gsId,to:o.id,x:home.x,y:home.y,l:lv,t:now}].slice(-4);const to=mvReach(P.x,P.y,o.rx,o.ry);
+        if(typeof fxF==='function')fxF({k:'streak',x0:P.x,y0:P.y,x:o.rx,y:o.ry,col:'#ffe6a0',w:8,dur:.3});
+        mvJump(to.x,to.y,{dur:.3,arc:34,land:()=>buff('guardswap',mvT('Guardian','ผู้พิทักษ์'),5,{def:lv*8})});addLog(mvT(`You trade places with ${o.n}.`,`คุณสลับที่กับ ${o.n}`),'l-good');}}catch(e){}return r;};
+  mvmAdd('purify','It also trades places with a party member below 70% HP within 260px to take the danger yourself (DEF up for you both, 5s).','และสลับที่กับเพื่อนร่วมปาร์ตี้ที่ HP ต่ำกว่า 70% ในระยะ 260px เพื่อรับอันตรายแทน (DEF เพิ่มทั้งคู่ 5 วินาที)');}
+// Anvil Drop
+if(SKILLS.anvildrop){const sk=SKILLS.anvildrop,drop=sk.run;
+  sk.run=function(l,x,y){const me=this,a=arguments;if(typeof x!=='number'||Math.hypot(x-P.x,y-P.y)<40)return drop.apply(me,a);
+    const r=mvReach(P.x,P.y,x,y);mvJump(r.x,r.y,{dur:.36,arc:50,swing:true,land:()=>drop.call(me,l,r.x,r.y)});};
+  mvmAdd('anvildrop','You leap onto the spot (up to 200px) and bring it down as you land.','คุณกระโดดไปยังจุดนั้น (ไกลสุด 200px) แล้วทุบทั่งลงตอนลงพื้น');}
 if(mvTh()){Object.assign(SKILLS.shadowhop,{name:'กระโดดเงา'});SKILLS.shadowswap.name='สลับเงา';SKILLS.blink.name='วาร์ปพริบตา';SKILLS.backflip.name='ตีลังกาหลัง';
   SKILLS.guardswap.name='สลับพิทักษ์';SKILLS.hammerleap.name='ค้อนกระโดด';}

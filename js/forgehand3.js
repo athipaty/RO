@@ -13,8 +13,8 @@ const FH3_SK={
   forgeheart:{name:'Forge Heart',max:10,col:'#bfe8ff',g:'♨',sp:l=>40,cd:40,kind:'self',
     desc:l=>`For 60s: +${l}% ATK, +${l*3} HIT and +${l*2}% attack speed.`,run:l=>buff('forgeheart','Forge Heart',60,{atkpct:l,hit:l*3,aspd:l*2})},
   meteorhammer:{name:'Meteor Hammer',max:10,col:'#ffffff',g:'☄',sp:l=>36+l*3,cd:3,kind:'target',range:80,
-    desc:l=>`A blow like a falling star: ${470+l*72}% ATK, and ${115+l*18}% ATK (Fire) to all within 80px. Never misses.`,
-    run:(l,t)=>{dealPhys(t,4.7+l*.72,{sure:true});const x=t.x,y=t.y;setTimeout(()=>{if(!P||P.dead)return;aoe(x,y,80,m=>{if(m!==t)dealPhys(m,1.15+l*.18,{sure:true,el:'fire'});});},150);}},
+    desc:l=>`A blow like a falling star: ${620+l*95}% ATK, and ${150+l*24}% ATK (Fire) to all within 80px. Never misses.`,
+    run:(l,t)=>{dealPhys(t,6.2+l*.95,{sure:true});const x=t.x,y=t.y;setTimeout(()=>{if(!P||P.dead)return;aoe(x,y,80,m=>{if(m!==t)dealPhys(m,1.5+l*.24,{sure:true,el:'fire'});});},150);}},
   // ---- Goldlord
   goldrain:{name:'Gold Rain',max:10,col:'#ffd84a',g:'⁂',sp:l=>44+l*4,cd:6,kind:'area',range:260,radius:150,
     desc:l=>`Throw a fortune in the air (${50+l*10} gold): ${330+l*50}% ATK to all within 150px as it rains down. Without the gold, half as hard.`,
