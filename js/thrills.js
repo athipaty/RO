@@ -4,9 +4,7 @@
       Attack button on a phone, a tap still attacks; Space on a keyboard) and the hit misses: "PERFECT!", a moment of
       slow motion and a sure critical counter-strike if it is close. A dodge is a quick roll (js/movement.js mvJump),
       ready again after 1.1 s, at once after a perfect one.
-   2. Finishing blows. The monster your hit finishes goes out in your family's own way: the Warden flattens it, the
-      Shade slices it in two, the Arcanist unmakes it into sparks, the Ranger pins it back, the Cleric lifts it into the
-      light, the Forgehand knocks it out of the park. (The rare basic-attack finisher of js/fightstyle.js stays.)
+   2. (Finishing blows, BONK! included, were removed in v2.3.85, user request.)
    3. Party combos. Hit the same monster as a party member, taking turns within 2 s, and a combo chain builds on it:
       "PARTY COMBO x3", each step +6% damage (up to +30%), and once every 5 steps your hit is a TEAM BURST (+50% and a shockwave).
       Each player sees their own count; the bonus is on your own hits. The element combos of js/combos.js stay. */
@@ -71,50 +69,7 @@ if(typeof KEY_ACTIONS!=='undefined'&&!KEY_ACTIONS.some(a=>a[0]==='dodge')){KEY_A
 addEventListener('keydown',ev=>{if(ev.key!==' '||ev.repeat||ev.ctrlKey||ev.metaKey||ev.altKey)return;const t=ev.target;if(t&&(t.tagName==='INPUT'||t.tagName==='TEXTAREA'||t.tagName==='BUTTON'||t.isContentEditable))return;
   if(typeof JD!=='undefined'&&JD.run)return;if(!running||!P)return;ev.preventDefault();dodge();});
 
-/* ---------- 2. finishing blows ---------- */
-const FB={live:0,style:{warden:'slam',shade:'slice',arcanist:'unmake',ranger:'pin',cleric:'ascend',forgehand:'homerun'}};
-function fbFamily(){const c=P&&CLASSES[P.cls];return c?(c.base||P.cls):'novice';}
-function fbGhost(m){const g=Object.assign({},m);g.dead=false;g.dying=0;g.hitF=-9;g.lunge=0;g.kbT=0;g.moving=false;g.slowUntil=0;g.ailUntil=0;g.burstT=-9;return g;}
-{const _kfFB=killFx;killFx=function(m){const r=_kfFB.apply(this,arguments);try{fbStart(m);}catch(e){}return r;};}
-function fbStart(m){if(!m||!m.d||!P||FB.live>=6)return;const fam=fbFamily(),st=FB.style[fam]||'pow';
-  const dx=m.x-P.x,dy=m.y-P.y,d=Math.hypot(dx,dy)||1;
-  if(m.d.boss){texts.push({x:m.x,y:m.y-m.d.size*2-30,txt:thrT('FINISHED!','ปิดฉาก!'),col:'#ffd76a',size:22,t0:now,dur:1.3});
-    fx.push({k:'ring',x:m.x,y:m.y,r:120,col:'#ffd76a',t0:now,dur:.6});return;}
-  m.fbHide=true;FB.live++;setTimeout(()=>{FB.live=Math.max(0,FB.live-1);},900);
-  fx.push({k:'fb',st,g:fbGhost(m),x:m.x,y:m.y,ux:dx/d,uy:dy/d,col:m.d.col||'#fff',t0:now,dur:st==='homerun'?.9:.7,seed:(Math.random()*1e6)|0});
-  if(st==='homerun'){texts.push({x:m.x,y:m.y-m.d.size*2-18,txt:thrT('BONK!','โป๊ก!'),col:'#ffcf5a',size:20,t0:now,dur:.8});if(typeof sfx==='function')try{sfx('slam');}catch(e){}}
-  if(st==='slam')shakeUntil=Math.max(shakeUntil,now+.12);
-  if(st==='ascend'&&typeof fxF==='function')fxF({k:'beam',x:m.x,y:m.y,col:'#ffe9a0',w:40,dur:.8});
-  if(st==='pin'&&typeof fxF==='function')fxF({k:'streak',x0:P.x,y0:P.y,x:m.x+dx/d*90,y:m.y+dy/d*90,col:'#e8ffd0',w:5,dur:.3});}
-// the dying monster itself is hidden while its finisher plays
-{const _dmFB=drawMob;drawMob=function(m){if(m&&m.fbHide&&(m.dying||m.dead))return;if(m&&m.fbHide&&!m.dying&&!m.dead)m.fbHide=false;return _dmFB.apply(this,arguments);};}
-if(typeof FXK!=='undefined')FXK.fb=(f,a)=>{const g=f.g,s=g.d.size,draw=()=>{try{drawMob(g);}catch(e){}};const ease=1-(1-a)**3;
-  ctx.save();
-  if(f.st==='slam'){ // squashed flat, then a golden ring
-    const k=Math.min(1,a*4);ctx.translate(g.x,g.y);ctx.scale(1+.5*k,1-.75*k);ctx.translate(-g.x,-g.y);ctx.globalAlpha*=1-Math.max(0,(a-.5)*2);draw();ctx.restore();
-    ctx.save();ctx.strokeStyle=rgba('#ffd76a',.8*(1-a));ctx.lineWidth=3;ctx.beginPath();ctx.ellipse(g.x,g.y,s+60*ease,(s+60*ease)*.5,0,0,7);ctx.stroke();}
-  else if(f.st==='slice'){ // cut in two along a slanted line, the halves slide apart
-    const off=18*ease,al=1-Math.max(0,(a-.45)/.55);ctx.globalAlpha*=al;
-    for(const side of [-1,1]){ctx.save();ctx.beginPath();const cx=g.x,cy=g.y-s;
-      ctx.moveTo(cx-200,cy+80);ctx.lineTo(cx+200,cy-80);if(side<0){ctx.lineTo(cx+200,cy-400);ctx.lineTo(cx-200,cy-400);}else{ctx.lineTo(cx+200,cy+400);ctx.lineTo(cx-200,cy+400);}
-      ctx.closePath();ctx.clip();ctx.translate(side<0?off*.7:-off*.5,side<0?-off*.6:off*.25);draw();ctx.restore();}
-    if(a<.35){ctx.strokeStyle=rgba('#f0d0ff',1-a/.35);ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(g.x-s*2,g.y-s+s*.8);ctx.lineTo(g.x+s*2,g.y-s-s*.8);ctx.stroke();}}
-  else if(f.st==='unmake'){ // shrinks into light, sparks drift up
-    const k=1-ease;ctx.globalAlpha*=Math.max(0,1-a*1.6);ctx.translate(g.x,g.y-s);ctx.scale(k,k);ctx.translate(-g.x,-(g.y-s));draw();ctx.restore();ctx.save();
-    const R=seeded(f.seed);for(let i=0;i<fxN(16);i++){const ang=R()*6.28,sp=20+R()*40,x=g.x+Math.cos(ang)*sp*ease,y=g.y-s-Math.sin(ang)*sp*.5*ease-40*a*R();
-      ctx.fillStyle=rgba(i%2?'#b8d0ff':'#ffffff',(1-a)*.9);ctx.fillRect(x-1.5,y-1.5,3,3);}}
-  else if(f.st==='pin'){ // knocked back along the shot, tipping over
-    const d=60*ease;ctx.globalAlpha*=1-Math.max(0,(a-.55)/.45);ctx.translate(g.x+f.ux*d,g.y+f.uy*d*.6);ctx.rotate((f.ux>=0?1:-1)*1.2*ease);ctx.translate(-g.x,-g.y);draw();}
-  else if(f.st==='ascend'){ // lifted up into the light, fading, a halo above
-    ctx.globalAlpha*=1-a;ctx.translate(0,-70*ease);draw();ctx.restore();ctx.save();
-    ctx.strokeStyle=rgba('#fff0b0',.9*(1-a));ctx.lineWidth=2.5;ctx.beginPath();ctx.ellipse(g.x,g.y-s*2-14-70*ease,s*.7+4,(s*.7+4)*.35,0,0,7);ctx.stroke();}
-  else if(f.st==='homerun'){ // launched in a high arc, spinning, ending as a twinkle
-    const k=Math.min(1,a/.8),x=g.x+f.ux*220*k,y=g.y+f.uy*120*k-Math.sin(k*Math.PI)*160-k*60,sc=1-.85*k;
-    if(a<.8){ctx.translate(x,y-s);ctx.rotate(k*12);ctx.scale(sc,sc);ctx.translate(-g.x,-(g.y-s));draw();}
-    else{const t=(a-.8)/.2;ctx.fillStyle=rgba('#ffffff',1-t);ctx.translate(x,y-s);ctx.rotate(t*2);ctx.beginPath();for(let i=0;i<8;i++){const r=i%2?2:8*(1-t)+2,q=i*Math.PI/4;ctx.lineTo(Math.cos(q)*r,Math.sin(q)*r);}ctx.closePath();ctx.fill();}}
-  else{ // everyone else: a pop backwards
-    const d=30*ease;ctx.globalAlpha*=1-a;ctx.translate(f.ux*d,f.uy*d*.6-20*Math.sin(a*Math.PI));draw();}
-  ctx.restore();};
+/* ---------- 2. (finishing blows were removed in v2.3.85, user request) ---------- */
 
 /* ---------- 3. party combos ---------- */
 const PCB={win:2,step:.06,max:.3,flash:new WeakMap()};

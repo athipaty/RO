@@ -26,11 +26,8 @@ module.exports = async t => {
       await sleep(400);
       // Space rolls too
       DG.cd = 0; MV.jump = null; window.dispatchEvent(new KeyboardEvent('keydown', { key: ' ', bubbles: true })); out.spaceRoll = !!MV.jump; await sleep(400);
-      // finishing blows: each family's own
-      out.fin = {};
-      for (const [cls, st] of [['warden', 'slam'], ['shade', 'slice'], ['arcanist', 'unmake'], ['ranger', 'pin'], ['cleric', 'ascend'], ['forgehand', 'homerun']]) {
-        P.cls = cls; S = computeStats(); put(); fx.length = 0; FB.live = 0; killFx(m); const f = fx.find(x => x.k === 'fb'); out.fin[cls] = f ? f.st : null; out.fin[cls + 'Hide'] = !!m.fbHide;
-        await sleep(250); }
+      // (v2.3.85) no finishing blows: a kill leaves no 'fb' ghost and no BONK!
+      put(); fx.length = 0; texts.length = 0; P.cls = 'forgehand'; S = computeStats(); killFx(m); out.noFin = !fx.some(x => x.k === 'fb') && !texts.some(x => /BONK/.test(x.txt)) && typeof FB === 'undefined';
       // party combos: taking turns with a party member builds a chain
       const realIn = inParty; inParty = () => true; const o = { peer: 'mate1', id: 'mate1', n: 'Mate', rx: sx, ry: sy, x: sx, y: sy, z: zoneId };
       put(); m.pcN = 0; m.pcT = 0; m.pcBurst = 0; m.hp = 1e7;
@@ -48,8 +45,7 @@ module.exports = async t => {
     t.ok(r.hitLands, 'without a dodge the hit lands');
     t.ok(r.swipeRoll && r.swipeNoAttack, 'a swipe on the Attack button rolls and does not attack');
     t.ok(r.spaceRoll, 'Space rolls');
-    t.ok(r.fin.warden === 'slam' && r.fin.shade === 'slice' && r.fin.arcanist === 'unmake' && r.fin.ranger === 'pin' && r.fin.cleric === 'ascend' && r.fin.forgehand === 'homerun' && r.fin.wardenHide,
-      'each family has its own finishing blow ' + JSON.stringify(r.fin));
+    t.ok(r.noFin, 'there are no finishing blows (no BONK!)');
     t.ok(r.chain === 5 && r.burstText, `taking turns with a party member builds a combo chain (x${r.chain})`);
     t.ok(r.dmg[0] > 1000 && r.dmg[1] > r.dmg[0], `the chain adds damage (${r.dmg.join(', ')})`);
     t.ok(r.chain6 === 6 && r.teamBurst && r.dmg[2] > r.dmg[1] * 1.3, 'reaching 5 gives your next hit a TEAM BURST');
