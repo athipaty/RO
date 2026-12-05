@@ -41,7 +41,7 @@ module.exports = async t => {
       // Hammer Leap: jumps and slams
       reset(); put(160); m.hp = 1e7; const n0 = hitN(m); aimStart('hammerleap'); aimCast({ x: sx + 160, y: sy }); out.leapH = 0; const t1 = performance.now();
       while (MV.jump && performance.now() - t1 < 1500) { out.leapH = Math.max(out.leapH, mvHeight(MV.jump)); await sleep(10); }
-      out.leapX = P.x - sx; out.leapHp = hitN(m) > n0;
+      out.smash = fx.some(f => f.k === 'smash'); out.raised = typeof P.swingT === 'number' && now - P.swingT < 1; out.leapX = P.x - sx; out.leapHp = hitN(m) > n0;
       // the presence update carries the jump
       reset(); aimStart('blink'); aimCast({ x: sx + 100, y: sy }); out.mj = awOut().mj; await until(() => !MV.jump);
       // a fake other player sees it
@@ -57,7 +57,8 @@ module.exports = async t => {
     t.ok(r.wallFound && r.wallStand && r.wallShort && r.wallClear, 'a wall stops Blink on the near side');
     t.ok(r.flipBack > 80, `Backflip hops back ${Math.round(r.flipBack)}px`);
     t.ok(Math.abs(r.leapX - 160) < 4 && r.leapH > 30 && r.leapHp, `Hammer Leap arcs (${Math.round(r.leapH)}px high) and slams`);
-    t.ok(Array.isArray(r.mj) && r.mj.length === 8 && r.oJ, 'others are told about the jump and draw it');
+    t.ok(r.smash && r.raised, 'Hammer Leap raises the weapon in the air and smashes it down on landing');
+    t.ok(Array.isArray(r.mj) && r.mj.length === 9 && r.oJ, 'others are told about the jump and draw it');
     t.ok(r.sameZone, 'still in the same map');
     t.ok(r.range === 200, 'Blink reaches 200px outside player fights');
     t.ok(!A.page.errors.length, 'no script errors ' + A.page.errors.join(' | '));

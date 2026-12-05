@@ -32,10 +32,11 @@ function mvBeside(t,gap){const dx=P.x-t.x,dy=P.y-t.y,d=Math.hypot(dx,dy)||1,k=mv
 // ---- the jump itself ----
 // kind: 'leap' (arc), 'dash' (low and fast), 'blink' (fades out and in)
 function mvJump(x1,y1,o){o=o||{};if(!P)return false;const dur=o.dur||.25,arc=o.arc===undefined?24:o.arc;
-  MV.jump={x0:P.x,y0:P.y,x1,y1,t0:now,dur,arc,kind:o.kind||'leap',land:o.land||null,z:typeof zoneId!=='undefined'?zoneId:null,puff:0};
+  MV.jump={x0:P.x,y0:P.y,x1,y1,t0:now,dur,arc,kind:o.kind||'leap',land:o.land||null,swing:!!o.swing,sd:Math.max(.18,dur*.6),z:typeof zoneId!=='undefined'?zoneId:null,puff:0};
   P.path=[];P.sitting=false;P.queued=null;
   const dx=x1-P.x,dy=y1-P.y;if(Math.hypot(dx,dy)>1&&typeof sface==='function')P.face=o.face!==undefined?o.face:sface(dx,dy);
-  MV.sent={i:++MV.id,a:[Math.round(P.x),Math.round(P.y),Math.round(x1),Math.round(y1),Math.round(dur*1000),Math.round(arc),MV.jump.kind==='blink'?1:0],t:now};
+  MV.sent={i:++MV.id,a:[Math.round(P.x),Math.round(P.y),Math.round(x1),Math.round(y1),Math.round(dur*1000),Math.round(arc),MV.jump.kind==='blink'?1:0,MV.jump.swing?1:0],t:now};
+  if(MV.jump.swing){const sx=(dx-dy)*ISO,sy=(dx+dy)*ISO/2,n=Math.hypot(sx,sy)||1;P.lgX=sx/n;P.lgY=sy/n;}
   if(typeof NET!=='undefined'){NET.lastSent='';NET.sendT=0;}
   mvSfx(MV.jump.kind==='blink'?'zap':'miss');
   if(MV.jump.kind==='blink'&&typeof fxF==='function')fxF({k:'flare',x:P.x,y:P.y,col:o.col||'#b8c8ff',r:30,dur:.3,h:14});
@@ -43,7 +44,23 @@ function mvJump(x1,y1,o){o=o||{};if(!P)return false;const dur=o.dur||.25,arc=o.a
 const mvK=j=>Math.min(1,Math.max(0,(now-j.t0)/j.dur));
 const mvHeight=j=>j&&j.kind!=='blink'?Math.sin(Math.PI*mvK(j))*j.arc:0;
 const mvAlpha=j=>j&&j.kind==='blink'?Math.abs(1-2*mvK(j))*.85+.15:1;
-function mvLanded(j){const col=j.kind==='blink'?'#b8c8ff':'#b8a888';
+/* (v2.3.81, user request) a jump with a strike: the weapon goes up overhead in the air (the wind-up of the hero's own
+   swing, held), and comes down as you land, with a smash on the ground ahead in the way you jumped */
+const MV_HOLD=.28;
+function mvSwingPose(p,j,k,keep){const sd=j.sd||.2;
+  if(k<.85){const q=MV_HOLD*Math.min(1,k/.5);p.swingT=now-sd*q;p.swingDur=sd;p.lungeT=p.swingT;return false;}
+  if(!j.rel){j.rel=1;p.swingT=now-sd*MV_HOLD;p.swingDur=sd;p.lungeT=p.swingT;}return true;}
+function mvSmash(x,y,ux,uy,col){const n=Math.hypot(ux,uy)||1;
+  if(typeof fxF==='function')fxF({k:'smash',x:x+ux/n*18,y:y+uy/n*18,ux:ux/n,uy:uy/n,col:col||'#fff4d0',dur:.45});}
+if(typeof FXK!=='undefined')FXK.smash=(f,a)=>{const sx=(f.ux-f.uy)*ISO,sy=(f.ux+f.uy)*ISO/2,face=sx>=0?1:-1;ctx.save();ctx.lineCap='round';
+  // the swoosh: an arc from overhead down to the ground ahead
+  if(a<.45){const t=a/.45,a0=-Math.PI/2-.5,a1=a0+(Math.PI*.95)*Math.min(1,t*1.6);ctx.strokeStyle=rgba(f.col,.9*(1-t));ctx.lineWidth=5*(1-t)+1.5;
+    ctx.beginPath();for(let i=0;i<=10;i++){const q=a0+(a1-a0)*i/10;ctx.lineTo(f.x-face*14+face*Math.cos(q)*26,f.y-22+Math.sin(q)*26);}ctx.stroke();}
+  // cracks running out on the ground, and a puff
+  const R=seeded(f.seed||3),L=10+34*Math.min(1,a*2.2);ctx.strokeStyle=rgba('#4a3a28',.75*(1-a));ctx.lineWidth=2;
+  for(let i=0;i<fxN(6);i++){const ang=R()*6.28,l=L*(.6+R()*.5),bx=Math.cos(ang)*l,by=Math.sin(ang)*l*.5;ctx.beginPath();ctx.moveTo(f.x,f.y);ctx.lineTo(f.x+bx*.5+R()*4-2,f.y+by*.5);ctx.lineTo(f.x+bx,f.y+by);ctx.stroke();}
+  ctx.fillStyle=rgba('#d8c8a8',.45*(1-a));ctx.beginPath();ctx.ellipse(f.x,f.y-3,10+26*a,(10+26*a)*.4,0,0,7);ctx.fill();ctx.restore();};
+function mvLanded(j){if(j.swing){mvSmash(P.x,P.y,j.x1-j.x0,j.y1-j.y0);mvShake(.12);}const col=j.kind==='blink'?'#b8c8ff':'#b8a888';
   if(j.kind==='blink'){if(typeof fxF==='function')fxF({k:'flare',x:P.x,y:P.y,col,r:30,dur:.3,h:14});}
   else{fx.push({k:'ring',x:P.x,y:P.y,r:j.arc>30?40:26,col,t0:now,dur:.35});mvShake(j.arc>30?.16:.09);mvSfx(j.arc>30?'slam':'hit');}
   if(typeof j.land==='function')try{j.land();}catch(e){console.error(e);}}
@@ -56,6 +73,7 @@ function mvLanded(j){const col=j.kind==='blink'?'#b8c8ff':'#b8a888';
     else{const k=mvK(j),e=j.kind==='dash'?k:k*k*(3-2*k);P.x=j.x0+(j.x1-j.x0)*e;P.y=j.y0+(j.y1-j.y0)*e;P.path=[];P.moving=false;
       // a dust trail along the ground
       if(j.kind!=='blink'&&now-j.puff>.045){j.puff=now;fx.push({k:'ring',x:P.x,y:P.y,r:9,col:'rgba(190,170,130,.8)',t0:now,dur:.3});}
+      if(j.swing)mvSwingPose(P,j,k,true);
       if(k>=1){P.x=j.x1;P.y=j.y1;MV.jump=null;mvLanded(j);}}}
   MV.last={x:P.x,y:P.y};};}
 // no other skill, attack or walking while in the air
@@ -68,10 +86,12 @@ function mvLanded(j){const col=j.kind==='blink'?'#b8c8ff':'#b8a888';
   ctx.save();if(h>1){ctx.fillStyle=`rgba(0,0,0,${.28-Math.min(.18,h/200)})`;ctx.beginPath();ctx.ellipse(p.x,p.y,13-Math.min(5,h/8),5.5-Math.min(2,h/20),0,0,7);ctx.fill();}
   ctx.globalAlpha*=a;ctx.translate(0,-h);try{return _dpMV.apply(this,arguments);}finally{ctx.restore();}};}
 {const _doMV=drawOther;drawOther=function(o){const j=o&&o.mvJ;if(!j)return _doMV.apply(this,arguments);
-  const k=mvK(j);if(k>=1){o.rx=j.x1;o.ry=j.y1;o.mvJ=null;return _doMV.apply(this,arguments);}
+  const k=mvK(j);if(k>=1){o.rx=j.x1;o.ry=j.y1;o.mvJ=null;if(j.swing)mvSmash(j.x1,j.y1,j.x1-j.x0,j.y1-j.y0);return _doMV.apply(this,arguments);}
   const e=k*k*(3-2*k),rx=o.rx,ry=o.ry;o.rx=j.x0+(j.x1-j.x0)*e;o.ry=j.y0+(j.y1-j.y0)*e;
+  const sw=j.swing?{t:o.swingT,d:o.swingDur,l:o.lungeT}:null;
+  if(j.swing&&mvSwingPose(o,j,k)&&!j.smashed){j.smashed=1;}
   MV.oh=mvHeight(j);MV.ob=j.kind==='blink';MV.oa=mvAlpha(j);
-  try{return _doMV.apply(this,arguments);}finally{MV.oh=0;MV.ob=false;o.rx=rx;o.ry=ry;}};}
+  try{return _doMV.apply(this,arguments);}finally{MV.oh=0;MV.ob=false;o.rx=rx;o.ry=ry;if(sw&&!j.rel){o.swingT=sw.t;o.swingDur=sw.d;o.lungeT=sw.l;}}};}
 
 // ---- the presence update: my jump (for others to see) and Guardian Swap calls to party members ----
 {const _awOutMV=typeof awOut==='function'?awOut:()=>({});awOut=function(){const r=_awOutMV.apply(this,arguments)||{};
@@ -81,7 +101,7 @@ function mvLanded(j){const col=j.kind==='blink'?'#b8c8ff':'#b8a888';
 function mvIn(o,s){const fresh=o.mvSeen===undefined;
   if(Array.isArray(s.mj)&&s.mj.length>=8){const i=+s.mj[0]||0,v=s.mj.slice(1).map(n=>+n||0);
     if(i>(o.mvSeen||0)){o.mvSeen=i;if(!fresh&&o.z===zoneId){const dur=clamp(v[4],100,600)/1000;
-      if(Math.hypot(v[2]-v[0],v[3]-v[1])<400)o.mvJ={x0:v[0],y0:v[1],x1:v[2],y1:v[3],t0:now,dur,arc:clamp(v[5],0,60),kind:v[6]===1?'blink':'leap'};}}}
+      if(Math.hypot(v[2]-v[0],v[3]-v[1])<400)o.mvJ={x0:v[0],y0:v[1],x1:v[2],y1:v[3],t0:now,dur,arc:clamp(v[5],0,60),kind:v[6]===1?'blink':'leap',swing:v[7]===1,sd:Math.max(.18,dur*.6)};}}}
   else if(fresh)o.mvSeen=0;
   const gs=Array.isArray(s.gs)?s.gs.slice(-4):[];const gFresh=o.gsSeen===undefined;
   for(const g of gs){if(!Array.isArray(g))continue;const i=+g[0]||0;if(i<=(o.gsSeen||0))continue;o.gsSeen=i;
@@ -102,7 +122,7 @@ if(SKILLS.shieldcharge){const sk=SKILLS.shieldcharge,hit=sk.run,desc=sk.desc;mvR
   sk.run=function(l,t){if(!t||t.dead)return;const reach=mvSize(t)+PR+30;
     if(Math.hypot(t.x-P.x,t.y-P.y)<=reach)return hit.call(this,l,t);
     const b=mvBeside(t,2),r=mvReach(P.x,P.y,b.x,b.y),me=this;
-    mvJump(r.x,r.y,{dur:Math.min(.32,.14+Math.hypot(r.x-P.x,r.y-P.y)/900),arc:6,kind:'dash',
+    mvJump(r.x,r.y,{dur:Math.min(.32,.14+Math.hypot(r.x-P.x,r.y-P.y)/900),arc:6,kind:'dash',swing:true,
       land:()=>{if(!t.dead&&Math.hypot(t.x-P.x,t.y-P.y)<=reach+10)hit.call(me,l,t);else floatT(P.x,P.y-40,mvT('Blocked','ติดสิ่งกีดขวาง'),'#aab4c4',12);}});};
   if(typeof desc==='function')sk.desc=function(l){return desc.apply(this,arguments)+mvT(` Charges in from up to ${sk.range}px (walls stop you).`,` พุ่งเข้าหาเป้าหมายได้ไกล ${sk.range}px (ชนกำแพงจะหยุด)`);};}
 
@@ -111,7 +131,7 @@ SKILLS.shadowhop={name:'Shadow Hop',max:5,col:'#c890a8',g:'⤴',sp:l=>16+l*2,cd:
   desc:l=>mvT(`Leap onto the target, strike for ${Math.round((2.4+l*.4)*100)}% ATK plus 1% per AGI (never misses), then leap back to where you were.`,
     `กระโจนใส่เป้าหมาย ฟัน ${Math.round((2.4+l*.4)*100)}% ATK บวก 1% ต่อ AGI ไม่มีวันพลาด แล้วกระโจนกลับที่เดิม`),
   run:(l,t)=>{if(!t||t.dead)return;const home={x:P.x,y:P.y},b=mvBeside(t,0),r=mvReach(P.x,P.y,b.x,b.y);
-    mvJump(r.x,r.y,{dur:.2,arc:26,land:()=>{
+    mvJump(r.x,r.y,{dur:.24,arc:28,swing:true,land:()=>{
       if(!t.dead&&Math.hypot(t.x-P.x,t.y-P.y)<=mvSize(t)+PR+34){if(typeof fxF==='function')fxF({k:'crescent',x:t.x,y:t.y,ang:-2.2,r:28,col:'#ffd0e0',dur:.22,h:mvSize(t)});
         dealPhys(t,2.4+l*.4+S.agi*.01,{sure:true});}
       if(P.dead)return;const back=mvReach(P.x,P.y,home.x,home.y);
@@ -179,7 +199,7 @@ SKILLS.hammerleap={name:'Hammer Leap',max:5,col:'#e0a050',g:'⤒',sp:l=>22+l*2,c
   desc:l=>mvT(`Leap to a spot up to ${SKILLS.hammerleap.range}px away (drag to aim, tap to leap at the target) and slam: ${Math.round((1.8+l*.3)*100)}% ATK plus 1% per STR to every monster within 90px, 25% chance to stun 1.2s.`,
     `กระโดดไปยังจุดที่ไกลสุด ${SKILLS.hammerleap.range}px (ลากเพื่อเล็ง แตะเพื่อกระโดดใส่เป้าหมาย) แล้วทุบ ${Math.round((1.8+l*.3)*100)}% ATK บวก 1% ต่อ STR ใส่มอนสเตอร์ทุกตัวในระยะ 90px โอกาส 25% ทำให้มึน 1.2 วินาที`),
   run:(l,x,y)=>{const r=mvReach(P.x,P.y,x,y);
-    mvJump(r.x,r.y,{dur:.35,arc:48,land:()=>{
+    mvJump(r.x,r.y,{dur:.38,arc:52,swing:true,land:()=>{
       if(typeof fxF==='function')fxF({k:'quake',x:P.x,y:P.y,r:90,col:'#8a6a40',dur:.5});fx.push({k:'ring',x:P.x,y:P.y,r:90,col:'#e0a050',t0:now,dur:.4});mvShake(.22);
       aoe(P.x,P.y,90,m=>dealPhys(m,1.8+l*.3+S.str*.01,{sure:true,ail:['stun',.25,1.2]}));}});}};
 mvRange(SKILLS.hammerleap,220,150);
