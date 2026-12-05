@@ -1,5 +1,5 @@
 "use strict";
-/* ================= elites, kill streaks, ultimates (v2.3.82, user request) =================
+/* ================= elites, ultimates (v2.3.82, user request) =================
    1. Elite monsters. About 1 in 30 ordinary monsters comes with a trait. It glows in the trait's colour with a star
       over its head, is tougher, gives 4x EXP and drops more (2.5x drop chances, 3x sigils).
         Giant      4x HP, bigger, slower          Swift      2x HP, 1.6x speed, attacks faster
@@ -7,8 +7,7 @@
         Explosive  2x HP, blows up 0.7 s after it dies: step away from the red circle
       Online the game server picks them (center-kitchen-backend sim.js, same table) and the trait travels in the
       monster's flags (bits 7-9), so everyone sees the same elite.
-   2. Kill streaks. Kills less than 4 s apart build a streak: Double Kill, Triple Kill, Rampage (5), Unstoppable (8),
-      Godlike (12), Legendary (20). From the 3rd kill each one gives +3% EXP more, up to +30%.
+   2. (Kill streaks were removed in v2.3.84, user request.) Kills still charge the ultimate.
    3. Ultimate. A ring round the Attack button fills as you fight (hits, kills, hits taken). When it is full the
       button glows gold: double-tap it (or press Q) for your family's ultimate, with a flash and its name across the
       screen. Not in town or in player fights. Others see the burst. */
@@ -59,25 +58,9 @@ function eliteSeen(m){if(!P||!m||m.dead||Math.hypot(m.x-P.x,m.y-P.y)>520)return;
   ctx.save();const y=m.y-s*2-14;ctx.font='bold 13px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineWidth=3;ctx.strokeStyle='#1a1208';ctx.strokeText('★',m.x,y);ctx.fillStyle=e.col;ctx.fillText('★',m.x,y);ctx.restore();
   return r;};}
 
-/* ---------- 2. kill streaks ---------- */
-const STK={n:0,t:-9,el:null,timer:0};
-const STK_NAMES=[[20,'LEGENDARY!','ตำนาน!','#ff7ad0'],[12,'GODLIKE!','ดั่งเทพ!','#c890ff'],[8,'UNSTOPPABLE!','หยุดไม่อยู่!','#ff5a48'],[5,'RAMPAGE!','อาละวาด!','#ffb040'],[3,'TRIPLE KILL!','ทริปเปิลคิล!','#ffe27a'],[2,'DOUBLE KILL!','ดับเบิลคิล!','#9fe0ff']];
-const stkBonus=n=>n>=3?Math.min(.3,.03*(n-2)):0;
-function stkBanner(){let el=document.getElementById('streakBanner');if(el)return el;el=document.createElement('div');el.id='streakBanner';el.setAttribute('aria-live','polite');
-  const st=document.createElement('style');st.textContent=`#streakBanner{position:fixed;left:50%;top:64%;transform:translate(-50%,-50%);z-index:40;pointer-events:none;text-align:center;font-weight:900;opacity:0;transition:opacity .25s}
-#streakBanner.on{opacity:1}#streakBanner .sn{font-size:34px;letter-spacing:1px;-webkit-text-stroke:2px #1a1208;paint-order:stroke fill;text-shadow:0 3px 0 #1a1208,0 0 18px currentColor;animation:stkPop .35s ease-out}
-#streakBanner .sx{font-size:14px;color:#fff3c8;-webkit-text-stroke:1px #1a1208;paint-order:stroke fill;margin-top:2px}
-@keyframes stkPop{0%{transform:scale(2.2);opacity:0}60%{transform:scale(.92);opacity:1}100%{transform:scale(1)}}
-body.touchui #streakBanner .sn{font-size:26px}`;
-  document.head.appendChild(st);document.body.appendChild(el);return el;}
-function stkShow(n){const row=STK_NAMES.find(r=>n>=r[0]);if(!row)return;const exact=STK_NAMES.some(r=>r[0]===n);if(!exact&&n<20&&n%5)return; // the named steps, and every 5th after
-  const el=stkBanner(),b=stkBonus(n);el.innerHTML=`<div class="sn" style="color:${row[3]}">${eT(row[1],row[2])}</div><div class="sx">${eT(`${n} kills`,`${n} ตัว`)}${b?` · +${Math.round(b*100)}% EXP`:''}</div>`;
-  el.classList.remove('on');void el.offsetWidth;el.classList.add('on');clearTimeout(STK.timer);STK.timer=setTimeout(()=>el.classList.remove('on'),1500);
-  if(typeof sfx==='function')try{sfx(n>=12?'fanfare':n>=5?'jobup':'crit');}catch(e){}}
-{const _kmST=killMob;killMob=function(m){const mine=m&&!m.dead&&(m.myDmg||0)>0&&!m.pvp&&!m.arena,d=m&&m.d;const r=_kmST.apply(this,arguments);
-  if(mine){if(now-STK.t>4)STK.n=0;STK.n++;STK.t=now;stkShow(STK.n);const b=stkBonus(STK.n);
-    if(b&&d&&typeof gainExp==='function'){const e=Math.round((d.exp||0)*b),j=Math.round((d.jexp||0)*b);if(e||j)gainExp(e,j);}
-    ultGain(3);}
+/* ---------- 2. kills charge the ultimate (the kill streak banner was removed in v2.3.84, user request) ---------- */
+{const _kmST=killMob;killMob=function(m){const mine=m&&!m.dead&&(m.myDmg||0)>0&&!m.pvp&&!m.arena;const r=_kmST.apply(this,arguments);
+  if(mine)ultGain(3);
   return r;};}
 
 /* ---------- 3. ultimates ---------- */

@@ -22,10 +22,9 @@ module.exports = async t => {
       // explosive: a warning, then a blast that hurts if you stay
       eliteSet(m, 5); m.x = P.x + 30; m.y = P.y; m.dead = false; m.myDmg = 1; P.hp = S.maxhp; const ph = P.hp; killMob(m); out.warn = fx.some(f => f.k === 'warn');
       await sleep(900); out.boom = P.hp < ph; m.dead = false; m.hp = 1; eliteSet(m, 0);
-      // kill streaks
-      STK.n = 0; STK.t = -9; const e0 = P.exp, j0 = P.jexp;
+      // (v2.3.84) no kill streak: no banner and no counter
       for (let i = 0; i < 5; i++) { m.dead = false; m.hp = 1; m.myDmg = 1; killMob(m); }
-      out.streak = STK.n; out.banner = (document.getElementById('streakBanner') || {}).textContent || '';
+      out.noStreak = typeof STK === 'undefined' && !document.getElementById('streakBanner');
       // the ultimate: fills, fires, empties
       P.ult = 0; ULT.budget = 6; ULT.last = performance.now() / 1000; for (let i = 0; i < 40; i++) ultGain(1); out.ratecap = P.ult <= 7;
       out.ultOff = !ultFire();
@@ -46,7 +45,7 @@ module.exports = async t => {
     t.ok(r.armored === 600, `Armored takes 40% less damage (${r.armored})`);
     t.ok(r.rate > .01 && r.rate < .07, `about 1 in 30 monsters is elite (${(r.rate * 100).toFixed(1)}%)`);
     t.ok(r.warn && r.boom, 'an Explosive elite warns, then blows up on whoever stays');
-    t.ok(r.streak === 5 && /RAMPAGE/.test(r.banner), `kills in a row build a streak: ${r.banner}`);
+    t.ok(r.noStreak, 'there is no kill streak banner');
     t.ok(r.ratecap && r.ultOff, 'the ultimate fills over time, not all at once, and cannot fire before it is full');
     t.ok(Object.values(r.fam).every(Boolean), 'every family\'s ultimate fires and hits ' + JSON.stringify(r.fam));
     t.ok(r.cine, 'the ultimate flashes its name across the screen');
