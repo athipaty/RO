@@ -406,7 +406,7 @@ function updateMob(m,dt,T){
       if(d.boss&&typeof bossSigCast==='function'&&now>(m.sigT||0)&&dp<BOSS_SIG_RANGE){m.sigT=now+rnd(BOSS_SIG_EVERY[0],BOSS_SIG_EVERY[1]);const sx=Math.round(tg.x),sy=Math.round(tg.y),seed=Math.floor(Math.random()*1e9);bossSigCast(m,sx,sy,seed);netEvent('q',m,null,{x:sx,y:sy,s:seed});}
       const reach=(d.range||0)+d.size+PR+4;
       m.atkT-=dt;
-      if(dp<=reach&&(d.range||typeof lvReach!=='function'||lvReach(m,tg))){m.face=sface(tg.x-m.x,tg.y-m.y);m.moving=false;if(m.atkT<=0){m.atkT=d.boss?(d.enrage&&m.hp<d.hp*d.enrage?.9:1.3):1.6;m.lunge=now;
+      if(dp<=reach&&(d.range||typeof lvReach!=='function'||lvReach(m,tg))){m.face=sface(tg.x-m.x,tg.y-m.y);m.moving=false;if(m.atkT<=0){m.atkT=d.boss?(d.enrage&&m.hp<d.hp*d.enrage?.9:1.3):(d.atkIv||1.6);m.lunge=now;
           if(tg===P){if(d.range)shoot(m,P,'arrow','#d8d0b8',()=>mobAttack(m),true);else mobAttack(m);}
           else{netEvent('a',m,tg.id);if(d.range)shoot(m,tg,'arrow','#d8d0b8',()=>{},true);}}}
       else if(!(m.stunUntil>now)){const s=d.spd*slow*dt*1.15,st=mobStep(m,tg.x,tg.y,s,Math.min(d.size*.6,11)),v=st||[tg.x-m.x,tg.y-m.y];m.face=sface(v[0],v[1]);m.moving=true;}
@@ -480,7 +480,7 @@ function syncMobs(host,dt){
       m.svX=nx;m.svY=ny;m.svAt=host.at;}
     if((f&2)&&m.svVx!==undefined){const late=Math.min(.8,Math.max(0,now-host.at-.05));if(late>0){tx=nx+m.svVx*late;ty=ny+m.svVy*late;if(blockedT(Math.floor(tx/TILE),Math.floor(ty/TILE))){tx=nx;ty=ny;}}}
     if(Math.hypot(tx-m.x,ty-m.y)>200){m.x=tx;m.y=ty;}else{const k=Math.min(1,dt*10);m.x+=(tx-m.x)*k;m.y+=(ty-m.y)*k;}
-    const hp=clamp(fin(st[2]),0,1000)/1000*m.d.hp;if(now-m.hitF>.6||hp<m.hp)m.hp=Math.max(1,hp);
+    if(typeof eliteSync==='function')eliteSync(m,(f>>7)&7);const hp=clamp(fin(st[2]),0,1000)/1000*m.d.hp;if(now-m.hitF>.6||hp<m.hp)m.hp=Math.max(1,hp);
     m.moving=!!(f&2);m.face=f&4?-1:1;m.state=f&8?'chase':'idle';if(f&16)m.slowUntil=Math.max(m.slowUntil,now+.3);
     if(f&96){m.ail=f&32?'freeze':'stun';m.ailUntil=now+.3;}}
   const evs=host.ev||[];let seen=NET.evSeen.get(host.id);
