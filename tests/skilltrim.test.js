@@ -37,7 +37,7 @@ module.exports = async t => {
       openPanel('skills'); await w(300); out.tree = !!document.getElementById('panel').textContent; closePanel();
       return out;
     });
-    t.ok(Object.entries(r.counts).every(([c, x]) => c === 'warden' || (x >= 15 && x <= 18)) && r.counts.warden === 9, 'master jobs have 15-18 skills, Warden 9 ' + JSON.stringify(r.counts));
+    t.ok(Object.entries(r.counts).every(([c, x]) => c === 'warden' || (x >= 15 && x <= 19)) && r.counts.warden === 9, 'master jobs have 15-19 skills (v2.3.79: +1 movement skill), Warden 9 ' + JSON.stringify(r.counts));
     t.ok(r.noneLeft && r.reqOk, 'no tree and no requirement names a removed skill; Shadow Lance needs ' + r.shadowlanceReq);
     t.ok(r.mig.back === 7 && r.mig.pts === 7 && r.mig.sk === '{"cleave":5,"rendingblow":2}' && r.mig.again === 0, 'levels in removed skills come back as points, once ' + JSON.stringify(r.mig));
     t.ok(r.mig.bar.startsWith('[null,{"s":"rendingblow"},{"s":"cleave"}') && r.mig.hot === '["cleave",null]', 'hotbar buttons move to the kept skill, without doubles ' + r.mig.bar + ' ' + r.mig.hot);
