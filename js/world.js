@@ -16,6 +16,20 @@ function newPlayer(name){
 }
 
 /* ================= zone generation ================= */
+// (v2.3.75) a road that runs off the edge of a region where there is no gate looked like a way through. Such a road now
+// ends a few tiles short of the edge, the ground there taking the look of the land beside it (trees, rocks or grass).
+function roadEnds(z){const W=z.w,H=z.h,t=z.t,road=v=>v===1||v===6,DEPTH=5;
+  const at=(s,c,d)=>s==='north'?[c,d]:s==='south'?[c,H-1-d]:s==='west'?[d,c]:[W-1-d,c];
+  for(const s of ['north','south','west','east']){const len=s==='north'||s==='south'?W:H,cells=[];
+    for(let c=0;c<len;c++){const [x0,y0]=at(s,c,0),[x1,y1]=at(s,c,1);if(road(t[y0*W+x0])||road(t[y1*W+x1]))cells.push(c);}
+    const runs=[];for(const c of cells){const r=runs[runs.length-1];if(r&&c===r[1]+1)r[1]=c;else runs.push([c,c]);}
+    for(const [r0,r1] of runs){
+      const gate=z.portals.some(p=>{const px=p.x/TILE,py=p.y/TILE,on=s==='north'?py<4:s==='south'?py>H-4:s==='west'?px<4:px>W-4,c=s==='north'||s==='south'?px:py;return on&&c>=r0-3&&c<=r1+3;});
+      if(gate)continue;
+      for(let d=0;d<DEPTH;d++){
+        // the land beside the road at this depth
+        let fillV=0;for(const c of [r0-3,r1+3,r0-2,r1+2])if(c>=0&&c<len){const [x,y]=at(s,c,d),v=t[y*W+x];if(!road(v)){fillV=v;break;}}
+        for(let c=Math.max(0,r0-2);c<=Math.min(len-1,r1+2);c++){const [x,y]=at(s,c,d);if(road(t[y*W+x]))t[y*W+x]=fillV;}}}}}
 function getZone(id){
   if(zoneCache[id])return zoneCache[id];
   const D=ZONES[id], W=D.w, H=D.h, r=seeded(D.seed||7), t=new Uint8Array(W*H);
@@ -168,6 +182,7 @@ function getZone(id){
       for(let yy=sy-2;yy<=sy+2;yy++)for(let xx=sx-2;xx<=sx+2;xx++)set(xx,yy,1);
       zone.portals.push({x:(sx+.5)*TILE,y:(sy+.5)*TILE,to:D.stairs,side:'down'});}
   }
+  roadEnds(zone);
   // reachable spawn tiles
   const seen=new Uint8Array(W*H), q=[]; const sx=Math.floor(zone.spawn.x/TILE), sy=Math.floor(zone.spawn.y/TILE);
   q.push(sy*W+sx); seen[sy*W+sx]=1; const spawnTiles=[];
