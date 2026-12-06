@@ -4,7 +4,8 @@
    players wrote and leave your own note (up to 300 letters, at most 5 per account). You can change or remove your own
    notes later; admins can remove any. Notes are kept by the game server (center-kitchen-backend
    routes/embervale/feedback.js), so writing one needs a server login. */
-const FBK={notes:null,err:'',busy:false,edit:null,draft:'',admin:false,max:5,maxText:300,at:0};
+const FBK={notes:null,err:'',busy:false,edit:null,draft:'',admin:false,max:5,maxText:300,at:0,
+  open:{},more:{},rTo:null,rEdit:null,rDraft:''}; // (v2.3.91) replies: which threads are open, long texts shown, the reply being written
 const fbTh=()=>typeof LANG!=='undefined'&&LANG==='th';
 const fbT=(en,th)=>fbTh()?th:en;
 const FB_NPC={name:'Wren the Listener',role:'feedback',col:'#3a8a7a',hair:'#f0d080'};
@@ -38,10 +39,46 @@ PANELS.feedback=()=>{
   if(FBK.err)h+=`<p class="muted">${esc(FBK.err)} <button class="btn small ghost" data-act="fbreload">${fbT('Try again','ลองใหม่')}</button></p>`;
   else if(!FBK.notes)h+=`<p class="muted">${fbT('Reading the board...','กำลังอ่านบอร์ด...')}</p>`;
   else if(!FBK.notes.length)h+=`<p class="muted">${fbT('No notes yet. Be the first!','ยังไม่มีข้อความ เป็นคนแรกเลย!')}</p>`;
-  else h+=`<div class="fblist">`+FBK.notes.map(n=>`<div class="fbn${n.mine?' mine':''}"><div class="fbh"><b>${esc(n.name)}</b> <span class="muted">${fbAgo(n.at)}${n.edited?' · '+fbT('edited','แก้ไขแล้ว'):''}</span></div>`+
-    `<div class="fbt">${esc(n.text).replace(/\n/g,'<br>')}</div>`+
-    (n.mine||FBK.admin?`<div class="fbb">${n.mine?`<button class="btn small ghost" data-act="fbedit" data-arg="${esc(n.id)}">${fbT('Edit','แก้ไข')}</button>`:''}<button class="btn small ghost" data-act="fbdel" data-arg="${esc(n.id)}">${fbT('Remove','ลบ')}</button></div>`:'')+`</div>`).join('')+`</div>`;
+  else h+=`<div class="fblist">`+FBK.notes.map(n=>fbNoteHtml(n,logged)).join('')+`</div>`;
   return h;};
+
+// (v2.3.91, user request) replies under each note: other players add their own idea on the same topic, the poster answers
+// too. Long threads fold away behind "💬 n replies"; long texts behind "more".
+const FB_FOLD=2,FB_LONG=180;
+function fbText(id,text){const long=text.length>FB_LONG&&!FBK.more[id],t=long?text.slice(0,FB_LONG).replace(/\s+\S*$/,'')+'…':text;
+  return `<div class="fbt">${esc(t).replace(/\n/g,'<br>')}${long?` <button class="fblink" data-act="fbmore" data-arg="${esc(id)}">${fbT('more','อ่านต่อ')}</button>`:''}</div>`;}
+const fbOpen=n=>{const v=FBK.open[n.id];return v===undefined?(n.replies||[]).length<=FB_FOLD:v;};
+function fbReplyBox(n){const ed=FBK.rEdit&&(n.replies||[]).find(r=>r.id===FBK.rEdit);
+  return `<div class="fbw fbrw"><textarea id="fbReply" maxlength="${FBK.maxText}" rows="2" placeholder="${esc(fbT('Your idea on this topic...','ไอเดียของคุณในหัวข้อนี้...'))}">${esc(FBK.rDraft)}</textarea>`+
+    `<div class="tbtns"><span class="muted"><span id="fbRCount">${FBK.rDraft.length}</span>/${FBK.maxText}</span><button class="btn small ghost" data-act="fbrcancel">${fbT('Cancel','ยกเลิก')}</button>`+
+    `<button class="btn small" data-act="fbrsend" data-arg="${esc(n.id)}" ${FBK.busy?'disabled':''}>${ed?fbT('Save changes','บันทึกการแก้ไข'):fbT('Reply','ตอบกลับ')}</button></div></div>`;}
+function fbNoteHtml(n,logged){const reps=n.replies||[],open=fbOpen(n);
+  let h=`<div class="fbn${n.mine?' mine':''}"><div class="fbh"><b>${esc(n.name)}</b> <span class="muted">${fbAgo(n.at)}${n.edited?' · '+fbT('edited','แก้ไขแล้ว'):''}</span></div>`+fbText(n.id,n.text);
+  h+=`<div class="fbb">`+(reps.length?`<button class="btn small ghost fbtog" data-act="fbtog" data-arg="${esc(n.id)}" aria-expanded="${open}">💬 ${reps.length} ${fbT(reps.length===1?'reply':'replies','ความเห็น')} ${open?'▾':'▸'}</button>`:'')+
+    `<span class="grow"></span>`+(logged&&FBK.rTo!==n.id?`<button class="btn small ghost" data-act="fbreply" data-arg="${esc(n.id)}">${fbT('Reply','ตอบกลับ')}</button>`:'')+
+    (n.mine?`<button class="btn small ghost" data-act="fbedit" data-arg="${esc(n.id)}">${fbT('Edit','แก้ไข')}</button>`:'')+
+    (n.mine||FBK.admin?`<button class="btn small ghost" data-act="fbdel" data-arg="${esc(n.id)}">${fbT('Remove','ลบ')}</button>`:'')+`</div>`;
+  if(open&&reps.length)h+=`<div class="fbreps">`+reps.map(r=>`<div class="fbr${r.mine?' mine':''}"><div class="fbh"><b>${esc(r.name)}</b>${r.poster?` <span class="fbpo">${fbT('poster','เจ้าของโพสต์')}</span>`:''} <span class="muted">${fbAgo(r.at)}${r.edited?' · '+fbT('edited','แก้ไขแล้ว'):''}</span></div>`+
+    fbText(r.id,r.text)+(r.mine||FBK.admin?`<div class="fbb"><span class="grow"></span>${r.mine?`<button class="btn small ghost" data-act="fbredit" data-arg="${esc(n.id)}:${esc(r.id)}">${fbT('Edit','แก้ไข')}</button>`:''}<button class="btn small ghost" data-act="fbrdel" data-arg="${esc(n.id)}:${esc(r.id)}">${fbT('Remove','ลบ')}</button></div>`:'')+`</div>`).join('')+`</div>`;
+  if(FBK.rTo===n.id)h+=fbReplyBox(n);
+  return h+`</div>`;}
+const fbPut=note=>{const i=(FBK.notes||[]).findIndex(n=>n.id===note.id);if(i>=0)FBK.notes[i]=note;};
+const fbFocusReply=()=>setTimeout(()=>{const t=document.getElementById('fbReply');if(t){t.focus();t.selectionStart=t.selectionEnd=t.value.length;t.scrollIntoView({block:'nearest'});}},0);
+PANEL_ACTS.fbmore=id=>{FBK.more[id]=true;refreshPanel();};
+PANEL_ACTS.fbtog=id=>{const n=(FBK.notes||[]).find(x=>x.id===id);if(!n)return;FBK.open[id]=!fbOpen(n);sfx('click');refreshPanel();};
+PANEL_ACTS.fbreply=id=>{FBK.rTo=id;FBK.rEdit=null;FBK.rDraft='';FBK.open[id]=true;refreshPanel();fbFocusReply();};
+PANEL_ACTS.fbrcancel=()=>{FBK.rTo=null;FBK.rEdit=null;FBK.rDraft='';refreshPanel();};
+PANEL_ACTS.fbredit=arg=>{const [nid,rid]=String(arg).split(':'),n=(FBK.notes||[]).find(x=>x.id===nid),r=n&&(n.replies||[]).find(x=>x.id===rid&&x.mine);if(!r)return;
+  FBK.rTo=nid;FBK.rEdit=rid;FBK.rDraft=r.text;FBK.open[nid]=true;refreshPanel();fbFocusReply();};
+PANEL_ACTS.fbrsend=async nid=>{const t=document.getElementById('fbReply');if(t)FBK.rDraft=t.value;const text=FBK.rDraft.trim();if(!text||FBK.busy)return;
+  FBK.busy=true;refreshPanel();
+  try{const p='/feedback/'+encodeURIComponent(nid)+'/replies',j=FBK.rEdit?await api('PUT',p+'/'+encodeURIComponent(FBK.rEdit),{text}):await api('POST',p,{text,name:P&&P.name});
+    fbPut(j.note);FBK.open[nid]=true;FBK.rTo=null;FBK.rEdit=null;FBK.rDraft='';if(typeof sfx==='function')sfx('click');}
+  catch(e){if(typeof addLog==='function')addLog(e.message,'l-bad');}
+  FBK.busy=false;refreshPanel();};
+PANEL_ACTS.fbrdel=async arg=>{const [nid,rid]=String(arg).split(':');if(FBK.busy||!confirm(fbT('Remove this reply?','ลบความเห็นนี้ไหม?')))return;
+  FBK.busy=true;try{const j=await api('DELETE','/feedback/'+encodeURIComponent(nid)+'/replies/'+encodeURIComponent(rid));fbPut(j.note);if(FBK.rEdit===rid){FBK.rTo=null;FBK.rEdit=null;FBK.rDraft='';}}
+  catch(e){if(typeof addLog==='function')addLog(e.message,'l-bad');}FBK.busy=false;refreshPanel();};
 
 PANEL_ACTS.fbreload=()=>{FBK.err='';FBK.notes=null;fbLoad();refreshPanel();};
 PANEL_ACTS.fbedit=id=>{const n=(FBK.notes||[]).find(x=>x.id===id&&x.mine);if(!n)return;FBK.edit=id;FBK.draft=n.text;refreshPanel();setTimeout(()=>{const t=document.getElementById('fbText');if(t){t.focus();t.selectionStart=t.selectionEnd=t.value.length;}},0);};
@@ -59,25 +96,29 @@ PANEL_ACTS.fbdel=async id=>{const n=(FBK.notes||[]).find(x=>x.id===id);if(!n||FB
   catch(e){if(typeof addLog==='function')addLog(e.message,'l-bad');}FBK.busy=false;refreshPanel();};
 
 // typing: keep the draft, count letters, and don't let the keys move or attack
-document.addEventListener('input',ev=>{if(ev.target&&ev.target.id==='fbText'){FBK.draft=ev.target.value;const c=document.getElementById('fbCount');if(c)c.textContent=FBK.draft.length;}});
-document.addEventListener('keydown',ev=>{if(ev.target&&ev.target.id==='fbText'){if(ev.key==='Escape')ev.target.blur();ev.stopPropagation();}});
+document.addEventListener('input',ev=>{if(ev.target&&ev.target.id==='fbText'){FBK.draft=ev.target.value;const c=document.getElementById('fbCount');if(c)c.textContent=FBK.draft.length;}
+  if(ev.target&&ev.target.id==='fbReply'){FBK.rDraft=ev.target.value;const c=document.getElementById('fbRCount');if(c)c.textContent=FBK.rDraft.length;}});
+document.addEventListener('keydown',ev=>{if(ev.target&&(ev.target.id==='fbText'||ev.target.id==='fbReply')){if(ev.key==='Escape')ev.target.blur();ev.stopPropagation();}});
 // a panel redraw while you type keeps the cursor where it was
-{const _rpFB=refreshPanel;refreshPanel=function(){const a=document.activeElement,was=a&&a.id==='fbText'?[a.selectionStart,a.selectionEnd]:null;
-  const r=_rpFB.apply(this,arguments);if(was){const t=document.getElementById('fbText');if(t&&!t.disabled){t.focus();try{t.setSelectionRange(was[0],was[1]);}catch(e){}}}return r;};}
+{const _rpFB=refreshPanel;refreshPanel=function(){const a=document.activeElement,fid=a&&(a.id==='fbText'||a.id==='fbReply')?a.id:null,was=fid?[a.selectionStart,a.selectionEnd]:null;
+  const r=_rpFB.apply(this,arguments);if(was){const t=document.getElementById(fid);if(t&&!t.disabled){t.focus();try{t.setSelectionRange(was[0],was[1]);}catch(e){}}}return r;};}
 // opening the board again reads it fresh
 {const _opFB=openPanel;openPanel=function(kind){if(kind==='feedback'&&Date.now()-FBK.at>15000){FBK.notes=null;FBK.err='';}return _opFB.apply(this,arguments);};}
 
 {const st=document.createElement('style');st.textContent=`.fbw{margin:8px 0}.fbw textarea{width:100%;box-sizing:border-box;resize:vertical;min-height:64px;font:inherit;padding:8px;border-radius:8px;border:1px solid #5a4a30;background:#1a140c;color:#f4ead2}
 .fblist{display:flex;flex-direction:column;gap:6px;max-height:46vh;overflow:auto;margin-top:6px}.fbn{background:rgba(0,0,0,.25);border-radius:8px;padding:6px 8px}.fbn.mine{outline:1px solid #e8c25a66}
-.fbh{font-size:13px}.fbt{margin-top:2px;white-space:normal;overflow-wrap:anywhere}.fbb{display:flex;gap:6px;justify-content:flex-end;margin-top:4px}`;document.head.appendChild(st);}
+.fbh{font-size:13px}.fbt{margin-top:2px;white-space:normal;overflow-wrap:anywhere}.fbb{display:flex;gap:6px;justify-content:flex-end;align-items:center;margin-top:4px;flex-wrap:wrap}.fbb .grow{flex:1}
+.fbreps{margin:6px 0 2px 12px;border-left:2px solid #3a8a7a88;padding-left:8px;display:flex;flex-direction:column;gap:5px}.fbr{background:rgba(255,255,255,.04);border-radius:6px;padding:5px 7px}.fbr.mine{outline:1px solid #e8c25a55}
+.fbpo{font-size:11px;font-weight:800;color:#1a3a34;background:#9fe0c8;border-radius:6px;padding:0 5px}.fblink{background:none;border:0;padding:0;color:#ffd76a;font:inherit;font-weight:700;cursor:pointer;text-decoration:underline}.fbrw{margin:6px 0 0 12px}.fbrw .tbtns{align-items:center}`;document.head.appendChild(st);}
 
 // (v2.3.88, user request) a chat-room style sign over her head, so everyone walking by knows what she is for
-const FB_SIGN=['💬 Feedback & ideas · talk to me!','ติชม & เสนอไอเดีย · คุยกับฉันได้!']; // (v2.3.89, user request) both languages, always
+// (v2.3.91, user request) in the player's own language: English game English, Thai game Thai
+const FB_SIGN=()=>fbT('💬 Feedback & ideas · talk to me!','💬 ติชม & เสนอไอเดีย · คุยกับฉันได้!');
 {const _dnFB=drawNpc;drawNpc=function(n){const r=_dnFB.apply(this,arguments);
-  if(n&&n.role==='feedback')try{const by=npcBody(n),x=n.x,H=36,y=by-98+Math.sin(now*2)*1.5;ctx.save();ctx.font='800 11px "Alegreya Sans",sans-serif';
-    const w=Math.max(...FB_SIGN.map(t=>ctx.measureText(t).width))+18,bx=x-w/2;
+  if(n&&n.role==='feedback')try{const by=npcBody(n),x=n.x,H=22,y=by-84+Math.sin(now*2)*1.5;ctx.save();ctx.font='800 11px "Alegreya Sans",sans-serif';
+    const t=FB_SIGN(),w=ctx.measureText(t).width+18,bx=x-w/2;
     ctx.fillStyle='rgba(0,0,0,.25)';ctx.beginPath();ctx.roundRect(bx+2,y+3,w,H,8);ctx.fill();
     ctx.fillStyle='#fffbea';ctx.strokeStyle='#3a8a7a';ctx.lineWidth=2;ctx.beginPath();ctx.roundRect(bx,y,w,H,8);ctx.fill();ctx.stroke();
     ctx.beginPath();ctx.moveTo(x-5,y+H);ctx.lineTo(x,y+H+8);ctx.lineTo(x+5,y+H);ctx.closePath();ctx.fill();ctx.stroke();ctx.fillRect(x-4,y+H-2,8,3);
-    ctx.textAlign='center';ctx.fillStyle='#1a3a34';ctx.fillText(FB_SIGN[0],x,y+15);ctx.fillStyle='#2a6a5a';ctx.fillText(FB_SIGN[1],x,y+29);ctx.restore();}catch(e){}
+    ctx.textAlign='center';ctx.fillStyle='#1a3a34';ctx.fillText(t,x,y+15);ctx.restore();}catch(e){}
   return r;};}
