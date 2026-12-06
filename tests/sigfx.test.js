@@ -10,11 +10,11 @@ module.exports = async t => {
 
     // no pair of bonuses on more than two sigils
     const u = await A.ev(() => { const g = {}; for (const m of Object.values(MOBS)) { const it = ITEMS[m.id + '_sig']; if (!m.sig || !it) continue;
-      const k = Object.keys(it.b).sort().join('+'); (g[k] = g[k] || []).push(m.id); }
+      const k = Object.keys(it.b).sort().join('+') + (it.bc ? '+bc_' + it.bc : ''); /* (v2.3.86) a boss card's own power counts */ (g[k] = g[k] || []).push(m.id); }
       const over = Object.entries(g).filter(([, v]) => v.length > 1).map(([k, v]) => k + ' ' + v.join(','));
-      return { n: Object.keys(g).length, over, bat: ITEMS.cavebat_sig.desc, boss: ITEMS.voltaris_sig.desc }; });
+      return { n: Object.keys(g).length, over, bat: ITEMS.cavebat_sig.desc, boss: ITEMS.voltaris_sig.desc, bossPow: ITEMS.voltaris_sig.bc }; });
     t.ok(u.over.length === 0, `every sigil has a set of bonuses no other sigil has (${u.n} sets) ` + u.over.join('; '));
-    t.ok(/Life steal/.test(u.bat) && /Last Stand|Giant Slayer|Ambush/.test(u.boss), 'a bat sigil steals life; a boss sigil has a boss-only ability (' + u.bat + ' | ' + u.boss + ')');
+    t.ok(/Life steal/.test(u.bat) && u.bossPow === 'voltaris', 'a bat sigil steals life; a boss sigil has its own power (' + u.bat + ' | ' + u.bossPow + ')');
 
     // no sigil percentage above 8% (a Radiant twin 10%)
     const pct = await A.ev(() => { let n = 0, r = 0; for (const it of Object.values(ITEMS)) { if (it.type !== 'sigil') continue; for (const k of SIG_PCT_KEYS) { const v = it.b[k] || 0; if (it.radiant) r = Math.max(r, v); else n = Math.max(n, v); } } return { n, r }; });
