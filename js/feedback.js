@@ -72,12 +72,12 @@ document.addEventListener('keydown',ev=>{if(ev.target&&ev.target.id==='fbText'){
 .fbh{font-size:13px}.fbt{margin-top:2px;white-space:normal;overflow-wrap:anywhere}.fbb{display:flex;gap:6px;justify-content:flex-end;margin-top:4px}`;document.head.appendChild(st);}
 
 // (v2.3.88, user request) a chat-room style sign over her head, so everyone walking by knows what she is for
-const FB_SIGN=()=>fbT('💬 Feedback & ideas · talk to me!','💬 ติชม & เสนอไอเดีย · คุยกับฉันได้!');
+const FB_SIGN=['💬 Feedback & ideas · talk to me!','ติชม & เสนอไอเดีย · คุยกับฉันได้!']; // (v2.3.89, user request) both languages, always
 {const _dnFB=drawNpc;drawNpc=function(n){const r=_dnFB.apply(this,arguments);
-  if(n&&n.role==='feedback')try{const by=npcBody(n),x=n.x,y=by-84+Math.sin(now*2)*1.5;ctx.save();ctx.font='800 11px "Alegreya Sans",sans-serif';
-    const t=FB_SIGN(),w=ctx.measureText(t).width+18,bx=x-w/2;
-    ctx.fillStyle='rgba(0,0,0,.25)';ctx.beginPath();ctx.roundRect(bx+2,y+3,w,22,8);ctx.fill();
-    ctx.fillStyle='#fffbea';ctx.strokeStyle='#3a8a7a';ctx.lineWidth=2;ctx.beginPath();ctx.roundRect(bx,y,w,22,8);ctx.fill();ctx.stroke();
-    ctx.beginPath();ctx.moveTo(x-5,y+22);ctx.lineTo(x,y+30);ctx.lineTo(x+5,y+22);ctx.closePath();ctx.fill();ctx.stroke();ctx.fillRect(x-4,y+20,8,3);
-    ctx.textAlign='center';ctx.fillStyle='#1a3a34';ctx.fillText(t,x,y+15);ctx.restore();}catch(e){}
+  if(n&&n.role==='feedback')try{const by=npcBody(n),x=n.x,H=36,y=by-98+Math.sin(now*2)*1.5;ctx.save();ctx.font='800 11px "Alegreya Sans",sans-serif';
+    const w=Math.max(...FB_SIGN.map(t=>ctx.measureText(t).width))+18,bx=x-w/2;
+    ctx.fillStyle='rgba(0,0,0,.25)';ctx.beginPath();ctx.roundRect(bx+2,y+3,w,H,8);ctx.fill();
+    ctx.fillStyle='#fffbea';ctx.strokeStyle='#3a8a7a';ctx.lineWidth=2;ctx.beginPath();ctx.roundRect(bx,y,w,H,8);ctx.fill();ctx.stroke();
+    ctx.beginPath();ctx.moveTo(x-5,y+H);ctx.lineTo(x,y+H+8);ctx.lineTo(x+5,y+H);ctx.closePath();ctx.fill();ctx.stroke();ctx.fillRect(x-4,y+H-2,8,3);
+    ctx.textAlign='center';ctx.fillStyle='#1a3a34';ctx.fillText(FB_SIGN[0],x,y+15);ctx.fillStyle='#2a6a5a';ctx.fillText(FB_SIGN[1],x,y+29);ctx.restore();}catch(e){}
   return r;};}
