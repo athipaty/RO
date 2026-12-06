@@ -58,6 +58,15 @@ module.exports = async t => {
       reset(); aimStart('blink'); aimCast({ x: sx + 100, y: sy }); out.mj = awOut().mj; await until(() => !MV.jump);
       // a fake other player sees it
       const o = { z: zoneId, rx: 0, ry: 0 }; mvIn(o, {}); mvIn(o, { mj: [5, 10, 10, 90, 10, 250, 30, 0] }); out.oJ = !!o.mvJ;
+      // (v2.3.92) a leap goes over a tree, a dash stops at it; nothing goes over water, rock or a building
+      { let tr = null; const T = TILE;
+        for (let ty = 2; ty < Z.h - 2 && !tr; ty++) for (let tx = 3; tx < Z.w - 3; tx++) { if (Z.t[ty * Z.w + tx] !== 2) continue; const y = (ty + .5) * T, x0 = (tx - 1.5) * T, x1 = (tx + 2.5) * T;
+          if (canStand(x0, y, PR) && canStand(x1, y, PR) && Z.reach[ty * Z.w + tx + 2] && Z.reach[ty * Z.w + tx - 2]) { let ok = true; for (let x = x0; x <= x1; x += 4) if (!canStand(x, y, PR) && !mvTreeOnly(x, y, PR)) ok = false; if (ok) { tr = { x0, x1, y }; break; } } }
+        out.treeFound = !!tr;
+        if (tr) { const lp = mvLeapReach(tr.x0, tr.y, tr.x1, tr.y), da = mvReach(tr.x0, tr.y, tr.x1, tr.y); out.leapOver = lp.full; out.dashStop = !da.full; }
+        let hard = null; for (let ty = 2; ty < Z.h - 2 && !hard; ty++) for (let tx = 3; tx < Z.w - 3; tx++) { const v = Z.t[ty * Z.w + tx]; if (v !== 3 && v !== 4 && v !== 5) continue; const y = (ty + .5) * T, x0 = (tx - 1.5) * T;
+          if (canStand(x0, y, PR)) { hard = { x0, y }; break; } }
+        out.hardFound = !!hard; if (hard) { const lp = mvLeapReach(hard.x0, hard.y, hard.x0 + 4 * TILE, hard.y); out.hardStop = lp.x < hard.x0 + TILE + PR; } }
       // PvP reach is shorter
       out.range = SKILLS.blink.range; out.sameZone = zoneId === zone0;
       return out; });
@@ -77,6 +86,8 @@ module.exports = async t => {
     t.ok(Math.abs(r.leapX - 160) < 4 && r.leapH > 30 && r.leapHp, `Hammer Leap arcs (${Math.round(r.leapH)}px high) and slams`);
     t.ok(r.smash && r.raised, 'Hammer Leap raises the weapon in the air and smashes it down on landing');
     t.ok(Array.isArray(r.mj) && r.mj.length === 9 && r.oJ, 'others are told about the jump and draw it');
+    t.ok(r.treeFound && r.leapOver && r.dashStop, `a leap goes over a tree, a dash stops at it (${r.treeFound},${r.leapOver},${r.dashStop})`);
+    t.ok(!r.hardFound || r.hardStop, 'a leap does not go over water, rock or a building');
     t.ok(r.sameZone, 'still in the same map');
     t.ok(r.range === 200, 'Blink reaches 200px outside player fights');
     t.ok(!A.page.errors.length, 'no script errors ' + A.page.errors.join(' | '));

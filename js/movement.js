@@ -25,6 +25,15 @@ function mvReach(x0,y0,x1,y1){const d=Math.hypot(x1-x0,y1-y0),n=Math.max(1,Math.
   for(let k=1;k<=n;k++){const x=x0+(x1-x0)*k/n,y=y0+(y1-y0)*k/n;
     if(!canStand(x,y,PR)||!clearLine(bx,by,x,y))break;bx=x;by=y;}
   return {x:bx,y:by,full:Math.hypot(bx-x1,by-y1)<1};}
+// (v2.3.92, user request) a leap goes up and over trees; it still stops at buildings, walls, water, rocks and the map's edge,
+// and lands only where you can stand (and could walk to). Dashes and blinks keep using mvReach and stop at trees too.
+function mvTreeOnly(x,y,r){let tree=false;for(const [cx,cy] of [[x-r,y-r],[x+r,y-r],[x-r,y+r],[x+r,y+r]]){const tx=Math.floor(cx/TILE),ty=Math.floor(cy/TILE);
+  if(tx<0||ty<0||tx>=Z.w||ty>=Z.h)return false;const v=Z.t[ty*Z.w+tx];if(BLOCK[v]){if(v!==2)return false;tree=true;}}return tree;}
+const mvLandOk=(x,y)=>canStand(x,y,PR)&&(!Z.reach||Z.reach[Math.floor(y/TILE)*Z.w+Math.floor(x/TILE)]);
+function mvLeapReach(x0,y0,x1,y1){const d=Math.hypot(x1-x0,y1-y0),n=Math.max(1,Math.ceil(d/6));let bx=x0,by=y0;
+  for(let k=1;k<=n;k++){const x=x0+(x1-x0)*k/n,y=y0+(y1-y0)*k/n,stand=canStand(x,y,PR);
+    if(!stand&&!mvTreeOnly(x,y,PR))break;if(stand&&mvLandOk(x,y)){bx=x;by=y;}}
+  return {x:bx,y:by,full:Math.hypot(bx-x1,by-y1)<1};}
 // a point next to the target, on your side of it
 function mvBeside(t,gap){const dx=P.x-t.x,dy=P.y-t.y,d=Math.hypot(dx,dy)||1,k=mvSize(t)+PR+(gap||4);
   return {x:t.x+dx/d*k,y:t.y+dy/d*k};}
@@ -130,11 +139,11 @@ if(SKILLS.shieldcharge){const sk=SKILLS.shieldcharge,hit=sk.run,desc=sk.desc;mvR
 SKILLS.shadowhop={name:'Shadow Hop',max:5,col:'#c890a8',g:'⤴',sp:l=>16+l*2,cd:7,kind:'target',
   desc:l=>mvT(`Leap onto the target, strike for ${Math.round((2.4+l*.4)*100)}% ATK plus 1% per AGI (never misses), then leap back to where you were.`,
     `กระโจนใส่เป้าหมาย ฟัน ${Math.round((2.4+l*.4)*100)}% ATK บวก 1% ต่อ AGI ไม่มีวันพลาด แล้วกระโจนกลับที่เดิม`),
-  run:(l,t)=>{if(!t||t.dead)return;const home={x:P.x,y:P.y},b=mvBeside(t,0),r=mvReach(P.x,P.y,b.x,b.y);
+  run:(l,t)=>{if(!t||t.dead)return;const home={x:P.x,y:P.y},b=mvBeside(t,0),r=mvLeapReach(P.x,P.y,b.x,b.y);
     mvJump(r.x,r.y,{dur:.24,arc:28,swing:true,land:()=>{
       if(!t.dead&&Math.hypot(t.x-P.x,t.y-P.y)<=mvSize(t)+PR+34){if(typeof fxF==='function')fxF({k:'crescent',x:t.x,y:t.y,ang:-2.2,r:28,col:'#ffd0e0',dur:.22,h:mvSize(t)});
         dealPhys(t,2.4+l*.4+S.agi*.01,{sure:true});}
-      if(P.dead)return;const back=mvReach(P.x,P.y,home.x,home.y);
+      if(P.dead)return;const back=mvLeapReach(P.x,P.y,home.x,home.y);
       setTimeout(()=>{if(P&&!P.dead&&!MV.jump)mvJump(back.x,back.y,{dur:.26,arc:30,face:P.face});},70);}});}};
 mvRange(SKILLS.shadowhop,200,140);
 
@@ -167,7 +176,7 @@ SKILLS.backflip={name:'Backflip',max:5,col:'#a8d878',g:'↶',sp:l=>14+l,cd:7,kin
     `ยิงธนูหนึ่งดอก ${Math.round((1.6+l*.25)*100)}% ATK บวก 1% ต่อ DEX ไม่มีวันพลาด แล้วตีลังกาถอยหลังหนีเป้าหมาย ${90+l*6}px`),
   run:(l,t)=>{if(!t||t.dead)return;const face=typeof sface==='function'?sface(t.x-P.x,t.y-P.y):P.face;
     shoot(P,t,'arrow','#d8f0a8',()=>{if(!t.dead)dealPhys(t,1.6+l*.25+S.dex*.01,{sure:true});});mvSfx('bow');
-    const dx=P.x-t.x,dy=P.y-t.y,d=Math.hypot(dx,dy)||1,L=mvPvp()?70+l*4:90+l*6,r=mvReach(P.x,P.y,P.x+dx/d*L,P.y+dy/d*L);
+    const dx=P.x-t.x,dy=P.y-t.y,d=Math.hypot(dx,dy)||1,L=mvPvp()?70+l*4:90+l*6,r=mvLeapReach(P.x,P.y,P.x+dx/d*L,P.y+dy/d*L);
     mvJump(r.x,r.y,{dur:.3,arc:32,face});}};
 mvRange(SKILLS.backflip,260,200);
 
@@ -198,7 +207,7 @@ function guardSwapped(o,x,y,l){if(MV.jump)return;const r=mvReach(P.x,P.y,x,y);
 SKILLS.hammerleap={name:'Hammer Leap',max:5,col:'#e0a050',g:'⤒',sp:l=>22+l*2,cd:9,kind:'area',radius:90,
   desc:l=>mvT(`Leap to a spot up to ${SKILLS.hammerleap.range}px away (drag to aim, tap to leap at the target) and slam: ${Math.round((1.8+l*.3)*100)}% ATK plus 1% per STR to every monster within 90px, 25% chance to stun 1.2s.`,
     `กระโดดไปยังจุดที่ไกลสุด ${SKILLS.hammerleap.range}px (ลากเพื่อเล็ง แตะเพื่อกระโดดใส่เป้าหมาย) แล้วทุบ ${Math.round((1.8+l*.3)*100)}% ATK บวก 1% ต่อ STR ใส่มอนสเตอร์ทุกตัวในระยะ 90px โอกาส 25% ทำให้มึน 1.2 วินาที`),
-  run:(l,x,y)=>{const r=mvReach(P.x,P.y,x,y);
+  run:(l,x,y)=>{const r=mvLeapReach(P.x,P.y,x,y);
     mvJump(r.x,r.y,{dur:.38,arc:52,swing:true,land:()=>{
       if(typeof fxF==='function')fxF({k:'quake',x:P.x,y:P.y,r:90,col:'#8a6a40',dur:.5});fx.push({k:'ring',x:P.x,y:P.y,r:90,col:'#e0a050',t0:now,dur:.4});mvShake(.22);
       aoe(P.x,P.y,90,m=>dealPhys(m,1.8+l*.3+S.str*.01,{sure:true,ail:['stun',.25,1.2]}));}});}};
@@ -237,10 +246,10 @@ if(SKILLS.backstab){const sk=SKILLS.backstab,stab=sk.run,melee=sk.range||55;mvRa
   sk.run=function(l,t){if(!t||t.dead)return;const reach=mvSize(t)+PR+melee;
     if(Math.hypot(t.x-P.x,t.y-P.y)<=reach)return stab.call(this,l,t);
     const home={x:P.x,y:P.y},dx=t.x-P.x,dy=t.y-P.y,d=Math.hypot(dx,dy)||1,k=mvSize(t)+PR+2,b={x:t.x+dx/d*k,y:t.y+dy/d*k};
-    let r=mvReach(P.x,P.y,b.x,b.y);if(!r.full){const s=mvBeside(t,0);r=mvReach(P.x,P.y,s.x,s.y);}const me=this;
+    let r=mvLeapReach(P.x,P.y,b.x,b.y);if(!r.full){const s=mvBeside(t,0);r=mvLeapReach(P.x,P.y,s.x,s.y);}const me=this;
     mvJump(r.x,r.y,{dur:.24,arc:28,swing:true,land:()=>{if(!t.dead&&Math.hypot(t.x-P.x,t.y-P.y)<=reach+20)stab.call(me,l,t);
       if(P.auto)return; // auto hunting stays in the fight
-      const back=mvReach(P.x,P.y,home.x,home.y);setTimeout(()=>{if(P&&!P.dead&&!MV.jump)mvJump(back.x,back.y,{dur:.26,arc:30,face:P.face});},70);}});};
+      const back=mvLeapReach(P.x,P.y,home.x,home.y);setTimeout(()=>{if(P&&!P.dead&&!MV.jump)mvJump(back.x,back.y,{dur:.26,arc:30,face:P.face});},70);}});};
   mvmAdd('backstab','From farther away it leaps behind the target (up to 200px), strikes and leaps back out.','ถ้าอยู่ไกล จะกระโดดไปด้านหลังเป้าหมาย (ไกลสุด 200px) แทง แล้วกระโดดกลับ');}
 // Smoke Step
 if(SKILLS.smokestep){const sk=SKILLS.smokestep,hide=sk.run;
@@ -263,7 +272,7 @@ if(SKILLS.frostnova){const sk=SKILLS.frostnova,nova=sk.run;
 if(SKILLS.hawkeye){const sk=SKILLS.hawkeye,eye=sk.run;
   sk.run=function(l){const r=eye.apply(this,arguments);try{const t=P.target&&!P.target.dead&&Math.hypot(P.target.x-P.x,P.target.y-P.y)<280?P.target:mvmNear(260);
       if(t){const face=typeof sface==='function'?sface(t.x-P.x,t.y-P.y):P.face;shoot(P,t,'arrow','#d8f0a8',()=>{if(!t.dead)dealPhys(t,1.6+l*.12+S.dex*.01,{sure:true});});mvSfx('bow');
-        const dx=P.x-t.x,dy=P.y-t.y,d=Math.hypot(dx,dy)||1,L=mvPvp()?80:110,to=mvReach(P.x,P.y,P.x+dx/d*L,P.y+dy/d*L);mvJump(to.x,to.y,{dur:.3,arc:32,face});}}catch(e){}return r;};
+        const dx=P.x-t.x,dy=P.y-t.y,d=Math.hypot(dx,dy)||1,L=mvPvp()?80:110,to=mvLeapReach(P.x,P.y,P.x+dx/d*L,P.y+dy/d*L);mvJump(to.x,to.y,{dur:.3,arc:32,face});}}catch(e){}return r;};
   mvmAdd('hawkeye',`Also fires one arrow at the nearest monster (${'{a}'}% ATK) and flips you 110px back from it.`,'และยิงธนูหนึ่งดอกใส่มอนสเตอร์ที่ใกล้ที่สุด แล้วตีลังกาถอยหลัง 110px');
   {const d=sk.desc;sk.desc=function(l){return d.apply(this,arguments).replace('{a}',Math.round((1.6+(l||1)*.12)*100)+'% plus 1% per DEX');};}}
 // Purify
@@ -277,7 +286,7 @@ if(SKILLS.purify){const sk=SKILLS.purify,cure=sk.run;
 // Anvil Drop
 if(SKILLS.anvildrop){const sk=SKILLS.anvildrop,drop=sk.run;
   sk.run=function(l,x,y){const me=this,a=arguments;if(typeof x!=='number'||Math.hypot(x-P.x,y-P.y)<40)return drop.apply(me,a);
-    const r=mvReach(P.x,P.y,x,y);mvJump(r.x,r.y,{dur:.36,arc:50,swing:true,land:()=>drop.call(me,l,r.x,r.y)});};
+    const r=mvLeapReach(P.x,P.y,x,y);mvJump(r.x,r.y,{dur:.36,arc:50,swing:true,land:()=>drop.call(me,l,r.x,r.y)});};
   mvmAdd('anvildrop','You leap onto the spot (up to 200px) and bring it down as you land.','คุณกระโดดไปยังจุดนั้น (ไกลสุด 200px) แล้วทุบทั่งลงตอนลงพื้น');}
 if(mvTh()){Object.assign(SKILLS.shadowhop,{name:'กระโดดเงา'});SKILLS.shadowswap.name='สลับเงา';SKILLS.blink.name='วาร์ปพริบตา';SKILLS.backflip.name='ตีลังกาหลัง';
   SKILLS.guardswap.name='สลับพิทักษ์';SKILLS.hammerleap.name='ค้อนกระโดด';}
