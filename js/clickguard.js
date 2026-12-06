@@ -1,0 +1,26 @@
+"use strict";
+/* ================= no accidental second sell (v2.3.93, user request) =================
+   After you sell (or use, drop, buy...) something, the list redraws and the next item slides up into the same spot.
+   A quick second tap (or a double tap) then hit that next item by mistake. Now, for a short moment after any button in
+   a window, a tap on the same kind of button (sell, use, drop, buy...) in the same place in the list is ignored if it is now on a
+   different thing: that is the
+   next item that slid up, not one you picked. (The list moves a little when it redraws, so where you tapped does not tell.) Tapping the same
+   thing again (selling one more from the same stack, + / − on an amount) still works at once, and so does tapping
+   anywhere else. Works for every window, since they all use the same buttons (data-act). */
+const CG={t:-1e9,slot:-1,sig:'',act:''};
+const CG_MS=600;
+const cgRow=b=>b.closest('.row, .cxcard, .bxcard, .fbn, .fbr, li, tr, .slot, .invcell, [data-item]')||b.parentElement||b;
+// which place in its list the row is (the 3rd row stays the 3rd row when the list redraws)
+const cgSlot=b=>{const r=cgRow(b),p=r.parentNode;return p?Array.prototype.indexOf.call(p.children,r):-1;};
+function cgSig(b){const row=cgRow(b);
+  // the thing in that spot, without numbers (a stack count or an amount going down is still the same thing)
+  return (b.dataset.act||'')+'|'+String(row.textContent||'').replace(/[\d.,×x%]+/g,'').replace(/\s+/g,' ').trim().slice(0,120);}
+panel.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.closest('[data-act]');if(!b||b.disabled)return;
+  const a=b.dataset.act;if(a==='close')return;
+  const slot=cgSlot(b),sig=cgSig(b),t=performance.now();
+  // the same kind of button (sell after sell, use after use), in the same place in the list, now on a different thing,
+  // too soon to be on purpose. Fast taps on other rows (+STR then +AGI) are fine.
+  if(t-CG.t<CG_MS&&a===CG.act&&slot===CG.slot&&sig!==CG.sig){ev.stopImmediatePropagation();ev.preventDefault();
+    b.classList.add('cgHold');setTimeout(()=>b.classList.remove('cgHold'),250);return;}
+  CG.t=t;CG.slot=slot;CG.sig=sig;CG.act=a;},true);
+{const st=document.createElement('style');st.textContent='.cgHold{animation:cgHold .25s}@keyframes cgHold{0%,100%{transform:none}30%{transform:translateX(-2px)}70%{transform:translateX(2px)}}';document.head.appendChild(st);}
