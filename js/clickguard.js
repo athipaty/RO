@@ -7,7 +7,7 @@
    next item that slid up, not one you picked. (The list moves a little when it redraws, so where you tapped does not tell.) Tapping the same
    thing again (selling one more from the same stack, + / − on an amount) still works at once, and so does tapping
    anywhere else. Works for every window, since they all use the same buttons (data-act). */
-const CG={t:-1e9,slot:-1,sig:'',act:''};
+const CG={t:-1e9,slot:-1,sig:'',act:'',block:0};
 const CG_MS=600;
 const cgRow=b=>b.closest('.row, .cxcard, .bxcard, .fbn, .fbr, li, tr, .slot, .invcell, [data-item]')||b.parentElement||b;
 // which place in its list the row is (the 3rd row stays the 3rd row when the list redraws)
@@ -18,9 +18,16 @@ function cgSig(b){const row=cgRow(b);
 panel.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.closest('[data-act]');if(!b||b.disabled)return;
   const a=b.dataset.act;if(a==='close')return;
   const slot=cgSlot(b),sig=cgSig(b),t=performance.now();
+  // (phones) a box that sat over the list just closed: the next tap fell through it onto the list
+  if(t<CG.block){ev.stopImmediatePropagation();ev.preventDefault();return;}
   // the same kind of button (sell after sell, use after use), in the same place in the list, now on a different thing,
   // too soon to be on purpose. Fast taps on other rows (+STR then +AGI) are fine.
   if(t-CG.t<CG_MS&&a===CG.act&&slot===CG.slot&&sig!==CG.sig){ev.stopImmediatePropagation();ev.preventDefault();
     b.classList.add('cgHold');setTimeout(()=>b.classList.remove('cgHold'),250);return;}
   CG.t=t;CG.slot=slot;CG.sig=sig;CG.act=a;},true);
+// (v2.3.94, user request: phones) the "how many?" box and the "Sell this?" box sit over the list; when they close, a
+// quick second tap (or a double tap) fell through onto the list underneath and sold the next item. The list now waits a
+// moment after either box closes.
+const CG_BOX={qtyClose:()=>typeof QTY!=='undefined'&&QTY.el,sbClose:()=>typeof SB!=='undefined'&&SB.el};
+for(const fn in CG_BOX){if(typeof window[fn]!=='function')continue;const o=window[fn];window[fn]=function(){const el=CG_BOX[fn]();if(el&&!el.hidden)CG.block=performance.now()+450; /* only when it was really showing */return o.apply(this,arguments);};}
 {const st=document.createElement('style');st.textContent='.cgHold{animation:cgHold .25s}@keyframes cgHold{0%,100%{transform:none}30%{transform:translateX(-2px)}70%{transform:translateX(2px)}}';document.head.appendChild(st);}

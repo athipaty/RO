@@ -10,20 +10,20 @@ module.exports = async t => {
       enterZone('town'); await sleep(200); P.gold = 10000; const shop = Z.npcs.find(n => n.role === 'shop'); P.x = shop.x + 30; P.y = shop.y + 30; openNpc(shop);
       // buy 7 Red Tonics
       const red0 = (invFind('red') || {}).n || 0, price = ITEMS.red.price; btn('buy', 'red').click(); out.buyBox = !!document.querySelector('#qtyPick:not([hidden])');
-      out.buyTotal = document.querySelector('#qtyPick .qtotal').textContent; pick(7);
+      out.buyTotal = document.querySelector('#qtyPick .qtotal').textContent; pick(7); await sleep(500);
       out.bought = (invFind('red') || {}).n === red0 + 7 && P.gold === 10000 - price * 7;
       // sell 3 of 10 Sap Drops
       P.inv = P.inv.filter(e => e.id !== 'sap'); giveItem('sap', 10); shopTab = 'sell'; shopCat = 'etc'; refreshPanel(); await sleep(50);
-      const g0 = P.gold, si = P.inv.findIndex(e => e.id === 'sap'); btn('sell', si).click(); pick(3);
+      const g0 = P.gold, si = P.inv.findIndex(e => e.id === 'sap'); btn('sell', si).click(); pick(3); await sleep(500);
       out.sold = invFind('sap').n === 7 && P.gold === g0 + sellValue('sap') * 3;
       // one sword sells with one tap (no box)
       giveItem('sword', 1); refreshPanel(); shopCat = 'equip'; refreshPanel(); const sw = P.inv.findIndex(e => e.id === 'sword'); const g1 = P.gold; btn('sell', sw).click();
       out.gearOneTap = !document.querySelector('#qtyPick:not([hidden])') && P.gold > g1 && !P.inv.some(e => e.id === 'sword');
       closePanel();
       // store 4 of the 7 sap, then take 2 back
-      openPanel('storage'); await sleep(50); btn('store', P.inv.findIndex(e => e.id === 'sap')).click(); pick(4); await sleep(100);
+      openPanel('storage'); await sleep(50); btn('store', P.inv.findIndex(e => e.id === 'sap')).click(); pick(4); await sleep(500);
       const st = P.storage.find(e => e.id === 'sap'); out.stored = st && st.n === 4 && invFind('sap').n === 3;
-      refreshPanel(); btn('take', P.storage.indexOf(st)).click(); pick(2); await sleep(100);
+      refreshPanel(); btn('take', P.storage.indexOf(st)).click(); pick(2); await sleep(500);
       const st2 = P.storage.find(e => e.id === 'sap'); out.taken = st2 && st2.n === 2 && invFind('sap').n === 5;
       closePanel();
       // pushcart: Keep one twice and Take one, with no how-many box; Keep all / Take all move the whole stack

@@ -22,11 +22,19 @@ module.exports = async t => {
       P.inv = g3.map((id, i) => ({ id, uid: 7100 + i })); await sleep(700); refreshPanel(); await sleep(50);
       document.querySelectorAll('#panel [data-act="sell"]')[1].click(); await sleep(30); document.querySelectorAll('#panel [data-act="sell"]')[0].click(); await sleep(30);
       out.otherRow = P.inv.map(e => e.id).join(',') === g3[2];
+      // (phones) the "how many?" box closes and the next tap falls through onto the list: ignored for a moment
+      const loot = Object.keys(ITEMS).filter(id => ITEMS[id].type === 'etc' && !ITEMS[id].keep && ITEMS[id].price > 0).slice(0, 2);
+      P.inv = [{ id: loot[0], n: 5 }, { id: loot[1], n: 3 }]; shopCat = 'etc'; await sleep(700); refreshPanel(); await sleep(50);
+      document.querySelector('#panel [data-act="sell"]').click(); await sleep(50);
+      const ok = document.querySelector('[data-q="ok"]'); out.box = !!ok; ok && ok.click(); await sleep(20);
+      document.querySelector('#panel [data-act="sell"]') && document.querySelector('#panel [data-act="sell"]').click(); await sleep(50);
+      out.fall = P.inv.map(e => e.id + ':' + e.n).join(',') === loot[1] + ':3' && !(document.querySelector('[data-q="ok"]') && document.querySelector('[data-q="ok"]').offsetParent);
       out.gear = gear;
       return out; });
     t.ok(r.afterFirst === r.gear[1], `the first tap sells the first item (${r.start} -> ${r.afterFirst})`);
     t.ok(r.afterQuick === r.gear[1], `a quick second tap does not sell the item that slid up (${r.afterQuick}) ${r.g1} ${r.g2}`);
     t.ok(r.afterWait === '', `a deliberate tap a moment later still sells it (${r.afterWait})`);
+    t.ok(r.box && r.fall, 'on a phone, a tap right after the "how many?" box closes does not fall through onto the next item');
     t.ok(r.otherRow, 'a fast tap on a different row still works');
     t.ok(!A.page.errors.length, 'no script errors ' + A.page.errors.join(' | '));
   } finally { await A.close(); }
