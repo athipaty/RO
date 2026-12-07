@@ -1,0 +1,7 @@
+{
+  "name": "sigilheart-site",
+  "private": true,
+  "description": "Builds the live site: node tools/build.js packs the game's scripts into one file (Vercel runs it on every deploy)",
+  "scripts": { "build": "node tools/build.js" },
+  "devDependencies": { "esbuild": "0.24.2" }
+}

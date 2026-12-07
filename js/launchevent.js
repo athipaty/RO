@@ -25,7 +25,7 @@ if(typeof SAVE_EXTRA!=='undefined')SAVE_EXTRA.push('launchGift');
 
 /* ---- 2. the launch gift ---- */
 ITEMS.sigilcrown={name:'Sigilheart Crown',type:'head',def:3,b:{str:2,agi:2,vit:2,int:2,dex:2,luk:2},price:500,lv:1,slots:1,col:'#e0213f',g:'^',keep:true,
-  desc:'Launch gift, January 2027: thank you for being here from day one! All stats +2. Its look is also unlocked at the Dye & Wardrobe.'};
+  desc:leTh()?'ของขวัญฉลองเปิดตัว มกราคม 2027: ขอบคุณที่อยู่กับเราตั้งแต่วันแรก! ค่าสถานะทั้งหมด +2 และปลดล็อกรูปลักษณ์ที่ร้านย้อมสีและตู้เสื้อผ้าด้วย':'Launch gift, January 2027: thank you for being here from day one! All stats +2. Its look is also unlocked at the Dye & Wardrobe.'};
 if(typeof HAT_ART!=='undefined')HAT_ART.sigilcrown=function(c,x,hy,f){
   // gold crown with three points
   c.fillStyle='#f2b443';c.beginPath();c.moveTo(x-10,hy-5);c.lineTo(x-11.5,hy-15);c.lineTo(x-5.5,hy-10.5);c.lineTo(x,hy-18);c.lineTo(x+5.5,hy-10.5);c.lineTo(x+11.5,hy-15);c.lineTo(x+10,hy-5);c.closePath();c.fill();c.stroke();
