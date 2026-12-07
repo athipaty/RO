@@ -38,6 +38,10 @@ if(typeof NPC_PANELS!=='undefined'&&!NPC_PANELS.includes('news'))NPC_PANELS.push
 
 /* ---- the arch: drawn with the near (south) gate tower, live so the ticker moves ---- */
 const GN_STONE='#e4dccb',GN_STONER='#c4baa6',GN_GOLD='#e8c25a',GN_OL='#3a2716';
+// the roof of a gate tower (the same shape as js/capbldg.js cbGateTower draws)
+function gnTowerRoof(b){const W=CB_WALL,P=TB_P,X0=b.x*TILE,Y0=b.y*TILE,X1=(b.x+b.w)*TILE,Y1=(b.y+b.h)*TILE,x0=X0+6,x1=X1-6,y0=Y0+6,y1=Y1-6,H=104;
+  const ap=P((x0+x1)/2,(y0+y1)/2,H+42);poly([P(x0-4,y1+4,H),P(x1+4,y1+4,H),ap],W.roof,TB_OL);poly([P(x1+4,y1+4,H),P(x1+4,y0-4,H),ap],shade(W.roof,-25),TB_OL);
+  ctx.fillStyle=W.gold;ctx.beginPath();ctx.arc(ap.x,ap.y-3,3,0,7);ctx.fill();}
 function gnArch(b){const P=TB_P,c=ctx,T=TILE,x0=b.x*T+10,x1=(b.x+b.w)*T-10,yN=(b.y-4)*T-4,yS=b.y*T+6,L=yS-yN,h0=84,h1=102;
   const R=(u,h)=>P(x1,yS-u,h),TOP=(x,u)=>P(x,yS-u,h1);
   // the beam: its outer face and its top (the rest is hidden by the towers)
@@ -54,6 +58,8 @@ function gnArch(b){const P=TB_P,c=ctx,T=TILE,x0=b.x*T+10,x1=(b.x+b.w)*T-10,yN=(b
     c.fillStyle='#3a2a1a';c.beginPath();c.roundRect(p.x-4.5,p.y,9,12,2);c.fill();const fl=.75+.25*Math.sin(now*9+u);
     c.fillStyle=`rgba(255,${Math.round(190+40*fl)},90,${fl})`;c.beginPath();c.roundRect(p.x-3,p.y+2,6,8,1.5);c.fill();
     const gl=c.createRadialGradient(p.x,p.y+6,1,p.x,p.y+6,18);gl.addColorStop(0,'rgba(255,210,110,.35)');gl.addColorStop(1,'rgba(255,210,110,0)');c.fillStyle=gl;c.fillRect(p.x-18,p.y-12,36,36);}
+  // (v2.3.111, user report) the far tower's roof goes back on top of the beam's end, which used to cover it
+  try{gnTowerRoof(b);const nb=Z.buildings.find(o=>o.kind==='gatetower'&&o.up&&o.x===b.x);if(nb)gnTowerRoof(nb);}catch(e){}
   // the board on top: the city's name, and the news ticker under it
   const bh0=h1,bh1=h1+44,m=6;c.save();const o=P(x1+1,yS,0);c.transform(ISO,-ISO/2,0,1,o.x,o.y); // now (u, -h) on the outer face
   for(const u of [m+8,L-m-8]){c.fillStyle='#5a3a1c';c.fillRect(u-2,-bh0-4,4,4);}
