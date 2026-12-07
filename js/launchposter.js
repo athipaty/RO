@@ -82,45 +82,40 @@ const LPA={key:'',c:null};
 // (v2.3.101, user request) the cast fights: frame fi of a looping attack (the warrior leaps and slashes, the archer looses, the mage casts)
 // (v2.3.104, user request) no characters: the whole board is the launch - the title, Google Play, the date and the countdown, big
 function lpAdvert(){const key=new Date().toDateString()+'|'+lpT('en','th');if(LPA.key===key&&LPA.c)return LPA.c;
-  const W=400,H=200,c=document.createElement('canvas');c.width=W*2;c.height=H*2;const g=c.getContext('2d');g.scale(2,2);const OL='#2a1c14',cx=W/2;
+  const W=400,H=200,c=document.createElement('canvas');c.width=W*3;c.height=H*3;const g=c.getContext('2d');g.scale(3,3);const OL='#2a1c14',cx=W/2;
   const txt=(s,x,y,font,fill,line,lw)=>{g.font=font;g.textAlign='center';g.textBaseline='middle';if(line){g.lineJoin='round';g.strokeStyle=line;g.lineWidth=lw||5;g.strokeText(s,x,y);}g.fillStyle=fill;g.fillText(s,x,y);};
   const star=(x,y,r,col)=>{g.fillStyle=col;g.beginPath();for(let k=0;k<10;k++){const a=k*Math.PI/5-Math.PI/2,rr=k%2?r*.45:r;g.lineTo(x+Math.cos(a)*rr,y+Math.sin(a)*rr);}g.closePath();g.fill();};
-  // night-to-sunrise sky with rays from the middle
-  {const sk=g.createLinearGradient(0,0,0,H);sk.addColorStop(0,'#1c2a6a');sk.addColorStop(.55,'#5a4aa8');sk.addColorStop(.9,'#ff8a5a');sk.addColorStop(1,'#ffc27a');g.fillStyle=sk;g.fillRect(0,0,W,H);
-    g.save();g.translate(cx,H+20);for(let k=0;k<20;k++){g.rotate(Math.PI/10);g.fillStyle=k%2?'rgba(255,240,200,.09)':'rgba(255,255,255,.04)';g.beginPath();g.moveTo(0,0);g.lineTo(-34,-300);g.lineTo(34,-300);g.closePath();g.fill();}g.restore();
-    for(let k=0;k<60;k++){const x=(k*67)%W,y=(k*41)%120;g.fillStyle=`rgba(255,255,255,${.25+(k%3)*.2})`;g.beginPath();g.arc(x,y,k%5?0.8:1.5,0,7);g.fill();}
-    for(let k=0;k<30;k++){const x=(k*53+11)%W,y=6+(k*37)%H;if(Math.abs(x-cx)<120&&y>60)continue;g.save();g.translate(x,y);g.rotate(k);g.fillStyle=['#ffd84a','#ff6a7a','#6ad0ff','#8aff9a','#d8a0ff'][k%5];g.fillRect(-3.5,-1.3,7,2.6);g.restore();}}
+  // (v2.3.105, user: make it clearer) a calm, dark background so the words stand out; only a few small sparkles at the edges
+  {const sk=g.createLinearGradient(0,0,0,H);sk.addColorStop(0,'#16204e');sk.addColorStop(1,'#2e2468');g.fillStyle=sk;g.fillRect(0,0,W,H);
+    for(const [x,y,r] of [[18,20,5],[382,24,5],[22,180,4],[378,178,4],[40,100,3],[360,100,3]])star(x,y,r,'#ffe27a');}
   // the title
-  {g.save();g.shadowColor='rgba(0,0,0,.5)';g.shadowBlur=8;txt('EMBERVALE',cx,32,'900 36px "Alegreya Sans",Georgia,serif','#ffe27a',OL,7);g.restore();
-    const tg=g.createLinearGradient(0,16,0,48);tg.addColorStop(0,'#fff6c8');tg.addColorStop(1,'#ffb84a');txt('EMBERVALE',cx,32,'900 36px "Alegreya Sans",Georgia,serif',tg);
-    star(cx-128,26,7,'#fff6c8');star(cx+128,30,6,'#fff6c8');}
+  {txt('EMBERVALE',cx,32,'900 38px "Alegreya Sans",Georgia,serif','#ffe27a',OL,6);
+    const tg=g.createLinearGradient(0,16,0,48);tg.addColorStop(0,'#fff6c8');tg.addColorStop(1,'#ffb84a');txt('EMBERVALE',cx,32,'900 38px "Alegreya Sans",Georgia,serif',tg);}
   // Google Play
   {const y=74,w=200,x=cx-w/2;g.fillStyle='rgba(10,10,20,.88)';g.strokeStyle='#fff';g.lineWidth=2;g.beginPath();g.roundRect(x,y-18,w,36,10);g.fill();g.stroke();
     g.save();g.translate(x+24,y);g.beginPath();g.moveTo(-9,-12);g.lineTo(10,0);g.lineTo(-9,12);g.closePath();const pg=g.createLinearGradient(-9,-12,10,12);pg.addColorStop(0,'#34c46a');pg.addColorStop(.5,'#3a8cff');pg.addColorStop(1,'#ff5a5a');g.fillStyle=pg;g.fill();
     g.fillStyle='rgba(255,255,255,.35)';g.beginPath();g.moveTo(-9,-12);g.lineTo(10,0);g.lineTo(-9,0);g.closePath();g.fill();g.restore();
-    txt(lpT('COMING TO','เตรียมพบบน'),x+112,y-8,'700 9px Inter,sans-serif','#cfd6e8');txt('Google Play',x+112,y+7,'800 18px Inter,sans-serif','#fff');}
+    txt('Google Play',x+112,y+1,'800 22px Inter,sans-serif','#fff');}
   // the date, big on a ribbon
   {const y=124,w=270;g.fillStyle='#8a1a28';for(const s of [-1,1]){g.beginPath();g.moveTo(cx+s*(w/2-10),y-14);g.lineTo(cx+s*(w/2+22),y-10);g.lineTo(cx+s*(w/2+10),y+6);g.lineTo(cx+s*(w/2+22),y+22);g.lineTo(cx+s*(w/2-10),y+18);g.closePath();g.fill();}
     const rg=g.createLinearGradient(0,y-24,0,y+24);rg.addColorStop(0,'#ff5a6a');rg.addColorStop(1,'#c82a3a');g.fillStyle=rg;g.strokeStyle=OL;g.lineWidth=2;g.beginPath();g.roundRect(cx-w/2,y-24,w,48,9);g.fill();g.stroke();
     g.fillStyle='rgba(255,255,255,.18)';g.beginPath();g.roundRect(cx-w/2+4,y-21,w-8,14,6);g.fill();
     txt(lpT('9 JANUARY 2027','9 มกราคม 2570'),cx,y+1,'900 30px "Alegreya Sans",Georgia,serif','#fff6e0','#5a0a14',5);}
   // the countdown
-  {const s=lpCount(),y=174;g.font='900 18px Inter,sans-serif';const w=g.measureText(s).width+40;g.fillStyle='#fffbea';g.strokeStyle=OL;g.lineWidth=2;g.beginPath();g.roundRect(cx-w/2,y-16,w,32,16);g.fill();g.stroke();
-    txt(s,cx,y+1,'900 18px Inter,sans-serif','#c82a3a');star(cx-w/2-12,y-8,7,'#ffe27a');star(cx+w/2+12,y+7,6,'#ffe27a');}
+  {const s=lpCount(),y=172;g.font='900 21px Inter,sans-serif';const w=g.measureText(s).width+40;g.fillStyle='#fffbea';g.strokeStyle=OL;g.lineWidth=2;g.beginPath();g.roundRect(cx-w/2,y-18,w,36,18);g.fill();g.stroke();
+    txt(s,cx,y+1,'900 21px Inter,sans-serif','#c82a3a');}
   g.strokeStyle='#e8c25a';g.lineWidth=5;g.strokeRect(2.5,2.5,W-5,H-5);g.strokeStyle=OL;g.lineWidth=2;g.strokeRect(0.5,0.5,W-1,H-1);
   LPA.key=key;LPA.c=c;return c;}
 // the billboard on the arch: two iron posts up from the arch, a wide wooden frame with the advert, lamps and a shine
-function lpArchAd(b){const P=TB_P,c=ctx,T=TILE,x1=(b.x+b.w)*T-10,yN=(b.y-4)*T-4,yS=b.y*T+6,L=yS-yN,ext=40,AW=L+2*ext,AH=Math.round(AW*.5),hb=180,ht=hb+AH;
+function lpArchAd(b){const P=TB_P,c=ctx,T=TILE,x1=(b.x+b.w)*T-10,yN=(b.y-4)*T-4,yS=b.y*T+6,L=yS-yN,ext=56,AW=L+2*ext,AH=Math.round(AW*.5),hb=180,ht=hb+AH;
   c.save();const o=P(x1+1,yS,0);c.transform(ISO,-ISO/2,0,1,o.x,o.y); // (u, -h) on the arch's outer face
   for(const u of [22,L-22]){c.fillStyle='#3a3030';c.fillRect(u-3,-hb-2,6,hb-140+4);c.fillStyle='#5a4e4e';c.fillRect(u-3,-hb-2,2,hb-140+4);c.fillStyle='#3a3030';c.fillRect(u-7,-hb+6,14,3);}
   const u0=-ext;c.fillStyle='rgba(0,0,0,.28)';c.fillRect(u0+4,-ht+4,AW,AH);
   c.fillStyle='#6a4426';c.strokeStyle=GN_OL;c.lineWidth=2;c.beginPath();c.roundRect(u0-6,-ht-6,AW+12,AH+12,5);c.fill();c.stroke();
-  try{c.drawImage(lpAdvert(),u0,-ht,AW,AH);}catch(e){}
-  {const ph=(now*.3)%1;if(ph<.3){const sx=u0+(ph/.3)*(AW+60)-30;c.save();c.beginPath();c.rect(u0,-ht,AW,AH);c.clip();const sg=c.createLinearGradient(sx-16,0,sx+16,0);
-    sg.addColorStop(0,'rgba(255,255,255,0)');sg.addColorStop(.5,'rgba(255,255,255,.32)');sg.addColorStop(1,'rgba(255,255,255,0)');c.fillStyle=sg;c.fillRect(sx-16,-ht,32,AH);c.restore();}}
-  // lamps along the top, glowing down over the picture
+  try{c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';c.drawImage(lpAdvert(),u0,-ht,AW,AH);}catch(e){}
+  // lamps along the top (no glow over the words, so they stay clear)
   for(const u of [u0+AW*.2,u0+AW*.5,u0+AW*.8]){c.strokeStyle=GN_OL;c.lineWidth=1.6;c.beginPath();c.moveTo(u,-ht-6);c.lineTo(u,-ht-14);c.stroke();c.fillStyle='#3a3a3a';c.beginPath();c.roundRect(u-6,-ht-17,12,6,2);c.fill();
-    const gl=c.createLinearGradient(0,-ht-11,0,-ht+50);gl.addColorStop(0,'rgba(255,240,180,.3)');gl.addColorStop(1,'rgba(255,240,180,0)');c.fillStyle=gl;c.beginPath();c.moveTo(u-5,-ht-11);c.lineTo(u+5,-ht-11);c.lineTo(u+26,-ht+50);c.lineTo(u-26,-ht+50);c.closePath();c.fill();}
+    c.fillStyle='#ffe8a0';c.beginPath();c.arc(u,-ht-10,2,0,7);c.fill();}
   // flags on the corners
   for(const [u,col] of [[u0-4,'#a8283a'],[u0+AW+4,'#2a4a8a']]){c.strokeStyle='#5a3a1c';c.lineWidth=1.6;c.beginPath();c.moveTo(u,-ht-6);c.lineTo(u,-ht-26);c.stroke();
     const wv=Math.sin(now*4+u)*2.5;c.fillStyle=col;c.beginPath();c.moveTo(u,-ht-26);c.quadraticCurveTo(u+8,-ht-25+wv,u+15,-ht-22);c.lineTo(u,-ht-17);c.closePath();c.fill();}
