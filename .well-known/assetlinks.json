@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.sigilheart.game",
+      "sha256_cert_fingerprints": [
+        "F9:B9:EC:81:2F:99:B3:E2:C4:5B:30:CE:10:22:78:5C:9B:51:25:A8:8A:D7:1F:2C:9A:FB:50:71:81:16:35:F1"
+      ]
+    }
+  }
+]
