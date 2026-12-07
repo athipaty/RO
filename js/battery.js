@@ -7,7 +7,10 @@
    clock by the real time that passed), and boss fights always get 60.
    window.__pwrForce: 'phone' or 'off' (tests). PWR.runs counts the frames actually drawn. */
 const PWR={idle:false,due:0,lastInput:performance.now(),lastMove:0,px:NaN,py:NaN,runs:0};
-const pwrOn=()=>window.__pwrForce==='off'?false:(window.__pwrForce==='phone'||window.PWR_PHONE);
+const pwrOn=()=>window.__pwrForce==='off'?false:((window.__pwrForce==='phone'||window.PWR_PHONE)&&!(typeof SETS!=='undefined'&&SETS.battery===false));
+// (v2.3.125) Settings > Battery saver: on by default on phones; off gives the screen's full frame rate and sharpness
+function pwrApply(){window.PWR_DPR=window.PWR_PHONE&&SETS.battery!==false?1.5:2;PWR.due=0;PWR.idle=false;
+  if(typeof bsApply==='function')bsApply();else if(typeof resize==='function')resize();}
 function pwrIdle(ts){
   if(typeof running==='undefined'||!running)return ts-PWR.lastInput>3000;  // the title and hero screens
   if(typeof BS!=='undefined'&&BS.bossOn)return false;

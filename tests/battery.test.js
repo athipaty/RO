@@ -24,13 +24,22 @@ module.exports = async t => {
     t.ok(fight === false, 'with effects on screen it never slows down');
     // 1.5x on phones, full quality for name pictures
     const dpr = await g.ev(() => { Object.defineProperty(window, 'devicePixelRatio', { get: () => 3, configurable: true }); const o = window.PWR_DPR; window.PWR_DPR = 1.5;
-      const r = { world: bsMaxDPR(), pics: bsMaxDPR(true) }; window.PWR_DPR = o; return r; });
+      const r = { world: bsMaxDPR(), pics: bsMaxDPR(true) }; window.PWR_DPR = o; delete window.devicePixelRatio; return r; });
     t.ok(dpr.world === 1.5 && dpr.pics === 2, 'phones draw the world at 1.5x, pictures of names at 2x ' + JSON.stringify(dpr));
     // background: UI timers rest, connection timers keep going
     const bg = await g.ev(() => new Promise(res => { let ui = 0, net = 0; const a = setInterval(() => { ui++; }, 50), b = setInterval(function () { if (typeof SOCK !== 'undefined') net++; else net++; }, 50);
       Object.defineProperty(document, 'hidden', { get: () => true, configurable: true });
       setTimeout(() => { delete document.hidden; clearInterval(a); clearInterval(b); res({ ui, net }); }, 400); }));
     t.ok(bg.ui === 0 && bg.net > 3, 'in the background UI timers rest and connection timers keep running ' + JSON.stringify(bg));
+    // Settings > Battery saver: shown on phones, on by default; off gives full speed and is remembered
+    const sw = await g.ev(async () => { window.PWR_PHONE = true; openPanel('settings'); await new Promise(r => setTimeout(r, 200));
+      const b = () => document.querySelector('[data-act="setbattery"]'); const was = b() && b().classList.contains('on');
+      b().click(); await new Promise(r => setTimeout(r, 200)); const off = { on: b().classList.contains('on'), saved: JSON.parse(localStorage.getItem(SET_KEY)).battery, pwr: pwrOn(), dpr: window.PWR_DPR };
+      PWR.lastInput = performance.now() - 5000; const r0 = PWR.runs; await new Promise(r => setTimeout(r, 1000)); off.fps = PWR.runs - r0;
+      await new Promise(r => setTimeout(r, 1300)); b().click(); await new Promise(r => setTimeout(r, 200));
+      return { was, off, back: b().classList.contains('on') && pwrOn() && window.PWR_DPR === 1.5 }; });
+    t.ok(sw.was && !sw.off.on && sw.off.saved === false && !sw.off.pwr && sw.off.dpr === 2 && sw.off.fps >= 50, 'the Battery saver switch turns it off: full speed and sharpness, saved ' + JSON.stringify(sw.off));
+    t.ok(sw.back, 'and on again');
     t.ok(g.page.errors.length === 0, 'no script errors' + g.page.errors.map(e => ': ' + e).join(''));
   } finally { await g.close(); }
 };

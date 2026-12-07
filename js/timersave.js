@@ -7,7 +7,8 @@
       them then and the game itself is paused. Timers that keep the connection to the server alive keep running.
    Part 2 (the frame rate) is js/battery.js. */
 window.PWR_PHONE=(()=>{try{return matchMedia('(pointer:coarse)').matches;}catch(e){return false;}})();
-window.PWR_DPR=window.PWR_PHONE?1.5:2;
+// (v2.3.125) Settings > Battery saver can turn this off (SETS.battery===false); settings.js loads later, so read it here
+window.PWR_DPR=window.PWR_PHONE&&(()=>{try{return JSON.parse(localStorage.getItem('embervale.settings')||'{}').battery!==false;}catch(e){return true;}})()?1.5:2;
 (function(){const si=window.setInterval,KEEP=/SOCK|NET\b|NET\.|sock|ping|schedMusic|ncTick|api\(|save\(|fetch|updCheck|VC\./;
   window.setInterval=function(fn,ms,...a){
     if(typeof fn==='function'&&(+ms||0)<2000){let src='';try{src=fn.name+' '+Function.prototype.toString.call(fn);}catch(e){}
