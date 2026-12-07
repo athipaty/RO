@@ -28,6 +28,14 @@ const RC_SETS=[
     two:{def:14,maxhp:300},pow:['Rime Shield','โล่น้ำแข็ง','Hit while under 50% HP: a shield soaks up 15% of your Max HP for 8s (every 20s).','โดนตีตอน HP ต่ำกว่า 50%: โล่ดูดซับความเสียหาย 15% ของ HP สูงสุด นาน 8 วินาที (ทุก 20 วินาที)']},
 ];
 const RC_PIECE={},RC_ZONE={},RC_RECIPES=[];
+// what each piece takes besides its map material (count of the material: RC_MATN, +2 per piece)
+const RC_MATN={meadow:8,woods:10,dunes:10,caverns:12,frost:14};
+const RC_MATS={
+  rc_meadow_h:[['tuft',10],['sap',6]],              rc_meadow_s:[['shell',6],['sap',10]],             rc_meadow_a:[['tuft',6],['spore',6],['shell',4]],
+  rc_woods_h:[['pelt',8],['thorn',6]],                 rc_woods_s:[['pelt',10],['spore',6]],              rc_woods_a:[['glowsilk',6],['spore',8],['glintstone',2]],
+  rc_dunes_h:[['dust',8],['pelt',6]],                  rc_dunes_s:[['carapace',8],['needle',8]],         rc_dunes_a:[['carapace',10],['dust',6],['glintstone',3]],
+  rc_caverns_h:[['gloomspore',8],['glowsilk',6]],      rc_caverns_s:[['crabshell',8],['batwing',8],['emberore',3]], rc_caverns_a:[['glintstone',6],['shadeveil',5],['trollhide',4]],
+  rc_frost_h:[['fur',10],['shard',8],['emberore',4]],  rc_frost_s:[['fur',8],['fang',10]],               rc_frost_a:[['shard',12],['fang',6],['glintstone',5]]};
 const rcMat=s=>'rcmat_'+s.id,rcPid=(s,p)=>'rc_'+s.id+'_'+p[0],rcScroll=pid=>'rcp_'+pid;
 // two everyday drops of the map's monsters go into its recipes too
 function rcZoneDrops(s){const c={};for(const z of s.zones)for(const [mid] of ((ZONES[z]&&ZONES[z].mobs)||[])){const m=MOBS[mid];if(!m||m.boss)continue;
@@ -40,8 +48,10 @@ for(const s of RC_SETS){for(const z of s.zones)RC_ZONE[z]=s;
   s.pieces.forEach((p,i)=>{const pid=rcPid(s,p),st=p[3];
     ITEMS[pid]={name:p[1],type:p[2],def:st.def||0,b:{...st.b},price:s.lv*250,lv:s.lv,slots:1,col:s.mat[2],g:p[2]==='head'?'^':p[2]==='shoes'?'⌐':'O',craft:true,rcSet:s.id};
     ITEMS[rcScroll(pid)]={name:'Recipe: '+p[1],type:'use',price:s.lv*60,col:'#e8d8a8',g:'📜',rcLearn:pid,desc:rcT(`Use to learn how to forge ${p[1]} (${s.mat[0]} set). Brannoc can then make it any time (Forge → Map Sets).`,`ใช้เพื่อเรียนรู้วิธีตีเหล็ก ${p[1]} (ชุด ${s.mat[1]}) จากนั้นบรานน็อคตีให้ได้ทุกเมื่อ (ตีเหล็ก → ชุดประจำแผนที่)`)};
-    const mats={[rcMat(s)]:6+i*2};drops.forEach((d,k)=>mats[d]=k?3:5);
-    const r=[pid,1,mats,s.lv*120];RC_RECIPES.push(r);RC_PIECE[pid]={set:s,r};});}
+    // (v2.3.97, user request) every piece has its own recipe, and more of each
+    const own=(RC_MATS[pid]||[]).filter(([id])=>ITEMS[id]);const mats={[rcMat(s)]:(RC_MATN[s.id]||8)+i*2};
+    if(own.length)for(const [id,k] of own)mats[id]=k;else drops.forEach((d,k)=>mats[d]=k?6:9);
+    const r=[pid,1,mats,s.lv*(150+i*40)];RC_RECIPES.push(r);RC_PIECE[pid]={set:s,r};});}
 
 /* ---- what you know ---- */
 if(typeof SAVE_EXTRA!=='undefined')SAVE_EXTRA.push('rcKnown');
@@ -56,7 +66,7 @@ const rcKnown=pid=>!!(P&&P.rcKnown&&P.rcKnown[pid]);
 /* ---- drops: the map's material and its recipe scrolls ---- */
 {const _kmRC=killMob;killMob=function(m){const mine=m&&!m.dead&&(m.myDmg||0)>0&&!m.pvp&&!m.arena,s=RC_ZONE[zoneId],d=m&&m.d;const r=_kmRC.apply(this,arguments);
   if(mine&&s&&d&&P)try{const boss=!!d.boss,elite=!!d.elite;
-    const nMat=boss?5:elite?2:Math.random()<.06?1:0;for(let i=0;i<nMat;i++)dropLoot(m,rcMat(s));
+    const nMat=boss?6:elite?3:Math.random()<.1?1:0;for(let i=0;i<nMat;i++)dropLoot(m,rcMat(s));
     if(Math.random()<(boss?.6:elite?.2:.003)){const all=s.pieces.map(p=>rcPid(s,p)),fresh=all.filter(pid=>!rcKnown(pid)&&!invFind(rcScroll(pid)));
       const pick=(fresh.length?fresh:all)[Math.floor(Math.random()*(fresh.length?fresh:all).length)];dropLoot(m,rcScroll(pick),{rare:true});
       if(typeof floatT==='function')floatT(m.x,m.y-40,rcT('Recipe!','สูตร!'),'#ffe27a',15);}
@@ -152,3 +162,79 @@ if(typeof SAVE_EXTRA!=='undefined')SAVE_EXTRA.push('rcTip');
   return h+`<div class="sub">${rcT('Every map set: where its material and recipe scrolls drop, what each piece needs, and the set powers. Brannoc forges them at the Smithy.','ชุดประจำแผนที่ทั้งหมด: วัตถุดิบและม้วนสูตรดรอปที่ไหน แต่ละชิ้นใช้อะไร และพลังของชุด บรานน็อคตีให้ที่โรงตีเหล็ก')}</div>`+
     RC_SETS.map(s=>rcSetHtml(s,true)).join('')+`<div class="tbtns" style="margin:8px 0"><button class="btn small" data-act="rcopen">${rcT('Open Forge → Map Sets','เปิด ตีเหล็ก → ชุดประจำแผนที่')}</button></div>`;};}
 {const _cxt=PANEL_ACTS.cxtab;PANEL_ACTS.cxtab=v=>{if(v==='rcsets'){CODEX.tab='rcsets';saveCodex();sfx('click');refreshPanel();panel.scrollTop=0;return;}return _cxt(v);};}
+
+/* ---- (v2.3.97, user request) every map-set piece, material and scroll gets its own picture ---- */
+{const OLr='#241810';
+const glow=(g,col,r=15)=>{const gr=g.createRadialGradient(16,16,2,16,16,r);gr.addColorStop(0,col+'88');gr.addColorStop(1,col+'00');g.fillStyle=gr;g.fillRect(0,0,32,32);};
+const F=(g,f,st=true)=>{g.fillStyle=f;g.fill();if(st){g.strokeStyle=OLr;g.lineWidth=1.4;g.stroke();}};
+const shine=(g,x,y,r=1.6)=>{g.fillStyle='rgba(255,255,255,.85)';g.beginPath();g.arc(x,y,r,0,7);g.fill();};
+const spark=(g,x,y,s,col='#fff')=>{g.fillStyle=col;g.beginPath();g.moveTo(x,y-s);g.lineTo(x+s*.3,y-s*.3);g.lineTo(x+s,y);g.lineTo(x+s*.3,y+s*.3);g.lineTo(x,y+s);g.lineTo(x-s*.3,y+s*.3);g.lineTo(x-s,y);g.lineTo(x-s*.3,y-s*.3);g.closePath();g.fill();};
+const leaf=(g,x,y,a,l,col)=>{g.save();g.translate(x,y);g.rotate(a);g.beginPath();g.moveTo(0,0);g.quadraticCurveTo(l*.5,-l*.35,l,0);g.quadraticCurveTo(l*.5,l*.35,0,0);F(g,col);g.strokeStyle='rgba(0,0,0,.25)';g.lineWidth=.8;g.beginPath();g.moveTo(1,0);g.lineTo(l*.85,0);g.stroke();g.restore();};
+const gem=(g,x,y,r,col)=>{g.beginPath();g.moveTo(x,y-r);g.lineTo(x+r*.85,y);g.lineTo(x,y+r);g.lineTo(x-r*.85,y);g.closePath();F(g,col);g.fillStyle='rgba(255,255,255,.55)';g.beginPath();g.moveTo(x,y-r);g.lineTo(x+r*.4,y-r*.1);g.lineTo(x-r*.4,y-r*.1);g.fill();};
+const boot=(g,col,sole,cuff)=>{g.beginPath();g.moveTo(10,5);g.lineTo(19,5);g.lineTo(19,18);g.quadraticCurveTo(27,19,28,24);g.lineTo(28,27);g.lineTo(8,27);g.lineTo(8,18);g.quadraticCurveTo(9,10,10,5);g.closePath();F(g,col);
+  g.beginPath();g.roundRect(7.5,25,21,3.5,1.5);F(g,sole);g.beginPath();g.roundRect(9,4,11,4,1.5);F(g,cuff);g.fillStyle='rgba(255,255,255,.3)';g.beginPath();g.roundRect(11,9,2,9,1);g.fill();};
+const chain=(g,col='#d8c27a')=>{g.strokeStyle=col;g.lineWidth=1.3;g.beginPath();g.moveTo(7,3);g.quadraticCurveTo(16,15,25,3);g.stroke();};
+const ART={
+  // ---------- Greenmoss: fresh green, leaves and wind ----------
+  rc_meadow_h:g=>{glow(g,'#8fe07a');g.beginPath();g.ellipse(16,19,11,5,0,0,7);g.strokeStyle=OLr;g.lineWidth=3.6;g.stroke();g.strokeStyle='#c9a24a';g.lineWidth=2;g.stroke();
+    for(const [x,a] of [[7,-2.3],[11,-1.9],[16,-1.57],[21,-1.25],[25,-.85]])leaf(g,x,16,a,9,x===16?'#a6f07a':'#6cc456');gem(g,16,21,3,'#7fffd0');spark(g,26,7,2.4,'#eaffd8');},
+  rc_meadow_s:g=>{glow(g,'#8fe07a');boot(g,'#7cc860','#4e7a34','#e8d8a0');for(const [y,l] of [[10,9],[14,11],[18,8]]){g.beginPath();g.moveTo(8,y);g.quadraticCurveTo(2,y-3,8-l*.6,y-5);g.quadraticCurveTo(4,y+1,8,y+2);F(g,'#f4fff0');}
+    g.strokeStyle='rgba(220,255,220,.8)';g.lineWidth=1.1;for(const y of [12,20])g.beginPath(),g.moveTo(30,y),g.lineTo(24,y),g.stroke();},
+  rc_meadow_a:g=>{glow(g,'#8fe07a');chain(g);for(let k=0;k<4;k++){const a=k*Math.PI/2+.785;g.beginPath();g.arc(16+Math.cos(a)*5,19+Math.sin(a)*5,5,0,7);F(g,k%2?'#5cbf4a':'#74d85c');}
+    g.beginPath();g.moveTo(16,19);g.quadraticCurveTo(18,26,21,29);g.strokeStyle='#3e7a2c';g.lineWidth=1.8;g.stroke();g.beginPath();g.arc(16,19,2,0,7);F(g,'#ffe27a');spark(g,25,10,2.2,'#ffffe0');},
+  // ---------- Whisperwood: owl feathers, moss, old bark ----------
+  rc_woods_h:g=>{glow(g,'#c8a26a');g.beginPath();g.moveTo(16,4);g.quadraticCurveTo(28,6,27,22);g.lineTo(23,27);g.lineTo(9,27);g.lineTo(5,22);g.quadraticCurveTo(4,6,16,4);F(g,'#7a5a38');
+    g.beginPath();g.ellipse(16,19,7,6.5,0,0,7);F(g,'#2a1e14');for(const x of [12.5,19.5]){g.beginPath();g.arc(x,18,2.2,0,7);F(g,'#ffd84a',false);g.fillStyle='#1a1008';g.beginPath();g.arc(x,18,1,0,7);g.fill();}
+    for(const [x,a] of [[8,-.6],[24,.6]]){g.save();g.translate(x,7);g.rotate(a);g.beginPath();g.ellipse(0,-3,2.4,6,0,0,7);F(g,'#e8dcc0');g.restore();}},
+  rc_woods_s:g=>{glow(g,'#9ad070');boot(g,'#6a5236','#3a2a1a','#7cb850');for(const [x,y,r] of [[11,6,3],[16,5.5,3.4],[20,7,2.6],[25,22,2.6],[22,24,2]]){g.beginPath();g.arc(x,y,r,0,7);F(g,'#8ad060',false);}
+    g.fillStyle='#b8f08a';for(const [x,y] of [[13,5],[17,4.5],[25,21]])g.beginPath(),g.arc(x,y,.9,0,7),g.fill();},
+  rc_woods_a:g=>{glow(g,'#b0e070');chain(g,'#a8865a');g.beginPath();g.ellipse(16,20,6.5,8.5,0,0,7);F(g,'#8a6440');g.beginPath();g.ellipse(16,20,3.6,5,0,0,7);F(g,'#2a1c10');
+    g.beginPath();g.moveTo(16,22);g.quadraticCurveTo(13,17,16,14);g.quadraticCurveTo(19,17,16,22);F(g,'#a6f07a',false);shine(g,13,15,1.2);spark(g,25,12,2.2,'#e8ffc8');},
+  // ---------- Mirage: sun-bleached cloth, gold, shimmering glass ----------
+  rc_dunes_h:g=>{glow(g,'#ffd88a');g.beginPath();g.ellipse(16,17,12,9,0,Math.PI,0);g.lineTo(28,20);g.quadraticCurveTo(16,25,4,20);g.closePath();F(g,'#f4ead0');
+    g.strokeStyle='rgba(180,150,100,.6)';g.lineWidth=1;for(const y of [12,15,18]){g.beginPath();g.moveTo(5,y+2);g.quadraticCurveTo(16,y-3,27,y+2);g.stroke();}
+    gem(g,16,14,4.2,'#ff6a5a');g.beginPath();g.moveTo(24,20);g.quadraticCurveTo(30,25,26,30);g.lineTo(23,28);g.quadraticCurveTo(25,25,22,21);F(g,'#e8dcc0');},
+  rc_dunes_s:g=>{glow(g,'#ffd88a');
+    g.beginPath();g.moveTo(5,24);g.quadraticCurveTo(5,20,10,20);g.lineTo(25,21);g.quadraticCurveTo(30,22,29,25);g.quadraticCurveTo(28,28,24,28);g.lineTo(9,28);g.quadraticCurveTo(5,28,5,24);g.closePath();F(g,'#a87a3e');
+    g.beginPath();g.moveTo(6,22.5);g.lineTo(28,23.5);g.strokeStyle='#e8c88a';g.lineWidth=1.2;g.stroke();
+    const strap=(path)=>{g.strokeStyle=OLr;g.lineWidth=4;g.beginPath();path();g.stroke();g.strokeStyle='#e8b85a';g.lineWidth=2.4;g.beginPath();path();g.stroke();};
+    strap(()=>{g.moveTo(9,21);g.quadraticCurveTo(10,10,16,7);});strap(()=>{g.moveTo(22,21);g.quadraticCurveTo(21,13,16,7);});strap(()=>{g.moveTo(11,15);g.quadraticCurveTo(16,19,21,15);});
+    strap(()=>{g.moveTo(8,13);g.quadraticCurveTo(14,11,20,12);});
+    gem(g,16,8,3.2,'#ff6a5a');g.beginPath();g.arc(16,16.6,1.8,0,7);F(g,'#ffd84a');spark(g,26,10,2.4,'#fff4c8');
+    g.fillStyle='rgba(255,230,160,.5)';for(const x of [4,12,22])g.fillRect(x,29.5,6,1.3);},
+  rc_dunes_a:g=>{glow(g,'#ffd88a');chain(g,'#e8c25a');g.beginPath();g.ellipse(16,20,6,7.5,0,0,7);F(g,'#2e8a8a');g.strokeStyle='rgba(255,255,255,.4)';g.lineWidth=1;g.beginPath();g.moveTo(16,13);g.lineTo(16,27);g.stroke();
+    for(const s of [-1,1]){g.beginPath();g.moveTo(16+s*5,17);g.quadraticCurveTo(16+s*13,12,16+s*12,22);g.quadraticCurveTo(16+s*9,20,16+s*5,22);F(g,'#ffd84a');}g.beginPath();g.arc(16,12.5,2.6,0,7);F(g,'#2e8a8a');shine(g,14,17,1.4);},
+  // ---------- Glowdeep: dark stone, glowing crystal and mushrooms ----------
+  rc_caverns_h:g=>{glow(g,'#9fe8ff');g.beginPath();g.moveTo(5,20);g.quadraticCurveTo(5,6,16,5);g.quadraticCurveTo(27,6,27,20);g.closePath();F(g,'#3a4a6a');
+    for(const [x,y,r] of [[11,11,2.4],[19,9,2],[22,15,2.2],[14,16,1.6]]){g.beginPath();g.arc(x,y,r,0,7);F(g,'#9fe8ff',false);}
+    g.beginPath();g.roundRect(4,19,24,5,2);F(g,'#5a6a8a');g.beginPath();g.roundRect(10,23,12,6,2);F(g,'#2a3448');g.fillStyle='#9fe8ff';g.fillRect(12,25,8,1.6);spark(g,26,6,2.4,'#dff8ff');},
+  rc_caverns_s:g=>{glow(g,'#9fe8ff');boot(g,'#44567a','#232c40','#7aa0c8');for(const [x,y,h] of [[22,20,7],[25,21,5],[13,14,6]]){g.beginPath();g.moveTo(x-2,y+2);g.lineTo(x,y-h);g.lineTo(x+2,y+2);g.closePath();F(g,'#a8f0ff');}
+    spark(g,6,8,2.4,'#dff8ff');},
+  rc_caverns_a:g=>{glow(g,'#c8a0ff');g.beginPath();g.ellipse(16,21,9,7,0,0,7);g.strokeStyle=OLr;g.lineWidth=4.4;g.stroke();g.strokeStyle='#8a8a9a';g.lineWidth=2.8;g.stroke();
+    g.beginPath();g.arc(16,12,7,0,7);F(g,'#5a4a3a');g.beginPath();g.arc(16,12,5,0,7);F(g,'#2a1a3a',false);
+    for(let k=0;k<6;k++){const a=k*1.047;g.beginPath();g.moveTo(16,12);g.lineTo(16+Math.cos(a)*4.6,12+Math.sin(a)*4.6);g.lineTo(16+Math.cos(a+.5)*4.6,12+Math.sin(a+.5)*4.6);g.closePath();g.fillStyle=k%2?'#c8a0ff':'#9fe8ff';g.fill();}shine(g,14,10,1.2);},
+  // ---------- Rimeguard: steel, ice, frost spikes ----------
+  rc_frost_h:g=>{glow(g,'#cfeeff');g.beginPath();g.moveTo(6,24);g.quadraticCurveTo(5,8,16,6);g.quadraticCurveTo(27,8,26,24);g.closePath();F(g,'#a8b8cc');
+    for(const s of [-1,1]){g.beginPath();g.moveTo(16+s*8,10);g.lineTo(16+s*14,2);g.lineTo(16+s*10,13);g.closePath();F(g,'#dff6ff');}
+    g.beginPath();g.moveTo(16,4);g.lineTo(18,9);g.lineTo(14,9);g.closePath();F(g,'#dff6ff');g.fillStyle='#1a2030';g.fillRect(9,15,14,3);g.fillRect(14.5,15,3,8);gem(g,16,11,2.4,'#7fd8ff');},
+  rc_frost_s:g=>{glow(g,'#cfeeff');boot(g,'#8aa0b8','#4a5a70','#f4f8ff');for(const x of [10,15,20,25]){g.beginPath();g.moveTo(x-1.6,28.5);g.lineTo(x,31.5);g.lineTo(x+1.6,28.5);F(g,'#dff6ff');}
+    for(const [x,y] of [[12,4],[16,3.5],[19,4.5]]){g.beginPath();g.arc(x,y,2.2,0,7);F(g,'#ffffff',false);}spark(g,25,12,2.6,'#ffffff');},
+  rc_frost_a:g=>{glow(g,'#cfeeff');chain(g,'#c8d8e8');g.save();g.translate(16,19);g.strokeStyle=OLr;g.lineWidth=3.6;g.lineCap='round';
+    const arms=()=>{for(let k=0;k<6;k++){g.save();g.rotate(k*1.047);g.beginPath();g.moveTo(0,0);g.lineTo(0,-9);g.moveTo(0,-5.5);g.lineTo(-2.6,-8);g.moveTo(0,-5.5);g.lineTo(2.6,-8);g.stroke();g.restore();}};
+    arms();g.strokeStyle='#dff6ff';g.lineWidth=1.8;arms();g.beginPath();g.arc(0,0,2.6,0,7);F(g,'#7fd8ff');g.restore();},
+};
+// materials
+ART.rcmat_meadow=g=>{glow(g,'#8fe07a');leaf(g,5,26,-.6,22,'#62b84a');g.beginPath();g.moveTo(19,8);g.quadraticCurveTo(25,16,22,20);g.quadraticCurveTo(19,24,16,20);g.quadraticCurveTo(13,16,19,8);F(g,'rgba(170,240,255,.85)');shine(g,18,16,1.4);};
+ART.rcmat_woods=g=>{glow(g,'#c8a26a');g.beginPath();g.moveTo(8,5);g.lineTo(24,7);g.lineTo(26,27);g.lineTo(6,25);g.closePath();F(g,'#8a6440');g.strokeStyle='#5a3e24';g.lineWidth=1.2;
+  for(const x of [11,16,21]){g.beginPath();g.moveTo(x,7);g.quadraticCurveTo(x+2,16,x,25);g.stroke();}g.beginPath();g.arc(14,15,2.6,0,7);F(g,'#5a3e24',false);for(const [x,y] of [[22,10],[10,21]])spark(g,x,y,2,'#e8ffd0');};
+ART.rcmat_dunes=g=>{glow(g,'#ffd88a');g.beginPath();g.moveTo(16,3);g.lineTo(25,12);g.lineTo(21,28);g.lineTo(9,26);g.lineTo(7,11);g.closePath();F(g,'rgba(255,220,150,.7)');
+  const gr=g.createLinearGradient(7,3,25,28);gr.addColorStop(0,'rgba(255,120,200,.45)');gr.addColorStop(.5,'rgba(120,230,255,.45)');gr.addColorStop(1,'rgba(255,240,120,.45)');g.fillStyle=gr;g.fill();g.fillStyle='rgba(255,255,255,.6)';g.beginPath();g.moveTo(16,5);g.lineTo(20,12);g.lineTo(12,12);g.fill();spark(g,25,24,2.2,'#fff');};
+ART.rcmat_caverns=g=>{glow(g,'#9fe8ff',16);g.beginPath();g.ellipse(16,27,11,3,0,0,7);F(g,'#3a3a4a');for(const [x,h,w,c] of [[10,14,3.4,'#7fd0f0'],[16,22,4.4,'#9fe8ff'],[22,15,3.6,'#c8a0ff']]){g.beginPath();g.moveTo(x-w,27);g.lineTo(x-w,27-h*.75);g.lineTo(x,27-h);g.lineTo(x+w,27-h*.75);g.lineTo(x+w,27);g.closePath();F(g,c);g.fillStyle='rgba(255,255,255,.45)';g.fillRect(x-w+1,27-h*.7,1.4,h*.6);}};
+ART.rcmat_frost=g=>{glow(g,'#cfeeff',16);for(const [x,y,r,a] of [[16,15,10,0],[9,22,6,-.5],[23,22,6,.5]]){g.save();g.translate(x,y);g.rotate(a);g.beginPath();g.moveTo(0,-r);g.lineTo(r*.45,0);g.lineTo(0,r*.7);g.lineTo(-r*.45,0);g.closePath();F(g,'#dff6ff');g.fillStyle='rgba(120,200,255,.55)';g.beginPath();g.moveTo(0,-r);g.lineTo(r*.45,0);g.lineTo(0,r*.7);g.closePath();g.fill();g.restore();}spark(g,26,7,2.4,'#fff');};
+// recipe scrolls: a parchment with the set's coloured wax seal and its piece drawn small
+for(const s of RC_SETS)for(const p of s.pieces){const pid=rcPid(s,p);ART[rcScroll(pid)]=g=>{
+  g.beginPath();g.roundRect(5,6,22,20,2);F(g,'#efe0b8');for(const y of [5,25]){g.beginPath();g.roundRect(3,y,26,4,2);F(g,'#c8a870');}
+  g.save();g.globalAlpha=.9;g.translate(5,7);g.scale(.55,.55);ART[pid](g);g.restore();
+  g.beginPath();g.arc(23,22,4.4,0,7);F(g,s.mat[2]);g.fillStyle='rgba(0,0,0,.25)';g.beginPath();g.arc(23,22,2,0,7);g.fill();};}
+const _diRC=drawItemIcon;drawItemIcon=function(g,id){const f=ART[id];if(!f)return _diRC.apply(this,arguments);g.save();try{f(g);}catch(e){}g.restore();};
+for(const id in ART){delete ICON_CANVAS[id];delete ICON_CACHE[id];}}
