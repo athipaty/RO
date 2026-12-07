@@ -1,0 +1,57 @@
+"use strict";
+/* ================= "Testers wanted" on the news board (v2.3.121, user request) =================
+   Google Play asks new developers to run a closed test with 12+ testers for 14 days before launch. Until the launch
+   (9 Jan 2027) a pinned post on the gate news board asks players with an Android phone to help, with a small sign-up
+   box right in the post: the email of their Google account and a name. It goes privately to the game server
+   (POST /testers, routes/embervale/testers.js); the feedback board is public, so emails never go there.
+   Admins see "📋 Tester list" in the post: every email, a Copy all button for the Play Console, and Remove. */
+const TS={email:'',name:'',busy:false,msg:'',err:'',list:null,open:false};
+const tsT=(en,th)=>typeof LANG!=='undefined'&&LANG==='th'?th:en;
+const tsDone=()=>{try{return localStorage.getItem('sigilheart.tester')||'';}catch(e){return '';}};
+const tsShow=()=>!(typeof leLive==='function'&&leLive());
+const TS_POST={id:'testers',pin:true,title:'Testers wanted: the Android app',titleTh:'รับสมัครผู้ทดสอบแอป Android',
+  text:'Help us get Sigilheart onto Google Play! Google asks for players to test the app for 14 days before launch. If you have an Android phone, leave the email of your Google account (Gmail) below. Only the game team sees it. We will send you a link to install the test version from Google Play. Please keep it installed for the 14 days and play now and then. Thank you!',
+  textTh:'ช่วยพา Sigilheart ขึ้น Google Play กันนะ! Google ให้มีผู้เล่นทดสอบแอป 14 วันก่อนเปิดตัว ถ้าคุณมีมือถือ Android ฝากอีเมลบัญชี Google (Gmail) ไว้ด้านล่าง มีแค่ทีมงานที่เห็น แล้วเราจะส่งลิงก์ติดตั้งเวอร์ชันทดสอบจาก Google Play ให้ ขอให้ติดตั้งไว้ครบ 14 วันและเข้ามาเล่นบ้างนะ ขอบคุณมาก!'};
+// second on the board, right after the launch post, until launch day
+{const _glTS=gnList;gnList=function(){const l=_glTS.apply(this,arguments)||[];if(!tsShow())return l;
+  const rest=l.filter(n=>n.id!=='testers');const i=rest.length&&rest[0].id==='launch'?1:0;return [...rest.slice(0,i),TS_POST,...rest.slice(i)];};}
+
+function tsFormHtml(){const done=tsDone();let h='<div class="tsbox">';
+  if(done&&!TS.open)h+=`<div class="tsok">✓ ${tsT('You are on the tester list','คุณอยู่ในรายชื่อผู้ทดสอบแล้ว')} (${esc(done)}). ${tsT('Thank you!','ขอบคุณ!')}</div>
+    <button class="btn small" data-act="tsedit">${tsT('Change email','เปลี่ยนอีเมล')}</button>`;
+  else{if(!TS.name&&typeof P!=='undefined'&&P&&P.name)TS.name=P.name;
+    h+=`<input class="tsIn" id="tsEmail" type="email" inputmode="email" autocomplete="email" maxlength="254" placeholder="${tsT('you@gmail.com','อีเมล เช่น you@gmail.com')}" value="${esc(TS.email)}">
+    <input class="tsIn" id="tsName" maxlength="24" placeholder="${tsT('Your hero name','ชื่อตัวละครของคุณ')}" value="${esc(TS.name)}">
+    <button class="btn small primary" data-act="tssign" ${TS.busy?'disabled':''}>${TS.busy?tsT('Sending…','กำลังส่ง…'):tsT('🤖 Sign me up','🤖 สมัครเป็นผู้ทดสอบ')}</button>
+    <div class="ds">${tsT('Use the Google account you use for the Play Store on your Android phone.','ใช้บัญชี Google เดียวกับที่ใช้ Play Store บนมือถือ Android')}</div>`;}
+  if(TS.msg)h+=`<div class="tsok">${esc(TS.msg)}</div>`;if(TS.err)h+=`<div class="ds" style="color:#ef7a6f">${esc(TS.err)}</div>`;
+  if(typeof GN!=='undefined'&&GN.admin){h+=`<div class="tsadmin"><button class="btn small" data-act="tslist">📋 ${tsT('Tester list','รายชื่อผู้ทดสอบ')}${TS.list?` (${TS.list.length})`:''}</button>`;
+    if(TS.list){h+=TS.list.length?`<button class="btn small" data-act="tscopy">${tsT('Copy all emails','คัดลอกอีเมลทั้งหมด')}</button><div class="tslist">`+
+      TS.list.map(t=>`<div class="tsrow"><span class="grow">${esc(t.email)}<span class="muted"> · ${esc(t.name||t.user||'')}</span></span><button class="btn small" data-act="tsdel" data-arg="${esc(t.id)}">✕</button></div>`).join('')+'</div>'
+      :`<div class="muted">${tsT('Nobody yet.','ยังไม่มีใคร')}</div>`;}
+    h+='</div>';}
+  return h+'</div>';}
+{const _gpTS=gnPostHtml;gnPostHtml=function(n){const h=_gpTS.apply(this,arguments);if(!n||n.id!=='testers')return h;
+  const i=h.lastIndexOf('</div>');return h.slice(0,i)+tsFormHtml()+h.slice(i);};}
+
+document.addEventListener('input',ev=>{const t=ev.target;if(t&&t.id==='tsEmail')TS.email=t.value;if(t&&t.id==='tsName')TS.name=t.value;},true);
+document.addEventListener('keydown',ev=>{const t=ev.target;if(t&&t.classList&&t.classList.contains('tsIn')){if(ev.key==='Enter'){ev.preventDefault();PANEL_ACTS.tssign();}else if(ev.key==='Escape')t.blur();ev.stopPropagation();}},true);
+PANEL_ACTS.tssign=async()=>{if(TS.busy)return;const email=String(TS.email||'').trim();TS.msg='';TS.err='';
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)){TS.err=tsT('Please type the email of your Google account.','กรุณาใส่อีเมลบัญชี Google ของคุณ');refreshPanel();return;}
+  TS.busy=true;refreshPanel();
+  try{await api('POST','/testers',{email,name:String(TS.name||'').trim()});try{localStorage.setItem('sigilheart.tester',email.toLowerCase());}catch(e){}
+    TS.open=false;TS.msg=tsT('Thank you! We will send you the install link soon.','ขอบคุณ! เราจะส่งลิงก์ติดตั้งให้เร็ว ๆ นี้');sfx('fanfare');
+    addLog(tsT('You signed up to test the Android app. Thank you!','คุณสมัครทดสอบแอป Android แล้ว ขอบคุณ!'),'l-good');}
+  catch(e){TS.err=String(e&&e.message||e);}finally{TS.busy=false;}refreshPanel();};
+PANEL_ACTS.tsedit=()=>{TS.open=true;TS.email=tsDone();TS.msg='';refreshPanel();};
+PANEL_ACTS.tslist=async()=>{try{const j=await api('GET','/testers');TS.list=j.testers||[];TS.err='';}catch(e){TS.err=String(e&&e.message||e);}refreshPanel();};
+PANEL_ACTS.tscopy=async()=>{const s=(TS.list||[]).map(t=>t.email).join(', ');
+  try{await navigator.clipboard.writeText(s);TS.msg=tsT(`Copied ${TS.list.length} emails. Paste them into the Play Console tester list.`,`คัดลอก ${TS.list.length} อีเมลแล้ว วางในรายชื่อผู้ทดสอบของ Play Console ได้เลย`);}
+  catch(e){TS.msg=s;}refreshPanel();};
+PANEL_ACTS.tsdel=async id=>{try{await api('DELETE','/testers/'+encodeURIComponent(id));TS.list=(TS.list||[]).filter(t=>t.id!==id);}catch(e){TS.err=String(e&&e.message||e);}refreshPanel();};
+{const st=document.createElement('style');st.textContent=`
+.tsbox{display:flex;flex-direction:column;gap:6px;margin-top:8px;padding:10px;border-radius:10px;background:rgba(120,200,120,.08);border:1px solid rgba(120,200,120,.3)}
+.tsbox .tsIn{padding:8px 10px;border-radius:8px;border:1px solid rgba(255,255,255,.18);background:rgba(0,0,0,.3);color:inherit;font:inherit;min-width:0}
+.tsbox .btn{align-self:flex-start}.tsok{color:#8fe39a;font-weight:700}
+.tsadmin{display:flex;flex-direction:column;gap:6px;margin-top:6px;padding-top:8px;border-top:1px dashed rgba(255,255,255,.15)}
+.tslist{max-height:220px;overflow:auto;display:flex;flex-direction:column;gap:3px}.tsrow{display:flex;align-items:center;gap:6px;font-size:12px}.tsrow .grow{flex:1;min-width:0;overflow-wrap:anywhere}`;document.head.appendChild(st);}
