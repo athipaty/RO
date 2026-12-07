@@ -28,7 +28,7 @@ async function gnLoad(force){if(GN.busy||(!force&&Date.now()-GN.at<300000))retur
 
 /* ---- where: the town ↔ capital gates ---- */
 // the notice board stands on the grass just inside each gate, beside the north tower
-const GN_SPOT={}; // (v2.3.99) the launch poster (js/launchposter.js) is the notice board now: tap it for the news
+const GN_SPOT={town:[3.4,12.3],capital:[50.2,23.9]};
 const gnGate=b=>b&&b.kind==='gatetower'&&!b.up&&((zoneId==='town'&&b.x===0)||(zoneId==='capital'&&Z&&Z.D&&b.x===Z.D.w-2));
 {const _gzGN=getZone;getZone=function(id){const z=_gzGN.apply(this,arguments);
   try{const s=GN_SPOT[id];if(s&&z&&z.npcs&&!z.npcs.some(n=>n.role==='news'))z.npcs.push({name:'Gate Notice Board',role:'news',col:'#8a5a32',hair:'#8a5a32',x:s[0]*TILE,y:s[1]*TILE,board:true});}catch(e){}
