@@ -73,7 +73,9 @@ async function shots() {
       { const st = document.createElement('style'); st.textContent = '#tutCard,#giftPill,#backPill,#zoneCard,#lvCard,#achToast,.achToast,#regionCard,.regcard,#lagMeter,#onlineBadge,#gwBar{display:none!important}'; document.head.appendChild(st); }
       window.heal = lv => { P.lv = lv; P.jl = Math.min(50, lv); S = computeStats(); P.hp = S.maxhp; P.sp = S.maxsp; };
       window.clean = () => { for (const k of [...NET.others.keys()]) NET.others.delete(k); try { closePanel(); } catch (e) {} document.querySelectorAll('#tutCard,#giftPill,#lvCard,#regionCard,.regcard,#lvBurst,#rareDrop').forEach(e => e.remove()); P.tut = 'done'; };
-      skyOn = false;
+      skyOn = false; gameHour = () => 12; weatherNow = () => 'clear'; // bright midday, clear skies
+      try { localStorage.setItem('embervale.dodgeHint', '9'); } catch (e) {} if (window.DG) DG.hint = 1;
+      { const st = document.createElement('style'); st.textContent = '#online,#netBar{visibility:hidden!important}'; document.head.appendChild(st); }
       // a full hotbar: every active skill of the calling, learned, then the tonics
       window.fillBar = () => { const sk = CLASSES[P.cls].skills.filter(id => SKILLS[id] && SKILLS[id].kind !== 'passive'); for (const id of sk) P.skills[id] = Math.max(P.skills[id] || 0, 5);
         P.bar = [...sk.slice(0, 6).map(s => ({ s })), { i: 'red' }, { i: 'blue' }]; if (typeof rebuildHotbar === 'function') rebuildHotbar(); };

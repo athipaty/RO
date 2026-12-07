@@ -11,7 +11,7 @@ const prep = g => g.ev(() => {
   { const st = document.createElement('style'); st.textContent = '#tutCard,#giftPill,#zoneCard,#lvCard,#achToast,.achToast{display:none!important}'; document.head.appendChild(st); }
   // bright midday, clear skies, and no "Connecting…" sign (the shots use a local game with no server)
   gameHour = () => 12; weatherNow = () => 'clear';
-  { const st = document.createElement('style'); st.textContent = '#online,#onlineBadge{visibility:hidden!important}'; document.head.appendChild(st); }
+  { const st = document.createElement('style'); st.textContent = '#online,#onlineBadge,#netBar{visibility:hidden!important}'; document.head.appendChild(st); }
   try { localStorage.setItem('embervale.dodgeHint', '9'); } catch (e) {} if (window.DG) DG.hint = 1;
   window.heal = () => { S = computeStats(); P.hp = S.maxhp; P.sp = S.maxsp; P.lv = 30; };
   window.clean = () => { for (const k of [...NET.others.keys()]) NET.others.delete(k); closePanel(); document.querySelectorAll('#tutCard,#giftPill,#lvCard,#regionCard,.regcard,#lvBurst,#rareDrop').forEach(e => e.remove()); P.tut = 'done'; };
