@@ -2090,3 +2090,6 @@ body:not(.touchui) #panel:is([data-kind="storage"],[data-kind="cart"]) .cartcol 
 @keyframes distflash{0%{color:#fff3c8;text-shadow:0 0 10px rgba(240,181,74,.9)}100%{text-shadow:none}}
 /* (v2.3.74) the arrival title on short (sideways phone) screens: smaller and higher, so it does not sit on people's names */
 @media (max-height:520px){#zoneBanner:not(.mile){top:12%}#zoneBanner:not(.mile) b{font-size:clamp(22px,5vw,32px)}#zoneBanner:not(.mile) span{font-size:11px!important}}
+/* (v2.3.108) Thai text ("อาชีพ") has a taller line than "Lv", which pushed the job bar lower than the level bar: fix the label height so both bars line up */
+#hud .lvrow{align-items:end}
+#hud .lvrow .lvc .lbl{height:14px;line-height:14px;align-items:center;overflow:visible}
