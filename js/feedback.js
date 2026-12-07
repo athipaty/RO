@@ -113,7 +113,7 @@ document.addEventListener('keydown',ev=>{if(ev.target&&(ev.target.id==='fbText'|
 
 // (v2.3.88, user request) a chat-room style sign over her head, so everyone walking by knows what she is for
 // (v2.3.91, user request) in the player's own language: English game English, Thai game Thai
-const FB_SIGN=()=>fbT('💬 Feedback & ideas · talk to me!','💬 ติชม & เสนอไอเดีย · คุยกับฉันได้!');
+const FB_SIGN=()=>fbT('💬 Feedback','💬 ติชม');
 {const _dnFB=drawNpc;drawNpc=function(n){const r=_dnFB.apply(this,arguments);
   if(n&&n.role==='feedback')try{const by=npcBody(n),x=n.x,H=22,y=by-84+Math.sin(now*2)*1.5;ctx.save();ctx.font='800 11px "Alegreya Sans",sans-serif';
     const t=FB_SIGN(),w=ctx.measureText(t).width+18,bx=x-w/2;

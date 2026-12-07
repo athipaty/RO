@@ -66,7 +66,7 @@ module.exports = async t => {
     t.ok(r.replied, 'you can reply to someone else\'s note, and the count goes up');
     t.ok(r.otherRNoEdit && r.rPrefill && r.rEdited && r.rRemoved, 'you can change or remove only your own reply');
     t.ok(r.long && r.longOpen, 'a long note shows "more" to read the rest');
-    t.ok(r.sign === '💬 Feedback & ideas · talk to me!', 'the sign over Wren is in the game\'s language ' + r.sign);
+    t.ok(r.sign === '💬 Feedback', 'the sign over Wren is in the game\'s language ' + r.sign);
     t.ok(r.guest, 'without a login you can read but not write');
     t.ok(!A.page.errors.length, 'no script errors ' + A.page.errors.join(' | '));
   } finally { await A.close(); }
