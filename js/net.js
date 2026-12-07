@@ -74,6 +74,8 @@ function serverRoom(){
     // a banned account is turned away with a message; it does not fall back to the public broker
     sock.on('connect_error',err=>{const msg=String(err&&err.message||'');
       if(msg.startsWith('banned:')){sock.close();const e=new Error(msg.slice(7).trim());e.banned=true;if(!ready){ready=true;clearTimeout(fail);rej(e);}else if(typeof modNotice==='function')modNotice('Account banned',e.message);return;}
+      // (v2.3.130) launch day: the server is full; the game keeps playing on its own and tries again (netConnect)
+      if(msg.startsWith('busy:')&&!ready){ready=true;clearTimeout(fail);sock.close();const e=new Error(msg.slice(5).trim());e.busy=true;rej(e);return;}
       if(!ready){ready=true;clearTimeout(fail);sock.close();rej(new Error('connect failed'));}});
   }));
 }
@@ -84,11 +86,15 @@ function netConnect(tries=0){
     let framed=true;try{framed=window.top!==window;}catch(e){}
     if(framed&&tries<12){setTimeout(()=>netConnect(tries+1),500);return;}
     NET.relay=true;NET.status='connecting';$('#online').textContent='Connecting…';updateWho();
-    serverRoom().catch(e=>{if(e&&e.banned)throw e;NET.viaBroker=true;return mqttRoom();}).then(room=>{NET.room=room;
+    serverRoom().catch(e=>{if(e&&(e.banned||e.busy))throw e;NET.viaBroker=true;return mqttRoom();}).then(room=>{NET.room=room;if(NET.wasBusy){NET.wasBusy=false;addLog('You are connected now. Welcome!','l-good');}
       room.onPeers(ch=>{
         for(const p of ch.left){const o=NET.others.get(p.peer);if(o&&o.n)addLog(`${o.n} left.`);NET.others.delete(p.peer);}
         for(const p of ch.joined)ingest(p);for(const p of ch.updated)ingest(p);updateOnline();});
-      NET.status='online';updateOnline();NET.lastSent='';}).catch(e=>{NET.relay=false;NET.status='offline';updateOnline();if(e&&e.banned&&typeof modNotice==='function')modNotice('Account banned',e.message);});
+      NET.status='online';updateOnline();NET.lastSent='';}).catch(e=>{
+        // full house (v2.3.130): no public backup either (it would fill up too); try our server again in about a minute
+        if(e&&e.busy){NET.status='busy';updateOnline();updateWho();if(!NET.wasBusy)addLog('The server is full right now. You can keep playing on your own; we will connect you as soon as there is room.','l-sys');
+          NET.wasBusy=true;setTimeout(()=>{if(!NET.room)netConnect();},45000+Math.random()*30000);return;}
+        NET.relay=false;NET.status='offline';updateOnline();if(e&&e.banned&&typeof modNotice==='function')modNotice('Account banned',e.message);});
     return;}
   window.claude.use('room').then(room=>{
     if(!room){updateOnline();return;}
@@ -135,7 +141,7 @@ function updateOnline(){const el=$('#online');
   updateWho();}
 function updateWho(){
   const b=$('#onlineBadge'),list=$('#whoList');
-  if(!NET.room){b.textContent=NET.status==='connecting'?'○ Connecting…':'○ Offline · solo';b.classList.add('off');list.hidden=true;return;}
+  if(!NET.room){b.textContent=NET.status==='connecting'?'○ Connecting…':NET.status==='busy'?'○ Server full · retrying':'○ Offline · solo';b.classList.add('off');list.hidden=true;return;}
   b.classList.remove('off');b.textContent=`● ${NET.others.size+1} online`+(NET.channel?` · ch ${NET.channel}`:'');
   list.textContent='';
   const row=(name,o,me,peer)=>{const d=document.createElement('div');d.className='who'+(me?' me':'')+(peer&&inParty(peer)?' party':'');
