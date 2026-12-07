@@ -2093,3 +2093,9 @@ body:not(.touchui) #panel:is([data-kind="storage"],[data-kind="cart"]) .cartcol 
 /* (v2.3.108) Thai text ("อาชีพ") has a taller line than "Lv", which pushed the job bar lower than the level bar: fix the label height so both bars line up */
 #hud .lvrow{align-items:end}
 #hud .lvrow .lvc .lbl{height:14px;line-height:14px;align-items:center;overflow:visible}
+/* v2.3.115: the title screen shows the Sigilheart app icon (ruby heart in a sigil ring) instead of the old ember dot */
+#title .t-mark{width:64px;height:64px;border-radius:15px;background:url(../img/icon-192.png) center/cover no-repeat;
+  box-shadow:0 4px 14px rgba(0,0,0,.45);animation:tIcon 2.6s ease-in-out infinite alternate}
+@keyframes tIcon{from{box-shadow:0 4px 14px rgba(0,0,0,.45),0 0 14px rgba(255,90,70,.25)}to{box-shadow:0 4px 14px rgba(0,0,0,.45),0 0 30px rgba(255,110,70,.6)}}
+@media (orientation:landscape) and (max-height:520px){#title .t-mark{border-radius:7px}}
+#title.tcNew .t-mark{display:block;width:44px;height:44px;border-radius:11px}
