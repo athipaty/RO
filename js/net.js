@@ -46,7 +46,7 @@ function serverRoom(){
     // players already in the channel arrive before the game listens, so hand them over when it does
     const room={presence(s){last=s;if(sock.connected)sock.emit('presence',s);return Promise.resolve();},onPeers(f){cb=f;if(seen.size)f({joined:[...seen.values()],updated:[],left:[]});},server:true,
       relogin(){sock.auth={token:ACC.token||undefined};sock.disconnect();sock.connect();}};
-    sock.on('connect',()=>sock.emit('join',{room:ROOM||'world'}));
+    sock.on('connect',()=>sock.emit('join',{room:ROOM||'world',pb:1})); // pb:1 (v2.3.126): other players' updates come batched, see 'peers'
     sock.on('joined',m=>{NET.channel=m.channel;NET.account=m.account||null;
       const now=new Set((m.peers||[]).map(p=>p.peer));
       const left=[...seen.keys()].filter(id=>!now.has(id)).map(peer=>({peer}));for(const p of left)seen.delete(p.peer);
@@ -55,6 +55,11 @@ function serverRoom(){
       if(last)sock.emit('presence',last);
       if(!ready){ready=true;clearTimeout(fail);res(room);}else{NET.status='online';updateOnline();}});
     sock.on('peer',p=>{if(!p||!p.peer)return;const was=seen.has(p.peer);seen.set(p.peer,p);if(cb)cb({joined:was?[]:[p],updated:was?[p]:[],left:[]});});
+    // (v2.3.126) the server gathers everyone's latest update in the area and sends them together about 20 times a second
+    // (it used to send each one on its own, which was most of the server's work with many players); our own entry is skipped
+    sock.on('peers',b=>{if(!b||!Array.isArray(b.p))return;const joined=[],updated=[];
+      for(const p of b.p){if(!p||!p.peer||p.peer===sock.id)continue;(seen.has(p.peer)?updated:joined).push(p);seen.set(p.peer,p);}
+      if(cb&&(joined.length||updated.length))cb({joined,updated,left:[]});});
     // server-run monsters: the server acts as the region's monster host (wb: the world boss, if one is in this region)
     // (v1.84.0) between full lists the server sends only the monsters that changed (md: [index, x, y, hp, flags]); a change
     // list with no full list to apply it to is skipped (the next full list comes within 2 s)
