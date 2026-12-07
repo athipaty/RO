@@ -238,3 +238,59 @@ for(const s of RC_SETS)for(const p of s.pieces){const pid=rcPid(s,p);ART[rcScrol
   g.beginPath();g.arc(23,22,4.4,0,7);F(g,s.mat[2]);g.fillStyle='rgba(0,0,0,.25)';g.beginPath();g.arc(23,22,2,0,7);g.fill();};}
 const _diRC=drawItemIcon;drawItemIcon=function(g,id){const f=ART[id];if(!f)return _diRC.apply(this,arguments);g.save();try{f(g);}catch(e){}g.restore();};
 for(const id in ART){delete ICON_CANVAS[id];delete ICON_CACHE[id];}}
+
+/* ---- (v2.3.110, user request) more sigil slots on map-set gear, still rare ----
+   1) Lucky Forge: every piece Brannoc forges rolls its slots. Usually 1, 18% two, 5% three, never fewer than 1.
+   2) Map Prism: each map's boss (rarely its elites) can drop that map's Prism. At Brannoc it cuts one more slot into a
+      piece of THAT map's set, up to 3. It only works on its own set, so other gear stays as it was (js/capital.js). */
+const RC_SLOTMAX=3;
+function rcLuckySlots(r=Math.random()){return r<.05?3:r<.23?2:1;}
+{const _mk=rcMake;rcMake=function(pid){const pc=RC_PIECE[pid],had=new Set(P?P.inv.map(e=>e.uid):[]);const r=_mk.apply(this,arguments);
+  try{const e=pc&&P&&P.inv.find(x=>x.id===pc.r[0]&&x.uid&&!had.has(x.uid));if(e){if(Array.isArray(e.s)){const n=rcLuckySlots();e.s=Array(n).fill(null);
+    if(n>1){const nm=ITEMS[e.id].name;sfx('fanfare');fx.push({k:'ring',x:P.x,y:P.y,r:64,col:'#ffe27a',t0:now,dur:.9});
+      if(typeof floatT==='function')floatT(P.x,P.y-60,rcT(`✨ Lucky forge! ${n} slots`,`✨ ตีโชคดี! ${n} ช่อง`),'#ffe27a',17);
+      addLog(rcT(`✨ Lucky forge! Your ${nm} came out with ${n} sigil slots (usually 1).`,`✨ ตีโชคดี! ${nm} ของคุณได้ ${n} ช่องซิจิล (ปกติ 1 ช่อง)`),'l-rare');
+      if(typeof save==='function')save();refreshPanel();}}}}catch(e){}
+  return r;};}
+const rcPrism=s=>'rcprism_'+s.id;
+for(const s of RC_SETS){const nm=s.mat[0].split(' ')[0],zn=[...new Set(s.zones.map(z=>(ZONES[z]&&ZONES[z].name||z).replace(/ B\d$/,'')))].join(', ');
+  ITEMS[rcPrism(s)]={name:nm+' Prism',type:'etc',price:s.lv*400,col:s.mat[2],g:'◆',w:1,keep:true,rcPrism:s.id,
+    desc:rcT(`A rare prism from the bosses of ${zn}. Brannoc uses it to cut one more sigil slot into a piece of the ${nm} set (up to ${RC_SLOTMAX}). Forge → Map Sets.`,
+      `ปริซึมหายากจากบอสใน ${zn} บรานน็อคใช้เจาะช่องซิจิลเพิ่ม 1 ช่องให้อุปกรณ์ชุด ${nm} (สูงสุด ${RC_SLOTMAX} ช่อง) ตีเหล็ก → ชุดประจำแผนที่`)};}
+// drops: bosses 5%, elites 0.5%
+{const _kmP=killMob;killMob=function(m){const mine=m&&!m.dead&&(m.myDmg||0)>0&&!m.pvp&&!m.arena,s=RC_ZONE[zoneId],d=m&&m.d;const r=_kmP.apply(this,arguments);
+  if(mine&&s&&d&&P)try{if(Math.random()<(d.boss?.05:d.elite?.005:0)){dropLoot(m,rcPrism(s),{rare:true});
+    if(typeof floatT==='function')floatT(m.x,m.y-56,rcT('◆ Prism!','◆ ปริซึม!'),s.mat[2],17);}}catch(e){}
+  return r;};}
+// your pieces of a set, worn or in the bag
+function rcOwned(setId){const out=[];if(!P)return out;
+  for(const k in P.eq||{}){const e=P.eq[k];if(e&&ITEMS[e.id]&&ITEMS[e.id].rcSet===setId&&Array.isArray(e.s))out.push({e,where:rcT('worn','สวมอยู่')});}
+  for(const e of P.inv||[])if(e&&e.uid&&ITEMS[e.id]&&ITEMS[e.id].rcSet===setId&&Array.isArray(e.s))out.push({e,where:rcT('in bag','ในกระเป๋า')});return out;}
+function rcFindUid(uid){for(const k in P.eq||{}){const e=P.eq[k];if(e&&e.uid===uid)return e;}return (P.inv||[]).find(e=>e&&e.uid===uid);}
+PANEL_ACTS.rcprism=uid=>{uid=+uid;const e=P&&rcFindUid(uid),it=e&&ITEMS[e.id],s=it&&RC_SETS.find(x=>x.id===it.rcSet);if(!s)return;
+  if(!rcAtSmith()){addLog(rcT('Brannoc cuts the slot at his anvil. Visit the Smithy in Hearthvale.','บรานน็อคเจาะช่องที่ทั่งของเขา ไปที่โรงตีเหล็กใน Hearthvale'),'l-bad');return;}
+  if(e.s.length>=RC_SLOTMAX){addLog(rcT(`${it.name} already has ${RC_SLOTMAX} slots, the most it can hold.`,`${it.name} มี ${RC_SLOTMAX} ช่องแล้ว ซึ่งเป็นจำนวนสูงสุด`),'l-bad');return;}
+  if(!invFind(rcPrism(s))){addLog(rcT(`You need a ${ITEMS[rcPrism(s)].name} from the bosses of that map.`,`ต้องมี ${ITEMS[rcPrism(s)].name} จากบอสของแผนที่นั้น`),'l-bad');return;}
+  takeItem(rcPrism(s),1);e.s.push(null);sfx('fanfare');fx.push({k:'ring',x:P.x,y:P.y,r:56,col:s.mat[2],t0:now,dur:.8});
+  if(typeof floatT==='function')floatT(P.x,P.y-60,rcT(`◆ ${e.s.length} slots!`,`◆ ${e.s.length} ช่อง!`),s.mat[2],17);
+  addLog(rcT(`◆ Brannoc cut a new slot: your ${it.name} now has ${e.s.length} sigil slots.`,`◆ บรานน็อคเจาะช่องใหม่ให้แล้ว: ${it.name} ของคุณมี ${e.s.length} ช่องซิจิล`),'l-rare');
+  if(typeof save==='function')save();refreshPanel();};
+// the Map Sets page: the lucky odds, your pieces with their slots, and the prism button
+{const _sh=rcSetHtml;rcSetHtml=function(s,ro){let h=_sh.apply(this,arguments);
+  const pr=ITEMS[rcPrism(s)],have=typeof haveN==='function'?haveN(rcPrism(s)):0,own=ro?[]:rcOwned(s.id);
+  let x=`<div class="ds rcluck">✨ ${rcT('Lucky forge: 18% for 2 slots, 5% for 3.','ตีโชคดี: 18% ได้ 2 ช่อง, 5% ได้ 3 ช่อง')} ◆ ${esc(pr.name)}${rcT(': a rare boss drop, adds a slot (up to 3).',': ดรอปหายากจากบอส เพิ่ม 1 ช่อง (สูงสุด 3)')}${ro?'':` · ${rcT('you have','คุณมี')} <b>${have}</b>`}</div>`;
+  if(own.length)x+=own.map(({e,where})=>{const n=e.s.length,full=n>=RC_SLOTMAX;
+    return `<div class="row rcown">${icon({id:e.id})}<div class="grow"><div class="nm">${esc(itemName(e))}</div><div class="ds">${'◆'.repeat(n)}${'◇'.repeat(RC_SLOTMAX-n)} ${n} ${rcT(n>1?'slots':'slot',n>1?'ช่อง':'ช่อง')} · ${esc(where)}</div></div>`+
+      `<button class="btn small" data-act="rcprism" data-arg="${e.uid}" ${full||!have?'disabled':''}>${full?rcT('Max','สูงสุด'):rcT('◆ Add slot','◆ เพิ่มช่อง')}</button></div>`;}).join('');
+  return h.replace(/(<div class="rcbonus">[\s\S]*?<\/div><\/div>)/,'$1'+x);};}
+(()=>{const st=document.createElement('style');st.textContent=`#panel .rcluck{margin:4px 0 6px;color:#ffe9a8}#panel .rcown{background:rgba(255,226,122,.06);border-radius:10px}#panel .rcown .ds{letter-spacing:.5px}`;document.head.appendChild(st);})();
+// a prism picture: a cut crystal in the set's colour with a rainbow glint
+{const _diP=drawItemIcon;drawItemIcon=function(g,id){const it=ITEMS[id];if(!it||!it.rcPrism)return _diP.apply(this,arguments);const s=RC_SETS.find(x=>x.id===it.rcPrism),c=s.mat[2];
+  g.save();try{const gr=g.createRadialGradient(16,16,2,16,16,16);gr.addColorStop(0,c+'aa');gr.addColorStop(1,c+'00');g.fillStyle=gr;g.fillRect(0,0,32,32);
+    const P4=[[16,3],[26,12],[16,29],[6,12]];g.beginPath();P4.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.closePath();g.fillStyle=c;g.fill();g.strokeStyle='#241810';g.lineWidth=1.5;g.stroke();
+    g.fillStyle='rgba(255,255,255,.55)';g.beginPath();g.moveTo(16,3);g.lineTo(26,12);g.lineTo(16,12);g.closePath();g.fill();
+    g.fillStyle='rgba(0,0,0,.22)';g.beginPath();g.moveTo(16,12);g.lineTo(26,12);g.lineTo(16,29);g.closePath();g.fill();
+    g.strokeStyle='rgba(255,255,255,.7)';g.lineWidth=.9;g.beginPath();g.moveTo(6,12);g.lineTo(26,12);g.moveTo(16,3);g.lineTo(16,29);g.stroke();
+    const rb=['#ff6a7a','#ffd84a','#6aff9a','#6ad0ff'];rb.forEach((col,k)=>{g.strokeStyle=col;g.lineWidth=1.3;g.beginPath();g.moveTo(26,12+k*1.6);g.lineTo(31,14+k*2.4);g.stroke();});
+    g.fillStyle='#fff';g.beginPath();g.arc(11,9,1.5,0,7);g.fill();}catch(e){}g.restore();};
+  for(const s of RC_SETS){delete ICON_CANVAS[rcPrism(s)];delete ICON_CACHE[rcPrism(s)];}}
