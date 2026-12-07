@@ -44,10 +44,10 @@ function serverRoom(){
     const seen=new Map();let cb=null,last=null,ready=false; // peer id -> latest {peer,presence,guest}
     const fail=setTimeout(()=>{if(!ready){ready=true;sock.close();rej(new Error('timeout'));}},9000);
     // players already in the channel arrive before the game listens, so hand them over when it does
-    const room={presence(s){last=s;if(sock.connected)sock.emit('presence',s);return Promise.resolve();},onPeers(f){cb=f;if(seen.size)f({joined:[...seen.values()],updated:[],left:[]});},server:true,
+    const room={presence(s,full){last=full||s;if(sock.connected)sock.emit('presence',s);return Promise.resolve();},onPeers(f){cb=f;if(seen.size)f({joined:[...seen.values()],updated:[],left:[]});},server:true,
       relogin(){sock.auth={token:ACC.token||undefined};sock.disconnect();sock.connect();}};
-    sock.on('connect',()=>sock.emit('join',{room:ROOM||'world',pb:1})); // pb:1 (v2.3.126): other players' updates come batched, see 'peers'
-    sock.on('joined',m=>{NET.channel=m.channel;NET.account=m.account||null;
+    sock.on('connect',()=>sock.emit('join',{room:ROOM||'world',pb:2})); // pb (v2.3.126): other players' updates come batched, see 'peers'; pb:2 (v2.3.127): only what changed
+    sock.on('joined',m=>{NET.channel=m.channel;NET.account=m.account||null;NET.srvDelta=m.pd===1;NET.pPrev=null; // a new connection starts with a whole update
       const now=new Set((m.peers||[]).map(p=>p.peer));
       const left=[...seen.keys()].filter(id=>!now.has(id)).map(peer=>({peer}));for(const p of left)seen.delete(p.peer);
       const joined=(m.peers||[]).filter(p=>!seen.has(p.peer));for(const p of m.peers||[])seen.set(p.peer,p);
@@ -58,7 +58,10 @@ function serverRoom(){
     // (v2.3.126) the server gathers everyone's latest update in the area and sends them together about 20 times a second
     // (it used to send each one on its own, which was most of the server's work with many players); our own entry is skipped
     sock.on('peers',b=>{if(!b||!Array.isArray(b.p))return;const joined=[],updated=[];
-      for(const p of b.p){if(!p||!p.peer||p.peer===sock.id)continue;(seen.has(p.peer)?updated:joined).push(p);seen.set(p.peer,p);}
+      for(let p of b.p){if(!p||!p.peer||p.peer===sock.id)continue;
+        // (v2.3.127) {peer,pd,_rm}: only the fields that changed, applied to what we have of that player (none yet: wait for a whole one)
+        if(p.pd&&typeof p.pd==='object'){const o=seen.get(p.peer);if(!o||!o.presence)continue;const pr=Object.assign({},o.presence,p.pd);if(Array.isArray(p._rm))for(const k of p._rm)delete pr[k];p={...o,presence:pr};}
+        (seen.has(p.peer)?updated:joined).push(p);seen.set(p.peer,p);}
       if(cb&&(joined.length||updated.length))cb({joined,updated,left:[]});});
     // server-run monsters: the server acts as the region's monster host (wb: the world boss, if one is in this region)
     // (v1.84.0) between full lists the server sends only the monsters that changed (md: [index, x, y, hp, flags]); a change
@@ -292,7 +295,14 @@ function netTick(dt){
   if(!zoneHost()&&othersHere()&&mobs.length){s.ev=NET.evs;
     s.mb=mobs.map(m=>[Math.round(m.x),Math.round(m.y),m.dead?0:Math.round(clamp(m.hp/m.d.hp,0,1)*1000),(m.dead?1:0)|(m.moving?2:0)|(m.face<0?4:0)|(m.state==='chase'?8:0)|(m.slowUntil>now?16:0)|(m.ailUntil>now?(m.ail==='freeze'?32:64):0)|((m.d&&m.d.elite||0)<<7)]);}
   if(typeof afxMask==='function'){const al=afxMask();if(al)s.al=al;}
-  const j=JSON.stringify(s);if(j===NET.lastSent)return;NET.lastSent=j;s.ts=Date.now();NET.room.presence(s).catch(()=>{});
+  const j=JSON.stringify(s);if(j===NET.lastSent)return;NET.lastSent=j;s.ts=Date.now();
+  // (v2.3.127) to our own server: only the fields that changed since the last update (pd:1, _rm: fields gone); a whole one
+  // every 5 s and on entering an area, so nothing can drift. Most updates shrink from ~0.5 KB to the position and time.
+  if(NET.room.server&&NET.srvDelta){const prev=NET.pPrev,cur={};for(const k in s)cur[k]=k==='ts'?'':JSON.stringify(s[k]);
+    if(!prev||rn-(NET.pFullAt||0)>5||prev.z!==cur.z){NET.pPrev=cur;NET.pFullAt=rn;NET.room.presence(s).catch(()=>{});return;}
+    const d={pd:1};let rm=null;for(const k in cur)if(k==='ts'||prev[k]!==cur[k])d[k]=s[k];for(const k in prev)if(!(k in cur))(rm||(rm=[])).push(k);
+    if(rm)d._rm=rm;NET.pPrev=cur;NET.room.presence(d,s).catch(()=>{});return;}
+  NET.room.presence(s).catch(()=>{});
 }
 
 /* ================= emotes ================= */
