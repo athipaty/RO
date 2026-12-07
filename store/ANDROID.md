@@ -18,7 +18,7 @@ the app straight away; a new app version is only needed to change the icon, name
 1. **Google Play developer account** at https://play.google.com/console (one-time US$25, ID check).
    A *personal* account made after November 2023 must run a **closed test with at least 12 testers for 14 days in a row**
    before it can publish to everyone. Friends who already play are ideal testers: they only need a Gmail address.
-2. **Choose the package name** (cannot change later), e.g. `com.embervale.game`.
+2. **Choose the package name** (cannot change later), e.g. `com.sigilheart.game`.
 3. **Build the Android package with PWABuilder** (no Android Studio needed):
    - open https://www.pwabuilder.com, enter `https://ro-six-bay.vercel.app/index.html`, then **Package for stores → Android → Generate**
    - Options: package id = your package name, app name `Sigilheart`, launcher name `Sigilheart`, display mode **Fullscreen**,
@@ -38,7 +38,7 @@ the app straight away; a new app version is only needed to change the icon, name
 
 ## Good to know
 
-- The app is tied to `ro-six-bay.vercel.app`. If the game ever moves to its own domain (e.g. `embervale.games`),
+- The app is tied to `ro-six-bay.vercel.app`. If the game ever moves to its own domain (e.g. `sigilheart.com`),
   do it **before** launch, or ship an app update that points to the new address.
 - Players who already play in the browser keep their account: they log in inside the app the same way.
   Guest heroes live in the browser's storage, so a guest hero made in Chrome does not appear in the app. Making an
