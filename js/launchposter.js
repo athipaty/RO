@@ -114,41 +114,21 @@ function lpFight(g,t){const OL='#2a1c14',S=Math.sin,PI=Math.PI,prev=ctx,pn=now;
     drawMob({d,x:0,y:0,face:f,ph:0,hp:d.hp,dead:false,hitF:hit?now-.03:-9,lunge:0,kbT:kb?now-.12:0,kbX:kb?-f:0,kbY:0,state:'idle',moving:false,slowUntil:0});g.restore();};
   // a hero in a pose: drawn by the game's own body art, lifted by `lift`, tilted by `tilt`, the hands where the weapon needs them
   const hero=(x,y,sc,f,body,hair,outfit,name,lift,tilt,hands,weapon)=>{g.save();g.translate(x,y-lift);g.rotate(tilt*f);g.scale(sc,sc);
-    drawHuman(0,0,body,hair,f,0,{outfit,hands,look:{...lookFor(name),hair}});if(weapon)weapon(f);g.restore();};
+    if(weapon&&weapon.behind)weapon(f);drawHuman(0,0,body,hair,f,0,{outfit,hands,look:{...lookFor(name),hair}});if(weapon&&!weapon.behind)weapon(f);g.restore();};
   ctx=g;now=420;
   try{
     const fr=Math.round(t*6)%6;
-    // ---- the archer: draws the bow far back, looses, the arrow flies up to the Dewdrop ----
-    const at=(t+.33)%1,pull=at<.5?at/.5:0,flying=at>=.5,hitA=at>=.84;
-    mob('dewdrop',198,70,1.3,-1,hitA,hitA);
-    if(hitA){burst(198,62,13,'#c8f0ff');word(lpT('POW!','ปั้ง!'),196,40,14,'#8ad8ff',.15);}
-    hero(112,194,1.7,1,'#c86a3a','#e8b040','ranger','Kip',at<.5?0:3,-.05,[[10,-16],[-2-6*pull,-15]],f=>{
-      g.save();g.translate(10,-23);g.rotate(-.75);g.strokeStyle='#7a4a1c';g.lineWidth=2.6;g.lineCap='round';g.beginPath();g.arc(0,0,13,-1.3,1.3);g.stroke();
-      const top={x:Math.cos(-1.3)*13,y:Math.sin(-1.3)*13},bot={x:Math.cos(1.3)*13,y:Math.sin(1.3)*13},nock={x:-2-10*pull,y:0};
-      g.strokeStyle='#f4f0e0';g.lineWidth=.9;g.beginPath();g.moveTo(top.x,top.y);g.lineTo(nock.x,nock.y);g.lineTo(bot.x,bot.y);g.stroke();
-      if(!flying){g.strokeStyle='#5a3a1c';g.lineWidth=1.4;g.beginPath();g.moveTo(nock.x,0);g.lineTo(16,0);g.stroke();g.fillStyle='#d0d6de';g.beginPath();g.moveTo(16,-2.5);g.lineTo(21,0);g.lineTo(16,2.5);g.fill();}
-      g.restore();});
-    if(flying&&!hitA){const k=(at-.5)/.34,ax=134+k*58,ay=150-k*80;g.save();g.translate(ax,ay);g.rotate(-.94);g.strokeStyle='#5a3a1c';g.lineWidth=2;g.beginPath();g.moveTo(-14,0);g.lineTo(8,0);g.stroke();
-      g.fillStyle='#d0d6de';g.beginPath();g.moveTo(8,-3);g.lineTo(14,0);g.lineTo(8,3);g.fill();g.fillStyle='#e8e0c8';g.fillRect(-15,-3,4,6);
-      g.strokeStyle='rgba(255,255,255,.55)';g.lineWidth=1;g.beginPath();g.moveTo(-34,0);g.lineTo(-16,0);g.stroke();g.restore();}
-    // ---- the mage: floats up, wand raised high, a fireball streaks down onto the Hopper ----
-    const mt=(t+.66)%1,cast=mt<.5,hitM=mt>=.84;
-    mob('hopper',206,190,1.4,-1,hitM,hitM);
-    if(hitM){burst(206,178,16,'#ffb84a');word(lpT('BOOM!','ตูม!'),196,150,15,'#ff8a4a',-.12);}
-    hero(166,152,1.5,1,'#7a3aa8','#f0c8e8','arcanist','Lyra',6+S(mt*PI*2)*4,0,[[6,-26],[-7,-14]],f=>{
-      g.save();g.translate(6,-33);g.rotate(.25);try{drawWeaponShape(ITEMS.wand,0);}catch(e){}g.restore();
-      const gl=g.createRadialGradient(8,-56,1,8,-56,cast?13:6);gl.addColorStop(0,'rgba(255,240,180,.95)');gl.addColorStop(1,'rgba(255,140,60,0)');g.fillStyle=gl;g.beginPath();g.arc(8,-56,cast?13:6,0,7);g.fill();});
-    if(!cast&&!hitM){const k=(mt-.5)/.34,fx=180+k*24,fy=84+k*86;g.save();const fb=g.createRadialGradient(fx,fy,1,fx,fy,11);fb.addColorStop(0,'#fff6c8');fb.addColorStop(.45,'#ffb84a');fb.addColorStop(1,'rgba(255,80,40,0)');
-      g.fillStyle=fb;g.beginPath();g.arc(fx,fy,11,0,7);g.fill();g.fillStyle='rgba(255,140,60,.4)';for(let k2=1;k2<4;k2++){g.beginPath();g.arc(fx-k2*3,fy-k2*8,8-k2*2,0,7);g.fill();}g.restore();}
-    // ---- the warrior, in front: crouch, leap high with the sword drawn far back over his head, slash down on the Sproutling, land ----
-    const lift=[0,22,40,34,14,2][fr],ang=[-.5,-1.9,-2.7,-.2,1.6,.5][fr],strike=fr===3||fr===4,hitW=fr===4;
-    mob('sproutling',22,188,1.4,1,hitW,hitW);
-    if(hitW){burst(26,166,16,'#fff6a8');word(lpT('SLASH!','ฟัน!'),58,132,15,'#ffe27a',-.2);}
-    hero(64,188,1.6,-1,'#2a4a8a','#3a2a1a','warden','Bram',lift,ang>0?.22:-.1,[[3,-14-Math.max(0,-ang)*3],[-2,-12-Math.max(0,-ang)*3]],f=>{
-      g.save();g.translate(f*3,-7-14-Math.max(0,-ang)*3);g.rotate(ang*f);try{drawWeaponShape(ITEMS.sword,0);}catch(e){}g.restore();
+    // (v2.3.102, user request) just two, big: the warrior leaps with his sword drawn far back and slashes the Hopper
+    const lift=[0,26,46,38,16,2][fr],ang=[-.4,-.8,-1.15,.3,1.6,.6][fr],strike=fr===3||fr===4,hit=fr===4,X=78,Y=190;
+    mob('hopper',178,188,2.4,-1,hit,hit);
+    if(hit){burst(176,160,22,'#fff6a8');word(lpT('SLASH!','ฟัน!'),168,116,20,'#ffe27a',.12);}
+    if(lift>10){g.fillStyle='rgba(0,0,0,.2)';g.beginPath();g.ellipse(X,Y+2,20-lift/5,5,0,0,7);g.fill();}
+    const sw=f=>{
+      g.save();g.translate(f*3,-21-Math.max(0,-ang)*14);g.rotate(ang*f);try{drawWeaponShape(ITEMS.sword,0);}catch(e){}g.restore();
       if(strike){g.save();g.strokeStyle='rgba(255,255,255,.9)';g.lineWidth=3;g.lineCap='round';g.beginPath();g.arc(f*3,-21,26,f>0?-2.2:-.9,f>0?.9:2.2,f<0);g.stroke();
-        g.strokeStyle='rgba(140,220,255,.6)';g.lineWidth=7;g.globalAlpha=.5;g.beginPath();g.arc(f*3,-21,21,f>0?-1.9:-1.2,f>0?.6:1.9,f<0);g.stroke();g.restore();}});
-    if(lift>10){g.fillStyle='rgba(0,0,0,.18)';g.beginPath();g.ellipse(64,190,14-lift/6,4,0,0,7);g.fill();}
+        g.strokeStyle='rgba(140,220,255,.6)';g.lineWidth=7;g.globalAlpha=.5;g.beginPath();g.arc(f*3,-21,21,f>0?-1.9:-1.2,f>0?.6:1.9,f<0);g.stroke();g.restore();}};
+    sw.behind=ang<-1.2; // wound up: the blade is behind his head
+    hero(X,Y,2.4,1,'#2a4a8a','#3a2a1a','warden','Bram',lift,ang>0?.22:-.1,[[3,-14-Math.max(0,-ang)*14],[-1,-12-Math.max(0,-ang)*14]],sw);
   }catch(e){}finally{ctx=prev;now=pn;}}
 // the billboard on the arch: two iron posts up from the arch, a wide wooden frame with the advert, lamps and a shine
 function lpArchAd(b){const P=TB_P,c=ctx,T=TILE,x1=(b.x+b.w)*T-10,yN=(b.y-4)*T-4,yS=b.y*T+6,L=yS-yN,ext=40,AW=L+2*ext,AH=Math.round(AW*.5),hb=150,ht=hb+AH;
