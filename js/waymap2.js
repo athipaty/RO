@@ -217,3 +217,21 @@ PANEL_ACTS.wstsel=id=>{if(!ZONES[id])return;WSF.tsel=id;sfx('click');refreshPane
   return tog+map;};}
 PANEL_ACTS.wmview=v=>{WSF.mview=v==='floors'?'floors':'world';sfx('click');refreshPanel();};
 PANEL_ACTS.wmfsel=id=>{if(!ZONES[id])return;WSF.msel=id;for(const b of panel.querySelectorAll('.wft'))b.classList.toggle('sel',b.dataset.arg===id);PANEL_ACTS.wmgo(id);};
+/* (v2.3.109, user report) phone held sideways: both sides of the Waystone Shard fit the screen. The World map switch moves up
+   beside the close button, the hint goes, the picture strip and monster pictures shrink a little, the map is as tall as the
+   screen allows, and the details scroll on their own with the Go button always in view at the bottom */
+(()=>{const st=document.createElement('style');const K='body.touchui #panel.npcfull[data-kind="waystone"]';st.textContent=`
+@media (orientation:landscape) and (max-height:520px){
+  ${K}>h2{margin-bottom:6px}
+  ${K} .wsftabs{position:fixed;top:max(14px,env(safe-area-inset-top));right:calc(max(12px,env(safe-area-inset-right)) + 62px);margin:0;z-index:6}
+  ${K} .wshint{display:none}
+  ${K} .wsmscroll.big{max-height:calc(100dvh - 100px);margin:0}
+  ${K} .wsmcol{top:0}
+  ${K} .wsdcol{max-height:calc(100dvh - 100px);overflow:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;border-radius:14px}
+  ${K} .tcban{height:46px}${K} .tcban b{font-size:14px}
+  ${K} .tcbody{gap:4px;padding:6px 9px 0}
+  ${K} .tcmobs{gap:6px}${K} .tcmob{width:40px;height:40px}
+  ${K} .tcels{margin:2px 0 0;font-size:11.5px}
+  ${K} .tccard{overflow:visible}${K} .tcban{border-radius:13px 13px 0 0;overflow:hidden}
+  ${K} #wsDet [data-act="waygo"]{position:sticky;bottom:0;z-index:3;margin-top:4px;box-shadow:0 -6px 12px rgba(14,21,31,.85)}
+}`;document.head.appendChild(st);})();
