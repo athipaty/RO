@@ -1,4 +1,4 @@
-# Embervale roadmap
+# Sigilheart roadmap
 
 We build the game stage by stage. Each stage ends with `npm test` passing (see `tests/`) and a push, which deploys to Vercel.
 Everything stays original: a classic 2.5D MMO feel, but no names, art, maps or music from other games.

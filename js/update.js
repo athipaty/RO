@@ -19,7 +19,7 @@ function updShow(v){if(UPD.shown)return;UPD.shown=true;
     setTimeout(()=>location.reload(),150);});
   ['pointerdown','pointerup'].forEach(e=>b.addEventListener(e,ev=>ev.stopPropagation()));
   document.body.appendChild(b);requestAnimationFrame(()=>b.classList.add('show'));
-  if(typeof addLog==='function')addLog(LANG==='th'?`มี Embervale เวอร์ชันใหม่ (${v}) แตะปุ่มด้านบนเพื่ออัปเดต`:`A new version of Embervale (${v}) is out. Tap the gold button at the top to update.`,'l-rare');}
+  if(typeof addLog==='function')addLog(LANG==='th'?`มี Sigilheart เวอร์ชันใหม่ (${v}) แตะปุ่มด้านบนเพื่ออัปเดต`:`A new version of Sigilheart (${v}) is out. Tap the gold button at the top to update.`,'l-rare');}
 // keep it out of boss fights: only check when no boss is on you
 setInterval(()=>{if(document.hidden||(typeof BS!=='undefined'&&BS.bossOn))return;updCheck(false);},60*1000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(()=>updCheck(true),1500);});

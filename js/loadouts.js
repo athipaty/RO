@@ -3,7 +3,7 @@
    Save up to 3 setups of stat points, learned skills and hotbar, and switch between them at the Guild Hall. Two slots
    are free, the third costs 20,000 gold once. Switching keeps the totals honest: the free points are worked out from the
    points you have in total right now, so a loadout saved at a lower level simply has more points left to spend. A slot
-   whose skills no longer fit your job (after a job change) is cleared. Switching is free while Embervale is in testing
+   whose skills no longer fit your job (after a job change) is cleared. Switching is free while Sigilheart is in testing
    (like retraining); gear stays as it is. */
 const LOADOUT_UNLOCK=20000;
 const lStatTotal=()=>Object.values(P.st).reduce((a,v)=>a+statSpent(v),0)+P.statPts;

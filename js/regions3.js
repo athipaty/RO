@@ -3,7 +3,7 @@
    Stairs in the Caldera lead down. Dark tunnels of basalt with rivers of lava; the deeper, the hotter.
      B1 (Lv 85-91)  Ember Bat, Lava Slug, Basalt Crawler
      B2 (Lv 91-95)  Magma Elemental, Molten Knight, Ash Revenant
-     B3 (Lv 95-99)  Molten Knight, Hellflame Imp, and Ignarok the Molten King, the last boss of Embervale,
+     B3 (Lv 95-99)  Molten Knight, Hellflame Imp, and Ignarok the Molten King, the last boss of Sigilheart,
                     with a guard of Molten Knights. He can drop the Molten Crown. */
 Object.assign(ITEMS,{
   batwingash:{name:'Ember Bat Wing',type:'etc',price:660,col:'#8a3a2a',g:'•'}, slugslime:{name:'Lava Slime',type:'etc',price:680,col:'#ff7a2a',g:'•'},

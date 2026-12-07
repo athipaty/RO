@@ -2,7 +2,7 @@
 /* ================= fewer, fuller skills (v2.3.61, user request) =================
    Master jobs had 18-24 skills, and about one in four was a near-copy of another (two or three single-target attacks
    that differed only in numbers, the same "+DEF for 60s" at every tier). Each pair is now one skill: the kept skill
-   takes the effect of the one merged into it, so nothing a build used is lost. Review list: the "Embervale skill trim"
+   takes the effect of the one merged into it, so nothing a build used is lost. Review list: the "Sigilheart skill trim"
    doc. Master jobs now have 15-18 skills.
      attacks      one button, both skills: when the merged skill's own cooldown is ready the button fires it (the bigger
                   one goes first), otherwise the kept one. The button cools down as fast as the quicker of the two.

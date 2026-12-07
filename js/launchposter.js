@@ -8,8 +8,8 @@ const LP_DATE=new Date(2027,0,9); // 9 January 2027, local time
 const lpDays=()=>{const t=new Date();t.setHours(0,0,0,0);return Math.round((LP_DATE-t)/864e5);};
 const lpT=(en,th)=>typeof LANG!=='undefined'&&LANG==='th'?th:en;
 const LP_POST={id:'launch',pin:true,title:'Coming to Google Play · 9 Jan 2027',titleTh:'เตรียมพบบน Google Play · 9 ม.ค. 2570',
-  text:'Embervale launches on Google Play on 9 January 2027! Bring your friends, your guild and your favourite sigils. See you there, adventurer!',
-  textTh:'Embervale จะเปิดให้เล่นบน Google Play วันที่ 9 มกราคม 2570! ชวนเพื่อน ๆ กิลด์ และการ์ดตัวโปรดมาด้วยกัน แล้วพบกันนะนักผจญภัย!'};
+  text:'Sigilheart launches on Google Play on 9 January 2027! Bring your friends, your guild and your favourite sigils. See you there, adventurer!',
+  textTh:'Sigilheart จะเปิดให้เล่นบน Google Play วันที่ 9 มกราคม 2570! ชวนเพื่อน ๆ กิลด์ และการ์ดตัวโปรดมาด้วยกัน แล้วพบกันนะนักผจญภัย!'};
 // the launch post always leads the board and the ticker, before the server's news
 {const _gl=gnList;gnList=function(){return [LP_POST,...(_gl.apply(this,arguments)||[]).filter(n=>n.id!=='launch')];};}
 
@@ -48,8 +48,8 @@ function lpPoster(){const key=new Date().toDateString()+'|'+lpT('en','th');if(LP
       mob('dewdrop',236,312,1.4,-1);}
     catch(e){}finally{ctx=prev;now=pn;}}
   // the title
-  {g.save();g.shadowColor='rgba(0,0,0,.45)';g.shadowBlur=8;txt('EMBERVALE',W/2,50,'900 40px "Alegreya Sans",Georgia,serif','#ffe27a',OL,8);g.restore();
-    const tg=g.createLinearGradient(0,30,0,70);tg.addColorStop(0,'#fff6c8');tg.addColorStop(1,'#ffb84a');txt('EMBERVALE',W/2,50,'900 40px "Alegreya Sans",Georgia,serif',tg);
+  {g.save();g.shadowColor='rgba(0,0,0,.45)';g.shadowBlur=8;txt('SIGILHEART',W/2,50,'900 40px "Alegreya Sans",Georgia,serif','#ffe27a',OL,8);g.restore();
+    const tg=g.createLinearGradient(0,30,0,70);tg.addColorStop(0,'#fff6c8');tg.addColorStop(1,'#ffb84a');txt('SIGILHEART',W/2,50,'900 40px "Alegreya Sans",Georgia,serif',tg);
     star(30,30,7,'#fff6c8');star(272,26,6,'#fff6c8');star(262,70,4,'#ffe27a');}
   // "coming to Google Play" with a play badge (our own drawing)
   {const y=96,w=214,x=(W-w)/2;g.fillStyle='rgba(10,10,20,.8)';g.strokeStyle='#ffffff';g.lineWidth=2;g.beginPath();g.roundRect(x,y-20,w,40,12);g.fill();g.stroke();
@@ -89,8 +89,8 @@ function lpAdvert(){const key=new Date().toDateString()+'|'+lpT('en','th');if(LP
   {const sk=g.createLinearGradient(0,0,0,H);sk.addColorStop(0,'#16204e');sk.addColorStop(1,'#2e2468');g.fillStyle=sk;g.fillRect(0,0,W,H);
     for(const [x,y,r] of [[18,20,5],[382,24,5],[22,180,4],[378,178,4],[40,100,3],[360,100,3]])star(x,y,r,'#ffe27a');}
   // the title
-  {txt('EMBERVALE',cx,32,'900 38px "Alegreya Sans",Georgia,serif','#ffe27a',OL,6);
-    const tg=g.createLinearGradient(0,16,0,48);tg.addColorStop(0,'#fff6c8');tg.addColorStop(1,'#ffb84a');txt('EMBERVALE',cx,32,'900 38px "Alegreya Sans",Georgia,serif',tg);}
+  {txt('SIGILHEART',cx,32,'900 38px "Alegreya Sans",Georgia,serif','#ffe27a',OL,6);
+    const tg=g.createLinearGradient(0,16,0,48);tg.addColorStop(0,'#fff6c8');tg.addColorStop(1,'#ffb84a');txt('SIGILHEART',cx,32,'900 38px "Alegreya Sans",Georgia,serif',tg);}
   // Google Play
   {const y=74,w=200,x=cx-w/2;g.fillStyle='rgba(10,10,20,.88)';g.strokeStyle='#fff';g.lineWidth=2;g.beginPath();g.roundRect(x,y-18,w,36,10);g.fill();g.stroke();
     g.save();g.translate(x+24,y);g.beginPath();g.moveTo(-9,-12);g.lineTo(10,0);g.lineTo(-9,12);g.closePath();const pg=g.createLinearGradient(-9,-12,10,12);pg.addColorStop(0,'#34c46a');pg.addColorStop(.5,'#3a8cff');pg.addColorStop(1,'#ff5a5a');g.fillStyle=pg;g.fill();

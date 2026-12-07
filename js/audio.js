@@ -10,7 +10,7 @@ const mf=m=>440*Math.pow(2,(m-69)/12);
 const PC={C:0,D:2,E:4,F:5,G:7,A:9,B:11};
 function noteNum(s){const r=/^([A-G])([#b]?)(\d)$/.exec(s);if(!r)return null;return 12*(+r[3]+1)+PC[r[1]]+(r[2]==='#'?1:r[2]==='b'?-1:0);}
 function chordNotes(n){const r=/^([A-G])([#b]?)(m?)$/.exec(n);const root=48+PC[r[1]]+(r[2]==='#'?1:r[2]==='b'?-1:0);return [root,root+(r[3]?3:4),root+7];}
-// Every melody below is composed for Embervale. Tokens are eighth notes: a note, "." to hold, "-" for a rest.
+// Every melody below is composed for Sigilheart. Tokens are eighth notes: a note, "." to hold, "-" for a rest.
 const SONGS={
   town:{bpm:100,spb:6,lead:'triangle',lp:2600,arp:true,lv:1,chords:'F C Dm Bb F C Bb C',
     mel:'A4 . C5 . A4 G4 | E4 . G4 . C5 . | D5 . C5 A4 F4 . | G4 . . . - - | A4 . C5 . F5 E5 | D5 . C5 . G4 . | Bb4 A4 G4 . D5 . | C5 . . . - -'},

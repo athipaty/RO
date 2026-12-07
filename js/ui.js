@@ -675,7 +675,7 @@ function initCreator(){
   document.querySelectorAll('[data-build]').forEach(b=>b.addEventListener('click',()=>{sfx('click');setNewLook({...newLook,body:((newLook.body|0)+(+b.dataset.build)+BUILD_NAMES.length)%BUILD_NAMES.length},true);}));
   document.querySelectorAll('[data-style]').forEach(b=>b.addEventListener('click',()=>{sfx('click');setNewLook({...newLook,style:(newLook.style+(+b.dataset.style)+STYLE_NAMES.length)%STYLE_NAMES.length},true);}));
   $('#lkRand').addEventListener('click',()=>{sfx('click');const r=a=>a[Math.floor(Math.random()*a.length)];setNewLook({style:Math.floor(Math.random()*6),hair:r(HAIRS),eye:r(EYES),skin:r(SKINS),body:Math.floor(Math.random()*3)},true);});
-  $('#verT').textContent=`Embervale v${VERSION}`+(ROOM?` · private room "${ROOM}"`:'');}
+  $('#verT').textContent=`Sigilheart v${VERSION}`+(ROOM?` · private room "${ROOM}"`:'');}
 function boot(hot){
   initCreator();
   resize();setAudio(AU.music,AU.sfx);netConnect();
@@ -708,7 +708,7 @@ try{if(localStorage.getItem('embervale.targetFull')==='1')targetMini(false,true)
 const TABS=(()=>{try{return new BroadcastChannel('embervale-tabs');}catch(e){return null;}})();
 let tabWarned=false;
 function tabWarn(){if(tabWarned||!running)return;tabWarned=true;
-  addLog('Embervale is also open in another tab of this browser. Tabs in one browser share one saved character and would overwrite each other, and the browser pauses whichever tab is in the background. For a second character, use a different browser, a private window, or another device.','l-bad');
+  addLog('Sigilheart is also open in another tab of this browser. Tabs in one browser share one saved character and would overwrite each other, and the browser pauses whichever tab is in the background. For a second character, use a different browser, a private window, or another device.','l-bad');
   showBanner('Open in another tab','Use another browser or device for a second character');}
 if(TABS){TABS.onmessage=ev=>{const m=ev.data||{};if(m.k==='hello'&&running){TABS.postMessage({k:'here'});tabWarn();}else if(m.k==='here')tabWarn();};
   setInterval(()=>{if(running&&!tabWarned)TABS.postMessage({k:'hello'});},3000);}

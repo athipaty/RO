@@ -14,7 +14,7 @@ module.exports = async t => {
     t.ok(/Lv 1–10 · (☀|☾|◐) (Day|Night|Dawn|Dusk)/.test(r.label), `the region line shows the time of day (${r.label})`);
     const off = await g.ev(() => { openPanel('help'); const b = panel.querySelector('[data-act="weathert"]'); const was = /on/.test(b.textContent); b.click(); const now2 = !skyOn; closePanel(); return { was, now2, saved: localStorage.getItem('embervale.weather') }; });
     t.ok(off.was && off.now2 && off.saved === '0', 'weather effects can be turned off in the help window, and that is remembered');
-    t.ok(await g.ev(() => { sendChat('/time'); return /in Embervale/.test(document.getElementById('log').textContent); }), '/time tells the time');
+    t.ok(await g.ev(() => { sendChat('/time'); return /in Sigilheart/.test(document.getElementById('log').textContent); }), '/time tells the time');
     t.ok(await g.ev(() => Object.keys(SKILLS).every(id => /^data:image\/png/.test(skillIconURL(id)))), 'every skill has a picture');
     t.ok(await g.ev(() => { P.cls = 'arcanist'; P.skills = { emberbolt: 1 }; rebuildHotbar(); openPanel('skills'); const tree = panel.querySelectorAll('img.ico.sk').length; closePanel(); return tree > 0 && /img/.test(document.getElementById('hotbar').innerHTML); }), 'skill pictures show in the skill tree and on the hotbar');
     t.ok(g.page.errors.length === 0, 'no script errors' + g.page.errors.map(e => ': ' + e).join(''));

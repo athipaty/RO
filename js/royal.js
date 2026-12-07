@@ -49,4 +49,4 @@ function sigwSweep(){if(!P)return;let n=0;const back=[];
   if(P.eq&&P.eq.weapon&&SIGW_GONE.test(P.eq.weapon.id)){strip(P.eq.weapon);P.eq.weapon=null;}
   for(const L of [P.inv,P.storage])if(Array.isArray(L))for(let i=L.length-1;i>=0;i--)if(L[i]&&SIGW_GONE.test(L[i].id)){strip(L[i]);L.splice(i,1);}
   if(!n)return;for(const id of back)if(ITEMS[id])giveItem(id,1);
-  setTimeout(()=>{try{save();addLog(`The signature weapons have been retired from Embervale.${back.length?' The sigils that were in yours are back in your bag.':''}`,'l-sys');}catch(e){}},1500);}
+  setTimeout(()=>{try{save();addLog(`The signature weapons have been retired from Sigilheart.${back.length?' The sigils that were in yours are back in your bag.':''}`,'l-sys');}catch(e){}},1500);}

@@ -1,4 +1,4 @@
-# Embervale
+# Sigilheart
 
 An original browser action RPG in the style of classic 2.5D MMORPGs (isometric camera, upright sprites). It needs no build step: open `index.html` in a browser and play.
 

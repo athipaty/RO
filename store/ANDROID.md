@@ -1,6 +1,6 @@
-# Putting Embervale on Google Play
+# Putting Sigilheart on Google Play
 
-Embervale stays a web game. The Play Store app is a thin **Trusted Web Activity (TWA)**: an Android app that opens
+Sigilheart stays a web game. The Play Store app is a thin **Trusted Web Activity (TWA)**: an Android app that opens
 https://ro-six-bay.vercel.app full screen in Chrome's engine, with no browser bar. Every push to the game branch updates
 the app straight away; a new app version is only needed to change the icon, name or Android settings.
 
@@ -21,7 +21,7 @@ the app straight away; a new app version is only needed to change the icon, name
 2. **Choose the package name** (cannot change later), e.g. `com.embervale.game`.
 3. **Build the Android package with PWABuilder** (no Android Studio needed):
    - open https://www.pwabuilder.com, enter `https://ro-six-bay.vercel.app/index.html`, then **Package for stores → Android → Generate**
-   - Options: package id = your package name, app name `Embervale`, launcher name `Embervale`, display mode **Fullscreen**,
+   - Options: package id = your package name, app name `Sigilheart`, launcher name `Sigilheart`, display mode **Fullscreen**,
      orientation **Default (any)**, status bar and nav colour `#0b0e13`, splash colour `#0b0e13`,
      signing key **Create new**
    - download the zip. Keep the **signing key file and its passwords** safe (a password manager or a private drive):

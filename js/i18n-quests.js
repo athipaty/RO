@@ -51,7 +51,7 @@ Object.assign(TH,{
   '"No festival right now, friend. Come back when the town is dressed up! Here\'s when they are:"':'"ตอนนี้ยังไม่มีเทศกาลนะเพื่อน กลับมาตอนเมืองประดับประดาสิ! นี่คือกำหนดการ:"',
   '"Some heroes walk the long road twice, and walk it stronger. Give up your years of experience and I will give you a second beginning."':'"วีรบุรุษบางคนเดินเส้นทางอันยาวไกลถึงสองครั้ง และแข็งแกร่งกว่าเดิม สละประสบการณ์ทั้งหมดของเจ้า แล้วข้าจะมอบจุดเริ่มต้นใหม่ให้"',
   '“You\'ve earned it. Choose your calling. The choice is for life, so choose with care.” — Corvin':'“เจ้าสมควรได้รับมัน เลือกอาชีพของเจ้า ทางเลือกนี้ติดตัวไปตลอดชีวิต จงเลือกอย่างรอบคอบ” — Corvin',
-  'Embervale is a click-to-move action RPG. Hunt monsters for experience, gold, loot and rare sigils.':'Embervale คือเกมแอ็กชัน RPG แบบคลิกเพื่อเดิน ล่ามอนสเตอร์เพื่อรับค่าประสบการณ์ ไอเทม และซิจิลหายาก',
+  'Sigilheart is a click-to-move action RPG. Hunt monsters for experience, gold, loot and rare sigils.':'Sigilheart คือเกมแอ็กชัน RPG แบบคลิกเพื่อเดิน ล่ามอนสเตอร์เพื่อรับค่าประสบการณ์ ไอเทม และซิจิลหายาก',
   'Rewards: ':'รางวัล: ','Then talk to':'แล้วไปคุยกับ','Talk to':'คุยกับ','Return to':'กลับไปหา',
 });
 TH_PAT.push(
@@ -111,7 +111,7 @@ Object.assign(TH,{
   'Take one contract at a time. It completes automatically wherever you are.':'รับสัญญาได้ทีละงาน งานจะสำเร็จเองไม่ว่าคุณจะอยู่ที่ไหน',
   'Contract abandoned.':'ยกเลิกสัญญาแล้ว','CONTRACT DONE':'สัญญาสำเร็จ','GUILD FOUNDED':'ก่อตั้งกิลด์แล้ว',
   'Retraining':'ฝึกใหม่','Reset stat points':'รีเซ็ตแต้มสถานะ','Reset skill points':'รีเซ็ตแต้มสกิล','Reset':'รีเซ็ต','Confirm':'ยืนยัน','click again to confirm':'กดอีกครั้งเพื่อยืนยัน',
-  'Corvin undoes your training for free while Embervale is being tested, so try every build you like. You get every point back to spend again.':'ระหว่างที่ Embervale ยังอยู่ในช่วงทดสอบ คอร์วินล้างการฝึกให้ฟรี ลองทุกสายที่ชอบได้เลย คุณจะได้แต้มคืนทั้งหมดเพื่อลงใหม่',
+  'Corvin undoes your training for free while Sigilheart is being tested, so try every build you like. You get every point back to spend again.':'ระหว่างที่ Sigilheart ยังอยู่ในช่วงทดสอบ คอร์วินล้างการฝึกให้ฟรี ลองทุกสายที่ชอบได้เลย คุณจะได้แต้มคืนทั้งหมดเพื่อลงใหม่',
   'Corvin can undo your training for a fee. You get every point back to spend again.':'คอร์วินล้างการฝึกให้ได้โดยเสียค่าธรรมเนียม คุณจะได้แต้มคืนทั้งหมดเพื่อลงใหม่',
   // first callings
   'Shield-wall fighter. The most HP, heavy melee hits and a spinning area attack.':'นักสู้กำแพงโล่ HP มากที่สุด ตีระยะประชิดหนัก และมีท่าหมุนโจมตีรอบตัว',
@@ -139,7 +139,7 @@ Object.assign(TH,{
   'Never misses twice, because never misses. The strongest single shot and a sky full of arrows.':'ไม่เคยพลาดซ้ำ เพราะไม่เคยพลาดเลย ยิงนัดเดียวแรงที่สุด และฝนลูกธนูเต็มฟ้า',
   'Runs with the pack. A howl that speeds up the whole party and volleys that pin monsters down.':'วิ่งไปกับฝูง เสียงหอนที่เร่งทั้งปาร์ตี้ และห่าธนูที่ตรึงมอนสเตอร์ไว้กับที่',
   'Carries the sunrise into battle. Holy blows around it and a ward that guards every friend nearby.':'นำแสงอรุณเข้าสู่สนามรบ การโจมตีศักดิ์สิทธิ์รอบตัว และม่านปกป้องเพื่อนทุกคนที่อยู่ใกล้',
-  'Reads the stars and calls them down. The greatest healing in Embervale, and falling stars for enemies.':'อ่านดวงดาวแล้วเรียกลงมา การรักษาที่ยิ่งใหญ่ที่สุดใน Embervale และดาวตกใส่ศัตรู',
+  'Reads the stars and calls them down. The greatest healing in Sigilheart, and falling stars for enemies.':'อ่านดวงดาวแล้วเรียกลงมา การรักษาที่ยิ่งใหญ่ที่สุดใน Sigilheart และดาวตกใส่ศัตรู',
   'Writes the runes of the world itself. Every swing is a storm of fire, frost and wind.':'จารึกรูนของโลกเอง ทุกการฟันคือพายุแห่งไฟ น้ำแข็ง และลม',
   'Holds the hours in one hand. Stops the world for a heartbeat and strikes in every moment at once.':'กุมกาลเวลาไว้ในมือเดียว หยุดโลกชั่วจังหวะหัวใจ และโจมตีในทุกห้วงขณะพร้อมกัน',
   'Rules the open sky. A storm of talons, and a falcon that never lets a target go.':'ครองท้องฟ้ากว้าง พายุกรงเล็บ และเหยี่ยวที่ไม่เคยปล่อยเป้าหมาย',
@@ -200,7 +200,7 @@ Object.assign(TH,{
   'Guild':'กิลด์','Points':'แต้ม','(your guild!)':'(กิลด์ของคุณ!)','Held by':'ครองโดย',
   // gemcutter
   '"Every blade has a voice it hasn\'t used yet. Let me wake it. If you don\'t like what it says, I\'ll put it back to sleep and you keep the old one."':'"อาวุธทุกชิ้นมีเสียงที่ยังไม่เคยเปล่ง ให้ข้าปลุกมัน ถ้าเจ้าไม่ชอบสิ่งที่มันพูด ข้าจะให้มันหลับต่อ แล้วเจ้าเก็บอันเดิมไว้"',
-  '"Three sigils into one. The stone decides what it becomes, but now and then it comes out Radiant, and nobody else in Embervale can make those." — Sigilwright Dorn':'"ซิกิลสามอันรวมเป็นหนึ่ง หินเป็นผู้ตัดสินว่ามันจะกลายเป็นอะไร แต่บางครั้งก็ออกมาเป็นเรเดียนต์ ซึ่งไม่มีใครใน Embervale ทำได้นอกจากที่นี่" — ช่างซิกิลดอร์น',
+  '"Three sigils into one. The stone decides what it becomes, but now and then it comes out Radiant, and nobody else in Sigilheart can make those." — Sigilwright Dorn':'"ซิกิลสามอันรวมเป็นหนึ่ง หินเป็นผู้ตัดสินว่ามันจะกลายเป็นอะไร แต่บางครั้งก็ออกมาเป็นเรเดียนต์ ซึ่งไม่มีใครใน Sigilheart ทำได้นอกจากที่นี่" — ช่างซิกิลดอร์น',
   'Cut':'เจาะ','You have no gear that can take a slot.':'คุณไม่มีอุปกรณ์ที่เจาะช่องได้',
   // library
   '"Every sigil ever pressed from a monster\'s essence is catalogued here: what it grants, which gear it suits and who drops it." — Oren':'"ซิกิลทุกอันที่เคยกลั่นจากแก่นของมอนสเตอร์ถูกบันทึกไว้ที่นี่: ให้อะไร เหมาะกับอุปกรณ์แบบไหน และใครดรอป" — Oren',

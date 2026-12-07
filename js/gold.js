@@ -26,7 +26,7 @@ PANEL_ACTS.inn=()=>{const c=innCost();if(P.gold<c)return;P.gold-=c;P.rested=Date
 function respecHtml(){
   const spentStats=Object.values(P.st).reduce((a,v)=>a+statSpent(v),0),spentSkills=Object.entries(P.skills).reduce((a,[s,v])=>s==='firstaid'?a:a+v,0);
   if(!spentStats&&!spentSkills)return '';
-  let h=`<h3>Retraining</h3><div class="ds" style="margin-bottom:4px">${FREE_RESETS?'Corvin undoes your training for free while Embervale is being tested, so try every build you like.':'Corvin can undo your training for a fee.'} You get every point back to spend again.</div>`;
+  let h=`<h3>Retraining</h3><div class="ds" style="margin-bottom:4px">${FREE_RESETS?'Corvin undoes your training for free while Sigilheart is being tested, so try every build you like.':'Corvin can undo your training for a fee.'} You get every point back to spend again.</div>`;
   const row=(k,name,pts,cost)=>{if(!pts)return '';const ask=resetAsk===k;
     return `<div class="row"><div class="grow"><div class="nm">${name}</div><div class="ds">Gives back ${pts} point${pts>1?'s':''}${!FREE_RESETS&&rebornGift(k)?' · <span style="color:#ffd27a">free: your rebirth gift</span>':''}${ask?' · <span style="color:#ffcf5a">click again to confirm</span>':''}</div></div><span class="gold">${cost?fmt(cost):'Free'}</span><button class="btn small${ask?' on':''}" data-act="respec" data-arg="${k}" ${P.gold>=cost?'':'disabled'}>${ask?'Confirm':'Reset'}</button></div>`;};
   h+=row('stats','Reset stat points',spentStats,resetCost('stats'));

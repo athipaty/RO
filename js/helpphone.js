@@ -1,7 +1,7 @@
 "use strict";
 /* ================= How to play, for phones (v1.66.2) =================
    The help page was written for a keyboard and mouse (WASD, Tab, X, C, K, J, G, B, E, right-click) and still described
-   the world of v1.20. Embervale is played on phones, so the page now speaks of drags, taps and buttons, and covers the
+   the world of v1.20. Sigilheart is played on phones, so the page now speaks of drags, taps and buttons, and covers the
    world as it is: the winding roads, the floors below, the island, the forge and refining, elements, party voice.
    English and Thai side by side (ui.js asks for it; the rest of the help window is unchanged). */
 const HELP_PHONE=[
@@ -51,7 +51,7 @@ const HELP_PHONE=[
    'Your progress saves by itself. Log in with an account to keep it safe and play it on another phone.',
    'ความคืบหน้าบันทึกเอง ล็อกอินด้วยบัญชีเพื่อเก็บไว้อย่างปลอดภัยและเล่นต่อบนโทรศัพท์เครื่องอื่น']];
 function helpPhoneHtml(){const th=typeof LANG!=='undefined'&&LANG==='th';
-  return `<h2>${th?'วิธีเล่น':'How to play'}</h2><p class="say">${th?'Embervale เป็นเกม RPG แอ็กชันที่เล่นด้วยนิ้วโป้ง ล่ามอนสเตอร์เพื่อรับค่าประสบการณ์ ทอง ของ และซิกิลหายาก':'Embervale is an action RPG you play with your thumbs. Hunt monsters for experience, gold, loot and rare sigils.'}</p>`+
+  return `<h2>${th?'วิธีเล่น':'How to play'}</h2><p class="say">${th?'Sigilheart เป็นเกม RPG แอ็กชันที่เล่นด้วยนิ้วโป้ง ล่ามอนสเตอร์เพื่อรับค่าประสบการณ์ ทอง ของ และซิกิลหายาก':'Sigilheart is an action RPG you play with your thumbs. Hunt monsters for experience, gold, loot and rare sigils.'}</p>`+
     `<div class="helpph">`+HELP_PHONE.map(([t,tt,e,et])=>`<div class="hph"><b>${th?tt:t}</b><span>${th?et:e}</span></div>`).join('')+`</div>`;}
 (()=>{const st=document.createElement('style');st.textContent=`
 #panel .helpph{display:flex;flex-direction:column;gap:8px;margin:6px 0 10px}

@@ -27,13 +27,13 @@ function wbHud(){const el=document.getElementById('wbT');if(!el)return;const w=N
 setInterval(()=>{if(running)wbHud();},1000);
 // boss music near a boss: world bosses, and (v1.71.3) every other boss and mini-boss on the map too
 /* (v1.71.5) mini-bosses get a lighter battle song of their own (quicker, brighter, softer drums), so the big bosses
-   still feel bigger. Composed for Embervale. */
+   still feel bigger. Composed for Sigilheart. */
 if(typeof SONGS!=='undefined'&&!SONGS.miniboss){SONGS.miniboss={bpm:138,spb:8,lead:'square',lp:2000,lv:.6,chords:'Dm Bb C A Dm Bb C Dm',drums:{k:[0,4],h:[2,6],s:[4]},
   mel:'D5 . F5 A5 . F5 D5 . | D5 . Bb4 . F4 . Bb4 . | C5 . E5 G5 . E5 C5 . | C#5 . E5 . A4 . - - | F5 . E5 D5 A4 . D5 . | F5 . G5 F5 D5 . Bb4 . | E5 . G5 . C6 . G5 E5 | D5 . . . A4 . - -'};
   const sg=SONGS.miniboss,toks=sg.mel.replace(/\|/g,' ').trim().split(/\s+/);sg.len=toks.length;sg.ch=sg.chords.split(' ').map(chordNotes);
   sg.notes=toks.map((t,i)=>{const n=noteNum(t);if(n===null)return null;let len=1;while(toks[i+len]==='.')len++;return {n,len};});}
 /* (v1.71.6) world bosses get their own song: slower and grander than the boss song, heavy drums and a sweeping minor
-   melody, for the biggest fights in the world. Composed for Embervale. */
+   melody, for the biggest fights in the world. Composed for Sigilheart. */
 if(typeof SONGS!=='undefined'&&!SONGS.worldboss){SONGS.worldboss={bpm:120,spb:8,lead:'sawtooth',lp:1800,lv:.75,chords:'Em C D B Em C Am B',drums:{k:[0,3,4,6],h:[2,6],s:[4]},pulse:true,
   mel:'E4 . B4 . E5 . . G5 | F#5 . E5 . C5 . G4 . | A4 . D5 . F#5 . A5 . | B5 . . . D#5 . F#5 . | G5 . F#5 E5 B4 . E5 . | G5 . A5 G5 E5 . C5 . | E5 . A5 . C6 . B5 A5 | B5 . . . - - B4 .'};
   const sg=SONGS.worldboss,toks=sg.mel.replace(/\|/g,' ').trim().split(/\s+/);sg.len=toks.length;sg.ch=sg.chords.split(' ').map(chordNotes);

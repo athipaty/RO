@@ -11,7 +11,7 @@ if(typeof icon==='function'){const _icP=icon;icon=function(it){const h=_icP.appl
 
 /* ---- 2. new region card ---- */
 const ZONE_BLURB={meadow:'Gentle hills and slow monsters. A good place to learn to fight.',woods:'Old trees, wolves in packs and stairs down into the caverns.',
-  dunes:'Hot sand, scarabs and the dead that drift on the wind.',crypt:'Ember and bone. The Ashen Warlord waits at the bottom.',frost:'Snow, ice and the strongest monsters in Embervale.',
+  dunes:'Hot sand, scarabs and the dead that drift on the wind.',crypt:'Ember and bone. The Ashen Warlord waits at the bottom.',frost:'Snow, ice and the strongest monsters in Sigilheart.',
   deep1:'Dark tunnels under the woods. Bring light, or at least potions.',deep2:'Crystals and stone crabs, deeper down.',deep3:'The Gloomcap King rules the deepest cave.',
   capital:'The capital: the royal market, the gemcutter, the library and the royal forge.',town:'Your home town, safe from monsters.'};
 function regionCard(id){const D=ZONES[id];if(!D)return;let el=document.getElementById('zoneCard');
@@ -31,6 +31,6 @@ if(typeof TH!=='undefined')Object.assign(TH,{'New region discovered':'ค้น�
   'Old trees, wolves in packs and stairs down into the caverns.':'ต้นไม้เก่าแก่ หมาป่าเป็นฝูง และบันไดลงสู่ถ้ำ',
   'Hot sand, scarabs and the dead that drift on the wind.':'ทรายร้อน แมลงปีกแข็ง และวิญญาณที่ล่องลอยตามลม',
   'Ember and bone. The Ashen Warlord waits at the bottom.':'ถ่านไฟและกระดูก ขุนศึกเถ้าถ่านรออยู่ชั้นล่างสุด',
-  'Snow, ice and the strongest monsters in Embervale.':'หิมะ น้ำแข็ง และมอนสเตอร์ที่แข็งแกร่งที่สุดใน Embervale',
+  'Snow, ice and the strongest monsters in Sigilheart.':'หิมะ น้ำแข็ง และมอนสเตอร์ที่แข็งแกร่งที่สุดใน Sigilheart',
   'Dark tunnels under the woods. Bring light, or at least potions.':'อุโมงค์มืดใต้ป่า พกแสงไฟไป หรืออย่างน้อยก็ยา',
   'Crystals and stone crabs, deeper down.':'คริสตัลและปูหิน ลึกลงไปอีก','The Gloomcap King rules the deepest cave.':'ราชาเห็ดมืดครองถ้ำที่ลึกที่สุด'});

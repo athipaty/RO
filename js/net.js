@@ -170,7 +170,7 @@ function sendChat(raw){
     addLog(`Unknown command /${k}. Type /help to see them all.`,'l-bad');return;}
   NET.myChat=[...NET.myChat,{i:++NET.chatId,s:txt,t:Date.now()}].slice(-4);
   P.bubble={txt,until:now+7};chatLog(P.name,txt,zoneId,true);sfx('click');NET.lastSent='';NET.sendT=0;
-  if(!NET.room&&!NET.warned){NET.warned=true;addLog('Nobody else can hear you here. Open the shared Embervale page to chat with other players.');}
+  if(!NET.room&&!NET.warned){NET.warned=true;addLog('Nobody else can hear you here. Open the shared Sigilheart page to chat with other players.');}
 }
 const CMD_HELP=[['/help','this list'],['/autoloot on|off','auto-hunt collects drops or not'],['/where','your region, position and channel'],['/who','who is online and where'],['/sit, /stand','sit down or get up'],
   ['/exp','your EXP per hour'],['/w Name text, /r text','whisper, reply'],['/invite Name, /p text, /leave, /kick Name','party'],['/friend Name, /unfriend Name, /friends','friends'],['/trade Name, /shop','trade, open a shop'],['/mute Name, /unmute Name, /muted','hide chat, emotes and requests from a player'],['/report Name','tell the admins about a player'],['/roll','roll a number from 1 to 100 for everyone to see'],['/emotes','list emotes (e.g. /heart, /gg)'],['/clear','clear this log']];

@@ -36,11 +36,11 @@ if(typeof ZONE_BLURB!=='undefined')Object.assign(ZONE_BLURB,{
   quarry:'An old iron quarry west of Redrock Canyon. The miners are gone; their lamps still walk the cuts.',
   moor:'A haunted moor north of the Fen: barrow mounds, lanterns that are not lanterns, and stairs down into the dead.',
   barrow1:'Tombs under the moor. The dead here do not stay down.',barrow2:'The deepest tombs, where the Pale Regent holds court.',
-  starfall:'A scorched plateau east of the Caldera where stars fell. The strongest monsters in Embervale walk here.'});
+  starfall:'A scorched plateau east of the Caldera where stars fell. The strongest monsters in Sigilheart walk here.'});
 if(typeof TH!=='undefined')Object.assign(TH,{
   'An old iron quarry west of Redrock Canyon. The miners are gone; their lamps still walk the cuts.':'เหมืองเหล็กเก่าทางตะวันตกของหุบผาหินแดง คนงานเหมืองหายไปแล้ว เหลือแต่ตะเกียงที่ยังเดินอยู่ในหลุม',
   'A haunted moor north of the Fen: barrow mounds, lanterns that are not lanterns, and stairs down into the dead.':'ทุ่งพรุผีสิงทางเหนือของบึง เนินสุสาน ตะเกียงที่ไม่ใช่ตะเกียง และบันไดลงสู่แดนคนตาย',
   'Tombs under the moor. The dead here do not stay down.':'สุสานใต้ทุ่งพรุ คนตายที่นี่ไม่ยอมนอนนิ่ง',
   'The deepest tombs, where the Pale Regent holds court.':'สุสานชั้นลึกสุด ที่ผู้สำเร็จราชการซีดเผือดครองบัลลังก์',
-  'A scorched plateau east of the Caldera where stars fell. The strongest monsters in Embervale walk here.':'ที่ราบสูงไหม้เกรียมทางตะวันออกของปล่องภูเขาไฟ ที่ดวงดาวตกลงมา มอนสเตอร์ที่แข็งแกร่งที่สุดใน Embervale อยู่ที่นี่',
+  'A scorched plateau east of the Caldera where stars fell. The strongest monsters in Sigilheart walk here.':'ที่ราบสูงไหม้เกรียมทางตะวันออกของปล่องภูเขาไฟ ที่ดวงดาวตกลงมา มอนสเตอร์ที่แข็งแกร่งที่สุดใน Sigilheart อยู่ที่นี่',
   'Rockfall':'หินถล่ม','Barrow Wail':'เสียงโหยหวนแห่งสุสาน','Soul Harvest':'เก็บเกี่ยววิญญาณ','Starfall':'ดาวตก'});

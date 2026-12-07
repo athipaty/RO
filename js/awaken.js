@@ -107,7 +107,7 @@ let SELA_TABS=[]; // v1.38.3 fusing moved to the Sigil Forge (Sigilwright Dorn);
     if(!pk)h+=`<div class="awodds awhint"><div class="nm">What can your gear become?</div><div class="ds">Tap Awaken on a piece to see every line it can roll and the odds, before you spend anything.</div>`+awQualHtml()+awPityHtml()+`<div class="ds">Radiant is always the top value for its line.</div></div>`;
     return h;}
   // fuse
-  h+=`<div class="say">"Three sigils into one. The stone decides what it becomes, but now and then it comes out Radiant, and nobody else in Embervale can make those." — Sigilwright Dorn</div>`+tabs;
+  h+=`<div class="say">"Three sigils into one. The stone decides what it becomes, but now and then it comes out Radiant, and nobody else in Sigilheart can make those." — Sigilwright Dorn</div>`+tabs;
   const loose=looseSigils();
   h+=`<div class="fusetray">`+[0,1,2].map(i=>{const id=AWK.tray[i];return id?`<button class="fuseslot full" data-act="fuseout" data-arg="${i}" title="${esc(ITEMS[id].name)}">${icon({id})}<span>${esc(ITEMS[id].name.replace(' Sigil',''))}</span></button>`:`<div class="fuseslot"><span class="muted">empty</span></div>`;}).join('')+`</div>`;
   // the preview: what can come out of the three in the tray

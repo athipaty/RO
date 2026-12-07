@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
-  <!-- Embervale app icon, full bleed. The flame stays inside the middle 80% circle, so Android can cut it to any shape. -->
+  <!-- Sigilheart app icon, full bleed. The flame stays inside the middle 80% circle, so Android can cut it to any shape. -->
   <defs>
     <radialGradient id="bg" cx="50%" cy="46%" r="72%">
       <stop offset="0" stop-color="#232a3c"/><stop offset=".62" stop-color="#121722"/><stop offset="1" stop-color="#090b11"/>

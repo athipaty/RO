@@ -5,7 +5,7 @@ module.exports = async t => {
   const g = await openGame(newRoom());
   try {
     await wait(500);
-    t.ok(await g.ev(() => /^Embervale v\d+\.\d+\.\d+/.test(document.getElementById('verT').textContent)), 'version is shown on the title screen');
+    t.ok(await g.ev(() => /^Sigilheart v\d+\.\d+\.\d+/.test(document.getElementById('verT').textContent)), 'version is shown on the title screen');
     // pick: next hairstyle twice, the 5th hair colour, 2nd eyes, 3rd skin
     const want = await g.ev(() => {
       localStorage.clear();

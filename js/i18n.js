@@ -33,7 +33,7 @@ const TH={
   'Account created! You can move your guest characters into it below.':'สร้างบัญชีแล้ว! ย้ายตัวละครแขกเข้ามาได้ด้านล่าง',
   'Your storage was changed by another of your characters. Try again.':'คลังถูกเปลี่ยนโดยตัวละครอื่นของคุณ ลองอีกครั้ง',
   'Move my guest character to this account':'ย้ายตัวละครแขกมาที่บัญชีนี้','Erase and start':'ลบแล้วเริ่มใหม่','Keep my save':'เก็บเซฟไว้','Start a new adventure?':'เริ่มการผจญภัยใหม่?',
-  'Start a new adventure? Your saved character will be erased.':'เริ่มการผจญภัยใหม่? ตัวละครที่บันทึกไว้จะถูกลบ','About Embervale':'เกี่ยวกับ Embervale','Controls':'การควบคุม',
+  'Start a new adventure? Your saved character will be erased.':'เริ่มการผจญภัยใหม่? ตัวละครที่บันทึกไว้จะถูกลบ','About Sigilheart':'เกี่ยวกับ Sigilheart','Controls':'การควบคุม',
   'On a phone: tap to walk and attack, and use the round buttons on the right.':'บนมือถือ: แตะเพื่อเดินและโจมตี และใช้ปุ่มกลมด้านขวา','Preview of your adventurer':'ตัวอย่างนักผจญภัยของคุณ',
   'Next build':'รูปร่างถัดไป','Previous build':'รูปร่างก่อนหน้า','Next hairstyle':'ทรงผมถัดไป','Previous hairstyle':'ทรงผมก่อนหน้า','Wanderer':'นักพเนจร','Novice':'มือใหม่',
   // HUD, buttons, dock
@@ -82,7 +82,7 @@ const TH={
   'You are not in a chat room.':'คุณไม่ได้อยู่ในห้องแชท','Join a chat room first: /join name.':'เข้าห้องแชทก่อน: /join ชื่อห้อง','You are no longer in a guild.':'คุณออกจากกิลด์แล้ว',
   'The game was running slowly, so Performance mode is now on for smoother play. You can change it in Settings.':'เกมทำงานช้า จึงเปิดโหมดประสิทธิภาพให้เล่นลื่นขึ้น เปลี่ยนได้ในตั้งค่า',
   'Your game froze for a moment, so those hits could not knock you out. Get to safety!':'เกมค้างไปชั่วครู่ การโจมตีเหล่านั้นจึงทำให้คุณล้มไม่ได้ รีบไปที่ปลอดภัย!',
-  'A new version of Embervale is out with new monsters. Reload the page when you can to see them.':'Embervale มีเวอร์ชันใหม่พร้อมมอนสเตอร์ใหม่ รีโหลดหน้าเมื่อสะดวกเพื่อพบพวกมัน',
+  'A new version of Sigilheart is out with new monsters. Reload the page when you can to see them.':'Sigilheart มีเวอร์ชันใหม่พร้อมมอนสเตอร์ใหม่ รีโหลดหน้าเมื่อสะดวกเพื่อพบพวกมัน',
   'No skills learned yet. Learn them in the Skills window (K).':'ยังไม่ได้เรียนสกิล เรียนได้ในหน้าต่างสกิล (K)','You can now choose a calling. Talk to Guildmaster Corvin in Hearthvale.':'ตอนนี้คุณเลือกอาชีพได้แล้ว คุยกับ Guildmaster Corvin ใน Hearthvale',
   'Follow the First steps card at the top to get started.':'ทำตามการ์ดก้าวแรกด้านบนเพื่อเริ่มต้น','Spend your 24 stat points first: open Stats (C).':'ใช้แต้มสถานะ 24 แต้มก่อน: เปิดสถานะ (C)','Spend your 24 stat points first: open Stats and press ✨ Recommended.':'ใช้แต้มสถานะ 24 แต้มก่อน: เปิดสถานะแล้วกด ✨ แนะนำ','You can chat again.':'คุณแชทได้อีกครั้งแล้ว','Screenshot shared.':'แชร์ภาพหน้าจอแล้ว',
   'Leave Hearthvale with a club and a cotton tunic. Hunt across five regions, take up a calling, and go after the Ashen Warlord in the Cinder Crypt.':'ออกจาก Hearthvale พร้อมกระบองและเสื้อผ้าฝ้าย ล่ามอนสเตอร์ทั่วห้าภูมิภาค เลือกอาชีพ แล้วออกตามล่า Ashen Warlord ใน Cinder Crypt',
@@ -95,8 +95,8 @@ const TH={
   'Materials, tonics, gold and gear':'วัตถุดิบ ยา โกลด์ และอุปกรณ์','Equipment, sigils, coloured items and boss drops':'อุปกรณ์ ซิจิล ไอเทมชื่อสี และของจากบอส',
   'Stand up (X)':'ลุกขึ้น (X)','Stand':'ลุกขึ้น',  'Write a message':'เขียนข้อความ','Write a message (Enter)':'เขียนข้อความ (Enter)',  'No mount yet':'ยังไม่มีสัตว์พาหนะ',"You don't have a mount yet. Tobin at the Waystation in Hearthvale keeps a stable (from Lv 10).":'คุณยังไม่มีสัตว์พาหนะ โทบินที่สถานีเดินทางใน Hearthvale มีคอกสัตว์ (ตั้งแต่ Lv 10)',  '⛶ Full screen':'⛶ เต็มจอ',  'Full screen':'เต็มจอ','Full':'เต็มจอ','Exit full':'ออกเต็มจอ','Go full screen':'เปิดเต็มจอ','Exit full screen':'ออกจากเต็มจอ','Add to Home Screen':'เพิ่มไปยังหน้าจอโฮม',
   'Hide the browser bar (landscape works too)':'ซ่อนแถบเบราว์เซอร์ (ใช้แนวนอนได้)','iPhone: Share → Add to Home Screen, then open it from the icon':'iPhone: แชร์ → เพิ่มไปยังหน้าจอโฮม แล้วเปิดจากไอคอน',
-  'On iPhone: tap Share (the square with an arrow), then "Add to Home Screen". Open Embervale from that icon and it fills the whole screen.':'บน iPhone: แตะแชร์ (สี่เหลี่ยมมีลูกศร) แล้วเลือก "เพิ่มไปยังหน้าจอโฮม" เปิด Embervale จากไอคอนนั้นจะเต็มจอ',
-  'Embervale is already running full screen from your Home Screen.':'Embervale เปิดเต็มจอจากหน้าจอโฮมอยู่แล้ว',
+  'On iPhone: tap Share (the square with an arrow), then "Add to Home Screen". Open Sigilheart from that icon and it fills the whole screen.':'บน iPhone: แตะแชร์ (สี่เหลี่ยมมีลูกศร) แล้วเลือก "เพิ่มไปยังหน้าจอโฮม" เปิด Sigilheart จากไอคอนนั้นจะเต็มจอ',
+  'Sigilheart is already running full screen from your Home Screen.':'Sigilheart เปิดเต็มจอจากหน้าจอโฮมอยู่แล้ว',
   'Quick windows':'หน้าต่างด่วน','Quests (J)':'เควส (J)',  'Change':'เปลี่ยน','Move up':'เดินขึ้น','Move down':'เดินลง','Move left':'เดินซ้าย','Move right':'เดินขวา',
 };
 // messages with numbers or names in them
@@ -142,6 +142,6 @@ document.addEventListener('DOMContentLoaded',()=>{
   // a small switch on the title screen
   const t=document.getElementById('title');if(t&&!document.getElementById('langBtn')){const b=document.createElement('button');b.id='langBtn';b.type='button';b.className='btn small ghost';
     b.textContent=LANG==='th'?'English':'ภาษาไทย';b.setAttribute('aria-label',LANG==='th'?'Switch to English':'เปลี่ยนเป็นภาษาไทย');b.addEventListener('click',()=>setLang(LANG==='th'?'en':'th'));
-    // in the title bar, next to About Embervale (so it never sits on top of anything)
+    // in the title bar, next to About Sigilheart (so it never sits on top of anything)
     const about=t.querySelector('.aboutLink');if(about)about.insertAdjacentElement('afterend',b);else t.appendChild(b);}
 },{once:true});

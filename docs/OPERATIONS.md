@@ -1,4 +1,4 @@
-# Running Embervale
+# Running Sigilheart
 
 How to keep an eye on the game, back it up, and what it costs to host. Last reviewed 2026-11-11 (v0.45.0).
 
@@ -8,10 +8,10 @@ How to keep an eye on the game, back it up, and what it costs to host. Last revi
 |---|---|---|
 | The game (HTML/JS) | Vercel, https://ro-six-bay.vercel.app | Pushing the game repo's branch deploys it. Static files only. |
 | Game server | Render web service `center-kitchen-backend` (Singapore, Standard plan: 1 CPU, 2 GB) | Shared with the Center Kitchen app. Auto-deploy is off: merge, then deploy. |
-| Database | MongoDB from `MONGO_URI` | Embervale uses its own collections: `ember_accounts`, `ember_guilds`, `ember_reports`, `ember_keeps`, `ember_errors`. |
+| Database | MongoDB from `MONGO_URI` | Sigilheart uses its own collections: `ember_accounts`, `ember_guilds`, `ember_reports`, `ember_keeps`, `ember_errors`. |
 | Backup chat | broker.emqx.io (public MQTT) | Only used when the game server can't be reached. |
 
-Settings on Render that matter to Embervale: `EMBERVALE_JWT_SECRET` (logins) and `EMBERVALE_ADMINS` (comma-separated account names that get the Admin window).
+Settings on Render that matter to Sigilheart: `EMBERVALE_JWT_SECRET` (logins) and `EMBERVALE_ADMINS` (comma-separated account names that get the Admin window).
 
 ## Error log
 
@@ -49,10 +49,10 @@ Measured on Render for the last 7 days (the whole service, including Center Kitc
 
 **Watch for**
 
-- Memory climbing past about 1.2 GB, or CPU above 50% during play: time for a bigger plan, or to move Embervale to its own service.
+- Memory climbing past about 1.2 GB, or CPU above 50% during play: time for a bigger plan, or to move Sigilheart to its own service.
 - Bandwidth jumping without more players: ask Claude to look at what the server is sending.
 
-**Other Render services in the workspace** (not used by Embervale): `gear-fight` and `gear-fight-ghosts` (free), `direkair` (static, free), `milk-backend` (suspended).
+**Other Render services in the workspace** (not used by Sigilheart): `gear-fight` and `gear-fight-ghosts` (free), `direkair` (static, free), `milk-backend` (suspended).
 
 ## Release checklist
 

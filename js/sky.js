@@ -67,6 +67,6 @@ setInterval(()=>{if(!running||!Z)return;const el=document.getElementById('zLv'),
 PANEL_ACTS.weathert=()=>{skyOn=!skyOn;try{localStorage.setItem('embervale.weather',skyOn?'1':'0');}catch(e){}SKY.kind=null;refreshPanel();};
 const _chatCommandS=chatCommand;
 chatCommand=function(k,arg){if(k==='time'){const h=gameHour(),hh=Math.floor(h),mm=Math.floor((h-hh)*60);
-  addLog(`It is ${String(hh).padStart(2,'0')}:${String(mm).padStart(2,'0')} (${dayPart(h).toLowerCase()}) in Embervale. ${hasSky()?'Weather here: '+WNAME[weatherNow(zoneId)]+'.':'No sky down here.'} A full day lasts 24 minutes.`);return true;}
+  addLog(`It is ${String(hh).padStart(2,'0')}:${String(mm).padStart(2,'0')} (${dayPart(h).toLowerCase()}) in Sigilheart. ${hasSky()?'Weather here: '+WNAME[weatherNow(zoneId)]+'.':'No sky down here.'} A full day lasts 24 minutes.`);return true;}
   return _chatCommandS(k,arg);};
 CMD_HELP.push(['/time','the time of day and the weather here']);

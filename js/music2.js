@@ -1,6 +1,6 @@
 "use strict";
 /* ================= #69 more original music =================
-   Three new themes, written for Embervale in the same note format as the others (js/audio.js):
+   Three new themes, written for Sigilheart in the same note format as the others (js/audio.js):
    - arena: a driving D minor theme with full drums for ranked fights
    - keep: a martial G minor march for Emberkeep
    - caves: a hushed E minor theme with slow arpeggios for the Mossdeep Caverns */

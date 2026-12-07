@@ -1,6 +1,6 @@
 "use strict";
 /* ================= aimed skills, Ranger pilot (v2.3.68, user request: "player skill" like ROV) =================
-   Doc "Embervale aimed skills: review list". A quick tap on a skill works as before (locks onto the target, auto-hunt
+   Doc "Sigilheart aimed skills: review list". A quick tap on a skill works as before (locks onto the target, auto-hunt
    unchanged). On phones, dragging a skill button aims it yourself:
    - Line shots (Ranger family; since v2.3.69 also the Arcanist family's bolts and the Cleric's Smite, see AIM_ORB; v2.3.70 the Warden's Shield Charge dash, AIM_DASH: Twin Shot, Piercing Shot, Rapid Fire, Headshot, Horizon Shot): drag to point a
      line, let go to fire. The arrow flies 20% farther than the skill's reach and hits the FIRST foe in its path

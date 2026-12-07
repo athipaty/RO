@@ -20,7 +20,7 @@ const JOB3={
   dawnknight:{from:'templar',name:'Dawnknight',hp:1.8,sp:1.8,aspd:.9,col:'#b8862a',acc:'#fff6c0',
     desc:'Carries the sunrise into battle. Holy blows around it and a ward that guards every friend nearby.',skills:['dawnbreaker','sacredward']},
   starseer:{from:'oracle',name:'Starseer',hp:1.4,sp:2.3,aspd:.98,col:'#dcd4f0',acc:'#9fd8ff',
-    desc:'Reads the stars and calls them down. The greatest healing in Embervale, and falling stars for enemies.',skills:['starfall','resurgence']},
+    desc:'Reads the stars and calls them down. The greatest healing in Sigilheart, and falling stars for enemies.',skills:['starfall','resurgence']},
 };
 for(const id in JOB3){const j=JOB3[id],p=CLASSES[j.from],b=CLASSES[p.base];
   CLASSES[id]={name:j.name,hp:j.hp,sp:j.sp,aspd:j.aspd,weapons:b.weapons,col:j.col,hair:b.hair,magic:b.magic,base:p.base,parent:j.from,tier:3,acc:j.acc,

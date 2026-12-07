@@ -15,13 +15,13 @@ module.exports = async t => {
       const r = await p.evaluate(async () => {
         document.querySelectorAll('img').forEach(i => { i.loading = 'eager'; });
         await Promise.all([...document.images].map(i => i.complete ? 0 : new Promise(res => { i.onload = i.onerror = res; })));
-        const play = [...document.querySelectorAll('a')].filter(a => /Play (now|Embervale)|^Play$/.test(a.textContent.trim().replace(/^▶ /, '')));
+        const play = [...document.querySelectorAll('a')].filter(a => /Play (now|Sigilheart)|^Play$/.test(a.textContent.trim().replace(/^▶ /, '')));
         return { title: document.title, h1: document.querySelector('h1').textContent, imgs: document.images.length, broken: [...document.images].filter(i => !i.naturalWidth).map(i => i.src),
           stretched: [...document.images].filter(i => Math.abs(i.clientWidth / i.clientHeight - i.naturalWidth / i.naturalHeight) > .05).length,
           play: play.length, playOk: play.every(a => /index\.html$/.test(a.getAttribute('href'))), wide: document.documentElement.scrollWidth > innerWidth + 1,
           alts: [...document.images].every(i => i.alt.length > 10), og: !!document.querySelector('meta[property="og:image"]') };
       });
-      t.ok(/Embervale/.test(r.title) && r.h1.length > 10 && r.og, `the landing page loads on ${label}, with a link preview`);
+      t.ok(/Sigilheart/.test(r.title) && r.h1.length > 10 && r.og, `the landing page loads on ${label}, with a link preview`);
       t.ok(r.imgs >= 5 && !r.broken.length && !r.stretched && r.alts, `its ${r.imgs} screenshots load, keep their shape and are described` + (r.broken.length ? ' (broken: ' + r.broken.join(', ') + ')' : ''));
       t.ok(r.play >= 3 && r.playOk, `all ${r.play} Play buttons open the game`);
       t.ok(!r.wide, `no sideways scrolling on ${label}`);

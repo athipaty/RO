@@ -2,26 +2,26 @@
 /* ================= full screen on phones =================
    A Full screen button in the phone menu (☰) and in Settings. Android browsers go truly full screen (no URL bar)
    and, if you hold the phone sideways, lock to landscape. iPhone Safari cannot do this for web pages, so there
-   the button explains how to add Embervale to the Home Screen, which opens without the browser bar. */
+   the button explains how to add Sigilheart to the Home Screen, which opens without the browser bar. */
 const isIOS=()=>/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 const inStandalone=()=>!!(navigator.standalone||matchMedia('(display-mode: fullscreen)').matches||matchMedia('(display-mode: standalone)').matches);
 const isFull=()=>!!(document.fullscreenElement||document.webkitFullscreenElement);
 // iPhone Safari cannot go full screen for web pages: show, step by step, how to add the game to the Home Screen
 const SHARE_SVG='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M8 7l4-4 4 4"/><path d="M6 11H5v10h14V11h-1"/></svg>';
 const ADD_SVG='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8v8M8 12h8"/></svg>';
-function fullHint(){const msg='On iPhone: tap Share (the square with an arrow), then "Add to Home Screen". Open Embervale from that icon and it fills the whole screen.';
+function fullHint(){const msg='On iPhone: tap Share (the square with an arrow), then "Add to Home Screen". Open Sigilheart from that icon and it fills the whole screen.';
   addLog(msg,'l-rare');let el=document.getElementById('iosFull');
   if(!el){el=document.createElement('div');el.id='iosFull';el.setAttribute('role','dialog');el.setAttribute('aria-label','Play full screen on iPhone');document.body.appendChild(el);
     el.addEventListener('click',ev=>{if(ev.target.closest('[data-x]')||ev.target===el)el.classList.remove('show');});}
   el.innerHTML=`<div class="ifb"><div class="ift">Play full screen on iPhone</div><div class="ifs">Safari cannot make web pages full screen, but the Home Screen version can, sideways too:</div>`+
     `<ol><li><span class="ifi">${SHARE_SVG}</span><span>Tap <b>Share</b> in Safari's bar (the square with an arrow)</span></li>`+
     `<li><span class="ifi">${ADD_SVG}</span><span>Scroll down and tap <b>Add to Home Screen</b>, then <b>Add</b></span></li>`+
-    `<li><span class="ifi"><img src="img/icon-192.png" alt=""></span><span>Open <b>Embervale</b> from the new icon: no browser bar, the whole screen is the game</span></li></ol>`+
+    `<li><span class="ifi"><img src="img/icon-192.png" alt=""></span><span>Open <b>Sigilheart</b> from the new icon: no browser bar, the whole screen is the game</span></li></ol>`+
     `<div class="ifs">Your character and progress stay the same (log in with your account there too).</div><div class="tbtns"><button class="btn" data-x="1">Got it</button></div></div>`;
   el.classList.add('show');}
 function toggleFull(){
   if(isFull()){const ex=document.exitFullscreen||document.webkitExitFullscreen;try{ex&&ex.call(document);}catch(e){}return;}
-  if(inStandalone()){addLog('Embervale is already running full screen from your Home Screen.');return;}
+  if(inStandalone()){addLog('Sigilheart is already running full screen from your Home Screen.');return;}
   const el=document.documentElement,req=el.requestFullscreen||el.webkitRequestFullscreen;
   if(!req){fullHint();return;}
   try{const p=req.call(el,{navigationUI:'hide'});const after=()=>{try{if(innerWidth>innerHeight&&screen.orientation&&screen.orientation.lock)screen.orientation.lock('landscape').catch(()=>{});}catch(e){}};

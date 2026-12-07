@@ -37,7 +37,7 @@ async function feature() {
     .t img{width:92px;height:92px;border-radius:22px;box-shadow:0 8px 28px rgba(255,120,50,.35)}
     h1{font:700 92px/1 'Grenze Gotisch',serif;margin:18px 0 8px;color:#ffd27a;text-shadow:0 4px 18px rgba(255,110,40,.45);letter-spacing:.01em}
     p{font-size:30px;font-weight:800;margin:0;color:#f1e7d6;text-shadow:0 2px 8px #000}</style></head>
-    <body><div class="fade"></div><div class="t"><img src="${icon}"><h1>Embervale</h1><p>Hunt, party up and rule the keep</p></div></body></html>`, { waitUntil: 'networkidle0' });
+    <body><div class="fade"></div><div class="t"><img src="${icon}"><h1>Sigilheart</h1><p>Hunt, party up and rule the keep</p></div></body></html>`, { waitUntil: 'networkidle0' });
   await p.evaluate(() => document.fonts.ready);
   await p.screenshot({ path: path.join(STORE, 'feature-graphic.png') }); console.log('wrote store/feature-graphic.png');
   await b.close();

@@ -13,7 +13,7 @@ module.exports = async t => {
     const spawn = await A.ev(() => { enterZone('meadow'); return mobs.filter(m => m.d.id === 'puffcap').length; });
     t.ok(spawn === 4, 'Puffcaps roam Greenmoss Meadow');
     const newer = await A.ev(() => { enterZone('meadow'); const base = mobs.length; const mb = mobs.map(m => [Math.round(m.x) + 5, Math.round(m.y), 1000, 0]); mb.push([10, 10, 1000, 0]);
-      const m0 = mobs[0], x0 = m0.x; NET.newerSaid = false; syncMobs({ mb, ev: [], id: 'srvtest' }, .5); return { moved: m0.x !== x0, said: /new version of Embervale/.test(document.getElementById('log').textContent), same: mobs.length === base }; });
+      const m0 = mobs[0], x0 = m0.x; NET.newerSaid = false; syncMobs({ mb, ev: [], id: 'srvtest' }, .5); return { moved: m0.x !== x0, said: /new version of Sigilheart/.test(document.getElementById('log').textContent), same: mobs.length === base }; });
     t.ok(newer.moved && newer.same, 'facing a newer server, the game keeps syncing the monsters it knows');
     t.ok(newer.said, 'and tells the player to reload for the new ones');
     t.ok(A.page.errors.length === 0, 'no script errors' + A.page.errors.map(e => ': ' + e).join(''));

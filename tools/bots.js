@@ -1,4 +1,4 @@
-// Play-test bots: a few heroes that play Embervale on the live site for a while, so testers find the world busy.
+// Play-test bots: a few heroes that play Sigilheart on the live site for a while, so testers find the world busy.
 // Each bot is its own browser session: it makes a hero, hunts with auto-hunt in a region that suits its level,
 // spends stat points, levels First Aid, gets back up after dying, rests when it runs out of tonics, and now and
 // then sends an emote. It never chats, trades, or accepts invites. Everything stops after HOURS.

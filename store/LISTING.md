@@ -1,4 +1,4 @@
-# Embervale on Google Play: store listing
+# Sigilheart on Google Play: store listing
 
 Everything Play Console asks for on the **Main store listing**, **App content** and **Store settings** pages, ready to paste.
 Pictures are in this folder; `tests/store_assets.js` makes them again from the current game.
@@ -15,13 +15,13 @@ Pictures are in this folder; `tests/store_assets.js` makes them again from the c
 ## English (en-US, default)
 
 **App name** (30 max)
-> Embervale: Online Adventure
+> Sigilheart: Online Adventure
 
 **Short description** (80 max)
 > Hunt monsters with friends, choose your job, join a guild and fight for the keep.
 
 **Full description** (4000 max)
-> Embervale is a free online adventure for your phone. Make a hero, step into a living town full of real players, and set out together.
+> Sigilheart is a free online adventure for your phone. Make a hero, step into a living town full of real players, and set out together.
 >
 > ⚔ HUNT WITH FRIENDS
 > Party up with players from anywhere and fight side by side across 45+ maps: green meadows, frozen passes, sunken crypts, lava calderas and far islands. Share the loot, cheer each level-up and take on more than 200 monsters.
@@ -51,13 +51,13 @@ Pictures are in this folder; `tests/store_assets.js` makes them again from the c
 ## ไทย (th-TH)
 
 **ชื่อแอป** (30 ตัวอักษร)
-> Embervale: ผจญภัยออนไลน์
+> Sigilheart: ผจญภัยออนไลน์
 
 **คำอธิบายสั้น** (80 ตัวอักษร)
 > ล่ามอนสเตอร์กับเพื่อน เลือกอาชีพ เข้ากิลด์ และชิงปราสาทในสงครามกิลด์
 
 **คำอธิบายแบบเต็ม**
-> Embervale เป็นเกมผจญภัยออนไลน์ฟรีบนมือถือ สร้างตัวละคร เข้าเมืองที่เต็มไปด้วยผู้เล่นจริง แล้วออกผจญภัยไปด้วยกัน
+> Sigilheart เป็นเกมผจญภัยออนไลน์ฟรีบนมือถือ สร้างตัวละคร เข้าเมืองที่เต็มไปด้วยผู้เล่นจริง แล้วออกผจญภัยไปด้วยกัน
 >
 > ⚔ ล่ามอนสเตอร์กับเพื่อน
 > รวมปาร์ตี้กับผู้เล่นจากทุกที่ สู้ไปด้วยกันในกว่า 45 แผนที่ ทั้งทุ่งหญ้า ช่องเขาหิมะ สุสานใต้ดิน ปล่องลาวา และหมู่เกาะไกลโพ้น แบ่งของ ฉลองเลเวลอัป และท้าทายมอนสเตอร์กว่า 200 ชนิด

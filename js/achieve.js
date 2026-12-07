@@ -12,7 +12,7 @@ const ACH=[
   ['lupe','Pack Breaker','Defeat 50 Grey Lupes','Wolfsbane',50,a=>a.kk.greylupe||0,1500],
   ['lv10','On Your Way','Reach base level 10','Adventurer',10,()=>P.lv,200],
   ['lv25','Battle-Tested','Reach base level 25','Veteran',25,()=>P.lv,1500],
-  ['lv50','Hero of Embervale','Reach base level 50','Hero of Embervale',50,()=>P.lv,10000],
+  ['lv50','Hero of Sigilheart','Reach base level 50','Hero of Sigilheart',50,()=>P.lv,10000],
   ['job','A Calling','Choose a job at the Guild Hall','Apprentice',1,()=>P.cls!=='novice'?1:0,300],
   ['job2','Mastery','Earn an advanced calling','Master',1,()=>typeof baseOf==='function'&&baseOf(P.cls)!==P.cls?1:0,5000],
   ['boss1','Giant Killer','Help defeat a boss','Boss Hunter',1,a=>a.c.boss,1000],

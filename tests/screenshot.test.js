@@ -19,7 +19,7 @@ module.exports = async t => {
     t.ok(r && r.w === r.cw && r.h === r.ch, `at the game's full size (${r && r.w}×${r && r.h}, canvas ${r && r.cw}×${r && r.ch})`);
     t.ok(r && r.log, 'and says where it went');
     const mark = await g.ev(() => { const c = shotCanvas(), d = c.getContext('2d').getImageData(c.width - 60, c.height - 30, 40, 16).data; let bright = 0; for (let i = 0; i < d.length; i += 4) if (d[i] > 230 && d[i + 1] > 230 && d[i + 2] > 230) bright++; return bright; });
-    t.ok(mark > 10, 'with a small Embervale mark in the corner');
+    t.ok(mark > 10, 'with a small Sigilheart mark in the corner');
     t.ok(await g.ev(() => { const k = KEY_ACTIONS.find(a => a[0] === 'shot'); return !!k && k[1] === 'p'; }), 'the key is listed in Settings and can be changed');
     t.ok(await g.ev(() => { document.getElementById('chatIn').value = ''; let n = 0; const o = takeShot; takeShot = () => { n++; }; const inp = document.getElementById('chatIn'); inp.dispatchEvent(new KeyboardEvent('keydown', { key: 'p', bubbles: true })); takeShot = o; return n === 0; }), 'typing a "p" in chat does not take a picture');
     t.ok(g.page.errors.length === 0, 'no script errors' + g.page.errors.map(e => ': ' + e).join(''));
