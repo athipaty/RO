@@ -46,7 +46,7 @@ function serverRoom(){
     // players already in the channel arrive before the game listens, so hand them over when it does
     const room={presence(s,full){last=full||s;if(sock.connected)sock.emit('presence',s);return Promise.resolve();},onPeers(f){cb=f;if(seen.size)f({joined:[...seen.values()],updated:[],left:[]});},server:true,
       relogin(){sock.auth={token:ACC.token||undefined};sock.disconnect();sock.connect();}};
-    sock.on('connect',()=>sock.emit('join',{room:ROOM||'world',pb:2})); // pb (v2.3.126): other players' updates come batched, see 'peers'; pb:2 (v2.3.127): only what changed
+    sock.on('connect',()=>sock.emit('join',{room:ROOM||'world',pb:3})); // pb (v2.3.126): other players' updates come batched, see 'peers'; pb:2 (v2.3.127): only what changed; pb:3 (v2.3.128): one far batch
     sock.on('joined',m=>{NET.channel=m.channel;NET.account=m.account||null;NET.srvDelta=m.pd===1;NET.pPrev=null; // a new connection starts with a whole update
       const now=new Set((m.peers||[]).map(p=>p.peer));
       const left=[...seen.keys()].filter(id=>!now.has(id)).map(peer=>({peer}));for(const p of left)seen.delete(p.peer);
@@ -58,7 +58,8 @@ function serverRoom(){
     // (v2.3.126) the server gathers everyone's latest update in the area and sends them together about 20 times a second
     // (it used to send each one on its own, which was most of the server's work with many players); our own entry is skipped
     sock.on('peers',b=>{if(!b||!Array.isArray(b.p))return;const joined=[],updated=[];
-      for(let p of b.p){if(!p||!p.peer||p.peer===sock.id)continue;
+      // f:1 (v2.3.128): the slim copies of everyone in the channel; the players in our own area come in full in the near batches
+      for(let p of b.p){if(!p||!p.peer||p.peer===sock.id)continue;if(b.f===1&&p.presence&&p.presence.z===zoneId&&seen.has(p.peer))continue;
         // (v2.3.127) {peer,pd,_rm}: only the fields that changed, applied to what we have of that player (none yet: wait for a whole one)
         if(p.pd&&typeof p.pd==='object'){const o=seen.get(p.peer);if(!o||!o.presence)continue;const pr=Object.assign({},o.presence,p.pd);if(Array.isArray(p._rm))for(const k of p._rm)delete pr[k];p={...o,presence:pr};}
         (seen.has(p.peer)?updated:joined).push(p);seen.set(p.peer,p);}
@@ -168,7 +169,9 @@ function netMobsMsg(m){if(!m||typeof m.z!=='string')return;let mb=null;
       else if(Array.isArray(m.md)&&m.md.length<=120&&NET.srv&&NET.srv.z===m.z&&Array.isArray(NET.srv.mb)){mb=NET.srv.mb.slice();
         for(const d of m.md){if(!Array.isArray(d)||d.length<2)continue;const i=d[0]|0;if(i>=0&&i<mb.length)mb[i]=d.slice(1);}}
       if(!mb)return;
-      NET.srv={id:'server',z:m.z,mb,ev:Array.isArray(m.ev)?m.ev.slice(-40):[],at:now,wb:m.wb&&typeof m.wb==='object'?m.wb:null};}
+      // (v2.3.128, dz:2) en:1: the events are only the new ones, so keep the earlier ones too (two messages can come in one frame)
+      const keep=m.en===1&&NET.srv&&NET.srv.z===m.z?NET.srv.ev:[],ev=Array.isArray(m.ev)?(m.en===1?[...keep,...m.ev]:m.ev).slice(-40):keep;
+      NET.srv={id:'server',z:m.z,mb,ev,at:now,wb:m.wb&&typeof m.wb==='object'?m.wb:null};}
 function sendChat(raw){
   const txt=clean(raw,120);if(!txt||!P)return;
   if(txt[0]!=='/'&&SOC.tab==='party'&&SOC.party){soc('partyChat',{text:txt});return;}
@@ -289,7 +292,7 @@ function netTick(dt){
   const idle=!P.moving&&!P.target&&!P.casting&&!(P.path&&P.path.length)&&!netFighting()&&!(typeof pvpOn==='function'&&pvpOn());
   NET.sendT=rn+(NET.viaBroker?.15:(typeof pvpOn==='function'&&pvpOn()?.066:netFighting()?.08:idle?.5:.125));NET.sentAt=now;NET.sentRt=rn;
   if(typeof netFresh==='function'){NET.hits=netFresh(NET.hits);NET.vh=netFresh(NET.vh);NET.evs=netFresh(NET.evs);}
-  const s={v:1,dz:1,n:P.name,c:P.cls,z:zoneId,x:Math.round(P.x),y:Math.round(P.y),f:P.face,b:P.back?1:0,lk:lookCode(P.look),...(P.ward&&typeof wardCode==='function'&&(P.ward.dye||P.ward.cape||P.ward.hat)?{wd:wardCode(P.ward)}:{}),rb:P.reborn?1:0,j3:CLASSES[P.cls]&&CLASSES[P.cls].tier===3?1:0,bt:P.look&&P.look.body?P.look.body:0,lv:P.lv,pg:NET.ping?Math.round(NET.ping/10)*10:0,mv:P.moving?1:0,sp:Math.round(S?S.speed:145),...(NET.pv&&NET.pv.on?{vx:Math.round(NET.pv.vx),vy:Math.round(NET.pv.vy)}:{}),...(P.moving&&P.path&&P.path.length?{wp:P.path.slice(0,4).map(w=>[Math.round(w.x),Math.round(w.y)])}:{}),st:P.sitting?1:0,d:P.dead?1:0,
+  const s={v:1,dz:2,n:P.name,c:P.cls,z:zoneId,x:Math.round(P.x),y:Math.round(P.y),f:P.face,b:P.back?1:0,lk:lookCode(P.look),...(P.ward&&typeof wardCode==='function'&&(P.ward.dye||P.ward.cape||P.ward.hat)?{wd:wardCode(P.ward)}:{}),rb:P.reborn?1:0,j3:CLASSES[P.cls]&&CLASSES[P.cls].tier===3?1:0,bt:P.look&&P.look.body?P.look.body:0,lv:P.lv,pg:NET.ping?Math.round(NET.ping/10)*10:0,mv:P.moving?1:0,sp:Math.round(S?S.speed:145),...(NET.pv&&NET.pv.on?{vx:Math.round(NET.pv.vx),vy:Math.round(NET.pv.vy)}:{}),...(P.moving&&P.path&&P.path.length?{wp:P.path.slice(0,4).map(w=>[Math.round(w.x),Math.round(w.y)])}:{}),st:P.sitting?1:0,d:P.dead?1:0,
     w:P.eq.weapon?P.eq.weapon.id:null,h:P.eq.head?P.eq.head.id:null,fg:P.eq.face?P.eq.face.id:null,mg:P.eq.mouth?P.eq.mouth.id:null,sh:P.eq.shoes?P.eq.shoes.id:null,ar:P.eq.armor?P.eq.armor.id:null,hp:Math.round(P.hp/Math.max(1,S?S.maxhp:1)*100),mh:S?Math.round(S.maxhp):0,df:S?Math.round(S.def):0,fl:S?Math.round(S.flee):0,...(typeof pvpCounterOut==='function'?pvpCounterOut():{}),...(typeof hideOut==='function'?hideOut():{}),...(typeof awOut==='function'?awOut():{}),...(typeof pvpDowned==='function'&&pvpDowned()?{kd:1}:{}),...(typeof brawlOn==='function'&&brawlOn()?{br:1}:{}),...(typeof pvpSrvOn==='function'&&pvpSrvOn()?{pv:1}:{}),ch:NET.myChat,em:NET.myEmote||null,
     id:NET.myId,zt:NET.zt,vd:typeof TR!=='undefined'&&TR.vend?TR.vend.title:null,hd:document.hidden?1:0,hx:NET.hits};if(NET.sp&&NET.sp.length)s.sp=NET.sp;if(typeof groundPresence==='function'){const g=groundPresence();if(g)s.gz=g;}if(NET.vh&&NET.vh.length)s.hv=NET.vh;{const t=P.target;if(t&&!t.dead&&!t.pvp&&mobs[t.idx]===t)s.tg=t.idx;}if(loot.length&&typeof myGroundLoot==='function'){const gl=myGroundLoot();if(gl.length)s.gl=gl;}if(NET.dl&&NET.dl.length)s.dl=NET.dl;if(typeof petPresence==='function'){const pt=petPresence();if(pt)s.pt=pt;}if(typeof myTitle==='function'){const ti=myTitle();if(ti)s.ti=ti;}if(P.casting&&P.casting.id)s.cs=P.casting.id;if(typeof ridePresence==='function'){const rd=ridePresence();if(rd)s.rd=rd;}if(typeof chatroomPresence==='function'){const cr=chatroomPresence();if(cr)s.cr=cr;}if(typeof cartPresence==='function'&&cartPresence())s.ct=1;if(typeof bondPresence==='function'){s.bdv=1;const bd=bondPresence();if(bd)s.bd=bd;}
   if(!zoneHost()&&othersHere()&&mobs.length){s.ev=NET.evs;
