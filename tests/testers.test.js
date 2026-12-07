@@ -8,7 +8,7 @@ module.exports = async t => {
     const pre = await A.ev(() => { LE.now = () => Date.UTC(2026, 11, 10); localStorage.removeItem('sigilheart.tester');
       window.__sent = []; window.__db = [];
       api = async (m, p, b) => { __sent.push([m, p, b]); if (m === 'POST' && p === '/testers') { __db.push({ id: 'x' + __db.length, email: b.email.toLowerCase(), name: b.name }); return { ok: true }; }
-        if (m === 'GET' && p === '/testers') return { testers: __db }; if (m === 'DELETE') { __db = __db.filter(x => '/testers/' + x.id !== p); return { ok: true }; }
+        if (m === 'GET' && p === '/testers') return { testers: __db }; if (m === 'DELETE' && p === '/testers') { const n = __db.length; __db = []; return { ok: true, removed: n }; } if (m === 'DELETE') { __db = __db.filter(x => '/testers/' + x.id !== p); return { ok: true }; }
         if (p === '/news') return { news: [], admin: false }; return {}; };
       GN.at = Date.now(); GN.news = []; const l = gnList(); openPanel('news');
       return { ids: l.slice(0, 2).map(n => n.id), box: !!document.querySelector('#panel .tsbox #tsEmail'), name: document.getElementById('tsName') && document.getElementById('tsName').value }; });
@@ -29,8 +29,13 @@ module.exports = async t => {
 
     await wait(1200); const adm = await A.ev(async () => { GN.admin = true; refreshPanel(); document.querySelector('[data-act="tslist"]').click(); await new Promise(r => setTimeout(r, 150));
       const rows = document.querySelectorAll('.tsrow').length; await new Promise(r => setTimeout(r, 1200)); document.querySelector('[data-act="tsdel"]').click(); await new Promise(r => setTimeout(r, 150));
-      return { rows, after: document.querySelectorAll('.tsrow').length }; });
+      const after = document.querySelectorAll('.tsrow').length; __db.push({ id: 'y1', email: 'a@gmail.com' }, { id: 'y2', email: 'b@gmail.com' });
+      await new Promise(r => setTimeout(r, 1200)); document.querySelector('[data-act="tslist"]').click(); await new Promise(r => setTimeout(r, 150)); const two = document.querySelectorAll('.tsrow').length;
+      await new Promise(r => setTimeout(r, 1200)); document.querySelector('[data-act="tsdelall"]').click(); await new Promise(r => setTimeout(r, 100)); const armed = /Sure/.test(document.querySelector('[data-act="tsdelall"]').textContent), still = __db.length;
+      await new Promise(r => setTimeout(r, 1200)); document.querySelector('[data-act="tsdelall"]').click(); await new Promise(r => setTimeout(r, 150));
+      return { rows, after, two, armed, still, end: document.querySelectorAll('.tsrow').length, sent: __sent.some(s => s[0] === 'DELETE' && s[1] === '/testers') }; });
     t.ok(adm.rows === 1 && adm.after === 0, 'admins see the tester list and can remove someone ' + JSON.stringify(adm));
+    t.ok(adm.two === 2 && adm.armed && adm.still === 2 && adm.end === 0 && adm.sent, 'Delete all asks "Sure?" first, then clears the whole list');
 
     const gone = await A.ev(() => { LE.now = () => Date.UTC(2027, 0, 10); return gnList().some(n => n.id === 'testers'); });
     t.ok(!gone, 'from launch day the post is gone');

@@ -4,8 +4,9 @@
    (9 Jan 2027) a pinned post on the gate news board asks players with an Android phone to help, with a small sign-up
    box right in the post: the email of their Google account and a name. It goes privately to the game server
    (POST /testers, routes/embervale/testers.js); the feedback board is public, so emails never go there.
-   Admins see "📋 Tester list" in the post: every email, a Copy all button for the Play Console, and Remove. */
-const TS={email:'',name:'',busy:false,msg:'',err:'',list:null,open:false};
+   Admins see "📋 Tester list" in the post: every email, a Copy all button for the Play Console, Remove, and
+   Delete all (tap twice) to clear the list after the test. */
+const TS={email:'',name:'',busy:false,msg:'',err:'',list:null,open:false,armAll:false};
 const tsT=(en,th)=>typeof LANG!=='undefined'&&LANG==='th'?th:en;
 const tsDone=()=>{try{return localStorage.getItem('sigilheart.tester')||'';}catch(e){return '';}};
 const tsShow=()=>!(typeof leLive==='function'&&leLive());
@@ -26,7 +27,7 @@ function tsFormHtml(){const done=tsDone();let h='<div class="tsbox">';
     <div class="ds">${tsT('Use the Google account you use for the Play Store on your Android phone.','ใช้บัญชี Google เดียวกับที่ใช้ Play Store บนมือถือ Android')}</div>`;}
   if(TS.msg)h+=`<div class="tsok">${esc(TS.msg)}</div>`;if(TS.err)h+=`<div class="ds" style="color:#ef7a6f">${esc(TS.err)}</div>`;
   if(typeof GN!=='undefined'&&GN.admin){h+=`<div class="tsadmin"><button class="btn small" data-act="tslist">📋 ${tsT('Tester list','รายชื่อผู้ทดสอบ')}${TS.list?` (${TS.list.length})`:''}</button>`;
-    if(TS.list){h+=TS.list.length?`<button class="btn small" data-act="tscopy">${tsT('Copy all emails','คัดลอกอีเมลทั้งหมด')}</button><div class="tslist">`+
+    if(TS.list){h+=TS.list.length?`<button class="btn small" data-act="tscopy">${tsT('Copy all emails','คัดลอกอีเมลทั้งหมด')}</button><button class="btn small" data-act="tsdelall">${TS.armAll?tsT(`Sure? Delete all ${TS.list.length}`,`แน่ใจ? ลบทั้งหมด ${TS.list.length}`):tsT('🗑 Delete all','🗑 ลบทั้งหมด')}</button><div class="tslist">`+
       TS.list.map(t=>`<div class="tsrow"><span class="grow">${esc(t.email)}<span class="muted"> · ${esc(t.name||t.user||'')}</span></span><button class="btn small" data-act="tsdel" data-arg="${esc(t.id)}">✕</button></div>`).join('')+'</div>'
       :`<div class="muted">${tsT('Nobody yet.','ยังไม่มีใคร')}</div>`;}
     h+='</div>';}
@@ -48,6 +49,8 @@ PANEL_ACTS.tslist=async()=>{try{const j=await api('GET','/testers');TS.list=j.te
 PANEL_ACTS.tscopy=async()=>{const s=(TS.list||[]).map(t=>t.email).join(', ');
   try{await navigator.clipboard.writeText(s);TS.msg=tsT(`Copied ${TS.list.length} emails. Paste them into the Play Console tester list.`,`คัดลอก ${TS.list.length} อีเมลแล้ว วางในรายชื่อผู้ทดสอบของ Play Console ได้เลย`);}
   catch(e){TS.msg=s;}refreshPanel();};
+PANEL_ACTS.tsdelall=async()=>{if(!TS.armAll){TS.armAll=true;refreshPanel();setTimeout(()=>{if(TS.armAll){TS.armAll=false;if(typeof panelKind!=='undefined'&&panelKind==='news')refreshPanel();}},5000);return;}
+  TS.armAll=false;try{const j=await api('DELETE','/testers');TS.list=[];TS.msg=tsT(`Deleted ${j.removed||0} emails.`,`ลบ ${j.removed||0} อีเมลแล้ว`);}catch(e){TS.err=String(e&&e.message||e);}refreshPanel();};
 PANEL_ACTS.tsdel=async id=>{try{await api('DELETE','/testers/'+encodeURIComponent(id));TS.list=(TS.list||[]).filter(t=>t.id!==id);}catch(e){TS.err=String(e&&e.message||e);}refreshPanel();};
 {const st=document.createElement('style');st.textContent=`
 .tsbox{display:flex;flex-direction:column;gap:6px;margin-top:8px;padding:10px;border-radius:10px;background:rgba(120,200,120,.08);border:1px solid rgba(120,200,120,.3)}
