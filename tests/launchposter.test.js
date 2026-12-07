@@ -17,7 +17,7 @@ module.exports = async t => {
       closePanel(); enterZone('capital'); await sleep(600); out.cap = Z.buildings.filter(gnGate).length === 1 && Z.npcs.filter(n => n.role === 'news').length === 1;
       return out; });
     t.ok(r.noBillboard && r.cap, 'the advert is on the arch, the notice board is back as it was');
-    t.ok(r.size === '800x400', 'the wide advert is drawn big and sharp ' + r.size);
+    t.ok(r.size === '1200x600', 'the wide advert is drawn big and sharp ' + r.size);
     t.ok(/Google Play/.test(r.first), 'the launch leads the ticker and the news ' + r.first);
     t.ok(/days to go|Tomorrow|Out/.test(r.days), 'it counts the days ' + r.days);
     t.ok(r.hit && r.open && r.plain, 'tapping the arch advert opens the news');
