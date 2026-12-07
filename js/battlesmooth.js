@@ -10,14 +10,14 @@
    3. Limits: at most one hit-freeze every half second, and damage numbers / effects are capped so a big fight
       cannot pile up hundreds of them (oldest go first).
    Read BS.level (0-3) and BS.bossOn; window.__bsForce = level pins a level for tests. */
-const BS={level:0,deltas:[],lastTs:0,lastChange:0,goodSince:0,bossOn:false,lastStop:0,refresh:16.7,recent:[],upWait:3000,lastUp:0};
+const BS={nq:0,seenRuns:-1,level:0,deltas:[],lastTs:0,lastChange:0,goodSince:0,bossOn:false,lastStop:0,refresh:16.7,recent:[],upWait:3000,lastUp:0};
 const BS_STEPS=[1,.8,.62,.5];
-const bsMaxDPR=()=>Math.min(2,window.devicePixelRatio||1);
+const bsMaxDPR=full=>Math.min(full?2:(window.PWR_DPR||2),window.devicePixelRatio||1); // (v2.3.124) phones draw the world at 1.5x; pictures of names and signs stay full
 // (v1.49.2) a pixel budget: a big desktop window on a scaled or 4K screen asked for up to 8 million pixels a frame
 // (3840x2160), which is what made desktop feel less smooth than phones. The full-quality step now draws at most
 // about 4.2 million (a 1920x1080 window at 1.4x); phones are far below it and keep their full sharpness.
 const BS_PIX_MAX=4.2e6;
-function bsBase(){const raw=SETS&&SETS.lite?1:bsMaxDPR(),w=Math.max(1,cv.clientWidth||innerWidth),h=Math.max(1,cv.clientHeight||innerHeight);
+function bsBase(full){const raw=SETS&&SETS.lite?1:bsMaxDPR(full),w=Math.max(1,cv.clientWidth||innerWidth),h=Math.max(1,cv.clientHeight||innerHeight);
   return Math.max(1,Math.min(raw,Math.sqrt(BS_PIX_MAX/(w*h))));}
 function bsDPR(level){const base=bsBase();return Math.max(Math.min(.75,base),+(base*BS_STEPS[level]).toFixed(2));}
 // size the canvas for the current level (the drawing code reads DPR every frame)
@@ -28,10 +28,13 @@ function bsApply(){const want=bsDPR(BS.level);
 function bsSet(level){level=Math.max(0,Math.min(3,level));if(level===BS.level)return;BS.level=level;BS.lastChange=performance.now();BS.deltas=[];bsApply();
 } // (v1.60.6) names, signs, buildings and land keep their pictures (made at full quality: picDPR in render.js)
 function bsTick(ts){
-  const gap=BS.lastTs?ts-BS.lastTs:16;BS.lastTs=ts;
-  if(running&&!document.hidden&&gap<250){BS.deltas.push(gap);if(BS.deltas.length>30)BS.deltas.shift();
+  // (v2.3.124) with the phone frame cap (battery.js) only the refreshes the game really drew count, and the slow 30 a
+  // second while idle is not a slow phone: those gaps are not measured
+  const pw=typeof pwrOn==='function'&&pwrOn();if(pw){if(PWR.runs===BS.seenRuns){requestAnimationFrame(bsTick);return;}BS.seenRuns=PWR.runs;}
+  const gap=BS.lastTs?ts-BS.lastTs:16;BS.lastTs=ts;if(pw&&PWR.idle)BS.deltas=[];
+  if(running&&!document.hidden&&gap<250&&!(pw&&PWR.idle)){BS.deltas.push(gap);if(BS.deltas.length>30)BS.deltas.shift();
     // the screen's own frame interval (16.7 ms at 60 Hz, 8.3 ms at 120 Hz): the quickest recent frames
-    if(gap>5){BS.recent.push(gap);if(BS.recent.length>180)BS.recent.shift();const q=[...BS.recent].sort((a,b)=>a-b);BS.refresh=q[Math.floor(q.length*.1)]||16.7;}}
+    if(gap>5){BS.recent.push(gap);if(BS.recent.length>180)BS.recent.shift();if(!(++BS.nq%30)||BS.recent.length<30){const q=[...BS.recent].sort((a,b)=>a-b);BS.refresh=q[Math.floor(q.length*.1)]||16.7;}}}
   if(typeof window.__bsForce==='number'){if(BS.level!==window.__bsForce)bsSet(window.__bsForce);}
   else if(running&&BS.deltas.length>=20){
     const sorted=[...BS.deltas].sort((a,b)=>a-b),med=sorted[sorted.length>>1],since=ts-BS.lastChange;
