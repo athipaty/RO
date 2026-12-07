@@ -76,16 +76,16 @@ function rcMake(pid){const pc=RC_PIECE[pid];if(!pc)return;const r=pc.r,[out,n,ma
   if(P.ach){P.ach.c=P.ach.c||{};P.ach.c.craft=(P.ach.c.craft||0)+1;}if(typeof achCheck==='function')achCheck();
   if(typeof save==='function')save();refreshPanel();}
 const rcWorn=setId=>{if(!P||!P.eq)return 0;let n=0;for(const k in P.eq){const e=P.eq[k];if(e&&ITEMS[e.id]&&ITEMS[e.id].rcSet===setId)n++;}return n;};
-const rcTwoTxt=s=>Object.entries(s.two).map(([k,v])=>(typeof bonusLabel==='function'&&bonusLabel(k,v))||`${k.toUpperCase()} +${v}`).join(', ');
-function rcSetHtml(s){const worn=rcWorn(s.id),zn=[...new Set(s.zones.map(z=>(ZONES[z]&&ZONES[z].name||z).replace(/ B\d$/,'')))].join(', ');
+const rcTwoTxt=s=>Object.entries(s.two).map(([k,v])=>(typeof statLabel==='function'&&statLabel(k,v))||(typeof bonusLabel==='function'&&bonusLabel(k,v))||`${k.toUpperCase()} +${v}`).join(', ');
+function rcSetHtml(s,ro){const worn=rcWorn(s.id),zn=[...new Set(s.zones.map(z=>(ZONES[z]&&ZONES[z].name||z).replace(/ B\d$/,'')))].join(', ');
   let h=`<h3 class="fsec" style="color:${s.mat[2]}">${esc(s.mat[0].split(' ')[0])} ${rcT('set','ชุด')} <span class="muted">· ${esc(zn)} · Lv ${s.lv}+ · ${rcT('worn','สวมอยู่')} ${worn}/3</span></h3>`+
     `<div class="rcbonus"><div><b>2:</b> ${esc(rcTwoTxt(s))}</div><div><b>3: ★ ${esc(rcT(s.pow[0],s.pow[1]))}</b> — ${esc(rcT(s.pow[2],s.pow[3]))}</div></div>`;
   for(const p of s.pieces){const pid=rcPid(s,p),pc=RC_PIECE[pid],[out,n,mats,gold]=pc.r,it=ITEMS[out],known=rcKnown(pid),ok=known&&rcCanMake(pc.r)&&rcAtSmith();
-    const need=Object.entries(mats).map(([id,k])=>{const have=haveN(id);return `<span class="cmi ${have>=k?'ok':''}" data-item="${id}" title="${esc(ITEMS[id].name)}">${icon({id})}<b>${have}/${k}</b></span>`;}).join('')+`<span class="cmi ${P.gold>=gold?'ok':''}"><b>${fmt(gold)} g</b></span>`;
-    const stats=typeof itemDesc==='function'?itemDesc({id:out,s:[null]}):'';
+    const need=Object.entries(mats).map(([id,k])=>{const have=haveN(id);const tip=ITEMS[id].name;return `<span class="cmi ${have>=k?'ok':''}" data-item="${id}" title="${esc(tip)}" aria-label="${esc(tip+': '+Math.min(have,k)+' of '+k)}" tabindex="0"><img src="${typeof itemIconURL==='function'?itemIconURL(id):''}" alt=""><b>${Math.min(have,k)}/${k}</b></span>`;}).join('')+`<span class="cm ${P.gold>=gold?'ok':''}">${fmt(gold)} gold</span>`;
+    const stats=(typeof itemDesc==='function'?itemDesc({id:out,s:[null]}):'').split(' · '+rcT('Set','ชุด')+' (')[0];
     h+=`<div class="row craftrow${known?'':' rclock'}">${icon({id:out})}<div class="grow"><div class="nm">${esc(it.name)} <span class="muted">· ${esc((FORGE_TYPES.find(t=>t[0]===it.type)||[0,it.type])[1])}</span></div>`+
-      (known?`<div class="ds">${esc(stats)}</div><div class="cmats">${need}</div>`:`<div class="ds">🔒 ${esc(rcT(`Recipe needed: dropped by elites and bosses in ${zn} (rarely by its other monsters).`,`ต้องมีม้วนสูตร: ได้จากมอนสเตอร์อีลีทและบอสใน ${zn} (มอนสเตอร์ทั่วไปมีโอกาสน้อย)`))}</div>`)+
-      `</div><button class="btn small" data-act="rcmake" data-arg="${pid}" ${ok?'':'disabled'}>${rcT('Forge','ตีเหล็ก')}</button></div>`;}
+      (known||ro?`<div class="ds">${esc(stats)}</div><div class="cms">${need}</div>${ro&&!known?`<div class="ds muted">🔒 ${esc(rcT('Recipe not learned yet','ยังไม่ได้เรียนรู้สูตร'))}</div>`:''}`:`<div class="ds">🔒 ${esc(rcT(`Recipe needed: dropped by elites and bosses in ${zn} (rarely by its other monsters).`,`ต้องมีม้วนสูตร: ได้จากมอนสเตอร์อีลีทและบอสใน ${zn} (มอนสเตอร์ทั่วไปมีโอกาสน้อย)`))}</div>`)+
+      `</div>${ro?'':`<button class="btn small" data-act="rcmake" data-arg="${pid}" ${ok?'':'disabled'}>${rcT('Forge','ตีเหล็ก')}</button>`}</div>`;}
   return h;}
 {const _pc=PANELS.craft;PANELS.craft=()=>{
   if(CRAFT.tab!=='region'){let h=_pc();return h.replace(/(data-act="crafttab" data-arg="forge">[^<]*<\/button>)/,`$1<button class="btn small" role="tab" aria-selected="false" data-act="crafttab" data-arg="region">${rcT('Map Sets','ชุดประจำแผนที่')}</button>`);}
@@ -127,3 +127,28 @@ const RCS={stride:0,snare:0,casts:0,shield:0,shieldT:0,shieldCd:0};
 
 /* (v2.3.95) boss cards (v2.3.86) rewrote their sigils' text after the Thai pass ran: put those back in Thai too */
 if(RCT()&&typeof thItemDesc==='function')for(const id in ITEMS){const it=ITEMS[id];if(typeof it.desc==='string'&&it.desc&&!/[\u0E00-\u0E7F]/.test(it.desc)){it.descEn=it.desc;it.desc=thItemDesc(id,it.desc);}}
+
+/* ---- (v2.3.96, user request) easier to find ---- */
+PANEL_ACTS.rcopen=()=>{CRAFT.tab='region';openPanel('craft');};
+// 1) a Map Sets button in Brannoc's window, next to "Forge gear"
+{const _rpRC=refreshPanel;refreshPanel=function(){const r=_rpRC.apply(this,arguments);
+  try{const f=panel.querySelector('[data-act="openforge"]');if(f&&!panel.querySelector('[data-act="rcopen"]')){const b=document.createElement('button');b.className='btn small';b.dataset.act='rcopen';
+    b.textContent=rcT('📜 Map Sets: gear from each map','📜 ชุดประจำแผนที่: อุปกรณ์จากแต่ละแผนที่');f.insertAdjacentElement('afterend',b);}}catch(e){}return r;};}
+// 2) a one-time tip the first time you pick up a map material or a recipe scroll
+if(typeof SAVE_EXTRA!=='undefined')SAVE_EXTRA.push('rcTip');
+{const _giRC=giveItem;giveItem=function(id){const r=_giRC.apply(this,arguments);
+  try{if(P&&!P.rcTip&&/^rc(mat|p)_/.test(id)){P.rcTip=1;const s=RC_SETS.find(x=>id==='rcmat_'+x.id||id.startsWith('rcp_rc_'+x.id+'_'));
+    addLog(rcT(`★ New: ${ITEMS[id].name} is for a Map Set! Take it to Brannoc at the Smithy → "📜 Map Sets" (or type /craft to look). The Library has the full list too.`,
+      `★ ใหม่: ${ITEMS[id].name} ใช้ทำชุดประจำแผนที่! นำไปให้บรานน็อคที่โรงตีเหล็ก → "📜 ชุดประจำแผนที่" (หรือพิมพ์ /craft เพื่อดู) ห้องสมุดก็มีรายการทั้งหมด`),'l-rare');
+    floatT(P.x,P.y-60,rcT('Map Set material!','วัตถุดิบชุดประจำแผนที่!'),s?s.mat[2]:'#ffe27a',15);
+    if(typeof save==='function')save();}}catch(e){}return r;};}
+// 3) a Map Sets page in the Library, next to the Sigil Codex and Equipment
+{const _lib=PANELS.library;PANELS.library=()=>{
+  const say=`<div class="say">${rcT('"Each land hides its own craft: a dew, a bark, a crystal. Hunt there, find the recipe scrolls, and Brannoc can forge you a whole set." — Oren','"แต่ละดินแดนซ่อนงานฝีมือของตัวเอง: น้ำค้าง เปลือกไม้ ผลึก ล่าที่นั่น หาม้วนสูตร แล้วบรานน็อคจะตีให้ได้ทั้งชุด" — โอเรน')}</div>`;
+  const tab=`<button class="btn small ${CODEX.tab==='rcsets'?'on':''}" role="tab" aria-selected="${CODEX.tab==='rcsets'}" data-act="cxtab" data-arg="rcsets">${rcT('Map Sets','ชุดประจำแผนที่')}</button>`;
+  if(CODEX.tab!=='rcsets')return _lib().replace(/(data-act="cxtab" data-arg="gear">[^<]*<\/button>)/,'$1'+tab);
+  CODEX.tab='beast';let h=_lib();CODEX.tab='rcsets';
+  h=h.replace(/<div class="say">[\s\S]*?<\/div>/,say).replace(/(<div class="tabs cxtabs"[\s\S]*?data-arg="gear">[^<]*<\/button>)[\s\S]*$/,'$1'+tab+'</div>').replace(/aria-selected="true"([^>]*data-arg="beast")/,'aria-selected="false"$1').replace(/class="btn small on"([^>]*data-arg="beast")/,'class="btn small"$1');
+  return h+`<div class="sub">${rcT('Every map set: where its material and recipe scrolls drop, what each piece needs, and the set powers. Brannoc forges them at the Smithy.','ชุดประจำแผนที่ทั้งหมด: วัตถุดิบและม้วนสูตรดรอปที่ไหน แต่ละชิ้นใช้อะไร และพลังของชุด บรานน็อคตีให้ที่โรงตีเหล็ก')}</div>`+
+    RC_SETS.map(s=>rcSetHtml(s,true)).join('')+`<div class="tbtns" style="margin:8px 0"><button class="btn small" data-act="rcopen">${rcT('Open Forge → Map Sets','เปิด ตีเหล็ก → ชุดประจำแผนที่')}</button></div>`;};}
+{const _cxt=PANEL_ACTS.cxtab;PANEL_ACTS.cxtab=v=>{if(v==='rcsets'){CODEX.tab='rcsets';saveCodex();sfx('click');refreshPanel();panel.scrollTop=0;return;}return _cxt(v);};}
