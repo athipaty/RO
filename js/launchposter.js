@@ -130,3 +130,6 @@ cv.addEventListener('pointerdown',ev=>{try{if(!P||P.dead||!running||LP_WASOPEN)r
   for(let i=LP_HIT.length-1;i>=0;i--){const h=LP_HIT[i];if(now-h.t>.5){LP_HIT.splice(i,1);continue;}
     if(s.x>=h.x0&&s.x<=h.x1&&s.y>=h.y0&&s.y<=h.y1){ev.stopImmediatePropagation();ev.preventDefault();sfx('click');openPanel('news');return;}}}catch(e){}},true);
 
+// (v2.3.107, user request) the capital billboard hid Librarian Oren: he stands a few steps west, by the library's door
+{const _gzLP=getZone;getZone=function(id){const z=_gzLP.apply(this,arguments);try{if(id==='capital'&&z&&!z.lpOren){z.lpOren=true;
+  const o=z.npcs.find(n=>n.role==='library');if(o){o.x=39*TILE;if(o.homeX!==undefined)o.homeX=o.x;}}}catch(e){}return z;};}
