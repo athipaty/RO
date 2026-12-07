@@ -1,0 +1,41 @@
+// v2.3.119 the Google Play launch event: Launch Week double EXP (9-15 Jan 2027), a launch gift with the Sigilheart Crown
+// (9 Jan - end of Feb, once per hero), and the launch post switching from "coming" to "We're live".
+const { player, newRoom, wait } = require('./helpers');
+module.exports = async t => {
+  const A = await player('Launchy', newRoom(), { server: 'http://127.0.0.1:9' });
+  try {
+    const T = (y, m, d, h = 12) => Date.UTC(y, m, d, h) - 7 * 3600e3; // Thailand time
+    const cal = await A.ev(() => {
+      const T = (y, m, d, h = 12) => Date.UTC(y, m, d, h) - 7 * 3600e3;
+      const b = t => Math.round(eventExpBonus(t) * 100);
+      // 8 Jan 2027 is a Friday (no weekend), the 9th a Saturday (weekend +50 too), the 13th a Wednesday
+      return { before: b(T(2027, 0, 8, 10)), sat: b(T(2027, 0, 9, 10)), wed: b(T(2027, 0, 13, 10)), after: b(T(2027, 0, 20, 10)),
+        first: !!activeEvents(T(2027, 0, 9, 0) + 60000).find(e => e.id === 'launch'), last: !!activeEvents(T(2027, 0, 16, 0) - 60000).find(e => e.id === 'launch'),
+        gone: !activeEvents(T(2027, 0, 16, 0) + 60000).find(e => e.id === 'launch') };
+    });
+    t.ok(cal.before === 0 && cal.wed === 100 && cal.sat === 150 && cal.after === 0, 'Launch Week is +100% EXP on 9-15 Jan and stacks with EXP Weekend ' + JSON.stringify(cal));
+    t.ok(cal.first && cal.last && cal.gone, 'it starts at midnight on the 9th and ends at midnight after the 15th (Thailand time)');
+
+    const pre = await A.ev(T => { LE.now = () => T; const p = gnList()[0]; lePill(); return { id: p.id, title: p.title, text: p.text, pill: !!document.getElementById('launchPill') && !document.getElementById('launchPill').hidden }; }, T(2027, 0, 5));
+    t.ok(pre.id === 'launch' && /Coming/.test(pre.title) && /double EXP/.test(pre.text) && !pre.pill, 'before the day: the pinned post tells about Launch Week and the gift, and there is no gift yet');
+
+    const live = await A.ev(T => { LE.now = () => T; P.launchGift = 0; P.inv = []; lePill(); const el = document.getElementById('launchPill'); const p = gnList()[0];
+      return { title: p.title, shown: !!el && !el.hidden, txt: el && el.textContent }; }, T(2027, 0, 9, 9));
+    t.ok(/live/.test(live.title), 'from the 9th the post says ' + live.title);
+    t.ok(live.shown && /Launch gift/.test(live.txt), 'every hero sees the launch gift pill');
+
+    const got = await A.ev(() => { const b0 = P.blessUntil || 0; document.getElementById('launchPill').click(); const el = document.getElementById('launchPill');
+      const again = (() => { const n = P.inv.length; leClaim(); return P.inv.length === n; })();
+      return { crown: !!P.inv.find(e => e.id === 'sigilcrown'), bless: (P.blessUntil || 0) > b0, flag: P.launchGift, hidden: el.hidden, again }; });
+    t.ok(got.crown && got.bless && got.flag && got.hidden, 'tapping it gives the Sigilheart Crown and the Blessing, and the pill goes away ' + JSON.stringify(got));
+    t.ok(got.again, 'one gift per hero');
+
+    const late = await A.ev(T => { LE.now = () => T; P.launchGift = 0; lePill(); const el = document.getElementById('launchPill'); return !el || el.hidden; }, T(2027, 2, 2));
+    t.ok(late, 'after February the gift is gone');
+
+    const look = await A.ev(async () => { LE.now = () => Date.now(); P.inv = []; giveItem('sigilcrown'); useInv(0); enterZone('town'); let n = 0; const o = drawHat;
+      drawHat = function (id) { if (id === 'sigilcrown') n++; return o.apply(this, arguments); }; for (let i = 0; i < 30 && n <= 2; i++) await new Promise(r => setTimeout(r, 100)); drawHat = o; return [n, P.eq.head && P.eq.head.id]; });
+    t.ok(look[0] > 2 && look[1] === 'sigilcrown', 'the crown is worn and drawn on the hero ' + JSON.stringify(look));
+    t.ok(A.page.errors.length === 0, 'no script errors' + A.page.errors.map(e => ': ' + e).join(''));
+  } finally { await A.close(); }
+};

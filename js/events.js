@@ -21,7 +21,7 @@ function eventsTick(){if(!P)return;const list=activeEvents(),ids=list.map(e=>e.i
   if(evSeen===null){evSeen=ids;if(list.length)addLog(`Event on now: ${list.map(e=>`${e.name} (+${Math.round(e.bonus*100)}% EXP)`).join(', ')}.`,'l-rare');return;}
   if(ids!==evSeen){const was=evSeen.split(',').filter(Boolean),now_=list.map(e=>e.id);
     for(const e of list)if(!was.includes(e.id)){addLog(`★ ${e.name} has begun: +${Math.round(e.bonus*100)}% EXP for everyone!`,'l-rare');sfx('fanfare');showBanner(e.name,`+${Math.round(e.bonus*100)}% EXP for everyone`);}
-    for(const id of was)if(!now_.includes(id))addLog(`${id==='weekend'?'EXP Weekend':'Golden Hour'} has ended.`);
+    for(const id of was)if(!now_.includes(id))addLog(`${({weekend:'EXP Weekend',golden:'Golden Hour',launch:'Launch Week'})[id]||'The event'} has ended.`);
     evSeen=ids;}}
 setInterval(()=>{try{eventsTick();}catch(e){}},1000);
 
