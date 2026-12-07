@@ -118,22 +118,25 @@ function lpFight(g,t){const OL='#2a1c14',S=Math.sin,PI=Math.PI,prev=ctx,pn=now;
   ctx=g;now=420;
   try{
     const fr=Math.round(t*6)%6;
-    // (v2.3.102, user request) just two, big: the warrior leaps with his sword drawn far back and slashes the Hopper
-    const lift=[0,26,46,38,16,2][fr],ang=[-.4,-.8,-1.15,.3,1.6,.6][fr],strike=fr===3||fr===4,hit=fr===4,X=78,Y=190;
-    mob('hopper',178,188,2.4,-1,hit,hit);
-    if(hit){burst(176,160,22,'#fff6a8');word(lpT('SLASH!','ฟัน!'),168,116,20,'#ffe27a',.12);}
-    if(lift>10){g.fillStyle='rgba(0,0,0,.2)';g.beginPath();g.ellipse(X,Y+2,20-lift/5,5,0,0,7);g.fill();}
-    const sw=f=>{
-      g.save();g.translate(f*3,-21-Math.max(0,-ang)*14);g.rotate(ang*f);try{drawWeaponShape(ITEMS.sword,0);}catch(e){}g.restore();
-      if(strike){g.save();g.strokeStyle='rgba(255,255,255,.9)';g.lineWidth=3;g.lineCap='round';g.beginPath();g.arc(f*3,-21,26,f>0?-2.2:-.9,f>0?.9:2.2,f<0);g.stroke();
-        g.strokeStyle='rgba(140,220,255,.6)';g.lineWidth=7;g.globalAlpha=.5;g.beginPath();g.arc(f*3,-21,21,f>0?-1.9:-1.2,f>0?.6:1.9,f<0);g.stroke();g.restore();}};
-    sw.behind=ang<-1.2; // wound up: the blade is behind his head
-    hero(X,Y,2.4,1,'#2a4a8a','#3a2a1a','warden','Bram',lift,ang>0?.22:-.1,[[3,-14-Math.max(0,-ang)*14],[-1,-12-Math.max(0,-ang)*14]],sw);
+    // (v2.3.103, user request) the six first jobs, each in its own outfit with its weapon; one after another hops and swings
+    const JOBS=[['warden','Bram'],['arcanist','Lyra'],['ranger','Kip'],['cleric','Sela'],['forgehand','Dorr'],['shade','Nyx']].filter(j=>CLASSES[j[0]]);
+    const spot=[[52,132,1.15,1],[114,130,1.15,1],[176,132,1.15,-1],[46,182,1.25,1],[114,184,1.25,1],[182,182,1.25,-1]];
+    const order=[0,1,2,3,4,5],draw=(i)=>{const [cls,name]=JOBS[i]||[];if(!cls)return;const [x,y,sc,f]=spot[i],on=i===fr,lift=on?12:0,C=CLASSES[cls],wid=C.gift&&ITEMS[C.gift]?C.gift:null;
+      g.fillStyle='rgba(0,0,0,.18)';g.beginPath();g.ellipse(x,y+1,11*sc*(on?.75:1),3*sc,0,0,7);g.fill();
+      g.save();g.translate(x,y-lift);g.scale(sc,sc);
+      const hp={name,cls,eq:wid?{weapon:{id:wid}}:{},x:0,y:0,face:f,back:false,moving:false,sitting:false,held:true};
+      if(on){hp.swingT=now-.12;hp.lungeT=hp.swingT;hp.atkT=hp.swingT;}
+      try{drawPlayer(hp,wid);}catch(e){}g.restore();
+      if(on){g.save();g.globalAlpha=.85;for(let k=0;k<6;k++){const a=k*1.05+t*6;g.fillStyle=k%2?'#fff6a8':'#ffffff';g.beginPath();g.arc(x+Math.cos(a)*16*sc,y-30*sc+Math.sin(a)*12*sc,1.6,0,7);g.fill();}g.restore();}};
+    for(const i of order)draw(i);
+    // the caption
+    {const s=lpT('Choose your job!','เลือกอาชีพของคุณ!');g.font='900 15px "Alegreya Sans",Georgia,serif';const w=g.measureText(s).width+20;g.fillStyle='rgba(20,14,40,.6)';g.beginPath();g.roundRect(112-w/2,16,w,24,12);g.fill();
+      word(s,112,28,15,'#ffe27a',0);}
   }catch(e){}finally{ctx=prev;now=pn;}}
 // the billboard on the arch: two iron posts up from the arch, a wide wooden frame with the advert, lamps and a shine
-function lpArchAd(b){const P=TB_P,c=ctx,T=TILE,x1=(b.x+b.w)*T-10,yN=(b.y-4)*T-4,yS=b.y*T+6,L=yS-yN,ext=40,AW=L+2*ext,AH=Math.round(AW*.5),hb=150,ht=hb+AH;
+function lpArchAd(b){const P=TB_P,c=ctx,T=TILE,x1=(b.x+b.w)*T-10,yN=(b.y-4)*T-4,yS=b.y*T+6,L=yS-yN,ext=40,AW=L+2*ext,AH=Math.round(AW*.5),hb=180,ht=hb+AH;
   c.save();const o=P(x1+1,yS,0);c.transform(ISO,-ISO/2,0,1,o.x,o.y); // (u, -h) on the arch's outer face
-  for(const u of [22,L-22]){c.fillStyle='#3a3030';c.fillRect(u-3,-hb-2,6,hb-140+4);c.fillStyle='#5a4e4e';c.fillRect(u-3,-hb-2,2,hb-140+4);}
+  for(const u of [22,L-22]){c.fillStyle='#3a3030';c.fillRect(u-3,-hb-2,6,hb-140+4);c.fillStyle='#5a4e4e';c.fillRect(u-3,-hb-2,2,hb-140+4);c.fillStyle='#3a3030';c.fillRect(u-7,-hb+6,14,3);}
   const u0=-ext;c.fillStyle='rgba(0,0,0,.28)';c.fillRect(u0+4,-ht+4,AW,AH);
   c.fillStyle='#6a4426';c.strokeStyle=GN_OL;c.lineWidth=2;c.beginPath();c.roundRect(u0-6,-ht-6,AW+12,AH+12,5);c.fill();c.stroke();
   try{c.drawImage(lpAdvert(Math.floor(now*6)),u0,-ht,AW,AH);}catch(e){}
