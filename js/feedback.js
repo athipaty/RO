@@ -47,19 +47,25 @@ PANELS.feedback=()=>{
 const FB_FOLD=2,FB_LONG=180;
 function fbText(id,text){const long=text.length>FB_LONG&&!FBK.more[id],t=long?text.slice(0,FB_LONG).replace(/\s+\S*$/,'')+'…':text;
   return `<div class="fbt">${esc(t).replace(/\n/g,'<br>')}${long?` <button class="fblink" data-act="fbmore" data-arg="${esc(id)}">${fbT('more','อ่านต่อ')}</button>`:''}</div>`;}
+// (v2.3.112, user request) notes come with a translation into the other language (Thai <-> English) made by the game
+// server; a player sees the note in their own game language, with a tap to see what was really written
+function fbTr(d){const want=fbTh()?'th':'en',tr=d.tr&&d.tr.text&&d.tr.to===want?d.tr:null;if(!tr)return fbText(d.id,d.text);
+  FBK.orig=FBK.orig||{};const orig=!!FBK.orig[d.id];
+  return fbText(d.id,orig?d.text:tr.text)+`<div class="fbtr">🌐 ${orig?fbT('Original','ต้นฉบับ'):fbT('Translated from Thai','แปลจากภาษาอังกฤษ')} · <button class="fblink" data-act="fborig" data-arg="${esc(d.id)}">${orig?fbT('show translation','ดูคำแปล'):fbT('see original','ดูต้นฉบับ')}</button></div>`;}
+PANEL_ACTS.fborig=id=>{FBK.orig=FBK.orig||{};FBK.orig[id]=!FBK.orig[id];refreshPanel();};
 const fbOpen=n=>{const v=FBK.open[n.id];return v===undefined?(n.replies||[]).length<=FB_FOLD:v;};
 function fbReplyBox(n){const ed=FBK.rEdit&&(n.replies||[]).find(r=>r.id===FBK.rEdit);
   return `<div class="fbw fbrw"><textarea id="fbReply" maxlength="${FBK.maxText}" rows="2" placeholder="${esc(fbT('Your idea on this topic...','ไอเดียของคุณในหัวข้อนี้...'))}">${esc(FBK.rDraft)}</textarea>`+
     `<div class="tbtns"><span class="muted"><span id="fbRCount">${FBK.rDraft.length}</span>/${FBK.maxText}</span><button class="btn small ghost" data-act="fbrcancel">${fbT('Cancel','ยกเลิก')}</button>`+
     `<button class="btn small" data-act="fbrsend" data-arg="${esc(n.id)}" ${FBK.busy?'disabled':''}>${ed?fbT('Save changes','บันทึกการแก้ไข'):fbT('Reply','ตอบกลับ')}</button></div></div>`;}
 function fbNoteHtml(n,logged){const reps=n.replies||[],open=fbOpen(n);
-  let h=`<div class="fbn${n.mine?' mine':''}"><div class="fbh"><b>${esc(n.name)}</b> <span class="muted">${fbAgo(n.at)}${n.edited?' · '+fbT('edited','แก้ไขแล้ว'):''}</span></div>`+fbText(n.id,n.text);
+  let h=`<div class="fbn${n.mine?' mine':''}"><div class="fbh"><b>${esc(n.name)}</b> <span class="muted">${fbAgo(n.at)}${n.edited?' · '+fbT('edited','แก้ไขแล้ว'):''}</span></div>`+fbTr(n);
   h+=`<div class="fbb">`+(reps.length?`<button class="btn small ghost fbtog" data-act="fbtog" data-arg="${esc(n.id)}" aria-expanded="${open}">💬 ${reps.length} ${fbT(reps.length===1?'reply':'replies','ความเห็น')} ${open?'▾':'▸'}</button>`:'')+
     `<span class="grow"></span>`+(logged&&FBK.rTo!==n.id?`<button class="btn small ghost" data-act="fbreply" data-arg="${esc(n.id)}">${fbT('Reply','ตอบกลับ')}</button>`:'')+
     (n.mine?`<button class="btn small ghost" data-act="fbedit" data-arg="${esc(n.id)}">${fbT('Edit','แก้ไข')}</button>`:'')+
     (n.mine||FBK.admin?`<button class="btn small ghost" data-act="fbdel" data-arg="${esc(n.id)}">${fbT('Remove','ลบ')}</button>`:'')+`</div>`;
   if(open&&reps.length)h+=`<div class="fbreps">`+reps.map(r=>`<div class="fbr${r.mine?' mine':''}"><div class="fbh"><b>${esc(r.name)}</b>${r.poster?` <span class="fbpo">${fbT('poster','เจ้าของโพสต์')}</span>`:''} <span class="muted">${fbAgo(r.at)}${r.edited?' · '+fbT('edited','แก้ไขแล้ว'):''}</span></div>`+
-    fbText(r.id,r.text)+(r.mine||FBK.admin?`<div class="fbb"><span class="grow"></span>${r.mine?`<button class="btn small ghost" data-act="fbredit" data-arg="${esc(n.id)}:${esc(r.id)}">${fbT('Edit','แก้ไข')}</button>`:''}<button class="btn small ghost" data-act="fbrdel" data-arg="${esc(n.id)}:${esc(r.id)}">${fbT('Remove','ลบ')}</button></div>`:'')+`</div>`).join('')+`</div>`;
+    fbTr(r)+(r.mine||FBK.admin?`<div class="fbb"><span class="grow"></span>${r.mine?`<button class="btn small ghost" data-act="fbredit" data-arg="${esc(n.id)}:${esc(r.id)}">${fbT('Edit','แก้ไข')}</button>`:''}<button class="btn small ghost" data-act="fbrdel" data-arg="${esc(n.id)}:${esc(r.id)}">${fbT('Remove','ลบ')}</button></div>`:'')+`</div>`).join('')+`</div>`;
   if(FBK.rTo===n.id)h+=fbReplyBox(n);
   return h+`</div>`;}
 const fbPut=note=>{const i=(FBK.notes||[]).findIndex(n=>n.id===note.id);if(i>=0)FBK.notes[i]=note;};
@@ -105,7 +111,7 @@ document.addEventListener('keydown',ev=>{if(ev.target&&(ev.target.id==='fbText'|
 // opening the board again reads it fresh
 {const _opFB=openPanel;openPanel=function(kind){if(kind==='feedback'&&Date.now()-FBK.at>15000){FBK.notes=null;FBK.err='';}return _opFB.apply(this,arguments);};}
 
-{const st=document.createElement('style');st.textContent=`.fbw{margin:8px 0}.fbw textarea{width:100%;box-sizing:border-box;resize:vertical;min-height:64px;font:inherit;padding:8px;border-radius:8px;border:1px solid #5a4a30;background:#1a140c;color:#f4ead2}
+{const st=document.createElement('style');st.textContent=`.fbtr{font-size:11px;color:#9fb8d8;margin:2px 0 0}.fbw{margin:8px 0}.fbw textarea{width:100%;box-sizing:border-box;resize:vertical;min-height:64px;font:inherit;padding:8px;border-radius:8px;border:1px solid #5a4a30;background:#1a140c;color:#f4ead2}
 .fblist{display:flex;flex-direction:column;gap:6px;max-height:46vh;overflow:auto;margin-top:6px}.fbn{background:rgba(0,0,0,.25);border-radius:8px;padding:6px 8px}.fbn.mine{outline:1px solid #e8c25a66}
 .fbh{font-size:13px}.fbt{margin-top:2px;white-space:normal;overflow-wrap:anywhere}.fbb{display:flex;gap:6px;justify-content:flex-end;align-items:center;margin-top:4px;flex-wrap:wrap}.fbb .grow{flex:1}
 .fbreps{margin:6px 0 2px 12px;border-left:2px solid #3a8a7a88;padding-left:8px;display:flex;flex-direction:column;gap:5px}.fbr{background:rgba(255,255,255,.04);border-radius:6px;padding:5px 7px}.fbr.mine{outline:1px solid #e8c25a55}
