@@ -1455,7 +1455,7 @@ button.advcard{cursor:pointer}button.advcard:hover,button.advcard:focus-visible{
 #title h1{font-family:var(--display)!important;font-weight:700!important;font-size:clamp(46px,12vw,72px)!important;letter-spacing:.02em!important;text-transform:none!important;line-height:1;
   background:linear-gradient(180deg,#fff4c8 0%,#ffd76a 40%,#e89a2a 75%,#a85a12 100%);-webkit-background-clip:text;background-clip:text;color:transparent!important;
   filter:drop-shadow(0 3px 0 #3a1a08) drop-shadow(0 0 22px rgba(255,140,50,.45))}
-#title .t-brand::after{content:'A tale of the ember lands';font-family:var(--ui);font-size:13px;letter-spacing:.32em;text-transform:uppercase;color:#d8b878;opacity:.8;margin-top:6px}
+#title .t-brand::after{content:'A tale of sigils and hearts';font-family:var(--ui);font-size:13px;letter-spacing:.32em;text-transform:uppercase;color:#d8b878;opacity:.8;margin-top:6px}
 #title .ver,#title .aboutLink{font-size:12px;color:var(--t-mute)}
 #title .t-stage,#title .t-panel{background:var(--t-panel)!important;border:1px solid var(--t-line)!important;border-radius:16px!important;
   box-shadow:inset 0 1px 0 rgba(255,230,170,.08),inset 0 0 0 1px rgba(0,0,0,.4),0 20px 50px rgba(0,0,0,.55)!important}
@@ -2099,3 +2099,4 @@ body:not(.touchui) #panel:is([data-kind="storage"],[data-kind="cart"]) .cartcol 
 @keyframes tIcon{from{box-shadow:0 4px 14px rgba(0,0,0,.45),0 0 14px rgba(255,90,70,.25)}to{box-shadow:0 4px 14px rgba(0,0,0,.45),0 0 30px rgba(255,110,70,.6)}}
 @media (orientation:landscape) and (max-height:520px){#title .t-mark{border-radius:7px}}
 #title.tcNew .t-mark{display:block;width:44px;height:44px;border-radius:11px}
+html[lang="th"] #title .t-brand::after{content:'ตำนานแห่งผนึกและหัวใจ';letter-spacing:.12em}
