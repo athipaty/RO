@@ -9,6 +9,8 @@
 const gnTh=()=>typeof LANG!=='undefined'&&LANG==='th';
 const gnT=(en,th)=>gnTh()?th:en;
 const GN_DEFAULT=[
+  {id:'d0',title:'We are now Sigilheart!',titleTh:'เราเปลี่ยนชื่อเป็น Sigilheart แล้ว!',text:'Embervale has a new name: Sigilheart. Same world, same heroes, and your characters are all safe. See you on Google Play on 9 January 2027!',
+    textTh:'Embervale เปลี่ยนชื่อใหม่เป็น Sigilheart โลกเดิม ฮีโร่เดิม ตัวละครของทุกคนยังอยู่ครบ เจอกันบน Google Play วันที่ 9 มกราคม 2570!',pin:true},
   {id:'d1',title:'New: Map Sets!',titleTh:'ใหม่: ชุดประจำแผนที่!',text:'Every map has its own gear set. Hunt its monsters for the map material, find recipe scrolls on elites and bosses, and Brannoc forges the pieces (Forge → Map Sets). Wear all 3 for a special power.',
     textTh:'ทุกแผนที่มีชุดอุปกรณ์ของตัวเอง ล่ามอนสเตอร์เพื่อเก็บวัตถุดิบ หาม้วนสูตรจากอีลีทและบอส แล้วให้บรานน็อคตีให้ (ตีเหล็ก → ชุดประจำแผนที่) สวมครบ 3 ชิ้นรับพลังพิเศษ',pin:true},
   {id:'d2',title:'Tell us your ideas',titleTh:'บอกไอเดียของคุณ',text:'Wren the Listener stands on the town square in Hearthvale. Leave a note, reply to others, and help shape the game.',
