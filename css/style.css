@@ -2100,3 +2100,6 @@ body:not(.touchui) #panel:is([data-kind="storage"],[data-kind="cart"]) .cartcol 
 @media (orientation:landscape) and (max-height:520px){#title .t-mark{border-radius:7px}}
 #title.tcNew .t-mark{display:block;width:44px;height:44px;border-radius:11px}
 html[lang="th"] #title .t-brand::after{content:'ตำนานแห่งผนึกและหัวใจ';letter-spacing:.12em}
+/* v2.3.123: "Sigilheart" has a g that hangs below the line; give the gradient title room so its tail is not cut off */
+#title h1{padding-bottom:.16em!important;margin-bottom:-.12em!important;overflow:visible!important}
+#title.tcNew .t-brand h1{padding-bottom:.16em!important}
