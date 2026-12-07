@@ -1,5 +1,5 @@
 // Google Play kit (v2.2.0): makes the store pictures from the current game and store/icon.svg.
-//   node store_assets.js icons     store/icon-512.png (Play icon) and img/icon-maskable-192/512.png (Android home screen)
+//   node store_assets.js icons     store/icon-512.png (Play icon), img/icon-maskable-192/512.png (Android home screen), img/icon-192/512.png (rounded)
 //   node store_assets.js feature   store/feature-graphic.png (1024 x 500)
 //   node store_assets.js shots     store/screens/en/*.png and store/screens/th/*.png (1080 x 1920, with captions)
 //   node store_assets.js           all of them
@@ -20,6 +20,12 @@ async function icons() {
     await p.setViewport({ width: size, height: size });
     await p.setContent(`<html><body style="margin:0;background:#000">${svg.replace('width="512" height="512"', `width="${size}" height="${size}"`)}</body></html>`);
     await p.screenshot({ path: file, clip: { x: 0, y: 0, width: size, height: size } }); console.log('wrote', path.relative(ROOT, file));
+  }
+  // browser tab and iPhone/desktop icons: the same picture with rounded corners and see-through edges
+  for (const [file, size] of [[path.join(ROOT, 'img', 'icon-512.png'), 512], [path.join(ROOT, 'img', 'icon-192.png'), 192]]) {
+    await p.setViewport({ width: size, height: size });
+    await p.setContent(`<html><body style="margin:0;background:transparent"><div style="width:${size}px;height:${size}px;border-radius:${Math.round(size * .22)}px;overflow:hidden;line-height:0">${svg.replace('width="512" height="512"', `width="${size}" height="${size}"`)}</div></body></html>`);
+    await p.screenshot({ path: file, omitBackground: true, clip: { x: 0, y: 0, width: size, height: size } }); console.log('wrote', path.relative(ROOT, file));
   }
   await b.close();
 }

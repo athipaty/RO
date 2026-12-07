@@ -1,23 +1,66 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
-  <!-- Sigilheart app icon, full bleed. The flame stays inside the middle 80% circle, so Android can cut it to any shape. -->
+  <!-- Sigilheart app icon, full bleed: a ruby heart with an ember inside, held in a golden sigil ring.
+       Everything that matters stays inside the middle 80% circle, so Android can cut it to any shape. -->
   <defs>
-    <radialGradient id="bg" cx="50%" cy="46%" r="72%">
-      <stop offset="0" stop-color="#232a3c"/><stop offset=".62" stop-color="#121722"/><stop offset="1" stop-color="#090b11"/>
+    <radialGradient id="bg" cx="50%" cy="45%" r="75%">
+      <stop offset="0" stop-color="#2a2350"/><stop offset=".55" stop-color="#151230"/><stop offset="1" stop-color="#08070f"/>
     </radialGradient>
-    <radialGradient id="glow" cx="50%" cy="58%" r="38%">
-      <stop offset="0" stop-color="#ff8a3d" stop-opacity=".55"/><stop offset=".55" stop-color="#ff6a2a" stop-opacity=".16"/><stop offset="1" stop-color="#ff6a2a" stop-opacity="0"/>
+    <radialGradient id="halo" cx="50%" cy="52%" r="42%">
+      <stop offset="0" stop-color="#ff5a3c" stop-opacity=".5"/><stop offset=".6" stop-color="#ff3d5a" stop-opacity=".12"/><stop offset="1" stop-color="#ff3d5a" stop-opacity="0"/>
     </radialGradient>
-    <linearGradient id="fl" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#ffe08a"/><stop offset=".45" stop-color="#ffa040"/><stop offset="1" stop-color="#d9401f"/>
+    <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fff0b0"/><stop offset=".5" stop-color="#f2b443"/><stop offset="1" stop-color="#b8701c"/>
     </linearGradient>
-    <radialGradient id="core" cx="50%" cy="40%" r="60%">
-      <stop offset="0" stop-color="#fffaf0"/><stop offset="1" stop-color="#ffe7b0"/>
+    <linearGradient id="ruby" x1=".2" y1="0" x2=".8" y2="1">
+      <stop offset="0" stop-color="#ff6b6b"/><stop offset=".45" stop-color="#e0213f"/><stop offset="1" stop-color="#7a0a24"/>
+    </linearGradient>
+    <radialGradient id="ember" cx="50%" cy="62%" r="55%">
+      <stop offset="0" stop-color="#fffbe6"/><stop offset=".35" stop-color="#ffd36b"/><stop offset=".7" stop-color="#ff8a2a" stop-opacity=".85"/><stop offset="1" stop-color="#ff5a1a" stop-opacity="0"/>
     </radialGradient>
+    <clipPath id="hc"><path id="heart" d="M256 392 C178 338 132 292 132 236 C132 198 160 170 196 170 C224 170 244 186 256 208 C268 186 288 170 316 170 C352 170 380 198 380 236 C380 292 334 338 256 392 Z"/></clipPath>
   </defs>
   <rect width="512" height="512" fill="url(#bg)"/>
-  <rect width="512" height="512" fill="url(#glow)"/>
-  <g transform="translate(256 270) scale(.92) translate(-256 -270)">
-    <path d="M262 92 C312 150 376 214 376 316 C376 386 322 434 258 434 C194 434 140 388 140 324 C140 262 172 220 206 172 C212 208 224 232 246 244 C234 194 236 140 262 92 Z" fill="url(#fl)"/>
-    <ellipse cx="256" cy="354" rx="46" ry="62" fill="url(#core)"/>
+  <g fill="#fff" opacity=".55">
+    <circle cx="70" cy="90" r="1.6"/><circle cx="440" cy="70" r="1.3"/><circle cx="462" cy="410" r="1.6"/><circle cx="52" cy="430" r="1.2"/>
+    <circle cx="120" cy="40" r="1"/><circle cx="400" cy="470" r="1"/><circle cx="30" cy="250" r="1"/><circle cx="485" cy="240" r="1.2"/>
+  </g>
+  <rect width="512" height="512" fill="url(#halo)"/>
+  <g transform="translate(256 256) scale(.95) translate(-256 -268)">
+  <!-- the sigil ring -->
+  <g fill="none" stroke="url(#gold)">
+    <circle cx="256" cy="268" r="182" stroke-width="7"/>
+    <circle cx="256" cy="268" r="162" stroke-width="2.5" opacity=".8"/>
+    <circle cx="256" cy="268" r="172" stroke-width="5" stroke-dasharray="2 16" opacity=".9"/>
+  </g>
+  <g fill="url(#gold)" stroke="#5a2c08" stroke-width="2">
+    <path d="M256 70 L270 86 L256 102 L242 86 Z"/>
+    <path d="M256 434 L270 450 L256 466 L242 450 Z"/>
+    <path d="M58 268 L74 254 L90 268 L74 282 Z"/>
+    <path d="M422 268 L438 254 L454 268 L438 282 Z"/>
+  </g>
+  <g fill="url(#gold)">
+    <circle cx="127" cy="139" r="6"/><circle cx="385" cy="139" r="6"/><circle cx="127" cy="397" r="6"/><circle cx="385" cy="397" r="6"/>
+  </g>
+  <!-- the heart -->
+  <g transform="translate(256 281) scale(1.08) translate(-256 -281)">
+    <use href="#heart" fill="none" stroke="#2a0710" stroke-width="22" stroke-linejoin="round"/>
+    <use href="#heart" fill="none" stroke="url(#gold)" stroke-width="12" stroke-linejoin="round"/>
+    <use href="#heart" fill="url(#ruby)"/>
+    <g clip-path="url(#hc)">
+      <path d="M132 170 L256 208 L196 260 Z" fill="#fff" opacity=".22"/>
+      <path d="M256 208 L380 170 L316 260 Z" fill="#fff" opacity=".08"/>
+      <path d="M196 260 L256 208 L316 260 L256 300 Z" fill="#fff" opacity=".12"/>
+      <path d="M132 236 L196 260 L256 392 L120 300 Z" fill="#000" opacity=".08"/>
+      <path d="M380 236 L316 260 L256 392 L392 300 Z" fill="#000" opacity=".25"/>
+      <path d="M196 260 L256 300 L256 392 Z" fill="#000" opacity=".05"/>
+      <path d="M316 260 L256 300 L256 392 Z" fill="#000" opacity=".15"/>
+      <ellipse cx="256" cy="300" rx="78" ry="82" fill="url(#ember)"/>
+    </g>
+    <!-- the ember inside -->
+    <path d="M258 236 C276 258 294 276 294 304 C294 326 278 342 256 342 C234 342 218 326 218 306 C218 286 230 272 240 258 C242 272 248 280 254 284 C250 266 250 252 258 236 Z" fill="#fff3c4" opacity=".95"/>
+    <path d="M256 282 C266 294 274 304 274 316 C274 328 266 336 256 336 C246 336 238 328 238 318 C238 306 248 296 256 282 Z" fill="#fff"/>
+    <!-- a glint -->
+    <path d="M190 196 L195 212 L211 217 L195 222 L190 238 L185 222 L169 217 L185 212 Z" fill="#fff" opacity=".9"/>
+  </g>
   </g>
 </svg>
