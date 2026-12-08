@@ -19,7 +19,7 @@ module.exports = async t => {
       // the panel: a Map Sets tab, locked rows for unknown recipes
       CRAFT.tab = 'forge'; openPanel('craft'); await sleep(50); out.tab = !!document.querySelector('#panel [data-act="crafttab"][data-arg="region"]');
       PANEL_ACTS.crafttab('region'); await sleep(50); const pan = document.getElementById('panel');
-      out.list = /Greenmoss/.test(pan.textContent) && /Rime/.test(pan.textContent) && pan.querySelectorAll('.rclock').length === 14;
+      out.list = /Greenmoss/.test(pan.textContent) && /Rime/.test(pan.textContent) && pan.querySelectorAll('.rclock').length === RC_SETS.length * 3 - 1;
       // forging at the smithy
       const rc = RC_PIECE.rc_meadow_h.r; for (const [id, k] of Object.entries(rc[2])) giveItem(id, k); P.gold = 1e6;
       enterZone('town'); await sleep(400); const sm = Z.npcs.find(n => n.role === 'smith'); P.x = sm.x + 40; P.y = sm.y + 40; openPanel('craft'); CRAFT.tab = 'region'; refreshPanel(); await sleep(30);
@@ -40,10 +40,10 @@ module.exports = async t => {
       // Crystal Echo: 5th skill is free
       P.eq = { head: { id: 'rc_caverns_h', s: [null] }, shoes: { id: 'rc_caverns_s', s: [null] }, accessory: { id: 'rc_caverns_a', s: [null] } }; S = computeStats(); S.maxsp = 1e4;
       const sk = Object.keys(SKILLS)[0]; RCS.casts = 0; P.sp = 1000; for (let i = 0; i < 4; i++) castNow(sk, 1, 10, () => {}); const sp4 = P.sp; castNow(sk, 1, 10, () => {}); out.echo = [1000 - sp4, sp4 - P.sp].join('/');
-      out.pics = new Set(RC_RECIPES.map(r => itemIconCanvas(r[0]).toDataURL())).size;
+      out.pics = new Set(RC_RECIPES.map(r => itemIconCanvas(r[0]).toDataURL())).size; out.npieces = RC_RECIPES.length;
       return out; });
-    t.ok(r.sets === 5 && r.items, 'five maps each have a material, three pieces and recipe scrolls');
-    t.ok(/^15\/15 [34]{15}$/.test(r.drops), 'every piece has its own recipe of 3-4 ingredients ' + r.drops);
+    t.ok(r.sets === 11 && r.items, 'eleven maps each have a material, three pieces and recipe scrolls');
+    t.ok((([a, b, c]) => a === b && /^[34]+$/.test(c) && c.length === +b)(r.drops.split(/[\/ ]/)), 'every piece has its own recipe of 3-4 ingredients ' + r.drops);
     t.ok(/rcmat_meadow/.test(r.inGround), 'a meadow elite drops Greenmoss Dew ' + r.inGround);
     t.ok(r.known && r.saved, 'using a scroll learns the recipe for good (saved)');
     t.ok(r.tab && r.list, 'the forge has a Map Sets tab listing every set, unknown recipes locked');
@@ -55,7 +55,7 @@ module.exports = async t => {
     t.ok(r.mirage, 'Mirage Step: a hit can miss');
     t.ok(r.shield && r.soaked, 'Rime Shield soaks a hit under half HP');
     t.ok(r.echo === '40/0', 'Crystal Echo: the 5th skill costs no SP ' + r.echo);
-    t.ok(r.pics === 15, 'all 15 pieces look different ' + r.pics);
+    t.ok(r.pics === r.npieces, 'every piece looks different ' + r.pics);
     t.ok(!A.page.errors.length, 'no script errors ' + A.page.errors.join(' | '));
   } finally { await A.close(); }
 };

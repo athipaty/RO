@@ -26,16 +26,42 @@ const RC_SETS=[
   {id:'frost',zones:['frost'],lv:48,mat:['Rime Crystal','ผลึกน้ำค้างแข็ง','#cfeeff','❄'],
     pieces:[['h','Rimeguard Helm','head',{def:11,b:{vit:4,maxhp:300}}],['s','Frostwalker Boots','shoes',{def:6,b:{agi:4,flee:12}}],['a','Rimeguard Charm','accessory',{b:{int:3,dmgred:3}}]],
     two:{def:14,maxhp:300},pow:['Rime Shield','โล่น้ำแข็ง','Hit while under 50% HP: a shield soaks up 15% of your Max HP for 8s (every 20s).','โดนตีตอน HP ต่ำกว่า 50%: โล่ดูดซับความเสียหาย 15% ของ HP สูงสุด นาน 8 วินาที (ทุก 20 วินาที)']},
+  // (v2.3.138, user request) six more maps, for the levels past Frostpeak
+  {id:'crypt',zones:['crypt'],lv:38,mat:['Grave Ash','เถ้าสุสาน','#b8a0e0','⚱'],
+    pieces:[['h','Gravewarden Hood','head',{def:9,b:{int:3,maxsp:80}}],['s','Ashwalk Boots','shoes',{def:5,b:{agi:3,flee:10}}],['a','Bone Lantern Charm','accessory',{b:{dex:3,crit:3}}]],
+    two:{matk:25,maxsp:60},pow:['Soul Harvest','เก็บเกี่ยววิญญาณ','Every kill gives back 5% of your Max SP.','ทุกการฆ่าได้ SP คืน 5% ของ SP สูงสุด']},
+  {id:'fen',zones:['fen'],lv:58,mat:['Mirelight Wisp','ดวงไฟบึง','#8ff0c0','✺'],
+    pieces:[['h','Bogwitch Hat','head',{def:13,b:{vit:5,maxhp:700}}],['s','Reedrunner Boots','shoes',{def:7,b:{agi:5,flee:14}}],['a','Wisp Lantern','accessory',{b:{luk:4,crit:5}}]],
+    two:{atk:25,flee:8},pow:['Mire Grip','โคลนดูด','Every 5s, your next hit sinks the monster in mud (frozen 1.5s).','ทุก 5 วินาที การโจมตีครั้งถัดไปจะทำให้มอนสเตอร์จมโคลน (แช่แข็ง 1.5 วินาที)']},
+  {id:'grotto',zones:['grotto1','grotto2','grotto3'],lv:62,mat:['Abyss Pearl','ไข่มุกห้วงลึก','#9fd8ff','◉'],
+    pieces:[['h','Pearlcrest Helm','head',{def:14,b:{int:5,matk:45}}],['s','Tidewalker Boots','shoes',{def:8,b:{dex:5,hit:12}}],['a','Abyss Pearl Pendant','accessory',{b:{vit:4,maxhp:900}}]],
+    two:{def:16,maxhp:500},pow:['Tidal Mending','คลื่นเยียวยา','While fighting, heal 2% of your Max HP every 4s.','ขณะต่อสู้ ฟื้น HP 2% ของ HP สูงสุดทุก 4 วินาที']},
+  {id:'glacier',zones:['glacier'],lv:68,mat:['Skyshard','เศษฟ้า','#bfe4ff','✶'],
+    pieces:[['h','Skyreach Visor','head',{def:15,b:{str:5,atk:30}}],['s','Glacierstep Boots','shoes',{def:9,b:{agi:6,flee:16}}],['a','Skyshard Talisman','accessory',{b:{dex:5,crit:5}}]],
+    two:{atk:30,crit:4},pow:['Glacial Edge','คมธารน้ำแข็ง','A critical hit freezes the monster for 1.2s (every 6s at most).','การโจมตีคริติคอลแช่แข็งมอนสเตอร์ 1.2 วินาที (ได้ทุก 6 วินาที)']},
+  {id:'caldera',zones:['caldera','molten1','molten2','molten3'],lv:86,mat:['Magma Heart','หัวใจแมกมา','#ff8a4a','♨'],
+    pieces:[['h','Magmaforged Helm','head',{def:19,b:{str:6,atk:40}}],['s','Cinderstride Greaves','shoes',{def:11,b:{agi:7,flee:20}}],['a','Magma Heart Amulet','accessory',{b:{int:6,matk:50}}]],
+    two:{atk:35,matk:35},pow:['Ember Burst','ระเบิดถ่านไฟ','Every 8s, your next hit bursts into flame and also hits monsters close to it for 80% of that hit.','ทุก 8 วินาที การโจมตีครั้งถัดไปจะระเบิดเป็นไฟ โดนมอนสเตอร์ใกล้ ๆ ด้วย 80% ของการโจมตีนั้น']},
+  {id:'starfall',zones:['starfall'],lv:93,mat:['Starmote','ละอองดาว','#e8d8ff','✦'],
+    pieces:[['h','Starfall Diadem','head',{def:21,b:{int:7,maxsp:150}}],['s','Comet Boots','shoes',{def:12,b:{agi:8,flee:22}}],['a','Fallen Comet Charm','accessory',{b:{luk:7,crit:6,dmgred:4}}]],
+    two:{maxhp:1200,maxsp:120},pow:['Falling Star','ดาวตก','After a kill: +15% ATK and MATK for 5s.','ฆ่าได้: ATK และ MATK +15% นาน 5 วินาที']},
 ];
 const RC_PIECE={},RC_ZONE={},RC_RECIPES=[];
 // what each piece takes besides its map material (count of the material: RC_MATN, +2 per piece)
-const RC_MATN={meadow:8,woods:10,dunes:10,caverns:12,frost:14};
+const RC_MATN={meadow:8,woods:10,dunes:10,caverns:12,frost:14,crypt:14,fen:16,grotto:16,glacier:18,caldera:20,starfall:22};
 const RC_MATS={
   rc_meadow_h:[['tuft',10],['sap',6]],              rc_meadow_s:[['shell',6],['sap',10]],             rc_meadow_a:[['tuft',6],['spore',6],['shell',4]],
   rc_woods_h:[['pelt',8],['thorn',6]],                 rc_woods_s:[['pelt',10],['spore',6]],              rc_woods_a:[['glowsilk',6],['spore',8],['glintstone',2]],
   rc_dunes_h:[['dust',8],['pelt',6]],                  rc_dunes_s:[['carapace',8],['needle',8]],         rc_dunes_a:[['carapace',10],['dust',6],['glintstone',3]],
   rc_caverns_h:[['gloomspore',8],['glowsilk',6]],      rc_caverns_s:[['crabshell',8],['batwing',8],['emberore',3]], rc_caverns_a:[['glintstone',6],['shadeveil',5],['trollhide',4]],
-  rc_frost_h:[['fur',10],['shard',8],['emberore',4]],  rc_frost_s:[['fur',8],['fang',10]],               rc_frost_a:[['shard',12],['fang',6],['glintstone',5]]};
+  rc_frost_h:[['fur',10],['shard',8],['emberore',4]],  rc_frost_s:[['fur',8],['fang',10]],               rc_frost_a:[['shard',12],['fang',6],['glintstone',5]],
+  // (v2.3.138) the six new sets, from what their monsters drop
+  rc_crypt_h:[['bone',12],['core',6]],                  rc_crypt_s:[['bone',10],['emberore',5]],           rc_crypt_a:[['core',8],['bone',6],['glintstone',4]],
+  rc_fen_h:[['bogmoss',12],['lurkerscale',8]],          rc_fen_s:[['mantisblade',8],['mirestone',8]],      rc_fen_a:[['wispglow',10],['rotspore',8],['glintstone',5]],
+  rc_grotto_h:[['pearlshard',12],['coralbranch',8]],    rc_grotto_s:[['eelskin',12],['seaglass',8]],       rc_grotto_a:[['abyssink',8],['crabclaw',8],['pearlshard',6]],
+  rc_glacier_h:[['rimescale',12],['walrustusk',6]],     rc_glacier_s:[['yetifur',12],['penguinfeather',8]],rc_glacier_a:[['rimescale',8],['emberore',6],['glintstone',6]],
+  rc_caldera_h:[['magmahide',12],['moltensteel',6]],    rc_caldera_s:[['salascale',10],['basaltplate',8]], rc_caldera_a:[['pyrecore',8],['magmacore',6],['hellflame',4]],
+  rc_starfall_h:[['stardust',14],['astralscale',8]],    rc_starfall_s:[['voidhide',12],['stardust',8]],    rc_starfall_a:[['meteorcore',8],['astralscale',6],['glintstone',8]]};
 const rcMat=s=>'rcmat_'+s.id,rcPid=(s,p)=>'rc_'+s.id+'_'+p[0],rcScroll=pid=>'rcp_'+pid;
 // two everyday drops of the map's monsters go into its recipes too
 function rcZoneDrops(s){const c={};for(const z of s.zones)for(const [mid] of ((ZONES[z]&&ZONES[z].mobs)||[])){const m=MOBS[mid];if(!m||m.boss)continue;
@@ -132,6 +158,29 @@ const RCS={stride:0,snare:0,casts:0,shield:0,shieldT:0,shieldCd:0};
   try{if(!P.dead&&rcHas('frost',3)&&P.hp<S.maxhp*.5&&now>=RCS.shieldCd){RCS.shieldCd=now+20;RCS.shield=S.maxhp*.15;RCS.shieldT=now+8;
     fx.push({k:'ring',x:P.x,y:P.y,r:30,col:'#cfeeff',t0:now,dur:.6});floatT(P.x,P.y-50,rcT('Rime Shield!','โล่น้ำแข็ง!'),'#cfeeff',14);}}catch(e){}
   return r;};}
+
+// (v2.3.138) the powers of the six new sets
+Object.assign(RCS,{star:0,mire:0,glace:0,ember:0,burning:false,tide:0});
+{const _csRC2=computeStats;computeStats=function(){const s=_csRC2.apply(this,arguments);
+  try{if(s&&RCS.star>now&&rcHas('starfall',3)){s.atk=Math.round(s.atk*1.15);if(s.matk)s.matk=Math.round(s.matk*1.15);}}catch(e){}return s;};}
+// Soul Harvest, Falling Star
+{const _kmR2=killMob;killMob=function(m){const mine=m&&!m.dead&&(m.myDmg||0)>0&&!m.pvp;const r=_kmR2.apply(this,arguments);
+  if(mine&&P&&!P.dead)try{
+    if(rcHas('crypt',3)&&S&&S.maxsp){P.sp=Math.min(S.maxsp,P.sp+S.maxsp*.05);floatT(P.x,P.y-46,rcT('+SP','+SP'),'#b8a0e0',12);}
+    if(rcHas('starfall',3)){const was=RCS.star>now;RCS.star=now+5;S=computeStats();if(!was)floatT(P.x,P.y-52,rcT('Falling Star!','ดาวตก!'),'#e8d8ff',14);}
+  }catch(e){}return r;};}
+// Mire Grip, Glacial Edge, Ember Burst
+{const _hmR2=hurtMob;hurtMob=function(m,dmg,crit,kind){const r=_hmR2.apply(this,arguments);
+  try{if(P&&m&&!m.pvp&&!m.arena&&dmg>0&&!RCS.burning){
+    if(!m.dead&&rcHas('fen',3)&&now>=RCS.mire){RCS.mire=now+5;if(typeof ailMob==='function')ailMob(m,'freeze',1.5);floatT(m.x,m.y-40,rcT('Mired!','จมโคลน!'),'#8ff0c0',13);}
+    if(!m.dead&&crit&&rcHas('glacier',3)&&now>=RCS.glace){RCS.glace=now+6;if(typeof ailMob==='function')ailMob(m,'freeze',1.2);floatT(m.x,m.y-40,rcT('Frozen!','แช่แข็ง!'),'#bfe4ff',13);}
+    if(rcHas('caldera',3)&&now>=RCS.ember&&typeof mobs!=='undefined'){RCS.ember=now+8;const hit=Math.max(1,Math.round(dmg*.8));
+      fx.push({k:'ring',x:m.x,y:m.y,r:70,col:'#ff8a4a',t0:now,dur:.45});floatT(m.x,m.y-46,rcT('Ember Burst!','ระเบิดถ่านไฟ!'),'#ff8a4a',14);
+      RCS.burning=true;try{for(const o of mobs)if(o!==m&&!o.dead&&!o.pvp&&Math.hypot(o.x-m.x,o.y-m.y)<=70)hurtMob(o,hit,false,kind);}finally{RCS.burning=false;}}
+  }}catch(e){RCS.burning=false;}return r;};}
+// Tidal Mending: while a fight is on (a live target, or hit in the last 5s)
+setInterval(()=>{try{if(!P||P.dead||!S||!rcHas('grotto',3)||P.hp>=S.maxhp)return;const fighting=(P.target&&!P.target.dead&&!P.target.pvp)||(P.hurtT&&now-P.hurtT<5);
+  if(fighting){healP(S.maxhp*.02);floatT(P.x,P.y-40,rcT('Tide','คลื่น'),'#9fd8ff',11);}}catch(e){}},4000);
 
 {const st=document.createElement('style');st.textContent='.rcbonus{font-size:13px;margin:2px 0 6px;padding:6px 8px;border-radius:8px;background:rgba(255,255,255,.05)}.rclock .nm{opacity:.75}.rclock .ico{filter:grayscale(1) brightness(.7)}';document.head.appendChild(st);}
 
@@ -231,6 +280,62 @@ ART.rcmat_dunes=g=>{glow(g,'#ffd88a');g.beginPath();g.moveTo(16,3);g.lineTo(25,1
   const gr=g.createLinearGradient(7,3,25,28);gr.addColorStop(0,'rgba(255,120,200,.45)');gr.addColorStop(.5,'rgba(120,230,255,.45)');gr.addColorStop(1,'rgba(255,240,120,.45)');g.fillStyle=gr;g.fill();g.fillStyle='rgba(255,255,255,.6)';g.beginPath();g.moveTo(16,5);g.lineTo(20,12);g.lineTo(12,12);g.fill();spark(g,25,24,2.2,'#fff');};
 ART.rcmat_caverns=g=>{glow(g,'#9fe8ff',16);g.beginPath();g.ellipse(16,27,11,3,0,0,7);F(g,'#3a3a4a');for(const [x,h,w,c] of [[10,14,3.4,'#7fd0f0'],[16,22,4.4,'#9fe8ff'],[22,15,3.6,'#c8a0ff']]){g.beginPath();g.moveTo(x-w,27);g.lineTo(x-w,27-h*.75);g.lineTo(x,27-h);g.lineTo(x+w,27-h*.75);g.lineTo(x+w,27);g.closePath();F(g,c);g.fillStyle='rgba(255,255,255,.45)';g.fillRect(x-w+1,27-h*.7,1.4,h*.6);}};
 ART.rcmat_frost=g=>{glow(g,'#cfeeff',16);for(const [x,y,r,a] of [[16,15,10,0],[9,22,6,-.5],[23,22,6,.5]]){g.save();g.translate(x,y);g.rotate(a);g.beginPath();g.moveTo(0,-r);g.lineTo(r*.45,0);g.lineTo(0,r*.7);g.lineTo(-r*.45,0);g.closePath();F(g,'#dff6ff');g.fillStyle='rgba(120,200,255,.55)';g.beginPath();g.moveTo(0,-r);g.lineTo(r*.45,0);g.lineTo(0,r*.7);g.closePath();g.fill();g.restore();}spark(g,26,7,2.4,'#fff');};
+// (v2.3.138) the six new sets
+{const helm=(g,col,trim)=>{g.beginPath();g.moveTo(6,25);g.quadraticCurveTo(5,7,16,5);g.quadraticCurveTo(27,7,26,25);g.closePath();F(g,col);g.beginPath();g.roundRect(5,22,22,4,1.6);F(g,trim);};
+ const amul=(g,col,chainCol)=>{chain(g,chainCol);g.beginPath();g.arc(16,20,7.5,0,7);F(g,col);};
+ Object.assign(ART,{
+  // Cinder Crypt: violet ash, bone, grave-lamps
+  rc_crypt_h:g=>{glow(g,'#b8a0e0');g.beginPath();g.moveTo(16,3);g.quadraticCurveTo(29,9,27,28);g.lineTo(5,28);g.quadraticCurveTo(3,9,16,3);F(g,'#4a3a62');
+    g.beginPath();g.ellipse(16,19,7,7.5,0,0,7);F(g,'#120c1a');for(const x of [13,19]){g.beginPath();g.arc(x,18,1.6,0,7);F(g,'#c8a8ff',false);}
+    g.beginPath();g.moveTo(16,3);g.lineTo(18,8);g.lineTo(14,8);g.closePath();F(g,'#e8dcc8');spark(g,25,7,2.2,'#e8d8ff');},
+  rc_crypt_s:g=>{glow(g,'#b8a0e0');boot(g,'#5a4a6e','#2a2034','#cfc4b4');g.fillStyle='rgba(200,190,220,.55)';for(const [x,y,r] of [[6,27,2.2],[10,29,1.6],[29,27,1.8],[25,30,1.4]])g.beginPath(),g.arc(x,y,r,0,7),g.fill();},
+  rc_crypt_a:g=>{glow(g,'#b8a0e0');chain(g,'#cfc4b4');g.beginPath();g.roundRect(11,12,10,14,2);F(g,'#e8dcc8');g.beginPath();g.roundRect(13,14.5,6,9,1.5);F(g,'#3a2a52');
+    g.beginPath();g.moveTo(16,16);g.quadraticCurveTo(19,19,16,22.5);g.quadraticCurveTo(13,19,16,16);F(g,'#c8a8ff',false);g.beginPath();g.roundRect(12,10,8,3,1);F(g,'#9a8c7a');},
+  // Mirelight Fen: green wisps, reeds, bog-witch cloth
+  rc_fen_h:g=>{glow(g,'#8ff0c0');g.beginPath();g.moveTo(3,24);g.quadraticCurveTo(16,19,29,24);g.quadraticCurveTo(16,29,3,24);F(g,'#3e5a3a');
+    g.beginPath();g.moveTo(9,23);g.quadraticCurveTo(14,10,22,3);g.quadraticCurveTo(21,13,24,23);g.closePath();F(g,'#4e7048');g.beginPath();g.roundRect(9,20,15,3,1);F(g,'#a8865a');
+    g.beginPath();g.arc(22,4,2.4,0,7);F(g,'#b8ffd8',false);spark(g,8,9,2.4,'#c8ffe0');},
+  rc_fen_s:g=>{glow(g,'#8ff0c0');boot(g,'#5a7a48','#2e3e26','#c8b070');g.strokeStyle='#a8c870';g.lineWidth=1.4;for(const x of [4,7]){g.beginPath();g.moveTo(x,28);g.quadraticCurveTo(x-1,18,x+1,9);g.stroke();}
+    g.beginPath();g.arc(26,9,2.2,0,7);F(g,'#b8ffd8',false);},
+  rc_fen_a:g=>{glow(g,'#8ff0c0',16);chain(g,'#8a7a5a');g.beginPath();g.roundRect(10,11,12,16,3);F(g,'#5a4a30');g.beginPath();g.roundRect(12,13,8,12,2);F(g,'rgba(150,255,200,.55)');
+    g.beginPath();g.arc(16,19,3.2,0,7);F(g,'#e8fff0',false);shine(g,14.5,17.5,1);g.beginPath();g.roundRect(11,9,10,3,1);F(g,'#3a3020');},
+  // Sunken Grotto: pearl, shell, deep sea blue
+  rc_grotto_h:g=>{glow(g,'#9fd8ff');helm(g,'#3a6a92','#e8dcc8');for(let k=-2;k<=2;k++){g.beginPath();g.moveTo(16+k*4.2,8+Math.abs(k)*2.4);g.lineTo(16+k*5.2,2+Math.abs(k)*3.2);g.lineTo(16+k*3.2,9+Math.abs(k)*2.4);F(g,'#f0e8dc');}
+    g.beginPath();g.arc(16,15,3.6,0,7);F(g,'#f4f8ff');shine(g,14.8,13.8,1.2);},
+  rc_grotto_s:g=>{glow(g,'#9fd8ff');boot(g,'#4a7aa0','#223a52','#e8dcc8');g.strokeStyle='rgba(200,240,255,.85)';g.lineWidth=1.3;for(const y of [12,17]){g.beginPath();g.moveTo(10,y);g.quadraticCurveTo(12.5,y-2,15,y);g.quadraticCurveTo(17.5,y+2,19,y);g.stroke();}},
+  rc_grotto_a:g=>{glow(g,'#9fd8ff',16);chain(g,'#d8c27a');g.beginPath();g.moveTo(8,22);g.quadraticCurveTo(16,6,24,22);g.quadraticCurveTo(16,27,8,22);F(g,'#e8b8c8');
+    g.strokeStyle='rgba(120,60,80,.35)';g.lineWidth=.9;for(const x of [11,14,18,21]){g.beginPath();g.moveTo(16,12);g.lineTo(x,23);g.stroke();}g.beginPath();g.arc(16,20,4,0,7);F(g,'#f4f8ff');shine(g,14.6,18.6,1.3);},
+  // Skyreach Glacier: blue-white crystal, sky
+  rc_glacier_h:g=>{glow(g,'#bfe4ff');helm(g,'#7a9ac0','#dff2ff');g.fillStyle='#16203a';g.beginPath();g.roundRect(8,13,16,4.4,2);g.fill();g.fillStyle='rgba(160,220,255,.9)';g.beginPath();g.roundRect(9,14,14,2.4,1.2);g.fill();
+    gem(g,16,8,3.6,'#dff6ff');spark(g,26,5,2.4,'#ffffff');},
+  rc_glacier_s:g=>{glow(g,'#bfe4ff');boot(g,'#6a8ab0','#33465e','#e8f6ff');for(const [x,y] of [[13,12],[16,17]])gem(g,x,y,2.6,'#dff6ff');for(const x of [11,18,25]){g.beginPath();g.moveTo(x-1.4,28.5);g.lineTo(x,31.5);g.lineTo(x+1.4,28.5);F(g,'#ffffff');}},
+  rc_glacier_a:g=>{glow(g,'#bfe4ff',16);chain(g,'#c8d8e8');g.beginPath();g.moveTo(16,8);g.lineTo(23,17);g.lineTo(19,29);g.lineTo(13,29);g.lineTo(9,17);g.closePath();F(g,'#cfeaff');
+    g.fillStyle='rgba(255,255,255,.6)';g.beginPath();g.moveTo(16,8);g.lineTo(19,17);g.lineTo(13,17);g.closePath();g.fill();spark(g,24,11,2.2,'#ffffff');},
+  // Cinderpeak Caldera: black iron and magma
+  rc_caldera_h:g=>{glow(g,'#ff8a4a',16);helm(g,'#3a2a26','#ff8a4a');for(const s of [-1,1]){g.beginPath();g.moveTo(16+s*7,9);g.quadraticCurveTo(16+s*15,6,16+s*13,0);g.quadraticCurveTo(16+s*11,7,16+s*5,11);F(g,'#5a3e30');}
+    g.strokeStyle='#ffb04a';g.lineWidth=1.4;g.beginPath();g.moveTo(11,12);g.lineTo(14,17);g.lineTo(12,21);g.moveTo(21,12);g.lineTo(18,18);g.stroke();},
+  rc_caldera_s:g=>{glow(g,'#ff8a4a',16);boot(g,'#3e2e2a','#1a1210','#ff8a4a');g.strokeStyle='#ffb04a';g.lineWidth=1.3;g.beginPath();g.moveTo(12,9);g.lineTo(15,15);g.lineTo(13,20);g.lineTo(17,24);g.stroke();
+    for(const [x,y] of [[25,10],[28,15]]){g.beginPath();g.moveTo(x,y-3);g.quadraticCurveTo(x+2.6,y,x,y+2.4);g.quadraticCurveTo(x-2.6,y,x,y-3);F(g,'#ffb04a',false);}},
+  rc_caldera_a:g=>{glow(g,'#ff8a4a',16);amul(g,'#3a2a26','#a8885a');g.beginPath();g.moveTo(16,13);g.quadraticCurveTo(22,19,19,24);g.quadraticCurveTo(16,27,13,24);g.quadraticCurveTo(10,19,16,13);F(g,'#ff6a2a',false);
+    g.beginPath();g.moveTo(16,17);g.quadraticCurveTo(19,21,16,24);g.quadraticCurveTo(13,21,16,17);F(g,'#ffe08a',false);},
+  // Starfall Expanse: night sky, gold, starlight
+  rc_starfall_h:g=>{glow(g,'#e8d8ff',16);g.beginPath();g.ellipse(16,20,11,4.6,0,0,7);g.strokeStyle=OLr;g.lineWidth=3.6;g.stroke();g.strokeStyle='#e8c860';g.lineWidth=2;g.stroke();
+    for(const [x,y,s] of [[16,9,5],[9,14,3],[23,14,3]])spark(g,x,y,s,'#fff4c0');gem(g,16,20,2.6,'#b8a0ff');},
+  rc_starfall_s:g=>{glow(g,'#e8d8ff',16);boot(g,'#3a3a6e','#1e1e3a','#e8c860');for(const [x,y,s] of [[13,12,2.4],[16,18,1.8]])spark(g,x,y,s,'#fff4c0');
+    g.strokeStyle='rgba(232,216,255,.85)';g.lineWidth=1.3;for(const y of [10,15,20]){g.beginPath();g.moveTo(31,y-3);g.lineTo(24,y);g.stroke();}},
+  rc_starfall_a:g=>{glow(g,'#e8d8ff',16);chain(g,'#e8c860');g.beginPath();g.arc(16,20,7.5,0,7);F(g,'#24245a');spark(g,16,20,6,'#fff4c0');
+    g.strokeStyle='rgba(255,244,192,.8)';g.lineWidth=1.4;g.beginPath();g.moveTo(25,10);g.lineTo(20,15);g.stroke();},
+  // the materials
+  rcmat_crypt:g=>{glow(g,'#b8a0e0');g.beginPath();g.moveTo(9,14);g.lineTo(23,14);g.lineTo(21,27);g.lineTo(11,27);g.closePath();F(g,'#6a5a82');g.beginPath();g.roundRect(8,11,16,4,1.5);F(g,'#8a7aa2');
+    g.fillStyle='rgba(220,210,240,.75)';for(const [x,y,r] of [[13,8,2.4],[17,6,2],[20,9,1.6]])g.beginPath(),g.arc(x,y,r,0,7),g.fill();},
+  rcmat_fen:g=>{glow(g,'#8ff0c0',16);g.beginPath();g.moveTo(16,4);g.quadraticCurveTo(25,14,22,21);g.quadraticCurveTo(19,27,16,27);g.quadraticCurveTo(13,27,10,21);g.quadraticCurveTo(7,14,16,4);F(g,'rgba(140,255,190,.75)',false);
+    g.beginPath();g.arc(16,19,4,0,7);F(g,'#eafff2',false);spark(g,24,8,2,'#eafff2');},
+  rcmat_grotto:g=>{glow(g,'#9fd8ff',16);g.beginPath();g.ellipse(16,24,11,4,0,0,7);F(g,'#c89aa8');g.beginPath();g.arc(16,17,7,0,7);F(g,'#f4f8ff');g.fillStyle='rgba(160,200,255,.45)';g.beginPath();g.arc(18,19,4.6,0,7);g.fill();shine(g,13.5,14,1.8);},
+  rcmat_glacier:g=>{glow(g,'#bfe4ff',16);for(const [x,y,r,a] of [[14,16,10,-.3],[22,20,6,.4]]){g.save();g.translate(x,y);g.rotate(a);g.beginPath();g.moveTo(0,-r);g.lineTo(r*.5,-r*.2);g.lineTo(r*.3,r*.8);g.lineTo(-r*.3,r*.8);g.lineTo(-r*.5,-r*.2);g.closePath();F(g,'#dff2ff');g.restore();}spark(g,25,7,2.4,'#ffffff');},
+  rcmat_caldera:g=>{glow(g,'#ff8a4a',16);g.beginPath();g.moveTo(8,12);g.lineTo(16,6);g.lineTo(25,11);g.lineTo(26,22);g.lineTo(16,28);g.lineTo(7,22);g.closePath();F(g,'#2e2220');
+    g.strokeStyle='#ff8a4a';g.lineWidth=1.6;g.beginPath();g.moveTo(10,14);g.lineTo(15,18);g.lineTo(14,24);g.moveTo(15,18);g.lineTo(22,15);g.moveTo(19,21);g.lineTo(23,24);g.stroke();g.beginPath();g.arc(15,18,2.4,0,7);F(g,'#ffe08a',false);},
+  rcmat_starfall:g=>{glow(g,'#e8d8ff',16);for(const [x,y,s] of [[15,15,7],[24,22,3.4],[8,24,2.6],[24,7,2.2]])spark(g,x,y,s,x===15?'#fff4c0':'#e8d8ff');},
+ });}
 // recipe scrolls: a parchment with the set's coloured wax seal and its piece drawn small
 for(const s of RC_SETS)for(const p of s.pieces){const pid=rcPid(s,p);ART[rcScroll(pid)]=g=>{
   g.beginPath();g.roundRect(5,6,22,20,2);F(g,'#efe0b8');for(const y of [5,25]){g.beginPath();g.roundRect(3,y,26,4,2);F(g,'#c8a870');}
