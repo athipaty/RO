@@ -10,7 +10,7 @@ const BUILD3_SKILLS={
     run:l=>{fx.push({k:'ring',x:P.x,y:P.y,r:110,col:'#ffd76a',t0:now,dur:.4});shakeUntil=Math.max(shakeUntil,now+.15);aoe(P.x,P.y,110,m=>dealPhys(m,2.5+l*.28+S.vit*.02,{sure:true}));}},
   // Warbringer
   bloodthirst:{name:'Bloodthirst',max:10,col:'#e0403a',g:'♥',...PASSIVE(),desc:l=>`+${l*2}% ATK and +${l*3}% critical damage.`},
-  execution:{name:'Execution',max:10,col:'#ff6a3a',g:'⚔',sp:l=>25+l*2,cd:4,kind:'target',range:60,
+  execution:{name:'Execution',max:10,col:'#ff6a3a',g:'✖',sp:l=>25+l*2,cd:4,kind:'target',range:60,
     desc:l=>`A finishing blow for ${300+l*40}% ATK plus 1% per STR, doubled against foes under 30% HP.`,
     run:(l,t)=>{const mx=t.maxhp||(t.d&&t.d.hp),low=mx>0&&t.hp/mx<.3;fx.push({k:'slash',x:t.x,y:t.y,t0:now,dur:.3});fx.push({k:'impact',x:t.x,y:t.y-(t.d?t.d.size*.6:10),t0:now,dur:.3});
       if(low)floatT(t.x,t.y-(t.d?t.d.size:16)-30,'Execute!','#ff6a3a',13);dealPhys(t,(3+l*.4+S.str*.01)*(low?2:1),{sure:true});}},
@@ -37,7 +37,7 @@ const BUILD3_SKILLS={
     run:(l,x,y)=>{fx.push({k:'ring',x,y,r:120,col:'#a8c86a',t0:now,dur:.4});shakeUntil=Math.max(shakeUntil,now+.2);aoe(x,y,120,m=>{dealPhys(m,1.8+l*.25+S.agi*.01,{sure:true});slowMob(m,2);});}},
   // Dawnknight
   radiantsoul:{name:'Radiant Soul',max:10,col:'#fff6c0',g:'☀',...PASSIVE(),desc:l=>`+${l*2}% ATK, +${l*2}% healing and take ${l}% less damage.`},
-  solarjudgment:{name:'Solar Judgment',max:10,col:'#fff2a0',g:'☼',sp:l=>30+l*3,cd:3,kind:'target',range:60,
+  solarjudgment:{name:'Solar Judgment',max:10,col:'#fff2a0',g:'⚖',sp:l=>30+l*3,cd:3,kind:'target',range:60,
     desc:l=>`A sun-struck blow for ${400+l*50}% ATK plus 1% per INT as Holy damage, healing 2% of your max HP.`,
     run:(l,t)=>{fx.push({k:'pillar',x:t.x,y:t.y,t0:now,dur:.5});dealPhys(t,4+l*.5+S.int*.01,{el:'holy',sure:true});healP(S.maxhp*.02);}},
   // Starseer

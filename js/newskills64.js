@@ -35,7 +35,7 @@ SKILLS.nightveil={name:'Night Veil',max:10,col:'#8878c8',g:'◐',kind:'passive',
 // ---- Horizon Shot (Deadeye) ----
 const HZ_LAST={d:0};
 const hzMult=(l,d)=>(3+l*.4)*(1+Math.min(.75,Math.max(0,d)/400));
-SKILLS.horizonshot={name:'Horizon Shot',max:10,col:'#ffd27a',g:'➶',sp:l=>25+l*3,cd:4,kind:'target',range:340,
+SKILLS.horizonshot={name:'Horizon Shot',max:10,col:'#ffd27a',g:'↠',sp:l=>25+l*3,cd:4,kind:'target',range:340,
   desc:l=>nsTh()?`ยิงธนูไกลสุดสายตา ${Math.round(hzMult(l,0)*100)}% ATK ยิ่งเป้าอยู่ไกลยิ่งแรง สูงสุด ${Math.round(hzMult(l,300)*100)}% ที่ระยะ 300px ไม่พลาด`
     :`An arrow loosed at the horizon: ${Math.round(hzMult(l,0)*100)}% ATK, harder the farther away the target is, up to ${Math.round(hzMult(l,300)*100)}% at 300px. Never misses.`,
   run:(l,t)=>{if(!t||t.dead)return;const d=Math.hypot(t.x-P.x,t.y-P.y);HZ_LAST.d=d;

@@ -33,7 +33,7 @@ const SH3_SKILLS={
   thousandcuts:{name:'Thousand Cuts',max:10,col:'#c8b8ff',g:'⫻',sp:l=>30+l*3,cd:3,kind:'target',range:60,
     desc:l=>`Eight cuts in a heartbeat, each ${58+l*9}% ATK plus 1% per AGI. Never misses.`,
     run:(l,t)=>{const m=.58+l*.09+S.agi*.01;for(let k=0;k<8;k++)setTimeout(()=>{if(P&&!P.dead&&liveFoe(t)){fx.push({k:'ring',x:t.x,y:t.y,r:16+k*2,col:'#c8b8ff',t0:now,dur:.2});dealPhys(t,m,{sure:true});}},k*70);}},
-  eclipseveil:{name:'Eclipse Veil',max:10,col:'#9a8ad8',g:'◐',sp:l=>34,cd:30,kind:'self',
+  eclipseveil:{name:'Eclipse Veil',max:10,col:'#9a8ad8',g:'●',sp:l=>34,cd:30,kind:'self',
     desc:l=>`For 12s: +${40+l*8} FLEE and take ${l*3}% less damage.`,run:l=>buff('eclipseveil','Eclipse Veil',12,{flee:40+l*8,dmgred:l*3})},
   nightwaltz:{name:'Night Waltz',max:10,col:'#b8b0f0',g:'∿',...PASSIVE(),desc:l=>`+${l*2} FLEE and +${l*3}% attack speed.`},
   shadowtempest:{name:'Shadow Tempest',max:10,col:'#8a7aff',g:'❖',sp:l=>46+l*4,cd:6,kind:'self',

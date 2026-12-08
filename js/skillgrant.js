@@ -67,7 +67,7 @@ if(typeof autoSkillList==='function'){const _aslRV=autoSkillList;autoSkillList=f
    be stunned, frozen or put to sleep again, so a boss's next blow cannot chain the stun. A Cleric skill, so every job of
    the Cleric family has it (Healer path). Auto-skill leaves it to you. */
 const PURIFY_R=260,purifyGuard=l=>+(1+l*.4).toFixed(1),PURIFY_BLOCK=['stun','freeze','sleep'];
-SKILLS.purify={name:'Purify',max:5,col:'#bfffe8',g:'✧',sp:l=>18+l*2,cd:8,kind:'self',
+SKILLS.purify={name:'Purify',max:5,col:'#bfffe8',g:'❃',sp:l=>18+l*2,cd:8,kind:'self',
   desc:l=>`Instantly cure every ailment (boss curses too) on yourself and party members within ${PURIFY_R}px; for ${purifyGuard(l)}s none of you can be stunned, frozen or put to sleep.`,
   run:l=>{purifyOn(l,false);}};
 function purifyOn(l,fromMate){if(!P||P.dead)return;const had=P.ail&&Object.keys(P.ail).some(k=>typeof ailOn==='function'&&ailOn(k));

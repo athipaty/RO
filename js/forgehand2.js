@@ -75,7 +75,7 @@ const FH2_SK={
   temperedge:{name:'Tempered Edge',max:10,col:'#ffd08a',g:'◇',sp:l=>30,cd:30,kind:'self',
     desc:l=>`For 45s: +${l*2.5}% ATK and +${l*2} CRIT.`,run:l=>buff('temperedge','Tempered Edge',45,{atkpct:l*2.5,crit:l*2})},
   // ---- Coinbreaker (the Trade path)
-  coinstrike:{name:'Coin Strike',max:10,col:'#ffd84a',g:'¤',sp:l=>12+l,cd:1.6,kind:'target',range:70,
+  coinstrike:{name:'Coin Strike',max:10,col:'#ffd84a',g:'❂',sp:l=>12+l,cd:1.6,kind:'target',range:70,
     desc:l=>`Pay ${10+l*5} gold for a blow worth it: ${560+l*80}% ATK. Without the gold, half as hard.`,
     run:(l,t)=>{const cost=10+l*5,paid=P.gold>=cost;if(paid)P.gold-=cost;dealPhys(t,(5.6+l*.8)*(paid?1:.5));}},
   cartcrash:{name:'Cart Crash',max:10,col:'#c89a5a',g:'⛟',sp:l=>24+l*2,cd:5,kind:'self',
