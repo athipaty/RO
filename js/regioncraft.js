@@ -391,18 +391,18 @@ PANEL_ACTS.rcopen=()=>{CRAFT.tab='region';openPanel('craft');};
 if(typeof SAVE_EXTRA!=='undefined')SAVE_EXTRA.push('rcTip');
 {const _giRC=giveItem;giveItem=function(id){const r=_giRC.apply(this,arguments);
   try{if(P&&!P.rcTip&&/^rc(mat|p)_/.test(id)){P.rcTip=1;const s=RC_SETS.find(x=>id==='rcmat_'+x.id||id.startsWith('rcp_rc_'+x.id+'_'));
-    addLog(rcT(`★ New: ${ITEMS[id].name} is for a Map Set! Take it to Brannoc at the Smithy → "📜 Map Sets" (or type /craft to look). The Library has the full list too.`,
-      `★ ใหม่: ${ITEMS[id].name} ใช้ทำชุดประจำแผนที่! นำไปให้บรานน็อคที่โรงตีเหล็ก → "📜 ชุดประจำแผนที่" (หรือพิมพ์ /craft เพื่อดู) ห้องสมุดก็มีรายการทั้งหมด`),'l-rare');
+    addLog(rcT(`★ New: ${ITEMS[id].name} is for a Map Set! Take it to Brannoc at the Smithy → "📜 Map Sets": he sells the recipes and forges the pieces (or type /craft to look). The Library has the full list too.`,
+      `★ ใหม่: ${ITEMS[id].name} ใช้ทำชุดประจำแผนที่! นำไปให้บรานน็อคที่โรงตีเหล็ก → "📜 ชุดประจำแผนที่": เขาขายสูตรและตีชิ้นส่วนให้ (หรือพิมพ์ /craft เพื่อดู) ห้องสมุดก็มีรายการทั้งหมด`),'l-rare');
     floatT(P.x,P.y-60,rcT('Map Set material!','วัตถุดิบชุดประจำแผนที่!'),s?s.mat[2]:'#ffe27a',15);
     if(typeof save==='function')save();}}catch(e){}return r;};}
 // 3) a Map Sets page in the Library, next to the Sigil Codex and Equipment
 {const _lib=PANELS.library;PANELS.library=()=>{
-  const say=`<div class="say">${rcT('"Each land hides its own craft: a dew, a bark, a crystal. Hunt there, find the recipe scrolls, and Brannoc can forge you a whole set." — Oren','"แต่ละดินแดนซ่อนงานฝีมือของตัวเอง: น้ำค้าง เปลือกไม้ ผลึก ล่าที่นั่น หาม้วนสูตร แล้วบรานน็อคจะตีให้ได้ทั้งชุด" — โอเรน')}</div>`;
+  const say=`<div class="say">${rcT('"Each land hides its own craft: a dew, a bark, a crystal. Hunt there, buy the recipes from Brannoc or find their scrolls, and he can forge you a whole set." — Oren','"แต่ละดินแดนซ่อนงานฝีมือของตัวเอง: น้ำค้าง เปลือกไม้ ผลึก ล่าที่นั่น ซื้อสูตรจากบรานน็อคหรือหาม้วนสูตร แล้วเขาจะตีให้ได้ทั้งชุด" — โอเรน')}</div>`;
   const tab=`<button class="btn small ${CODEX.tab==='rcsets'?'on':''}" role="tab" aria-selected="${CODEX.tab==='rcsets'}" data-act="cxtab" data-arg="rcsets">${rcT('Map Sets','ชุดประจำแผนที่')}</button>`;
   if(CODEX.tab!=='rcsets')return _lib().replace(/(data-act="cxtab" data-arg="gear">[^<]*<\/button>)/,'$1'+tab);
   CODEX.tab='beast';let h=_lib();CODEX.tab='rcsets';
   h=h.replace(/<div class="say">[\s\S]*?<\/div>/,say).replace(/(<div class="tabs cxtabs"[\s\S]*?data-arg="gear">[^<]*<\/button>)[\s\S]*$/,'$1'+tab+'</div>').replace(/aria-selected="true"([^>]*data-arg="beast")/,'aria-selected="false"$1').replace(/class="btn small on"([^>]*data-arg="beast")/,'class="btn small"$1');
-  return h+`<div class="sub">${rcT('Every map set: where its material and recipe scrolls drop, what each piece needs, and the set powers. Brannoc forges them at the Smithy.','ชุดประจำแผนที่ทั้งหมด: วัตถุดิบและม้วนสูตรดรอปที่ไหน แต่ละชิ้นใช้อะไร และพลังของชุด บรานน็อคตีให้ที่โรงตีเหล็ก')}</div>`+
+  return h+`<div class="sub">${rcT('Every map set: where its material and recipe scrolls drop, what each piece needs, and the set powers. Brannoc sells the recipes and forges the pieces at the Smithy.','ชุดประจำแผนที่ทั้งหมด: วัตถุดิบและม้วนสูตรดรอปที่ไหน แต่ละชิ้นใช้อะไร และพลังของชุด บรานน็อคขายสูตรและตีให้ที่โรงตีเหล็ก')}</div>`+
     RC_SETS.map(s=>rcSetHtml(s,true)).join('')+`<div class="tbtns" style="margin:8px 0"><button class="btn small" data-act="rcopen">${rcT('Open Forge → Map Sets','เปิด ตีเหล็ก → ชุดประจำแผนที่')}</button></div>`;};}
 {const _cxt=PANEL_ACTS.cxtab;PANEL_ACTS.cxtab=v=>{if(v==='rcsets'){CODEX.tab='rcsets';saveCodex();sfx('click');refreshPanel();panel.scrollTop=0;return;}return _cxt(v);};}
 
