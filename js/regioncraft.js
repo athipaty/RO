@@ -70,10 +70,35 @@ const RC_SETS=[
   {id:'peaks',zones:['peaks'],lv:88,mat:['Storm Core','แกนพายุ','#9fc8ff','ϟ'],
     pieces:[['h','Stormcrown Helm','head',{def:20,b:{str:6,atk:40}}],['s','Griffinplume Boots','shoes',{def:11,b:{agi:7,flee:20}}],['a','Thunderstone Ring','accessory',{b:{dex:6,crit:6}}]],
     two:{atk:35,crit:5},pow:['Thunderclap','ฟ้าผ่า','Every 6s, your next hit calls lightning: 60% more damage to that monster and it is stunned for 0.8s.','ทุก 6 วินาที การโจมตีครั้งถัดไปเรียกฟ้าผ่า: ความเสียหายเพิ่ม 60% ใส่มอนสเตอร์นั้นและทำให้มึน 0.8 วินาที']},
+  // (v2.3.140, user request) eight more maps
+  {id:'downs',zones:['downs'],lv:7,mat:['Goldleaf Clover','โคลเวอร์ใบทอง','#e8d860','☘'],
+    pieces:[['h','Shepherd\'s Cap','head',{def:2,b:{vit:1,maxhp:50}}],['s','Woolly Boots','shoes',{def:1,b:{agi:1,flee:3}}],['a','Honeycomb Charm','accessory',{b:{luk:2,hit:3}}]],
+    two:{maxhp:50,hit:4},pow:['Gold Rush','ตื่นทอง','Monsters drop 15% more gold.','มอนสเตอร์ดรอปทองเพิ่ม 15%']},
+  {id:'farms',zones:['farms'],lv:13,mat:['Harvest Grain','รวงข้าวเก็บเกี่ยว','#e8b860','✾'],
+    pieces:[['h','Straw Sunhat','head',{def:3,b:{vit:2,maxhp:90}}],['s','Muddy Wellies','shoes',{def:2,b:{vit:1,def:2}}],['a','Turnip Charm','accessory',{b:{str:2,atk:8}}]],
+    two:{maxhp:100,def:3},pow:['Hearty Meal','อิ่มท้อง','Tonics heal 25% more.','ยาฟื้นฟูได้มากขึ้น 25%']},
+  {id:'marsh',zones:['marsh'],lv:16,mat:['Reedwater Lotus','บัวบึงกก','#9fe0d0','⚘'],
+    pieces:[['h','Reedweave Hood','head',{def:4,b:{int:2,maxsp:30}}],['s','Newtskin Boots','shoes',{def:2,b:{agi:2,flee:6}}],['a','Bog Pearl Ring','accessory',{b:{int:2,matk:12}}]],
+    two:{maxsp:40,matk:10},pow:['Reedwater Rally','ฟื้นตัวริมบึง','Under 40% HP, you recover HP three times as fast.','เมื่อ HP ต่ำกว่า 40% ฟื้น HP เร็วขึ้นสามเท่า']},
+  {id:'thornmere',zones:['thornmere'],lv:23,mat:['Wildroot','รากป่า','#a8784a','⚵'],
+    pieces:[['h','Thornhide Helm','head',{def:5,b:{str:3,atk:12}}],['s','Wildpelt Boots','shoes',{def:3,b:{agi:2,flee:7}}],['a','Thornstone Fetish','accessory',{b:{str:2,crit:3}}]],
+    two:{atk:15,crit:2},pow:['Wildroot','รากป่าเถื่อน','Each kill: +5% ATK for 8s, stacking up to 3 times.','ทุกการฆ่า: ATK +5% นาน 8 วินาที ซ้อนได้ 3 ครั้ง']},
+  {id:'crags',zones:['crags'],lv:29,mat:['Eyrie Plume','ขนนกรังอินทรี','#d8b890','⩘'],
+    pieces:[['h','Cragfeather Helm','head',{def:6,b:{dex:3,hit:8}}],['s','Goatstep Boots','shoes',{def:3,b:{agi:3,flee:8}}],['a','Stormglass Eye','accessory',{b:{dex:3,crit:3}}]],
+    two:{hit:10,atk:12},pow:['Sky Hunter','นักล่าแห่งฟ้า','Hits on monsters above 80% HP deal 25% more damage.','โจมตีมอนสเตอร์ที่ HP มากกว่า 80% แรงขึ้น 25%']},
+  {id:'canyon',zones:['canyon'],lv:33,mat:['Redrock Ember','ถ่านหินแดง','#e86a3a','▲'],
+    pieces:[['h','Redrock Visor','head',{def:7,b:{str:3,atk:18}}],['s','Claybaked Boots','shoes',{def:4,b:{vit:3,maxhp:150}}],['a','Stinger Pendant','accessory',{b:{agi:3,crit:3}}]],
+    two:{atk:18,maxhp:120},pow:['Sunset Strike','ตะวันลับฟ้า','Hits on monsters under 30% HP deal 25% more damage.','โจมตีมอนสเตอร์ที่ HP ต่ำกว่า 30% แรงขึ้น 25%']},
+  {id:'barrens',zones:['barrens'],lv:47,mat:['Ashen Coal','ถ่านเถ้า','#c87a5a','◍'],
+    pieces:[['h','Ashveil Hood','head',{def:10,b:{int:4,matk:30}}],['s','Cinderscale Boots','shoes',{def:6,b:{agi:4,flee:12}}],['a','Ash Pearl Talisman','accessory',{b:{vit:3,dmgred:3}}]],
+    two:{matk:20,def:10},pow:['Cinder Aura','รัศมีถ่านไฟ','Every 3s, monsters right next to you take 30% of your ATK as fire damage.','ทุก 3 วินาที มอนสเตอร์ที่อยู่ติดตัวคุณโดนไฟ 30% ของ ATK']},
+  {id:'moor',zones:['moor'],lv:76,mat:['Barrow Lantern','ตะเกียงสุสาน','#a8e0c8','☖'],
+    pieces:[['h','Wightmoss Cowl','head',{def:17,b:{vit:5,maxhp:800}}],['s','Gallows Boots','shoes',{def:10,b:{agi:6,flee:18}}],['a','Barrowfang Necklace','accessory',{b:{str:5,atk:32}}]],
+    two:{maxhp:800,def:15},pow:['Last Stand','ยืนหยัดครั้งสุดท้าย','Once every 90s, a blow that would knock you out leaves you standing with 20% HP.','ทุก 90 วินาที การโจมตีที่จะทำให้คุณล้มจะเหลือ HP ให้ 20% แทน']},
 ];
 const RC_PIECE={},RC_ZONE={},RC_RECIPES=[];
 // what each piece takes besides its map material (count of the material: RC_MATN, +2 per piece)
-const RC_MATN={meadow:8,woods:10,dunes:10,caverns:12,frost:14,crypt:14,fen:16,grotto:16,glacier:18,caldera:20,starfall:22,heights:8,orchard:10,ruins:12,quarry:14,jungle:14,steppe:16,dusk:18,peaks:20};
+const RC_MATN={meadow:8,woods:10,dunes:10,caverns:12,frost:14,crypt:14,fen:16,grotto:16,glacier:18,caldera:20,starfall:22,heights:8,orchard:10,ruins:12,quarry:14,jungle:14,steppe:16,dusk:18,peaks:20,downs:8,farms:9,marsh:10,thornmere:12,crags:12,canyon:13,barrens:15,moor:18};
 const RC_MATS={
   rc_meadow_h:[['tuft',10],['sap',6]],              rc_meadow_s:[['shell',6],['sap',10]],             rc_meadow_a:[['tuft',6],['spore',6],['shell',4]],
   rc_woods_h:[['pelt',8],['thorn',6]],                 rc_woods_s:[['pelt',10],['spore',6]],              rc_woods_a:[['glowsilk',6],['spore',8],['glintstone',2]],
@@ -95,7 +120,16 @@ const RC_MATS={
   rc_jungle_h:[['viperfang',10],['jadewart',6]],       rc_jungle_s:[['apefur',12],['nectar',6]],          rc_jungle_a:[['jadewart',8],['viperfang',6],['glintstone',4]],
   rc_steppe_h:[['prismdust',10],['quartzchip',8]],     rc_steppe_s:[['glassfang',10],['geodeshell',6]],   rc_steppe_a:[['geodeshell',8],['prismdust',6],['glintstone',5]],
   rc_dusk_h:[['gloamantler',10],['shadowsilk',6]],     rc_dusk_s:[['shadowsilk',12],['pantherfang',6]],   rc_dusk_a:[['pantherfang',10],['nightbloom',8],['glintstone',6]],
-  rc_peaks_h:[['giantstone',12],['stormcore',6]],      rc_peaks_s:[['griffinplume',10],['stormfeather',8]],rc_peaks_a:[['stormcore',8],['stormfeather',6],['glintstone',8]]};
+  rc_peaks_h:[['giantstone',12],['stormcore',6]],      rc_peaks_s:[['griffinplume',10],['stormfeather',8]],rc_peaks_a:[['stormcore',8],['stormfeather',6],['glintstone',8]],
+  // (v2.3.140)
+  rc_downs_h:[['wooltuft',8],['tuft',6]],              rc_downs_s:[['wooltuft',6],['moleclaw',6]],        rc_downs_a:[['honeycomb',6],['thistlequill',6]],
+  rc_farms_h:[['riverreed',8],['turnip',6]],           rc_farms_s:[['mudclump',10],['weevilhusk',4]],     rc_farms_a:[['turnip',8],['weevilhusk',6],['riverreed',4]],
+  rc_marsh_h:[['marshreed',10],['newtskin',4]],        rc_marsh_s:[['newtskin',8],['leechling',6]],       rc_marsh_a:[['bogpearl',4],['marshreed',6],['leechling',4]],
+  rc_thornmere_h:[['thornhide',10],['thornstone',4]],  rc_thornmere_s:[['wildpelt',10],['bloomspore',6]],rc_thornmere_a:[['thornstone',6],['bloomspore',6],['glintstone',2]],
+  rc_crags_h:[['cragfeather',10],['slatechip',6]],     rc_crags_s:[['goatmoss',10],['slatechip',6]],      rc_crags_a:[['stormglass',6],['cragfeather',6],['glintstone',3]],
+  rc_canyon_h:[['redclay',10],['canyonquartz',4]],     rc_canyon_s:[['redclay',8],['vulturequill',8]],    rc_canyon_a:[['scorpstinger',8],['canyonquartz',4],['glintstone',3]],
+  rc_barrens_h:[['ashbloom',10],['emberhusk',6]],      rc_barrens_s:[['cinderscale',10],['emberhusk',6]], rc_barrens_a:[['ashpearl',6],['ashbloom',6],['glintstone',4]],
+  rc_moor_h:[['wightmoss',12],['wispash',8]],          rc_moor_s:[['gallowsfeather',10],['wightmoss',6]], rc_moor_a:[['barrowfang',10],['wispash',6],['glintstone',6]]};
 const rcMat=s=>'rcmat_'+s.id,rcPid=(s,p)=>'rc_'+s.id+'_'+p[0],rcScroll=pid=>'rcp_'+pid;
 // two everyday drops of the map's monsters go into its recipes too
 function rcZoneDrops(s){const c={};for(const z of s.zones)for(const [mid] of ((ZONES[z]&&ZONES[z].mobs)||[])){const m=MOBS[mid];if(!m||m.boss)continue;
@@ -240,6 +274,33 @@ Object.assign(RCS,{ward:0,thunder:0,thorns:false});
   const m=typeof SFX_ATK!=='undefined'?SFX_ATK:null,r=_hpRC3.call(this,dmg,src);
   try{if(rcHas('jungle',3)&&m&&!m.dead&&!m.pvp&&m.d&&dmg>0){RCS.thorns=true;try{hurtMob(m,Math.max(1,Math.round(dmg*(typeof HP_K!=='undefined'?HP_K:1)*.3)),false,'thorns');}finally{RCS.thorns=false;}}}catch(e){RCS.thorns=false;}
   return r;};}
+
+// (v2.3.140) the powers of the next eight sets
+Object.assign(RCS,{root:0,rootT:0,stand:0,pot:false});
+// Gold Rush
+if(typeof sfxGold==='function'){const _sgRC=sfxGold;sfxGold=function(g){const r=_sgRC.apply(this,arguments);try{if(rcHas('downs',3))return Math.round(r*1.15);}catch(e){}return r;};}
+// Hearty Meal: a tonic's healing grows by a quarter
+{const _uiRC4=useItem;useItem=function(id){const it=ITEMS[id];if(!P||!it||it.type!=='use'||!rcHas('farms',3))return _uiRC4.apply(this,arguments);
+  const h0=P.hp,s0=P.sp,r=_uiRC4.apply(this,arguments);
+  try{if(S&&!P.dead){if(P.hp>h0)P.hp=Math.min(S.maxhp,P.hp+Math.round((P.hp-h0)*.25));if(P.sp>s0)P.sp=Math.min(S.maxsp,P.sp+Math.round((P.sp-s0)*.25));}}catch(e){}return r;};}
+// Reedwater Rally: twice more of the usual recovery each second while under 40% HP
+setInterval(()=>{try{if(!P||P.dead||!S||!running||!rcHas('marsh',3)||P.hp>=S.maxhp*.4)return;P.hp=Math.min(S.maxhp,P.hp+(S.regen||0)*2);}catch(e){}},1000);
+// Wildroot (stacks), Sky Hunter, Sunset Strike
+{const _csRC4=computeStats;computeStats=function(){const s=_csRC4.apply(this,arguments);try{if(s&&RCS.rootT>now&&RCS.root>0&&rcHas('thornmere',3))s.atk=Math.round(s.atk*(1+.05*RCS.root));}catch(e){}return s;};}
+{const _kmR4=killMob;killMob=function(m){const mine=m&&!m.dead&&(m.myDmg||0)>0&&!m.pvp&&!m.arena;const r=_kmR4.apply(this,arguments);
+  if(mine&&P&&!P.dead&&rcHas('thornmere',3))try{RCS.root=RCS.rootT>now?Math.min(3,RCS.root+1):1;RCS.rootT=now+8;S=computeStats();floatT(P.x,P.y-50,rcT(`Wildroot ×${RCS.root}`,`รากป่า ×${RCS.root}`),'#a8784a',12);}catch(e){}return r;};}
+{const _hmR4=hurtMob;hurtMob=function(m,dmg,crit,kind){
+  try{if(P&&m&&!m.pvp&&!m.arena&&dmg>0&&!m.dead&&!RCS.burning&&!RCS.thorns&&m.maxhp>0){const f=m.hp/m.maxhp;
+    if((f>.8&&rcHas('crags',3))||(f<.3&&rcHas('canyon',3)))dmg=Math.round(dmg*1.25);}}catch(e){}
+  return _hmR4.call(this,m,dmg,crit,kind);};}
+// Cinder Aura
+setInterval(()=>{try{if(!P||P.dead||!S||!running||!rcHas('barrens',3)||typeof mobs==='undefined'||(Z&&Z.D&&Z.D.town))return;let hit=false;
+  for(const o of mobs)if(!o.dead&&!o.pvp&&o.hp>0&&Math.hypot(o.x-P.x,o.y-P.y)<=60){RCS.burning=true;try{hurtMob(o,Math.max(1,Math.round(S.atk*.3)),false,'fire');}finally{RCS.burning=false;}hit=true;}
+  if(hit)fx.push({k:'ring',x:P.x,y:P.y,r:60,col:'#ff8a4a',t0:now,dur:.4});}catch(e){RCS.burning=false;}},3000);
+// Last Stand: not in player fights, where falling to 1 HP has its own rules
+{const _dieRC=die;die=function(src){try{if(P&&S&&rcHas('moor',3)&&now>=RCS.stand&&!(typeof pvpActive==='function'&&pvpActive())){RCS.stand=now+90;P.dead=false;P.hp=Math.round(S.maxhp*.2);
+  fx.push({k:'ring',x:P.x,y:P.y,r:46,col:'#a8e0c8',t0:now,dur:.8});floatT(P.x,P.y-56,rcT('Last Stand!','ยืนหยัด!'),'#a8e0c8',16);addLog(rcT('Last Stand! The barrow lantern keeps you on your feet.','ยืนหยัด! ตะเกียงสุสานทำให้คุณยังยืนอยู่ได้'),'l-good');return;}}catch(e){}
+  return _dieRC.apply(this,arguments);};}
 
 {const st=document.createElement('style');st.textContent='.rcbonus{font-size:13px;margin:2px 0 6px;padding:6px 8px;border-radius:8px;background:rgba(255,255,255,.05)}.rclock .nm{opacity:.75}.rclock .ico{filter:grayscale(1) brightness(.7)}';document.head.appendChild(st);}
 
@@ -462,6 +523,64 @@ ART.rcmat_frost=g=>{glow(g,'#cfeeff',16);for(const [x,y,r,a] of [[16,15,10,0],[9
   rcmat_steppe:g=>{glow(g,'#d8c8ff',16);for(const [x,y,h,c] of [[11,27,14,'#d8c8ff'],[17,27,20,'#ff9ae0'],[23,27,12,'#9ae8ff']]){g.beginPath();g.moveTo(x-3,y);g.lineTo(x-3,y-h*.7);g.lineTo(x,y-h);g.lineTo(x+3,y-h*.7);g.lineTo(x+3,y);g.closePath();F(g,c);}},
   rcmat_dusk:g=>{glow(g,'#b88ae8',16);for(let k=0;k<5;k++){const a=k*Math.PI*2/5-1.57;g.beginPath();g.ellipse(16+Math.cos(a)*5.5,16+Math.sin(a)*5.5,4.4,2.8,a,0,7);F(g,'#b88ae8');}g.beginPath();g.arc(16,16,3,0,7);F(g,'#ffe08a');},
   rcmat_peaks:g=>{glow(g,'#9fc8ff',16);g.beginPath();g.arc(16,16,9,0,7);F(g,'#3a4a6a');g.fillStyle='rgba(160,200,255,.35)';g.beginPath();g.arc(16,16,6.5,0,7);g.fill();bolt2(g,16,16,.85,'#fff06a');},
+ });}
+// (v2.3.140) eight more sets
+{const helm=(g,col,trim)=>{g.beginPath();g.moveTo(6,25);g.quadraticCurveTo(5,7,16,5);g.quadraticCurveTo(27,7,26,25);g.closePath();F(g,col);g.beginPath();g.roundRect(5,22,22,4,1.6);F(g,trim);};
+ const hood=(g,col,inner)=>{g.beginPath();g.moveTo(16,3);g.quadraticCurveTo(29,9,27,28);g.lineTo(5,28);g.quadraticCurveTo(3,9,16,3);F(g,col);g.beginPath();g.ellipse(16,19,7,7.5,0,0,7);F(g,inner);};
+ const brim=(g,col,crown,band)=>{g.beginPath();g.ellipse(16,22,13,4.4,0,0,7);F(g,col);g.beginPath();g.moveTo(9,22);g.quadraticCurveTo(9,9,16,9);g.quadraticCurveTo(23,9,23,22);F(g,crown);g.beginPath();g.roundRect(9,17,14,3,1);F(g,band);};
+ const clover=(g,x,y,r,col)=>{for(let k=0;k<4;k++){const a=k*Math.PI/2+.785;g.beginPath();g.arc(x+Math.cos(a)*r,y+Math.sin(a)*r,r,0,7);F(g,col);}};
+ const feather=(g,x,y,a,l,col)=>{g.save();g.translate(x,y);g.rotate(a);g.beginPath();g.moveTo(0,0);g.quadraticCurveTo(l*.35,-l*.22,l,0);g.quadraticCurveTo(l*.35,l*.22,0,0);F(g,col);g.restore();};
+ const lamp=(g,x,y,col)=>{g.beginPath();g.roundRect(x-5,y-7,10,14,2);F(g,'#4a4a52');g.beginPath();g.roundRect(x-3.4,y-5,6.8,10,1.5);F(g,col);g.beginPath();g.roundRect(x-4,y-9,8,3,1);F(g,'#2e2e34');};
+ Object.assign(ART,{
+  // Goldleaf Downs: wool, honey, gold clover
+  rc_downs_h:g=>{glow(g,'#e8d860');g.beginPath();g.ellipse(16,18,10,8,0,Math.PI,0);g.lineTo(26,21);g.lineTo(6,21);g.closePath();F(g,'#8a9a5a');g.beginPath();g.ellipse(21,22,8,3,0,0,7);F(g,'#6a7a4a');
+    g.beginPath();g.arc(16,9,3,0,7);F(g,'#f4f0e0');clover(g,11,15,1.8,'#e8d860');},
+  rc_downs_s:g=>{glow(g,'#e8d860');boot(g,'#a8805a','#5a4028','#f4f0e0');g.fillStyle='#f8f4ea';for(const [x,y,r] of [[11,6,3],[15,5,3.4],[19,6.4,2.8]])g.beginPath(),g.arc(x,y,r,0,7),g.fill();},
+  rc_downs_a:g=>{glow(g,'#e8d860');chain(g);g.beginPath();for(let k=0;k<6;k++){const a=k*Math.PI/3;g.lineTo(16+Math.cos(a)*8,20+Math.sin(a)*8);}g.closePath();F(g,'#f0b830');
+    for(const [x,y] of [[13,18],[19,18],[16,23]]){g.beginPath();for(let k=0;k<6;k++){const a=k*Math.PI/3;g.lineTo(x+Math.cos(a)*2.4,y+Math.sin(a)*2.4);}g.closePath();F(g,'#c88a1a',false);}},
+  // Willowmere Farms: straw, mud, turnips
+  rc_farms_h:g=>{glow(g,'#e8b860');brim(g,'#e8c870','#d8b058','#5a8ac8');g.strokeStyle='rgba(140,100,40,.55)';g.lineWidth=.9;for(const x of [11,14,18,21]){g.beginPath();g.moveTo(x,11);g.lineTo(x+1,20);g.stroke();}},
+  rc_farms_s:g=>{glow(g,'#e8b860');boot(g,'#4a7a3a','#2a3a20','#3a5a2a');g.fillStyle='#7a5a3a';for(const [x,y,r] of [[10,26,3],[16,27,2.4],[24,26,2.8],[11,20,2]])g.beginPath(),g.arc(x,y,r,0,7),g.fill();},
+  rc_farms_a:g=>{glow(g,'#e8b860');chain(g,'#a8865a');g.beginPath();g.moveTo(16,29);g.quadraticCurveTo(8,24,9,18);g.quadraticCurveTo(10,12,16,12);g.quadraticCurveTo(22,12,23,18);g.quadraticCurveTo(24,24,16,29);F(g,'#f4ece0');
+    g.beginPath();g.ellipse(16,14,6,2.6,0,0,7);F(g,'#b858a8',false);leaf(g,15,12,-2,6,'#5cbf4a');leaf(g,17,12,-1.1,6,'#4aa83a');},
+  // Reedwater Marsh: reeds, lotus, teal
+  rc_marsh_h:g=>{glow(g,'#9fe0d0');hood(g,'#5a8a6a','#12201a');g.strokeStyle='rgba(200,230,170,.6)';g.lineWidth=1;for(const x of [9,13,19,23]){g.beginPath();g.moveTo(x,7);g.lineTo(x-1,27);g.stroke();}
+    for(const x of [13,19]){g.beginPath();g.arc(x,18,1.4,0,7);F(g,'#9fe0d0',false);}},
+  rc_marsh_s:g=>{glow(g,'#9fe0d0');boot(g,'#6a9a5a','#2e4a2a','#c8e0a8');g.fillStyle='#3a5a2a';for(const [x,y] of [[12,11],[15,15],[11,18],[16,20]])g.beginPath(),g.arc(x,y,1.3,0,7),g.fill();},
+  rc_marsh_a:g=>{glow(g,'#9fe0d0');g.beginPath();g.arc(16,17,9,0,7);g.strokeStyle=OLr;g.lineWidth=5;g.stroke();g.strokeStyle='#c8b890';g.lineWidth=3.2;g.stroke();
+    g.beginPath();g.arc(16,8.5,4.4,0,7);F(g,'#e8f4ec');g.fillStyle='rgba(160,220,200,.6)';g.beginPath();g.arc(17,9.5,2.6,0,7);g.fill();shine(g,14.6,7,1.2);},
+  // Thornmere Wilds: thorns, wild pelt, roots
+  rc_thornmere_h:g=>{glow(g,'#a8784a');helm(g,'#6a4a30','#8a6a40');g.fillStyle='#e8dcc0';for(const [x,y,a] of [[9,10,-.8],[16,5,0],[23,10,.8],[12,7,-.4],[20,7,.4]]){g.save();g.translate(x,y);g.rotate(a);g.beginPath();g.moveTo(-1.6,2);g.lineTo(0,-4);g.lineTo(1.6,2);g.closePath();F(g,'#e8dcc0');g.restore();}},
+  rc_thornmere_s:g=>{glow(g,'#a8784a');boot(g,'#8a6a4a','#3a2a1a','#c8a878');g.strokeStyle='#5a3a20';g.lineWidth=1;for(const y of [10,14,18]){g.beginPath();g.moveTo(10,y);g.lineTo(19,y-1);g.stroke();}},
+  rc_thornmere_a:g=>{glow(g,'#a8784a');chain(g,'#8a6a3a');g.beginPath();g.moveTo(16,10);g.lineTo(22,18);g.lineTo(16,29);g.lineTo(10,18);g.closePath();F(g,'#6a6a5a');
+    g.strokeStyle='#a8f070';g.lineWidth=1.4;g.beginPath();g.moveTo(16,13);g.lineTo(16,25);g.moveTo(13,18);g.lineTo(19,18);g.stroke();},
+  // Eaglecrest Crags: slate, eagle feathers, stormglass
+  rc_crags_h:g=>{glow(g,'#d8b890');helm(g,'#7a7a82','#a8a8b0');feather(g,8,8,-.9,11,'#8a5a30');feather(g,24,8,-2.24,11,'#8a5a30');feather(g,16,5,-1.57,8,'#f4ece0');},
+  rc_crags_s:g=>{glow(g,'#d8b890');boot(g,'#6a6a72','#33333a','#a87a4a');g.fillStyle='#c8c0b0';g.beginPath();g.moveTo(8,28);g.lineTo(12,24);g.lineTo(16,28);g.lineTo(20,24);g.lineTo(24,28);g.closePath();g.fill();},
+  rc_crags_a:g=>{glow(g,'#9fd0ff',16);chain(g,'#a8a8b0');g.beginPath();g.ellipse(16,20,8,6,0,0,7);F(g,'#e8e0d0');g.beginPath();g.arc(16,20,4.2,0,7);F(g,'#5ab0e8');g.fillStyle='#14100c';g.beginPath();g.arc(16,20,1.8,0,7);g.fill();shine(g,14.4,18.4,1.1);},
+  // Redrock Canyon: red clay, sun, scorpion
+  rc_canyon_h:g=>{glow(g,'#e86a3a');helm(g,'#b85a3a','#e8a860');g.fillStyle='#1a1210';g.beginPath();g.roundRect(8,13,16,4,2);g.fill();g.fillStyle='#ffb050';g.beginPath();g.roundRect(9,14,14,2,1);g.fill();},
+  rc_canyon_s:g=>{glow(g,'#e86a3a');boot(g,'#a86a4a','#5a3020','#d8a070');g.fillStyle='#c86a3a';for(const [x,y,r] of [[11,12,2.4],[15,18,2],[25,25,2]])g.beginPath(),g.arc(x,y,r,0,7),g.fill();},
+  rc_canyon_a:g=>{glow(g,'#e86a3a');chain(g,'#a8885a');g.strokeStyle=OLr;g.lineWidth=4;const tail=()=>{g.beginPath();g.moveTo(16,28);g.quadraticCurveTo(8,24,10,16);g.quadraticCurveTo(12,10,18,11);g.stroke();};tail();
+    g.strokeStyle='#c8583a';g.lineWidth=2.6;tail();g.beginPath();g.moveTo(18,8);g.lineTo(22,12);g.lineTo(17,13);g.closePath();F(g,'#f4e0c0');},
+  // Ashfall Barrens: ash grey, embers, ash pearl
+  rc_barrens_h:g=>{glow(g,'#c87a5a');hood(g,'#5a5a5a','#1a1414');for(const x of [13,19]){g.beginPath();g.arc(x,18,1.6,0,7);F(g,'#ff8a4a',false);}g.fillStyle='rgba(255,160,90,.85)';for(const [x,y] of [[7,8],[25,6],[26,14]])g.beginPath(),g.arc(x,y,1,0,7),g.fill();},
+  rc_barrens_s:g=>{glow(g,'#c87a5a');boot(g,'#4a4040','#1e1a1a','#c87a5a');g.fillStyle='#8a6a5a';for(const [x,y] of [[11,10],[15,13],[11,16],[15,19]]){g.beginPath();g.arc(x,y,1.8,0,Math.PI);g.fill();}},
+  rc_barrens_a:g=>{glow(g,'#c87a5a');chain(g,'#8a8080');g.beginPath();g.arc(16,20,7.5,0,7);F(g,'#3a3434');g.beginPath();g.arc(16,20,4.4,0,7);F(g,'#d8c8c0');g.fillStyle='rgba(255,140,80,.55)';g.beginPath();g.arc(17,21,2.4,0,7);g.fill();shine(g,14.6,18.4,1.2);},
+  // Hollowmoor: barrow green-grey, lanterns, gallows
+  rc_moor_h:g=>{glow(g,'#a8e0c8',16);hood(g,'#3e4a42','#0e1410');g.fillStyle='#6a8a5a';for(const [x,y,r] of [[8,12,2.4],[24,12,2.4],[12,6,2],[20,6,2]])g.beginPath(),g.arc(x,y,r,0,7),g.fill();for(const x of [13,19]){g.beginPath();g.arc(x,18,1.6,0,7);F(g,'#a8e0c8',false);}},
+  rc_moor_s:g=>{glow(g,'#a8e0c8',16);boot(g,'#3a3a3a','#141414','#8a8a7a');g.strokeStyle='#8a7a5a';g.lineWidth=1.4;g.beginPath();g.moveTo(9,9);g.lineTo(20,9);g.moveTo(9,13);g.lineTo(20,13);g.stroke();g.fillStyle='rgba(168,224,200,.6)';g.beginPath();g.arc(26,10,2.4,0,7);g.fill();},
+  rc_moor_a:g=>{glow(g,'#a8e0c8',16);chain(g,'#8a8a7a');for(const [x,a] of [[12,.35],[20,-.35]]){g.save();g.translate(x,13);g.rotate(a);g.beginPath();g.moveTo(-2.2,0);g.quadraticCurveTo(-1.6,9,0,14);g.quadraticCurveTo(1.6,9,2.2,0);g.closePath();F(g,'#e8e4d4');g.restore();}
+    g.beginPath();g.arc(16,15,3,0,7);F(g,'#a8e0c8');},
+  // the materials
+  rcmat_downs:g=>{glow(g,'#e8d860');clover(g,16,15,4.2,'#e8d860');g.strokeStyle='#8a7a2a';g.lineWidth=1.8;g.beginPath();g.moveTo(16,17);g.quadraticCurveTo(18,24,21,29);g.stroke();},
+  rcmat_farms:g=>{glow(g,'#e8b860');g.strokeStyle='#a8803a';g.lineWidth=1.6;g.beginPath();g.moveTo(16,29);g.lineTo(16,8);g.stroke();for(let k=0;k<5;k++)for(const s of [-1,1]){g.beginPath();g.ellipse(16+s*3,10+k*3.4,2.2,1.4,s*.6,0,7);F(g,'#f0c860');}},
+  rcmat_marsh:g=>{glow(g,'#9fe0d0');g.beginPath();g.ellipse(16,24,11,3.4,0,0,7);F(g,'#4a8a6a');for(let k=0;k<6;k++){const a=-Math.PI+k*Math.PI/5;g.beginPath();g.ellipse(16+Math.cos(a)*5,20+Math.sin(a)*5,4.6,2.4,a,0,7);F(g,'#f4d8e8');}g.beginPath();g.arc(16,20,2.4,0,7);F(g,'#ffe08a');},
+  rcmat_thornmere:g=>{glow(g,'#a8784a');g.strokeStyle=OLr;g.lineWidth=4.6;const r=()=>{g.beginPath();g.moveTo(16,4);g.quadraticCurveTo(18,14,13,20);g.quadraticCurveTo(9,25,6,29);g.moveTo(15,16);g.quadraticCurveTo(22,20,26,28);g.moveTo(14,22);g.lineTo(17,29);g.stroke();};r();g.strokeStyle='#a8784a';g.lineWidth=2.6;r();},
+  rcmat_crags:g=>{glow(g,'#d8b890');feather(g,6,27,-.85,25,'#8a5a30');feather(g,10,28,-.7,16,'#f4ece0');},
+  rcmat_canyon:g=>{glow(g,'#e86a3a');g.beginPath();g.moveTo(5,27);g.lineTo(13,9);g.lineTo(18,17);g.lineTo(22,11);g.lineTo(28,27);g.closePath();F(g,'#c8583a');g.beginPath();g.arc(16,23,3.4,0,7);F(g,'#ffb050',false);},
+  rcmat_barrens:g=>{glow(g,'#c87a5a');g.beginPath();g.moveTo(8,13);g.lineTo(16,7);g.lineTo(25,12);g.lineTo(25,22);g.lineTo(16,27);g.lineTo(7,22);g.closePath();F(g,'#2e2a2a');g.fillStyle='#ff8a4a';for(const [x,y,r] of [[13,15,2],[19,19,2.4],[15,22,1.4]])g.beginPath(),g.arc(x,y,r,0,7),g.fill();},
+  rcmat_moor:g=>{glow(g,'#a8e0c8',16);lamp(g,16,18,'#a8e0c8');g.beginPath();g.arc(16,18,2.4,0,7);F(g,'#eafff4',false);g.strokeStyle='#4a4a52';g.lineWidth=1.4;g.beginPath();g.arc(16,7,3,Math.PI,0);g.stroke();},
  });}
 // recipe scrolls: a parchment with the set's coloured wax seal and its piece drawn small
 for(const s of RC_SETS)for(const p of s.pieces){const pid=rcPid(s,p);ART[rcScroll(pid)]=g=>{
