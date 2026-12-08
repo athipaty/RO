@@ -27,6 +27,24 @@ module.exports = async t => {
         await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: tp }); await wait(80); await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); await wait(500);
         const cast2 = await p.evaluate(() => (P.cd.firstaid || 0) > now || P.casting);
         t.ok(cast2 && !(await card()), 'phone: a quick tap still casts, with no card');
+        // the hotbar editor: hold a skill in the list
+        const ep = await p.evaluate(() => { P.cls = 'warden'; P.skills.cleave = 3; openPanel('hotbar'); const el = document.querySelector('#panel .hbp[data-bar="s:cleave"]'); if (!el) return null; el.scrollIntoView({ block: 'center', behavior: 'instant' }); return { bar: JSON.stringify(getBar()) }; });
+        if (ep) { await wait(600); Object.assign(ep, await p.evaluate(() => { const r = document.querySelector('#panel .hbp[data-bar="s:cleave"]').getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; })); }
+        if (!ep) t.ok(false, 'editor: Cleave is in the list'); else {
+          await wait(300); const ept = [{ x: ep.x, y: ep.y }];
+          await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: ept }); await wait(800); const et = await card(); if (SHOT) await p.screenshot({ path: SHOT + '/hotinfo-editor.png' });
+          const onTop = await p.evaluate(() => { const c = document.getElementById('hotInfo'), r = c.getBoundingClientRect(), e = document.elementFromPoint(r.left + r.width / 2, r.top + 8); return !!e && c.contains(e) || getComputedStyle(c).pointerEvents === 'none'; });
+          await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); await wait(400);
+          const same = await p.evaluate(b0 => JSON.stringify(getBar()) === b0, ep.bar);
+          t.ok(et && /Cleave/.test(et) && /SP/.test(et), `editor: holding a skill in the list shows what it does (${(et || '').replace(/\n/g, ' | ')})`);
+          t.ok(same, 'editor: letting go after reading does not put it on the bar');
+          const sp = await p.evaluate(() => { const el = document.querySelector('#panel .hbs[data-arg="0"]'); const r = el.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; });
+          await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [sp] }); await wait(800); const st = await card();
+          await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); await wait(300);
+          t.ok(st && /First Aid/.test(st), 'editor: holding a slot at the top shows what is in it');
+          await wait(2000); const ep2 = await p.evaluate(() => { const r = document.querySelector('#panel .hbp[data-bar="s:cleave"]').getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; });
+          await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [ep2] }); await wait(80); await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); await wait(400);
+          t.ok(await p.evaluate(() => getBar().some(e => e && e.s === 'cleave')), 'editor: a quick tap still puts it on the bar'); }
       } else {
         await p.mouse.move(pos.x, pos.y); await wait(700); const txt = await card(); if (SHOT) await p.screenshot({ path: SHOT + '/hotinfo-desk.png' });
         t.ok(txt && /First Aid/.test(txt), `desktop: resting the mouse shows what it does`);
