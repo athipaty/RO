@@ -45,10 +45,35 @@ const RC_SETS=[
   {id:'starfall',zones:['starfall'],lv:93,mat:['Starmote','ละอองดาว','#e8d8ff','✦'],
     pieces:[['h','Starfall Diadem','head',{def:21,b:{int:7,maxsp:150}}],['s','Comet Boots','shoes',{def:12,b:{agi:8,flee:22}}],['a','Fallen Comet Charm','accessory',{b:{luk:7,crit:6,dmgred:4}}]],
     two:{maxhp:1200,maxsp:120},pow:['Falling Star','ดาวตก','After a kill: +15% ATK and MATK for 5s.','ฆ่าได้: ATK และ MATK +15% นาน 5 วินาที']},
+  // (v2.3.139, user request) eight more maps, filling the levels in between
+  {id:'heights',zones:['heights'],lv:10,mat:['Gale Feather','ขนนกลมกรด','#cfe8ff','➷'],
+    pieces:[['h','Galecrest Cap','head',{def:3,b:{agi:2,flee:4}}],['s','Updraft Boots','shoes',{def:2,b:{agi:2,move:3}}],['a','Ramhorn Charm','accessory',{b:{str:2,maxhp:80}}]],
+    two:{flee:6,maxhp:80},pow:['Tailwind','ลมส่ง','You always move 10% faster.','เดินเร็วขึ้น 10% ตลอดเวลา']},
+  {id:'orchard',zones:['orchard'],lv:18,mat:['Golden Seed','เมล็ดทอง','#ffd84a','❦'],
+    pieces:[['h','Orchardkeeper Hat','head',{def:4,b:{vit:2,maxhp:120}}],['s','Windfall Clogs','shoes',{def:3,b:{vit:2,flee:5}}],['a','Beeswax Locket','accessory',{b:{luk:3,crit:2}}]],
+    two:{maxhp:120,regen:2},pow:['Ripe Bounty','ผลผลิตงาม','Every kill has a 12% chance to drop an extra Red Tonic.','ทุกการฆ่ามีโอกาส 12% ดรอปยาแดงเพิ่ม']},
+  {id:'ruins',zones:['ruins'],lv:28,mat:['Aurel Relic','วัตถุโบราณออเรล','#e8c87a','⌘'],
+    pieces:[['h','Aurel Circlet','head',{def:6,b:{int:3,maxsp:50}}],['s','Ivybound Sandals','shoes',{def:3,b:{dex:3,hit:6}}],['a','Relic Gem Brooch','accessory',{b:{int:2,dex:2,matk:15}}]],
+    two:{matk:15,maxsp:40},pow:['Ancient Ward','ผนึกโบราณ','Every 15s, an old ward blocks one hit completely.','ทุก 15 วินาที ผนึกโบราณจะกันการโจมตีได้ 1 ครั้ง']},
+  {id:'quarry',zones:['quarry'],lv:42,mat:['Rustvein Ore','แร่สนิมเหล็ก','#d88a5a','⛏'],
+    pieces:[['h','Foreman\'s Hardhat','head',{def:10,b:{vit:4,maxhp:300}}],['s','Slagstep Boots','shoes',{def:6,b:{vit:3,def:3}}],['a','Lampwick Charm','accessory',{b:{str:3,atk:15}}]],
+    two:{def:12,atk:15},pow:['Bedrock','หินฐาน','Under 30% HP, you take 25% less damage.','เมื่อ HP ต่ำกว่า 30% รับความเสียหายลดลง 25%']},
+  {id:'jungle',zones:['jungle'],lv:44,mat:['Thornveil Sap','ยางป่าหนาม','#7ad05a','❀'],
+    pieces:[['h','Viperfang Mask','head',{def:9,b:{agi:3,crit:3}}],['s','Vinewalker Boots','shoes',{def:5,b:{agi:4,flee:11}}],['a','Jadewart Totem','accessory',{b:{dex:3,atk:18}}]],
+    two:{crit:4,flee:6},pow:['Venom Thorns','หนามพิษ','A monster that hits you takes 30% of that damage back.','มอนสเตอร์ที่ตีคุณจะโดนความเสียหายนั้นคืน 30%']},
+  {id:'steppe',zones:['steppe'],lv:54,mat:['Steppe Quartz','ควอตซ์ทุ่งหญ้า','#d8c8ff','◇'],
+    pieces:[['h','Prismglass Crown','head',{def:12,b:{int:4,matk:35}}],['s','Quartzstride Boots','shoes',{def:7,b:{agi:4,flee:13}}],['a','Geode Heart','accessory',{b:{int:3,dex:3,maxsp:80}}]],
+    two:{matk:25,crit:3},pow:['Refraction','หักเหแสง','A critical hit gives back 2% of your Max SP.','การโจมตีคริติคอลได้ SP คืน 2% ของ SP สูงสุด']},
+  {id:'dusk',zones:['dusk'],lv:72,mat:['Duskbloom','ดอกสนธยา','#b88ae8','✿'],
+    pieces:[['h','Gloamantler Crown','head',{def:16,b:{str:5,atk:32}}],['s','Shadowsilk Boots','shoes',{def:9,b:{agi:6,flee:17}}],['a','Duskfang Necklace','accessory',{b:{agi:4,crit:5}}]],
+    two:{atk:30,flee:8},pow:['Nightbloom','ดอกราตรี','Your hits heal you for 3% of the damage they deal.','การโจมตีฟื้น HP ให้คุณ 3% ของความเสียหายที่ทำ']},
+  {id:'peaks',zones:['peaks'],lv:88,mat:['Storm Core','แกนพายุ','#9fc8ff','ϟ'],
+    pieces:[['h','Stormcrown Helm','head',{def:20,b:{str:6,atk:40}}],['s','Griffinplume Boots','shoes',{def:11,b:{agi:7,flee:20}}],['a','Thunderstone Ring','accessory',{b:{dex:6,crit:6}}]],
+    two:{atk:35,crit:5},pow:['Thunderclap','ฟ้าผ่า','Every 6s, your next hit calls lightning: 60% more damage to that monster and it is stunned for 0.8s.','ทุก 6 วินาที การโจมตีครั้งถัดไปเรียกฟ้าผ่า: ความเสียหายเพิ่ม 60% ใส่มอนสเตอร์นั้นและทำให้มึน 0.8 วินาที']},
 ];
 const RC_PIECE={},RC_ZONE={},RC_RECIPES=[];
 // what each piece takes besides its map material (count of the material: RC_MATN, +2 per piece)
-const RC_MATN={meadow:8,woods:10,dunes:10,caverns:12,frost:14,crypt:14,fen:16,grotto:16,glacier:18,caldera:20,starfall:22};
+const RC_MATN={meadow:8,woods:10,dunes:10,caverns:12,frost:14,crypt:14,fen:16,grotto:16,glacier:18,caldera:20,starfall:22,heights:8,orchard:10,ruins:12,quarry:14,jungle:14,steppe:16,dusk:18,peaks:20};
 const RC_MATS={
   rc_meadow_h:[['tuft',10],['sap',6]],              rc_meadow_s:[['shell',6],['sap',10]],             rc_meadow_a:[['tuft',6],['spore',6],['shell',4]],
   rc_woods_h:[['pelt',8],['thorn',6]],                 rc_woods_s:[['pelt',10],['spore',6]],              rc_woods_a:[['glowsilk',6],['spore',8],['glintstone',2]],
@@ -61,7 +86,16 @@ const RC_MATS={
   rc_grotto_h:[['pearlshard',12],['coralbranch',8]],    rc_grotto_s:[['eelskin',12],['seaglass',8]],       rc_grotto_a:[['abyssink',8],['crabclaw',8],['pearlshard',6]],
   rc_glacier_h:[['rimescale',12],['walrustusk',6]],     rc_glacier_s:[['yetifur',12],['penguinfeather',8]],rc_glacier_a:[['rimescale',8],['emberore',6],['glintstone',6]],
   rc_caldera_h:[['magmahide',12],['moltensteel',6]],    rc_caldera_s:[['salascale',10],['basaltplate',8]], rc_caldera_a:[['pyrecore',8],['magmacore',6],['hellflame',4]],
-  rc_starfall_h:[['stardust',14],['astralscale',8]],    rc_starfall_s:[['voidhide',12],['stardust',8]],    rc_starfall_a:[['meteorcore',8],['astralscale',6],['glintstone',8]]};
+  rc_starfall_h:[['stardust',14],['astralscale',8]],    rc_starfall_s:[['voidhide',12],['stardust',8]],    rc_starfall_a:[['meteorcore',8],['astralscale',6],['glintstone',8]],
+  // (v2.3.139)
+  rc_heights_h:[['wispbreath',8],['pebble',6]],        rc_heights_s:[['screeshell',8],['pebble',8]],      rc_heights_a:[['ramhorn',6],['wispbreath',6],['screeshell',4]],
+  rc_orchard_h:[['barkchip',10],['beeswax',6]],        rc_orchard_s:[['windfall',10],['barkchip',6]],     rc_orchard_a:[['beeswax',8],['cidercap',6],['glintstone',2]],
+  rc_ruins_h:[['carvedstone',10],['relicgem',4]],      rc_ruins_s:[['ivyvine',10],['rustycoin',6]],       rc_ruins_a:[['relicgem',6],['dust',6],['glintstone',3]],
+  rc_quarry_h:[['quarrystone',12],['rustflake',6]],    rc_quarry_s:[['slagcinder',10],['emberore',4]],    rc_quarry_a:[['minerlamp',8],['rustflake',6],['glintstone',4]],
+  rc_jungle_h:[['viperfang',10],['jadewart',6]],       rc_jungle_s:[['apefur',12],['nectar',6]],          rc_jungle_a:[['jadewart',8],['viperfang',6],['glintstone',4]],
+  rc_steppe_h:[['prismdust',10],['quartzchip',8]],     rc_steppe_s:[['glassfang',10],['geodeshell',6]],   rc_steppe_a:[['geodeshell',8],['prismdust',6],['glintstone',5]],
+  rc_dusk_h:[['gloamantler',10],['shadowsilk',6]],     rc_dusk_s:[['shadowsilk',12],['pantherfang',6]],   rc_dusk_a:[['pantherfang',10],['nightbloom',8],['glintstone',6]],
+  rc_peaks_h:[['giantstone',12],['stormcore',6]],      rc_peaks_s:[['griffinplume',10],['stormfeather',8]],rc_peaks_a:[['stormcore',8],['stormfeather',6],['glintstone',8]]};
 const rcMat=s=>'rcmat_'+s.id,rcPid=(s,p)=>'rc_'+s.id+'_'+p[0],rcScroll=pid=>'rcp_'+pid;
 // two everyday drops of the map's monsters go into its recipes too
 function rcZoneDrops(s){const c={};for(const z of s.zones)for(const [mid] of ((ZONES[z]&&ZONES[z].mobs)||[])){const m=MOBS[mid];if(!m||m.boss)continue;
@@ -171,7 +205,7 @@ Object.assign(RCS,{star:0,mire:0,glace:0,ember:0,burning:false,tide:0});
   }catch(e){}return r;};}
 // Mire Grip, Glacial Edge, Ember Burst
 {const _hmR2=hurtMob;hurtMob=function(m,dmg,crit,kind){const r=_hmR2.apply(this,arguments);
-  try{if(P&&m&&!m.pvp&&!m.arena&&dmg>0&&!RCS.burning){
+  try{if(P&&m&&!m.pvp&&!m.arena&&dmg>0&&!RCS.burning&&!RCS.thorns){
     if(!m.dead&&rcHas('fen',3)&&now>=RCS.mire){RCS.mire=now+5;if(typeof ailMob==='function')ailMob(m,'freeze',1.5);floatT(m.x,m.y-40,rcT('Mired!','จมโคลน!'),'#8ff0c0',13);}
     if(!m.dead&&crit&&rcHas('glacier',3)&&now>=RCS.glace){RCS.glace=now+6;if(typeof ailMob==='function')ailMob(m,'freeze',1.2);floatT(m.x,m.y-40,rcT('Frozen!','แช่แข็ง!'),'#bfe4ff',13);}
     if(rcHas('caldera',3)&&now>=RCS.ember&&typeof mobs!=='undefined'){RCS.ember=now+8;const hit=Math.max(1,Math.round(dmg*.8));
@@ -181,6 +215,31 @@ Object.assign(RCS,{star:0,mire:0,glace:0,ember:0,burning:false,tide:0});
 // Tidal Mending: while a fight is on (a live target, or hit in the last 5s)
 setInterval(()=>{try{if(!P||P.dead||!S||!rcHas('grotto',3)||P.hp>=S.maxhp)return;const fighting=(P.target&&!P.target.dead&&!P.target.pvp)||(P.hurtT&&now-P.hurtT<5);
   if(fighting){healP(S.maxhp*.02);floatT(P.x,P.y-40,rcT('Tide','คลื่น'),'#9fd8ff',11);}}catch(e){}},4000);
+
+// (v2.3.139) the powers of the eight newest sets
+Object.assign(RCS,{ward:0,thunder:0,thorns:false});
+// Tailwind
+{const _csRC3=computeStats;computeStats=function(){const s=_csRC3.apply(this,arguments);try{if(s&&rcHas('heights',3))s.speed=Math.round(s.speed*1.1);}catch(e){}return s;};}
+// Ripe Bounty
+{const _kmR3=killMob;killMob=function(m){const mine=m&&!m.dead&&(m.myDmg||0)>0&&!m.pvp&&!m.arena;const r=_kmR3.apply(this,arguments);
+  if(mine&&P&&!P.dead&&rcHas('orchard',3)&&Math.random()<.12)try{dropLoot(m,'red');floatT(m.x,m.y-34,rcT('Bounty!','ผลผลิต!'),'#ffd84a',12);}catch(e){}return r;};}
+// Refraction, Nightbloom, Thunderclap
+{const _hmR3=hurtMob;hurtMob=function(m,dmg,crit,kind){
+  let extra=0;try{if(P&&m&&!m.pvp&&!m.arena&&dmg>0&&!RCS.burning&&!RCS.thorns&&rcHas('peaks',3)&&now>=RCS.thunder&&!m.dead){RCS.thunder=now+6;extra=Math.round(dmg*.6);
+    fx.push({k:'ring',x:m.x,y:m.y,r:34,col:'#9fc8ff',t0:now,dur:.35});floatT(m.x,m.y-48,rcT('Thunderclap!','ฟ้าผ่า!'),'#9fc8ff',14);}}catch(e){}
+  const r=_hmR3.call(this,m,dmg+extra,crit,kind);
+  try{if(P&&!P.dead&&m&&!m.pvp&&!m.arena&&dmg>0&&!RCS.thorns){
+    if(extra&&!m.dead&&typeof ailMob==='function')ailMob(m,'stun',.8);
+    if(crit&&rcHas('steppe',3)&&S&&S.maxsp)P.sp=Math.min(S.maxsp,P.sp+S.maxsp*.02);
+    if(rcHas('dusk',3)&&S)healP(Math.min((dmg+extra)*.03,S.maxhp*.05));
+  }}catch(e){}return r;};}
+// Ancient Ward, Bedrock, Venom Thorns
+{const _hpRC3=hurtPlayer;hurtPlayer=function(dmg,src){if(!P||P.dead||!S)return _hpRC3.apply(this,arguments);
+  if(rcHas('ruins',3)&&now>=RCS.ward){RCS.ward=now+15;floatT(P.x,P.y-46,rcT('Warded!','ผนึก!'),'#e8c87a',14);fx.push({k:'ring',x:P.x,y:P.y,r:28,col:'#e8c87a',t0:now,dur:.5});return;}
+  if(rcHas('quarry',3)&&P.hp<S.maxhp*.3)dmg=Math.max(1,Math.round(dmg*.75));
+  const m=typeof SFX_ATK!=='undefined'?SFX_ATK:null,r=_hpRC3.call(this,dmg,src);
+  try{if(rcHas('jungle',3)&&m&&!m.dead&&!m.pvp&&m.d&&dmg>0){RCS.thorns=true;try{hurtMob(m,Math.max(1,Math.round(dmg*(typeof HP_K!=='undefined'?HP_K:1)*.3)),false,'thorns');}finally{RCS.thorns=false;}}}catch(e){RCS.thorns=false;}
+  return r;};}
 
 {const st=document.createElement('style');st.textContent='.rcbonus{font-size:13px;margin:2px 0 6px;padding:6px 8px;border-radius:8px;background:rgba(255,255,255,.05)}.rclock .nm{opacity:.75}.rclock .ico{filter:grayscale(1) brightness(.7)}';document.head.appendChild(st);}
 
@@ -335,6 +394,74 @@ ART.rcmat_frost=g=>{glow(g,'#cfeeff',16);for(const [x,y,r,a] of [[16,15,10,0],[9
   rcmat_caldera:g=>{glow(g,'#ff8a4a',16);g.beginPath();g.moveTo(8,12);g.lineTo(16,6);g.lineTo(25,11);g.lineTo(26,22);g.lineTo(16,28);g.lineTo(7,22);g.closePath();F(g,'#2e2220');
     g.strokeStyle='#ff8a4a';g.lineWidth=1.6;g.beginPath();g.moveTo(10,14);g.lineTo(15,18);g.lineTo(14,24);g.moveTo(15,18);g.lineTo(22,15);g.moveTo(19,21);g.lineTo(23,24);g.stroke();g.beginPath();g.arc(15,18,2.4,0,7);F(g,'#ffe08a',false);},
   rcmat_starfall:g=>{glow(g,'#e8d8ff',16);for(const [x,y,s] of [[15,15,7],[24,22,3.4],[8,24,2.6],[24,7,2.2]])spark(g,x,y,s,x===15?'#fff4c0':'#e8d8ff');},
+ });}
+// (v2.3.139) eight more sets
+{const helm=(g,col,trim)=>{g.beginPath();g.moveTo(6,25);g.quadraticCurveTo(5,7,16,5);g.quadraticCurveTo(27,7,26,25);g.closePath();F(g,col);g.beginPath();g.roundRect(5,22,22,4,1.6);F(g,trim);};
+ const feather=(g,x,y,a,l,col)=>{g.save();g.translate(x,y);g.rotate(a);g.beginPath();g.moveTo(0,0);g.quadraticCurveTo(l*.35,-l*.22,l,0);g.quadraticCurveTo(l*.35,l*.22,0,0);F(g,col);
+   g.strokeStyle='rgba(0,0,0,.3)';g.lineWidth=.8;g.beginPath();g.moveTo(0,0);g.lineTo(l,0);g.stroke();g.restore();};
+ const bolt2=(g,x,y,s,c)=>{g.beginPath();g.moveTo(x+1*s,y-9*s);g.lineTo(x-4*s,y+1*s);g.lineTo(x,y+1*s);g.lineTo(x-2*s,y+9*s);g.lineTo(x+5*s,y-2*s);g.lineTo(x+1*s,y-2*s);g.closePath();F(g,c);};
+ Object.assign(ART,{
+  // Windwhistle Heights: sky blue, feathers, ram horn
+  rc_heights_h:g=>{glow(g,'#cfe8ff');g.beginPath();g.ellipse(16,20,11,7,0,Math.PI,0);g.lineTo(27,22);g.lineTo(5,22);g.closePath();F(g,'#7aa8d8');g.beginPath();g.roundRect(4,20,24,4,2);F(g,'#e8dcc0');
+    feather(g,18,14,-1.1,13,'#f4faff');feather(g,20,15,-.7,10,'#bfe0ff');},
+  rc_heights_s:g=>{glow(g,'#cfe8ff');boot(g,'#6a90c0','#34486a','#e8dcc0');feather(g,8,10,-2.6,9,'#f4faff');feather(g,8,15,-2.9,8,'#dff0ff');g.strokeStyle='rgba(230,245,255,.85)';g.lineWidth=1.2;for(const y of [8,13])g.beginPath(),g.moveTo(31,y),g.lineTo(25,y),g.stroke();},
+  rc_heights_a:g=>{glow(g,'#cfe8ff');chain(g,'#c8b890');g.beginPath();g.arc(16,20,7,0,7);g.strokeStyle=OLr;g.lineWidth=5;g.stroke();g.strokeStyle='#d8c8a0';g.lineWidth=3.2;g.stroke();
+    g.beginPath();g.arc(16,20,3,0,7);F(g,'#8ac8ff');shine(g,15,19,1);},
+  // Old Orchard: apples, honey, straw
+  rc_orchard_h:g=>{glow(g,'#ffd84a');g.beginPath();g.ellipse(16,22,13,4.4,0,0,7);F(g,'#e8c870');g.beginPath();g.moveTo(9,22);g.quadraticCurveTo(9,9,16,9);g.quadraticCurveTo(23,9,23,22);F(g,'#d8b058');
+    g.beginPath();g.roundRect(9,17,14,3,1);F(g,'#c84a3a');g.beginPath();g.arc(23,16,3,0,7);F(g,'#e8483a');leaf(g,23,13,-1,4,'#5cbf4a');},
+  rc_orchard_s:g=>{glow(g,'#ffd84a');g.beginPath();g.moveTo(5,24);g.quadraticCurveTo(5,14,14,14);g.lineTo(22,15);g.quadraticCurveTo(29,17,29,24);g.quadraticCurveTo(28,28,22,28);g.lineTo(10,28);g.quadraticCurveTo(5,28,5,24);g.closePath();F(g,'#c89050');
+    g.beginPath();g.roundRect(5,25,24,3.4,1.5);F(g,'#7a5030');g.beginPath();g.arc(19,19,3,0,7);F(g,'#e8483a');leaf(g,19,16,-1,4,'#5cbf4a');},
+  rc_orchard_a:g=>{glow(g,'#ffd84a');chain(g);g.beginPath();for(let k=0;k<6;k++){const a=k*Math.PI/3;g.lineTo(16+Math.cos(a)*8,20+Math.sin(a)*8);}g.closePath();F(g,'#ffc83a');
+    g.beginPath();for(let k=0;k<6;k++){const a=k*Math.PI/3;g.lineTo(16+Math.cos(a)*4.4,20+Math.sin(a)*4.4);}g.closePath();F(g,'#e89a2a');shine(g,13,17,1.2);},
+  // Old Aurel Ruins: carved stone, gold, ivy
+  rc_ruins_h:g=>{glow(g,'#e8c87a');g.beginPath();g.ellipse(16,19,11,5,0,0,7);g.strokeStyle=OLr;g.lineWidth=3.6;g.stroke();g.strokeStyle='#e8c87a';g.lineWidth=2;g.stroke();
+    g.beginPath();g.moveTo(16,8);g.lineTo(20,14);g.lineTo(16,17);g.lineTo(12,14);g.closePath();F(g,'#e8c87a');gem(g,16,13,2.4,'#5ad0c0');leaf(g,6,20,2.6,5,'#5cae4a');leaf(g,26,20,.5,5,'#5cae4a');},
+  rc_ruins_s:g=>{glow(g,'#e8c87a');g.beginPath();g.moveTo(6,24);g.quadraticCurveTo(6,21,10,21);g.lineTo(25,22);g.quadraticCurveTo(29,23,28,26);g.lineTo(27,28);g.lineTo(8,28);g.quadraticCurveTo(6,28,6,24);g.closePath();F(g,'#b8a07a');
+    g.strokeStyle='#4e8a3a';g.lineWidth=2;g.beginPath();g.moveTo(11,21);g.quadraticCurveTo(14,10,12,4);g.moveTo(20,22);g.quadraticCurveTo(17,12,21,5);g.stroke();leaf(g,12,10,-2.4,5,'#5cae4a');leaf(g,19,12,-.6,5,'#5cae4a');},
+  rc_ruins_a:g=>{glow(g,'#e8c87a');g.beginPath();g.arc(16,16,9,0,7);F(g,'#c8a050');g.beginPath();g.arc(16,16,6.4,0,7);F(g,'#8a6a3a');gem(g,16,16,4,'#5ad0c0');
+    g.fillStyle='#e8c87a';for(let k=0;k<4;k++){const a=k*Math.PI/2;g.beginPath();g.arc(16+Math.cos(a)*7.8,16+Math.sin(a)*7.8,1.4,0,7);g.fill();}},
+  // Rustvein Quarry: rust, iron, a miner's lamp
+  rc_quarry_h:g=>{glow(g,'#d88a5a');helm(g,'#e8b030','#8a5a30');g.beginPath();g.roundRect(13,9,6,6,1.5);F(g,'#6a6a6a');g.beginPath();g.arc(16,12,2.2,0,7);F(g,'#fff4b0',false);
+    g.fillStyle='rgba(255,240,170,.35)';g.beginPath();g.moveTo(16,12);g.lineTo(5,2);g.lineTo(27,2);g.closePath();g.fill();},
+  rc_quarry_s:g=>{glow(g,'#d88a5a');boot(g,'#8a5a3a','#3a2a20','#b0b0b0');g.fillStyle='#b8b8c0';for(const [x,y] of [[12,10],[16,14],[12,18]])g.beginPath(),g.arc(x,y,1.4,0,7),g.fill();g.beginPath();g.roundRect(18,22,10,4,1);F(g,'#9a9aa8');},
+  rc_quarry_a:g=>{glow(g,'#ffb04a',16);chain(g,'#8a8a8a');g.beginPath();g.roundRect(11,12,10,15,2);F(g,'#6a6a72');g.beginPath();g.roundRect(12.5,14.5,7,9,1.5);F(g,'#ffe08a');
+    g.beginPath();g.moveTo(16,16);g.quadraticCurveTo(18.6,19,16,22);g.quadraticCurveTo(13.4,19,16,16);F(g,'#ff8a2a',false);g.beginPath();g.roundRect(12,10,8,3,1);F(g,'#4a4a50');},
+  // Thornveil Jungle: jade, vines, viper
+  rc_jungle_h:g=>{glow(g,'#7ad05a');g.beginPath();g.moveTo(5,10);g.quadraticCurveTo(16,2,27,10);g.lineTo(25,24);g.quadraticCurveTo(16,30,7,24);g.closePath();F(g,'#3e8a4a');
+    for(const x of [11,21]){g.beginPath();g.ellipse(x,15,3.2,2,0,0,7);F(g,'#ffe04a');g.fillStyle='#1a1008';g.fillRect(x-.6,13.4,1.2,3.2);}
+    for(const x of [12,20]){g.beginPath();g.moveTo(x-1.4,22);g.lineTo(x,27);g.lineTo(x+1.4,22);F(g,'#f4f0e0');}},
+  rc_jungle_s:g=>{glow(g,'#7ad05a');boot(g,'#5a7a3a','#2a3a1a','#a8865a');g.strokeStyle='#3e8a2a';g.lineWidth=2;g.beginPath();g.moveTo(9,26);g.quadraticCurveTo(22,20,11,14);g.quadraticCurveTo(4,9,17,5);g.stroke();
+    leaf(g,14,17,-.4,5,'#7ad05a');leaf(g,10,10,-2.6,5,'#7ad05a');},
+  rc_jungle_a:g=>{glow(g,'#7ad05a');chain(g,'#8a6a3a');g.beginPath();g.roundRect(11,11,10,17,3);F(g,'#4aa860');g.fillStyle='#2a6a3a';g.fillRect(13,15,6,2);g.fillRect(13,20,6,2);
+    for(const x of [13.5,18.5]){g.beginPath();g.arc(x,13.6,1.2,0,7);F(g,'#ffe04a',false);}shine(g,13,24,1);},
+  // Crystal Steppe: lilac quartz and prisms
+  rc_steppe_h:g=>{glow(g,'#d8c8ff',16);g.beginPath();g.moveTo(5,24);g.lineTo(7,14);g.lineTo(11,19);g.lineTo(16,6);g.lineTo(21,19);g.lineTo(25,14);g.lineTo(27,24);g.closePath();F(g,'#b8a8e8');
+    g.beginPath();g.roundRect(5,22,22,4,1.6);F(g,'#e8e0ff');gem(g,16,14,3,'#ff9ae0');gem(g,8,19,1.8,'#9ae8ff');gem(g,24,19,1.8,'#9ae8ff');},
+  rc_steppe_s:g=>{glow(g,'#d8c8ff',16);boot(g,'#8a7ac0','#3e3460','#e8e0ff');for(const [x,y,c] of [[12,11,'#ff9ae0'],[16,16,'#9ae8ff'],[12,20,'#fff4a0']])gem(g,x,y,2.4,c);},
+  rc_steppe_a:g=>{glow(g,'#d8c8ff',16);chain(g,'#c8c0e8');g.beginPath();g.arc(16,20,8,0,7);F(g,'#6a5a8a');for(const [x,y,h,c] of [[13,23,9,'#d8c8ff'],[16,24,12,'#ff9ae0'],[19,23,8,'#9ae8ff']]){g.beginPath();g.moveTo(x-1.8,y);g.lineTo(x-1.8,y-h*.7);g.lineTo(x,y-h);g.lineTo(x+1.8,y-h*.7);g.lineTo(x+1.8,y);g.closePath();F(g,c);}},
+  // Duskwood: violet night, antlers, silk
+  rc_dusk_h:g=>{glow(g,'#b88ae8',16);g.beginPath();g.ellipse(16,21,10,4.4,0,0,7);F(g,'#3a2a52');g.strokeStyle=OLr;g.lineWidth=3.4;
+    const ant=()=>{for(const s of [-1,1]){g.beginPath();g.moveTo(16+s*5,19);g.quadraticCurveTo(16+s*12,12,16+s*10,3);g.moveTo(16+s*9,11);g.lineTo(16+s*14,8);g.moveTo(16+s*7,15);g.lineTo(16+s*12,14);g.stroke();}};
+    ant();g.strokeStyle='#d8c8b0';g.lineWidth=1.8;ant();gem(g,16,21,2.6,'#c88aff');},
+  rc_dusk_s:g=>{glow(g,'#b88ae8',16);boot(g,'#2e2444','#140e20','#8a6ac0');g.strokeStyle='rgba(200,170,255,.7)';g.lineWidth=1.3;for(const y of [11,16]){g.beginPath();g.moveTo(10,y);g.quadraticCurveTo(14,y+2,19,y-1);g.stroke();}spark(g,26,10,2.2,'#e8d8ff');},
+  rc_dusk_a:g=>{glow(g,'#b88ae8',16);chain(g,'#8a7aa8');for(const [x,a] of [[11,.5],[16,0],[21,-.5]]){g.save();g.translate(x,15);g.rotate(a);g.beginPath();g.moveTo(-2,0);g.quadraticCurveTo(-1.6,8,0,12);g.quadraticCurveTo(1.6,8,2,0);g.closePath();F(g,'#f4ecdc');g.restore();}
+    g.beginPath();g.arc(16,14,2.6,0,7);F(g,'#c88aff');},
+  // Stormcrown Peaks: storm blue, lightning, griffin plume
+  rc_peaks_h:g=>{glow(g,'#9fc8ff',16);helm(g,'#4a5a7a','#c8d8f0');feather(g,16,8,-1.57,8,'#f4f8ff');bolt2(g,10,15,.7,'#fff06a');bolt2(g,22,15,.7,'#fff06a');},
+  rc_peaks_s:g=>{glow(g,'#9fc8ff',16);boot(g,'#4a5a7a','#222a3a','#e8d8a0');feather(g,8,9,-2.7,10,'#f4f8ff');feather(g,8,14,-2.95,8,'#d8e8ff');bolt2(g,24,10,.55,'#fff06a');},
+  rc_peaks_a:g=>{glow(g,'#9fc8ff',16);g.beginPath();g.arc(16,16,9,0,7);g.strokeStyle=OLr;g.lineWidth=5;g.stroke();g.strokeStyle='#a8b8d0';g.lineWidth=3.2;g.stroke();
+    g.beginPath();g.arc(16,7.5,4,0,7);F(g,'#5a6a8a');bolt2(g,16,7.5,.42,'#fff06a');},
+  // the materials
+  rcmat_heights:g=>{glow(g,'#cfe8ff');feather(g,7,26,-.9,24,'#f4faff');feather(g,11,27,-.6,16,'#bfe0ff');},
+  rcmat_orchard:g=>{glow(g,'#ffd84a');g.beginPath();g.ellipse(16,18,6.5,9,0,0,7);F(g,'#ffd84a');g.beginPath();g.ellipse(16,18,3,6,0,0,7);F(g,'#e8a82a',false);leaf(g,16,9,-1.2,7,'#5cbf4a');shine(g,13.5,14,1.4);},
+  rcmat_ruins:g=>{glow(g,'#e8c87a');g.beginPath();g.roundRect(7,8,18,18,2);F(g,'#b8a07a');g.strokeStyle='#6a5030';g.lineWidth=1.3;g.beginPath();g.arc(16,17,5,0,7);g.moveTo(16,10);g.lineTo(16,24);g.moveTo(9,17);g.lineTo(23,17);g.stroke();gem(g,16,17,2.4,'#5ad0c0');},
+  rcmat_quarry:g=>{glow(g,'#d88a5a');g.beginPath();g.moveTo(7,14);g.lineTo(15,6);g.lineTo(25,10);g.lineTo(27,21);g.lineTo(17,28);g.lineTo(6,23);g.closePath();F(g,'#7a6a62');
+    g.fillStyle='#d88a5a';for(const [x,y,r] of [[12,15,2.4],[19,12,1.8],[20,21,2.6],[11,22,1.4]])g.beginPath(),g.arc(x,y,r,0,7),g.fill();},
+  rcmat_jungle:g=>{glow(g,'#7ad05a');leaf(g,5,27,-.9,22,'#4aa84a');g.beginPath();g.moveTo(20,10);g.quadraticCurveTo(26,18,23,22);g.quadraticCurveTo(20,26,17,22);g.quadraticCurveTo(14,18,20,10);F(g,'rgba(190,255,120,.85)');shine(g,19,17,1.3);},
+  rcmat_steppe:g=>{glow(g,'#d8c8ff',16);for(const [x,y,h,c] of [[11,27,14,'#d8c8ff'],[17,27,20,'#ff9ae0'],[23,27,12,'#9ae8ff']]){g.beginPath();g.moveTo(x-3,y);g.lineTo(x-3,y-h*.7);g.lineTo(x,y-h);g.lineTo(x+3,y-h*.7);g.lineTo(x+3,y);g.closePath();F(g,c);}},
+  rcmat_dusk:g=>{glow(g,'#b88ae8',16);for(let k=0;k<5;k++){const a=k*Math.PI*2/5-1.57;g.beginPath();g.ellipse(16+Math.cos(a)*5.5,16+Math.sin(a)*5.5,4.4,2.8,a,0,7);F(g,'#b88ae8');}g.beginPath();g.arc(16,16,3,0,7);F(g,'#ffe08a');},
+  rcmat_peaks:g=>{glow(g,'#9fc8ff',16);g.beginPath();g.arc(16,16,9,0,7);F(g,'#3a4a6a');g.fillStyle='rgba(160,200,255,.35)';g.beginPath();g.arc(16,16,6.5,0,7);g.fill();bolt2(g,16,16,.85,'#fff06a');},
  });}
 // recipe scrolls: a parchment with the set's coloured wax seal and its piece drawn small
 for(const s of RC_SETS)for(const p of s.pieces){const pid=rcPid(s,p);ART[rcScroll(pid)]=g=>{

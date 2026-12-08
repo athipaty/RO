@@ -42,7 +42,7 @@ module.exports = async t => {
       const sk = Object.keys(SKILLS)[0]; RCS.casts = 0; P.sp = 1000; for (let i = 0; i < 4; i++) castNow(sk, 1, 10, () => {}); const sp4 = P.sp; castNow(sk, 1, 10, () => {}); out.echo = [1000 - sp4, sp4 - P.sp].join('/');
       out.pics = new Set(RC_RECIPES.map(r => itemIconCanvas(r[0]).toDataURL())).size; out.npieces = RC_RECIPES.length;
       return out; });
-    t.ok(r.sets === 11 && r.items, 'eleven maps each have a material, three pieces and recipe scrolls');
+    t.ok(r.sets === 19 && r.items, 'nineteen maps each have a material, three pieces and recipe scrolls');
     t.ok((([a, b, c]) => a === b && /^[34]+$/.test(c) && c.length === +b)(r.drops.split(/[\/ ]/)), 'every piece has its own recipe of 3-4 ingredients ' + r.drops);
     t.ok(/rcmat_meadow/.test(r.inGround), 'a meadow elite drops Greenmoss Dew ' + r.inGround);
     t.ok(r.known && r.saved, 'using a scroll learns the recipe for good (saved)');
