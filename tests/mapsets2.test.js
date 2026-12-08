@@ -18,9 +18,10 @@ module.exports = async t => {
       const off = () => { P.eq = {}; S = computeStats(); };
       out.worn = (wear('crypt'), rcWorn('crypt'));
       // Soul Harvest: a kill gives SP back
-      enterZone('crypt'); await sleep(400); P.lv = 99; wear('crypt'); P.sp = 0; let m = mobs.find(x => !x.dead && !x.d.boss); m.myDmg = 5; m.hp = 0; killMob(m); out.soul = P.sp > 0;
+      enterZone('crypt'); await sleep(800); P.lv = 99; wear('crypt'); const kill = async () => { const k = mobs.find(x => !x.dead && !x.d.boss && x.hp > 0); hurtMob(k, k.hp + 10, false); await sleep(100); return k; };
+      P.sp = 0; await kill(); out.soul = P.sp > 0;
       // Falling Star: a kill raises ATK
-      wear('starfall'); const a0 = computeStats().atk; m = mobs.find(x => !x.dead && !x.d.boss); m.myDmg = 5; m.hp = 0; killMob(m); out.star = [a0, S.atk];
+      wear('starfall'); const a0 = computeStats().atk; RCS.star = 0; await kill(); out.star = [a0, S.atk]; let m;
       // Mire Grip: a hit freezes, once every 5 s
       wear('fen'); RCS.mire = 0; m = mobs.find(x => !x.dead && !x.d.boss); m.hp = m.maxhp = 1e6; hurtMob(m, 10, false); out.mire = m.ail === 'freeze';
       // Glacial Edge: a critical hit freezes
@@ -29,7 +30,7 @@ module.exports = async t => {
       wear('caldera'); RCS.ember = 0; const live = mobs.filter(x => !x.dead && !x.d.boss).slice(0, 2); for (const x of live) { x.hp = x.maxhp = 1e6; } live[1].x = live[0].x + 30; live[1].y = live[0].y;
       const h1 = live[1].hp; hurtMob(live[0], 1000, false); out.ember = h1 - live[1].hp; const h2 = live[1].hp; hurtMob(live[0], 1000, false); out.emberCd = h2 - live[1].hp;
       // Tidal Mending: heals while fighting
-      wear('grotto'); P.hp = Math.round(S.maxhp * .5); const hp0 = P.hp; P.target = live[0]; P.hurtT = now; await sleep(4300); out.tide = P.hp > hp0; P.target = null;
+      wear('grotto'); P.hp = Math.round(S.maxhp * .5); const hp0 = P.hp; P.target = live[0]; for (let i = 0; i < 18 && P.hp <= hp0; i++) { P.hurtT = now; await sleep(500); } out.tide = P.hp > hp0; P.target = null;
       off();
       // the forge and the Library list them
       openPanel('craft'); PANEL_ACTS.crafttab('region'); await sleep(50); const tx = document.getElementById('panel').textContent;
