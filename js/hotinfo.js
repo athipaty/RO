@@ -5,8 +5,10 @@
        (dragging to aim an area skill still works as before)
      - mouse: rest the pointer on it
    The card shows the name, the kind (Single target, Area, Heal, Buff...), SP, cooldown, the level it casts at and
-   what it does at that level. For an item: its name, how many you carry and what it does. */
-const HINFO={t:null,el:null,shown:false,swallow:0,x0:0,y0:0,pid:null,hov:null};
+   what it does at that level. For an item: its name, how many you carry and what it does.
+   (v2.3.137, user request) Held on a phone, the card opens in the middle of the screen over a dark veil and stays
+   until you tap outside it or its ✕. The mouse card stays small, next to the button. */
+const HINFO={t:null,el:null,shown:false,big:false,swallow:0,x0:0,y0:0,pid:null,hov:null};
 const hiSel='#hotbar .slot, #hotrows .slot, #panel .hbp[data-bar], #panel .hbs[data-arg]'; // (v2.3.136) the hotbar editor too
 // what a button holds: a bar button carries it, an editor button names it (s:id / i:id) or its slot number
 function hiSlot(el){if(!el)return null;if(el._slot)return el._slot;const k=el.dataset.bar;if(k){const [a,id]=k.split(':');return a==='s'?{skill:id}:{item:id};}
@@ -24,34 +26,46 @@ function hiHtml(s){if(!s)return '';const th=hiTh();
   if(s.item){const it=ITEMS[s.item];if(!it)return '';const e=typeof invFind==='function'?invFind(s.item):null,n=e?e.n:0;
     return `<div class="hih"><img src="${typeof itemIconURL==='function'?itemIconURL(s.item):''}" alt=""><div><b>${esc(it.name)}</b><span>${th?'มี':'You carry'} ${n}</span></div></div>`+(it.desc?`<div class="hid">${esc(it.desc)}</div>`:'');}
   return '';}
-function hiShow(el){const s=hiSlot(el),h=hiHtml(s);if(!h)return false;const c=hiCard();c.innerHTML=h;c.hidden=false;HINFO.shown=true;HINFO.el=el;
+function hiBg(){let b=document.getElementById('hotInfoBg');if(!b){b=document.createElement('div');b.id='hotInfoBg';b.hidden=true;
+  b.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();
+    if(HINFO.swallow&&performance.now()-HINFO.swallow<800){HINFO.swallow=0;return;} // the finger that opened it lifting is not a tap outside
+    hiHide();});document.body.appendChild(b);}return b;}
+function hiShow(el,big){const s=hiSlot(el),h=hiHtml(s);if(!h)return false;const c=hiCard(),th=hiTh();
+  c.innerHTML=h+(big?`<button type="button" class="hix" aria-label="${th?'ปิด':'Close'}">✕</button>`:'');c.classList.toggle('big',!!big);c.setAttribute('role',big?'dialog':'tooltip');
+  c.hidden=false;HINFO.shown=true;HINFO.big=!!big;HINFO.el=el;hiBg().hidden=!big;
+  if(big){const x=c.querySelector('.hix');x.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();hiHide();});c.style.left=c.style.top='';return true;}
   const r=el.getBoundingClientRect(),cw=c.offsetWidth,ch=c.offsetHeight,m=8;
   let x=r.left+r.width/2-cw/2;x=Math.max(m,Math.min(innerWidth-cw-m,x));
   let y=r.top-ch-10;if(y<m)y=Math.min(innerHeight-ch-m,r.bottom+10);
   c.style.left=Math.round(x)+'px';c.style.top=Math.round(y)+'px';return true;}
-function hiHide(){clearTimeout(HINFO.t);HINFO.t=null;const c=document.getElementById('hotInfo');if(c)c.hidden=true;HINFO.shown=false;HINFO.el=null;}
+function hiHide(){clearTimeout(HINFO.t);HINFO.t=null;const c=document.getElementById('hotInfo');if(c)c.hidden=true;const b=document.getElementById('hotInfoBg');if(b)b.hidden=true;HINFO.shown=false;HINFO.big=false;HINFO.el=null;HINFO.swallow=0;}
+// never a veil without its card
+setInterval(()=>{const c=document.getElementById('hotInfo'),b=document.getElementById('hotInfoBg');if(b&&!b.hidden&&(!c||c.hidden))hiHide();},300);
+addEventListener('keydown',e=>{if(e.key==='Escape'&&HINFO.big){hiHide();e.stopImmediatePropagation();}},true);
 // ---- phone: hold ----
-document.addEventListener('pointerdown',ev=>{if(ev.pointerType==='mouse')return;const el=ev.target.closest&&ev.target.closest(hiSel);
+document.addEventListener('pointerdown',ev=>{HINFO.swallow=0; // a new touch: the release of the last one is over
+  if(HINFO.big){const t=ev.target;if(t.closest&&(t.closest('#hotInfo')||t.closest('#hotInfoBg')))return;hiHide();return;} // the open card waits for its ✕ or a tap on the veil
+  if(ev.pointerType==='mouse')return;const el=ev.target.closest&&ev.target.closest(hiSel);
   if(HINFO.shown&&!el){hiHide();return;}if(!el||el.disabled||!hiSlot(el))return;hiHide();
   HINFO.x0=ev.clientX;HINFO.y0=ev.clientY;HINFO.pid=ev.pointerId;
-  HINFO.t=setTimeout(()=>{HINFO.t=null;if(hiShow(el)){try{navigator.vibrate&&navigator.vibrate(12);}catch(e){}}},450);},true);
-document.addEventListener('pointermove',ev=>{if(ev.pointerId!==HINFO.pid)return;if(Math.hypot(ev.clientX-HINFO.x0,ev.clientY-HINFO.y0)>12){hiHide();HINFO.pid=null;}},true); // a drag is aiming, not reading
+  HINFO.t=setTimeout(()=>{HINFO.t=null;if(hiShow(el,true)){try{navigator.vibrate&&navigator.vibrate(12);}catch(e){}}},450);},true);
+document.addEventListener('pointermove',ev=>{if(ev.pointerId!==HINFO.pid)return;if(Math.hypot(ev.clientX-HINFO.x0,ev.clientY-HINFO.y0)>12){if(!HINFO.big)hiHide();else clearTimeout(HINFO.t);HINFO.pid=null;}},true); // a drag is aiming, not reading
 function hiUp(ev){if(ev.pointerId!==HINFO.pid)return;HINFO.pid=null;clearTimeout(HINFO.t);HINFO.t=null;
-  if(HINFO.shown){HINFO.swallow=performance.now();const el=HINFO.el;setTimeout(()=>{if(HINFO.el===el)hiHide();},1800);}}
+  if(HINFO.shown){HINFO.swallow=performance.now();if(!HINFO.big){const el=HINFO.el;setTimeout(()=>{if(HINFO.el===el)hiHide();},1800);}}}
 document.addEventListener('pointerup',hiUp,true);document.addEventListener('pointercancel',hiUp,true);
 // letting go after reading does not press the button
 document.addEventListener('click',ev=>{if(!HINFO.swallow)return;if(performance.now()-HINFO.swallow>800){HINFO.swallow=0;return;}
   if(ev.target.closest&&ev.target.closest(hiSel)){ev.stopImmediatePropagation();ev.preventDefault();HINFO.swallow=0;}},true);
 // ---- mouse: rest on it ----
 document.addEventListener('mouseover',ev=>{if(typeof LAST_TOUCH!=='undefined'&&performance.now()-LAST_TOUCH<1500)return;const el=ev.target.closest&&ev.target.closest(hiSel);
-  if(el===HINFO.hov)return;HINFO.hov=el;hiHide();if(!el||el.disabled||!hiSlot(el))return;
+  if(HINFO.big)return;if(el===HINFO.hov)return;HINFO.hov=el;hiHide();if(!el||el.disabled||!hiSlot(el))return;
   if(el.title){el.dataset.t=el.title;el.removeAttribute('title');} // our card replaces the plain browser tip
   HINFO.t=setTimeout(()=>{HINFO.t=null;if(HINFO.hov===el)hiShow(el);},350);},true);
-document.addEventListener('mouseleave',()=>{HINFO.hov=null;hiHide();});
-document.addEventListener('mouseout',ev=>{if(!HINFO.hov)return;const to=ev.relatedTarget;if(to&&HINFO.hov.contains(to))return;if(ev.target.closest&&ev.target.closest(hiSel)===HINFO.hov){HINFO.hov=null;hiHide();}},true);
+document.addEventListener('mouseleave',()=>{HINFO.hov=null;if(!HINFO.big)hiHide();});
+document.addEventListener('mouseout',ev=>{if(!HINFO.hov)return;const to=ev.relatedTarget;if(to&&HINFO.hov.contains(to))return;if(ev.target.closest&&ev.target.closest(hiSel)===HINFO.hov){HINFO.hov=null;if(!HINFO.big)hiHide();}},true);
 // a press, a rebuilt bar or a redrawn window puts it away
-{const _rpHI=refreshPanel;refreshPanel=function(){const r=_rpHI.apply(this,arguments);if(HINFO.el&&!document.body.contains(HINFO.el))hiHide();return r;};}
-{const _rhHI=rebuildHotbar;rebuildHotbar=function(){const r=_rhHI.apply(this,arguments);if(HINFO.el&&!document.body.contains(HINFO.el))hiHide();return r;};}
+{const _rpHI=refreshPanel;refreshPanel=function(){const r=_rpHI.apply(this,arguments);if(HINFO.el&&!HINFO.big&&!document.body.contains(HINFO.el))hiHide();return r;};}
+{const _rhHI=rebuildHotbar;rebuildHotbar=function(){const r=_rhHI.apply(this,arguments);if(HINFO.el&&!HINFO.big&&!document.body.contains(HINFO.el))hiHide();return r;};}
 if(typeof TH!=='undefined')Object.assign(TH,{'Not learned yet':'ยังไม่ได้เรียน','Cooldown':'คูลดาวน์','Reach':'ระยะ','You carry':'มี',
   'Pick a slot, then tap a skill or an item to put it there. Something already on the bar swaps places. Hold any skill or item here or on the bar (or rest the mouse on it) to see what it does.':'เลือกช่อง แล้วแตะสกิลหรือไอเทมเพื่อใส่ ของที่อยู่บนแถบแล้วจะสลับที่กัน กดค้างที่สกิลหรือไอเทมตรงนี้หรือบนแถบ (หรือวางเมาส์ไว้) เพื่อดูว่าทำอะไร',
   'Hold a button on the bar (or rest the mouse on it) to see what it does.':'กดค้างที่ปุ่มบนแถบ (หรือวางเมาส์ไว้) เพื่อดูว่าทำอะไร'});
@@ -61,4 +75,11 @@ if(typeof TH!=='undefined')Object.assign(TH,{'Not learned yet':'ยังไม�
 #hotInfo[hidden]{display:none}
 #hotInfo .hih{display:flex;gap:8px;align-items:center;margin-bottom:5px}#hotInfo .hih img{width:30px;height:30px;flex:0 0 30px}
 #hotInfo .hih b{display:block;font-size:14px;color:#ffe08a}#hotInfo .hih span{font-size:12px;opacity:.85}
+#hotInfoBg{position:fixed;inset:0;z-index:90;background:rgba(4,6,14,.62);backdrop-filter:blur(1.5px);-webkit-backdrop-filter:blur(1.5px)}#hotInfoBg[hidden]{display:none}
+#hotInfo.big{z-index:91;left:50%;top:50%;transform:translate(-50%,-50%);width:min(330px,calc(100vw - 32px));max-width:none;padding:16px 18px 18px;border-radius:16px;
+  pointer-events:auto;font-size:14.5px;border-color:rgba(232,194,90,.7);box-shadow:0 12px 40px rgba(0,0,0,.6)}
+#hotInfo.big .hih{gap:12px;margin:0 34px 10px 0}#hotInfo.big .hih img{width:46px;height:46px;flex-basis:46px}#hotInfo.big .hih b{font-size:17px}#hotInfo.big .hih span{font-size:13px}
+#hotInfo.big .hib{font-size:13.5px;margin-bottom:8px}#hotInfo.big .hid{font-size:14.5px;line-height:1.45}
+#hotInfo .hix{position:absolute;top:10px;right:10px;width:34px;height:34px;border-radius:50%;border:1px solid rgba(232,194,90,.55);background:rgba(255,255,255,.06);
+  color:#f1ead8;font-size:16px;line-height:1;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
 #hotInfo .hih i{font-style:normal}#hotInfo .hib{font-size:12px;color:#9fd0ff;margin-bottom:4px}#hotInfo .hid{font-size:12.5px;opacity:.95}`;document.head.appendChild(st);})();
