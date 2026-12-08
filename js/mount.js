@@ -61,7 +61,7 @@ PANEL_ACTS.mountbuy=k=>{const M=MOUNTS[k];if(!M||owned().includes(k)||P.lv<M.lv|
 PANEL_ACTS.ridepick=k=>{if(P.riding===k)dismount('You hop off.');else{P.mountPick=k;closePanel();mountUp(k);}refreshPanel();};
 // a little picture for the stable list (its own canvas, not an item)
 const MOUNT_ICON={};
-function mountIconURL(k){if(MOUNT_ICON[k])return MOUNT_ICON[k];const M=MOUNTS[k],c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d');g.scale(2,2);
+function mountIconURL(k){if(MOUNT_ICON[k])return MOUNT_ICON[k];const M=MOUNTS[k],c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d',{willReadFrequently:true});g.scale(2,2);
   g.lineWidth=1.6;g.strokeStyle='#2a1c14';g.fillStyle=M.col;g.beginPath();g.ellipse(16,19,11,7,0,0,7);g.fill();g.stroke();g.beginPath();g.arc(25,12,5,0,7);g.fill();g.stroke();
   g.fillStyle=M.saddle;g.beginPath();g.ellipse(14,13,6,3,0,0,7);g.fill();g.stroke();g.fillStyle='#2a1c14';g.beginPath();g.arc(26.5,11,1.2,0,7);g.fill();
   return MOUNT_ICON[k]=c.toDataURL();}

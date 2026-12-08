@@ -91,7 +91,7 @@ if(typeof SONGS!=='undefined'){Object.assign(SONGS,{
 // ---- the album page, the world map road, the Waystation card ----
 if(typeof ALBUM!=='undefined'&&!ALBUM.some(p=>p.id==='coast'))ALBUM.push({id:'coast',name:'Saltspray Coast',zones:['coast'],b:{maxsp:80,flee:6}});
 if(typeof WORLD_ROAD!=='undefined'&&!WORLD_ROAD.includes('coast'))WORLD_ROAD.push('coast');
-if(typeof TC_BAN!=='undefined'){const _tb=tcBanner;tcBanner=function(id){if(ZONES[id]&&ZONES[id].theme==='coast'&&!TC_BAN[id]){const c=document.createElement('canvas');c.width=240;c.height=56;const g=c.getContext('2d');
+if(typeof TC_BAN!=='undefined'){const _tb=tcBanner;tcBanner=function(id){if(ZONES[id]&&ZONES[id].theme==='coast'&&!TC_BAN[id]){const c=document.createElement('canvas');c.width=240;c.height=56;const g=c.getContext('2d',{willReadFrequently:true});
   const sk=g.createLinearGradient(0,0,0,56);sk.addColorStop(0,'#8fd4f4');sk.addColorStop(1,'#e0f4ff');g.fillStyle=sk;g.fillRect(0,0,240,56);
   g.fillStyle='#3aa8c8';g.fillRect(0,30,240,14);g.fillStyle='rgba(255,255,255,.6)';for(let i=0;i<8;i++)g.fillRect(i*32+6,34+(i%2)*4,14,2);
   g.fillStyle='#ead8aa';g.beginPath();g.moveTo(0,44);g.quadraticCurveTo(120,38,240,46);g.lineTo(240,56);g.lineTo(0,56);g.fill();

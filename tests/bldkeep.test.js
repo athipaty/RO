@@ -10,12 +10,12 @@ module.exports = async t => {
       // a trip out and back makes fresh pictures
       enterZone('meadow'); await sleep(200); enterZone('town'); await sleep(300); out.fresh = BLD_CACHE.map.size > 0 && [...BLD_CACHE.map.values()][0] !== before;
       // the browser wipes one picture (cleared to transparent): the check notices and the pictures are made again
-      const e = [...BLD_CACHE.map.values()][0]; { const x = e.c.getContext('2d'); x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, e.c.width, e.c.height); } bldCacheCheck(); out.cleared = BLD_CACHE.map.size === 0;
+      const e = [...BLD_CACHE.map.values()][0]; { const x = e.c.getContext('2d'); x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, e.c.width, e.c.height); } await bldCacheCheck(); out.cleared = BLD_CACHE.map.size === 0;
       await sleep(200); out.rebuilt = BLD_CACHE.map.size > 0 && ![...BLD_CACHE.map.values()].includes(e);
       // a healthy cache passes the check untouched
-      const n = BLD_CACHE.map.size, first = [...BLD_CACHE.map.values()][0]; bldCacheCheck(); out.healthy = BLD_CACHE.map.size === n && [...BLD_CACHE.map.values()][0] === first;
+      const n = BLD_CACHE.map.size, first = [...BLD_CACHE.map.values()][0]; await bldCacheCheck(); out.healthy = BLD_CACHE.map.size === n && [...BLD_CACHE.map.values()][0] === first;
       // a picture freed to zero size is caught too
-      first.c.width = 0; bldCacheCheck(); out.zero = BLD_CACHE.map.size === 0;
+      first.c.width = 0; await bldCacheCheck(); out.zero = BLD_CACHE.map.size === 0;
       // coming back to the game forgets them (they are made again on the next frame)
       await sleep(200); document.dispatchEvent(new Event('visibilitychange')); out.back = BLD_CACHE.map.size === 0; await sleep(200); out.again = BLD_CACHE.map.size > 0;
       return out; });

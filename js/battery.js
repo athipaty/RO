@@ -6,8 +6,16 @@
    movement brings 60 back on the very next frame. The game runs at the same speed either way (each frame moves the
    clock by the real time that passed), and boss fights always get 60.
    window.__pwrForce: 'phone' or 'off' (tests). PWR.runs counts the frames actually drawn. */
-const PWR={idle:false,due:0,lastInput:performance.now(),lastMove:0,px:NaN,py:NaN,runs:0};
-const pwrOn=()=>window.__pwrForce==='off'?false:((window.__pwrForce==='phone'||window.PWR_PHONE)&&!(typeof SETS!=='undefined'&&SETS.battery===false));
+const PWR={idle:false,due:0,lastInput:performance.now(),lastMove:0,px:NaN,py:NaN,runs:0,onBatt:false};
+// (v2.3.147) a laptop on battery (Chrome and Edge tell): idles at 30 like a phone; plugged in, it stays at 60
+try{if(navigator.getBattery)navigator.getBattery().then(b=>{const f=()=>{PWR.onBatt=!b.charging;};f();b.addEventListener('chargingchange',f);}).catch(()=>{});}catch(e){}
+// (v2.3.147) desktop too: at most 60 a second (a 144 Hz monitor made the game draw 144, and the live quality then lowered the
+// resolution to chase them: blurry and still stuttering). Desktop idles at 30 only on a laptop running on battery.
+// Settings > Steady 60 frames (SETS.fps60, desktop only) turns the desktop cap off. window.__pwrForce: 'phone', 'desk' or 'off' (tests).
+const pwrPhone=()=>window.__pwrForce==='phone'||(window.__pwrForce!=='desk'&&!!window.PWR_PHONE);
+const pwrOn=()=>{if(window.__pwrForce==='off')return false;const S=typeof SETS!=='undefined'?SETS:{};
+  return pwrPhone()?S.battery!==false:S.fps60!==false;};
+const pwrIdleOk=()=>pwrPhone()||PWR.onBatt;
 // (v2.3.125) Settings > Battery saver: on by default on phones; off gives the screen's full frame rate and sharpness
 function pwrApply(){window.PWR_DPR=window.PWR_PHONE&&SETS.battery!==false?1.5:2;PWR.due=0;PWR.idle=false;
   if(typeof bsApply==='function')bsApply();else if(typeof resize==='function')resize();}
@@ -24,7 +32,7 @@ function pwrIdle(ts){
   if(typeof NET!=='undefined'&&NET.others)for(const o of NET.others.values())if(o.z===zoneId&&(o.mvOn||o.sp>0)&&Math.hypot(o.x-P.x,o.y-P.y)<900)return false;
   return true;}
 {const _frPWR=frame;frame=function(ts){
-  if(pwrOn()){const iv=PWR.idle?1000/30:1000/60;
+  if(pwrOn()){const iv=PWR.idle&&pwrIdleOk()?1000/30:1000/60;
     if(PWR.due&&ts<PWR.due-2){requestAnimationFrame(frame);return;}            // not yet: skip this screen refresh
     PWR.due=PWR.due&&ts-PWR.due<iv?PWR.due+iv:ts+iv;}
   else PWR.due=0;

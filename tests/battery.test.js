@@ -6,6 +6,8 @@ module.exports = async t => {
   try {
     const rate = () => g.ev(() => new Promise(res => { const r0 = PWR.runs, n0 = now, t0 = performance.now();
       setTimeout(() => { const s = (performance.now() - t0) / 1000; res({ fps: Math.round((PWR.runs - r0) / s), clock: +((now - n0) / s).toFixed(2), idle: PWR.idle }); }, 1500); }));
+    // let the start-up work (pictures made for the first time) finish first: it is not what this test measures
+    await wait(3000);
     await g.ev(() => { window.__pwrForce = 'off'; }); const full = await rate();
     // a phone, standing still in town with nothing going on
     await g.ev(() => { window.__pwrForce = 'phone'; P.target = null; P.auto = false; P.path = []; fx.length = 0; texts.length = 0;

@@ -568,6 +568,6 @@ window.LV_IP=false;
 
 // (v1.60.1) a tap on a pond: too deep to wade, here is how to cross (only where some water can be waded)
 if(typeof cv!=='undefined')cv.addEventListener('pointerdown',ev=>{try{const L=Z&&Z.lvd;if(!L||!L.brookD||L.lava||!P||P.dead||!running)return;
-  const r=cv.getBoundingClientRect(),w=unproj(ev.clientX-r.left+camX,ev.clientY-r.top+camY),tx=Math.floor(w.x/TILE),ty=Math.floor(w.y/TILE);if(tx<0||ty<0||tx>=Z.w||ty>=Z.h)return;
+  const r=cv.getBoundingClientRect(),k=r.width?VW/r.width:1,w=unproj((ev.clientX-r.left)*k+camX,(ev.clientY-r.top)*k+camY),tx=Math.floor(w.x/TILE),ty=Math.floor(w.y/TILE);if(tx<0||ty<0||tx>=Z.w||ty>=Z.h)return;
   if(Z.t[ty*Z.w+tx]===3&&now>(LV_HINT.t||0)){LV_HINT.t=now+3;floatT(P.x,P.y-48,typeof LANG!=='undefined'&&LANG==='th'?'ลึกเกินไป ข้ามที่ท่าน้ำตื้นหรือสะพาน':'Too deep: wade at a ford or cross a bridge','#9fd8ff',12);}}catch(e){}});
 const LV_HINT={t:0};

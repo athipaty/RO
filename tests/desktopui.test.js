@@ -1,0 +1,38 @@
+// v2.3.147 desktop: a closer camera on big screens (clicks still land where you point), at most 60 frames a second,
+// menu buttons with their names and keys, the monster card on by default. Phones are untouched.
+const { player, newRoom, wait } = require('./helpers');
+module.exports = async t => {
+  const g = await player('Desk', newRoom(), { zone: 'meadow', server: 'http://127.0.0.1:9', camera: 'normal' });
+  try {
+    await g.page.setViewport({ width: 1536, height: 864 }); await wait(600);
+    const z = await g.ev(() => ({ zoom: window.VZOOM, vw: VW, cw: cv.clientWidth, px: cv.width, dpr: DPR }));
+    t.ok(z.zoom > 1.2 && Math.abs(z.vw * z.zoom - z.cw) < 1 && Math.abs(z.px - z.cw * z.dpr / z.zoom) < 2, 'on a computer the camera comes closer (the canvas keeps its full sharpness) ' + JSON.stringify(z));
+    // a click lands on the world spot under the mouse
+    const c = await g.ev(() => { const m = mobs.find(m => !m.dead); const p = proj(m.x, m.y), r = cv.getBoundingClientRect();
+      const s = screenAt({ clientX: r.left + (p.x - camX) * r.width / VW, clientY: r.top + (p.y - camY) * r.height / VH });
+      return { dx: Math.round(s.x - p.x), dy: Math.round(s.y - p.y) }; });
+    t.ok(Math.abs(c.dx) <= 1 && Math.abs(c.dy) <= 1, 'clicking under the mouse finds the right spot in the world ' + JSON.stringify(c));
+    // Settings > Camera: Wide is the old view, Close is closer still
+    const cam = await g.ev(async () => { const s = ms => new Promise(r => setTimeout(r, ms)); openPanel('settings'); await s(150);
+      const has = !!document.querySelector('[data-act="setcam"][data-arg="wide"]') && !!document.querySelector('[data-act="setfps60"]');
+      document.querySelector('[data-act="setcam"][data-arg="wide"]').click(); await s(100); const wide = window.VZOOM, vwW = VW;
+      document.querySelector('[data-act="setcam"][data-arg="close"]').click(); await s(100); const close = window.VZOOM;
+      const saved = JSON.parse(localStorage.getItem(SET_KEY)).camera; closePanel(); return { has, wide, vwW, close, saved }; });
+    t.ok(cam.has && cam.wide === 1 && cam.vwW === 1536 && cam.close > z.zoom && cam.saved === 'close', 'Settings > Camera switches between Wide (the old view) and closer views, and remembers it ' + JSON.stringify(cam));
+    // a phone never zooms
+    const phone = await g.ev(() => { document.body.classList.add('touchui'); deskApplyZoom(); const r = { zoom: window.VZOOM, vw: VW, cw: cv.clientWidth };
+      document.body.classList.remove('touchui'); deskApplyZoom(); return r; });
+    t.ok(phone.zoom === 1 && phone.vw === phone.cw, 'a phone keeps its own camera ' + JSON.stringify(phone));
+    // at most 60 a second on a computer; idling at 30 only on battery; the setting turns the cap off
+    const fr = await g.ev(() => { delete window.__pwrForce; const on = pwrOn(), plug = (PWR.onBatt = false, pwrIdleOk()), batt = (PWR.onBatt = true, pwrIdleOk()); PWR.onBatt = false;
+      SETS.fps60 = false; const off = pwrOn(); delete SETS.fps60; return { on, plug, batt, off }; });
+    t.ok(fr.on && !fr.plug && fr.batt && !fr.off, 'a computer draws at most 60 a second, idles at 30 only on battery, and Settings can lift the cap ' + JSON.stringify(fr));
+    // menu buttons: name and key
+    const dock = await g.ev(() => { const b = document.querySelector('#menu .dk[data-open="skills"]'); return { key: b.dataset.key, title: b.dataset.tip, label: getComputedStyle(b.querySelector('span')).display }; });
+    t.ok(dock.key === 'K' && /Skills \(K\)/.test(dock.title) && dock.label !== 'none', 'menu buttons show their name and key on a wide screen ' + JSON.stringify(dock));
+    // the monster card: on by default on a computer
+    const card = await g.ev(async () => { delete SETS.targetBox; P.target = mobs.find(m => !m.dead); updateHud(); await new Promise(r => setTimeout(r, 50)); return !document.getElementById('target').hidden; });
+    t.ok(card, 'the monster card shows your target on a computer');
+    t.ok(g.page.errors.length === 0, 'no script errors' + g.page.errors.map(e => ': ' + e).join(''));
+  } finally { await g.close(); }
+};

@@ -77,7 +77,7 @@ if(typeof SONGS!=='undefined'){SONGS.caldera={bpm:96,spb:8,lead:'sawtooth',lp:13
 // ---- the album page, the world map road, the Waystation banner ----
 if(typeof ALBUM!=='undefined'&&!ALBUM.some(p=>p.id==='caldera'))ALBUM.push({id:'caldera',name:'Cinderpeak Caldera',zones:['caldera'],b:{atk:12,critdmg:3}});
 if(typeof WORLD_ROAD!=='undefined'&&!WORLD_ROAD.includes('caldera'))WORLD_ROAD.push('caldera');
-if(typeof TC_BAN!=='undefined'){const _tb2=tcBanner;tcBanner=function(id){if(ZONES[id]&&ZONES[id].theme==='caldera'&&!TC_BAN[id]){const c=document.createElement('canvas');c.width=240;c.height=56;const g=c.getContext('2d');
+if(typeof TC_BAN!=='undefined'){const _tb2=tcBanner;tcBanner=function(id){if(ZONES[id]&&ZONES[id].theme==='caldera'&&!TC_BAN[id]){const c=document.createElement('canvas');c.width=240;c.height=56;const g=c.getContext('2d',{willReadFrequently:true});
   const sk=g.createLinearGradient(0,0,0,56);sk.addColorStop(0,'#2a1414');sk.addColorStop(1,'#8a3a1a');g.fillStyle=sk;g.fillRect(0,0,240,56);
   g.fillStyle='#1e1618';g.beginPath();g.moveTo(40,48);g.lineTo(110,10);g.lineTo(130,12);g.lineTo(200,48);g.fill();g.fillStyle='#ff7a2a';g.beginPath();g.moveTo(112,12);g.lineTo(128,12);g.lineTo(124,22);g.lineTo(116,22);g.fill();
   g.strokeStyle='#ff8a3a';g.lineWidth=3;g.beginPath();g.moveTo(120,20);g.quadraticCurveTo(140,36,150,48);g.stroke();

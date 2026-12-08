@@ -4,12 +4,12 @@
    that drop it), and the face of the person to talk to. Used in the quest window, the quest log (J) and the
    pinned tracker in the status box. Pictures are drawn once and cached. */
 const QPIC={};
-function picCanvas(key,draw,w=44,h=44){if(QPIC[key])return QPIC[key];const c=document.createElement('canvas');c.width=w*2;c.height=h*2;const g=c.getContext('2d');g.scale(2,2);
+function picCanvas(key,draw,w=44,h=44){if(QPIC[key])return QPIC[key];const c=document.createElement('canvas');c.width=w*2;c.height=h*2;const g=c.getContext('2d',{willReadFrequently:true});g.scale(2,2);
   const main=ctx;ctx=g;try{draw(g);}catch(e){}finally{ctx=main;}return QPIC[key]=typeof blobURL==='function'?blobURL(c.toDataURL()):c.toDataURL();}
 // v1.36.4: the monster is drawn big on a scratch canvas first, its real outline is measured, and the whole of it is then
 // fitted in the middle of the picture with a little room around it, so no monster is cut off at any side
 function mobPicURL(id){const d=MOBS[id];if(!d)return '';
-  return picCanvas('m:'+id,g=>{const S=520,sc=document.createElement('canvas');sc.width=sc.height=S;const s2=sc.getContext('2d');
+  return picCanvas('m:'+id,g=>{const S=520,sc=document.createElement('canvas');sc.width=sc.height=S;const s2=sc.getContext('2d',{willReadFrequently:true});
     s2.translate(S/2,S*.68);s2.scale(2,2);const prev=ctx;ctx=s2;
     try{drawMob({d,x:0,y:0,face:1,ph:0,hp:d.hp,dead:false,hitF:-9,lunge:0,kbT:0,state:'idle',moving:false,slowUntil:0});}finally{ctx=prev;}
     const px=s2.getImageData(0,0,S,S).data;let x0=S,y0=S,x1=-1,y1=-1;
