@@ -222,17 +222,33 @@ function rcSetHtml(s,ro){const worn=rcWorn(s.id),zn=[...new Set(s.zones.map(z=>(
     const need=Object.entries(mats).map(([id,k])=>{const have=haveN(id);const tip=ITEMS[id].name;return `<span class="cmi ${have>=k?'ok':''}" data-item="${id}" title="${esc(tip)}" aria-label="${esc(tip+': '+Math.min(have,k)+' of '+k)}" tabindex="0"><img src="${typeof itemIconURL==='function'?itemIconURL(id):''}" alt=""><b>${Math.min(have,k)}/${k}</b></span>`;}).join('')+`<span class="cm ${P.gold>=gold?'ok':''}">${fmt(gold)} gold</span>`;
     const stats=(typeof itemDesc==='function'?itemDesc({id:out,s:[null]}):'').split(' · '+rcT('Set','ชุด')+' (')[0];
     h+=`<div class="row craftrow${known?'':' rclock'}">${icon({id:out})}<div class="grow"><div class="nm">${esc(it.name)} <span class="muted">· ${esc((FORGE_TYPES.find(t=>t[0]===it.type)||[0,it.type])[1])}</span></div>`+
-      (known||ro?`<div class="ds">${esc(stats)}</div><div class="cms">${need}</div>${ro&&!known?`<div class="ds muted">🔒 ${esc(rcT('Recipe not learned yet','ยังไม่ได้เรียนรู้สูตร'))}</div>`:''}`:`<div class="ds">🔒 ${esc(rcT(`Recipe needed: dropped by elites and bosses in ${zn} (rarely by its other monsters).`,`ต้องมีม้วนสูตร: ได้จากมอนสเตอร์อีลีทและบอสใน ${zn} (มอนสเตอร์ทั่วไปมีโอกาสน้อย)`))}</div>`)+
-      `</div>${ro?'':`<button class="btn small" data-act="rcmake" data-arg="${pid}" ${ok?'':'disabled'}>${rcT('Forge','ตีเหล็ก')}</button>`}</div>`;}
+      `<div class="ds">${esc(stats)}</div><div class="cms">${need}</div>`+(known?'':ro?`<div class="ds muted">🔒 ${esc(rcT('Recipe not learned yet','ยังไม่ได้เรียนรู้สูตร'))}</div>`:
+        `<div class="ds rcneed">📜 ${esc(rcT(`Buy the recipe from Brannoc, or find its scroll on elites and bosses in ${zn}.`,`ซื้อสูตรจากบรานน็อค หรือหาม้วนสูตรจากอีลีทและบอสใน ${zn}`))}</div>`)+
+      `</div>${ro?'':known?`<button class="btn small" data-act="rcmake" data-arg="${pid}" ${ok?'':'disabled'}>${rcT('Forge','ตีเหล็ก')}</button>`:
+        `<button class="btn small rcbuy" data-act="rcbuy" data-arg="${pid}" ${rcAtSmith()&&P.gold>=rcRecipePrice(pid)?'':'disabled'}>📜 ${rcT('Buy recipe','ซื้อสูตร')}<br>${fmt(rcRecipePrice(pid))}g</button>`}</div>`;}
   return h;}
 {const _pc=PANELS.craft;PANELS.craft=()=>{
   if(CRAFT.tab!=='region'){let h=_pc();return h.replace(/(data-act="crafttab" data-arg="forge">[^<]*<\/button>)/,`$1<button class="btn small" role="tab" aria-selected="false" data-act="crafttab" data-arg="region">${rcT('Map Sets','ชุดประจำแผนที่')}</button>`);}
-  let h=`<h2>${rcT('Map Sets','ชุดประจำแผนที่')}</h2><div class="sub">${rcT('Gear from each map, made from that map\'s material. Find the recipe scrolls on its elites and bosses; wear the whole set for its special power.','อุปกรณ์จากแต่ละแผนที่ ทำจากวัตถุดิบของแผนที่นั้น หาม้วนสูตรได้จากอีลีทและบอส สวมครบชุดเพื่อรับพลังพิเศษ')} ${rcT('You have','คุณมี')} ${fmt(P.gold)} gold.</div>`;
+  let h=`<h2>${rcT('Map Sets','ชุดประจำแผนที่')}</h2><div class="sub">${rcT('Gear from each map, made from that map\'s material. Buy each recipe from Brannoc, or find its scroll on its elites and bosses; wear the whole set for its special power.','อุปกรณ์จากแต่ละแผนที่ ทำจากวัตถุดิบของแผนที่นั้น ซื้อสูตรจากบรานน็อค หรือหาม้วนสูตรจากอีลีทและบอส สวมครบชุดเพื่อรับพลังพิเศษ')} ${rcT('You have','คุณมี')} ${fmt(P.gold)} gold.</div>`;
   h+=`<div class="tabs" role="tablist">`+[['brew',rcT('Brewing','ปรุงยา')],['forge',rcT('Forge','ตีเหล็ก')],['region',rcT('Map Sets','ชุดประจำแผนที่')]].map(([k,l])=>`<button class="btn small ${CRAFT.tab===k?'on':''}" role="tab" aria-selected="${CRAFT.tab===k}" data-act="crafttab" data-arg="${k}">${l}</button>`).join('')+`</div>`;
   if(!rcAtSmith())h+=`<div class="arbox">${rcT('You can look here, but forging needs Brannoc\'s anvil at the Smithy in Hearthvale.','ดูได้จากตรงนี้ แต่การตีเหล็กต้องทำที่ทั่งของบรานน็อคในโรงตีเหล็ก Hearthvale')}</div>`;
-  return h+RC_SETS.map(rcSetHtml).join('');};}
+  return h+RC_SETS.map(s=>rcSetHtml(s)).join('');};}
 {const _ct=PANEL_ACTS.crafttab;PANEL_ACTS.crafttab=k=>{if(k==='region'){CRAFT.tab='region';sfx('click');refreshPanel();return;}return _ct(k);};}
 PANEL_ACTS.rcmake=pid=>rcMake(pid);
+// (v2.3.142, user request) players missed the scrolls in the Use tab: Brannoc sells each recipe, learned on the spot
+const rcRecipePrice=pid=>{const pc=RC_PIECE[pid];return pc?pc.set.lv*300:0;};
+function rcLearnNow(pid,how){if(!P.rcKnown||typeof P.rcKnown!=='object')P.rcKnown={};P.rcKnown[pid]=1;sfx('fanfare');
+  fx.push({k:'ring',x:P.x,y:P.y,r:40,col:'#ffe27a',t0:now,dur:.7});const nm=ITEMS[pid].name;
+  addLog(how==='buy'?rcT(`You bought the recipe for ${nm}. Brannoc can forge it now!`,`ซื้อสูตร ${nm} แล้ว บรานน็อคตีให้ได้เลย!`):rcT(`You learned to forge ${nm}! Brannoc can make it now (Forge → Map Sets).`,`คุณเรียนรู้วิธีตีเหล็ก ${nm} แล้ว! ให้บรานน็อคตีได้เลย (ตีเหล็ก → ชุดประจำแผนที่)`),'l-rare');
+  if(typeof save==='function')save();if(typeof refreshPanel==='function')refreshPanel();}
+function rcBuy(pid){const pc=RC_PIECE[pid];if(!pc||!P||rcKnown(pid))return;const g=rcRecipePrice(pid);
+  if(!rcAtSmith()){addLog(rcT('Brannoc sells recipes at the Smithy in Hearthvale.','บรานน็อคขายสูตรที่โรงตีเหล็กใน Hearthvale'),'l-bad');return;}
+  if(P.gold<g){addLog(rcT(`You need ${fmt(g)} gold for that recipe.`,`ต้องมี ${fmt(g)} gold สำหรับสูตรนี้`),'l-bad');return;}
+  P.gold-=g;rcLearnNow(pid,'buy');}
+PANEL_ACTS.rcbuy=pid=>rcBuy(pid);
+// a recipe scroll you pick up (or already carry) is learned by itself: no need to find it in the Use tab
+setInterval(()=>{try{if(!P||P.dead||!Array.isArray(P.inv))return;for(const e of P.inv){const it=e&&ITEMS[e.id];
+  if(it&&it.rcLearn&&!rcKnown(it.rcLearn)){takeItem(e.id);rcLearnNow(it.rcLearn);return;}}}catch(e){}},1000);
 
 /* ---- the set on the item's card ---- */
 {const _idRC=itemDesc;itemDesc=function(e){const d=_idRC.apply(this,arguments),it=e&&ITEMS[e.id],s=it&&it.rcSet&&RC_SETS.find(x=>x.id===it.rcSet);
@@ -360,7 +376,7 @@ setInterval(()=>{try{if(!P||P.dead||!S||!running||!rcHas('glen',3)||P.sp>=S.maxs
     if(k!==1)dmg=Math.round(dmg*k);}}catch(e){}
   return _hmR5.call(this,m,dmg,crit,kind);};}
 
-{const st=document.createElement('style');st.textContent='.rcbonus{font-size:13px;margin:2px 0 6px;padding:6px 8px;border-radius:8px;background:rgba(255,255,255,.05)}.rclock .nm{opacity:.75}.rclock .ico{filter:grayscale(1) brightness(.7)}';document.head.appendChild(st);}
+{const st=document.createElement('style');st.textContent='#panel .rcbuy{line-height:1.15;min-width:84px;background:linear-gradient(#5a4a1a,#3a2e10);color:#ffe9a8}#panel .rcneed{color:#ffd88a}.rcbonus{font-size:13px;margin:2px 0 6px;padding:6px 8px;border-radius:8px;background:rgba(255,255,255,.05)}.rclock .nm{opacity:.75}.rclock .ico{filter:grayscale(1) brightness(.7)}';document.head.appendChild(st);}
 
 /* (v2.3.95) boss cards (v2.3.86) rewrote their sigils' text after the Thai pass ran: put those back in Thai too */
 if(RCT()&&typeof thItemDesc==='function')for(const id in ITEMS){const it=ITEMS[id];if(typeof it.desc==='string'&&it.desc&&!/[\u0E00-\u0E7F]/.test(it.desc)){it.descEn=it.desc;it.desc=thItemDesc(id,it.desc);}}
