@@ -46,14 +46,14 @@ const pvpWounded=()=>PVPW.until>now&&PVPW.pct>0&&typeof pvpActive==='function'&&
 
 // ---- one passive of each first job also gives a counter (every advanced and master calling inherits it) ----
 const PC_PASSIVE={ // skill: [stat, per level, weapon needed, English line, Thai line]
-  bladecraft:['pierce',2,['sword','axe'],v=>`Pierce +${v}% (sword or axe): ignores part of the target's damage cut.`,v=>`เจาะเกราะ +${v}% (ดาบหรือขวาน): ไม่สนใจการลดความเสียหายของเป้าหมายบางส่วน`],
-  stoneblood:['thorns',1.5,null,v=>`Reflect melee damage ${v}%, against monsters and players.`,v=>`สะท้อนความเสียหายระยะประชิด ${v}% ทั้งมอนสเตอร์และผู้เล่น`],
-  manaflow:['steady',3,null,v=>`Steady cast ${v}%: a hit may not interrupt your spell.`,v=>`ร่ายไม่สะดุด ${v}%: ถูกโจมตีอาจไม่ขัดจังหวะการร่าย`],
-  owleye:['truestrike',2,['bow'],v=>`True Strike ${v}% (bow): the shot cannot miss.`,v=>`โจมตีไม่พลาด ${v}% (ธนู): การยิงจะไม่พลาด`],
-  huntersluck:['wound',2,null,v=>`Wound ${v}%: your hits cut a player's healing for 4 s.`,v=>`บาดแผล ${v}%: การโจมตีลดการฟื้นฟูของผู้เล่น 4 วินาที`],
-  faith:['silence',.8,null,v=>`Silence chance ${v}%: a hit may silence a player for 1.5 s.`,v=>`โอกาสทำให้ใบ้ ${v}%: การโจมตีอาจทำให้ผู้เล่นใบ้ 1.5 วินาที`],
-  shadowsense:['pierce',1.5,null,v=>`Pierce +${v}%: ignores part of the target's damage cut.`,v=>`เจาะเกราะ +${v}%: ไม่สนใจการลดความเสียหายของเป้าหมายบางส่วน`],
-  nimblehands:['wound',2,['dagger'],v=>`Wound ${v}% (dagger): your hits cut a player's healing for 4 s.`,v=>`บาดแผล ${v}% (มีดสั้น): การโจมตีลดการฟื้นฟูของผู้เล่น 4 วินาที`]};
+  bladecraft:['pierce',2,['sword','axe'],v=>`With a sword or axe, your attacks ignore ${v}% of the enemy's damage cut.`,v=>`ถือดาบหรือขวาน: การโจมตีของคุณไม่สนใจการลดความเสียหายของศัตรู ${v}%`],
+  stoneblood:['thorns',1.5,null,v=>`${v}% of the melee damage you take is sent back to the attacker (monsters and players).`,v=>`ความเสียหายระยะประชิดที่คุณได้รับ ${v}% สะท้อนกลับไปยังผู้โจมตี (ทั้งมอนสเตอร์และผู้เล่น)`],
+  manaflow:['steady',3,null,v=>`Getting hit has a ${v}% chance not to interrupt your spell.`,v=>`เมื่อถูกโจมตี มีโอกาส ${v}% ที่การร่ายจะไม่สะดุด`],
+  owleye:['truestrike',2,['bow'],v=>`With a bow, ${v}% of your shots can never miss.`,v=>`ใช้ธนู: การยิงของคุณ ${v}% จะไม่พลาดเลย`],
+  huntersluck:['wound',2,null,v=>`Players you hit heal ${v}% less for 4 s.`,v=>`ผู้เล่นที่โดนคุณโจมตีจะฟื้นฟูได้น้อยลง ${v}% เป็นเวลา 4 วินาที`],
+  faith:['silence',.8,null,v=>`Your attacks have a ${v}% chance to silence a player for 1.5 s.`,v=>`การโจมตีของคุณมีโอกาส ${v}% ทำให้ผู้เล่นใบ้ 1.5 วินาที`],
+  shadowsense:['pierce',1.5,null,v=>`Your attacks ignore ${v}% of the enemy's damage cut.`,v=>`การโจมตีของคุณไม่สนใจการลดความเสียหายของศัตรู ${v}%`],
+  nimblehands:['wound',2,['dagger'],v=>`With a dagger, players you hit heal ${v}% less for 4 s.`,v=>`ถือมีดสั้น: ผู้เล่นที่โดนคุณโจมตีจะฟื้นฟูได้น้อยลง ${v}% เป็นเวลา 4 วินาที`]};
 {const _pbPC=passiveB;passiveB=function(){const b=_pbPC.apply(this,arguments);if(!P||!P.skills)return b;const wt=wieldType();
   for(const id in PC_PASSIVE){const l=P.skills[id]||0,[k,per,need]=PC_PASSIVE[id];if(!l||(need&&!need.includes(wt)))continue;b[k]=(b[k]||0)+l*per;}
   return b;};}

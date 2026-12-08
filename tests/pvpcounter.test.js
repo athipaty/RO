@@ -45,7 +45,7 @@ module.exports = async t => {
     t.ok(r.passive.steady === 15 && r.passive.silence === 4 && r.passive.wound === 10 && r.passive.thorns > 0, 'job passives give counters ' + JSON.stringify(r.passive));
     t.ok(r.rows.length === 0, 'the Status window lists the counters' + (r.rows.length ? ' (missing ' + r.rows + ')' : ''));
     t.ok(r.pres.xpc > 0 && r.pres.xwn > 0 && r.pres.xsl > 0 && r.pres.xth > 0, 'other players learn my counters ' + JSON.stringify(r.pres));
-    t.ok(/Steady cast 15%/.test(r.desc), 'Mana Flow says it gives Steady cast: ' + r.desc);
+    t.ok(/15% chance not to interrupt your spell/.test(r.desc), "Mana Flow says getting hit may not interrupt a spell: " + r.desc);
     t.ok(/Pierce/.test(r.sig[0]) && /Wound/.test(r.sig[1]) && /True Strike/.test(r.sig[2]) && /Silence/.test(r.sig[3]) && /Steady/.test(r.sig[4]), 'sigils carry the counters: ' + r.sig.join(' | '));
     t.ok(r.thTop > 20 && r.thTop < 50, `sigil abilities grow past their old top (thorns 60 → ${r.thTop}%)`);
   } finally { await g.close(); }

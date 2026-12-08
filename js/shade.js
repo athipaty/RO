@@ -35,7 +35,7 @@ const SHADE_SK={
       for(let k=1;k<=3;k++)setTimeout(()=>{if(!liveFoe(t)||!P||P.dead)return;dealPhys(t,.31+l*.05,{sure:true,el:'earth'});
         fx.push({k:'ring',x:t.x,y:t.y,r:18,col:'#8fd36a',t0:now,dur:.35});},k*1000);}},
   shadowsense:{name:'Shadow Sense',max:10,col:'#b8a8e8',g:'◐',...PASSIVE(),desc:l=>`+${l} CRIT and +${l*2} FLEE.`},
-  nimblehands:{name:'Nimble Hands',max:10,col:'#d8c8ff',g:'✥',...PASSIVE(),desc:l=>`With a dagger: +${l*2}% attack speed and ${l*2}% chance to strike twice.`}};
+  nimblehands:{name:'Nimble Hands',max:10,col:'#d8c8ff',g:'✥',...PASSIVE(),desc:l=>`With a dagger: +${l*2}% attack speed, and your normal attacks have a ${l*2}% chance to strike twice.`}};
 Object.assign(SKILLS,SHADE_SK);
 Object.assign(SKILL_REQ,{backstab:{twinfang:3},smokestep:{twinfang:1},venomedge:{twinfang:3},nimblehands:{shadowsense:3}});
 {const _pbS=passiveB;passiveB=function(){const b=_pbS.apply(this,arguments);if(!P||!P.skills)return b;const L=id=>P.skills[id]||0,add=(k,v)=>{if(v)b[k]=(b[k]||0)+v;};

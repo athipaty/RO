@@ -58,7 +58,7 @@ const NJ_SKILLS={
     desc:l=>`The falcon dives: ${150+l*25}% ATK to all within 90px.`,run:(l,x,y)=>aoe(x,y,90,m=>dealPhys(m,1.5+l*.25,{sure:true}))},
   eaglecall:{name:"Eagle's Call",max:10,col:'#ffe08a',g:'⌃',sp:l=>25,cd:30,kind:'self',desc:l=>`For 90s: +${l*3} DEX, +${l*2} AGI and +${l*2} HIT.`,
     run:l=>buff('eaglecall',"Eagle's Call",90,{dex:l*3,agi:l*2,hit:l*2})},
-  keentalon:{name:'Keen Talon',max:10,col:'#c8a060',g:'⌇',...PASSIVE(),desc:l=>`${l*2}% chance that the falcon joins a normal attack for ${50+l*10}% ATK.`},
+  keentalon:{name:'Keen Talon',max:10,col:'#c8a060',g:'⌇',...PASSIVE(),desc:l=>`Your normal attacks have a ${l*2}% chance to call in your falcon for an extra ${50+l*10}% ATK hit.`},
   raptorstorm:{name:'Raptor Storm',max:10,col:'#f0b060',g:'≋',sp:l=>20+l*2,cd:4,kind:'target',range:260,
     desc:l=>`The falcon strikes ${2+Math.floor(l/3)} times, each ${77+l*13}% ATK plus 1% per DEX.`,
     run:(l,t)=>{for(let k=0;k<2+Math.floor(l/3);k++)setTimeout(()=>{if(P&&!t.dead)falconHit(t,.77+l*.13+S.dex*.01);},k*170);}},

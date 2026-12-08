@@ -48,7 +48,7 @@ const BUILD_SKILLS={
     run:(l,t)=>shoot(P,t,'orb','#e0b0ff',()=>dealMag(t,.8+l*.15+S.dex*.01))},
   // ---- Ranger
   owleye:{name:"Owl's Eye",max:10,col:'#c8b070',g:'◎',...PASSIVE(),desc:l=>`With a bow: +${l} ATK and +${l*2} HIT.`},
-  doublenock:{name:'Double Nock',max:10,col:'#d8e8a0',g:'⇉',...PASSIVE(),desc:l=>`With a bow: ${l*2}% chance that a normal attack fires a second arrow.`},
+  doublenock:{name:'Double Nock',max:10,col:'#d8e8a0',g:'⇉',...PASSIVE(),desc:l=>`With a bow, your normal attacks have a ${l*2}% chance to fire a second arrow.`},
   huntersluck:{name:"Hunter's Luck",max:10,col:'#9fe08a',g:'♣',...PASSIVE(),desc:l=>`+${l} CRIT and +${l*4}% critical damage.`},
   aimedshot:{name:'Aimed Shot',max:10,col:'#ffe08a',g:'⌖',sp:l=>10+l,cd:1.5,kind:'target',range:260,
     desc:l=>`A careful shot for ${150+l*25}% ATK plus 1% per LUK that never misses, with ${l*5}% more critical chance.`,
