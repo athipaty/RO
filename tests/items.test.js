@@ -25,8 +25,8 @@ module.exports = async t => {
 
     // failure shatters the item
     const fail = await g.ev(() => { const real = Math.random; Math.random = () => 0.999; refineArm = 'eq:weapon'; doRefine('eq:weapon'); Math.random = real;
-      return { gone: P.eq.weapon === null, log: document.getElementById('log').textContent.includes('shattered') }; });
-    t.ok(fail.gone && fail.log, 'a failed risky refine shatters the item');
+      return { gone: !!P.eq.weapon && P.eq.weapon.r === 4, log: document.getElementById('log').textContent.includes('slipped back') }; });
+    t.ok(fail.gone && fail.log, 'a failed risky refine (+5) slips the item back to +4 (v2.3.174: it no longer shatters)');
 
     // ---- #20 rarity
     const rar = await g.ev(() => ({ club: rarityOf('club'), bastion: rarityOf('bastion'), ears: rarityOf('lupeears'), sig: rarityOf('hopper_sig'), crown: rarityOf('crown') }));

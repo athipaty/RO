@@ -1,4 +1,4 @@
-// v1.51.2: refining has its own sounds: anvil strikes and a chime on success, a crack and a shatter on failure.
+// v1.51.2: refining has its own sounds: anvil strikes and a chime on success, a crack and a shatter on failure (since v2.3.174 the piece only slips back a level).
 const { player, wait, newRoom } = require('./helpers');
 
 module.exports = async t => {
@@ -14,7 +14,7 @@ module.exports = async t => {
       Math.random = rnd; sfx = real;
       // the sounds themselves play without errors
       let err = null; try { if (typeof audioInit === 'function') audioInit(); sfx('refineOk'); sfx('refineFail'); } catch (e) { err = e.message; }
-      return { ok, bad, err, gone: !P.eq.weapon };
+      return { ok, bad, err, gone: !!P.eq.weapon && P.eq.weapon.r === lv - 1 }; // (v2.3.174) a failure slips back a level instead of shattering
     });
     t.ok(r.ok.includes('refineOk') && !r.ok.includes('levelup'), 'a successful refine plays its own success sound (' + r.ok.join(',') + ')');
     t.ok(r.bad.includes('refineFail') && !r.bad.includes('hurt') && r.gone, 'a failed refine plays its own failure sound (' + r.bad.join(',') + ')');

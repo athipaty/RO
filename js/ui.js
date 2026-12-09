@@ -167,8 +167,8 @@ function refreshPanel(){
     h+=skillTreeHtml();
   }
   else if(panelKind==='smith'){
-    if(inCapital())h+=`<h2>Smith Garrow</h2><div class="say">"Royal forge, royal hand. I take a blade all the way to +10, and my strikes miss less than most. Still, past +4 a bad one shatters the piece."</div>`;
-    else h+=`<h2>Brannoc the Smith</h2><div class="say">"Bring me ore and gold and I'll make that blade sing. Up to +4 never fails. Past that, a bad strike shatters the piece for good."</div><div class="ds">Brannoc refines up to +${BRANNOC_MAX}. Past that, only Smith Garrow in Aurelmark has the skill.</div>`;
+    if(inCapital())h+=`<h2>Smith Garrow</h2><div class="say">"Royal forge, royal hand. I take a blade all the way to +10, and my strikes miss less than most. Past +4 a bad one knocks it back a level, but nothing breaks at my anvil."</div>`;
+    else h+=`<h2>Brannoc the Smith</h2><div class="say">"Bring me ore and gold and I'll make that blade sing. Up to +4 never fails. Past that, a bad strike knocks it back a level, but it never breaks."</div><div class="ds">Brannoc refines up to +${BRANNOC_MAX}. Past that, only Smith Garrow in Aurelmark has the skill.</div>`;
     h+=`<h3>Materials</h3>`;
     // (v1.65.0) a small daily stock of ore per hero (js/orestock.js): drops, ore veins, smelting and trade are the real source
     if(typeof oreLeft==='function')h+=`<div class="arbox oreno">${typeof LANG!=='undefined'&&LANG==='th'?'เหมืองเหลือแร่น้อยแล้ว บรานน็อคขายให้คนละไม่กี่ก้อนต่อวัน หาเพิ่มได้จากมอนสเตอร์ และการหลอมเหล็ก':'The mines are running low: Brannoc sells each hero a few ores a day. Find more from monsters and smelting iron.'}</div>`;
@@ -184,7 +184,7 @@ function refreshPanel(){
       const armed=refineArm===key,risk=refineOdds(next)<1,cap=refineCap();
       h+=`<div class="row">${icon(ITEMS[e.id])}<div class="grow"><div class="nm" style="color:${rarityCol(e.id)}">${itemName(e)} <span class="muted">${where}</span></div>`+
         (r>=10?`<div class="ds">Fully refined.</div></div>`:r>=cap?`<div class="ds">+${cap} is as far as Brannoc goes. Smith Garrow in Aurelmark can take it to +10.</div></div>`:
-        `<div class="ds">To +${next}: ${Math.round(refineOdds(next)*100)}%${risk?' · <span style="color:var(--warn)">breaks on failure</span>':''}</div><div class="cms">${itemChip(mat,1)}${goldChip(fee)}</div></div>`+
+        `<div class="ds">To +${next}: ${Math.round(refineOdds(next)*100)}%${risk?' · <span style="color:var(--warn)">drops 1 level on failure</span>':''}</div><div class="cms">${itemChip(mat,1)}${goldChip(fee)}</div></div>`+
         `<button class="btn small" data-act="refine" data-arg="${key}" ${!has||P.gold<fee?'disabled':''}>${armed?'Sure?':'Refine'}</button>`)+`</div>`;}
   }
   else if(panelKind==='storage'){
@@ -297,8 +297,9 @@ function doRefine(key){const g=findGear(key);if(!g){refineArm=null;refreshPanel(
     addLog(`Success! It is now ${itemName(e)}.`,'l-good');floatT(P.x,P.y-50,`+${next}!`,'#ffcf5a',20);
     if(next>=7)announce('refine',`${next}:${e.id}`);}
   else{sfx('refineFail');shakeUntil=now+.25;fx.push({k:'poof',x:P.x,y:P.y-10,col:'#9aa0aa',t0:now,dur:.6});
-    if(g.slot)P.eq[g.slot]=null;else P.inv.splice(g.idx,1);
-    addLog(`The refine failed. Your ${itemName(e)} shattered.`,'l-bad');floatT(P.x,P.y-50,'Shattered!','#ff8a7a',18);}
+    // (v2.3.174, user request) a failed refine no longer destroys the piece (and its sigils): it slips back one level
+    e.r=Math.max(0,next-2);
+    addLog(`The refine failed. It slipped back to ${itemName(e)}.`,'l-bad');floatT(P.x,P.y-50,'Slipped! −1','#ff8a7a',18);}
   S=computeStats();P.hp=Math.min(P.hp,S.maxhp);P.sp=Math.min(P.sp,S.maxsp);rebuildHotbar();refreshPanel();save(true);}
 function drawEquipDoll(){const c=document.getElementById('eqCv');if(!c)return;const g=c.getContext('2d');g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,c.width,c.height);
   g.setTransform(3,0,0,3,0,0);const main=ctx;ctx=g;

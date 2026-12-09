@@ -39,13 +39,13 @@ Object.assign(TH,{
   '“Tonics, steel and sturdy cloth. And I\'ll buy whatever you dragged out of the wilds.” — Ilsa':'“ยา เหล็ก และผ้าเนื้อดี แล้วข้าก็รับซื้อทุกอย่างที่เจ้าลากกลับมาจากป่า” — Ilsa',
   '“I can send you to any road you\'ve already walked. The fare depends on how far you go. And if your feet are sore, the bunks upstairs are clean.” — Tobin':'“ข้าส่งเจ้าไปยังเส้นทางที่เจ้าเคยเดินแล้วได้ทุกที่ ค่าเดินทางขึ้นกับระยะทาง และถ้าเท้าเจ้าเมื่อย เตียงชั้นบนก็สะอาดดี” — Tobin',
   "“Only the Royal Stock here: the city's own steel and finest tonics, made for those who have walked far. For the everyday things, Ilsa in Hearthvale has you covered.” — Tavi":'“ที่นี่มีแต่สินค้าหลวง เหล็กกล้าของเมืองหลวงและยาชั้นดี ทำมาเพื่อผู้ที่เดินทางมาไกล ของใช้ทั่วไปไปหาอิลซาที่ฮาร์ธเวลได้เลย” — ทาวี',
-  '"Royal forge, royal hand. I take a blade all the way to +10, and my strikes miss less than most. Still, past +4 a bad one shatters the piece."':'"เตาหลวง มือหลวง ข้าตีบวกได้ถึง +10 และพลาดน้อยกว่าใคร แต่หลัง +4 ถ้าพลาดของก็แตกได้เหมือนกัน"',
+  '"Royal forge, royal hand. I take a blade all the way to +10, and my strikes miss less than most. Past +4 a bad one knocks it back a level, but nothing breaks at my anvil."':'"เตาหลวง มือหลวง ข้าตีบวกได้ถึง +10 และพลาดน้อยกว่าใคร เกิน +4 ถ้าตีพลาดจะลดลงหนึ่งขั้น แต่ไม่มีของชิ้นไหนพังที่ทั่งของข้า"',
   '"The Royal Bank and Wenna\'s warehouse share one vault. Whatever you leave with either of us waits for you at both."':'"ธนาคารหลวงกับโกดังของเวนนาใช้ห้องนิรภัยเดียวกัน ฝากไว้ที่ใครก็รับคืนได้ทั้งสองที่"',
   'Aurel Market':'ตลาดออเรล','Sold at Aurel Market in Aurelmark for':'มีขายที่ตลาดออเรลในออเรลมาร์ก ราคา',
   'Brannoc refines up to +7. Past that, only Smith Garrow in Aurelmark has the skill.':'แบรนน็อคตีบวกได้ถึง +7 เกินกว่านั้นมีแต่ช่างตีเหล็กแกร์โรว์ในออเรลมาร์กที่ทำได้',
   '+7 is as far as Brannoc goes. Smith Garrow in Aurelmark can take it to +10.':'แบรนน็อคตีได้แค่ +7 ช่างตีเหล็กแกร์โรว์ในออเรลมาร์กตีต่อได้ถึง +10','Smith Garrow':'ช่างตีเหล็กแกร์โรว์','Banker Ivo':'นายธนาคารไอโว',
   '"Leave it with me, love. It\'ll be right here when you come back."':'"ฝากไว้กับข้าได้เลยจ้ะ กลับมาเมื่อไหร่ก็อยู่ตรงนี้"',
-  '"Bring me ore and gold and I\'ll make that blade sing. Up to +4 never fails. Past that, a bad strike shatters the piece for good."':'"เอาแร่กับโกลด์มา แล้วข้าจะทำให้ใบมีดนั่นร้องเพลง ถึง +4 ไม่มีวันพลาด เกินกว่านั้น ถ้าตีพลาดของจะแตกไปตลอดกาล"',
+  '"Bring me ore and gold and I\'ll make that blade sing. Up to +4 never fails. Past that, a bad strike knocks it back a level, but it never breaks."':'"เอาแร่กับโกลด์มา แล้วข้าจะทำให้ใบมีดนั่นร้องเพลง ถึง +4 ไม่มีวันพลาด เกินกว่านั้น ถ้าตีพลาดจะลดลงหนึ่งขั้น แต่ของไม่มีวันพัง"',
   '"Every creature you defeat, I write down. Defeat ten of a kind and I\'ll share all I know: drops, weaknesses, the lot." — Oren':'"ทุกสิ่งมีชีวิตที่เจ้าปราบ ข้าจดไว้หมด ปราบชนิดเดียวกันครบสิบตัว แล้วข้าจะบอกทุกอย่างที่รู้ ทั้งของดรอป จุดอ่อน ทุกอย่าง" — Oren',
   '"Every piece of gear can hold up to four sigils, if you trust my hand. I cut one new slot at a time. The deeper I go, the likelier the stone resists, but I never break your gear, only my fee."':'"อุปกรณ์ทุกชิ้นใส่ซิจิลได้ถึงสี่ช่อง ถ้าเจ้าไว้ใจฝีมือข้า ข้าเจียระไนเพิ่มทีละช่อง ยิ่งลึกยิ่งมีโอกาสที่หินจะต้านทาน แต่ข้าไม่เคยทำของเจ้าพัง เสียแค่ค่าจ้างเท่านั้น"',
   '"No festival right now, friend. Come back when the town is dressed up! Here\'s when they are:"':'"ตอนนี้ยังไม่มีเทศกาลนะเพื่อน กลับมาตอนเมืองประดับประดาสิ! นี่คือกำหนดการ:"',
@@ -55,6 +55,7 @@ Object.assign(TH,{
   'Rewards: ':'รางวัล: ','Then talk to':'แล้วไปคุยกับ','Talk to':'คุยกับ','Return to':'กลับไปหา',
 });
 TH_PAT.push(
+  [/^The refine failed\. It slipped back to (.+)\.$/,'ตีบวกล้มเหลว ลดลงเหลือ $1'],
   [/^"A new look for a new adventure\? Sit down, sit down\. ([\d,]+) gold and you'll walk out a new person\."$/,'"ลุคใหม่สำหรับการผจญภัยครั้งใหม่? นั่งลงเลย นั่งลงเลย $1 โกลด์ แล้วเจ้าจะเดินออกไปเป็นคนใหม่"'],
   [/^"The (.+) is on! Bring me (.+)s from the monsters you defeat and I'll make it worth your while\."$/,'"$1 เริ่มแล้ว! นำ $2 จากมอนสเตอร์ที่เจ้าปราบมาให้ข้า แล้วข้าจะตอบแทนให้คุ้มค่า"'],
   [/^“Every calling starts in the meadow\. Reach Job Level 10 and come see me\. You're at (\d+) now\.” — Corvin$/,'“ทุกอาชีพเริ่มต้นที่ทุ่งหญ้า ถึงเลเวลอาชีพ 10 แล้วมาหาข้า ตอนนี้เจ้าอยู่ที่ $1” — Corvin'],
@@ -172,7 +173,7 @@ Object.assign(TH,{
   'Sell all monster loot':'ขายของจากมอนสเตอร์ทั้งหมด','Slots: empty':'ช่อง: ว่าง','Uncommon':'ไม่ธรรมดา','Rare':'หายาก','Epic':'มหากาพย์','Legendary':'ตำนาน',
   'You have:':'คุณมี:','Refine gear with Brannoc the Smith in Hearthvale.':'ตีบวกอุปกรณ์ได้ที่ช่างตีเหล็กแบรนน็อคใน Hearthvale','head':'หัว','face':'หน้า','mouth':'ปาก','weapon':'อาวุธ','armor':'ชุดเกราะ','accessory':'เครื่องประดับ','Empty':'ว่าง','Sigil slots':'ช่องซิกิล','Use':'ใช้','Etc':'อื่นๆ',
   // smithy
-  '⚒ Forge gear from monster materials':'⚒ ตีอุปกรณ์จากวัตถุดิบมอนสเตอร์','Refine':'ตีบวก','Sure?':'แน่ใจ?','Fully refined.':'ตีบวกเต็มแล้ว','breaks on failure':'พังถ้าล้มเหลว',
+  '⚒ Forge gear from monster materials':'⚒ ตีอุปกรณ์จากวัตถุดิบมอนสเตอร์','Refine':'ตีบวก','Sure?':'แน่ใจ?','Fully refined.':'ตีบวกเต็มแล้ว','drops 1 level on failure':'ล้มเหลวจะลดลง 1 ขั้น','Slipped! −1':'พลาด! −1',
   'You have no gear to refine.':'คุณไม่มีอุปกรณ์ให้ตีบวก','You have no gear equipped. Put a piece on to refine it.':'คุณยังไม่ได้สวมอุปกรณ์ สวมใส่ก่อนแล้วค่อยตีบวก','equipped':'สวมอยู่','in bag':'ในกระเป๋า',
   // warehouse and pushcart
   'Nothing stored yet.':'ยังไม่มีของในคลัง','Take':'เอาออก','Empty.':'ว่าง',
