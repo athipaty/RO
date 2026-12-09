@@ -16,7 +16,9 @@ function pchatBadge(){const b=document.getElementById('logSay');if(!b)return;let
   if(!PCHAT.unread){if(n)n.remove();return;}if(!n){n=document.createElement('span');n.className='pcn';b.appendChild(n);}n.textContent=PCHAT.unread>9?'9+':String(PCHAT.unread);}
 // (v1.94.11) the open chat sheet keeps its tabs (All, Chat, Party, Whisper, Guild, Room) in a fixed row at the bottom,
 // just above the field, instead of floating over the messages; they go back into the log box when the chat closes
-function pchatTabsDown(){const t=document.getElementById('logTabs'),cb=document.getElementById('chatbar');if(t&&cb&&t.parentElement!==cb)cb.insertBefore(t,cb.firstChild);}
+// (v2.3.169) the tab row sits inside the chat <form> while the sheet is open: a plain <button> there is a Send button, so
+// tapping Chat or Party sent an empty message and closed the sheet. Every button in the row is made a plain button.
+function pchatTabsDown(){const t=document.getElementById('logTabs'),cb=document.getElementById('chatbar');if(t)t.querySelectorAll('button:not([type])').forEach(b=>b.type='button');if(t&&cb&&t.parentElement!==cb)cb.insertBefore(t,cb.firstChild);}
 function pchatTabsUp(){const t=document.getElementById('logTabs'),lg=document.getElementById('log');if(t&&lg&&t.parentElement!==lg)lg.insertBefore(t,lg.firstChild);}
 if(typeof openChat==='function'){const _ocPC=openChat;openChat=function(){const r=_ocPC.apply(this,arguments);
   try{if(pchatPhone()){pchatKb();pchatTabsDown();document.body.classList.add('chatopen');PCHAT.open=true;PCHAT.unread=0;pchatBadge();const lg=document.getElementById('log');if(lg)lg.scrollTop=lg.scrollHeight;}}catch(e){}return r;};}

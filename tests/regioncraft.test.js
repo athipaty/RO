@@ -43,8 +43,8 @@ module.exports = async t => {
       out.pics = new Set(RC_RECIPES.map(r => itemIconCanvas(r[0]).toDataURL())).size; out.npieces = RC_RECIPES.length;
       return out; });
     t.ok(r.sets === 35 && r.items, 'thirty-five maps each have a material, three pieces and recipe scrolls');
-    t.ok((([a, b, c]) => a === b && /^[34]+$/.test(c) && c.length === +b)(r.drops.split(/[\/ ]/)), 'every piece has its own recipe of 3-4 ingredients ' + r.drops);
-    t.ok(/rcmat_meadow/.test(r.inGround), 'a meadow elite drops Greenmoss Dew ' + r.inGround);
+    t.ok((([a, b, c]) => a === b && /^[23]+$/.test(c) && c.length === +b)(r.drops.split(/[\/ ]/)), 'every piece has its own recipe of 2-3 ingredients ' + r.drops);
+    t.ok(!/rcmat_/.test(r.inGround), 'map materials no longer drop (v2.3.169): ' + r.inGround);
     t.ok(r.known && r.saved, 'using a scroll learns the recipe for good (saved)');
     t.ok(r.tab && r.list, 'the forge has a Map Sets tab listing every set, unknown recipes locked');
     t.ok(r.enabled && r.made, 'with the recipe and materials, Brannoc forges the piece ' + r.dbg);

@@ -170,7 +170,9 @@ function getZone(id){
       return Math.round(len*(.25+.5*((h>>>0)/4294967296)));};
     const mid=clamp(gateAt('west',H),5,H-6); let y=mid; const ys=[];
     for(let x=0;x<W;x++){ys.push(y);for(let k=-1;k<=1;k++)set(x,y+k,1);
-      if(x>3&&x<W-4&&r()<.22){const ny=clamp(y+(r()<.5?-1:1),5,H-6);for(let k=-1;k<=1;k++)set(x,ny+k,1);y=ny;}}
+      // (v2.3.169) the fenced stretch by a gate to Aurelmark runs straight (r() is still drawn, so the rest of the map stays the same)
+      const fenceRun=(D.links.east==='capital'&&x>=W-16)||(D.links.west==='capital'&&x<=15);
+      if(x>3&&x<W-4&&r()<.22&&!fenceRun){const ny=clamp(y+(r()<.5?-1:1),5,H-6);for(let k=-1;k<=1;k++)set(x,ny+k,1);y=ny;}}
     // keep border solid except at portal mouths
     for(let x=0;x<W;x++){set(x,0,obst);set(x,H-1,obst);}
     for(let yy=0;yy<H;yy++){ if(Math.abs(yy-ys[0])>1)set(0,yy,obst); if(Math.abs(yy-ys[W-1])>1)set(W-1,yy,obst); }
@@ -184,6 +186,12 @@ function getZone(id){
       for(let yy=Math.min(road,ey);yy<=Math.max(road,ey);yy++)for(let k=-1;k<=1;k++)set(gx+k,yy,1);
       const py=side==='south'?H-1.5:1.5;zone.portals.push({x:(gx+.5)*TILE,y:py*TILE,to:D.links[side],side});
       if(!D.links.west)zone.spawn={x:(gx+.5)*TILE,y:(py+(side==='south'?-3:3))*TILE};}
+    // (v2.3.169, user request) the road to Aurelmark is fenced for its last twelve tiles, both sides, like the way into a city
+    {const FL=12,fen=[],put=(x,y,end)=>{if(x<1||y<1||x>=W-1||y>=H-1)return;const v=get(x,y);if(v===1||v===6||v===3||v===5)return;set(x,y,5);fen.push([x,y,end?1:0]);};
+      for(const side of ['north','south','east','west'])if(D.links[side]==='capital'){
+        if(side==='east'||side==='west')for(let i=1;i<=FL;i++){const x=side==='east'?W-1-i:i,yr=ys[x];put(x,yr-2,i===1);put(x,yr+2,i===1);}
+        else{const gx=clamp(gateAt(side,W),4,W-5),road=ys[gx];for(let i=1;i<=FL;i++){const yy=side==='north'?i:H-1-i;if(Math.abs(yy-road)<4)break;put(gx-2,yy,i===1);put(gx+2,yy,i===1);}}}
+      if(fen.length)zone.fence=fen;}
     // #34 stairs down to a dungeon: a clearing south of the road, joined to it by a path
     if(D.stairs){const sx=Math.floor(W*.62),road=ys[sx],sy=clamp(road+9,road+4,H-5);
       for(let yy=road;yy<=sy;yy++)for(let k=-1;k<=1;k++)set(sx+k,yy,1);
@@ -256,6 +264,9 @@ function renderZone(z, r){
     if(kind==='rock'&&th.rockKind)k=th.rockKind==='crag'?(R()<.5?'crag':'rock'):th.rockKind;else if(kind!=='rock'&&th.tree)k=th.tree;else if(kind==='rock')k=th2==='crypt'||th2==='arena'||th2==='keep'?'pillar':th2==='cave'?'rock':th2==='heights'||th2==='caldera'||th2==='molten'?(R()<.45?'crag':'rock'):(R()<.3?'cactus':'rock');else k=th2==='frost'?'pine':th2==='farms'&&R()<.3?'hay':'tree';
     z.objs.push({x:px+16,y:py+16,kind:k,v:Math.floor(R()*3),sc:.85+R()*.3});}
   for(const b of z.buildings){mg.fillStyle=b.roof;mg.fillRect(b.x,b.y,b.w,b.h);}
+  if(z.fence){const has=new Set(z.fence.map(f=>f[0]+','+f[1]));
+    for(const [fx,fy,end] of z.fence){const n=[];for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1],[1,1],[-1,-1],[1,-1],[-1,1]])if(has.has((fx+dx)+','+(fy+dy))&&(dx===0||dy===0||!has.has((fx+dx)+','+fy)&&!has.has(fx+','+(fy+dy))))n.push([dx,dy]);
+      z.objs.push({x:(fx+.5)*TILE,y:(fy+.5)*TILE,kind:'fence',n,end,v:0,sc:1});}}
   for(const s of z.signs||[])z.objs.push({x:s.x*TILE,y:s.y*TILE,kind:'dsign',name:s.name,v:0,sc:1});
   if(z.D.theme==='keep'){const [cx,cy]=KEEP_C;z.objs=z.objs.filter(o=>!(Math.abs(o.x-(cx*TILE+16))<1&&Math.abs(o.y-(cy*TILE+16))<1));z.objs.push({x:(cx+.5)*TILE,y:(cy+.5)*TILE,kind:'crystal',v:0,sc:1});}
   z.img=c; z.mini=mini;

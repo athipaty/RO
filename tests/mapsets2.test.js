@@ -13,7 +13,7 @@ module.exports = async t => {
       const ids = NEW.flatMap(id => ['rcmat_' + id, ...['h', 's', 'a'].flatMap(p => ['rc_' + id + '_' + p, 'rcp_rc_' + id + '_' + p])]);
       out.items = ids.every(id => ITEMS[id]); out.allPics = new Set(ids.map(pic)).size; out.n = ids.length; out.pics = new Set(NEW.flatMap(id => ['h', 's', 'a'].map(p => pic('rc_' + id + '_' + p)))).size;
       // levels go up, and every piece needs its map's material
-      out.lv = NEW.map(id => ITEMS['rc_' + id + '_h'].lv).join(','); out.mat = NEW.every(id => ['h', 's', 'a'].every(p => RC_PIECE['rc_' + id + '_' + p].r[2]['rcmat_' + id] > 0));
+      out.lv = NEW.map(id => ITEMS['rc_' + id + '_h'].lv).join(','); out.mat = NEW.every(id => ['h', 's', 'a'].every(p => { const m = RC_PIECE['rc_' + id + '_' + p].r[2]; return !m['rcmat_' + id] && Object.keys(m).length >= 2; }));
       const wear = id => { P.eq = {}; for (const [p, slot] of [['h', 'head'], ['s', 'shoes'], ['a', 'accessory']]) P.eq[slot] = { id: 'rc_' + id + '_' + p, uid: Math.random(), s: [null] }; S = computeStats(); };
       const off = () => { P.eq = {}; S = computeStats(); };
       out.worn = (wear('crypt'), rcWorn('crypt'));
@@ -38,7 +38,7 @@ module.exports = async t => {
       return out; });
     t.ok(r.have && r.zones, 'six more maps have a set: Cinder Crypt, Mirelight Fen, Sunken Grotto, Skyreach Glacier, Cinderpeak Caldera (with Molten Depths), Starfall Expanse');
     t.ok(r.items && r.pics === 18 && r.allPics === r.n, `every new piece, material and recipe scroll has its own picture (${r.allPics}/${r.n})`);
-    t.ok(r.lv === '38,58,62,68,86,93' && r.mat, `they cover the higher levels (${r.lv}) and each piece needs its map's material`);
+    t.ok(r.lv === '38,58,62,68,86,93' && r.mat, `they cover the higher levels (${r.lv}) and each piece is made from the map's everyday drops (no map material, v2.3.169)`);
     t.ok(r.worn === 3, 'all three pieces count as the set');
     t.ok(r.soul, 'Soul Harvest: a kill gives SP back');
     t.ok(r.star[1] > r.star[0], `Falling Star: a kill raises ATK (${r.star.join(' → ')})`);

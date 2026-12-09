@@ -170,15 +170,19 @@ function rcZoneDrops(s){const c={};for(const z of s.zones)for(const [mid] of ((Z
   for(const [d] of m.drops||[])if(ITEMS[d]&&ITEMS[d].type==='etc'&&!ITEMS[d].keep&&!/^rcmat_/.test(d))c[d]=(c[d]||0)+1;}
   return Object.entries(c).sort((a,b)=>b[1]-a[1]).map(e=>e[0]).slice(0,2);}
 for(const s of RC_SETS){for(const z of s.zones)RC_ZONE[z]=s;
-  ITEMS[rcMat(s)]={name:s.mat[0],type:'etc',price:Math.round(20+s.lv*3),col:s.mat[2],g:s.mat[3],w:1,keep:true,
-    desc:rcT(`A material found only in ${[...new Set(s.zones.map(z=>(ZONES[z]&&ZONES[z].name||z).replace(/ B\d$/,'')))].join(', ')}. Brannoc forges it into that map's set (Forge → Map Sets). Never sold by "Sell all loot".`,`วัตถุดิบ ${s.mat[1]} พบได้เฉพาะใน ${[...new Set(s.zones.map(z=>(ZONES[z]&&ZONES[z].name||z).replace(/ B\d$/,'')))].join(', ')} ให้บรานน็อคตีเป็นชุดของแผนที่นั้น (ตีเหล็ก → ชุดประจำแผนที่) ไม่ถูกขายด้วย "ขายของดรอปทั้งหมด"`)};
+  ITEMS[rcMat(s)]={name:s.mat[0],type:'etc',price:Math.round(20+s.lv*3),col:s.mat[2],g:s.mat[3],w:1,keep:false,rcOld:true,
+    desc:rcT(`No longer needed: Map Sets are made from the map's everyday drops now. Sell it at any shop.`,`ไม่ต้องใช้แล้ว: ชุดประจำแผนที่ทำจากของดรอปทั่วไปของแผนที่แทน ขายที่ร้านไหนก็ได้`),
+    _desc:rcT(`A material found only in ${[...new Set(s.zones.map(z=>(ZONES[z]&&ZONES[z].name||z).replace(/ B\d$/,'')))].join(', ')}. Brannoc forges it into that map's set (Forge → Map Sets). Never sold by "Sell all loot".`,`วัตถุดิบ ${s.mat[1]} พบได้เฉพาะใน ${[...new Set(s.zones.map(z=>(ZONES[z]&&ZONES[z].name||z).replace(/ B\d$/,'')))].join(', ')} ให้บรานน็อคตีเป็นชุดของแผนที่นั้น (ตีเหล็ก → ชุดประจำแผนที่) ไม่ถูกขายด้วย "ขายของดรอปทั้งหมด"`)};
   const drops=rcZoneDrops(s);
   s.pieces.forEach((p,i)=>{const pid=rcPid(s,p),st=p[3];
     ITEMS[pid]={name:p[1],type:p[2],def:st.def||0,b:{...st.b},price:s.lv*250,lv:s.lv,slots:1,col:s.mat[2],g:p[2]==='head'?'^':p[2]==='shoes'?'⌐':'O',craft:true,rcSet:s.id};
     ITEMS[rcScroll(pid)]={name:'Recipe: '+p[1],type:'use',price:s.lv*60,col:'#e8d8a8',g:'📜',rcLearn:pid,desc:rcT(`Use to learn how to forge ${p[1]} (${s.mat[0]} set). Brannoc can then make it any time (Forge → Map Sets).`,`ใช้เพื่อเรียนรู้วิธีตีเหล็ก ${p[1]} (ชุด ${s.mat[1]}) จากนั้นบรานน็อคตีให้ได้ทุกเมื่อ (ตีเหล็ก → ชุดประจำแผนที่)`)};
     // (v2.3.97, user request) every piece has its own recipe, and more of each
-    const own=(RC_MATS[pid]||[]).filter(([id])=>ITEMS[id]);const mats={[rcMat(s)]:(RC_MATN[s.id]||8)+i*2};
-    if(own.length)for(const [id,k] of own)mats[id]=k;else drops.forEach((d,k)=>mats[d]=k?6:9);
+    const own=(RC_MATS[pid]||[]).filter(([id])=>ITEMS[id]);const mats={};
+    // (v2.3.169, user request) no map material any more: it only filled the bag and could not be sold. The piece takes
+    // half as many again of the map's everyday drops instead (the smith's Glintstone stays as it was)
+    const more=k=>Math.ceil(k*1.5);
+    if(own.length)for(const [id,k] of own)mats[id]=id==='glintstone'?k:more(k);else drops.forEach((d,k)=>mats[d]=more(k?6:9));
     const r=[pid,1,mats,s.lv*(150+i*40)];RC_RECIPES.push(r);RC_PIECE[pid]={set:s,r};});}
 
 /* ---- what you know ---- */
@@ -194,7 +198,6 @@ const rcKnown=pid=>!!(P&&P.rcKnown&&P.rcKnown[pid]);
 /* ---- drops: the map's material and its recipe scrolls ---- */
 {const _kmRC=killMob;killMob=function(m){const mine=m&&!m.dead&&(m.myDmg||0)>0&&!m.pvp&&!m.arena,s=RC_ZONE[zoneId],d=m&&m.d;const r=_kmRC.apply(this,arguments);
   if(mine&&s&&d&&P)try{const boss=!!d.boss,elite=!!d.elite;
-    const nMat=boss?6:elite?3:Math.random()<.1?1:0;for(let i=0;i<nMat;i++)dropLoot(m,rcMat(s));
     if(Math.random()<(boss?.6:elite?.2:.003)){const all=s.pieces.map(p=>rcPid(s,p)),fresh=all.filter(pid=>!rcKnown(pid)&&!invFind(rcScroll(pid)));
       const pick=(fresh.length?fresh:all)[Math.floor(Math.random()*(fresh.length?fresh:all).length)];dropLoot(m,rcScroll(pick),{rare:true});
       if(typeof floatT==='function')floatT(m.x,m.y-40,rcT('Recipe!','สูตร!'),'#ffe27a',15);}
@@ -230,7 +233,7 @@ function rcSetHtml(s,ro){const worn=rcWorn(s.id),zn=[...new Set(s.zones.map(z=>(
   return h;}
 {const _pc=PANELS.craft;PANELS.craft=()=>{
   if(CRAFT.tab!=='region'){let h=_pc();return h.replace(/(data-act="crafttab" data-arg="forge">[^<]*<\/button>)/,`$1<button class="btn small" role="tab" aria-selected="false" data-act="crafttab" data-arg="region">${rcT('Map Sets','ชุดประจำแผนที่')}</button>`);}
-  let h=`<h2>${rcT('Map Sets','ชุดประจำแผนที่')}</h2><div class="sub">${rcT('Gear from each map, made from that map\'s material. Buy each recipe from Brannoc, or find its scroll on its elites and bosses; wear the whole set for its special power.','อุปกรณ์จากแต่ละแผนที่ ทำจากวัตถุดิบของแผนที่นั้น ซื้อสูตรจากบรานน็อค หรือหาม้วนสูตรจากอีลีทและบอส สวมครบชุดเพื่อรับพลังพิเศษ')} ${rcT('You have','คุณมี')} ${fmt(P.gold)} gold.</div>`;
+  let h=`<h2>${rcT('Map Sets','ชุดประจำแผนที่')}</h2><div class="sub">${rcT('Gear from each map, made from what that map\'s monsters drop. Buy each recipe from Brannoc, or find its scroll on its elites and bosses; wear the whole set for its special power.','อุปกรณ์จากแต่ละแผนที่ ทำจากของดรอปของมอนสเตอร์ในแผนที่นั้น ซื้อสูตรจากบรานน็อค หรือหาม้วนสูตรจากอีลีทและบอส สวมครบชุดเพื่อรับพลังพิเศษ')} ${rcT('You have','คุณมี')} ${fmt(P.gold)} gold.</div>`;
   h+=`<div class="tabs" role="tablist">`+[['brew',rcT('Brewing','ปรุงยา')],['forge',rcT('Forge','ตีเหล็ก')],['region',rcT('Map Sets','ชุดประจำแผนที่')]].map(([k,l])=>`<button class="btn small ${CRAFT.tab===k?'on':''}" role="tab" aria-selected="${CRAFT.tab===k}" data-act="crafttab" data-arg="${k}">${l}</button>`).join('')+`</div>`;
   if(!rcAtSmith())h+=`<div class="arbox">${rcT('You can look here, but forging needs Brannoc\'s anvil at the Smithy in Hearthvale.','ดูได้จากตรงนี้ แต่การตีเหล็กต้องทำที่ทั่งของบรานน็อคในโรงตีเหล็ก Hearthvale')}</div>`;
   // (v2.3.153, user request) the sets you are closest to forging come first, judged by what is in your bag
@@ -239,7 +242,7 @@ function rcSetHtml(s,ro){const worn=rcWorn(s.id),zn=[...new Set(s.zones.map(z=>(
   let list=RC_SETS.map(s=>({s,r:rcReady(s)}));
   if(RCUI.sort==='have')list=list.filter(x=>x.r.best>0);
   if(RCUI.sort!=='lv')list.sort((a,b)=>b.r.ready-a.r.ready||b.r.best-a.r.best||a.s.lv-b.s.lv);
-  if(!list.length)return h+`<p class="muted">${rcT('Nothing in your bag fits a map set yet. Hunt a map for its material, then look again.','ยังไม่มีของในกระเป๋าที่ใช้ทำชุดประจำแผนที่ได้ ไปล่าวัตถุดิบในแผนที่ก่อนแล้วกลับมาดูใหม่')}</p>`;
+  if(!list.length)return h+`<p class="muted">${rcT('Nothing in your bag fits a map set yet. Hunt monsters on a map for their drops, then look again.','ยังไม่มีของในกระเป๋าที่ใช้ทำชุดประจำแผนที่ได้ ไปล่ามอนสเตอร์ในแผนที่ก่อนแล้วกลับมาดูใหม่')}</p>`;
   return h+list.map(x=>rcSetHtml(x.s)).join('');};}
 // how close each set is: for each piece, the share of its materials in your bag (gold left out); the set's best piece
 const RCUI={sort:'ready'};
@@ -404,10 +407,10 @@ PANEL_ACTS.rcopen=()=>{CRAFT.tab='region';openPanel('craft');};
 // 2) a one-time tip the first time you pick up a map material or a recipe scroll
 if(typeof SAVE_EXTRA!=='undefined')SAVE_EXTRA.push('rcTip');
 {const _giRC=giveItem;giveItem=function(id){const r=_giRC.apply(this,arguments);
-  try{if(P&&!P.rcTip&&/^rc(mat|p)_/.test(id)){P.rcTip=1;const s=RC_SETS.find(x=>id==='rcmat_'+x.id||id.startsWith('rcp_rc_'+x.id+'_'));
+  try{if(P&&!P.rcTip&&/^rcp_/.test(id)){P.rcTip=1;const s=RC_SETS.find(x=>id==='rcmat_'+x.id||id.startsWith('rcp_rc_'+x.id+'_'));
     addLog(rcT(`★ New: ${ITEMS[id].name} is for a Map Set! Take it to Brannoc at the Smithy → "📜 Map Sets": he sells the recipes and forges the pieces (or type /craft to look). The Library has the full list too.`,
       `★ ใหม่: ${ITEMS[id].name} ใช้ทำชุดประจำแผนที่! นำไปให้บรานน็อคที่โรงตีเหล็ก → "📜 ชุดประจำแผนที่": เขาขายสูตรและตีชิ้นส่วนให้ (หรือพิมพ์ /craft เพื่อดู) ห้องสมุดก็มีรายการทั้งหมด`),'l-rare');
-    floatT(P.x,P.y-60,rcT('Map Set material!','วัตถุดิบชุดประจำแผนที่!'),s?s.mat[2]:'#ffe27a',15);
+    floatT(P.x,P.y-60,rcT('Map Set recipe!','สูตรชุดประจำแผนที่!'),s?s.mat[2]:'#ffe27a',15);
     if(typeof save==='function')save();}}catch(e){}return r;};}
 // 3) a Map Sets page in the Library, next to the Sigil Codex and Equipment
 {const _lib=PANELS.library;PANELS.library=()=>{
@@ -416,7 +419,7 @@ if(typeof SAVE_EXTRA!=='undefined')SAVE_EXTRA.push('rcTip');
   if(CODEX.tab!=='rcsets')return _lib().replace(/(data-act="cxtab" data-arg="gear">[^<]*<\/button>)/,'$1'+tab);
   CODEX.tab='beast';let h=_lib();CODEX.tab='rcsets';
   h=h.replace(/<div class="say">[\s\S]*?<\/div>/,say).replace(/(<div class="tabs cxtabs"[\s\S]*?data-arg="gear">[^<]*<\/button>)[\s\S]*$/,'$1'+tab+'</div>').replace(/aria-selected="true"([^>]*data-arg="beast")/,'aria-selected="false"$1').replace(/class="btn small on"([^>]*data-arg="beast")/,'class="btn small"$1');
-  return h+`<div class="sub">${rcT('Every map set: where its material and recipe scrolls drop, what each piece needs, and the set powers. Brannoc sells the recipes and forges the pieces at the Smithy.','ชุดประจำแผนที่ทั้งหมด: วัตถุดิบและม้วนสูตรดรอปที่ไหน แต่ละชิ้นใช้อะไร และพลังของชุด บรานน็อคขายสูตรและตีให้ที่โรงตีเหล็ก')}</div>`+
+  return h+`<div class="sub">${rcT('Every map set: where its recipe scrolls drop, what each piece needs, and the set powers. Brannoc sells the recipes and forges the pieces at the Smithy.','ชุดประจำแผนที่ทั้งหมด: ม้วนสูตรดรอปที่ไหน แต่ละชิ้นใช้อะไร และพลังของชุด บรานน็อคขายสูตรและตีให้ที่โรงตีเหล็ก')}</div>`+
     RC_SETS.map(s=>rcSetHtml(s,true)).join('')+`<div class="tbtns" style="margin:8px 0"><button class="btn small" data-act="rcopen">${rcT('Open Forge → Map Sets','เปิด ตีเหล็ก → ชุดประจำแผนที่')}</button></div>`;};}
 {const _cxt=PANEL_ACTS.cxtab;PANEL_ACTS.cxtab=v=>{if(v==='rcsets'){CODEX.tab='rcsets';saveCodex();sfx('click');refreshPanel();panel.scrollTop=0;return;}return _cxt(v);};}
 

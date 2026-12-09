@@ -54,6 +54,19 @@ function sprite(theme,kind,v){const key=theme+kind+v;if(SPR[key])return SPR[key]
     g.fillStyle=th.rock[0];g.fillRect(ax-15,ay-82,30,10);g.fillStyle='rgba(255,120,40,.25)';g.fillRect(ax-11,ay-20,22,10);
     if(v===0){g.fillStyle='rgba(0,0,0,.4)';g.beginPath();g.moveTo(ax+4,ay-70);g.lineTo(ax-2,ay-50);g.lineTo(ax+3,ay-40);g.lineWidth=1.5;g.strokeStyle='rgba(0,0,0,.45)';g.stroke();}}
   SPR[key]={c,ax,ay};return SPR[key];}
+// (v2.3.169) a wooden fence post with rails half way to each fence tile beside it (the road to Aurelmark)
+function drawFence(o){const p=proj(o.x,o.y),hs=TILE/2;ctx.save();ctx.lineCap='round';
+  for(const [dx,dy] of o.n){const q=proj(o.x+dx*hs,o.y+dy*hs);
+    for(const h of [8,17]){ctx.strokeStyle='#4e321b';ctx.lineWidth=4.5;ctx.beginPath();ctx.moveTo(p.x,p.y-h);ctx.lineTo(q.x,q.y-h);ctx.stroke();
+      ctx.strokeStyle='#b07c46';ctx.lineWidth=2.2;ctx.beginPath();ctx.moveTo(p.x,p.y-h-.8);ctx.lineTo(q.x,q.y-h-.8);ctx.stroke();}}
+  const ph=o.end?34:23,pw=o.end?4.5:3;
+  ctx.fillStyle='rgba(0,0,0,.18)';ctx.beginPath();ctx.ellipse(p.x,p.y,pw+3,(pw+3)/2,0,0,7);ctx.fill();
+  ctx.fillStyle='#5e3c20';ctx.fillRect(p.x-pw,p.y-ph,pw*2,ph);ctx.fillStyle='#8a5a30';ctx.fillRect(p.x-pw,p.y-ph,pw,ph);
+  ctx.fillStyle='#c4925a';ctx.beginPath();ctx.moveTo(p.x-pw,p.y-ph);ctx.lineTo(p.x,p.y-ph-pw);ctx.lineTo(p.x+pw,p.y-ph);ctx.closePath();ctx.fill();
+  if(o.end){const ly=p.y-ph-pw-7,f=.75+Math.sin(now*3+o.x)*.12;ctx.fillStyle='#2e2a26';ctx.fillRect(p.x-4,ly-6,8,9);
+    ctx.save();ctx.shadowColor='#ffcf6a';ctx.shadowBlur=14;ctx.globalAlpha=f;ctx.fillStyle='#ffd37a';ctx.fillRect(p.x-2.5,ly-4.5,5,6);ctx.restore();
+    ctx.fillStyle='#2e2a26';ctx.beginPath();ctx.moveTo(p.x-5,ly-6);ctx.lineTo(p.x,ly-10);ctx.lineTo(p.x+5,ly-6);ctx.closePath();ctx.fill();}
+  ctx.restore();}
 function drawObj(o){
   if(o.kind==='crystal'){const p=proj(o.x,o.y),col=typeof keepColour==='function'?keepColour():'#ff9a3a',b=Math.sin(now*2)*3,r=KEEP_R*TILE;
     ctx.save();ctx.globalAlpha=.55+Math.sin(now*3)*.15;ctx.strokeStyle=col;ctx.lineWidth=3;ctx.setLineDash([10,8]);ctx.lineDashOffset=-now*20;
@@ -68,6 +81,7 @@ function drawObj(o){
     const name=typeof keepLabel==='function'?keepLabel():'';if(name)label(name,p.x,p.y-100+b,col,13);
     return;}
   if(o.kind==='dsign'){drawDistrictSign(o);return;}
+  if(o.kind==='fence'){drawFence(o);return;}
   if(o.kind==='fountain'){const p=proj(o.x,o.y);
     ctx.fillStyle='#cfc6b4';ctx.fillRect(p.x-8,p.y-40,16,40);ctx.fillStyle='#e8e0d0';ctx.beginPath();ctx.ellipse(p.x,p.y-40,16,6,0,0,7);ctx.fill();
     ctx.fillStyle='#bfe0f0';ctx.beginPath();ctx.ellipse(p.x,p.y-41,11,4,0,0,7);ctx.fill();

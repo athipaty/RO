@@ -11,7 +11,7 @@ module.exports = async t => {
       openPanel('craft'); PANEL_ACTS.crafttab('region'); await sleep(50);
       const buy = pan().querySelector('[data-act="rcbuy"][data-arg="rc_woods_h"]'); out.buyBtn = !!buy && !buy.disabled; out.price = rcRecipePrice('rc_woods_h');
       // the materials show even before you know the recipe
-      out.needShown = !!pan().querySelector('.craftrow [data-item="rcmat_woods"]');
+      out.needShown = !!pan().querySelector('.craftrow [data-item="' + Object.keys(RC_PIECE.rc_woods_h.r[2])[0] + '"]');
       const g0 = P.gold; PANEL_ACTS.rcbuy('rc_woods_h'); out.bought = [rcKnown('rc_woods_h'), g0 - P.gold]; await sleep(50); // measured at once: nothing else can change the gold in between
       // now a Forge button (the bug: sets after the first had none)
       for (const [id, k] of Object.entries(RC_PIECE.rc_woods_h.r[2])) giveItem(id, k);
