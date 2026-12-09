@@ -1,1 +1,1 @@
-86 passed, 0 failed · 12 files in 1.0 min
+34 passed, 0 failed · 4 files in 0.4 min

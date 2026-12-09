@@ -108,3 +108,24 @@ PANEL_ACTS.setgoal=()=>{SETS.goal=!goalOn();saveSets();goalChip();refreshPanel()
 if(typeof TH!=='undefined')Object.assign(TH,{'Goal arrow':'ลูกศรนำทาง','A chip under the map with what to do next, and an arrow pointing the way':'ป้ายใต้แผนที่บอกสิ่งที่ต้องทำต่อ และลูกศรชี้ทาง',
   'Goal arrow on or off':'เปิดหรือปิดลูกศรนำทาง','Choose your calling with Corvin':'เลือกอาชีพกับคอร์วิน','Corvin has a trial for you':'คอร์วินมีบททดสอบให้คุณ','Trial done: choose your calling':'บททดสอบสำเร็จ: เลือกอาชีพ'});
 if(typeof TH_PAT!=='undefined')TH_PAT.unshift([/^ · via (.+)$/,' · ผ่าน $1'],[/^ · (\d+) m$/,' · $1 ม.'],[/^Go to (.+)$/,'ไปที่ $1'],[/^(.+) has a quest$/,(m,a)=>`${typeof NPC_TH!=='undefined'&&NPC_TH[a]||a} มีเควสให้`],[/^Contract: (.+) (\d+)\/(\d+)$/,'สัญญา: $1 $2/$3']);
+
+/* ---- (v2.3.166, user request) phone held sideways: the quest line sits centred at the top, on one line ----
+   It used to start at 42% of the width (so it looked off to the right) and the "via ..." part was pushed onto lines
+   of its own. Now it measures the free strip between the status box and the round buttons, keeps the whole text on
+   one line (a long quest name is cut with "..."), and centres itself in the screen as far as that strip allows. */
+{const _gpp=goalPlacePhone;goalPlacePhone=function(el){
+  const side=document.body.classList.contains('touchui')&&innerWidth>innerHeight,mEl=document.getElementById('menuBtn');
+  if(!side||!mEl||!mEl.parentElement||mEl.parentElement.id!=='menuR'){el.classList.remove('gline');return _gpp.apply(this,arguments);}
+  el.classList.remove('gcol');el.classList.add('gline');if(el.style.width)el.style.width='';if(el.style.right)el.style.right='';
+  const T=12,H=34,mid=innerWidth/2;let L=8,R=innerWidth-8;
+  for(const e of document.querySelectorAll(GOAL_OBST+',#menuR>*,#minibox')){if(!e.getClientRects().length||e.closest('#panel'))continue;const s=getComputedStyle(e);if(s.visibility==='hidden'||+s.opacity===0)continue;
+    const r=e.getBoundingClientRect();if(r.width<3||r.height<3||r.top>=T+H||r.bottom<=T)continue;
+    if(r.left+r.width/2<mid)L=Math.max(L,r.right+8);else R=Math.min(R,r.left-8);}
+  const room=R-L;if(room<130){el.classList.remove('gline');return _gpp.apply(this,arguments);}
+  el.style.maxWidth='none';el.style.left='0px';el.style.top=T+'px';const want=Math.ceil(el.getBoundingClientRect().width);
+  const w=Math.min(want,room),left=Math.round(Math.min(R-w,Math.max(L,mid-w/2)));
+  el.style.maxWidth=Math.floor(room)+'px';el.style.width=w+'px';el.style.left=left+'px';};}
+{const st=document.createElement('style');st.textContent=`
+body.touchui #goalChip.gline{flex-wrap:nowrap!important;max-height:34px!important;align-items:center!important;border-radius:999px!important;box-sizing:border-box;white-space:nowrap}
+body.touchui #goalChip.gline .gt{white-space:nowrap!important;overflow:hidden;text-overflow:ellipsis;flex:0 1 auto!important;min-width:40px;line-height:1.2}
+body.touchui #goalChip.gline .gw{white-space:nowrap!important;flex:0 0 auto!important;max-width:none!important;overflow:visible!important;padding-left:0!important;font-size:11px!important}`;document.head.appendChild(st);}
