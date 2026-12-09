@@ -5,12 +5,13 @@ module.exports = async t => {
   const A = await player('Smithy', newRoom(), { server: 'http://127.0.0.1:9' });
   try {
     await wait(2000);
-    const r = await A.ev(() => {
+    const r = await A.ev(async () => {
+      const sleep = ms => new Promise(r => setTimeout(r, ms));
       const heard = [], real = sfx, rnd = Math.random; sfx = n => { heard.push(n); };
       const setup = lv => { P.eq.weapon = { id: 'sword', uid: 7001 + lv, s: [], r: lv }; giveItem(refineMat('sword'), 5); P.gold = 1e7; refineArm = null; };
-      setup(0); Math.random = () => 0; doRefine('eq:weapon'); const ok = heard.slice(); heard.length = 0;
+      setup(0); Math.random = () => 0; doRefine('eq:weapon'); await sleep(3400); const ok = heard.slice(); heard.length = 0;
       // a risky refine asks twice, then fails
-      let lv = 0; while (refineOdds(lv + 1) >= 1) lv++; setup(lv); Math.random = () => .9999; doRefine('eq:weapon'); doRefine('eq:weapon'); const bad = heard.slice();
+      let lv = 0; while (refineOdds(lv + 1) >= 1) lv++; setup(lv); Math.random = () => .9999; doRefine('eq:weapon'); doRefine('eq:weapon'); await sleep(3400); const bad = heard.slice();
       Math.random = rnd; sfx = real;
       // the sounds themselves play without errors
       let err = null; try { if (typeof audioInit === 'function') audioInit(); sfx('refineOk'); sfx('refineFail'); } catch (e) { err = e.message; }

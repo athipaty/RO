@@ -10,7 +10,7 @@ module.exports = async t => {
       const e = { id: wid, uid: 9901, s: Array(ITEMS[wid].slots).fill(null), r: 6 }; e.s[0] = 'hopper_sig'; P.eq.weapon = e;
       giveItem(refineMat(wid), 5); openPanel('smith'); await sleep(50);
       out.warn = /drops 1 level on failure/.test(document.getElementById('panel').textContent);
-      const real = Math.random; Math.random = () => 0.999; doRefine('eq:weapon'); doRefine('eq:weapon'); Math.random = real;
+      const real = Math.random; Math.random = () => 0.999; doRefine('eq:weapon'); doRefine('eq:weapon'); Math.random = real; await sleep(2300);
       out.still = P.eq.weapon === e; out.r = e.r; out.sig = e.s[0];
       out.log = [...document.querySelectorAll('#log div')].map(d => d.textContent).filter(x => /refine failed/.test(x)).pop();
       return out; });

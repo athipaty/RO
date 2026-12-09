@@ -10,21 +10,21 @@ module.exports = async t => {
 
     // ---- #18 refining: +1..+4 always succeed and raise ATK
     const safe = await g.ev(() => { P.gold = 100000; giveItem('emberore', 10); S = computeStats(); const atk0 = S.atk; openPanel('smith');
-      for (let i = 0; i < 4; i++) doRefine('eq:weapon');
+      for (let i = 0; i < 4; i++) (RSHOW.on = null, doRefine('eq:weapon'));
       S = computeStats(); return { r: P.eq.weapon.r, atk0, atk: S.atk, ore: invFind('emberore').n, gold: P.gold }; });
     t.ok(safe.r === 4, 'refining to +4 never fails');
     t.ok(safe.atk > safe.atk0, `refining raises ATK (${safe.atk0} → ${safe.atk})`);
     t.ok(safe.ore === 6 && safe.gold === 100000 - (200 + 400 + 600 + 800), 'each refine uses one ore and the right gold fee');
 
     // risky refine asks twice, success at +5
-    const risky = await g.ev(() => { const real = Math.random; Math.random = () => 0; doRefine('eq:weapon'); const asked = refineArm === 'eq:weapon' && P.eq.weapon.r === 4;
+    const risky = await g.ev(() => { openPanel('smith'); const real = Math.random; Math.random = () => 0; (RSHOW.on = null, doRefine('eq:weapon')); const asked = refineArm === 'eq:weapon' && P.eq.weapon.r === 4;
       const btn = [...panel.querySelectorAll('[data-act="refine"]')].find(b => b.dataset.arg === 'eq:weapon'); const label = btn && btn.textContent;
-      doRefine('eq:weapon'); const r5 = P.eq.weapon.r; Math.random = real; return { asked, label, r5 }; });
+      (RSHOW.on = null, doRefine('eq:weapon')); const r5 = P.eq.weapon.r; Math.random = real; return { asked, label, r5 }; });
     t.ok(risky.asked && risky.label === 'Sure?', 'a risky refine (+5 and up) asks for a second click');
     t.ok(risky.r5 === 5, 'a successful +5 refine raises the item to +5');
 
     // failure shatters the item
-    const fail = await g.ev(() => { const real = Math.random; Math.random = () => 0.999; refineArm = 'eq:weapon'; doRefine('eq:weapon'); Math.random = real;
+    const fail = await g.ev(() => { const real = Math.random; Math.random = () => 0.999; refineArm = 'eq:weapon'; (RSHOW.on = null, doRefine('eq:weapon')); Math.random = real; rsReveal(RSHOW.on); // (v2.3.176) the log line comes with the reveal
       return { gone: !!P.eq.weapon && P.eq.weapon.r === 4, log: document.getElementById('log').textContent.includes('slipped back') }; });
     t.ok(fail.gone && fail.log, 'a failed risky refine (+5) slips the item back to +4 (v2.3.174: it no longer shatters)');
 
