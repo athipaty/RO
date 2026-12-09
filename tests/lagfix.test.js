@@ -23,10 +23,10 @@ module.exports = async t => {
     });
     t.ok(ex.skip || (ex.went > 40 && ex.went < 75), 'a walking monster keeps walking while the next server update is late (moved ' + ex.went + ' px, the last update said 10) ' + JSON.stringify(ex));
     t.ok(ex.skip || ex.still < 3, 'a monster standing still stays put');
-    const lm = await g.ev(async () => { SETS.lagMeter = false; openPanel('settings'); const btn = panel.querySelector('[data-act="setlag"]'); btn.click(); await new Promise(r => setTimeout(r, 600));
-      const el = document.getElementById('lagMeter'), on = !!el && !el.hidden && /fps/.test(el.textContent) && /upd/.test(el.textContent);
-      panel.querySelector('[data-act="setlag"]').click(); await new Promise(r => setTimeout(r, 400)); const off = el.hidden; closePanel(); return { on, off, txt: el.textContent }; });
-    t.ok(lm.on && lm.off, 'Settings → Lag meter shows fps, ping and update age at the top, and hides again ' + JSON.stringify(lm));
+    // (v2.3.151, user request) the Lag meter was removed: it covered the screen on phones
+    const lm = await g.ev(async () => { SETS.lagMeter = true; openPanel('settings'); await new Promise(r => setTimeout(r, 600));
+      const r = { btn: !!panel.querySelector('[data-act="setlag"]'), shown: !!document.getElementById('lagMeter') }; closePanel(); return r; });
+    t.ok(!lm.btn && !lm.shown, 'there is no Lag meter any more, even for a player who had it on ' + JSON.stringify(lm));
     t.ok(g.page.errors.length === 0, 'no script errors' + g.page.errors.map(e => ': ' + e).join(''));
   } finally { await g.close(); }
 };

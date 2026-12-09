@@ -25,7 +25,7 @@ PANELS.settings=()=>{let h=`<h2>Settings</h2><div class="sub">Saved in this brow
     `<div class="setrow"><div class="grow"><div class="nm">Auto-hunt collects drops</div><div class="ds">Off: only equipment, sigils and boss drops are collected; materials, tonics and gold are left (also the Loot button)</div></div>${toggle('setautoloot',!P||P.autoLoot!==false,'Auto-hunt collects drops on or off')}</div>`+
     `<div class="setrow"><div class="grow"><div class="nm">Performance mode</div><div class="ds">Draws at lower resolution: smoother on slower phones. Switches on by itself if the game runs slowly</div></div>${toggle('setlite',!!SETS.lite,'Performance mode on or off')}</div>`+
     (window.PWR_PHONE?`<div class="setrow"><div class="grow"><div class="nm">Battery saver</div><div class="ds">Up to 60 frames a second, 30 while nothing is going on, and a little lower resolution. Off: the full speed of your screen (uses more battery)</div></div>${toggle('setbattery',SETS.battery!==false,'Battery saver on or off')}</div>`:'')+
-    `<div class="setrow"><div class="grow"><div class="nm">Lag meter</div><div class="ds">A small readout at the top: frames per second, ping, and how long since the server's last update. Use it to see whether lag comes from the phone or the connection</div></div>${toggle('setlag',!!SETS.lagMeter,'Lag meter on or off')}</div></div>`;
+    `</div>`; // (v2.3.151, user request) the Lag meter is gone: it covered the screen on phones
   if(!document.body.classList.contains('touchui'))h+=`<h3>Mouse</h3><div class="dv keylist">`+[['Click / tap','walk, attack, talk, pick up'],['Shift + click','attack in place'],['Right-click monster','monster info'],['Drag a window title','move the window'],['Esc','close · H help'],['⊞ beside the hotbar','extra rows: Alt+1–8 row 2, F1–F8 row 3']].map(([k,v])=>`<div><span>${k}</span><span>${v}</span></div>`).join('')+`</div>`;
   if(typeof keybindHtml==='function'&&!document.body.classList.contains('touchui'))h+=keybindHtml(); // (v1.66.3) no mouse or keys on a phone
   h+=`<div class="tbtns" style="justify-content:flex-start;margin-top:12px"><button class="btn small" data-act="sethelp">Open help</button><button class="btn small" data-act="setswitch">Switch character</button></div>`;
@@ -39,7 +39,7 @@ PANEL_ACTS.setfightui=()=>{SETS.fightUi=SETS.fightUi===false;saveSets();refreshP
 function targetBoxOn(){return SETS.targetBox===true||(SETS.targetBox===undefined&&!document.body.classList.contains('touchui'));}
 PANEL_ACTS.settarget=()=>{SETS.targetBox=!targetBoxOn();saveSets();refreshPanel();};
 PANEL_ACTS.setautoloot=()=>{if(P)setAutoLoot(P.autoLoot===false,true);};
-PANEL_ACTS.setlag=()=>{SETS.lagMeter=!SETS.lagMeter;saveSets();if(typeof lagMeterTick==='function')lagMeterTick();refreshPanel();};
+
 PANEL_ACTS.setbattery=()=>{SETS.battery=SETS.battery===false;saveSets();if(typeof pwrApply==='function')pwrApply();refreshPanel();};
 PANEL_ACTS.setlite=()=>{SETS.lite=!SETS.lite;saveSets();applySets();refreshPanel();};
 PANEL_ACTS.sethelp=()=>openPanel('help');
