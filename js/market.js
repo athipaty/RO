@@ -7,7 +7,11 @@
    An item being listed stays in your save (pendingEscrow) until the server confirms it, so nothing is lost. */
 const MK={tab:'browse',q:'',board:null,pend:{},ref:0,sel:null,price:0,buyAsk:null,busy:false};
 const mkSock=()=>typeof NET!=='undefined'&&NET.sock&&NET.sock.connected?NET.sock:null;
-function mkSend(ev,m){const s=mkSock();if(!s){addLog('The market needs a connection to the game server.','l-bad');return false;}s.emit(ev,m||{});return true;}
+function mkSend(ev,m){const s=mkSock();if(!s){addLog('The market needs a connection to the game server.','l-bad');return false;}s.emit(ev,{...(m||{}),slot:typeof CS!=='undefined'?CS.slot|0:0});return true;}
+// (v2.3.175, anti-cheat step 2) the server lists and pays from the hero it has saved, so the game saves first
+// (an item on its way to the board is still in that save, see pendingEscrow) and only then asks
+function mkAfterSave(fn){let p=null;try{p=save(true);}catch(e){}let done=false;const go=()=>{if(!done){done=true;fn();}};
+  if(p&&p.then){p.then(go,go);setTimeout(go,4000);}else go();}
 function mkAttach(s){if(!s||s.__mk||typeof s.on!=='function')return;s.__mk=1;
   s.on('mkBoard',b=>{if(!b||!Array.isArray(b.items))return;
     const fix=l=>{const e=validEntry(l&&l.e,true);return e?{k:String(l.k),e,price:clamp(Math.floor(fin(l.price)),1,1e9),seller:clean(l.seller,16),mine:!!l.mine}:null;};
@@ -75,9 +79,10 @@ PANELS.market=()=>{const b=MK.board;let h=`<h2>Market Board</h2><div class="sub"
 PANEL_ACTS.mktab=k=>{MK.tab=k;MK.buyAsk=null;MK.sel=null;MK.price=0;refreshPanel();if(mkSock()&&Date.now()-(MK.at||0)>4000)mkSend('mkBrowse');};
 PANEL_ACTS.mkbuy=k=>{const l=MK.board&&MK.board.items.find(x=>x.k===k);if(!l||l.mine)return;
   if(MK.buyAsk!==k){MK.buyAsk=k;refreshPanel();return;} // a second tap confirms
-  MK.buyAsk=null;if(P.gold<l.price){addLog('Not enough gold.','l-bad');return;}
+  MK.buyAsk=null;if(!(typeof ACC!=='undefined'&&ACC.token)){addLog('Buying on the market needs an account. Log in from the title screen.','l-bad');refreshPanel();return;}
+  if(P.gold<l.price){addLog('Not enough gold.','l-bad');return;}
   if(carryWeight()+entryWeight(l.e)>maxWeight()){addLog(`You cannot carry ${itemName(l.e)}: too heavy.`,'l-bad');return;}
-  mkSend('mkBuy',{k,price:l.price});refreshPanel();};
+  MK.busy=true;refreshPanel();mkAfterSave(()=>{mkSend('mkBuy',{k,price:l.price});});};
 PANEL_ACTS.mksel=i=>{const e=P.inv[+i];if(!e)return;MK.price=0;MK.n=0;
   if(e.n!==undefined&&e.n>1&&typeof qtyAsk==='function')qtyAsk({id:e.id,max:e.n,def:e.n,verb:'Sell'},v=>{MK.sel=+i;MK.n=v;refreshPanel();});
   else{MK.sel=+i;refreshPanel();}};
@@ -89,7 +94,7 @@ PANEL_ACTS.mkpq=k=>{const e=P.inv[MK.sel];if(!e)return;const base=mkBase(e),low=
 PANEL_ACTS.mkpost=()=>{const i=MK.sel,e0=P.inv[i];if(e0==null)return;const price=clamp(Math.floor(+(document.getElementById('mkPrice')||{}).value||0),1,1e9);
   if(!mkSock())return mkSend('mkPost');const e=bagTake(i,e0.n!==undefined?(MK.n||e0.n):0);if(!e)return;
   const ref='m'+(++MK.ref)+Date.now().toString(36);MK.pend[ref]=e;MK.sel=null;MK.price=0; // (v2.3.33) stay on Sell, ready for the next item
-  mkSend('mkPost',{e:wireEntry(e),price,ref});afterItemsChanged();};
+  S=computeStats();rebuildHotbar();refreshPanel();mkAfterSave(()=>mkSend('mkPost',{e:wireEntry(e),price,ref}));};
 PANEL_ACTS.mkcancel=k=>mkSend('mkCancel',{k});
 PANEL_ACTS.mkclaim=()=>mkSend('mkClaim');
 // search as you type (keeps the cursor in the box)

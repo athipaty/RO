@@ -475,6 +475,11 @@ function cloudSave(force){
       const s=ACC.cloud||snapshot();if(CS.shared&&P&&!CS.oldSt){s.p.storage=P.storage;delete s.p.sharedSt;}
       const n=CS.slot;setAccount(null);CS.shared=false;CS.oldSt=null;
       try{localStorage.setItem(slotKey(n),JSON.stringify(s));}catch(_){}}
+    // (v2.3.175, anti-cheat) the server refused the save as impossible: say so and go back to the title, which loads
+    // the last save the server kept (only when its checks are set to enforce)
+    else if(e.status===422&&e.body&&e.body.refused){if(cloudSave.refused)return;cloudSave.refused=1;
+      addLog('The server refused this save because it does not look possible in the game. Your last good save is kept; going back to the title.','l-bad');
+      setTimeout(()=>location.reload(),4000);}
     else if(!cloudWarned){cloudWarned=true;addLog('Could not reach the server to save. Will keep trying.','l-bad');}});}
 // account: save this character and the shared storage in one write. The server refuses (409) when another
 // character changed the storage since we last saw it; then we take its copy and nothing is saved.

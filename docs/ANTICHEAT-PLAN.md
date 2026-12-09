@@ -28,6 +28,23 @@ already safe, but the hero's save itself is not checked at all.
 What a cheater would need: some skill to edit browser storage or the save request. That's easy for a determined
 teen, so a few players will try it after launch.
 
+## Progress
+
+- **Step 1 (save checks): built in game v2.3.175**, running in **log mode**. `routes/embervale/savecheck.js` checks
+  every save. Problems are written to the `ember_flags` collection and the server log, and nothing is refused yet.
+  To start refusing impossible saves, set `EMBERVALE_SAVECHECK=enforce` on the server (`off` turns the checks off).
+  The game handles a refused save (HTTP 422) by going back to the title, which loads the last good save.
+  Not checked yet: skill points, and rare-item jumps.
+- **Step 2 (market): built in game v2.3.175.** Listing, buying, cancelling and collecting all work on the hero
+  saved on the server. Buying now needs an account.
+- **Still open:** direct trades and player shops (`trade.js`) have the same problem the market had. They now tell
+  the save checks about the gold they hand over, but they don't yet check that items and gold are really owned.
+- **Tests:** `node tools/embervale-anticheat/savecheck-test.js` and `node tools/embervale-anticheat/market-test.js`
+  in the server repo (no database needed).
+- **After an item change:** run `node tools/build.js && node tools/export-items.js` in the game repo, and copy
+  `tools/embervale-items.json` to `routes/embervale/items.json` in the server repo. Otherwise new items are flagged
+  as unknown.
+
 ## The plan, in order
 
 ### Step 1: check every save against the last one (most important, about 1 day)

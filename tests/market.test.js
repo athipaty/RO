@@ -1,5 +1,5 @@
 // The Market Board (js/market.js + the server's routes/embervale/market.js): a seller with an account lists an item,
-// a guest buys it while the seller is away, only one buyer can get it, the seller collects the gold, and an unsold
+// a logged-in buyer buys it while the seller is away (since v2.3.175 guests can look but not buy), only one buyer can get it, the seller collects the gold, and an unsold
 // item can be taken back. Runs only against a local copy of the game server (it creates accounts):
 //   EMBER_SERVER=http://localhost:5055 npm test -- market
 const { player, wait, newRoom } = require('./helpers');
@@ -27,8 +27,10 @@ module.exports = async t => {
     await A.ev(() => { PANEL_ACTS.mktab('sell'); const i = P.inv.findIndex(e => e.id === 'red'); MK.sel = i; MK.n = 3; refreshPanel(); document.getElementById('mkPrice').value = 90; PANEL_ACTS.mkpost(); });
     t.ok(await until(A, () => () => MK.board && MK.board.mine.length === 1 && !Object.keys(MK.pend).length), 'the seller lists 3 Red Tonics for 90 gold');
     t.ok(await A.ev(b => P.inv.find(e => e.id === 'red').n === b - 3, before), 'they leave the bag');
-    // the seller leaves; the guest finds and buys them (two taps)
+    // the seller leaves; a guest cannot buy (v2.3.175: the server pays from the saved hero), so the buyer logs in
     await A.close();
+    t.ok(await B.ev(() => { const l = MK.board && MK.board.items[0]; if (!l) return true; PANEL_ACTS.mkbuy(l.k); PANEL_ACTS.mkbuy(l.k); return /needs an account/.test(document.getElementById('log').textContent); }), 'a guest is asked to log in to buy');
+    const sb = await account('mkb'); await login(B, sb); await wait(1500);
     await B.ev(() => mkSend('mkBrowse')); await until(B, () => () => MK.board.items.some(l => l.e.id === 'red' && l.price === 90));
     const g0 = await B.ev(() => { P.gold = 500; const l = MK.board.items.find(l => l.e.id === 'red' && l.price === 90); PANEL_ACTS.mktab('browse'); PANEL_ACTS.mkbuy(l.k); const asked = !!panel.querySelector('.mkgo'); PANEL_ACTS.mkbuy(l.k); window.__k = l.k; return asked; });
     t.ok(g0, 'the first tap on Buy asks to confirm');
