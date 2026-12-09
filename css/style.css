@@ -2103,3 +2103,10 @@ html[lang="th"] #title .t-brand::after{content:'ตำนานแห่งผ�
 /* v2.3.123: "Sigilheart" has a g that hangs below the line; give the gradient title room so its tail is not cut off */
 #title h1{padding-bottom:.16em!important;margin-bottom:-.12em!important;overflow:visible!important}
 #title.tcNew .t-brand h1{padding-bottom:.16em!important}
+
+/* (v2.3.184) the minimap does not show the map name while the map itself shows (the banner names a map as you enter it).
+   On a computer the name row is gone; on a phone the folded pill stays (it is the button that opens the map) and, once
+   open, it shrinks to a small round close button in the map's corner */
+html body:not(.touchui) #minibox .zn{display:none}
+html body.touchui #minibox.pmap .zn,html body.touchui #minibox.sidemap.big .zn{position:absolute;top:10px;right:10px;z-index:3;margin:0;width:32px;height:32px;padding:0;border-radius:50%;font-size:0;line-height:0;background:rgba(10,12,16,.78);box-shadow:0 0 0 1px rgba(255,255,255,.18);display:flex;align-items:center;justify-content:center;color:var(--ink)}
+html body.touchui #minibox.pmap .zn::after,html body.touchui #minibox.sidemap.big .zn::after{content:'▴';font-size:15px;line-height:1;opacity:1}
