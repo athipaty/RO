@@ -595,7 +595,7 @@ if(typeof ALBUM!=='undefined')for(const p of [{id:'downs',name:'Goldleaf Downs',
   if(!ALBUM.some(a=>a.id===p.id))ALBUM.push(p);
 if(typeof tcBanner==='function'){const _tb4=tcBanner;const SKY={downs:['#9fd8f8','#f0f8e0'],pines:['#9ac8e8','#d8ecf0'],ruins:['#b8c8d0','#e8ece0'],jungle:['#8ad0b0','#d8f0c8'],
   crystal:['#c8b8f0','#f0e8ff'],glacier:['#b8e0f8','#f0faff'],dusk:['#2a2244','#6a4a8a'],storm:['#3a4250','#7a8290']};
-  tcBanner=function(id){const D=ZONES[id];if(!D||!SKY[D.theme]||TC_BAN[id])return _tb4.apply(this,arguments);const th=THEMES[D.theme],c=document.createElement('canvas');c.width=240;c.height=56;const g=c.getContext('2d');
+  tcBanner=function(id){const D=ZONES[id];if(!D||!SKY[D.theme]||TC_BAN[id])return _tb4.apply(this,arguments);const th=THEMES[D.theme],c=document.createElement('canvas');c.width=240;c.height=56;const g=c.getContext('2d',{willReadFrequently:true});
     const sk=g.createLinearGradient(0,0,0,56);sk.addColorStop(0,SKY[D.theme][0]);sk.addColorStop(1,SKY[D.theme][1]);g.fillStyle=sk;g.fillRect(0,0,240,56);let s=id.length*977+7;const R=()=>((s=(s*9301+49297)%233280)/233280);
     const T=D.theme;
     if(T==='pines'||T==='glacier'||T==='storm'){for(let i=0;i<6;i++){const x=i*48+R()*20;g.fillStyle=T==='storm'?'#4a4e58':'#8aa0b8';g.beginPath();g.moveTo(x-32,42);g.lineTo(x,6+R()*10);g.lineTo(x+32,42);g.fill();g.fillStyle='#f4f8ff';g.beginPath();g.moveTo(x-8,16);g.lineTo(x,7);g.lineTo(x+8,16);g.fill();}

@@ -104,5 +104,5 @@ mountUp=function(k){const was=P&&P.riding;const r=_mountUpArt.apply(this,argumen
 drawMount=function(p,k){return MOUNT_LOOK[k]?drawMountArt(p,k):0;};
 if(typeof drawGround==='function'){const _drawGroundArt=drawGround;drawGround=function(){_drawGroundArt.apply(this,arguments);drawMountFx();};}
 // the stable's little pictures use the new artwork too
-mountIconURL=function(k){if(MOUNT_ICON[k+':art'])return MOUNT_ICON[k+':art'];const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d'),main=ctx;
+mountIconURL=function(k){if(MOUNT_ICON[k+':art'])return MOUNT_ICON[k+':art'];const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d',{willReadFrequently:true}),main=ctx;
   ctx=g;try{g.translate(30,56);g.scale(.85,.85);drawMountArt({x:0,y:0,face:1,moving:false,name:'icon:'+k},k);}catch(e){}finally{ctx=main;}return MOUNT_ICON[k+':art']=c.toDataURL();};

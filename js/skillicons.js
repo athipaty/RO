@@ -1,7 +1,7 @@
 "use strict";
 /* ================= skill pictures: a round badge in the skill's colour with its own symbol ================= */
 const SKILL_ICON_URL={};
-function skillIconURL(id){if(SKILL_ICON_URL[id])return SKILL_ICON_URL[id];const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d');g.scale(2,2);
+function skillIconURL(id){if(SKILL_ICON_URL[id])return SKILL_ICON_URL[id];const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d',{willReadFrequently:true});g.scale(2,2);
   try{drawSkillIcon(g,id);}catch(e){}return SKILL_ICON_URL[id]=c.toDataURL();}
 
 function drawSkillIcon(g,id){const sk=SKILLS[id];if(!sk)return;const col=sk.col||'#c8c2b4',dk=shade(col,-.62),lt=shade(col,.45);

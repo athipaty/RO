@@ -10,7 +10,7 @@ function tcBadge(id){const L=tcLevels(id);if(!L)return null;const lv=P.lv;
   if(lv>L.hi+3)return {k:'easy',t:'Easy'};if(lv<L.lo-2)return {k:'danger',t:'Dangerous'};return {k:'right',t:'Right for you'};}
 function tcBest(ids){let best=null,bl=-1;for(const id of ids){const L=tcLevels(id);if(!L||tcBadge(id).k!=='right')continue;if(L.lo>bl){bl=L.lo;best=id;}}return best;}
 // a little landscape in the region's colours
-function tcBanner(id){if(TC_BAN[id])return TC_BAN[id];const D=ZONES[id],th=THEMES[D.theme]||{},c=document.createElement('canvas');c.width=240;c.height=56;const g=c.getContext('2d');
+function tcBanner(id){if(TC_BAN[id])return TC_BAN[id];const D=ZONES[id],th=THEMES[D.theme]||{},c=document.createElement('canvas');c.width=240;c.height=56;const g=c.getContext('2d',{willReadFrequently:true});
   const sky={dunes:['#f0c890','#e8a060'],crypt:['#2a2238','#4a3a5a'],cave:['#1e1a26','#3a3442'],frost:['#c8e0f4','#9ab8d8'],fen:['#5a7a6a','#8aa890'],keep:['#3a1a1a','#7a3020'],arena:['#e8c890','#c89860'],heights:['#a8d0f0','#d8ecf8']}[D.theme]||['#9fd0f0','#d8f0ff'];
   const sg=g.createLinearGradient(0,0,0,56);sg.addColorStop(0,sky[0]);sg.addColorStop(1,sky[1]);g.fillStyle=sg;g.fillRect(0,0,240,56);
   const gr=(th.g&&th.g[0])||'#6aa553',dk=shade(gr,-.3);let s=id.length*977;const R=()=>((s=(s*9301+49297)%233280)/233280);

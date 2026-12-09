@@ -40,7 +40,7 @@ function buffIcon(id){if(id.startsWith('ail-'))return '';if(BUFF_ICON[id]!==unde
     else{const item=ITEMS[id]?id:Object.keys(ITEMS).find(k=>ITEMS[k].brew&&ITEMS[k].brew.id===id);
       if(item&&typeof itemIconURL==='function')url=itemIconURL(item);
       else if(typeof potBadge==='function'&&P&&P.buffs[id]){const k=potKind({brew:{b:P.buffs[id].b||{}}});
-        if(k){const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d');g.scale(2.6,2.6);potBadge(g,k,12.3,12.3);url=c.toDataURL();}}}}catch(e){url='';}
+        if(k){const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d',{willReadFrequently:true});g.scale(2.6,2.6);potBadge(g,k,12.3,12.3);url=c.toDataURL();}}}}catch(e){url='';}
   if(url)BUFF_ICON[id]=url;return url;}
 // tap a buff: its name, what it gives and the time left float over your hero
 function buffInfo(id){if(!P)return;

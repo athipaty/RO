@@ -49,7 +49,7 @@ if(typeof PANELS!=='undefined'&&PANELS.settings){const _ps=PANELS.settings;PANEL
    After any rotation the size is checked again several times, and every half second as a safety net; whenever the
    canvas size and the drawing size differ, the picture is rebuilt at the right size. */
 function fitCanvas(){try{if(typeof cv==='undefined'||!cv)return;const w=cv.clientWidth,h=cv.clientHeight;if(!w||!h)return;
-  if(w!==VW||h!==VH){resize();if(typeof bsApply==='function')bsApply();if(typeof LABELS!=='undefined')LABELS.clear();if(typeof placeControls==='function')placeControls();}}catch(e){}}
+  const z=typeof viewZoom==='function'?viewZoom():1;if(Math.abs(w/z-VW)>.5||Math.abs(h/z-VH)>.5){resize();if(typeof bsApply==='function')bsApply();if(typeof LABELS!=='undefined')LABELS.clear();if(typeof placeControls==='function')placeControls();}}catch(e){}}
 const fitSoon=()=>{for(const ms of [50,200,500,900,1500])setTimeout(fitCanvas,ms);};
 addEventListener('orientationchange',fitSoon);if(screen.orientation)screen.orientation.addEventListener('change',fitSoon);
 if(window.visualViewport)visualViewport.addEventListener('resize',fitSoon);addEventListener('pageshow',fitSoon);

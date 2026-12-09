@@ -112,7 +112,7 @@ const GUIDE={job:null,open:null};
 const JOBPIC={};
 function jobPicURL(cls){const C=CLASSES[cls];if(!C||!P)return '';const key=cls+'|'+JSON.stringify(P.look||{})+'|'+P.name;if(JOBPIC[key])return JOBPIC[key];
   const base=CLASSES[baseJob(cls)]||C,wid=base.gift&&ITEMS[base.gift]?base.gift:null;
-  const c=document.createElement('canvas');c.width=112;c.height=128;const g=c.getContext('2d');g.scale(2,2);const main=ctx;ctx=g;
+  const c=document.createElement('canvas');c.width=112;c.height=128;const g=c.getContext('2d',{willReadFrequently:true});g.scale(2,2);const main=ctx;ctx=g;
   try{drawPlayer({name:P.name,look:P.look,cls,eq:wid?{weapon:{id:wid}}:{},x:28,y:56,face:1,back:false,moving:false,sitting:false,held:true},wid);}catch(e){}finally{ctx=main;}
   return JOBPIC[key]=c.toDataURL();}
 // how you reach a job of a route

@@ -144,25 +144,24 @@ function bldCacheBlit(b,draw){if(window.__bldLive||typeof DPR!=='number'||!DPR)r
     const c=document.createElement('canvas');c.width=Math.ceil((maxX-minX)*PD);c.height=Math.ceil((maxY-minY)*PD);const g=c.getContext('2d');
     if(!g||!c.width||!c.height)return false;g.setTransform(PD,0,0,PD,-minX*PD,-minY*PD);
     const main=ctx,t0=now;ctx=g;now=0;try{draw();}catch(err){ctx=main;now=t0;return false;}finally{ctx=main;now=t0;}
-    // a spot on the front wall (always painted) to check later that the picture was not wiped by the browser
-    const wall=proj((X0+X1-30)/2,Y1-30);e={c,x:minX,y:minY,w:c.width/PD,h:c.height/PD,cx:Math.round((wall.x-minX)*PD),cy:Math.round((wall.y-20-minY)*PD)};bldSpotFix(e);BLD_CACHE.map.set(key,e);}
+    // a spot to check later that the picture was not wiped by the browser. (v2.3.147) the check spot is a marker pixel in the top-left corner (outside the building, 3% black: invisible), so it is
+    // always painted; probing for a painted spot on the wall read the picture back up to 57 times and froze region changes
+    g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.globalCompositeOperation='source-over';g.fillStyle='rgba(0,0,0,.03)';g.fillRect(0,0,1,1);
+    e={c,x:minX,y:minY,w:c.width/PD,h:c.height/PD,cx:0,cy:0};BLD_CACHE.map.set(key,e);}
   // a building that hides your hero is drawn see-through (the caller sets globalAlpha), so your hero shows through it
   ctx.drawImage(e.c,e.x,e.y,e.w,e.h);return true;}
 
-// (v1.60.5) the check spot must be painted, or the check below wipes every picture every 10 s: a piece without a front wall
-// at the usual place (the west city wall) gets the first painted spot on a coarse grid instead; probed through a 1x1 canvas, once
-function bldSpotFix(e){try{const pc=bldCacheCheck.pc||(bldCacheCheck.pc=document.createElement('canvas'));pc.width=pc.height=1;const g=pc.getContext('2d',{willReadFrequently:true});
-  const lit=(x,y)=>{g.clearRect(0,0,1,1);g.drawImage(e.c,x,y,1,1,0,0,1,1);return g.getImageData(0,0,1,1).data[3]>200;};
-  if(lit(e.cx,e.cy))return;for(let j=8;j>0;j--)for(let i=1;i<8;i++){const x=Math.floor(e.c.width*i/8),y=Math.floor(e.c.height*j/9);if(lit(x,y)){e.cx=x;e.cy=y;return;}}}catch(err){}}
-
 /* ---- keep the building pictures alive (phones can wipe pictures while the game is in the background) ---- */
-function bldCacheClear(){BLD_CACHE.map.clear();BLD_CACHE.zone=null;if(typeof SIGN_CACHE!=='undefined')SIGN_CACHE.clear();}
-// a wiped picture reads as transparent at its wall spot: checked through a 1x1 canvas, never reading the picture itself
-function bldCacheCheck(one){if(!BLD_CACHE.map.size)return;try{const pc=bldCacheCheck.pc||(bldCacheCheck.pc=document.createElement('canvas'));pc.width=pc.height=1;const g=pc.getContext('2d',{willReadFrequently:true});
+function bldCacheClear(){BLD_CACHE.map.clear();BLD_CACHE.zone=null;BLD_CACHE.gen=(BLD_CACHE.gen||0)+1;if(typeof SIGN_CACHE!=='undefined')SIGN_CACHE.clear();}
+// a wiped picture reads as transparent at its marker pixel. (v2.3.147) read in the background (js/pixcheck.js), so the game
+// never waits for the graphics card; returns a Promise that settles once the check is done
+function bldCacheCheck(one){if(!BLD_CACHE.map.size)return Promise.resolve();
   // v1.40.7 one picture at a time, taking turns (a phone wipes them all together); all of them on coming back
   const all=[...BLD_CACHE.map.values()],list=one?[all[(bldCacheCheck.k=((bldCacheCheck.k||0)+1)%all.length)]]:all;
-  for(const e of list){if(!e.c.width){bldCacheClear();return;}g.clearRect(0,0,1,1);g.drawImage(e.c,Math.max(0,Math.min(e.c.width-1,e.cx)),Math.max(0,Math.min(e.c.height-1,e.cy)),1,1,0,0,1,1);
-    if(g.getImageData(0,0,1,1).data[3]===0){bldCacheClear();return;}}}catch(err){}}
+  for(const e of list)if(!e.c.width){bldCacheClear();return Promise.resolve();}
+  const gen=BLD_CACHE.gen;
+  return pixRead(list.map(e=>({src:e.c,x:Math.max(0,Math.min(e.c.width-1,e.cx)),y:Math.max(0,Math.min(e.c.height-1,e.cy))})))
+    .then(px=>{if(BLD_CACHE.gen===gen&&px.some(d=>d[3]===0))bldCacheClear();}).catch(()=>{});}
 {const _ezB=enterZone;enterZone=function(){bldCacheClear();return _ezB.apply(this,arguments);};}
 // the other small pictures made once and reused (glows, loot beams, night lights): forget them too
 function smallPicsClear(){bldCacheClear();try{if(typeof GLOW_DOTS!=='undefined')GLOW_DOTS.clear();if(typeof BEAMS!=='undefined')BEAMS.clear();if(typeof NL_GLOW!=='undefined')NL_GLOW=null;if(typeof skyHoleC!=='undefined')skyHoleC=null;}catch(e){}}

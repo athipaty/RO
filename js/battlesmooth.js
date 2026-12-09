@@ -21,8 +21,8 @@ function bsBase(full){const raw=SETS&&SETS.lite?1:bsMaxDPR(full),w=Math.max(1,cv
   return Math.max(1,Math.min(raw,Math.sqrt(BS_PIX_MAX/(w*h))));}
 function bsDPR(level){const base=bsBase();return Math.max(Math.min(.75,base),+(base*BS_STEPS[level]).toFixed(2));}
 // size the canvas for the current level (the drawing code reads DPR every frame)
-function bsApply(){const want=bsDPR(BS.level);
-  if(Math.abs(DPR-want)>.01||cv.width!==Math.round(cv.clientWidth*want)){DPR=want;VW=cv.clientWidth;VH=cv.clientHeight;cv.width=Math.round(VW*DPR);cv.height=Math.round(VH*DPR);}
+function bsApply(){const z=typeof viewZoom==='function'?viewZoom():1,base=bsDPR(BS.level),want=base*z; // (v2.3.147) desktop zoom: see render.js resize
+  if(Math.abs(DPR-want)>.01||cv.width!==Math.round(cv.clientWidth*base)){DPR=want;VW=cv.clientWidth/z;VH=cv.clientHeight/z;cv.width=Math.round(VW*DPR);cv.height=Math.round(VH*DPR);}
   // fewer weather and ambient specks from step 2 (sky.js and render.js read window.LITE every frame)
   const lite=!!(SETS&&SETS.lite)||BS.level>=2;if(window.LITE!==lite)window.LITE=lite;}
 function bsSet(level){level=Math.max(0,Math.min(3,level));if(level===BS.level)return;BS.level=level;BS.lastChange=performance.now();BS.deltas=[];bsApply();
@@ -31,14 +31,16 @@ function bsTick(ts){
   // (v2.3.124) with the phone frame cap (battery.js) only the refreshes the game really drew count, and the slow 30 a
   // second while idle is not a slow phone: those gaps are not measured
   const pw=typeof pwrOn==='function'&&pwrOn();if(pw){if(PWR.runs===BS.seenRuns){requestAnimationFrame(bsTick);return;}BS.seenRuns=PWR.runs;}
-  const gap=BS.lastTs?ts-BS.lastTs:16;BS.lastTs=ts;if(pw&&PWR.idle)BS.deltas=[];
-  if(running&&!document.hidden&&gap<250&&!(pw&&PWR.idle)){BS.deltas.push(gap);if(BS.deltas.length>30)BS.deltas.shift();
+  // (v2.3.147) only the 30-a-second idle (phones, laptops on battery) is skipped; a plugged-in computer idles at 60
+  const slowIdle=pw&&PWR.idle&&(typeof pwrIdleOk!=='function'||pwrIdleOk());
+  const gap=BS.lastTs?ts-BS.lastTs:16;BS.lastTs=ts;if(slowIdle)BS.deltas=[];
+  if(running&&!document.hidden&&gap<250&&!slowIdle){BS.deltas.push(gap);if(BS.deltas.length>30)BS.deltas.shift();
     // the screen's own frame interval (16.7 ms at 60 Hz, 8.3 ms at 120 Hz): the quickest recent frames
     if(gap>5){BS.recent.push(gap);if(BS.recent.length>180)BS.recent.shift();if(!(++BS.nq%30)||BS.recent.length<30){const q=[...BS.recent].sort((a,b)=>a-b);BS.refresh=q[Math.floor(q.length*.1)]||16.7;}}}
   if(typeof window.__bsForce==='number'){if(BS.level!==window.__bsForce)bsSet(window.__bsForce);}
   else if(running&&BS.deltas.length>=20){
     const sorted=[...BS.deltas].sort((a,b)=>a-b),med=sorted[sorted.length>>1],since=ts-BS.lastChange;
-    const R=BS.refresh;
+    const R=pw?Math.max(BS.refresh,16.7):BS.refresh; // (v2.3.147) with the 60-a-second cap (js/battery.js) the goal is 60, not the screen's 144
     // missing frames (median a third longer than the screen's frame) for half a second: one step down, at most every 0.6 s.
     // If that happens soon after stepping up, wait longer before the next try (3 s, 6 s, 12 s ... up to 30 s).
     // (v1.49.2) or many scattered missed frames: a quarter of the last 30 took over 1.6 screen frames. A steady 60 with

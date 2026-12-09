@@ -49,9 +49,19 @@ function gkClearCaches(){try{if(typeof smallPicsClear==='function')smallPicsClea
   try{if(typeof SPR!=='undefined')for(const k in SPR)delete SPR[k];}catch(e){}
   try{if(typeof NPC_SPR!=='undefined')NPC_SPR.clear();if(typeof MARK_SPR!=='undefined')MARK_SPR.clear();}catch(e){}
   try{if(typeof texts!=='undefined')for(const t of texts)t.img=null;if(typeof GLYPHS!=='undefined')GLYPHS.clear();if(typeof FLOATS!=='undefined')FLOATS.clear();}catch(e){}}
+// (v2.3.147) the same check read in the background (js/pixcheck.js): reading the pixel straight away made the game wait for the
+// graphics card, up to 1 s right after a region change, several times in the first half minute. Promise of true = wiped.
+function gkBlankSoon(z){if(!z)return Promise.resolve(false);if(z._gkBad)return Promise.resolve(true);const c=z._iso;if(!c||!c.width)return Promise.resolve(true);
+  try{const g=c.getContext('2d');if(!g||(g.isContextLost&&g.isContextLost()))return Promise.resolve(true);
+    const T=TILE,cx=Math.round((z.w-z.h)/2*T*ISO+c._ox),cy=Math.round((z.w+z.h)/2*T*ISO/2);
+    return pixRead([{src:c,x:Math.max(0,Math.min(c.width-1,cx)),y:Math.max(0,Math.min(c.height-1,cy))}]).then(px=>px[0][3]===0).catch(()=>false);}
+  catch(e){return Promise.resolve(false);}}
+function gkRebuild(force){Z._gkBad=true;GK.rebuilds++;if(!force)gkClearCaches();isoGround(Z);}
 function gkCheck(force){if(!running||!Z)return;
   if(gkHillsLost())gkHillsClear();
-  if(force||gkBlank(Z)){Z._gkBad=true;GK.rebuilds++;if(!force)gkClearCaches();isoGround(Z);}}
+  if(force){gkRebuild(true);return;}
+  if(GK.busy)return;GK.busy=true;const z=Z,pic=z._iso;
+  gkBlankSoon(z).then(bad=>{GK.busy=false;if(bad&&running&&Z===z&&z._iso===pic)gkRebuild(false);},()=>{GK.busy=false;});}
 // every 20 s while playing (v1.40.7, was 4 s: the read-back stalls the graphics on phones); coming back to the game
 // checks straight away below. Not during a boss fight.
 setInterval(()=>{if(document.hidden||(typeof BS!=='undefined'&&BS.bossOn))return;gkCheck(false);},20000);

@@ -16,7 +16,7 @@ module.exports = async t => {
       for (const b of Z.buildings.filter(b => b.kind === 'wall')) { P.x = (b.x + b.w / 2) * TILE; P.y = (b.y + b.h / 2) * TILE; render(); } running = true;
       const walls = Z.buildings.filter(b => b.kind === 'wall').map(b => BLD_CACHE.map.get(b.x + ',' + b.y + ',' + b.name)).filter(Boolean);
       let cleared = 0; const C = bldCacheClear; bldCacheClear = function () { cleared++; return C.apply(this, arguments); };
-      for (let i = 0; i < BLD_CACHE.map.size; i++) bldCacheCheck(true); bldCacheClear = C;
+      for (let i = 0; i < BLD_CACHE.map.size; i++) await bldCacheCheck(true); bldCacheClear = C;
       return { walls: walls.length, all: Z.buildings.filter(b => b.kind === 'wall').length, cleared }; });
     t.ok(w.walls === w.all && w.all > 0, `each city wall section is a cached picture (${w.walls}/${w.all})`);
     t.ok(w.cleared === 0, 'the wiped-picture check passes on every cached picture (no needless redraw every 10 s)');

@@ -285,7 +285,7 @@ function refreshPanel(){
   panel.innerHTML=h;if(typeof panelHtmlDone==="function")try{panelHtmlDone();}catch(e){} // (v2.3.29) long lists are cut before anything measures them (js/panelfold.js)
   if(panelKind==='equip')drawEquipDoll();
 }
-const emThumbs={};function emoteThumb(k){if(!emThumbs[k]){const c=document.createElement('canvas');c.width=c.height=64;drawEmoteIcon(c.getContext('2d'),k,32,32,52);emThumbs[k]=c.toDataURL();}return emThumbs[k];}
+const emThumbs={};function emoteThumb(k){if(!emThumbs[k]){const c=document.createElement('canvas');c.width=c.height=64;drawEmoteIcon(c.getContext('2d',{willReadFrequently:true}),k,32,32,52);emThumbs[k]=c.toDataURL();}return emThumbs[k];}
 const STORAGE_MAX=120;let refineArm=null;
 function findGear(key){const[w,v]=key.split(':');if(w==='eq')return P.eq[v]?{e:P.eq[v],slot:v}:null;const i=P.inv.findIndex(e=>String(e.uid)===v);return i<0?null:{e:P.inv[i],idx:i};}
 function doRefine(key){const g=findGear(key);if(!g){refineArm=null;refreshPanel();return;}const e=g.e,next=(e.r||0)+1;if(next>refineCap())return;
@@ -350,7 +350,7 @@ let hoverMob=null;
 const CV_RECT={r:null,t:0};
 function cvRect(){const t=performance.now();if(!CV_RECT.r||t-CV_RECT.t>500){CV_RECT.r=cv.getBoundingClientRect();CV_RECT.t=t;}return CV_RECT.r;}
 addEventListener('resize',()=>{CV_RECT.r=null;});addEventListener('scroll',()=>{CV_RECT.r=null;},true);document.addEventListener('fullscreenchange',()=>{CV_RECT.r=null;});
-function screenAt(ev){const r=cvRect();return{x:ev.clientX-r.left+camX,y:ev.clientY-r.top+camY};}
+function screenAt(ev){const r=cvRect(),k=r.width?VW/r.width:1;return{x:(ev.clientX-r.left)*k+camX,y:(ev.clientY-r.top)*k+camY};} // (v2.3.147) k: the desktop zoom
 function worldAt(ev){const s=screenAt(ev);return unproj(s.x,s.y);}
 let touchPick=false;
 function mobAt(sc){let best=null,bd=1e9;const pad=touchPick?28:14;for(const m of mobs){if(m.dead)continue;const p=proj(m.x,m.y);const d=Math.hypot(p.x-sc.x,p.y-m.d.size*.9-sc.y);if(d<m.d.size+pad&&d<bd){bd=d;best=m;}}return best;}

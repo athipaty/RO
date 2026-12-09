@@ -100,7 +100,8 @@ function drawItemIcon(g,id){const it=ITEMS[id];if(!it)return;it.id=id;const c=it
   // anything else: a cut gem in the item's colour
   g.beginPath();g.moveTo(16,5);g.lineTo(26,13);g.lineTo(16,28);g.lineTo(6,13);g.closePath();P_(c);g.fillStyle='rgba(255,255,255,.5)';g.beginPath();g.moveTo(16,5);g.lineTo(20,13);g.lineTo(12,13);g.fill();}
 
-function itemIconCanvas(id){if(ICON_CANVAS[id])return ICON_CANVAS[id];const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d');g.scale(2,2);
+// (v2.3.147) a CPU canvas: turning it into an image (bag, storage, shop) no longer waits for the graphics card
+function itemIconCanvas(id){if(ICON_CANVAS[id])return ICON_CANVAS[id];const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d',{willReadFrequently:true});g.scale(2,2);
   try{drawItemIcon(g,id);}catch(e){}ICON_CANVAS[id]=c;return c;}
 function itemIconURL(id){if(!ICON_CACHE[id])ICON_CACHE[id]=blobURL(itemIconCanvas(id).toDataURL());return ICON_CACHE[id];}
 // every window's item icon

@@ -35,12 +35,15 @@ async function openGame(room, opts = {}) {
     const sio = process.env.NO_WEB_SIO && fs.existsSync(process.env.NO_WEB_SIO) ? fs.readFileSync(process.env.NO_WEB_SIO, 'utf8') : null;
     page.on('request', r => { const u = r.url(); if (sio && /socket\.io(-client)?.*\.js/.test(u)) return r.respond({ status: 200, contentType: 'application/javascript', body: sio }); if (/^(file:|data:|blob:|https?:\/\/(localhost|127\.0\.0\.1)[:/])/.test(u)) r.continue(); else r.abort(); }); }
   await page.goto(GAME + '?room=' + room + (opts.server ? '&server=' + encodeURIComponent(opts.server) : SERVER_Q));
+  // (v2.3.147) tests work out click spots from world positions without the desktop camera zoom: start them in the Wide
+  // camera (no zoom); tests/desktopui.test.js covers the zoom. opts.camera picks another.
+  await page.evaluate(c => { try { if (typeof SETS !== 'undefined') { SETS.camera = c; if (typeof deskApplyZoom === 'function') deskApplyZoom(); } } catch (e) {} }, opts.camera || 'wide').catch(() => {});
   return { browser, page, ev: (f, ...a) => page.evaluate(f, ...a), close: () => browser.close() };
 }
 
 // open the game and start a brand new character
-async function player(name, room, { zone, server } = {}) {
-  const g = await openGame(room, { server });
+async function player(name, room, { zone, server, camera } = {}) {
+  const g = await openGame(room, { server, camera });
   await g.ev(n => { localStorage.clear(); document.getElementById('nameIn').value = n; document.getElementById('newBtn').click(); }, name);
   await wait(600);
   if (zone) await g.ev(z => enterZone(z), zone);

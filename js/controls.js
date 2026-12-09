@@ -9,12 +9,12 @@
 // ---- the target card ----
 const _updateHudC=updateHud;
 updateHud=function(){_updateHudC.apply(this,arguments);if(!P)return;const te=$('#target'),t=P.target&&!P.target.dead?P.target:null;
-  const want=!!t&&(t.pvp||(typeof SETS!=='undefined'&&SETS.targetBox===true));if(te.hidden===want)te.hidden=!want;};
+  const want=!!t&&(t.pvp||(typeof targetBoxOn==='function'?targetBoxOn():typeof SETS!=='undefined'&&SETS.targetBox===true));if(te.hidden===want)te.hidden=!want;};
 // press and hold a monster (phones) for its info. Listens on window (before the joystick holds the tap back);
 // when the hold fires, the release is not turned into a tap
 (()=>{let hold=null,x0=0,y0=0;const stop=()=>{clearTimeout(hold);hold=null;};
   addEventListener('pointerdown',ev=>{if(ev.target!==cv||ev.pointerType==='mouse'||ev.__joyTap||!P||!running)return;
-    const r=cv.getBoundingClientRect(),sc={x:ev.clientX-r.left+camX,y:ev.clientY-r.top+camY};const was=touchPick;touchPick=true;const m=mobAt(sc);touchPick=was;if(!m)return;
+    const r=cv.getBoundingClientRect(),k=r.width?VW/r.width:1,sc={x:(ev.clientX-r.left)*k+camX,y:(ev.clientY-r.top)*k+camY};const was=touchPick;touchPick=true;const m=mobAt(sc);touchPick=was;if(!m)return;
     x0=ev.clientX;y0=ev.clientY;stop();hold=setTimeout(()=>{hold=null;if(typeof JOY!=='undefined'){JOY.down=null;}if(MOBS[m.d.id]){P.target=m;openPanel('mob',m.d.id);}},550);},true);
   addEventListener('pointermove',ev=>{if(hold&&Math.hypot(ev.clientX-x0,ev.clientY-y0)>14)stop();},true);
   addEventListener('pointerup',stop,true);addEventListener('pointercancel',stop,true);})();

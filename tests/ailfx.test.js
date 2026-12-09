@@ -5,6 +5,7 @@ module.exports = async t => {
   const A = await player('Iced', newRoom(), { zone: 'meadow', server: 'http://127.0.0.1:9' });
   try {
     await A.ev(() => { for (const m of mobs) { m.x = 20; m.y = 20; m.d.aggro = false; } });
+    await wait(1500); // let the region's start-up drawing finish: this test counts frames
     for (const k of await A.ev(() => AFX_KEYS)) {
       const r = await A.ev(async k => { P.ail = { [k]: now + 30 }; let n = 0; const f = AFX[k].front; AFX[k].front = function () { n++; return f.apply(this, arguments); };
         await new Promise(r => setTimeout(r, 500)); AFX[k].front = f; return n; }, k);

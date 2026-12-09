@@ -7,7 +7,10 @@ const cv=$('#cv');let ctx=cv.getContext('2d');let VW=0,VH=0,DPR=1,camX=0,camY=0,
 // (v1.60.7) worked out once per change of resolution or screen size: it is asked for every building, sign and name each
 // frame, and bsBase() reads the canvas's size from the page (in v1.60.6 that was a tenth of a town frame)
 function picDPR(){const k=DPR+'|'+VW+'|'+VH+'|'+(typeof SETS!=='undefined'&&SETS&&SETS.lite?1:0);if(picDPR.k!==k){picDPR.k=k;picDPR.v=typeof bsBase==='function'?Math.max(DPR,bsBase(true)):DPR;}return picDPR.v;}
-function resize(){DPR=window.LITE?1:Math.min(window.PWR_DPR||2,window.devicePixelRatio||1);VW=cv.clientWidth;VH=cv.clientHeight;cv.width=Math.round(VW*DPR);cv.height=Math.round(VH*DPR);}
+// (v2.3.147) desktop camera zoom (js/desktopui.js sets window.VZOOM; phones keep 1): the world is drawn bigger, so VW/VH (the
+// part of the world on screen, in world pixels) shrink and DPR (canvas pixels per world pixel) grows by the same factor
+const viewZoom=()=>window.VZOOM>1?window.VZOOM:1;
+function resize(){const z=viewZoom();DPR=(window.LITE?1:Math.min(window.PWR_DPR||2,window.devicePixelRatio||1))*z;VW=cv.clientWidth/z;VH=cv.clientHeight/z;cv.width=Math.round(VW*DPR);cv.height=Math.round(VH*DPR);}
 window.addEventListener('resize',resize);
 /* ---------- isometric camera: world stays a flat grid, the screen shows it at an angle ---------- */
 const ISO=.78;

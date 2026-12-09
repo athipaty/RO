@@ -22,21 +22,25 @@ if(typeof QNPC!=='undefined')for(const k in QNPC){const q=QNPC[k],s=CITY_SPOTS[q
   return z;};}
 
 /* ---- 1. past the edge of the map ---- */
+// (v2.3.147) the ground picture is read in the background (js/pixcheck.js): reading it straight away froze region changes
+// for ~0.1 s. Until the answer comes (a frame or two) the edge is plain dark.
 function offMapLook(){if(Z._off)return Z._off;const o={col:'#0b0d12',pat:null};Z._off=o;
-  try{const g=typeof isoGround==='function'?isoGround(Z):null;if(!g)return o;
-    const W=120,H=Math.max(30,Math.round(120*g.height/g.width)),c=document.createElement('canvas');c.width=W;c.height=H;
-    const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(g,0,0,W,H);const d=x.getImageData(0,0,W,H).data;
+  try{const g=typeof isoGround==='function'?isoGround(Z):null;if(!g||!g.width||!g.height)return o;const trees=(Z.objs||[]).some(t=>t.kind==='tree');
+    const W=120,H=Math.max(30,Math.round(120*g.height/g.width));
+    pixRead([{src:g,x:0,y:0,w:g.width,h:g.height,ow:W,oh:H}]).then(px=>offMapPaint(o,px[0],W,H,trees)).catch(()=>{});}catch(e){}
+  return o;}
+function offMapPaint(o,d,W,H,trees){
     let r=0,gg=0,b=0,n=0;const A=(i,j)=>i<0||j<0||i>=W||j>=H?0:d[(j*W+i)*4+3];
     for(let j=0;j<H;j++)for(let i=0;i<W;i++){const k=(j*W+i)*4;if(d[k+3]<220)continue;if(A(i-2,j)>40&&A(i+2,j)>40&&A(i,j-2)>40&&A(i,j+2)>40)continue;r+=d[k];gg+=d[k+1];b+=d[k+2];n++;}
-    if(!n)return o;r/=n;gg/=n;b/=n;const sh=(f,a=1)=>`rgba(${Math.round(r*f)},${Math.round(gg*f)},${Math.round(b*f)},${a})`;o.col=sh(.55);
+    if(!n)return;r/=n;gg/=n;b/=n;const sh=(f,a=1)=>`rgba(${Math.round(r*f)},${Math.round(gg*f)},${Math.round(b*f)},${a})`;
     // a forest where the region has trees: rows of dark crowns
-    if((Z.objs||[]).some(t=>t.kind==='tree')){const P2=document.createElement('canvas');P2.width=160;P2.height=96;const p=P2.getContext('2d');
+    if(trees){const P2=document.createElement('canvas');P2.width=160;P2.height=96;const p=P2.getContext('2d');
       p.fillStyle=sh(.55);p.fillRect(0,0,160,96);const rnd=seeded(11);
       for(let row=0;row<3;row++)for(let k=0;k<4;k++){const cx=k*40+(row%2?20:0)+rnd()*8,cy=row*32+14+rnd()*6,rr=20+rnd()*6;
         for(const [dx,dy,f,a] of [[3,5,.3,.55],[0,0,.48,1],[-5,-6,.62,.9]]){p.fillStyle=sh(f,a);p.beginPath();p.arc(cx+dx,cy+dy,rr*(dx<0?.55:1),0,7);p.fill();
           p.beginPath();p.arc(cx+dx+(cx+dx>140?-160:cx+dx<20?160:0),cy+dy,rr*(dx<0?.55:1),0,7);p.fill();}}
-      o.pat=x.createPattern(P2,'repeat');}}catch(e){}
-  return o;}
+      o.pat=p.createPattern(P2,'repeat');}
+    o.col=sh(.55);}
 function offMapFill(){if(!Z)return;const o=offMapLook();ctx.fillStyle=o.col;ctx.fillRect(0,0,VW,VH);
   if(o.pat){try{o.pat.setTransform(new DOMMatrix([1,0,0,1,-(camX%160),-(camY%96)]));}catch(e){}ctx.fillStyle=o.pat;ctx.fillRect(0,0,VW,VH);}}
 
