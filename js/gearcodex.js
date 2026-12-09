@@ -124,3 +124,6 @@ if(typeof codexHtml==='function'){const _cxSigGear=codexHtml;codexHtml=function(
 PANEL_ACTS.cxsgear=v=>{CODEX.sgear=+v?1:0;saveCodex();sfx('click');refreshPanel();};
 if(typeof TH!=='undefined')Object.assign(TH,{'Show':'แสดง','Sigils':'ซิกิล'});
 if(typeof TH_PAT!=='undefined')TH_PAT.unshift([/^Equipment with (.+)$/,'อุปกรณ์ที่ให้ $1'],[/^No equipment gives (.+?)( in this slot)?\.$/,'ไม่มีอุปกรณ์ที่ให้ $1']);
+// (v2.3.167) Thai for the newer ability chips and the map-set piece types (the Thai buildings test found them)
+if(typeof TH!=='undefined')Object.assign(TH,{'Move speed %':'ความเร็วเคลื่อนที่ %','Ailment resist %':'ต้านสถานะผิดปกติ %','Fire damage taken −%':'ความเสียหายไฟที่ได้รับ −%',
+  'EXP %':'EXP %','Gold %':'โกลด์ %','· Head':'· หัว','· Shoes':'· รองเท้า','· Accessory':'· เครื่องประดับ','Head':'หัว','Accessory':'เครื่องประดับ'});

@@ -181,6 +181,15 @@ function getZone(id){
       for(let yy=road;yy<=sy;yy++)for(let k=-1;k<=1;k++)set(sx+k,yy,1);
       for(let yy=sy-2;yy<=sy+2;yy++)for(let xx=sx-2;xx<=sx+2;xx++)set(xx,yy,1);
       zone.portals.push({x:(sx+.5)*TILE,y:(sy+.5)*TILE,to:D.stairs,side:'down'});}
+    // (v2.3.167, user request) the roads cut through some ponds and left tiny slivers of water (a 3-tile strip by the
+    // Hearthvale gate in Willowmere Farms). A piece of pond under 10 tiles, or one only a tile thick, turns back to grass.
+    // Only the random ponds above are looked at here: rivers, fords and coasts added by a region's own code stay.
+    {const seen=new Uint8Array(W*H);
+      for(let i=0;i<W*H;i++){if(t[i]!==3||seen[i])continue;const st=[i],c=[];seen[i]=1;
+        while(st.length){const k=st.pop();c.push(k);const x=k%W,y=(k/W)|0;
+          for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){const nx=x+dx,ny=y+dy;if(nx<0||ny<0||nx>=W||ny>=H)continue;const n=ny*W+nx;if(!seen[n]&&t[n]===3){seen[n]=1;st.push(n);}}}
+        let inner=0;for(const k of c){const x=k%W,y=(k/W)|0;if(x>0&&y>0&&x<W-1&&y<H-1&&t[k-1]===3&&t[k+1]===3&&t[k-W]===3&&t[k+W]===3)inner++;}
+        if(c.length<10||inner<2)for(const k of c)t[k]=0;}}
   }
   roadEnds(zone);
   // reachable spawn tiles

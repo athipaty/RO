@@ -1,1 +1,766 @@
-34 passed, 0 failed · 4 files in 0.4 min
+[1/78] PASS  aimshot.test.js  (25.1s)
+   ✓ Twin Shot dragged toward the monsters hits the first in line only (29 / 0)
+   ✓ aimed the wrong way it misses (0 / 0)
+   ✓ Piercing Shot goes through everyone in the line (32 / 36)
+   ✓ dragging back onto the button cancels: the stick turns red and nothing is cast (0)
+   ✓ a quick tap still locks onto the target, even off the line (38)
+   ✓ in a player fight an area skill shows a warning circle (sent to the others) and lands a moment later {"pending":true,"sent":true,"read":true,"landed":true,"now0":true}
+   ✓ against monsters outside player fights it lands at once, as before
+   ✓ an aimed Ember Bolt hits the first in line and misses when aimed away (4 / 0, 0)
+   ✓ all 8 Arcanist-family bolts can be aimed (8)
+   ✓ Shield Charge dragged toward a monster charges into it and hits only the first (moved 94px, 58 / 0)
+   ✓ aimed away it charges into empty ground (moved 175px, 0)
+   ✓ Ember Wave dragged forward rolls out in a fan: the monster in front is hit 3 times, the one behind is not (3 hits, 43 / 0)
+   ✓ Settings has a Skill aim switch: Drag / Tap only (Drag -> Tap only)
+   ✓ with Tap only a drag does not aim or cast (0)
+   ✓ Smite (Cleric) aims like the mage bolts
+   ✓ the skill descriptions say how to aim
+   ✓ no script errors
+[2/78] PASS  album.test.js  (2.9s)
+   ✓ thirty-three region pages (eight more in v1.47.0, four in v1.61.1, six in v1.63.0, the island in v1.64.0, four in v1.74.0), each with its monsters' sigils: meadow:6 woods:6 deep:9 dunes:6 crypt:5 frost:6 fen:7 coast:7 caldera:7 molten:8 downs:6 ridge:5 ruins:6 jungle:5 steppe:5 glacier:5 dusk:5 peaks:5 bramble:5 amber:5 mist:5 thornmere:5 crags:5 glen:5 marsh:5 orchard:5 canyon:5 barrens:5 isles:16 quarry:5 moor:5 barrow:7 starfall:5
+   ✓ a sigil counts when it reaches your bag, a Radiant one for its monster, socketed ones too
+   ✓ completing Greenmoss Meadow gives +180 Max HP for good, 60 x 3 since heroes have 3x HP (+180)
+   ✓ every page complete: each region's bonus plus +1 to every stat
+   ✓ the Codex has a Sigil album button; /album opens it too
+   ✓ the album is saved with the hero (194 sigils)
+   ✓ no script errors
+[3/78] PASS  ambient.test.js  (9.8s)
+   ✓ the ground is told apart (town: dirt, meadowRoad: dirt, meadowGrass: grass, dunes: sand, frost: snow, cave: stone)
+   ✓ walking makes footsteps (5 in about a second), and they stop when you stop
+   ✓ each region starts its own background sound
+   ✓ and plays its occasional sounds (birds in Hearthvale)
+   ✓ the Ambient sounds switch in Settings turns it all off, and is remembered
+   ✓ no script errors
+[4/78] PASS  aroundcity.test.js  (14.4s)
+   ✓ every two regions next to each other on the grid share a gate
+   ✓ Aurelmark has a west gate to Goldleaf Downs, and you arrive by the gate both ways
+   ✓ down every road the monsters get stronger the farther you go: north heights 6 > ridge 18 > frost 44 > glacier 61 > peaks 81 | east meadow 2 > woods 11 > jungle 36 > fen 54 > moor 71 | south farms 9 > dunes 22 > crypt 34 > coast 41 > caldera 78 > starfall 91 | west downs 3 > ruins 22 > steppe 46 > dusk 65
+   ✓ each ring around the city is stronger than the one inside it
+   ✓ monsters live in all eight new regions {"downs":6,"ridge":5,"ruins":6,"jungle":5,"steppe":5,"glacier":5,"dusk":5,"peaks":5}
+   ✓ all 40 new monsters have their own artwork and sigil cards
+   ✓ each new region has a boss that can drop a piece of gear
+   ✓ each has a sigil album page, a song, a blurb and a place on the travel list
+   ✓ tapping a square on the world map points at that region's card
+   ✓ no script errors
+[5/78] PASS  awaken.test.js  (5.1s)
+   ✓ the Dye & Wardrobe (v1.77.0, once Sela’s shop) does not cut slots, awaken or fuse; awakening has its own Hall of Awakening and fusing its own Sigil Forge
+   ✓ awakening a level 26 weapon costs 2 Glintstone, 3 Scarab Carapace and 8,000 gold each time (paid 16000)
+   ✓ the first tap on Awaken spends nothing: it shows every line the piece can roll and the odds (Faint 65%, Bright 30%, Radiant 5%)
+   ✓ after a roll you choose: keep the new line or keep the old one
+   ✓ keeping the new one awakens the gear (cast 8, quality 2)
+   ✓ the awakened line counts in your stats (crit damage +16%)
+   ✓ and shows on the item: ATK 70 · Attack speed +10% · Double attack 5% · Uncommon · Lv 26+ · sword · Slots: empty · ✧ Radiant: Attack speed +8%
+   ✓ rolls stay inside each slot's ranges; Radiant comes up 5.3% of the time at the top value
+   ✓ after 10 Faint in a row the next try is always Bright or better; otherwise Faint stays ~65% (64.5%)
+   ✓ the Hall shows the Faint streak and the ready reward, counts each Faint, resets on Bright or Radiant, and saves it {"ok":true,"faint":0.6455,"due":true,"got":true,"streak":true,"saved":true}
+   ✓ every sigil has a Radiant twin that is stronger (207)
+   ✓ Radiant sigils describe themselves and have their own picture: AGI +3, Move speed +5%
+   ✓ three sigils (you cannot add more than you own) and 2,000 gold become one new sigil
+   ✓ Radiant about 12% of the time (11.3%), more with Radiant sigils put in (26.9%)
+   ✓ Sigil Forge bad-luck reward: after 15 fusions without a Radiant the next is Radiant (shown as 100%), the count resets and is saved {"ok":true,"due":true,"shows100":true,"reset":true,"count":true,"saved":true}
+   ✓ high-level sigils fuse into high-level ones (lowest result level 39)
+   ✓ the socket window shows the Radiant sigil's own numbers
+   ✓ an awakened line survives a reload
+   ✓ no script errors
+[6/78] PASS  bosstough.test.js  (5.3s)
+   ✓ a Lv 60+ boss: 4x HP (Pale Regent 320000), enrages at half
+   ✓ a Lv 60+ mini-boss: 2.5x HP (Hollow King 250000)
+   ✓ lower bosses and world bosses are left as they were
+   ✓ below half HP it is enraged and calls ENRAGED! once; healed back up it calms down
+   ✓ the game server gets the same numbers (tools/embervale-world.json)
+   ✓ no script errors 
+[7/78] PASS  bounties.test.js  (2.6s)
+   ✓ 3 daily bounties near your level and a weekly one
+   ✓ the picks stay the same all day
+   ✓ the Guild Hall shows the board
+   ✓ kills count by themselves and claiming pays and adds a point
+   ✓ a bring bounty takes the items when claimed
+   ✓ 10 points open the weekly chest
+   ✓ a gift pill shows; tapping it opens the calendar, which gives day 1: healing tonics for your level
+   ✓ coming back the next day continues the streak; a missed day restarts it
+   ✓ bounties and the gift streak are saved with the character
+   ✓ no script errors
+[8/78] FAIL  build.test.js  (11.6s)
+   ✓ the creator has a Build choice (Standard, Broad, Slender)
+   ✓ your hero starts with the build you picked
+   ✓ it is saved
+   ✗ other players see your build
+   ✓ Lune the Stylist can change it later
+   ✓ no script errors
+[9/78] FAIL  buildguide.test.js  (2.6s)
+   ✓ every advanced and master calling has a build
+   ✓ every build runs first job -> advanced -> master
+   ✓ two builds each for the Forgehand and the Shade
+   ✓ every build names real skills, callings, gear and sigils on its own route
+   ✓ three builds for each first job (one per calling, one mixing)
+   ✓ the next step always takes requirements first: cleave1 cleave2 cleave3 bladecraft1 bladecraft2 bladecraft3 bladecraft4 bladecraft5 …
+   ✓ a Warden sees only Warden builds, no other job
+   ✓ following Duelist marks the next skill in the tree (bladecraft)
+   ✓ and the Status window points at the next stat (agi)
+   ✓ a Warden cannot follow an Arcanist build
+   ✓ a Ravager sees only the builds on the Ravager route (no Iron Wall)
+   ✓ a Novice can look at every job but follow nothing yet
+   ✓ /build opens the guide, and the followed build is saved
+   ✗ Guild Hall resets are free on the test server
+   ✓ no script errors
+[10/78] FAIL  buildingsth.test.js  (32.9s)
+   ✗ every building window is in Thai (names aside) [["Move speed %","novice Librarian Oren gear"],["Ailment resist %","novice Librarian Oren gear"],["Fire damage taken −%","novice Librarian Oren gear"],["· Head","novice Librarian Oren rcsets"],["· Shoes","novice Librarian Oren rcsets"],["· Accessory","novice Librarian Oren rcsets"]]
+   ✓ the Guild Hall trial shows the monster and the item as pictures
+   ✓ tapping the trial item opens its item card
+   ✓ the smithy shows the refine material as a picture
+   ✓ no script errors
+[11/78] PASS  builds.test.js  (4.0s)
+   ✓ every first job gets its new skills (skills now (9/8/8/9)
+   ✓ advanced and master callings inherit them
+   ✓ far more skill levels than a job earns (90, 80, 80, 85 vs 49 points), so builds differ
+   ✓ Blade Mastery adds ATK with a sword (136 → 166)
+   ✓ Duelist's Rhythm: faster attacks (0.913 → 0.744s) and more CRIT (1.3 → 9.3)
+   ✓ Stoneblood raises max HP (3101 → 3721)
+   ✓ the Twinfang Saber gives a 5% double attack
+   ✓ the Warden tree lists its new skills, passives marked Passive
+   ✓ passives cannot be cast or put on the hotbar
+   ✓ Cleave deals damage (744)
+   ✓ with double attack a normal attack hits twice (2 hits)
+   ✓ Swift Casting and Arcane Focus: cast 0.59 → 0.42s, MATK 41 → 49
+   ✓ Mana Shield pays part of a hit with SP (HP −120, SP −180)
+   ✓ Ranger (v1.93.0: Double Nock 3% → 2% a level): Hunter's Luck + Galeheart Bow crit damage +55%, Double Nock 20%
+   ✓ Cleric: Faith + Dawnlight Mace heal 100 → 140; Divine Guard takes 100 → 255
+   ✓ gear shows build stats in words: ATK 70 · Attack speed +10% · Double attack 5% · Uncommon · Lv 26+ · sword · Slots: empty
+   ✓ the new pieces are forgeable at Brannoc (sorted by level) and the brews are in /craft
+   ✓ the Quickening Draught speeds up attacks (1.004 → 0.873s)
+   ✓ the Status window lists crit damage and damage taken when you have them
+   ✓ no script errors
+[12/78] PASS  builds2.test.js  (4.1s)
+   ✓ every advanced calling has its two new skills in its own branch
+   ✓ master callings add two more and keep their advanced calling's new ones (no duplicates)
+   ✓ a Warbringer's tree lists Warden, Ravager and Warbringer build skills
+   ✓ Bloodlust + Bloodthirst: ATK 124 → 193, faster attacks, crit damage +30%
+   ✓ Execution: 1081 on a healthy foe, 2162 under 30% HP
+   ✓ Curse of Frailty: 21 → 27 per hit
+   ✓ Chain Lightning hits the target and jumps to others (5 monsters hit)
+   ✓ Starseer: Astral Grace +40% healing, Constellation cuts damage 20% and raises MATK
+   ✓ the Hopper Sigil keeps +2 AGI and adds +3% move speed: Socket into shoes: +2 AGI, Move speed +3%.
+   ✓ a socketed build sigil changes your stats
+   ✓ 38 sigils now carry a build stat (old bonuses kept)
+   ✓ no script errors
+[13/78] PASS  carousel.test.js  (2.7s)
+   ✓ slot 1 shows slot 6 on the left and slot 2 on the right (5,1,false,false,Dov)
+   ✓ the arrows are smaller (34px) and the side heroes dimmed (0.5)
+   ✓ › moves on and slides (1,0,2, 1 slide)
+   ✓ tapping a side hero moves to it; ‹ wraps round to slot 6 (0, 5,4)
+   ✓ no script errors 
+[14/78] PASS  cart.test.js  (3.1s)
+   ✓ Wenna rents a pushcart for 2,500 gold, once
+   ✓ the cart has Use / Equip / Sigils / Etc tabs like the bag, and a tab shows only its own kind
+   ✓ the Items window has a Cart button once you own one
+   ✓ items put in the cart leave your bag weight, and stacks merge
+   ✓ and come back out into the bag
+   ✓ each cart row shows what the item does and its weight, and its picture opens the item card
+   ✓ Put all in / Take all out move every stack of the open tab in one tap
+   ✓ gear in the cart shows its sigil slots and the sigils in them
+   ✓ the cart groups gear by type and sigils by the gear they go into {"eq":["Weapon","Armour"],"sg":["Weapon","Armour"]}
+   ✓ Take all brings everything under the chosen tab back to the bag, adding to stacks {"use":true,"all":true}
+   ✓ Store all puts everything under the chosen tab into storage {"etc":true,"all":true}
+   ✓ storage groups gear by type and sigils by the gear they go into {"eq":["Weapon 2","Armour 1"],"sg":["Weapon 3","Armour 1"],"take":3,"all":0}
+   ✓ the bag, storage and shop (buy and sell) show each item's weight too {"bag":true,"storage":true,"buy":true,"sell":true}
+   ✓ the cart has its own limits: 100 stacks and 8,000 weight
+   ✓ the cart is drawn behind you and other players are told about it
+   ✓ other players with a cart are drawn with it
+   ✓ the cart and what is in it are saved with the hero
+   ✓ /cart opens it
+   ✓ no script errors
+[15/78] PASS  castlv.test.js  (5.2s)
+   ✓ right-click on a hotbar skill casts it one level lower (badge 4/5)
+   ✓ Shift+1 also lowers it
+   ✓ a level-1 skill stays at level 1
+   ✓ the skill tree has −/+ to pick the cast level
+   ✓ lowering below 1 wraps back to the full level
+   ✓ the chosen level is saved
+   ✓ casting at level 2 costs 9 SP instead of 15
+   ✓ no script errors
+[16/78] PASS  citylife.test.js  (10.5s)
+   ✓ Hearthvale: no two people stand so close that their names run together: 
+   ✓ a moved story giver and their quest record agree: 19.6,23.6 / 19.6,23.6
+   ✓ past the map edge: the ground colour with a forest, not black: rgba(64,91,48,1)
+   ✓ Hearthvale's sign no longer shares a name with Aurelmark's district: Market Lane,Adventurers' Yard,Chapel Close,Travellers' Green
+   ✓ the duck pond gets a stone rim
+   ✓ the district is added to the region name, not a big title in the middle: Aurelmark · Market Row
+   ✓ between districts the name is just the city: Aurelmark
+   ✓ townsfolk stroll around Aurelmark, never into the pond: 8 folk, 8 moved, 0 in water
+   ✓ tapping one: they say something, no shop opens, no marker over their head: Mind the guards, they never smile.
+   ✓ back in Hearthvale: plain name, no Aurelmark townsfolk: Hearthvale
+[17/78] PASS  deathbuffs.test.js  (4.5s)
+   ✓ three buffs are up before dying (ATK 10 → 70)
+   ✓ dying removes every buff, skill, potion and party ones alike
+   ✓ the stats they gave are gone (ATK back to 10)
+   ✓ the log says the buffs wore off
+   ✓ no script errors
+[18/78] PASS  depth.test.js  (8.6s)
+   ✓ Fire hits an Earth monster 1.5x (65 → 98) with a "Weak!" hint
+   ✓ Wind is resisted by Earth (33) with a "Resist" hint
+   ✓ the target box shows the monster's element
+   ✓ monster info shows element, weakness and the ailment it inflicts
+   ✓ stun holds you in place and shows in the status box
+   ✓ you cannot cast while stunned
+   ✓ poison drains HP over time and stops regen
+   ✓ a Remedy Draught cures it
+   ✓ getting hit wakes you from sleep
+   ✓ silence blocks skills
+   ✓ high VIT resists stuns
+   ✓ a frozen monster stays still until it thaws
+   ✓ the skill tree locks Frost Nova until Ember Bolt reaches 3
+   ✓ once the requirement is met it can be learned
+   ✓ skills are laid out as a branch: Ember Bolt, then Frost Nova under it, then Arc Storm (3 rows)
+   ✓ no script errors
+[19/78] PASS  dropitem.test.js  (4.7s)
+   ✓ every item in the bag has a Drop button
+   ✓ the first tap asks first ("Drop ×12?") and drops nothing
+   ✓ the second tap puts the whole stack on the ground as one pile
+   ✓ auto-hunt does not pick your dropped things back up
+   ✓ picking the pile up gives all 12 back
+   ✓ a dropped piece of gear fades after 2 minutes, and comes back exactly as it was (+3, same piece)
+   ✓ no script errors 
+[20/78] PASS  dungeon.test.js  (5.2s)
+   ✓ Whispering Woods has stairs down to the caverns, reachable on foot
+   ✓ the woods keep their roads to Greenmoss Meadow and Thornveil Jungle (south of it since v1.62.0): glen,jungle,meadow
+   ✓ walking onto the stairs takes you to Mossdeep Caverns B1
+   ✓ going back up puts you beside the stairs, not on them
+   ✓ monsters get stronger floor by floor (21 → 26 → 31)
+   ✓ every floor has room for its monsters
+   ✓ floors connect in order and B3 is the bottom
+   ✓ the Gloomcap King waits on B3 and the log warns you
+   ✓ the caverns are dark, and the Waystation cannot skip you down
+   ✓ defeating it says when it comes back
+   ✓ the Gloomcap King can come up as a daily boss quest
+   ✓ the Gloomcap Hat can be drawn
+   ✓ no script errors
+[21/78] PASS  errlog.test.js  (0.1s)
+   ✓ skipped (set EMBER_SERVER to run against a local game server)
+[22/78] PASS  feedback.test.js  (4.1s)
+   ✓ Wren the Listener stands in Hearthvale on open ground
+   ✓ her board shows what other players wrote
+   ✓ typing a note does not set off game keys
+   ✓ you can post a note
+   ✓ you cannot edit someone else's note
+   ✓ you can change your own note, and it says edited
+   ✓ you can remove your own note GET /feedback,POST /feedback,PUT /feedback/m1,DELETE /feedback/m1,POST /feedback/a1/replies,PUT /feedback/a1/replies/rb6s9r,DELETE /feedback/a1/replies/rb6s9r
+   ✓ a long thread folds behind "💬 3 replies", and opens to show them, the poster marked
+   ✓ you can reply to someone else's note, and the count goes up
+   ✓ you can change or remove only your own reply
+   ✓ a long note shows "more" to read the rest
+   ✓ the sign over Wren is in the game's language 💬 Feedback
+   ✓ without a login you can read but not write
+   ✓ no script errors 
+[23/78] PASS  gates.test.js  (2.3s)
+   ✓ Hearthvale has a north gate (Windwhistle Heights) and a south gate (Willowmere Farms)
+   ✓ walking through a gate lands you beside the gate on the other side, both ways
+   ✓ Windwhistle Heights has its monsters and Old Hornback (5 kinds)
+   ✓ Willowmere Farms has its monsters and the Grand Scarecrow (5 kinds)
+   ✓ Shepherd Alda, Farmer Tamsin and Odo the Ferryman are there
+   ✓ no gathering spots on the Heights or the Farms (herbs and fishing removed in v1.60.8, ore veins in v2.0.33)
+   ✓ crags on the heights, haystacks on the farms
+   ✓ most of each map can be walked
+   ✓ the regions are in the travel order, the new monsters have sigils and real drops
+   ✓ the world map lists both regions
+   ✓ no script errors
+[24/78] PASS  gathering.test.js  (14.0s)
+   ✓ no region has ore veins or any other gathering spot
+   ✓ Iron Chunks still smelt into Ember Ore and Glintstone, and old herbs still brew
+   ✓ the old ore regions draw without errors
+   ✓ no script errors
+[25/78] PASS  guidejobs.test.js  (3.0s)
+   ✓ the route shows a picture for each of its three jobs
+   ✓ a Ranger sees Sharpshooter marked as the next job
+   ✓ each gold bar and its number are the build share [{"k":"DEX","goal":"63%","mine":"67%","w":"63%"},{"k":"AGI","goal":"25%","mine":"33%","w":"25%"},{"k":"LUK","goal":"13%","mine":"0%","w":"13%"}]
+   ✓ the blue numbers are how your own points are split [{"k":"DEX","goal":"63%","mine":"67%","w":"63%"},{"k":"AGI","goal":"25%","mine":"33%","w":"25%"},{"k":"LUK","goal":"13%","mine":"0%","w":"13%"}]
+   ✓ tapping the next job opens its card with how to get it
+   ✓ no script errors
+[26/78] PASS  guild.test.js  (0.1s)
+   ✓ skipped (set EMBER_SERVER to run against a local game server)
+[27/78] PASS  guildform.test.js  (3.9s)
+   ✓ a name the server would refuse is explained in the window (Guild names are 3-20 English letters, numbers, spaces, ' or - (they must start and end with a letter or number).)
+   ✓ a good name is sent and the button says Founding…
+   ✓ the server's answer shows in the window and you can try again
+   ✓ no script errors
+[28/78] PASS  guildwar.test.js  (0.1s)
+   ✓ skipped (set EMBER_SERVER to run against a local game server)
+[29/78] PASS  heights.test.js  (12.5s)
+   ✓ Greenmoss Meadow keeps its hills (Chieftain's Knoll, Lookout Hill, South Rise); towns, dungeons and the arena stay flat
+   ✓ the top of a hill is drawn high, and a tap on it lands there
+   ✓ every region: only high ground, smooth slopes all round, nothing sunken or cut off 
+   ✓ no script errors
+[30/78] PASS  hero2.test.js  (7.9s)
+   ✓ the new art is on by default
+   ✓ every calling has a start-screen stance that draws without errors 
+   ✓ jobs wear nothing on their heads []
+   ✓ the start screen hero faces you and does not turn around [[1,false],[1,false],[1,false],[1,false]]
+   ✓ the switch keeps the new art on for this device
+   ✓ standing heroes breathe (the body moves 1.00 px)
+   ✓ every calling and all eight hairstyles draw without errors 
+   ✓ ?hero2=0 turns the classic art back on for this device
+   ✓ no script errors
+[31/78] PASS  hitstyle.test.js  (1.9s)
+   ✓ the Novice keeps the classic overhead swing
+   ✓ Warden chops stepping in, Cleric hops, Arcanist thrusts the wand (warden true, cleric true, arcanist true)
+   ✓ each advanced calling has its own attack motion bulwark,ravager,runeguard,stormcaller,hexweaver,chronomancer,templar,oracle,ascetic
+   ✓ the Ravager spins all the way round
+   ✓ a master calling attacks like its advanced calling, with afterimages
+   ✓ Sharpshooter, Wildstalker and Falconer each draw the bow their own way
+   ✓ each family walks its own way: Warden stomps, Arcanist glides, Ranger steps quick, Cleric walks calm
+   ✓ all 17 first jobs and advanced callings sit their own way
+   ✓ a master calling sits like its advanced calling, with its glow
+   ✓ the impact effect appears once per swing
+   ✓ the raised weapon passes behind the face, then strikes in front (wind-up wb, strike bw)
+   ✓ no script errors
+[32/78] PASS  isles.test.js  (4.2s)
+   ✓ the island is joined to no region
+   ✓ the boat from the Farms refuses heroes under Lv 38 and sails the rest (pier true, refused true, sailed true, landing true)
+   ✓ every monster on the island and in the grotto is water element
+   ✓ levels start around Lv 40 and end with the Lv 73 Leviathan (41-73)
+   ✓ the Tide Leviathan waits on the bottom floor
+   ✓ a Gale weapon and a Wind Sigil make plain attacks wind (wind, wind, null)
+   ✓ wind hits the island's monsters for 1.5x, fire for 0.5x (1.5, 0.5)
+   ✓ a wind weapon says so first (Gale Saber 149 since v1.92.0): Wind · ATK 149 · AGI +2 · CRIT +3 · Uncommon · Lv 46+ · sword · Slots: empty
+   ✓ the Gale weapons are forged at the smithy
+   ✓ the world map lists the island, across the sea
+   ✓ every island monster has its own drawing, drawn without errors
+   ✓ no script errors
+[33/78] PASS  items.test.js  (4.6s)
+   ✓ Brannoc the Smith and Wenna the Keeper stand in town where you can reach them
+   ✓ refining to +4 never fails
+   ✓ refining raises ATK (10 → 22)
+   ✓ each refine uses one ore and the right gold fee
+   ✓ a risky refine (+5 and up) asks for a second click
+   ✓ a successful +5 refine raises the item to +5
+   ✓ a failed risky refine shatters the item
+   ✓ items have rarity tiers from common to legendary
+   ✓ a rare drop glows on the ground and is announced to everyone
+   ✓ the announcement reads "Mira found a rare Lupe Ears!"
+   ✓ refines of +7 and up are announced, smaller ones are not
+   ✓ Store moves a stack from the bag into storage
+   ✓ storage is kept after reloading the game
+   ✓ Take moves it back into the bag
+   ✓ Alt+Q opens the equipment window with 8 slots (face and mouth since v0.57.0, shoes and a second accessory since v1.53.0)
+   ✓ the window draws your character
+   ✓ there is an Equip button under the minimap
+   ✓ no script errors
+[34/78] PASS  jobpaths.test.js  (3.4s)
+   ✓ every first job has two paths, each skill sits on one path (or is core), and its two callings follow different paths
+   ✓ opening any advanced calling costs at most 20 of the 39 first-job skill points (most: 14; bulwark 3, ravager 14, stormcaller 9, hexweaver 9, sharpshooter 3, falconer 7, templar 8, oracle 8, nightblade 12, venomancer 9, runesmith 12, coinbreaker 9)
+   ✓ every build guide learns, as a first job and within its points, what its advanced calling needs
+   ✓ every build guide has a plan for at least 30 of the 39 first-job points
+   ✓ an advanced skill needs its first-job skill first (Unbreakable needs: Stoneblood 3)
+   ✓ with that first-job skill learned it can be learned
+   ✓ a skill learned before the links can still be raised; a new one cannot skip them
+   ✓ Stalwart Strike hits its target and the foes beside it take less (957; 429,459)
+   ✓ Corvin shows the path and first-job needs under each advanced calling
+   ✓ needs you already meet are ticked
+   ✓ a first-job skill card says its path and which calling it leads to
+   ✓ an advanced skill card says which first-job skill it grows from
+   ✓ no script errors
+[35/78] FAIL  jobs.test.js  (3.6s)
+   ✓ there are 12 advanced callings, two for each first job
+   ✓ every new skill is defined
+   ✓ below Job Lv 40 Corvin previews the advanced callings but offers no trial
+   ✓ at Job Lv 40 you can accept the trial, and cannot promote before finishing it
+   ✓ trial kills count only the right monster (25/25)
+   ✓ a calling whose first-job skills are not learned is shown locked and cannot be chosen
+   ✓ a finished trial offers the two Warden paths
+   ✓ the two callings are picture cards with their English names
+   ✓ tapping one asks to confirm first; Go back changes nothing
+   ✓ you become a Ravager at Job Lv 1 and keep your Warden skills
+   ✓ the fee and trial items are taken
+   ✓ the skill tree shows Warden skills and Ravager skills in two sections
+   ✗ Frenzy needs Rending Blow 3, then can be learned
+   ✗ crashed: Cannot read properties of null (reading 'click')
+[36/78] PASS  jobs3.test.js  (2.4s)
+   ✓ master callings are open again; Valen asks for rebirth, job level 50 and base level 50, then offers the Trial of Ascension
+   ✓ the master callings are picture cards with their English names
+   ✓ tapping one asks to confirm first; Go back changes nothing
+   ✓ a Bulwark can rise into an Aegis Lord
+   ✓ ascending takes the items and 30,000 gold and starts job level again
+   ✓ every old skill is kept and two new ones are added
+   ✓ the skill tree shows three groups
+   ✓ 12 master callings (two per family); Fortress reaches the party (Slam the ground: 590% ATK to all within 120px, 45% chance to stun for 2s. | For 60s: +60 DEF, +20% Max HP and +20 HP regen per second. Party members within 260px get it too. Also (every 30s): Heal 20% of max HP, and for 30s regain 60 HP every second. Party members within 260px get it too. | Take 5% less damage and +10% max HP.)
+   ✓ Titan Slam hurts monsters around you
+   ✓ no script errors
+[37/78] PASS  jobstory.test.js  (5.1s)
+   ✓ no calling story before Job Level 10
+   ✓ Corvin offers six calling stories at Job Level 10 (6)
+   ✓ Corvin shows the six callings as picture cards with their English names
+   ✓ a story offer shows its job; Accept asks to confirm, Go back cancels, Yes starts it
+   ✓ the Guild Hall window shows the six callings, without instant job buttons
+   ✓ only one story can be under way at a time
+   ✓ Warden: Tamsin, the Turnip Sprites and both fence posts at Willowmere Farms ready the chapter
+   ✓ Warden: the training duel is won with three hits
+   ✓ finishing the Warden story makes you a Warden with a sword
+   ✓ Arcanist: waking the stones out of order makes them all go dark
+   ✓ Arcanist: Ember, Frost, Storm in order wakes all three
+   ✓ abandoning a story lets you choose another
+   ✓ Shade: asking Brannoc, Wenna and Odo and finding the prints readies the chapter
+   ✓ Shade: the hidden camp and the duel with Vesk lead to Nyx
+   ✓ finishing the Shade story makes you a Shade with a dagger
+   ✓ calling stories are closed once you have a job
+   ✓ the Shade's Twin Fang damages a monster
+   ✓ master callings are open again, for the Reborn at job level 50 and base level 50
+   ✓ a master save keeps its master calling and skills
+   ✓ no script errors
+[38/78] PASS  jobtrim.test.js  (2.4s)
+   ✓ 12 advanced and 12 master callings, two of each per family (12/12)
+   ✓ the retired callings are offered nowhere (no trial, no ascension, no build) but still exist for old heroes
+   ✓ a retired master goes to the master of the calling it joined: aegislord,templar
+   ✓ a Runeguard becomes a Bulwark with 5 points back (bulwark, 5)
+   ✓ the lost skill leaves the hotbar, and a moved hero is not moved again
+   ✓ an Umbral Dancer becomes a Soulreaper: soulreaper
+   ✓ no script errors
+[39/78] FAIL  lighternet.test.js  (4.5s)
+   ✓ a change list updates only the monsters it names (bad entries and other regions are ignored); without a full list first it waits
+   ✗ the game tells the server it takes change lists (dz)
+   ✓ standing still it sends every 0.50s, moving every 0.12s
+   ✓ no script errors 
+[40/78] PASS  loadouts.test.js  (2.4s)
+   ✓ the Guild Hall shows the loadouts
+   ✓ switching restores the saved stats and skills with the same totals {"after0":"[\"warden\",null,null]","btn1":true,"cur1":1,"kind":"job","slots":[true,true,false],"st":{"str":40,"agi":1,"vit":1,"int":1,"dex":1,"luk":1},"sk":{"cleave":10},"stT":900,"st0":900,"skT":19,"sk0":19}
+   ✓ points earned since are kept as free points
+   ✓ the third slot unlocks for 20,000 gold
+   ✓ setups survive moving up to an advanced calling of the same job and still switch
+   ✓ setups from another job are cleared; loadouts are saved with the character
+   ✓ no script errors
+[41/78] PASS  mapsets2.test.js  (5.3s)
+   ✓ six more maps have a set: Cinder Crypt, Mirelight Fen, Sunken Grotto, Skyreach Glacier, Cinderpeak Caldera (with Molten Depths), Starfall Expanse
+   ✓ every new piece, material and recipe scroll has its own picture (42/42)
+   ✓ they cover the higher levels (38,58,62,68,86,93) and each piece needs its map's material
+   ✓ all three pieces count as the set
+   ✓ Soul Harvest: a kill gives SP back
+   ✓ Falling Star: a kill raises ATK (28 → 32)
+   ✓ Mire Grip: a hit freezes the monster in mud
+   ✓ Glacial Edge: only a critical hit freezes
+   ✓ Ember Burst: the next hit also hurts a monster next to it (800), then waits 8 s
+   ✓ Tidal Mending: heals while fighting
+   ✓ Forge → Map Sets lists the new pieces
+[42/78] FAIL  mapsets4.test.js  (10.9s)
+   ✓ eight more maps have a set: Goldleaf Downs, Willowmere Farms, Reedwater Marsh, Thornmere Wilds, Eaglecrest Crags, Redrock Canyon, Ashfall Barrens, Hollowmoor
+   ✓ every new piece, material and scroll has its own picture (56/56), and no two pieces of any set look alike
+   ✓ levels 7,13,16,23,29,33,47,76
+   ✓ Gold Rush: more gold (1000 → 1150)
+   ✓ Hearty Meal: tonics heal more (150 → 188)
+   ✗ Reedwater Rally: faster recovery under 40% HP (+-435.66385919999954 in 2 s, usual 13.888/s)
+   ✓ Wildroot: ATK grows with kills, up to 3 stacks (58 / 67 / 3)
+   ✓ Sky Hunter and Sunset Strike hit harder only at high / low HP (1000 / 1250 / 1000 / 1250 / 1000)
+   ✓ Cinder Aura burns a monster next to you (998700)
+   ✗ Last Stand: a knockout blow leaves you standing (HP 5), then waits
+   ✓ Forge → Map Sets lists the new pieces
+[43/78] PASS  mapsets5.test.js  (10.6s)
+   ✓ the last eight maps have a set: Bramblewind Hills, Mistfall Vale, Amberfield Hollow, Hollowbrook Glen, Pinewatch Ridge, Tidewater Isle, Saltspray Coast, Barrow Deeps
+   ✓ every hunting map has its own set (missing: none)
+   ✓ every new piece, material and scroll has its own picture (56/56), and no two pieces of any set look alike
+   ✓ levels 12,16,18,20,26,50,60,85
+   ✓ Quick Learner: more EXP from the same monster (150 → 165 → true)
+   ✓ Golden Harvest: a lucky kill drops one more piece of loot
+   ✓ Gull's Grace: after a kill the next skill costs half, then normal (20 / 40)
+   ✓ Mist Step: being hit gives +15 FLEE (35 → 50)
+   ✓ Brookside Calm: SP comes back faster out of a fight (1 → 7 in 2.6 s)
+   ✓ Bruin Strength: harder hits only above 70% HP (1000/1100, at half HP 1000/1000)
+   ✓ Pearl Diver: crits hit harder (1000 → 1200), normal hits unchanged
+   ✓ Death's Door: harder hits at low HP (1000 → 1300), none at full HP
+   ✓ Forge → Map Sets lists the new pieces
+[44/78] PASS  mobpath.test.js  (5.0s)
+   ✓ woods: monsters reach a player 150-190px away (44/44)
+   ✓ woods: also when a tree or rock is in the way (16/16)
+   ✓ deep2: monsters reach a player 150-190px away (32/32)
+   ✓ deep2: also when a tree or rock is in the way (7/7)
+   ✓ deep3: monsters reach a player 150-190px away (25/25)
+   ✓ deep3: also when a tree or rock is in the way (13/13)
+   ✓ molten2: monsters reach a player 150-190px away (32/32)
+   ✓ molten2: also when a tree or rock is in the way (8/8)
+   ✓ a monster walking home goes around the wall and gets there {"found":true,"back":true}
+   ✓ no script errors
+[45/78] PASS  moderation.test.js  (0.1s)
+   ✓ skipped (set EMBER_SERVER to run against a local game server)
+[46/78] PASS  molten.test.js  (4.5s)
+   ✓ stairs in Cinderpeak Caldera lead down into the Molten Depths, and back up
+   ✓ three dark floors with rivers of lava: molten1:basaltcrawler,emberbat,lavaslug | molten2:ashrevenant,emberbat,magmaelemental,moltenknight | molten3:ashrevenant,hellimp,ignarok,moltenknight
+   ✓ Ignarok the Molten King waits on the third floor
+   ✓ all eight new monsters have their own artwork and sigil cards
+   ✓ Ignarok is a Lv 99 boss and can drop the Molten Crown
+   ✓ a sigil album page, and the three floors on the world map under the Caldera
+   ✓ no script errors
+[47/78] PASS  mountart.test.js  (4.1s)
+   ✓ mounts are drawn with their own artwork
+   ✓ mounting up throws a burst of sparkles
+   ✓ the stride follows real movement and settles when you stop (15.9 vs 0.00)
+   ✓ running kicks up dust
+   ✓ the stable shows the new artwork
+   ✓ every Aurelmark building has a design of its own (js/capbldg.js)
+   ✓ no script errors
+[48/78] PASS  movement.test.js  (8.9s)
+   ✓ the moves live inside main skills: no extra skill in any tree 
+   ✓ Backstab from range leaps behind the target and back (174,0)
+   ✓ Smoke Step with a target trades places, stuns it, then hides (150,0,stun,true)
+   ✓ Frost Nova blinks you away from the monster (-150px)
+   ✓ Hawk Eye flips you back and still gives the buff (-110,true)
+   ✓ Anvil Drop leaps onto the spot and hits (160,true)
+   ✓ points in a removed move skill come back and its button moves (4,true,backstab)
+   ✓ a tapped Shield Charge charges in and hits (24px away)
+   ✓ Shadow Hop leaps in (124px), hits and comes back (0px off) jumps 124,0
+   ✓ Shadow Swap trades places (0 / 0px)
+   ✓ Blink lands where aimed (150px)
+   ✓ a wall stops Blink on the near side
+   ✓ Backflip hops back 120px
+   ✓ Hammer Leap arcs (52px high) and slams
+   ✓ Hammer Leap raises the weapon in the air and smashes it down on landing
+   ✓ others are told about the jump and draw it
+   ✓ a leap goes over a tree, a dash stops at it (true,true,true)
+   ✓ a leap does not go over water, rock or a building
+   ✓ still in the same map
+   ✓ Blink reaches 200px outside player fights
+   ✓ no script errors 
+[49/78] PASS  music.test.js  (3.2s)
+   ✓ the arena theme is 8 full bars (37 notes over 8 chords)
+   ✓ the keep theme is 8 full bars (29 notes over 8 chords)
+   ✓ the caves theme is 8 full bars (18 notes over 8 chords)
+   ✓ all three play through without errors
+   ✓ each place plays its own theme (arena: arena, keep: keep, deep1: caves, deep3: caves, town: town, crypt: crypt)
+   ✓ the other regions keep theirs
+   ✓ no script errors
+[50/78] PASS  musicboss.test.js  (13.4s)
+   ✓ no boss music while the Hopper Chieftain is far and calm (meadow)
+   ✓ the mini-boss song while the Hopper Chieftain chases you (miniboss)
+   ✓ a big boss plays the full boss song (boss)
+   ✓ a world boss plays its own song (worldboss)
+   ✓ map music comes back when it stops (meadow)
+   ✓ no script errors
+[51/78] PASS  newbie.test.js  (6.8s)
+   ✓ a new hero first sees a quiet screen: no gift chip, no online badge
+   ✓ no news meant for later (ore shortage, festival) on the first screen
+   ✓ Elder Hollis lists the story quest first and marked, the daily tasks folded under one heading
+   ✓ ✨ Recommended spends the stat points on a sound build
+   ✓ the stat box hides when nothing can be bought; skill points have their own Recommended (a Novice learns First Aid)
+   ✓ the first-steps tip waits while the story quest points at someone in town
+   ✓ the first time HP runs low in the wild, a word on tonics and sitting
+   ✓ the help page is written for phones and covers the world as it is now
+   ✓ when the next story quest needs a higher level, the goal chip says so and where to hunt: Reach Lv 5 for the next story: hunt in Goldleaf Downs
+   ✓ Corvin's First Aid note has a button that opens Skills (no keyboard key)
+   ✓ once the first steps are done the full screen comes back
+   ✓ no script errors
+[52/78] PASS  newjobs.test.js  (5.5s)
+   ✓ each first job has two advanced callings: bulwark/ravager stormcaller/hexweaver sharpshooter/falconer templar/oracle
+   ✓ the retired callings lead nowhere; the Falconer still rises to the Skywarden:   skywarden 
+   ✓ their skills are in their trees, and the master keeps every earlier skill
+   ✓ Guildmaster Corvin offers the Falconer after the Ranger trial, and it can be taken
+   ✓ all 28 new active skills run, hit and have their own effect
+   ✓ with Keen Talon the falcon joins a normal attack (2 hits)
+   ✓ Still Mind cuts damage taken (10%)
+   ✓ the retired Chronomancer is offered nowhere, not even in the build guide
+   ✓ no script errors
+[53/78] PASS  nightmobs.test.js  (4.7s)
+   ✓ the Grand Scarecrow is a night monster, Old Hornback is not
+   ✓ in daylight the Grand Scarecrow is not in the field and does not rise
+   ✓ after dark it rises
+   ✓ at dawn it stays while someone is fighting it
+   ✓ at dawn, left alone, it sinks back into the field
+   ✓ other bosses are not affected by the time of day
+   ✓ when the game server raises it at night, the game says the Grand Scarecrow stirs
+   ✓ the world export tells the game server it is a night monster
+   ✓ the "night falls" message has Thai text
+   ✓ no script errors
+[54/78] PASS  pending.test.js  (2.6s)
+   ✓ tapping + shows the new value and a "Not saved yet" bar
+   ✓ a save while planning stores the hero as it was
+   ✓ closing without saving gives the points back, and a level-up meanwhile is kept
+   ✓ Undo gives them back at once
+   ✓ Save keeps them
+   ✓ skills work the same: Learn plans, leaving undoes, Save keeps
+   ✓ no script errors
+[55/78] PASS  pixcheck.test.js  (6.4s)
+   ✓ pixels are read by a background worker
+   ✓ it reads the right pixels, and shrinks a whole picture on request {"worker":true,"painted":255,"blank":0,"small":2400}
+   ✓ entering Hearthvale and Aurelmark reads pixels only in the background {"reads":8,"sync":0,"mark":8,"groundBlank":false,"off":"rgba(59,89,47,1)"}
+   ✓ each building picture carries its marker pixel, so the wipe check passes on a healthy picture
+   ✓ the ground is seen as healthy and the edge of the map gets the ground colour
+   ✓ no script errors
+[56/78] FAIL  purify.test.js  (16.0s)
+   ✓ every Cleric family job has Purify (Healer path, after Mend 3); other families do not
+   ✓ it is instant, reaches the party, and auto-skill leaves it to you
+   ✓ they form a party
+   ✓ the Cleric is cured at once, and guarded for 3.0s
+   ✗ the stunned, poisoned party member is cured too (boss curse included)
+   ✗ and a new stun or a boss freeze does not take hold while the guard lasts
+   ✓ no script errors 
+[57/78] PASS  pvparea.test.js  (8.0s)
+   ✓ area skills hit an opponent standing in the area (arcstorm, arrowrain, frostnova, whirl, cartcrash, hammerquake, cinderfall, meteor)
+   ✓ every area, ground and self skill can be cast at an opponent without errors 
+   ✓ holding a skill button on a phone keeps its cast level; a mouse right-click still lowers it {"afterTouch":3,"afterMouse":2}
+   ✓ walking with the stick keeps hitting a target in reach ({"swings":1,"moved":true,"kept":true})
+   ✓ a target left out of reach while walking is dropped, so letting go never runs back to it
+   ✓ no script errors
+[58/78] PASS  pvpcards.test.js  (3.9s)
+   ✓ a player hit does the same damage as hunting, cut by Damage taken in full (v2.3.60: no PvP top) {"plain":1000,"ten":900,"capped":500}
+   ✓ one hit takes at most 30% of max HP (40% crit), one attacker at most 50% in a moment {"one":300,"crit":400,"burst":[300,200,1]}
+   ✓ an opponent's FLEE counts in full (v2.3.60) {"half":150,"none":50,"capped":300}
+   ✓ my FLEE is sent to other players
+   ✓ Fallen Paladin's sigil is stronger, and its Radiant twin follows
+   ✓ Voltaris's sigil is no longer the same as an ordinary Hell Imp's
+   ✓ every boss relic is clearly above shop gear of its level and drops from its boss 
+   ✓ no script errors
+[59/78] PASS  pvpcounter.test.js  (2.3s)
+   ✓ damage cut 65.7% counts in full in PvP (2998 → 1028)
+   ✓ Pierce 50% ignores half of it (1028 → 2013)
+   ✓ FLEE counts in full in PvP (300)
+   ✓ Wound cuts healing in a player fight (500 vs 1000)
+   ✓ Silence lands, then 5 s of immunity
+   ✓ Steady cast 89.9%: a hit does not interrupt; without it, it does
+   ✓ job passives give counters {"steady":15,"silence":4,"wound":10,"thorns":7.5}
+   ✓ the Status window lists the counters
+   ✓ other players learn my counters {"xpc":10,"xwn":10,"xsl":4,"xth":7.5}
+   ✓ Mana Flow says getting hit may not interrupt a spell: +15% max SP and +1.5 SP regen per second. Getting hit has a 15% chance not to interrupt your spell.
+   ✓ sigils carry the counters: Socket into a weapon: +10 ATK, Stun chance 4%, Pierce +3%. | Socket into a weapon: +15 ATK, Slow chance 4%, Wound 3%. | Socket into an accessory: +2 DEX, Gold +3%, True Strike 3%. | Socket into a weapon: +30 MATK, SP per hit +2, Silence chance 4%. | Socket into a head: +2 INT, Ailment resist 4%, Steady cast 4%.
+   ✓ sigil abilities grow past their old top (thorns 60 → 42.1%)
+[60/78] PASS  pvpward.test.js  (4.7s)
+   ✓ the PvP tools live inside main skills, and no skill tree grew (v2.3.61: trimmed; v2.3.83: the moves live inside main skills too) {"gone":true,"arc":true,"hex":true,"req":true,"sizes":"9,13,13,8,14","haven":true,"aegis":true}
+   ✓ old saves: Hex of Sloth and Mana Shield levels move over, Windveil and Aegis Prayer points come back {"back":3,"sk":"{\"shadowlance\":5,\"stoneward\":3,\"hushfield\":4}","pts":3,"bar":"stoneward,,shadowlance,,,,,","hot":"hushfield,,,","again":0}
+   ✓ attack speed counts past 3.33/s (at half value), and past 5/s toward 8/s (v2.3.59) {"base":0.61,"fast":3.81,"top":7.95}
+   ✓ Haven: for its first seconds ranged monster hits miss, melee ones land; later they land again {"farV":0,"nearV":51,"lateV":60,"firstThree":0,"after":30,"msh":true}
+   ✓ Stone Ward (Lv 1) blocks 3 melee hits, then no more, and gives the mana shield
+   ✓ Haven: an arrow from range misses (also when the same message comes again), a spell lands {"arrow":0,"again":0,"spell":42,"sentG":"g","sentP":"p"}
+   ✓ my hits on a player say whether they are a spell or physical
+   ✓ Hushfield: no ground skills inside, my ground skills there fade, and the silence lasts only its first seconds {"quiet":true,"faded":true,"blocked":true,"later":true,"free":true}
+   ✓ Purify keeps player stuns off; Holy Aegis raises a barrier that soaks hits until its count runs out {"stunned":false,"viaAegis":true,"soaked":true,"gone":true}
+   ✓ Rally Call: members get a Go button that brings them to the leader; plain members cannot rally {"cant":true,"shown":true,"near":true,"can":true,"flag":true,"cd":true}
+   ✓ no script errors
+[61/78] PASS  qty.test.js  (4.9s)
+   ✓ Buy asks how many and shows the total (Total: 15 gold)
+   ✓ buying 7 gives 7 and takes 7 prices
+   ✓ selling 3 of a stack of 10 leaves 7 and pays for 3
+   ✓ a single piece of gear still sells with one tap
+   ✓ storage takes part of a stack and gives part back
+   ✓ the pushcart has Keep one / Take one (one tap each) beside Keep all / Take all
+   ✓ +10 adds ten more on every press, up to what you have (1 → 11 → 21 → 25)
+   ✓ Keep all / Take all move the whole stack
+   ✓ no script errors
+[62/78] PASS  rchats.test.js  (2.9s)
+   ✓ every head item (64) is drawn on the hero (missing: none)
+   ✓ the 35 map-set heads each look different on the hero (35)
+[63/78] PASS  rcslots.test.js  (4.6s)
+   ✓ lucky forge odds: 5% three, 18% two, else one 3211
+   ✓ a lucky forge makes a 3-slot piece, a plain one 1 slot {"odds":"3211","lucky":3,"plain":1,"name":"Breezeleaf Circlet [3]","page":true,"offNoPrism":true,"on":true,"after":2,"used":true,"capped":true,"maxBtn":true,"worn":true,"drop":true,"icon":true,"saved":true}
+   ✓ the Map Sets page shows the odds, your pieces and the Add slot button
+   ✓ a prism adds one slot, up to 3, worn or in the bag
+   ✓ bosses drop the prism, it has a picture, slots are saved
+   ✓ no script errors 
+[64/78] PASS  regioncraft.test.js  (4.9s)
+   ✓ thirty-five maps each have a material, three pieces and recipe scrolls
+   ✓ every piece has its own recipe of 3-4 ingredients 105/105 334334334344434334334334334334334334334334334334334334334333334334334334334334334334334334334334334334334
+   ✓ a meadow elite drops Greenmoss Dew ["sap","red","sprout","ribbontok","rcmat_meadow","rcmat_meadow","rcmat_meadow","rcp_rc_meadow_h"]
+   ✓ using a scroll learns the recipe for good (saved)
+   ✓ the forge has a Map Sets tab listing every set, unknown recipes locked
+   ✓ with the recipe and materials, Brannoc forges the piece ["rc_meadow_h",1,{"rcmat_meadow":8,"tuft":10,"sap":6},900] rcmat_meadow=0,tuft=0,sap=0 96 830 999100 Forged Breezeleaf Circlet!|★ Achievement: Deep Pockets! New title: “Moneybags”. Wear it from /ach.
+   ✓ without the recipe, you cannot forge it
+   ✓ two pieces give the set bonus (+80 Max HP) 80
+   ✓ the card shows the set and its power DEF 2 · AGI +2 · HIT +4 · Lv 6+ · Slots: empty · Set (3/3): 2 → Max HP +80, FLEE +4; 3 → ★ Windrunner: After a kill: +25% move speed for 3s and heal 3% HP.
+   ✓ Windrunner: faster after a kill
+   ✓ Mirage Step: a hit can miss
+   ✓ Rime Shield soaks a hit under half HP
+   ✓ Crystal Echo: the 5th skill costs no SP 40/0
+   ✓ every piece looks different 105
+   ✓ no script errors 
+[65/78] PASS  regions6.test.js  (8.2s)
+   ✓ 22 new monsters, each with its own look, sigil and drops; every boss has its own skill 
+   ✓ four bosses: three mini-bosses and the Pale Regent, a full boss
+   ✓ Rustvein Quarry joins Redrock Canyon (and not the low Reedwater Marsh)
+   ✓ Hollowmoor joins Mirelight Fen (and not Whispering Woods)
+   ✓ the Starfall Expanse joins Cinderpeak Caldera
+   ✓ stairs in Hollowmoor lead down to the Barrow Deeps B1 and B2
+   ✓ album pages, the travel list, levels 37 to 99
+   ✓ quarry: 42 monsters of 5 kinds, gates to canyon
+   ✓ moor: 42 monsters of 5 kinds, gates to fen, barrow1
+   ✓ barrow1: 30 monsters of 3 kinds, gates to moor, barrow2
+   ✓ barrow2: 27 monsters of 4 kinds, gates to barrow1
+   ✓ starfall: 42 monsters of 5 kinds, gates to caldera
+   ✓ the moor has the stairs down, and the Pale Regent is on the bottom floor
+   ✓ no script errors 
+[66/78] PASS  roadends.test.js  (14.3s)
+   ✓ every road that reaches the edge of a region ends at a gate 
+   ✓ every road on the world map has its gate in the region
+   ✓ no script errors 
+[67/78] PASS  secondfinger.test.js  (7.7s)
+   ✓ the joystick is held
+   ✓ a second finger on the page button switches the shortcut page while walking
+   ✓ a second finger on Ride gets you in the saddle while walking
+   ✓ the hotbar editor lowers the selected skill's cast level ({"box":true,"cast":3,"again":true})
+   ✓ no script errors
+[68/78] PASS  serversim.test.js  (0.2s)
+   ✓ skipped (set EMBER_SERVER to run against a local game server)
+[69/78] FAIL  sharedloot.test.js  (13.8s)
+   ✗ the two players see each other
+   ✗ crashed: Cannot read properties of undefined (reading 'glZone')
+[70/78] PASS  sigfx.test.js  (5.8s)
+   ✓ every sigil has a set of bonuses no other sigil has (207 sets) 
+   ✓ a bat sigil steals life; a boss sigil has its own power (Socket into a weapon: +18 ATK, Life steal 2%, Wound 3%. | voltaris)
+   ✓ no sigil gives more than 8% of anything, a Radiant one 10% (highest 8%, 10%)
+   ✓ socketing a sigil turns its ability on
+   ✓ life steal and SP per hit (10 HP, 3 SP)
+   ✓ a stun chance stuns on hit
+   ✓ a kill gives HP and SP back (100 HP, 7 SP)
+   ✓ Ambush hits an unhurt monster harder (200), Last Stand below 35% HP (150)
+   ✓ Gold % adds to gold picked up
+   ✓ an element resist cuts that element's hits (×0.50)
+   ✓ reflect sends part of a melee hit back (48)
+   ✓ an ailment resist can shrug off a stun
+   ✓ move speed makes you walk faster
+   ✓ no script errors
+[71/78] PASS  signs.test.js  (2.6s)
+   ✓ no keeper stands under their building sign []
+   ✓ no script errors
+[72/78] PASS  slotvar.test.js  (1.9s)
+   ✓ rolls spread around the usual count: {"0":440,"1":1090,"2":338,"3":132}
+   ✓ never below 0 or above 4
+   ✓ a lucky pick-up has extra slots and says so (Sage Robe [3])
+   ✓ bought or given gear keeps the usual count and name
+   ✓ extra slots sell for more (563 / 750 / 1125)
+   ✓ trades keep the slot count and socketed sigils
+   ✓ the extra slots take sigils
+   ✓ no script errors
+[73/78] PASS  softpath.test.js  (2.4s)
+   ✓ grass fades into the dirt path over several pixels ({"at":[26,9],"startGreen":true,"endDirt":true,"maxJump":54})
+   ✓ no script errors
+[74/78] PASS  trade.test.js  (0.1s)
+   ✓ skipped (set EMBER_SERVER to run against a local game server)
+[75/78] PASS  travel.test.js  (4.4s)
+   ✓ Waystone Shards and Kinship Charms are sold at the Aurel Market in Aurelmark, not at the General Store
+   ✓ a Waystone Shard lists the regions you have visited (dungeon floors too) and is not used up by opening it
+   ✓ choosing one takes you there and uses one shard
+   ✓ without a party the Kinship Charm says so and is kept
+   ✓ with a party it lists members and where they are
+   ✓ it pulls you to their side in their region (45px away) and is used up
+   ✓ both have their own picture
+   ✓ no script errors
+[76/78] FAIL  tutorial.test.js  (9.2s)
+   ✓ a new character gets the first tip: walk
+   ✗ walking, spending stat points (Stats glows), talking to Elder Hollis and reaching the meadow tick off in order
+   ✓ a fight and picking up loot tick off
+   ✓ the tip hides while a window is open
+   ✓ spending stat points finishes the steps, and Got it closes the card
+   ✓ Skip tips turns them off
+   ✓ an older character never sees the tips
+   ✓ no script errors
+[77/78] PASS  wade.test.js  (2.6s)
+   ✓ water is open to walk into, and a path can lead there ({"found":true,"open":true,"waterStep":2.2,"path":true,"lavaBlocks":1})
+   ✓ wading is slower than walking
+   ✓ lava still cannot be walked into
+   ✓ no script errors
+[78/78] FAIL  wardrobe.test.js  (13.6s)
+   ✓ Dyer Celestine keeps the Dye & Wardrobe in Aurelmark, with a Saved looks tab
+   ✓ trying things on costs nothing; one Buy & wear pays for all of it (51000 gold for dye, cape, aura and a hat)
+   ✓ a new dye costs 8000; going back to one you own is free
+   ✓ a saved look is worn again in one tap, for free
+   ✓ the outfit is recoloured only while drawn; the hero's stats do not change
+   ✓ the stylist's preview shows the dyed outfit
+   ✓ the start screen's picture wears the look too (it is in the character's summary)
+   ✓ a master's own aura and rune circle take the Aura colour (no second ring)
+   ✓ before the master calling the Aura tab is locked, and no aura can be bought
+   ✗ the other player sees the whole look (null)
+   ✓ no script errors 
+
+671 passed, 14 failed · 78 files in 8.0 min
+failed files: build.test.js, buildguide.test.js, buildingsth.test.js, jobs.test.js, lighternet.test.js, mapsets4.test.js, purify.test.js, sharedloot.test.js, tutorial.test.js, wardrobe.test.js   (npm test -- --failed runs just these)

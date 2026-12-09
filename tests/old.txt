@@ -1,0 +1,22 @@
+[1/16] FAIL  build.test.js  (12.2s)
+   ✗ other players see your build
+[2/16] FAIL  buildguide.test.js  (2.7s)
+   ✗ Guild Hall resets are free on the test server
+[3/16] FAIL  buildingsth.test.js  (34.8s)
+   ✗ every building window is in Thai (names aside) [["Move speed %","novice Librarian Oren gear"],["Ailment resist %","novice Librarian Oren gear"],["Fire damage taken −%","novice Librarian Oren gear"],["· Head","novice Librarian Oren rcsets"],["· Shoes","novice Librarian Oren rcsets"],["· Accessory","novice Librarian Oren rcsets"]]
+[7/16] FAIL  jobs.test.js  (3.5s)
+   ✗ Frenzy needs Rending Blow 3, then can be learned
+   ✗ crashed: Cannot read properties of null (reading 'click')
+[10/16] FAIL  lighternet.test.js  (4.8s)
+   ✗ the game tells the server it takes change lists (dz)
+[13/16] FAIL  purify.test.js  (15.7s)
+   ✗ the stunned, poisoned party member is cured too (boss curse included)
+   ✗ and a new stun or a boss freeze does not take hold while the guard lasts
+[14/16] FAIL  sharedloot.test.js  (14.1s)
+   ✗ the two players see each other
+   ✗ crashed: Cannot read properties of undefined (reading 'glZone')
+[15/16] FAIL  tutorial.test.js  (9.5s)
+   ✗ walking, spending stat points (Stats glows), talking to Elder Hollis and reaching the meadow tick off in order
+[16/16] FAIL  wardrobe.test.js  (13.5s)
+   ✗ the other player sees the whole look (null)
+148 passed, 12 failed · 16 files in 2.5 min
