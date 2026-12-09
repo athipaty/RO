@@ -237,18 +237,35 @@ function rcSetHtml(s,ro){const worn=rcWorn(s.id),zn=[...new Set(s.zones.map(z=>(
   h+=`<div class="tabs" role="tablist">`+[['brew',rcT('Brewing','ปรุงยา')],['forge',rcT('Forge','ตีเหล็ก')],['region',rcT('Map Sets','ชุดประจำแผนที่')]].map(([k,l])=>`<button class="btn small ${CRAFT.tab===k?'on':''}" role="tab" aria-selected="${CRAFT.tab===k}" data-act="crafttab" data-arg="${k}">${l}</button>`).join('')+`</div>`;
   if(!rcAtSmith())h+=`<div class="arbox">${rcT('You can look here, but forging needs Brannoc\'s anvil at the Smithy in Hearthvale.','ดูได้จากตรงนี้ แต่การตีเหล็กต้องทำที่ทั่งของบรานน็อคในโรงตีเหล็ก Hearthvale')}</div>`;
   // (v2.3.153, user request) the sets you are closest to forging come first, judged by what is in your bag
-  const sorts=[['ready',rcT('Closest to forge','ใกล้ตีได้ที่สุด')],['have',rcT('Only with my items','เฉพาะที่มีของ')],['lv',rcT('By level','ตามเลเวล')]];
+  const sorts=[['ready',rcT('Closest to forge','ใกล้ตีได้ที่สุด')],['have',rcT('Only with my items','เฉพาะที่มีของ')],['lv',rcT('By level','ตามเลเวล')],['abil',rcT('By ability','ตามความสามารถ')]];
   h+=`<div class="tabs rcsort" role="group" aria-label="${rcT('Order','เรียง')}">`+sorts.map(([k,l])=>`<button class="btn small ${RCUI.sort===k?'on':''}" aria-pressed="${RCUI.sort===k}" data-act="rcsort" data-arg="${k}">${l}</button>`).join('')+`</div>`;
   let list=RC_SETS.map(s=>({s,r:rcReady(s)}));
   if(RCUI.sort==='have')list=list.filter(x=>x.r.best>0);
   if(RCUI.sort!=='lv')list.sort((a,b)=>b.r.ready-a.r.ready||b.r.best-a.r.best||a.s.lv-b.s.lv);
+  // (v2.3.170, user request) by ability: the sets grouped by what their full-set power does, with chips to show one kind
+  if(RCUI.sort==='abil'){const cnt=k=>RC_SETS.filter(s=>rcAbil(s)===k).length;
+    h+=`<div class="tabs rcabil" role="group" aria-label="${rcT('Ability','ความสามารถ')}">`+[['all','✦',rcT('All','ทั้งหมด')]].concat(RC_ABIL_CATS.map(c=>[c[0],c[1],rcT(c[2],c[3])])).map(([k,ic,l])=>
+      `<button class="btn small ${RCUI.abil===k?'on':''}" aria-pressed="${RCUI.abil===k}" data-act="rcabil" data-arg="${k}">${ic} ${l}${k==='all'?'':` <span class="muted">${cnt(k)}</span>`}</button>`).join('')+`</div>`;
+    let out='';for(const c of RC_ABIL_CATS){if(RCUI.abil!=='all'&&RCUI.abil!==c[0])continue;const g=list.filter(x=>rcAbil(x.s)===c[0]);if(!g.length)continue;
+      out+=`<div class="rcgrp">${c[1]} ${rcT(c[2],c[3])} <span class="muted">· ${rcT(c[4],c[5])}</span></div>`+g.map(x=>rcSetHtml(x.s)).join('');}
+    return h+out;}
   if(!list.length)return h+`<p class="muted">${rcT('Nothing in your bag fits a map set yet. Hunt monsters on a map for their drops, then look again.','ยังไม่มีของในกระเป๋าที่ใช้ทำชุดประจำแผนที่ได้ ไปล่ามอนสเตอร์ในแผนที่ก่อนแล้วกลับมาดูใหม่')}</p>`;
   return h+list.map(x=>rcSetHtml(x.s)).join('');};}
 // how close each set is: for each piece, the share of its materials in your bag (gold left out); the set's best piece
-const RCUI={sort:'ready'};
-try{const v=localStorage.getItem('embervale.rcsort');if(v==='ready'||v==='have'||v==='lv')RCUI.sort=v;}catch(e){}
+const RCUI={sort:'ready',abil:'all'};
+// (v2.3.170) what kind of power each set's full bonus is
+const RC_ABIL_CATS=[['dmg','⚔','Damage','โจมตี','hit harder','ตีแรงขึ้น'],['def','🛡','Defence','ป้องกัน','take less damage','รับความเสียหายน้อยลง'],
+  ['heal','❤','Healing','ฟื้นฟู','get HP back','ฟื้น HP'],['ctrl','❄','Stun & freeze','มึนและแช่แข็ง','stop monsters','หยุดมอนสเตอร์'],
+  ['sp','💧','SP','SP','more skills','ใช้สกิลได้มากขึ้น'],['spd','➶','Speed','ความเร็ว','move faster','เดินเร็วขึ้น'],['loot','💰','Loot & EXP','ของ ทอง และ EXP','more drops, gold or EXP','ดรอป ทอง หรือ EXP มากขึ้น']];
+const RC_ABIL={caldera:'dmg',starfall:'dmg',peaks:'dmg',thornmere:'dmg',crags:'dmg',canyon:'dmg',barrens:'dmg',ridge:'dmg',coast:'dmg',barrow:'dmg',
+  dunes:'def',frost:'def',ruins:'def',quarry:'def',jungle:'def',moor:'def',mist:'def',
+  grotto:'heal',dusk:'heal',farms:'heal',marsh:'heal',woods:'ctrl',fen:'ctrl',glacier:'ctrl',
+  caverns:'sp',crypt:'sp',steppe:'sp',glen:'sp',isles:'sp',meadow:'spd',heights:'spd',orchard:'loot',downs:'loot',bramble:'loot',amber:'loot'};
+const rcAbil=s=>RC_ABIL[s.id]||'dmg';
+try{const v=localStorage.getItem('embervale.rcsort');if(v==='ready'||v==='have'||v==='lv'||v==='abil')RCUI.sort=v;const a=localStorage.getItem('embervale.rcabil');if(a&&(a==='all'||RC_ABIL_CATS.some(c=>c[0]===a)))RCUI.abil=a;}catch(e){}
 function rcPieceReady(pid){const pc=RC_PIECE[pid];if(!pc)return 0;let have=0,need=0;for(const [id,k] of Object.entries(pc.r[2])){need+=k;have+=Math.min(haveN(id),k);}return need?have/need:0;}
 function rcReady(s){let best=0,ready=0;for(const p of s.pieces){const f=rcPieceReady(rcPid(s,p));if(f>best)best=f;if(f>=1)ready++;}return {best,ready};}
+PANEL_ACTS.rcabil=k=>{RCUI.abil=k;try{localStorage.setItem('embervale.rcabil',k);}catch(e){}sfx('click');refreshPanel();};
 PANEL_ACTS.rcsort=k=>{RCUI.sort=k;try{localStorage.setItem('embervale.rcsort',k);}catch(e){}sfx('click');refreshPanel();if(typeof panel!=='undefined')panel.scrollTop=0;};
 {const _ct=PANEL_ACTS.crafttab;PANEL_ACTS.crafttab=k=>{if(k==='region'){CRAFT.tab='region';sfx('click');refreshPanel();return;}return _ct(k);};}
 PANEL_ACTS.rcmake=pid=>rcMake(pid);
@@ -393,7 +410,7 @@ setInterval(()=>{try{if(!P||P.dead||!S||!running||!rcHas('glen',3)||P.sp>=S.maxs
     if(k!==1)dmg=Math.round(dmg*k);}}catch(e){}
   return _hmR5.call(this,m,dmg,crit,kind);};}
 
-{const st=document.createElement('style');st.textContent='#panel .rcready{display:flex;align-items:center;gap:8px;font-size:12px;color:#e8dcc0;margin:2px 0 4px}#panel .rcbar{flex:0 0 80px;height:6px;border-radius:3px;background:rgba(255,255,255,.12);overflow:hidden}#panel .rcbar i{display:block;height:100%}#panel .rcsort{flex-wrap:wrap;margin:4px 0 6px}#panel .rcbuy{line-height:1.15;min-width:84px;background:linear-gradient(#5a4a1a,#3a2e10);color:#ffe9a8}#panel .rcneed{color:#ffd88a}.rcbonus{font-size:13px;margin:2px 0 6px;padding:6px 8px;border-radius:8px;background:rgba(255,255,255,.05)}.rclock .nm{opacity:.75}.rclock .ico{filter:grayscale(1) brightness(.7)}';document.head.appendChild(st);}
+{const st=document.createElement('style');st.textContent='#panel .rcready{display:flex;align-items:center;gap:8px;font-size:12px;color:#e8dcc0;margin:2px 0 4px}#panel .rcbar{flex:0 0 80px;height:6px;border-radius:3px;background:rgba(255,255,255,.12);overflow:hidden}#panel .rcbar i{display:block;height:100%}#panel .rcsort{flex-wrap:wrap;margin:4px 0 6px}#panel .rcabil{flex-wrap:wrap;gap:5px;margin:0 0 8px}#panel .rcabil .btn{font-size:12px;padding:4px 9px}#panel .rcgrp{margin:12px 0 2px;padding:5px 10px;border-radius:8px;background:rgba(255,226,122,.1);border-left:3px solid #ffe27a;font-weight:700;color:#ffe9a8}#panel .rcbuy{line-height:1.15;min-width:84px;background:linear-gradient(#5a4a1a,#3a2e10);color:#ffe9a8}#panel .rcneed{color:#ffd88a}.rcbonus{font-size:13px;margin:2px 0 6px;padding:6px 8px;border-radius:8px;background:rgba(255,255,255,.05)}.rclock .nm{opacity:.75}.rclock .ico{filter:grayscale(1) brightness(.7)}';document.head.appendChild(st);}
 
 /* (v2.3.95) boss cards (v2.3.86) rewrote their sigils' text after the Thai pass ran: put those back in Thai too */
 if(RCT()&&typeof thItemDesc==='function')for(const id in ITEMS){const it=ITEMS[id];if(typeof it.desc==='string'&&it.desc&&!/[\u0E00-\u0E7F]/.test(it.desc)){it.descEn=it.desc;it.desc=thItemDesc(id,it.desc);}}
