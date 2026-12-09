@@ -1,11 +1,11 @@
 "use strict";
 /* ================= ore is worth finding (v1.65.0) =================
    Brannoc used to sell Ember Ore and Glintstone without end, so ore was only ever a little gold and nobody hunted it.
-   Now each hero may buy 4 of each a day (3 until v2.0.33) from him: enough for the safe refines (+1 to +4) at a steady pace. Serious
+   Now each hero may buy 3 of each a day (4 from v2.0.33 to v2.3.181) from him: enough for the safe refines (+1 to +4) at a steady pace. Serious
    refining (+5 and up) runs on ore from monsters (bosses above all), smelting iron and trade, so drops and
    gathering matter and ore is worth selling. Glintstone can now be smelted too (6 Iron Chunks, like Ember Ore), so armour
    refining does not fall behind weapons. The day turns at local midnight; the count is saved with the hero. */
-const ORE_DAILY=4; /* v2.0.33: 4 a day (was 3) now that ore veins are gone */
+const ORE_DAILY=3; /* v2.3.182: back to 3 a day each (4 since v2.0.33) at the owner's request */
 const oreDay=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();};
 function oreStock(){if(!P)return {};if(!P.oreBuy||P.oreBuy.day!==oreDay())P.oreBuy={day:oreDay(),emberore:0,glintstone:0};return P.oreBuy;}
 function oreLeft(id){return Math.max(0,ORE_DAILY-(oreStock()[id]||0));}
