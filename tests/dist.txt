@@ -1,3 +1,1 @@
-   ✓ Surprise me shows on screen (not under the start button)
-   ✓ upright again: the hero card, the name and the looks are back where they were
 63 passed, 0 failed · 9 files in 0.8 min
