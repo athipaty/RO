@@ -692,7 +692,10 @@ function initCreator(){
   $('#nameIn').addEventListener('input',()=>{if(!lookTouched)setNewLook(lookFor($('#nameIn').value.trim()||'Wanderer'));});
   document.querySelectorAll('[data-build]').forEach(b=>b.addEventListener('click',()=>{sfx('click');setNewLook({...newLook,body:((newLook.body|0)+(+b.dataset.build)+BUILD_NAMES.length)%BUILD_NAMES.length},true);}));
   document.querySelectorAll('[data-style]').forEach(b=>b.addEventListener('click',()=>{sfx('click');setNewLook({...newLook,style:(newLook.style+(+b.dataset.style)+STYLE_NAMES.length)%STYLE_NAMES.length},true);}));
-  $('#lkRand').addEventListener('click',()=>{sfx('click');const r=a=>a[Math.floor(Math.random()*a.length)];setNewLook({style:Math.floor(Math.random()*6),hair:r(HAIRS),eye:r(EYES),skin:r(SKINS),body:Math.floor(Math.random()*3)},true);});
+  // (v2.3.188) Surprise me picks from every hairstyle (it only knew the first 6 of 12) and always a different one, and a
+  // different hair colour, so you can see it change
+  $('#lkRand').addEventListener('click',()=>{sfx('click');const r=a=>a[Math.floor(Math.random()*a.length)],other=(n,cur)=>(cur+1+Math.floor(Math.random()*(n-1)))%n;
+    setNewLook({style:other(STYLE_NAMES.length,newLook.style|0),hair:r(HAIRS.filter(h=>h!==newLook.hair&&!(typeof TC_HIDE!=='undefined'&&TC_HIDE.swHair&&TC_HIDE.swHair.includes(h)))),eye:r(EYES),skin:r(SKINS),body:Math.floor(Math.random()*BUILD_NAMES.length)},true);});
   $('#verT').textContent=`Sigilheart v${VERSION}`+(ROOM?` · private room "${ROOM}"`:'');}
 function boot(hot){
   initCreator();
