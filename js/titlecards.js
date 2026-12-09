@@ -136,3 +136,63 @@ document.addEventListener('click',ev=>{const dot=ev.target.closest&&ev.target.cl
 #title .t-stage>.tcArrow svg{width:17px!important;height:17px!important;stroke-width:2.4!important}
 #title .t-stage>#slotPrev{left:4px!important}#title .t-stage>#slotNext{right:4px!important}`;document.head.appendChild(st);})();
 try{tcSides();}catch(e){}addEventListener('load',()=>{try{tcSides();}catch(e){}});
+
+/* ---- (v2.3.156, user request) phone held sideways: all six heroes on the left, the inputs on the right ----
+   The left card becomes a 3 x 2 grid of every slot (picture, name, level and class; an empty slot shows a +). The one you
+   picked is outlined and shows your live preview, so the looks you change still show on it. The name field and the looks
+   move to the top of the right card, above Log in and the start button. Turn the phone upright and all goes back. */
+const TC_LAND=matchMedia('(orientation:landscape) and (max-height:520px)');
+const TCL={on:false,marks:null};
+function tcLandSet(){const t=document.getElementById('title'),stage=document.querySelector('#title .t-stage'),panel=document.querySelector('#title .t-panel');if(!t||!stage||!panel)return;
+  const on=TC_LAND.matches;if(on===TCL.on)return;TCL.on=on;t.classList.toggle('tcLand',on);
+  const name=stage.querySelector('.t-name')||panel.querySelector('.t-name'),cr=document.getElementById('creator');
+  if(on){TCL.marks=[name,cr].map(el=>{if(!el)return null;const m=document.createComment('tcl');el.before(m);return m;});
+    const box=document.createElement('div');box.id='tcLooks';box.className='t-sec';if(name)box.appendChild(name);if(cr)box.appendChild(cr);panel.prepend(box);}
+  else{if(TCL.marks)[name,cr].forEach((el,i)=>{const m=TCL.marks[i];if(el&&m&&m.parentNode){m.replaceWith(el);}});TCL.marks=null;const b=document.getElementById('tcLooks');if(b)b.remove();}
+  tcGrid();try{tcPlaceArrows();tcPlaceSides();}catch(e){}}
+function tcGrid(){const stage=document.querySelector('#title .t-stage');if(!stage)return;let g=document.getElementById('tcGrid');
+  if(!TCL.on){if(g)g.hidden=true;return;}
+  if(!g){g=document.createElement('div');g.id='tcGrid';g.setAttribute('role','tablist');g.setAttribute('aria-label','Character slots');stage.appendChild(g);}
+  g.hidden=false;g.innerHTML='';const lk=document.getElementById('tcLooks');if(lk)lk.hidden=!!CS.sum[CS.slot];
+  for(const n of tcOpenSlots()){const s=CS.sum[n],b=document.createElement('button');b.type='button';b.className='tcTile'+(n===CS.slot?' on':'')+(s?'':' empty');
+    b.setAttribute('role','tab');b.setAttribute('aria-selected',String(n===CS.slot));b.dataset.slot=n;
+    const c=document.createElement('canvas');c.width=c.height=240;
+    const nm=s?esc(String(s.name).slice(0,16)):(n===CS.slot?(typeof LANG!=='undefined'&&LANG==='th'?'ตัวละครใหม่':'New character'):(typeof LANG!=='undefined'&&LANG==='th'?'ช่องว่าง':'Empty slot'));
+    const sub=s?esc(slotDesc(s)):'';b.innerHTML=`<b>${nm}</b>${sub?`<span>${sub}</span>`:''}`;b.prepend(c);
+    if(n!==CS.slot){tcSideDraw(c,n);c.hidden=false;}
+    b.addEventListener('click',()=>{if(CS.slot===n)return;sfx('click');setSlot(n);acMsg('');refreshTitle();});g.appendChild(b);}
+  tcTileLive();}
+// the picked tile shows the live preview (copied from the hero canvas, which is redrawn 25 times a second anyway)
+function tcTileLive(){if(!TCL.on)return;const c=document.querySelector('#tcGrid .tcTile.on canvas'),src=document.getElementById('lookCv');if(!c||!src||!src.width)return;
+  const g=c.getContext('2d');g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,c.width,c.height);g.drawImage(src,0,0,c.width,c.height);}
+{const _dlpL=drawLookPreview;drawLookPreview=function(){const r=_dlpL.apply(this,arguments);try{tcTileLive();}catch(e){}return r;};}
+{const _rtL=refreshTitle;refreshTitle=function(){_rtL.apply(this,arguments);try{tcLandSet();tcGrid();}catch(e){}};}
+// typing a name shows it on the picked tile
+document.addEventListener('input',ev=>{if(!TCL.on||ev.target.id!=='nameIn')return;const b=document.querySelector('#tcGrid .tcTile.on b');if(b)b.textContent=ev.target.value.trim().slice(0,16)||(typeof LANG!=='undefined'&&LANG==='th'?'ตัวละครใหม่':'New character');});
+(TC_LAND.addEventListener?TC_LAND.addEventListener('change',()=>{try{tcLandSet();}catch(e){}}):TC_LAND.addListener(()=>{try{tcLandSet();}catch(e){}}));
+(()=>{const st=document.createElement('style');st.textContent=
+`#tcGrid[hidden],#tcLooks[hidden]{display:none!important}
+#title.tcLand .t-top{flex-wrap:nowrap!important;justify-content:flex-start!important;row-gap:0!important}
+#title.tcLand .t-top>.t-brand{flex:none}
+#title.tcLand .t-top>.ver{flex:1 1 auto;min-width:0;text-align:right!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis;font-size:10.5px}
+#title.tcLand .t-top>.aboutLink{min-height:0;font-size:11px;white-space:nowrap}
+#title.tcLand .t-top>#langBtn{padding:3px 10px;font-size:12px}
+#title.tcLand .t-stage{justify-content:flex-start!important;overflow-y:auto}
+#title.tcLand .t-stage>.t-cv,#title.tcLand #slotInfo,#title.tcLand .tcArrow,#title.tcLand .tcSide{display:none!important}
+#title.tcLand .t-stage>#slotDel{top:6px;right:6px;width:30px;height:30px}
+#tcGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;width:100%;margin:auto 0}
+.tcTile{display:flex;flex-direction:column;align-items:center;gap:1px;padding:4px 4px 6px;border-radius:12px;border:1px solid rgba(240,181,74,.16);
+  background:rgba(255,255,255,.03);color:inherit;cursor:pointer;min-width:0;font:inherit}
+.tcTile canvas{width:min(86px,100%);aspect-ratio:1;height:auto;opacity:.6;filter:brightness(.8)}
+.tcTile b{font-size:12.5px;color:#f6e6c0;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tcTile span{font-size:10.5px;color:var(--muted);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tcTile.empty b{color:var(--muted);font-weight:600}
+.tcTile:hover canvas{opacity:.85}
+.tcTile.on{border-color:#f0b54a;background:rgba(240,181,74,.1);box-shadow:0 0 0 1px rgba(240,181,74,.35),0 0 14px rgba(240,181,74,.2)}
+.tcTile.on canvas{opacity:1;filter:none}.tcTile.on b{color:#ffd77a}
+#tcLooks{display:grid;gap:6px;padding-bottom:10px;border-bottom:1px solid rgba(240,181,74,.14)}
+#tcLooks .t-name{display:grid;grid-template-columns:52px 1fr;align-items:center;gap:6px;width:100%;margin:0}
+#tcLooks .t-name>span{font-size:13px;color:var(--muted)}
+#tcLooks #nameIn{padding:6px 10px;font-size:15px}
+#tcLooks #creator.tcCreator{margin:0}`;document.head.appendChild(st);})();
+try{tcLandSet();}catch(e){}addEventListener('load',()=>{try{tcLandSet();}catch(e){}});
