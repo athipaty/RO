@@ -163,6 +163,9 @@ function darkVignette(){const k=VW+'x'+VH;if(DARK_VG&&DARK_VG._k===k)return DARK
   c.width=w;c.height=h;const g=c.getContext('2d');g.scale(w/VW,h/VH);const gr=g.createRadialGradient(VW/2,VH/2,Math.min(VW,VH)*.22,VW/2,VH/2,Math.max(VW,VH)*.7);
   gr.addColorStop(0,'rgba(0,0,0,0)');gr.addColorStop(1,'rgba(5,4,10,.62)');g.fillStyle=gr;g.fillRect(0,0,VW,VH);c._k=k;return DARK_VG=c;}
 function render(){
+  // (v2.3.152) before you play there is nothing to draw: paint the dark once (and again if the size changes) instead of
+  // every frame, so the phone can keep the frosted-glass blur of the menus above it instead of working it out again
+  if(!Z||!P){const k=cv.width+'x'+cv.height+'x'+DPR;if(render.idle===k)return;render.idle=k;}else render.idle='';
   ctx.setTransform(DPR,0,0,DPR,0,0);ctx.fillStyle='#0b0d12';ctx.fillRect(0,0,VW,VH);
   if(!Z||!P)return;
   const ps=proj(P.x,P.y);camFollow(ps.x-VW/2,ps.y-VH/2+10);

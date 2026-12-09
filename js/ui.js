@@ -643,7 +643,7 @@ let hitStopUntil=0;function hitStop(sec){hitStopUntil=Math.max(hitStopUntil,perf
 // (thrown again outside the loop, so it shows in the console and the tests' error checks)
 function frame(ts){requestAnimationFrame(frame);try{let dt=Math.min(.05,(ts-last)/1000);last=ts;if(ts<hitStopUntil)dt*=.06;now+=dt;
   if(running){update(dt);if(ts-(frame.hud||0)>=60||ts<(frame.hud||0)){frame.hud=ts;updateHud();}}
-  render();if(running){if(ts-(frame.mini||0)>=48||ts<(frame.mini||0)){frame.mini=ts;renderMini();}if(typeof renderBuffs==='function')renderBuffs();} /* the minimap at ~20 a second is plenty */else drawLookPreview();}
+  render();if(running){if(ts-(frame.mini||0)>=48||ts<(frame.mini||0)){frame.mini=ts;renderMini();}if(typeof renderBuffs==='function')renderBuffs();} /* the minimap at ~20 a second is plenty */else if(ts-(frame.look||0)>=40||ts<(frame.look||0)){frame.look=ts;drawLookPreview();}} /* (v2.3.152) the front screen's portrait at 25 a second: it took ~20 ms a frame on a phone */
   catch(err){const k=String(err&&err.message);frame.told=frame.told||new Set();if(!frame.told.has(k)){frame.told.add(k);setTimeout(()=>{throw err;});}}}
 function showBanner(a,b,big){const el=$('#zoneBanner');el.querySelector('b').textContent=a;el.querySelector('span').textContent=b;el.classList.toggle('mile',!!big); /* (v2.0.19) big moments sit above everything, on a dark plate */
   el.hidden=false;el.classList.remove('show');void el.offsetWidth;el.classList.add('show');clearTimeout(showBanner.t);showBanner.t=setTimeout(()=>{el.hidden=true;},3300);}
