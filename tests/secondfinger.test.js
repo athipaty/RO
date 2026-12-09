@@ -26,6 +26,13 @@ module.exports = async t => {
     t.ok(await ev(p => HP.page === (p + 1) % 3, p0), 'a second finger on the page button switches the shortcut page while walking');
     await secondTap('#rideBtn');
     t.ok(await ev(() => !!P.riding && JOY.on), 'a second finger on Ride gets you in the saddle while walking');
+    // (v2.3.186) the minimap pill opens and closes the map while walking
+    const m0 = await ev(() => document.getElementById('minibox').classList.contains('pmap'));
+    await secondTap('#zName');
+    const m1 = await ev(() => document.getElementById('minibox').classList.contains('pmap'));
+    await secondTap('#zName');
+    const m2 = await ev(() => document.getElementById('minibox').classList.contains('pmap'));
+    t.ok(m1 !== m0 && m2 === m0 && await ev(() => JOY.on), `a second finger on the minimap pill opens and closes the map while walking (${m0} → ${m1} → ${m2})`);
     await touch('touchEnd', [J1]); await wait(200);
     // cast level in the hotbar editor
     const lv = await ev(() => { HP.page = 0; P.skills.firstaid = 5; delete (P.useLv || {}).firstaid; barSet(0, { s: 'firstaid' }); barSel = 0; openPanel('hotbar');

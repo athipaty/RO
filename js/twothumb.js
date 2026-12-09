@@ -4,7 +4,8 @@
    thumb's tap on ☰, Auto, Sit, Ride, a shortcut or any other button did nothing. A finger that goes down and comes back
    up on the same button while another finger is down now presses it (and only once, if the phone does send the click). */
 const TT={down:new Map()};
-const ttBtn=t=>t&&t.closest&&t.closest('button,.qk,.dk,[role="button"]');
+// (v2.3.186) the minimap's name pill too: it is a div, but tapping it opens and closes the minimap
+const ttBtn=t=>t&&t.closest&&t.closest('button,.qk,.dk,[role="button"],#zName');
 addEventListener('pointerdown',ev=>{if(ev.pointerType!=='touch')return;
   TT.down.set(ev.pointerId,{el:ttBtn(ev.target),x:ev.clientX,y:ev.clientY,multi:TT.down.size>0});
   // a finger landing while this one is down makes this one part of a two-finger moment too
