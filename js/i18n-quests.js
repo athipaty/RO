@@ -285,3 +285,5 @@ TH_PAT.unshift([/^Bring (.+) (\d+)\/(\d+)$/,'นำ $1 มา $2/$3'],[/^No acti
 Object.assign(TH,{'Play full screen on iPhone':'เล่นเต็มจอบน iPhone','Safari cannot make web pages full screen, but the Home Screen version can, sideways too:':'Safari ทำหน้าเว็บให้เต็มจอไม่ได้ แต่เวอร์ชันบนหน้าจอโฮมทำได้ แนวนอนก็ได้:',
   "Tap":"แตะ","Share":"แชร์","in Safari's bar (the square with an arrow)":"ในแถบของ Safari (สี่เหลี่ยมที่มีลูกศร)","Scroll down and tap":"เลื่อนลงแล้วแตะ","Add to Home Screen":"เพิ่มไปยังหน้าจอโฮม",", then":" แล้วแตะ","Add":"เพิ่ม",
   "Open":"เปิด","from the new icon: no browser bar, the whole screen is the game":"จากไอคอนใหม่: ไม่มีแถบเบราว์เซอร์ ทั้งจอเป็นเกม","Your character and progress stay the same (log in with your account there too).":"ตัวละครและความคืบหน้ายังเหมือนเดิม (เข้าสู่ระบบด้วยบัญชีของคุณที่นั่นด้วย)","Got it":"เข้าใจแล้ว"});
+// (v2.3.177) trades and shops need an account
+if(typeof TH!=='undefined'){TH['Trading and player shops need an account. Log in from the title screen.']='การแลกเปลี่ยนและร้านค้าผู้เล่นต้องใช้บัญชี เข้าสู่ระบบจากหน้าแรก';}

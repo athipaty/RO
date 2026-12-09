@@ -24,6 +24,15 @@ function pendingEscrow(){const items=[...TR.draft.map(d=>d.e)];let gold=0;
   if(TR.trade){items.push(...TR.trade.mine.items);gold+=TR.trade.mine.gold;}
   if(TR.vend)for(const l of TR.vend.items)if(l.left>0)items.push(l.e.n!==undefined?{id:l.e.id,n:l.left}:l.e);
   return {items,gold};}
+// (v2.3.177, anti-cheat) the server moves trades and shop sales between the saved heroes, so trading needs an account,
+// and the game saves just before it asks (with its slot) so the saved hero holds what it offers
+const TR_NEED_ACCT='Trading and player shops need an account. Log in from the title screen.';
+const trAcct=()=>{if(typeof ACC!=='undefined'&&ACC.token)return true;addLog(TR_NEED_ACCT,'l-bad');return false;};
+const trSlot=()=>typeof CS!=='undefined'?CS.slot|0:0;
+const trAfterSave=fn=>typeof mkAfterSave==='function'?mkAfterSave(fn):fn();
+// take something out of the bag by what it is (a sale that went through after the shop closed)
+function bagRemove(e){if(e.n!==undefined){let need=e.n;for(let i=P.inv.length-1;i>=0&&need>0;i--){const a=P.inv[i];if(a.id!==e.id||a.n===undefined)continue;const k=Math.min(a.n,need);a.n-=k;need-=k;if(a.n<=0)P.inv.splice(i,1);}return;}
+  const i=P.inv.findIndex(a=>a.id===e.id&&a.n===undefined&&(a.r||0)===(e.r||0)&&JSON.stringify((a.s||[]).map(x=>x||null))===JSON.stringify((e.s||[]).map(x=>x||null)));if(i>=0)P.inv.splice(i,1);}
 function afterItemsChanged(){S=computeStats();rebuildHotbar();refreshPanel();save(true);}
 
 /* ---- server messages ---- */
@@ -46,7 +55,9 @@ function tradeAttach(sock){
     P.sitting=true;P.path=[];P.target=null;closePanel();NET.lastSent='';
     addLog('Your shop is open. Other players can click your sign to buy. Stand up (X or Sit) to close it.','l-good');sfx('coin');save(true);});
   sock.on('vendClosed',m=>{if(!TR.vend)return;returnShop();const r=clean(m&&m.reason,120);if(r)addLog(r,'l-good');afterItemsChanged();});
-  sock.on('vendSold',m=>{if(!TR.vend||!m)return;const l=TR.vend.items.find(x=>x.k===m.k);if(!l)return;
+  sock.on('vendSold',m=>{if(!m)return;const l=TR.vend&&TR.vend.items.find(x=>x.k===m.k);
+    if(!l){const e=validEntry(m.e,true);if(!e)return;bagRemove(e);P.gold+=clamp(Math.floor(fin(m.gold)),0,1e9); // the shop had closed: the item was already back in the bag
+      addLog(`Sold ${entryLabel(e)} to ${clean(m.buyer,16)} for ${fmt(clamp(Math.floor(fin(m.gold)),0,1e9))} gold.`,'l-good');sfx('coin');afterItemsChanged();return;}
     const n=clamp(Math.floor(fin(m.n)),0,l.left),gold=clamp(Math.floor(fin(m.gold)),0,1e9);l.left-=n;P.gold+=gold;
     addLog(`Sold ${n}× ${itemName(l.e)} to ${clean(m.buyer,16)} for ${fmt(gold)} gold.`,'l-good');sfx('coin');save(true);});
   sock.on('vendList',m=>{if(!m){TR.view=null;if(panelKind==='vendview')closePanel();return;}
@@ -58,11 +69,11 @@ function tradeAttach(sock){
 }
 
 /* ---- trading ---- */
-function tradeWith(name){const peer=findPeerByName(name);if(!peer){addLog(`${name} is not in your channel.`,'l-bad');return;}soc('tradeRequest',{peer});}
+function tradeWith(name){if(!trAcct())return;const peer=findPeerByName(name);if(!peer){addLog(`${name} is not in your channel.`,'l-bad');return;}soc('tradeRequest',{peer});}
 function showTradeAsk(peer,from){const el=$('#tradeAsk');TR.ask={peer,from};el.querySelector('b').textContent=from;el.hidden=false;sfx('ping');
   clearTimeout(showTradeAsk.t);showTradeAsk.t=setTimeout(()=>{if(TR.ask&&TR.ask.peer===peer){soc('tradeDecline',{peer});hideTradeAsk();}},30000);}
 function hideTradeAsk(){$('#tradeAsk').hidden=true;TR.ask=null;}
-$('#taYes').addEventListener('click',()=>{if(TR.ask)soc('tradeAccept',{peer:TR.ask.peer});hideTradeAsk();});
+$('#taYes').addEventListener('click',()=>{if(TR.ask&&trAcct())soc('tradeAccept',{peer:TR.ask.peer});else if(TR.ask)soc('tradeDecline',{peer:TR.ask.peer});hideTradeAsk();});
 $('#taNo').addEventListener('click',()=>{if(TR.ask)soc('tradeDecline',{peer:TR.ask.peer});hideTradeAsk();});
 function returnTrade(){const t=TR.trade;TR.trade=null;if(!t)return;for(const e of t.mine.items)bagAdd(e);P.gold+=t.mine.gold;}
 function sendOffer(){const m=TR.trade.mine;soc('tradeOffer',{items:m.items.map(wireEntry),gold:m.gold});refreshPanel();}
@@ -104,7 +115,7 @@ PANEL_ACTS.tradeGold=()=>{const t=TR.trade;if(!t||t.state&&t.state.me.locked)ret
   P.gold+=t.mine.gold-want;t.mine.gold=want;sendOffer();};
 PANEL_ACTS.tradeLock=()=>soc('tradeLock',{});
 PANEL_ACTS.tradeConfirm=()=>{const t=TR.trade;if(!t||!t.state)return;const inW=t.state.them.items.reduce((a,e)=>a+entryWeight(e),0);
-  if(carryWeight()+inW>maxWeight()){addLog(`You cannot carry what ${t.name} is offering. Free up weight first.`,'l-bad');return;}soc('tradeConfirm',{});};
+  if(carryWeight()+inW>maxWeight()){addLog(`You cannot carry what ${t.name} is offering. Free up weight first.`,'l-bad');return;}trAfterSave(()=>soc('tradeConfirm',{slot:trSlot()}));};
 PANEL_ACTS.tradeCancel=()=>soc('tradeCancel',{});
 PANEL_CLOSE.trade=()=>{if(TR.trade)soc('tradeCancel',{});};
 
@@ -148,7 +159,7 @@ PANELS.vendsetup=()=>{const full=TR.draft.length>=12;
     :'<p class="muted">Your bag is empty.</p>';
   h+=`</div>`;
   h+=`<div class="tbtns vopen"><button class="btn primary" data-act="vendOpen" ${TR.draft.length?'':'disabled'}>${TR.draft.length?`Open shop · ${TR.draft.length} item${TR.draft.length>1?'s':''}`:'Open shop'}</button></div></div>`;return h;};
-PANEL_ACTS.vendsetup=()=>{if(TR.vend){addLog('Your shop is already open.');return;}if(TR.trade){addLog('Finish your trade first.','l-bad');return;}TR.pick=null;openPanel('vendsetup');};
+PANEL_ACTS.vendsetup=()=>{if(!trAcct())return;if(TR.vend){addLog('Your shop is already open.');return;}if(TR.trade){addLog('Finish your trade first.','l-bad');return;}TR.pick=null;openPanel('vendsetup');};
 const vendKeep=()=>{const t=document.getElementById('vTitle');if(t)TR.pendingTitle=t.value;const q=document.getElementById('vqE'),pr=document.getElementById('vpE');if(q)TR.pickQ=Math.floor(+q.value||1);if(pr)TR.pickP=Math.floor(+pr.value||1);};
 PANEL_ACTS.vendPick=i=>{vendKeep();TR.pick=i===''||i==null||+i===TR.pick?null:+i;const e=TR.pick!=null&&P.inv[TR.pick];TR.pickQ=e&&e.n!==undefined?e.n:1;TR.pickP=e?vendBase(e.id):1;sfx('click');refreshPanel();
   if(TR.pick!=null)requestAnimationFrame(()=>{const c=panel.querySelector('.vpick');if(c&&c.scrollIntoView)c.scrollIntoView({block:'nearest',behavior:'smooth'});});};
@@ -160,7 +171,7 @@ PANEL_ACTS.vendList=i=>{const qE=document.getElementById('vqE'),pE=document.getE
   const q=qE||qO,t=document.getElementById('vTitle');if(t)TR.pendingTitle=t.value;const e=bagTake(+i,q?+q.value:0);if(!e)return;TR.draft.push({e,price});TR.pick=null;afterItemsChanged();};
 PANEL_ACTS.vendUnlist=j=>{const t=document.getElementById('vTitle');if(t)TR.pendingTitle=t.value;const d=TR.draft.splice(+j,1)[0];if(d)bagAdd(d.e);TR.pick=null;afterItemsChanged();};
 PANEL_ACTS.vendOpen=()=>{if(!TR.draft.length)return;TR.pendingTitle=clean(document.getElementById('vTitle').value,30)||`${P.name}'s shop`;
-  soc('vendOpen',{title:TR.pendingTitle,items:TR.draft.map(d=>({e:wireEntry(d.e),price:d.price}))});};
+  const items=TR.draft.map(d=>({e:wireEntry(d.e),price:d.price}));trAfterSave(()=>soc('vendOpen',{title:TR.pendingTitle,items,slot:trSlot()}));};
 PANEL_CLOSE.vendsetup=()=>{if(TR.draft.length){returnDraft();afterItemsChanged();}};
 PANELS.vendview=()=>{const v=TR.view;if(!v)return '<p class="muted">This shop is closed.</p>';
   let h=`<h2>${esc(v.title)}</h2><div class="sub">${esc(v.seller)}'s shop · you have ${fmt(P.gold)} gold</div>`;
@@ -171,7 +182,7 @@ PANEL_ACTS.vendBuy=k=>{const v=TR.view;if(!v)return;const x=v.items.find(i=>i.k=
   const n=x.e.n!==undefined?clamp(Math.floor(q?+q.value:1),1,x.e.n):1,total=x.price*n;
   if(P.gold<total){addLog(`You need ${fmt(total)} gold.`,'l-bad');return;}
   if(carryWeight()+itemWeight(x.e.id)*n>maxWeight()){addLog('Too heavy to carry that.','l-bad');return;}
-  soc('vendBuy',{peer:v.peer,k:x.k,n});};
+  if(!trAcct())return;trAfterSave(()=>soc('vendBuy',{peer:v.peer,k:x.k,n,slot:trSlot()}));};
 
 /* ---- the sign over a seller's head ---- */
 function shopSign(x,y,title){ctx.font='800 11px "Alegreya Sans",sans-serif';const w=Math.min(150,ctx.measureText(title).width)+18,bx=x-w/2,by=y-86;

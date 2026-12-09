@@ -37,10 +37,14 @@ teen, so a few players will try it after launch.
   Not checked yet: skill points, and rare-item jumps.
 - **Step 2 (market): built in game v2.3.175.** Listing, buying, cancelling and collecting all work on the hero
   saved on the server. Buying now needs an account.
-- **Still open:** direct trades and player shops (`trade.js`) have the same problem the market had. They now tell
-  the save checks about the gold they hand over, but they don't yet check that items and gold are really owned.
-- **Tests:** `node tools/embervale-anticheat/savecheck-test.js` and `node tools/embervale-anticheat/market-test.js`
-  in the server repo (no database needed).
+- **Trades and player shops: built in game v2.3.177.** Both need an account. The game saves just before it confirms
+  a trade, opens a shop or buys, and sends its slot. The server (`herobag.js`) checks the offer is in the saved hero
+  and moves items and gold between the two saved heroes, all or nothing. A shop sale takes the buyer's saved gold
+  first and gives it back if the seller no longer has the item.
+- **Still open:** a player who changes their own save can still give themselves items (only the save checks stand in
+  the way). The server would have to own the bag for that, which is a much bigger change.
+- **Tests:** `savecheck-test.js`, `market-test.js` and `trade-test.js` in `tools/embervale-anticheat/` of the server
+  repo (no database needed).
 - **After an item change:** run `node tools/build.js && node tools/export-items.js` in the game repo, and copy
   `tools/embervale-items.json` to `routes/embervale/items.json` in the server repo. Otherwise new items are flagged
   as unknown.

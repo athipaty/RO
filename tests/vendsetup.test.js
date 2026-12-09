@@ -11,7 +11,7 @@ module.exports = async t => {
     await page.goto(GAME + '?room=vs' + Date.now() + '&server=http://127.0.0.1:9');
     await page.evaluate(() => { localStorage.clear(); document.getElementById('nameIn').value = 'Seller'; document.getElementById('newBtn').click(); }); await wait(2500);
     const r = await page.evaluate(async () => { const sl = ms => new Promise(r => setTimeout(r, ms));
-      for (const id of ['red', 'dagger', 'bone', 'fur']) giveItem(id, id === 'dagger' ? 1 : 7); PANEL_ACTS.vendsetup(); await sl(300);
+      for (const id of ['red', 'dagger', 'bone', 'fur']) giveItem(id, id === 'dagger' ? 1 : 7); ACC.token = 'test'; PANEL_ACTS.vendsetup(); // (v2.3.177) shops need an account await sl(300);
       const out = { tiles: panel.querySelectorAll('.vtile').length, inv: P.inv.length };
       const wide = () => [...panel.querySelectorAll('*')].filter(e => { const b = e.getBoundingClientRect(); return b.width && (b.right > innerWidth + 1 || b.left < -1); }).length;
       out.wide0 = wide();

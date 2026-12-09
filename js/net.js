@@ -155,7 +155,7 @@ function updateWho(){
       if(inParty(peer)&&typeof followStart==='function')mk(following(peer)?'Stop':'Follow',()=>{if(following(peer))followStop(`You stopped following ${name}.`);else followAsk(peer);updateWho();});
       mk('Whisper',()=>{openChat();$('#chatIn').value=`/w ${name} `;});
       if(o.z===zoneId&&typeof duelChallenge==='function'&&!DUEL)mk('Duel',()=>duelChallenge(peer));
-      if(o.vd)mk('Shop',()=>soc('vendView',{peer}));else if(o.z===zoneId)mk('Trade',()=>soc('tradeRequest',{peer}));
+      if(o.vd)mk('Shop',()=>soc('vendView',{peer}));else if(o.z===zoneId)mk('Trade',()=>{if(typeof trAcct!=='function'||trAcct())soc('tradeRequest',{peer});});
       if(!P.friends.some(f=>f.toLowerCase()===String(name).toLowerCase()))mk('+ Friend',()=>{friendToggle(name,true);updateWho();});
       if(typeof isMuted==='function')mk(isMuted(name)?'Unmute':'Mute',()=>{muteToggle(name,!isMuted(name));updateWho();});
       if(typeof reportOpen==='function')mk('Report',()=>reportOpen(peer,name));
