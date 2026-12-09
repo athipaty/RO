@@ -217,6 +217,7 @@ const rcWorn=setId=>{if(!P||!P.eq)return 0;let n=0;for(const k in P.eq){const e=
 const rcTwoTxt=s=>Object.entries(s.two).map(([k,v])=>(typeof statLabel==='function'&&statLabel(k,v))||(typeof bonusLabel==='function'&&bonusLabel(k,v))||`${k.toUpperCase()} +${v}`).join(', ');
 function rcSetHtml(s,ro){const worn=rcWorn(s.id),zn=[...new Set(s.zones.map(z=>(ZONES[z]&&ZONES[z].name||z).replace(/ B\d$/,'')))].join(', ');
   let h=`<h3 class="fsec" style="color:${s.mat[2]}">${esc(s.mat[0].split(' ')[0])} ${rcT('set','ชุด')} <span class="muted">· ${esc(zn)} · Lv ${s.lv}+ · ${rcT('worn','สวมอยู่')} ${worn}/3</span></h3>`+
+    (ro?'':(()=>{const r=rcReady(s),pc=Math.round(r.best*100);return `<div class="rcready"><span class="rcbar"><i style="width:${pc}%;background:${s.mat[2]}"></i></span><span>${r.ready?`✅ ${rcT(r.ready>1?`${r.ready} pieces ready to forge`:'1 piece ready to forge',`พร้อมตี ${r.ready} ชิ้น`)}`:pc?rcT(`Closest piece: ${pc}% of the materials`,`ชิ้นที่ใกล้สุด: มีวัตถุดิบ ${pc}%`):rcT('No materials yet','ยังไม่มีวัตถุดิบ')}</span></div>`;})())+
     `<div class="rcbonus"><div><b>2:</b> ${esc(rcTwoTxt(s))}</div><div><b>3: ★ ${esc(rcT(s.pow[0],s.pow[1]))}</b> — ${esc(rcT(s.pow[2],s.pow[3]))}</div></div>`;
   for(const p of s.pieces){const pid=rcPid(s,p),pc=RC_PIECE[pid],[out,n,mats,gold]=pc.r,it=ITEMS[out],known=rcKnown(pid),ok=known&&rcCanMake(pc.r)&&rcAtSmith();
     const need=Object.entries(mats).map(([id,k])=>{const have=haveN(id);const tip=ITEMS[id].name;return `<span class="cmi ${have>=k?'ok':''}" data-item="${id}" title="${esc(tip)}" aria-label="${esc(tip+': '+Math.min(have,k)+' of '+k)}" tabindex="0"><img src="${typeof itemIconURL==='function'?itemIconURL(id):''}" alt=""><b>${Math.min(have,k)}/${k}</b></span>`;}).join('')+`<span class="cm ${P.gold>=gold?'ok':''}">${fmt(gold)} gold</span>`;
@@ -232,7 +233,20 @@ function rcSetHtml(s,ro){const worn=rcWorn(s.id),zn=[...new Set(s.zones.map(z=>(
   let h=`<h2>${rcT('Map Sets','ชุดประจำแผนที่')}</h2><div class="sub">${rcT('Gear from each map, made from that map\'s material. Buy each recipe from Brannoc, or find its scroll on its elites and bosses; wear the whole set for its special power.','อุปกรณ์จากแต่ละแผนที่ ทำจากวัตถุดิบของแผนที่นั้น ซื้อสูตรจากบรานน็อค หรือหาม้วนสูตรจากอีลีทและบอส สวมครบชุดเพื่อรับพลังพิเศษ')} ${rcT('You have','คุณมี')} ${fmt(P.gold)} gold.</div>`;
   h+=`<div class="tabs" role="tablist">`+[['brew',rcT('Brewing','ปรุงยา')],['forge',rcT('Forge','ตีเหล็ก')],['region',rcT('Map Sets','ชุดประจำแผนที่')]].map(([k,l])=>`<button class="btn small ${CRAFT.tab===k?'on':''}" role="tab" aria-selected="${CRAFT.tab===k}" data-act="crafttab" data-arg="${k}">${l}</button>`).join('')+`</div>`;
   if(!rcAtSmith())h+=`<div class="arbox">${rcT('You can look here, but forging needs Brannoc\'s anvil at the Smithy in Hearthvale.','ดูได้จากตรงนี้ แต่การตีเหล็กต้องทำที่ทั่งของบรานน็อคในโรงตีเหล็ก Hearthvale')}</div>`;
-  return h+RC_SETS.map(s=>rcSetHtml(s)).join('');};}
+  // (v2.3.153, user request) the sets you are closest to forging come first, judged by what is in your bag
+  const sorts=[['ready',rcT('Closest to forge','ใกล้ตีได้ที่สุด')],['have',rcT('Only with my items','เฉพาะที่มีของ')],['lv',rcT('By level','ตามเลเวล')]];
+  h+=`<div class="tabs rcsort" role="group" aria-label="${rcT('Order','เรียง')}">`+sorts.map(([k,l])=>`<button class="btn small ${RCUI.sort===k?'on':''}" aria-pressed="${RCUI.sort===k}" data-act="rcsort" data-arg="${k}">${l}</button>`).join('')+`</div>`;
+  let list=RC_SETS.map(s=>({s,r:rcReady(s)}));
+  if(RCUI.sort==='have')list=list.filter(x=>x.r.best>0);
+  if(RCUI.sort!=='lv')list.sort((a,b)=>b.r.ready-a.r.ready||b.r.best-a.r.best||a.s.lv-b.s.lv);
+  if(!list.length)return h+`<p class="muted">${rcT('Nothing in your bag fits a map set yet. Hunt a map for its material, then look again.','ยังไม่มีของในกระเป๋าที่ใช้ทำชุดประจำแผนที่ได้ ไปล่าวัตถุดิบในแผนที่ก่อนแล้วกลับมาดูใหม่')}</p>`;
+  return h+list.map(x=>rcSetHtml(x.s)).join('');};}
+// how close each set is: for each piece, the share of its materials in your bag (gold left out); the set's best piece
+const RCUI={sort:'ready'};
+try{const v=localStorage.getItem('embervale.rcsort');if(v==='ready'||v==='have'||v==='lv')RCUI.sort=v;}catch(e){}
+function rcPieceReady(pid){const pc=RC_PIECE[pid];if(!pc)return 0;let have=0,need=0;for(const [id,k] of Object.entries(pc.r[2])){need+=k;have+=Math.min(haveN(id),k);}return need?have/need:0;}
+function rcReady(s){let best=0,ready=0;for(const p of s.pieces){const f=rcPieceReady(rcPid(s,p));if(f>best)best=f;if(f>=1)ready++;}return {best,ready};}
+PANEL_ACTS.rcsort=k=>{RCUI.sort=k;try{localStorage.setItem('embervale.rcsort',k);}catch(e){}sfx('click');refreshPanel();if(typeof panel!=='undefined')panel.scrollTop=0;};
 {const _ct=PANEL_ACTS.crafttab;PANEL_ACTS.crafttab=k=>{if(k==='region'){CRAFT.tab='region';sfx('click');refreshPanel();return;}return _ct(k);};}
 PANEL_ACTS.rcmake=pid=>rcMake(pid);
 // (v2.3.142, user request) players missed the scrolls in the Use tab: Brannoc sells each recipe, learned on the spot
@@ -376,7 +390,7 @@ setInterval(()=>{try{if(!P||P.dead||!S||!running||!rcHas('glen',3)||P.sp>=S.maxs
     if(k!==1)dmg=Math.round(dmg*k);}}catch(e){}
   return _hmR5.call(this,m,dmg,crit,kind);};}
 
-{const st=document.createElement('style');st.textContent='#panel .rcbuy{line-height:1.15;min-width:84px;background:linear-gradient(#5a4a1a,#3a2e10);color:#ffe9a8}#panel .rcneed{color:#ffd88a}.rcbonus{font-size:13px;margin:2px 0 6px;padding:6px 8px;border-radius:8px;background:rgba(255,255,255,.05)}.rclock .nm{opacity:.75}.rclock .ico{filter:grayscale(1) brightness(.7)}';document.head.appendChild(st);}
+{const st=document.createElement('style');st.textContent='#panel .rcready{display:flex;align-items:center;gap:8px;font-size:12px;color:#e8dcc0;margin:2px 0 4px}#panel .rcbar{flex:0 0 80px;height:6px;border-radius:3px;background:rgba(255,255,255,.12);overflow:hidden}#panel .rcbar i{display:block;height:100%}#panel .rcsort{flex-wrap:wrap;margin:4px 0 6px}#panel .rcbuy{line-height:1.15;min-width:84px;background:linear-gradient(#5a4a1a,#3a2e10);color:#ffe9a8}#panel .rcneed{color:#ffd88a}.rcbonus{font-size:13px;margin:2px 0 6px;padding:6px 8px;border-radius:8px;background:rgba(255,255,255,.05)}.rclock .nm{opacity:.75}.rclock .ico{filter:grayscale(1) brightness(.7)}';document.head.appendChild(st);}
 
 /* (v2.3.95) boss cards (v2.3.86) rewrote their sigils' text after the Thai pass ran: put those back in Thai too */
 if(RCT()&&typeof thItemDesc==='function')for(const id in ITEMS){const it=ITEMS[id];if(typeof it.desc==='string'&&it.desc&&!/[\u0E00-\u0E7F]/.test(it.desc)){it.descEn=it.desc;it.desc=thItemDesc(id,it.desc);}}

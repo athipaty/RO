@@ -64,3 +64,18 @@ if(typeof TH!=='undefined')Object.assign(TH,{'New character':'ตัวละค
   'Playing as a guest':'เล่นแบบผู้เยี่ยมชม','Log out':'ออกจากระบบ','Log in':'เข้าสู่ระบบ','Close':'ปิด','Empty slot':'ช่องว่าง','Character slots':'ช่องตัวละคร','Signed in as':'เข้าสู่ระบบในชื่อ'});
 if(typeof TH_PAT!=='undefined')TH_PAT.unshift([/^Empty slot (\d+) of (\d+)$/,'ช่องว่าง $1 จาก $2']);
 refreshTitle();
+
+/* ---- (v2.3.153, user request) the colour rows ran off the right edge on phones ----
+   Each row is now a neat grid of 9 a line (18 hair colours = two even lines). Eyes and skin show 9 each: three eye
+   colours and one skin tone that sat very close to another are hidden here. Nothing is removed: a hero who already
+   has a hidden colour (or gets one from "Surprise me") still sees it, picked. */
+const TC_HIDE={swEye:['#2a9aa8','#c07a1a','#e070a8'],swSkin:['#e8c39a']};
+function tcTrimSwatches(){const cur={swEye:newLook&&newLook.eye,swSkin:newLook&&newLook.skin};
+  for(const id in TC_HIDE){const el=document.getElementById(id);if(!el)continue;
+    for(const b of el.children){const col=(id==='swEye'?EYES:SKINS)[+b.dataset.i];b.hidden=TC_HIDE[id].includes(col)&&col!==cur[id];}}}
+{const _rcTC=refreshCreator;refreshCreator=function(){const r=_rcTC.apply(this,arguments);try{tcTrimSwatches();}catch(e){}return r;};}
+try{tcTrimSwatches();}catch(e){}addEventListener('load',()=>{try{tcTrimSwatches();}catch(e){}});
+(()=>{const st=document.createElement('style');st.textContent=
+`#creator.tcCreator .sw{display:grid!important;grid-template-columns:repeat(9,minmax(0,1fr));gap:6px 5px;overflow:visible!important;justify-items:center;padding:3px 2px}
+#creator.tcCreator .sw button{width:100%!important;max-width:26px;height:auto!important;aspect-ratio:1;flex:none}
+#creator.tcCreator .sw button[hidden]{display:none}`;document.head.appendChild(st);})();
