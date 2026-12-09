@@ -224,14 +224,17 @@ try{tcLandSet();}catch(e){}addEventListener('load',()=>{try{tcLandSet();}catch(e
 (()=>{const rb=document.getElementById('lkRand'),row=document.querySelector('#creator .lkrow');if(!rb||!row)return;
   row.classList.add('tcRandRow');row.appendChild(rb);
   if(!rb.querySelector('.dice')){const lbl=rb.textContent.trim();rb.textContent='';const d=document.createElement('span');d.className='dice';d.setAttribute('aria-hidden','true');d.textContent='🎲';
-    const t=document.createElement('span');t.className='txt';t.textContent=lbl;rb.append(d,t);rb.title=lbl;rb.setAttribute('aria-label',lbl);}
+    const t=document.createElement('span');t.className='txt';t.textContent=lbl;
+    const sh=document.createElement('span');sh.className='txs';sh.setAttribute('aria-hidden','true');sh.textContent=typeof LANG!=='undefined'&&LANG==='th'?'สุ่ม':'Surprise!';
+    rb.append(d,t,sh);rb.setAttribute('aria-label',lbl);}
   rb.addEventListener('click',()=>{rb.classList.remove('roll');void rb.offsetWidth;rb.classList.add('roll');});
   const st=document.createElement('style');st.textContent=
 `#creator .lkrow,#title .t-name,#tcLooks .t-name{grid-template-columns:58px 1fr!important}
 #creator .lkrow>span,#title .t-name>span{white-space:nowrap}
 #creator .lkrow.tcRandRow{grid-template-columns:58px auto minmax(0,1fr)!important}
-#creator .tcRandRow>#lkRand.compact{padding:6px 9px!important}#creator .tcRandRow>#lkRand.compact .txt{display:none}#creator .tcRandRow>#lkRand.compact .dice{font-size:16px}
-#creator .tcRandRow>#lkRand{justify-self:end;margin:0!important;display:inline-flex;align-items:center;gap:5px;padding:5px 12px 5px 9px!important;border-radius:999px!important;
+#creator .tcRandRow>#lkRand .txs{display:none}#creator .tcRandRow>#lkRand.short .txt{display:none}#creator .tcRandRow>#lkRand.short .txs{display:inline}#creator .tcRandRow>#lkRand.compact .txt,#creator .tcRandRow>#lkRand.compact .txs{display:none}#creator .tcRandRow>#lkRand.compact .dice{font-size:17px}
+#tcTip{position:fixed;z-index:50;pointer-events:none;padding:5px 10px;border-radius:8px;background:rgba(18,13,8,.96);border:1px solid rgba(240,181,74,.5);color:#f6e6c0;font:600 12px var(--ui,sans-serif);white-space:nowrap;box-shadow:0 4px 14px rgba(0,0,0,.5);transform:translate(-50%,-100%)}#tcTip[hidden]{display:none}
+#creator .tcRandRow>#lkRand{justify-self:stretch;width:auto;min-width:0;box-sizing:border-box;margin:0 0 0 4px!important;display:inline-flex;align-items:center;justify-content:center;gap:5px;padding:7px 8px!important;min-height:34px!important;border-radius:999px!important;
   border:1px solid rgba(255,214,140,.65)!important;background:linear-gradient(135deg,#6b3fb8 0%,#b8457e 55%,#e8913a 100%)!important;color:#fff!important;
   font-weight:800!important;font-size:12.5px!important;white-space:nowrap;letter-spacing:.01em;text-shadow:0 1px 2px rgba(0,0,0,.35);
   box-shadow:0 0 0 1px rgba(0,0,0,.25),0 3px 10px rgba(184,69,126,.35);position:relative;overflow:hidden;min-height:0!important;line-height:1.2}
@@ -244,7 +247,18 @@ try{tcLandSet();}catch(e){}addEventListener('load',()=>{try{tcLandSet();}catch(e
 @keyframes tcRoll{from{transform:rotate(-360deg) scale(1.4)}to{transform:none}}
 @media (prefers-reduced-motion:reduce){#creator .tcRandRow>#lkRand::after{animation:none}}`;document.head.appendChild(st);})();
 // (v2.3.163) on a narrow phone, if the words don't fit beside Build, the button keeps its look with the dice alone
-function tcRandFit(){const rb=document.getElementById('lkRand'),st=document.querySelector('#creator .tcRandRow .t-step');if(!rb||!st||!rb.offsetParent)return;
-  rb.classList.remove('compact');if(rb.getBoundingClientRect().left<st.getBoundingClientRect().right+6)rb.classList.add('compact');}
+function tcRandFit(){const rb=document.getElementById('lkRand');if(!rb||!rb.offsetParent)return;
+  // the button fills the space beside Build: full words if they fit, else a short word, else the dice alone
+  const cs=getComputedStyle(rb),avail=rb.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight),gap=parseFloat(cs.columnGap)||5;
+  const over=()=>{let w=0,n=0;for(const e of rb.children){const r=e.getBoundingClientRect().width;if(r>0){w+=r;n++;}}return w+gap*Math.max(0,n-1)>avail+0.5;};rb.classList.remove('short','compact');if(over()){rb.classList.add('short');if(over()){rb.classList.remove('short');rb.classList.add('compact');}}}
+// (v2.3.164) a tooltip on a computer when the words don't all show
+(()=>{const rb=document.getElementById('lkRand');if(!rb)return;let tip=null;
+  const show=ev=>{if((ev&&ev.type==='pointerenter'&&ev.pointerType!=='mouse')||!(rb.classList.contains('short')||rb.classList.contains('compact')))return;
+    if(!tip){tip=document.createElement('div');tip.id='tcTip';document.body.appendChild(tip);}
+    tip.textContent=typeof LANG!=='undefined'&&LANG==='th'?'สุ่มรูปลักษณ์ให้ (ผม ตา ผิว)':'Surprise me: a random look (hair, eyes, skin)';
+    const r=rb.getBoundingClientRect();tip.style.left=Math.min(innerWidth-8-tip.offsetWidth/2,Math.max(8+tip.offsetWidth/2,r.left+r.width/2))+'px';tip.style.top=(r.top-6)+'px';tip.hidden=false;
+    const w=tip.offsetWidth;tip.style.left=Math.min(innerWidth-8-w/2,Math.max(8+w/2,r.left+r.width/2))+'px';};
+  const hide=()=>{if(tip)tip.hidden=true;};
+  rb.addEventListener('pointerenter',show);rb.addEventListener('pointerleave',hide);rb.addEventListener('focus',ev=>{if(rb.matches(':focus-visible'))show(ev);});rb.addEventListener('blur',hide);rb.addEventListener('click',hide);})();
 {const _rtF=refreshTitle;refreshTitle=function(){_rtF.apply(this,arguments);try{tcRandFit();}catch(e){}};}
 addEventListener('resize',()=>{try{tcRandFit();}catch(e){}});addEventListener('load',()=>{try{tcRandFit();}catch(e){}});
