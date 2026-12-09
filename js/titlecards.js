@@ -286,7 +286,19 @@ addEventListener('resize',()=>{try{tcRandFit();}catch(e){}});addEventListener('l
 #title.tcLandNew #tcGrid{grid-template-columns:repeat(6,minmax(0,1fr));gap:5px;margin:4px 0 0;flex:none}
 #title.tcLandNew .tcTile{padding:2px;border-radius:9px}
 #title.tcLandNew .tcTile canvas{width:100%;max-width:44px}
-#title.tcLandNew .tcTile b,#title.tcLandNew .tcTile span{display:none}`;document.head.appendChild(st);})();
+#title.tcLandNew .tcTile b,#title.tcLandNew .tcTile span{display:none}
+/* (v2.3.173, user request) on an upright phone a played hero and a new-hero slot share one layout above the hero's name:
+   the page starts at the top (it was centred when short, so the arrows jumped as you stepped through the slots), the
+   same small header, the same card padding and the same size of hero, so the arrows stay put under your thumb */
+@media (max-width:760px) and (orientation:portrait){
+#title:not(.tcLand) .t-shell{margin:0 auto!important}
+#title:not(.tcLand) .t-mark{display:block!important;width:44px!important;height:44px!important;border-radius:11px!important}
+#title:not(.tcLand) .t-top{padding-top:4px!important;margin-bottom:4px!important}
+#title:not(.tcLand) .t-brand h1{font-size:clamp(30px,9vw,46px)!important}
+#title:not(.tcLand) .t-stage{padding-top:8px!important;padding-bottom:8px!important}
+#title:not(.tcLand) .t-stage>.t-cv{width:min(230px,62%)!important}
+#title:not(.tcLand) #slotInfo{margin:2px 0!important}#title:not(.tcLand) #slotName{font-size:20px!important;line-height:1.25!important}
+#title:not(.tcLand) #slotDesc{font-size:13px!important;line-height:1.35!important}#title:not(.tcLand) #slotDots{margin-top:4px!important}}`;document.head.appendChild(st);})();
 function tcLandNew(){const t=document.getElementById('title');if(!t)return;t.classList.toggle('tcLandNew',!!(TCL.on&&!CS.sum[CS.slot]));}
 {const _rtN=refreshTitle;refreshTitle=function(){_rtN.apply(this,arguments);try{tcLandNew();tcRandFit();tcDelPlace();}catch(e){}};}
 if(TC_LAND.addEventListener)TC_LAND.addEventListener('change',()=>{try{tcLandNew();tcRandFit();}catch(e){}});
