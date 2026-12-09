@@ -174,7 +174,7 @@ function worldRing(id){if(!WORLD_GRID[id])return 0;if(!worldRing.d){const d={tow
   return worldRing.d[id]||0;}
 // (Aurelmark is defined later, in capital.js, which takes its links from worldLinks('capital'))
 // the cities keep the gates they were built with (Hearthvale: four, Aurelmark: east and west)
-const CITY_GATES={town:['capital','heights','meadow','farms'],capital:['town','downs']};
+const CITY_GATES={town:['capital','heights','meadow','farms'],capital:['town','downs','orchard']}; // (v2.3.168) Aurelmark's south gate to the Old Orchard
 function worldLinks(a){const L={},[ax,ay]=WORLD_GRID[a];for(const b in WORLD_GRID){const [bx,by]=WORLD_GRID[b];
   if((CITY_GATES[a]&&!CITY_GATES[a].includes(b))||(CITY_GATES[b]&&!CITY_GATES[b].includes(a)))continue;
   if(WORLD_WALLS.some(([p,q])=>(p===a&&q===b)||(p===b&&q===a)))continue;

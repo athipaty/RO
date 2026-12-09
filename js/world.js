@@ -81,12 +81,20 @@ function getZone(id){
     if(!wg)for(let y=2;y<H;y+=8)wall(0,y,2,Math.min(8,H-y),'w',y>2&&(y-2)%16===0);
     else for(const [y0,y1] of [[2,17],[25,H]])for(let y=y0;y<y1;y+=8)wall(0,y,2,Math.min(8,y1-y),'w',y===25);
     zone.buildings[zone.buildings.length-1].towerEnd=1;                                  // the south-west corner tower
-    for(let x=2;x<W;x+=8)wall(x,H-1,Math.min(8,W-x),1,'s',false);
+    // (v2.3.168, user request) a south gate at the foot of the long avenue: the road to the Old Orchard, between two towers
+    const sg=D.links.south;
+    if(!sg)for(let x=2;x<W;x+=8)wall(x,H-1,Math.min(8,W-x),1,'s',false);
+    else for(const [x0,x1] of [[2,24],[32,W]])for(let x=x0;x<x1;x+=8)wall(x,H-1,Math.min(8,x1-x),1,'s',false);
     for(const [y0,y1] of [[2,17],[25,H-1]])for(let y=y0;y<y1;y+=8)wall(W-1,y,1,Math.min(8,y1-y),'e',false);
     for(const y of [17,23])zone.buildings.push({x:W-2,y,w:2,h:2,name:'',roof:'#c8c0b0',kind:'gatetower',up:y<20});
     zone.portals.push({x:(W-2+.5)*TILE,y:21*TILE,to:'town',side:'east'});
     if(wg){for(const y of [17,23])zone.buildings.push({x:0,y,w:2,h:2,name:'',roof:'#c8c0b0',kind:'gatetower',up:y<20});
       zone.portals.push({x:1.5*TILE,y:21*TILE,to:D.links.west,side:'west'});}
+    if(sg){fill(26,H-3,29,H-1,6);fill(24,H-2,25,H-1,5);fill(30,H-2,31,H-1,5);
+      for(const x of [24,30])zone.buildings.push({x,y:H-2,w:2,h:2,name:'',roof:'#c8c0b0',kind:'gatetower',up:true,sgate:x<28?'w':'e'});
+      zone.portals.push({x:28*TILE,y:(H-1.5)*TILE,to:sg,side:'south'});
+      zone.npcs.push({name:'Guard Aldric',role:'gateguard',col:'#2a4a8a',hair:'#3a2a1a',x:25.3*TILE,y:(H-5.6)*TILE},
+                     {name:'Guard Mirel',role:'gateguard',col:'#2a4a8a',hair:'#c86a2a',x:30.7*TILE,y:(H-5.6)*TILE});}
     zone.spawn={x:(W-6)*TILE,y:21*TILE};
   } else if(D.theme==='town'){
     // v1.27.0 Hearthvale in four districts around a round open plaza; the four roads run out to the gates.
