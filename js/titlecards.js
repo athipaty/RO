@@ -84,3 +84,55 @@ try{tcTrimSwatches();}catch(e){}addEventListener('load',()=>{try{tcTrimSwatches(
 #title .t-top>.ver{flex:0 0 100%;max-width:none!important;margin:0!important;text-align:center!important;white-space:normal!important;overflow:visible!important;line-height:1.4!important;overflow-wrap:anywhere}
 #title .t-top>.aboutLink{margin:0!important;line-height:1.4!important;display:inline-flex!important;align-items:center;min-height:36px}
 #title .t-top>#langBtn{margin:0!important;align-self:center}`;document.head.appendChild(st);})();
+
+/* ---- (v2.3.155, user request) the hero card as a carousel ----
+   The previous and next heroes peek in, small and dimmed, on each side of the one you picked (slot 1 shows slot 6 on the
+   left and slot 2 on the right; it wraps round). The arrows are a little smaller and quieter, and changing hero slides
+   them along: the new hero comes in from the side you moved to. The side pictures are drawn once per change, not every
+   frame, so the front screen stays light. */
+
+function tcSideDraw(cv,n){const g=cv.getContext('2d'),s=n==null?null:CS.sum[n];cv.dataset.slot=n==null?'':n;
+  if(n==null){cv.hidden=true;return;}cv.hidden=false;
+  if(s&&typeof drawPortrait==='function'){const lk={...lookFor(s.name),...(s.look||{})};const w=typeof WD!=='undefined'?WD:null,old=w&&w.stance;
+    try{if(w)w.stance=s.ward||null;drawPortrait(g,CLASSES[s.cls]?s.cls:'novice',lk,1);}catch(e){}finally{if(w)w.stance=old;}
+    cv.title=String(s.name).slice(0,16);cv.setAttribute('aria-label',cv.title);return;}
+  // an empty slot: a soft ring with a plus
+  cv.width=cv.height=240;g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,240,240);
+  g.strokeStyle='rgba(240,200,120,.55)';g.lineWidth=5;g.setLineDash([14,12]);g.beginPath();g.arc(120,120,70,0,7);g.stroke();g.setLineDash([]);
+  g.lineWidth=8;g.lineCap='round';g.beginPath();g.moveTo(120,95);g.lineTo(120,145);g.moveTo(95,120);g.lineTo(145,120);g.stroke();
+  cv.title=typeof LANG!=='undefined'&&LANG==='th'?'ช่องว่าง':'Empty slot';cv.setAttribute('aria-label',cv.title);}
+(()=>{const stage=document.querySelector('#title .t-stage');if(!stage)return;
+  for(const [id,d] of [['tcSideL',-1],['tcSideR',1]]){const c=document.createElement('canvas');c.id=id;c.className='tcSide';c.width=c.height=240;c.hidden=true;
+    c.addEventListener('click',ev=>{ev.stopPropagation();tcStep(d);});stage.appendChild(c);}})();
+function tcSides(){const open=tcOpenSlots(),i=open.indexOf(CS.slot),L=document.getElementById('tcSideL'),R=document.getElementById('tcSideR');if(!L||!R)return;
+  const m=open.length;tcSideDraw(R,m>1?open[(i+1)%m]:null);tcSideDraw(L,m>2?open[(i-1+m)%m]:null);tcPlaceSides();}
+function tcPlaceSides(){const cv=document.querySelector('#title .t-cv'),stage=document.querySelector('#title .t-stage');if(!cv||!stage)return;
+  const w=cv.offsetWidth*.58,top=cv.offsetTop+cv.offsetHeight/2,cx=cv.offsetLeft+cv.offsetWidth/2,sw=stage.clientWidth;
+  // tuck each one half behind the hero, but keep it inside the card
+  const off=Math.min(cv.offsetWidth*.62,sw/2-w/2-4);
+  for(const [id,s] of [['tcSideL',-1],['tcSideR',1]]){const c=document.getElementById(id);if(!c)continue;
+    c.style.width=c.style.height=w+'px';c.style.top=(top-w/2)+'px';c.style.left=(cx+s*off-w/2)+'px';}}
+addEventListener('resize',()=>{try{tcPlaceSides();}catch(e){}});
+{const _rtS=refreshTitle;refreshTitle=function(){_rtS.apply(this,arguments);try{tcSides();}catch(e){}};}
+// the slide: the new hero comes in from the side you moved towards, and the side ones follow
+function tcSlide(d){if(!d||matchMedia('(prefers-reduced-motion: reduce)').matches)return;const cv=document.querySelector('#title .t-cv');if(!cv||!cv.animate)return;
+  const o={duration:280,easing:'cubic-bezier(.2,.8,.25,1)'};
+  cv.animate([{transform:`translateX(${d*55}%) scale(.62)`,opacity:.45,filter:'brightness(.65)'},{transform:'none',opacity:1,filter:'none'}],o);
+  for(const id of ['tcSideL','tcSideR']){const c=document.getElementById(id);if(c&&!c.hidden)c.animate([{transform:`translateX(${d*60}%) scale(.8)`,opacity:0},{transform:'none',opacity:.5}],o);}
+  for(const id of ['slotName','slotDesc']){const e=document.getElementById(id);if(e&&e.animate)e.animate([{transform:`translateX(${d*24}px)`,opacity:0},{transform:'none',opacity:1}],o);}}
+{const _stS=tcStep;tcStep=function(d){const before=CS.slot;_stS.apply(this,arguments);if(CS.slot!==before)tcSlide(d);};}
+// the dots slide too, in the direction of the slot you tapped
+document.addEventListener('click',ev=>{const dot=ev.target.closest&&ev.target.closest('#slotDots .tcDot');if(!dot)return;
+  const dots=[...document.querySelectorAll('#slotDots .tcDot')],on=dots.findIndex(x=>x.classList.contains('on')),to=dots.indexOf(dot);
+  if(to!==on&&on>=0)setTimeout(()=>tcSlide(to>on?1:-1),0);},true);
+(()=>{const st=document.createElement('style');st.textContent=
+`#title .t-stage{position:relative}
+#title .t-stage>.t-cv{z-index:1}
+#title .tcSide{position:absolute;z-index:0;opacity:.5;filter:brightness(.7) saturate(.8);cursor:pointer;transition:opacity .2s}
+#title .tcSide:hover{opacity:.75}
+#title .tcSide[hidden]{display:none}
+#title .t-stage>.tcArrow{width:34px!important;height:34px!important;z-index:2;background:rgba(14,10,8,.45)!important;border-color:rgba(240,181,74,.22)!important;color:rgba(240,200,112,.7)!important;box-shadow:none!important}
+#title .t-stage>.tcArrow:hover{background:rgba(40,28,16,.7)!important;color:#f0c870!important}
+#title .t-stage>.tcArrow svg{width:17px!important;height:17px!important;stroke-width:2.4!important}
+#title .t-stage>#slotPrev{left:4px!important}#title .t-stage>#slotNext{right:4px!important}`;document.head.appendChild(st);})();
+try{tcSides();}catch(e){}addEventListener('load',()=>{try{tcSides();}catch(e){}});
