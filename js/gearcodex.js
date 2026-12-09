@@ -9,7 +9,14 @@ Object.assign(CODEX,Object.assign({gslot:'all',gsrc:'drop',gab:'all',gsort:'lv',
 const GEAR_SLOTS=[['all','All'],['weapon','Weapon'],['armor','Armour'],['head','Head'],['face','Face'],['mouth','Mouth'],['shoes','Shoes'],['accessory','Accessory']];
 const GEAR_SRCS=[['all','All'],['drop','Monster drop'],['shop','Shop'],['forge','Forge'],['other','Quests & events']];
 const GEAR_ABS=[...CODEX_ABS,['vs_beast','vs Beast'],['vs_insect','vs Insect'],['vs_plant','vs Plant'],['vs_spirit','vs Spirit'],['vs_undead','vs Undead']];
-const gearAbName=k=>(GEAR_ABS.find(a=>a[0]===k)||[k,k.toUpperCase()])[1];
+// (v2.3.149, user request: no Move speed) the list above is fixed when the game loads, so any bonus gear has that is not
+// on it (Move speed, EXP, Gold, resistances...) never got a chip. Now every bonus the gear really has gets one.
+const GEAR_AB_EXTRA={move:'Move speed %',exp:'EXP %',gold:'Gold %',ailres:'Ailment resist %'};
+function gearAbsFor(pool){const keys=new Set();for(const x of pool){for(const k of ['atk','matk','def'])if(x.it[k])keys.add(k);if(x.it.b)for(const k in x.it.b)if(x.it.b[k])keys.add(k);}
+  const out=GEAR_ABS.filter(([k])=>keys.has(k));
+  for(const k of keys)if(!out.some(a=>a[0]===k))out.push([k,gearAbName(k)]);return out;}
+const gearAbName=k=>{const a=GEAR_ABS.find(a=>a[0]===k);if(a)return a[1];if(GEAR_AB_EXTRA[k])return GEAR_AB_EXTRA[k];
+  if(typeof SIG3_NAME!=='undefined'&&SIG3_NAME[k])return SIG3_NAME[k]+(k.startsWith('res_')?' −%':'');return k.toUpperCase();};
 const gearStat=(it,k)=>k==='atk'||k==='matk'||k==='def'?(it[k]||0)+((it.b&&it.b[k])||0):((it.b&&it.b[k])||0);
 // (v2.3.29) who drops what, worked out once instead of on every tap (it went through every monster for every item)
 let GEAR_DROPS=null;
@@ -44,7 +51,7 @@ function gearCodexHtml0(){
   const byJob=x=>CODEX.gjob==='all'||x.it.type!=='weapon'||CLASSES[CODEX.gjob].weapons.includes(x.it.wt);
   const bySlot=x=>(CODEX.gslot==='all'||x.it.type===CODEX.gslot)&&byJob(x);
   const pool=all.filter(x=>bySlot(x)&&bySrc[CODEX.gsrc](x));
-  const abs=GEAR_ABS.filter(([k])=>pool.some(x=>gearStat(x.it,k)));
+  const abs=gearAbsFor(pool);
   // (v2.3.147, user request) pick several abilities at once: the list shows gear that has all of them, and each one gets
   // its own "Most ..." sort. CODEX.gab is 'all' or a comma list ('agi,hit').
   let sel=gxSel().filter(k=>abs.some(a=>a[0]===k));CODEX.gab=sel.length?sel.join(','):'all';

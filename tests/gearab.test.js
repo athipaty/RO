@@ -19,11 +19,17 @@ module.exports = async t => {
       PANEL_ACTS.gxab('hit'); await sleep(50); out.removed = CODEX.gab === 'agi' && names().length === one;
       PANEL_ACTS.gxab('all'); await sleep(50); out.cleared = CODEX.gab === 'all' && !/^stat/.test(CODEX.gsort);
       PANEL_ACTS.gxsrc('forge'); await sleep(50); out.forgeHas = names().includes('Breezeleaf Circlet');
+      // (v2.3.149) Move speed has its own chip, and it finds the speed shoes
+      PANEL_ACTS.gxsrc('all'); PANEL_ACTS.gxslot('shoes'); await sleep(50);
+      out.moveChip = !!document.querySelector('#panel [data-act="gxab"][data-arg="move"]'); PANEL_ACTS.gxab('move'); await sleep(50);
+      out.moveList = names().length > 0 && names().every(n => gearStat(ITEMS[Object.keys(ITEMS).find(k => ITEMS[k].name === n)], 'move') > 0) && /Most Move speed/.test(document.getElementById('panel').textContent);
+      PANEL_ACTS.gxab('all'); PANEL_ACTS.gxslot('all');
       closePanel(); return out; });
     t.ok(r.narrow, 'picking AGI then HIT shows only gear with both');
     t.ok(r.sorts === 2 && r.sorted, 'each picked ability gets its own "Most ..." sort, and it sorts by that ability');
     t.ok(r.rcLabel && r.forgeHas, 'map-set pieces are labelled "Map Set · forged by Brannoc" and listed under Forge');
     t.ok(r.full, 'the card text includes the set bonus and power');
+    t.ok(r.moveChip && r.moveList, 'Move speed has its own ability chip and sort, and it lists the speed shoes');
     t.ok(r.removed && r.cleared, 'tapping an ability again removes it; All clears them');
   } finally { await A.close(); }
 };
