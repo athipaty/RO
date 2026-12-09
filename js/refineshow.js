@@ -19,15 +19,15 @@ doRefine=function(key){if(rsBusy())return;const g=findGear(key);if(!g){refineArm
   // (v2.3.174) a failure slips the piece back one level; it never breaks
   e.r=ok?next:Math.max(0,next-2);
   S=computeStats();P.hp=Math.min(P.hp,S.maxhp);P.sp=Math.min(P.sp,S.maxsp);rebuildHotbar();save(true);
-  RSHOW.on={t0:now,ok,e,id:e.id,next,name:itemName(e),panel:panelKind,done:false,struck:0};
+  sfx('rsRumble');RSHOW.on={t0:now,ok,e,id:e.id,next,name:itemName(e),panel:panelKind,done:false,struck:0};
   if(typeof closePanel==='function')closePanel();};
 
 // the reveal and the strikes happen on the game clock
 {const _upRS=update;update=function(dt){const r=_upRS.apply(this,arguments);try{const s=RSHOW.on;if(s){const t=now-s.t0;
   while(s.struck<RS_STRIKES.length&&t>=RS_STRIKES[s.struck]){s.struck++;
-    if(s.struck===RS_STRIKES.length)sfx(s.ok?'refineOk':'refineFail');else sfx('click');
+    sfx('rsStrike'+s.struck); // (v2.3.180) style 1: heavy anvil strikes, louder each time
     fx.push({k:'spark',x:P.x,y:P.y-104,r:Math.random()*3,col:'#ffe9a8',t0:now,dur:.35});}
-  if(!s.done&&t>=RS_REVEAL){s.done=true;rsReveal(s);}
+  if(!s.done&&t>=RS_REVEAL){s.done=true;sfx(s.ok?'rsWin':'rsLose');rsReveal(s);}
   if(t>=RS_END){RSHOW.on=null;
     // back to the smith's window, unless you walked off or opened something else
     if(!panelKind&&Z&&Z.npcs&&Z.npcs.some(n=>n.role==='smith'&&dist(P,n)<170)&&s.panel==='smith')try{openPanel('smith');}catch(e){}}}}catch(e){RSHOW.on=null;}return r;};}

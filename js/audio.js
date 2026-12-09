@@ -68,6 +68,9 @@ function musicStep(s,i,t,sd){
     if(d.s&&d.s.includes(pos))noise({dest:AU.mus,ft:'bandpass',f:1700,dur:.12,vol:.1,t});}
 }
 const lastSfx={};
+// an anvil strike: inharmonic metal partials, a bright click and a low body thump
+function anvilClang(t,f,v,ring){[1,2.32,4.25,6.63].forEach((r,i)=>tone({f:f*r,dur:(ring||1)*(1.1-i*.22),vol:v*[.5,.32,.2,.12][i],t,send:true}));
+  noise({ft:'bandpass',f:4200,dur:.05,vol:v*1.4,q:.8,t});tone({f:130,f2:55,dur:.18,vol:v*.9,t});}
 function sfx(n){
   if(!AU.ctx||!AU.sfx)return;const t=AU.ctx.currentTime;if(lastSfx[n]&&t-lastSfx[n]<.045)return;lastSfx[n]=t;
   switch(n){
@@ -92,6 +95,14 @@ function sfx(n){
     case 'jobup':[587,740,880,1175].forEach((f,i)=>tone({type:'triangle',f,dur:.26,vol:.15,t:t+i*.09}));break;
     case 'pickup':tone({type:'square',f:988,dur:.06,vol:.06,lp:3000});tone({type:'square',f:1319,dur:.1,vol:.06,lp:3000,t:t+.05});break;
     // (v1.51.2) refining at the smithy: two anvil strikes, then a bright rising chime (success) or a crack and a shatter (failure)
+    // (v2.3.180) the refine show, style 1 "heavy hammer" picked by the owner: three anvil strikes growing louder over a
+    // low rumble that climbs, a beat of quiet, then a bright bell chord (success) or a dull clunk and a crack (failure)
+    case 'rsRumble':tone({type:'sawtooth',f:55,f2:110,slide:1.75,dur:1.8,vol:.16,a:1.4,lp:600});break;
+    case 'rsStrike1':case 'rsStrike2':case 'rsStrike3':anvilClang(t,520,.28+(+n.slice(-1)-1)*.1,1.2);break;
+    case 'rsWin':[523,659,784,1047].forEach((f,i)=>tone({type:'triangle',f,dur:1.6,vol:.12,t:t+i*.012,send:true}));
+      [1568,2093].forEach((f,i)=>tone({f,dur:1.2,vol:.06,t:t+.08+i*.012,send:true}));noise({f:6000,dur:1.2,vol:.12,t});tone({f:98,f2:60,dur:.5,vol:.4,t});break;
+    case 'rsLose':anvilClang(t,260,.35,.4);noise({ft:'bandpass',f:1800,f2:300,dur:.6,vol:.35,q:1.5,t:t+.05});
+      tone({type:'triangle',f:392,f2:147,slide:.9,dur:1,vol:.14,t:t+.1});break;
     case 'refineOk':for(const d of [0,.16]){tone({type:'triangle',f:1760,f2:1500,dur:.18,vol:.13,t:t+d});tone({type:'square',f:3520,dur:.06,vol:.04,lp:6000,t:t+d});noise({f:3500,dur:.08,vol:.08,t:t+d});}
       [784,988,1175,1568,1976].forEach((f,i)=>tone({f,dur:i===4?.8:.3,vol:.13,t:t+.4+i*.08,send:true}));noise({f:7000,dur:.6,vol:.05,t:t+.72});break;
     case 'refineFail':tone({type:'triangle',f:1760,f2:1500,dur:.18,vol:.13,t});tone({type:'square',f:3520,dur:.06,vol:.04,lp:6000,t});noise({f:3500,dur:.08,vol:.08,t});

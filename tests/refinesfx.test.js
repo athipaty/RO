@@ -14,11 +14,11 @@ module.exports = async t => {
       let lv = 0; while (refineOdds(lv + 1) >= 1) lv++; setup(lv); Math.random = () => .9999; doRefine('eq:weapon'); doRefine('eq:weapon'); await sleep(3400); const bad = heard.slice();
       Math.random = rnd; sfx = real;
       // the sounds themselves play without errors
-      let err = null; try { if (typeof audioInit === 'function') audioInit(); sfx('refineOk'); sfx('refineFail'); } catch (e) { err = e.message; }
+      let err = null; try { if (typeof audioInit === 'function') audioInit(); for (const n of ['rsRumble', 'rsStrike1', 'rsStrike2', 'rsStrike3', 'rsWin', 'rsLose', 'refineOk', 'refineFail']) sfx(n); } catch (e) { err = e.message; }
       return { ok, bad, err, gone: !!P.eq.weapon && P.eq.weapon.r === lv - 1 }; // (v2.3.174) a failure slips back a level instead of shattering
     });
-    t.ok(r.ok.includes('refineOk') && !r.ok.includes('levelup'), 'a successful refine plays its own success sound (' + r.ok.join(',') + ')');
-    t.ok(r.bad.includes('refineFail') && !r.bad.includes('hurt') && r.gone, 'a failed refine plays its own failure sound (' + r.bad.join(',') + ')');
+    t.ok(r.ok.includes('rsWin') && r.ok.includes('rsStrike3') && r.ok.includes('rsRumble') && !r.ok.includes('levelup'), 'a successful refine plays its own success sound (' + r.ok.join(',') + ')');
+    t.ok(r.bad.includes('rsLose') && !r.bad.includes('hurt') && r.gone, 'a failed refine plays its own failure sound (' + r.bad.join(',') + ')');
     t.ok(!r.err, 'both sounds play without errors' + (r.err ? ': ' + r.err : ''));
     t.ok(A.page.errors.length === 0, 'no script errors' + A.page.errors.map(e => ': ' + e).join(''));
   } finally { await A.close(); }
