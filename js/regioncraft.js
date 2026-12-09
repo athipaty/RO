@@ -437,7 +437,21 @@ if(typeof SAVE_EXTRA!=='undefined')SAVE_EXTRA.push('rcTip');
   CODEX.tab='beast';let h=_lib();CODEX.tab='rcsets';
   h=h.replace(/<div class="say">[\s\S]*?<\/div>/,say).replace(/(<div class="tabs cxtabs"[\s\S]*?data-arg="gear">[^<]*<\/button>)[\s\S]*$/,'$1'+tab+'</div>').replace(/aria-selected="true"([^>]*data-arg="beast")/,'aria-selected="false"$1').replace(/class="btn small on"([^>]*data-arg="beast")/,'class="btn small"$1');
   return h+`<div class="sub">${rcT('Every map set: where its recipe scrolls drop, what each piece needs, and the set powers. Brannoc sells the recipes and forges the pieces at the Smithy.','ชุดประจำแผนที่ทั้งหมด: ม้วนสูตรดรอปที่ไหน แต่ละชิ้นใช้อะไร และพลังของชุด บรานน็อคขายสูตรและตีให้ที่โรงตีเหล็ก')}</div>`+
-    RC_SETS.map(s=>rcSetHtml(s,true)).join('')+`<div class="tbtns" style="margin:8px 0"><button class="btn small" data-act="rcopen">${rcT('Open Forge → Map Sets','เปิด ตีเหล็ก → ชุดประจำแผนที่')}</button></div>`;};}
+    rcLibList()+`<div class="tbtns" style="margin:8px 0"><button class="btn small" data-act="rcopen">${rcT('Open Forge → Map Sets','เปิด ตีเหล็ก → ชุดประจำแผนที่')}</button></div>`;};}
+// (v2.3.187, user request) the Library's Map Sets page sorts by level or by ability too, like Forge → Map Sets
+// (the ability chips are shared with the forge page)
+RCUI.lib='lv';try{if(localStorage.getItem('embervale.rclibsort')==='abil')RCUI.lib='abil';}catch(e){}
+PANEL_ACTS.rclibsort=k=>{RCUI.lib=k==='abil'?'abil':'lv';try{localStorage.setItem('embervale.rclibsort',RCUI.lib);}catch(e){}sfx('click');refreshPanel();};
+function rcLibList(){const sorts=[['lv',rcT('By level','ตามเลเวล')],['abil',rcT('By ability','ตามความสามารถ')]];
+  let h=`<div class="tabs rcsort" role="group" aria-label="${rcT('Order','เรียง')}">`+sorts.map(([k,l])=>`<button class="btn small ${RCUI.lib===k?'on':''}" aria-pressed="${RCUI.lib===k}" data-act="rclibsort" data-arg="${k}">${l}</button>`).join('')+`</div>`;
+  const list=RC_SETS.slice().sort((a,b)=>a.lv-b.lv);
+  if(RCUI.lib!=='abil')return h+list.map(s=>rcSetHtml(s,true)).join('');
+  const cnt=k=>RC_SETS.filter(s=>rcAbil(s)===k).length;
+  h+=`<div class="tabs rcabil" role="group" aria-label="${rcT('Ability','ความสามารถ')}">`+[['all',rcT('All','ทั้งหมด')]].concat(RC_ABIL_CATS.map(c=>[c[0],rcT(c[2],c[3])])).map(([k,l])=>
+    `<button class="btn small ${RCUI.abil===k?'on':''}" aria-pressed="${RCUI.abil===k}" data-act="rcabil" data-arg="${k}">${l}${k==='all'?'':` <span class="muted">${cnt(k)}</span>`}</button>`).join('')+`</div>`;
+  for(const c of RC_ABIL_CATS){if(RCUI.abil!=='all'&&RCUI.abil!==c[0])continue;const g=list.filter(s=>rcAbil(s)===c[0]);if(!g.length)continue;
+    h+=`<div class="rcgrp">${c[1]} ${rcT(c[2],c[3])} <span class="muted">· ${rcT(c[4],c[5])}</span></div>`+g.map(s=>rcSetHtml(s,true)).join('');}
+  return h;}
 {const _cxt=PANEL_ACTS.cxtab;PANEL_ACTS.cxtab=v=>{if(v==='rcsets'){CODEX.tab='rcsets';saveCodex();sfx('click');refreshPanel();panel.scrollTop=0;return;}return _cxt(v);};}
 
 /* ---- (v2.3.97, user request) every map-set piece, material and scroll gets its own picture ---- */
