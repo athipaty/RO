@@ -245,7 +245,7 @@ function rcSetHtml(s,ro){const worn=rcWorn(s.id),zn=[...new Set(s.zones.map(z=>(
   // (v2.3.170, user request) by ability: the sets grouped by what their full-set power does, with chips to show one kind
   if(RCUI.sort==='abil'){const cnt=k=>RC_SETS.filter(s=>rcAbil(s)===k).length;
     h+=`<div class="tabs rcabil" role="group" aria-label="${rcT('Ability','ความสามารถ')}">`+[['all','✦',rcT('All','ทั้งหมด')]].concat(RC_ABIL_CATS.map(c=>[c[0],c[1],rcT(c[2],c[3])])).map(([k,ic,l])=>
-      `<button class="btn small ${RCUI.abil===k?'on':''}" aria-pressed="${RCUI.abil===k}" data-act="rcabil" data-arg="${k}">${ic} ${l}${k==='all'?'':` <span class="muted">${cnt(k)}</span>`}</button>`).join('')+`</div>`;
+      `<button class="btn small ${RCUI.abil===k?'on':''}" aria-pressed="${RCUI.abil===k}" data-act="rcabil" data-arg="${k}">${l}${k==='all'?'':` <span class="muted">${cnt(k)}</span>`}</button>`).join('')+`</div>`;
     let out='';for(const c of RC_ABIL_CATS){if(RCUI.abil!=='all'&&RCUI.abil!==c[0])continue;const g=list.filter(x=>rcAbil(x.s)===c[0]);if(!g.length)continue;
       out+=`<div class="rcgrp">${c[1]} ${rcT(c[2],c[3])} <span class="muted">· ${rcT(c[4],c[5])}</span></div>`+g.map(x=>rcSetHtml(x.s)).join('');}
     return h+out;}
