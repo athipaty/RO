@@ -454,7 +454,7 @@ function snapshot(){if(!P)return null;
   if(typeof pendingEscrow==='function'){const ex=pendingEscrow();if(ex.items.length||ex.gold){o.inv=[...P.inv,...ex.items];o.gold=P.gold+ex.gold;}}
   return {v:1,p:JSON.parse(JSON.stringify(o))};}
 function save(force){const s=snapshot();if(!s)return;
-  if(ACC.token){ACC.cloud=s;cloudSave(force);}
+  if(ACC.token){ACC.cloud=s;return cloudSave(force);}
   else{try{localStorage.setItem(slotKey(CS.slot),JSON.stringify(s));}catch(e){}if(CS.shared&&!CS.oldSt)writeGuestStorage(P.storage);}}
 
 /* ---- talking to the game server ---- */
@@ -469,7 +469,7 @@ function cloudSave(force){
   if(!ACC.token||!ACC.cloud)return;const wait=10000-(Date.now()-cloudT);
   if(!force&&wait>0){if(!cloudTimer)cloudTimer=setTimeout(()=>{cloudTimer=null;cloudSave(true);},wait);return;}
   clearTimeout(cloudTimer);cloudTimer=null;cloudT=Date.now();
-  api('PUT','/character'+slotQ(),{character:ACC.cloud},true).then(()=>{cloudWarned=false;}).catch(e=>{
+  return api('PUT','/character'+slotQ(),{character:ACC.cloud},true).then(()=>{cloudWarned=false;}).catch(e=>{
     if(e.status===401){addLog('Your login has expired. Log in again from the title screen to keep saving to the server.','l-bad');
       const s=ACC.cloud||snapshot();if(CS.shared&&P&&!CS.oldSt){s.p.storage=P.storage;delete s.p.sharedSt;}
       const n=CS.slot;setAccount(null);CS.shared=false;CS.oldSt=null;
@@ -507,17 +507,24 @@ async function storageRefresh(){
 function setAccount(sess){
   ACC.token=sess?sess.token:null;ACC.username=sess?sess.username:null;ACC.cloud=null;ACC.loaded=!sess;
   CS.legacy=false;CS.storage=null;CS.rev=0;CS.max=SLOTS;CS.sum=Array(SLOTS).fill(null);
-  try{if(sess)localStorage.setItem('embervale.account',JSON.stringify({token:sess.token,username:sess.username}));else localStorage.removeItem('embervale.account');}catch(e){}
+  try{if(sess)localStorage.setItem('embervale.account',JSON.stringify({token:sess.token,username:sess.username}));else{localStorage.removeItem('embervale.account');localStorage.removeItem('embervale.charCache');}}catch(e){}
   if(NET.room&&NET.room.relogin)NET.room.relogin();
   if(!sess)CS.sum=ALL_SLOTS.map(n=>slotSum(loadSlot(n)));
   refreshTitle();}
 // fill in the slot summaries (and the shared storage) for the title screen
+// (v2.3.172, user request) the account's hero list is kept on this device too, so the front screen shows your heroes at
+// once (after "back to the title" the game reloads and used to wait for the server before showing anything)
+const CHAR_CACHE='embervale.charCache';
+function charCacheGet(){try{const c=JSON.parse(localStorage.getItem(CHAR_CACHE)||'null');return c&&c.u===ACC.username&&Array.isArray(c.sum)?c:null;}catch(e){return null;}}
+function charCachePut(){try{if(ACC.token&&ACC.loaded&&!CS.legacy)localStorage.setItem(CHAR_CACHE,JSON.stringify({u:ACC.username,max:CS.max,sum:CS.sum}));}catch(e){}}
 async function loadCloud(){
   if(!ACC.token){CS.sum=ALL_SLOTS.map(n=>slotSum(loadSlot(n)));refreshTitle();return;}
-  acMsg('Loading your characters…',true);
+  const cc=charCacheGet();
+  if(cc){CS.max=Math.min(SLOTS,Math.max(1,cc.max|0||SLOTS));CS.sum=ALL_SLOTS.map(n=>cc.sum[n]||null);if(!slotOpen(CS.slot))setSlot(0);refreshTitle();acMsg('Checking with the server…',true);}
+  else acMsg('Loading your characters…',true);
   const fail=e=>{if(e.status===401){setAccount(null);acMsg('Your login has expired. Please log in again.');}else acMsg(e.message);};
   try{const r=await api('GET','/characters');CS.legacy=false;CS.max=Array.isArray(r.slots)?Math.min(SLOTS,Math.max(1,r.slots.length)):SLOTS;CS.sum=ALL_SLOTS.map(n=>r.slots&&r.slots[n]||null);
-    CS.storage=Array.isArray(r.storage)?r.storage:null;CS.rev=r.storageRev|0;ACC.loaded=true;acMsg('');}
+    CS.storage=Array.isArray(r.storage)?r.storage:null;CS.rev=r.storageRev|0;ACC.loaded=true;acMsg('');charCachePut();}
   catch(e){
     if(e.status===404){ // an older server: one character per account
       try{const r=await api('GET','/character');CS.legacy=true;CS.sum=ALL_SLOTS.map(n=>n?null:slotSum(r.character&&r.character.v===1?r.character:null));ACC.loaded=true;acMsg('');}
@@ -633,7 +640,12 @@ $('#cfYes').addEventListener('click',async()=>{$('#confirm').hidden=true;
   else try{localStorage.removeItem(slotKey(CS.slot));}catch(e){}
   CS.sum[CS.slot]=null;acMsg('Character deleted.',true);refreshTitle();});
 // back to the character list: save, then start the page fresh so nothing of this character stays around
-function switchCharacter(){if(running)save(true);setTimeout(()=>location.reload(),ACC.token?700:50);}
+// (v2.3.172) back to the title: with an account, the reload waits for the server to have the save (at most 2.5 s) instead
+// of a fixed 0.7 s, and this hero's line in the kept hero list is brought up to date first
+function switchCharacter(){let p=null;
+  if(running){p=save(true);try{if(ACC.token&&ACC.cloud&&CS.sum){CS.sum[CS.slot]=slotSum(ACC.cloud);charCachePut();}}catch(e){}}
+  if(!ACC.token||!p||!p.then){setTimeout(()=>location.reload(),50);return;}
+  let done=false;const go=()=>{if(!done){done=true;location.reload();}};p.then(go,go);setTimeout(go,2500);}
 
 /* ================= loop ================= */
 let last=performance.now();
