@@ -78,4 +78,9 @@ try{tcTrimSwatches();}catch(e){}addEventListener('load',()=>{try{tcTrimSwatches(
 (()=>{const st=document.createElement('style');st.textContent=
 `#creator.tcCreator .sw{display:grid!important;grid-template-columns:repeat(9,minmax(0,1fr));gap:6px 5px;overflow:visible!important;justify-items:center;padding:3px 2px}
 #creator.tcCreator .sw button{width:100%!important;max-width:26px;height:auto!important;aspect-ratio:1;flex:none}
-#creator.tcCreator .sw button[hidden]{display:none}`;document.head.appendChild(st);})();
+#creator.tcCreator .sw button[hidden]{display:none}
+#title .t-top{flex-wrap:wrap!important;justify-content:center!important;align-items:center!important;column-gap:14px!important;row-gap:8px!important}
+#title .t-top>.t-brand{flex:0 0 100%}
+#title .t-top>.ver{flex:0 0 100%;max-width:none!important;margin:0!important;text-align:center!important;white-space:normal!important;overflow:visible!important;line-height:1.4!important;overflow-wrap:anywhere}
+#title .t-top>.aboutLink{margin:0!important;line-height:1.4!important;display:inline-flex!important;align-items:center;min-height:36px}
+#title .t-top>#langBtn{margin:0!important;align-self:center}`;document.head.appendChild(st);})();
