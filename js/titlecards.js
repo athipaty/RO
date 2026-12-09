@@ -177,6 +177,12 @@ document.addEventListener('input',ev=>{if(!TCL.on||ev.target.id!=='nameIn')retur
 #title.tcLand .t-top>.ver{flex:1 1 auto;min-width:0;text-align:right!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis;font-size:10.5px}
 #title.tcLand .t-top>.aboutLink{min-height:0;font-size:11px;white-space:nowrap}
 #title.tcLand .t-top>#langBtn{padding:3px 10px;font-size:12px}
+#title.tcLand .t-top{align-items:center!important;column-gap:12px!important}
+#title.tcLand .t-brand{align-items:center!important;min-width:0}
+#title.tcLand .t-brand::after{margin:0 0 0 2px!important;font-size:10px!important;letter-spacing:.2em!important;line-height:1!important;white-space:nowrap;align-self:center}
+#title.tcLand .t-top>.ver{line-height:1!important;font-size:11px!important}
+#title.tcLand .t-top>.aboutLink,#title.tcLand .t-top>#langBtn{flex:none;line-height:1!important}
+@media (max-width:820px){#title.tcLand .t-brand::after{display:none}}
 #title.tcLand .t-stage{justify-content:flex-start!important;overflow-y:auto}
 #title.tcLand .t-stage>.t-cv,#title.tcLand #slotInfo,#title.tcLand .tcArrow,#title.tcLand .tcSide{display:none!important}
 #title.tcLand .t-stage>#slotDel{top:6px;right:6px;width:30px;height:30px}
