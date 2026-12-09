@@ -32,5 +32,16 @@ drawPlayer=function(p,wid){
   if(!h)return _drawPlayerAnim(p,wid);
   // recoil away from the facing side and flash red
   const f=p.face<0?-1:1;ctx.save();ctx.translate(p.x,p.y);ctx.rotate(-f*.14*h);ctx.translate(-p.x-f*2.5*h,-p.y);
-  try{ctx.filter=`sepia(${h}) saturate(${1+3*h}) hue-rotate(-40deg) brightness(${1+.25*h})`;}catch(e){}
-  try{_drawPlayerAnim(p,wid);}finally{ctx.filter='none';ctx.restore();}};
+  // (v2.3.150, user request: phones lagged with 10+ monsters on you) the red flash used a canvas filter, which many phones
+  // paint without the graphics chip; with many monsters hitting you the hero flashed on every frame. Now the hero is drawn
+  // into a small picture, tinted red there with a plain fill, and pasted back: a few cheap steps, the same look.
+  try{hurtTint(p,wid,h);}catch(e){_drawPlayerAnim(p,wid);}finally{ctx.restore();}};
+const HURT={cv:null,g:null,W:240,H:270,OX:120,OY:205};
+function hurtTint(p,wid,h){if(!HURT.cv){HURT.cv=document.createElement('canvas');HURT.g=HURT.cv.getContext('2d');}
+  const tr=ctx.getTransform(),sc=Math.min(3,Math.max(1,Math.round((Math.hypot(tr.a,tr.b)||1)*4)/4)),w=Math.ceil(HURT.W*sc),hh=Math.ceil(HURT.H*sc),g=HURT.g;
+  if(HURT.cv.width!==w||HURT.cv.height!==hh){HURT.cv.width=w;HURT.cv.height=hh;}
+  g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='source-over';g.globalAlpha=1;g.clearRect(0,0,w,hh);
+  g.setTransform(sc,0,0,sc,(HURT.OX-p.x)*sc,(HURT.OY-p.y)*sc);
+  const main=ctx;ctx=g;try{_drawPlayerAnim(p,wid);}finally{ctx=main;}
+  g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='source-atop';g.fillStyle=`rgba(255,72,40,${(.5*h).toFixed(3)})`;g.fillRect(0,0,w,hh);g.globalCompositeOperation='source-over';
+  ctx.drawImage(HURT.cv,p.x-HURT.OX,p.y-HURT.OY,HURT.W,HURT.H);}
