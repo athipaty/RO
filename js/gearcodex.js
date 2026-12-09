@@ -20,8 +20,8 @@ function gearAll(){const kk=codexKills(),forged=new Set(typeof FORGES!=='undefin
   return Object.entries(ITEMS).filter(([,it])=>GEAR.includes(it.type)).map(([id,it])=>{
     const src=(gearDropIdx()[id]||[]).filter(x=>!x.m.world||kk[x.m.id]);
     src.sort((a,b)=>b.ch-a.ch||a.m.lv-b.m.lv);
-    const shop=typeof SHOP!=='undefined'&&(SHOP.includes(id)||(typeof ROYAL_SHOP!=='undefined'&&ROYAL_SHOP.includes(id))),forge=forged.has(id);
-    return {id,it,src,shop,forge,other:!src.length&&!shop&&!forge,best:src.length?src[0].ch:0};});}
+    const shop=typeof SHOP!=='undefined'&&(SHOP.includes(id)||(typeof ROYAL_SHOP!=='undefined'&&ROYAL_SHOP.includes(id))),rc=!!it.rcSet,forge=forged.has(id)||rc;
+    return {id,it,src,shop,forge,rc,other:!src.length&&!shop&&!forge,best:src.length?src[0].ch:0};});}
 // sigil slots: the usual count as dots; gear from monsters rolls one fewer to two more (js/slotvar.js)
 function gearSlotsHtml(x){const n=x.it.slots|0,max=typeof MAX_SLOTS!=='undefined'?MAX_SLOTS:4;
   const pips=Array.from({length:max},(_,i)=>`<i class="pip${i<n?' on':''}"></i>`).join('');
@@ -45,14 +45,19 @@ function gearCodexHtml0(){
   const bySlot=x=>(CODEX.gslot==='all'||x.it.type===CODEX.gslot)&&byJob(x);
   const pool=all.filter(x=>bySlot(x)&&bySrc[CODEX.gsrc](x));
   const abs=GEAR_ABS.filter(([k])=>pool.some(x=>gearStat(x.it,k)));
-  if(CODEX.gab!=='all'&&!abs.some(a=>a[0]===CODEX.gab))CODEX.gab='all';
-  if(CODEX.gsort==='stat'&&CODEX.gab==='all')CODEX.gsort='lv';
+  // (v2.3.147, user request) pick several abilities at once: the list shows gear that has all of them, and each one gets
+  // its own "Most ..." sort. CODEX.gab is 'all' or a comma list ('agi,hit').
+  let sel=gxSel().filter(k=>abs.some(a=>a[0]===k));CODEX.gab=sel.length?sel.join(','):'all';
+  if(CODEX.gsort==='stat')CODEX.gsort=sel.length?'stat:'+sel[0]:'lv';
+  if(/^stat:/.test(CODEX.gsort)&&!sel.includes(CODEX.gsort.slice(5)))CODEX.gsort=sel.length?'stat:'+sel[0]:'lv';
   if(CODEX.gsort==='chance'&&CODEX.gsrc!=='drop')CODEX.gsort='lv';
-  let list=CODEX.gab==='all'?pool:pool.filter(x=>gearStat(x.it,CODEX.gab));
+  const hasAll=(x,ks)=>ks.every(k=>gearStat(x.it,k));
+  let list=pool.filter(x=>hasAll(x,sel));
   const lv=x=>x.it.lv||1;
   const sorters={lv:(a,b)=>lv(a)-lv(b)||PF_COLL.compare(a.it.name,b.it.name),lvd:(a,b)=>lv(b)-lv(a)||PF_COLL.compare(a.it.name,b.it.name),
-    chance:(a,b)=>b.best-a.best||lv(a)-lv(b),stat:(a,b)=>gearStat(b.it,CODEX.gab)-gearStat(a.it,CODEX.gab)||lv(a)-lv(b),
+    chance:(a,b)=>b.best-a.best||lv(a)-lv(b),
     slots:(a,b)=>((b.it.slots|0)-(a.it.slots|0))||lv(a)-lv(b),name:(a,b)=>PF_COLL.compare(a.it.name,b.it.name),own:(()=>{const m={},o=x=>m[x.id]!==undefined?m[x.id]:(m[x.id]=gearOwned(x.id)>0);return (a,b)=>o(b)-o(a)||lv(a)-lv(b);})()};
+  for(const k of sel)sorters['stat:'+k]=(a,b)=>gearStat(b.it,k)-gearStat(a.it,k)||lv(a)-lv(b);
   list=[...list].sort(sorters[CODEX.gsort]||sorters.lv);
   const chip=(act,val,label,on,n)=>`<button type="button" class="cxchip${on?' on':''}" aria-pressed="${on}" data-act="${act}" data-arg="${val}">${label}${n!==undefined?` <span>${n}</span>`:''}</button>`;
   const dropN=all.filter(x=>x.src.length).length;
@@ -60,10 +65,10 @@ function gearCodexHtml0(){
   const myJob=P&&P.cls&&P.cls!=='novice'?((CLASSES[P.cls]&&CLASSES[P.cls].base)||P.cls):null;
   let jr='';if(jobs.length&&CODEX.gslot==='weapon')jr=`<div class="cxrow"><span class="cxlbl">Job</span><div class="cxchips">`+chip('gxjob','all','All',CODEX.gjob==='all')+jobs.map(j=>chip('gxjob',j,esc(CLASSES[j].name)+(j===myJob?' <i aria-hidden="true">★</i>':''),CODEX.gjob===j,all.filter(x=>(x.it.type!=='weapon'||CLASSES[j].weapons.includes(x.it.wt))&&bySrc[CODEX.gsrc](x)).length)).join('')+`</div></div>`;
   h+=`<div class="cxrow"><span class="cxlbl">Slot</span><div class="cxchips">`+GEAR_SLOTS.map(([k,l])=>{const n=all.filter(x=>(k==='all'||x.it.type===k)&&byJob(x)&&bySrc[CODEX.gsrc](x)).length;return n||k==='all'||CODEX.gslot===k?chip('gxslot',k,l,CODEX.gslot===k,n):'';}).join('')+`</div></div>`;h+=jr;
-  if(abs.length)h+=`<div class="cxrow"><span class="cxlbl">Ability</span><div class="cxchips">`+chip('gxab','all','All',CODEX.gab==='all')+abs.map(([k,l])=>chip('gxab',k,l,CODEX.gab===k,pool.filter(x=>gearStat(x.it,k)).length)).join('')+`</div></div>`;
+  if(abs.length)h+=`<div class="cxrow"><span class="cxlbl">Ability</span><div class="cxchips">`+chip('gxab','all','All',!sel.length)+abs.map(([k,l])=>{const on=sel.includes(k),n=pool.filter(x=>hasAll(x,on?sel:[...sel,k])).length;return n||on?chip('gxab',k,l,on,n):'';}).join('')+`</div></div>`+(sel.length?`<div class="ds gxhint" style="color:#ffe9a8;margin:-2px 0 4px">${sel.length>1?`Showing gear with all ${sel.length}: `:''}${sel.map(gearAbName).join(' + ')} · tap more abilities to add them, tap again to remove.</div>`:'');
   // (v2.3.30, user request) order: Job, Slot, Ability, Source, Sort
   h+=`<div class="cxrow"><span class="cxlbl">Source</span><div class="cxchips">`+GEAR_SRCS.map(([k,l])=>chip('gxsrc',k,l,CODEX.gsrc===k,all.filter(x=>bySlot(x)&&bySrc[k](x)).length)).join('')+`</div></div>`;
-  const sorts=[['lv','Level ↑'],['lvd','Level ↓'],...(CODEX.gsrc==='drop'?[['chance','Best drop chance']]:[]),...(CODEX.gab!=='all'?[['stat',`Most ${gearAbName(CODEX.gab)}`]]:[]),['slots','Most slots'],['name','Name'],['own','Owned first']];
+  const sorts=[['lv','Level ↑'],['lvd','Level ↓'],...(CODEX.gsrc==='drop'?[['chance','Best drop chance']]:[]),...sel.map(k=>['stat:'+k,`Most ${gearAbName(k)}`]),['slots','Most slots'],['name','Name'],['own','Owned first']];
   h+=`<div class="cxrow"><span class="cxlbl">Sort</span><div class="cxchips">`+sorts.map(([k,l])=>chip('gxsort',k,l,CODEX.gsort===k)).join('')+`</div></div>`;
   if(!list.length)return h+`<p class="muted">No equipment matches. Try another job, slot, source or ability.</p>`;
   h+=`<div class="cxlist gxlist">`;
@@ -71,10 +76,10 @@ function gearCodexHtml0(){
     let desc='';try{desc=itemDesc({id:x.id,s:[]});}catch(e){desc='';}
     // (v2.3.28, user request) no 'Dropped by ...' line: the monster card under it already says who drops it
     desc=desc.replace(/(?:\s*·\s*)?(?:Boss relic: )?[Dd]ropped (?:only )?by [^.]*\.?/g,'').replace(/\s*·\s*$/,'').trim(); // slots get their own line below
-    if(CODEX.gab!=='all'){const k=CODEX.gab,v=gearStat(it,k);desc+=` · <b class="cxon">${gearAbName(k)} ${v>0?'+':''}${v}</b>`;}
+    if(sel.length)desc+=sel.map(k=>{const v=gearStat(it,k);return ` · <b class="cxon">${gearAbName(k)} ${v>0?'+':''}${v}</b>`;}).join('');
     const srcs=x.src.map(({m,ch})=>{const wh=typeof itemMobWhere==='function'?itemMobWhere(m):'',mp=typeof mobPicURL==='function'?mobPicURL(m.id):'';
       return `<div class="gxsrc">${mp?`<img src="${mp}" alt="" loading="lazy">`:''}<div class="grow"><b>${esc(m.name)}</b> <span class="muted">Lv ${m.lv}${m.boss?' · boss':''}</span>${wh?`<div class="ds">${wh.split(', ').map(z=>`<span>${esc(z)}</span>`).join(', ')}</div>`:''}</div><span class="gxpct">${pct(ch)}</span></div>`;}).join('');
-    const price=(x.shop?`<span class="gxprice">Store · ${fmt(it.price||0)} gold</span>`:'')+(x.forge?`<span class="gxprice gxforge">Forged by Brannoc</span>`:'')+(x.other?`<span class="gxprice gxforge">Quests, festivals or bosses</span>`:''); // (v2.3.25, user request) the store price sits by the slot tag, top right
+    const price=(x.shop?`<span class="gxprice">Store · ${fmt(it.price||0)} gold</span>`:'')+(x.forge?`<span class="gxprice gxforge">${x.rc?'Map Set · forged by Brannoc':'Forged by Brannoc'}</span>`:'')+(x.other?`<span class="gxprice gxforge">Quests, festivals or bosses</span>`:''); // (v2.3.25, user request) the store price sits by the slot tag, top right
     h+=`<div class="cxcard gxcard${own?' have':''}"><div class="gxhead">${icon(it).replace(/ data-item="[^"]*"/,'')}<div class="grow"><div class="cxtop"><span class="nm" style="color:${rarityCol(x.id)}">${esc(it.name)}</span><span class="gxtagz">${own?`<span class="cxown">You have ${own}</span>`:''}${price}<span class="cxslot">${esc(slot)}</span></span></div>`+
       `<div class="ds">${desc}</div><div class="gxsl">${gearSlotsHtml(x)}</div></div></div>`+
       (srcs?`<div class="gxsrcs">${srcs}</div>`:'')+`</div>`;}
@@ -82,7 +87,12 @@ function gearCodexHtml0(){
 PANEL_ACTS.gxsrc=v=>{CODEX.gsrc=v;saveCodex();sfx('click');refreshPanel();};
 PANEL_ACTS.gxjob=v=>{CODEX.gjob=v;saveCodex();sfx('click');refreshPanel();};
 PANEL_ACTS.gxslot=v=>{CODEX.gslot=v;saveCodex();sfx('click');refreshPanel();};
-PANEL_ACTS.gxab=v=>{CODEX.gab=v;if(v!=='all')CODEX.gsort='stat';else if(CODEX.gsort==='stat')CODEX.gsort='lv';saveCodex();sfx('click');refreshPanel();};
+function gxSel(){return CODEX.gab&&CODEX.gab!=='all'?String(CODEX.gab).split(',').filter(Boolean):[];}
+PANEL_ACTS.gxab=v=>{let sel=gxSel();
+  if(v==='all'){sel=[];if(/^stat/.test(CODEX.gsort))CODEX.gsort='lv';}
+  else if(sel.includes(v)){sel=sel.filter(k=>k!==v);if(CODEX.gsort==='stat:'+v)CODEX.gsort=sel.length?'stat:'+sel[0]:'lv';}
+  else{sel.push(v);CODEX.gsort='stat:'+v;}
+  CODEX.gab=sel.length?sel.join(','):'all';saveCodex();sfx('click');refreshPanel();};
 PANEL_ACTS.gxsort=v=>{CODEX.gsort=v;saveCodex();sfx('click');refreshPanel();};
 if(typeof TH!=='undefined')Object.assign(TH,{'Source':'แหล่งที่มา','Job':'อาชีพ','No equipment matches. Try another job, slot, source or ability.':'ไม่มีอุปกรณ์ที่ตรงกัน ลองเลือกอาชีพ ช่อง แหล่งที่มา หรือความสามารถอื่น','Slot':'ช่อง','Monster drop':'ดรอปจากมอนสเตอร์','Shop':'ร้านค้า','Forge':'ตีขึ้น','Quests & events':'เควสและอีเวนต์',
   'Face':'ใบหน้า','Most slots':'ช่องมากที่สุด','No sigil slots':'ไม่มีช่องซิกิล','Mouth':'ปาก','Best drop chance':'โอกาสดรอปสูงสุด','Forged by Brannoc':'แบรนน็อกตีให้ได้','Quests, festivals or bosses':'เควส เทศกาล หรือบอส',
