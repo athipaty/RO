@@ -69,10 +69,12 @@ refreshTitle();
    Each row is now a neat grid of 9 a line (18 hair colours = two even lines). Eyes and skin show 9 each: three eye
    colours and one skin tone that sat very close to another are hidden here. Nothing is removed: a hero who already
    has a hidden colour (or gets one from "Surprise me") still sees it, picked. */
-const TC_HIDE={swEye:['#2a9aa8','#c07a1a','#e070a8'],swSkin:['#e8c39a']};
-function tcTrimSwatches(){const cur={swEye:newLook&&newLook.eye,swSkin:newLook&&newLook.skin};
+const TC_HIDE={swEye:['#2a9aa8','#c07a1a','#e070a8'],swSkin:['#e8c39a'],
+  // (v2.3.161, user request) hair in one line of 9: the near-twins are hidden (light brown, green, navy, silver, cream, dark red, orange, teal, magenta)
+  swHair:['#8a5a2b','#3f8a6a','#1f2a44','#a8adb8','#f6eccf','#8a2e1c','#e07a2a','#2fa0a0','#c43a6a']};
+function tcTrimSwatches(){const cur={swEye:newLook&&newLook.eye,swSkin:newLook&&newLook.skin,swHair:newLook&&newLook.hair};
   for(const id in TC_HIDE){const el=document.getElementById(id);if(!el)continue;
-    for(const b of el.children){const col=(id==='swEye'?EYES:SKINS)[+b.dataset.i];b.hidden=TC_HIDE[id].includes(col)&&col!==cur[id];}}}
+    for(const b of el.children){const col=(id==='swEye'?EYES:id==='swHair'?HAIRS:SKINS)[+b.dataset.i];b.hidden=TC_HIDE[id].includes(col)&&col!==cur[id];}}}
 {const _rcTC=refreshCreator;refreshCreator=function(){const r=_rcTC.apply(this,arguments);try{tcTrimSwatches();}catch(e){}return r;};}
 try{tcTrimSwatches();}catch(e){}addEventListener('load',()=>{try{tcTrimSwatches();}catch(e){}});
 (()=>{const st=document.createElement('style');st.textContent=
@@ -211,3 +213,9 @@ document.addEventListener('input',ev=>{if(!TCL.on||ev.target.id!=='nameIn')retur
 #tcLooks #creator.tcCreator{margin:0}
 #tcLooks .lkrow.tcRandRow{grid-template-columns:52px auto 1fr!important}#tcLooks .tcRandRow>#lkRand{justify-self:end;margin:0!important;padding:4px 12px;font-size:13px;white-space:nowrap}`;document.head.appendChild(st);})();
 try{tcLandSet();}catch(e){}addEventListener('load',()=>{try{tcLandSet();}catch(e){}});
+
+// (v2.3.161) Surprise me only picks colours that are shown
+(()=>{const rb=document.getElementById('lkRand');if(!rb)return;rb.addEventListener('click',()=>{if(!newLook)return;
+  const pick=(arr,id,cur)=>TC_HIDE[id].includes(cur)?(a=>a[Math.floor(Math.random()*a.length)])(arr.filter(c=>!TC_HIDE[id].includes(c))):cur;
+  const h=pick(HAIRS,'swHair',newLook.hair),e=pick(EYES,'swEye',newLook.eye),k=pick(SKINS,'swSkin',newLook.skin);
+  if(h!==newLook.hair||e!==newLook.eye||k!==newLook.skin)setNewLook({...newLook,hair:h,eye:e,skin:k},true);});})();

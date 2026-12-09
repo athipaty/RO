@@ -21,8 +21,10 @@ module.exports = async t => {
     t.ok(r.lvOrder && r.saved === 'lv', 'By level lists all sets in map order; the choice is remembered');
     // the front screen colour rows
     const s = await A.ev(async () => { closePanel(); const vis = id => [...document.getElementById(id).children].filter(b => !b.hidden).length;
-      return { hair: vis('swHair'), eye: vis('swEye'), skin: vis('swSkin') }; });
-    t.ok(s.hair === 18 && s.eye <= 10 && s.skin <= 10, `colour choices: ${s.hair} hair, ${s.eye} eyes, ${s.skin} skin (a picked hidden one still shows)`);
+      let ok = true; for (let i = 0; i < 30; i++) { document.getElementById('lkRand').click(); if (TC_HIDE.swHair.includes(newLook.hair) || TC_HIDE.swEye.includes(newLook.eye) || TC_HIDE.swSkin.includes(newLook.skin)) ok = false; }
+      return { hair: vis('swHair'), eye: vis('swEye'), skin: vis('swSkin'), ok }; });
+    t.ok(s.hair <= 10 && s.eye <= 10 && s.skin <= 10, `colour choices (one line each): ${s.hair} hair, ${s.eye} eyes, ${s.skin} skin (a picked hidden one still shows)`);
+    t.ok(s.ok, 'Surprise me only picks colours that are shown');
     t.ok(!A.page.errors.length, 'no script errors ' + A.page.errors.join(' | '));
   } finally { await A.close(); }
 };
