@@ -147,8 +147,10 @@ function tcLandSet(){const t=document.getElementById('title'),stage=document.que
   const on=TC_LAND.matches;if(on===TCL.on)return;TCL.on=on;t.classList.toggle('tcLand',on);
   const name=stage.querySelector('.t-name')||panel.querySelector('.t-name'),cr=document.getElementById('creator');
   if(on){TCL.marks=[name,cr].map(el=>{if(!el)return null;const m=document.createComment('tcl');el.before(m);return m;});
+    {const rb=document.getElementById('lkRand'),row=document.querySelector('#creator .lkrow');if(rb&&row){TCL.rand=document.createComment('tcr');rb.before(TCL.rand);row.classList.add('tcRandRow');row.appendChild(rb);}} // (v2.3.159) Surprise me on the Build row, never under the start button
     const box=document.createElement('div');box.id='tcLooks';box.className='t-sec';if(name)box.appendChild(name);if(cr)box.appendChild(cr);panel.prepend(box);}
-  else{if(TCL.marks)[name,cr].forEach((el,i)=>{const m=TCL.marks[i];if(el&&m&&m.parentNode){m.replaceWith(el);}});TCL.marks=null;const b=document.getElementById('tcLooks');if(b)b.remove();}
+  else{{const rb=document.getElementById('lkRand');if(rb&&TCL.rand&&TCL.rand.parentNode){TCL.rand.replaceWith(rb);}TCL.rand=null;const row=document.querySelector('.tcRandRow');if(row)row.classList.remove('tcRandRow');}
+    if(TCL.marks)[name,cr].forEach((el,i)=>{const m=TCL.marks[i];if(el&&m&&m.parentNode){m.replaceWith(el);}});TCL.marks=null;const b=document.getElementById('tcLooks');if(b)b.remove();}
   tcGrid();try{tcDelPlace();tcPlaceArrows();tcPlaceSides();}catch(e){}}
 function tcGrid(){const stage=document.querySelector('#title .t-stage');if(!stage)return;let g=document.getElementById('tcGrid');
   if(!TCL.on){if(g)g.hidden=true;return;}
@@ -206,5 +208,6 @@ document.addEventListener('input',ev=>{if(!TCL.on||ev.target.id!=='nameIn')retur
 #tcLooks .t-name{display:grid;grid-template-columns:52px 1fr;align-items:center;gap:6px;width:100%;margin:0}
 #tcLooks .t-name>span{font-size:13px;color:var(--muted)}
 #tcLooks #nameIn{padding:6px 10px;font-size:15px}
-#tcLooks #creator.tcCreator{margin:0}`;document.head.appendChild(st);})();
+#tcLooks #creator.tcCreator{margin:0}
+#tcLooks .lkrow.tcRandRow{grid-template-columns:52px auto 1fr!important}#tcLooks .tcRandRow>#lkRand{justify-self:end;margin:0!important;padding:4px 12px;font-size:13px;white-space:nowrap}`;document.head.appendChild(st);})();
 try{tcLandSet();}catch(e){}addEventListener('load',()=>{try{tcLandSet();}catch(e){}});
