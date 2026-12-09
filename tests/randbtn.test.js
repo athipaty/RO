@@ -8,7 +8,7 @@ module.exports = async t => {
       return A.ev(() => { CS.sum = Array(6).fill(null); setSlot(0); refreshTitle(); const b = document.getElementById('lkRand'), st = document.querySelector('.tcRandRow .t-step'), r = b.getBoundingClientRect();
         return { cls: b.className, w: r.width, clear: r.left >= st.getBoundingClientRect().right, inRow: r.right <= document.querySelector('.tcRandRow').getBoundingClientRect().right + 0.5 }; }); };
     const wide = await look(1280, 900);
-    t.ok(!/short|compact/.test(wide.cls) && wide.w > 150 && wide.clear && wide.inRow, `on a wide screen it is a big button with the full words (${Math.round(wide.w)}px)`);
+    t.ok(!/short|compact/.test(wide.cls) && wide.w > 120 && wide.clear && wide.inRow, `on a wide screen it is a big button with the full words (${Math.round(wide.w)}px)`);
     const tip1 = await A.ev(() => { document.getElementById('lkRand').dispatchEvent(new PointerEvent('pointerenter', { pointerType: 'mouse' })); const x = document.getElementById('tcTip'); return !!x && !x.hidden; });
     t.ok(!tip1, 'no tooltip when the words already show');
     const nar = await look(360, 800);

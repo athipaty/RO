@@ -17,6 +17,7 @@ module.exports = async t => {
       const lk = q('tcLooks').getBoundingClientRect().top, ac = q('acBar').getBoundingClientRect().top;
       tiles[1].click(); await sleep(400); out.picked = CS.slot; out.looksShown = !q('tcLooks').hidden && lk < q('acBar').getBoundingClientRect().top;
       { const b = q('lkRand').getBoundingClientRect(); out.rand = b.width > 0 && b.bottom <= innerHeight && (document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2) || document.body).closest('#lkRand') === q('lkRand'); }
+      out.bigNew = q('title').classList.contains('tcLandNew') && document.querySelector('#title .t-cv').getBoundingClientRect().width > 180;
       const c = document.querySelector('#tcGrid .tcTile.on canvas'), d = c.getContext('2d').getImageData(0, 0, 240, 240).data; let ink = 0; for (let i = 3; i < d.length; i += 4) if (d[i] > 20) ink++; out.live = ink;
       return out; });
     t.ok(r.land && r.tiles === 6 && r.on === 0 && r.names[0] === 'Aria' && r.names[4] === 'Dov', `sideways: all six slots in a grid (${r.names.join(', ')})`);
@@ -24,6 +25,7 @@ module.exports = async t => {
     t.ok(r.bigHidden, 'the big single hero picture is replaced by the grid');
     t.ok(r.looksInPanel && r.looksHiddenForHero, 'the name and looks sit in the right card (hidden while a saved hero is picked)');
     t.ok(r.picked === 1 && r.looksShown && r.live > 2000, `tapping an empty tile picks it, shows the looks above Log in, and the tile shows the live preview (${r.live})`);
+    t.ok(r.bigNew, 'making a new hero sideways: the hero fills the left card, the slots become a strip');
     t.ok(r.rand, 'Surprise me shows on screen (not under the start button)');
     await pg.setViewport({ width: 390, height: 844, isMobile: true, hasTouch: true }); await new Promise(r => setTimeout(r, 500));
     const u = await A.ev(() => ({ land: document.getElementById('title').classList.contains('tcLand'), back: !!document.querySelector('#title .t-stage #nameIn') && !!document.querySelector('#title .t-stage #creator'),

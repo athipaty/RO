@@ -250,7 +250,8 @@ try{tcLandSet();}catch(e){}addEventListener('load',()=>{try{tcLandSet();}catch(e
 function tcRandFit(){const rb=document.getElementById('lkRand');if(!rb||!rb.offsetParent)return;
   // the button fills the space beside Build: full words if they fit, else a short word, else the dice alone
   const cs=getComputedStyle(rb),avail=rb.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight),gap=parseFloat(cs.columnGap)||5;
-  const over=()=>{let w=0,n=0;for(const e of rb.children){const r=e.getBoundingClientRect().width;if(r>0){w+=r;n++;}}return w+gap*Math.max(0,n-1)>avail+0.5;};rb.classList.remove('short','compact');if(over()){rb.classList.add('short');if(over()){rb.classList.remove('short');rb.classList.add('compact');}}}
+  const col=cs.flexDirection==='column';
+  const over=()=>{let w=0,n=0,m=0;for(const e of rb.children){const r=e.getBoundingClientRect().width;if(r>0){w+=r;n++;m=Math.max(m,r);}}return (col?m:w+gap*Math.max(0,n-1))>avail+0.5;};rb.classList.remove('short','compact');if(over()){rb.classList.add('short');if(over()){rb.classList.remove('short');rb.classList.add('compact');}}}
 // (v2.3.164) a tooltip on a computer when the words don't all show
 (()=>{const rb=document.getElementById('lkRand');if(!rb)return;let tip=null;
   const show=ev=>{if((ev&&ev.type==='pointerenter'&&ev.pointerType!=='mouse')||!(rb.classList.contains('short')||rb.classList.contains('compact')))return;
@@ -262,3 +263,31 @@ function tcRandFit(){const rb=document.getElementById('lkRand');if(!rb||!rb.offs
   rb.addEventListener('pointerenter',show);rb.addEventListener('pointerleave',hide);rb.addEventListener('focus',ev=>{if(rb.matches(':focus-visible'))show(ev);});rb.addEventListener('blur',hide);rb.addEventListener('click',hide);})();
 {const _rtF=refreshTitle;refreshTitle=function(){_rtF.apply(this,arguments);try{tcRandFit();}catch(e){}};}
 addEventListener('resize',()=>{try{tcRandFit();}catch(e){}});addEventListener('load',()=>{try{tcRandFit();}catch(e){}});
+
+/* ---- (v2.3.165, user request) bigger hero while you make one; Surprise me as a tall button beside Build and Hair ----
+   - Build and Hair go in a box with Surprise me on their right, the full height of both rows: the dice on top, the words
+     under it (so the words fit on narrow phones too).
+   - Making a new hero, the preview is bigger upright; sideways it fills the whole left card and the six slots become a
+     small strip under it (tap one to switch, as before). */
+(()=>{const rb=document.getElementById('lkRand'),rows=[...document.querySelectorAll('#creator .lk>.lkrow')];if(!rb||rows.length<2)return;
+  const box=document.createElement('div');box.className='tcBH tcRandRow';const left=document.createElement('div');left.className='tcBHrows';
+  rows[0].before(box);left.append(rows[0],rows[1]);rows[0].classList.remove('tcRandRow');box.append(left,rb);
+  const st=document.createElement('style');st.textContent=
+`#creator .tcBH{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:8px;align-items:stretch}
+#creator .tcBHrows{display:grid;gap:5px;min-width:0}
+#creator .tcBHrows>.lkrow{grid-template-columns:58px auto!important}
+#creator .tcRandRow>#lkRand{flex-direction:column;justify-content:center;gap:3px!important;height:auto!important;min-height:64px!important;margin:0!important;border-radius:16px!important;padding:6px 8px!important;font-size:13px!important}
+#creator .tcRandRow>#lkRand .dice{font-size:24px!important}
+#creator .tcRandRow>#lkRand.compact .dice{font-size:28px!important}
+#title.tcNew:not(.tcLand) .t-stage>.t-cv{width:min(230px,62%)!important}
+#title.tcLandNew .t-stage{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:space-between!important;overflow:hidden!important}
+#title.tcLandNew .t-stage>.t-cv{display:block!important;width:auto!important;height:auto!important;flex:1 1 auto;min-height:0;aspect-ratio:1;max-width:100%}
+#title.tcLandNew .t-stage>.t-cv>canvas{width:100%;height:100%}
+#title.tcLandNew #tcGrid{grid-template-columns:repeat(6,minmax(0,1fr));gap:5px;margin:4px 0 0;flex:none}
+#title.tcLandNew .tcTile{padding:2px;border-radius:9px}
+#title.tcLandNew .tcTile canvas{width:100%;max-width:44px}
+#title.tcLandNew .tcTile b,#title.tcLandNew .tcTile span{display:none}`;document.head.appendChild(st);})();
+function tcLandNew(){const t=document.getElementById('title');if(!t)return;t.classList.toggle('tcLandNew',!!(TCL.on&&!CS.sum[CS.slot]));}
+{const _rtN=refreshTitle;refreshTitle=function(){_rtN.apply(this,arguments);try{tcLandNew();tcRandFit();tcDelPlace();}catch(e){}};}
+if(TC_LAND.addEventListener)TC_LAND.addEventListener('change',()=>{try{tcLandNew();tcRandFit();}catch(e){}});
+try{tcLandNew();tcRandFit();}catch(e){}
