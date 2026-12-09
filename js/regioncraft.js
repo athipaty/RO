@@ -767,7 +767,7 @@ function rcLuckySlots(r=Math.random()){return r<.05?3:r<.23?2:1;}
   return r;};}
 const rcPrism=s=>'rcprism_'+s.id;
 for(const s of RC_SETS){const nm=s.mat[0].split(' ')[0],zn=[...new Set(s.zones.map(z=>(ZONES[z]&&ZONES[z].name||z).replace(/ B\d$/,'')))].join(', ');
-  ITEMS[rcPrism(s)]={name:nm+' Prism',type:'etc',price:s.lv*400,col:s.mat[2],g:'◆',w:1,keep:true,rcPrism:s.id,
+  ITEMS[rcPrism(s)]={name:nm+' Prism',type:'etc',price:s.lv*40,/* (v2.3.179) was lv*400: loot sells for 2.5× its price, so a prism sold for 6,000-93,000 gold, far above anything else */col:s.mat[2],g:'◆',w:1,keep:true,rcPrism:s.id,
     desc:rcT(`A rare prism from the bosses of ${zn}. Brannoc uses it to cut one more sigil slot into a piece of the ${nm} set (up to ${RC_SLOTMAX}). Forge → Map Sets.`,
       `ปริซึมหายากจากบอสใน ${zn} บรานน็อคใช้เจาะช่องซิจิลเพิ่ม 1 ช่องให้อุปกรณ์ชุด ${nm} (สูงสุด ${RC_SLOTMAX} ช่อง) ตีเหล็ก → ชุดประจำแผนที่`)};}
 // drops: bosses 5%, elites 0.5%
