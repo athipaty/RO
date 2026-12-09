@@ -45,6 +45,7 @@ button:disabled{opacity:.6;cursor:default}
 <h3>If you make an account</h3>
 <ul>
 <li><b>Username and password.</b> The password is stored only as a secure hash; nobody can read it. We do not ask for your email, phone number or real name.</li>
+<li><b>Sign in with Google</b> (optional). We keep only the account number Google gives us for your Google account, so you can sign in with it. We do not get or keep your email, name or picture.</li>
 <li><b>Your game saves.</b> Your heroes (names, looks, levels, items, gold, quests and settings) and the shared storage, so you can play on any device.</li>
 <li><b>Game features you use.</b> Guild membership, market board listings and sales, arena ratings and the leaderboards (which show hero names, jobs and levels to other players).</li>
 </ul>
@@ -57,7 +58,7 @@ button:disabled{opacity:.6;cursor:default}
 <h3>If you sign up to test the Android app</h3>
 <p>Only if you choose to: the email of your Google account and the name you type, so we can add you to the test on Google Play. Only the game team can see it. It is used for nothing else and is deleted after the test. To be removed sooner, use <b>Report</b> in the game.</p>
 <h3>Services we use</h3>
-<p>The game is served by Vercel. The game server runs on Render with a MongoDB database. Fonts come from Google Fonts, and voice chat uses Google's and Cloudflare's connection helpers. These services see your IP address the way any website does.</p>
+<p>The game is served by Vercel. The game server runs on Render with a MongoDB database. Fonts come from Google Fonts, Sign in with Google is run by Google, and voice chat uses Google's and Cloudflare's connection helpers. These services see your IP address the way any website does.</p>
 <h3>Children</h3>
 <p>Sigilheart has open chat with other players and is meant for players aged 13 and over.</p>
 <h3>How long we keep it</h3>
@@ -76,6 +77,7 @@ button:disabled{opacity:.6;cursor:default}
 <h3>เมื่อสร้างบัญชี</h3>
 <ul>
 <li><b>ชื่อผู้ใช้และรหัสผ่าน</b> รหัสผ่านถูกเก็บแบบเข้ารหัสทางเดียว ไม่มีใครอ่านได้ เราไม่ขออีเมล เบอร์โทร หรือชื่อจริง</li>
+<li><b>เข้าสู่ระบบด้วย Google</b> (ไม่บังคับ) เราเก็บเฉพาะหมายเลขบัญชีที่ Google ให้มา เพื่อให้เข้าเกมด้วย Google ได้ ไม่ได้รับหรือเก็บอีเมล ชื่อ หรือรูปของคุณ</li>
 <li><b>ข้อมูลเซฟเกม</b> ตัวละคร (ชื่อ หน้าตา เลเวล ไอเทม เงิน เควส การตั้งค่า) และคลังของบัญชี เพื่อให้เล่นได้ทุกเครื่อง</li>
 <li><b>ระบบในเกม</b> กิลด์ กระดานตลาด อันดับอารีน่า และกระดานผู้นำ (ผู้เล่นอื่นจะเห็นชื่อตัวละคร อาชีพ และเลเวล)</li>
 </ul>
@@ -88,7 +90,7 @@ button:disabled{opacity:.6;cursor:default}
 <h3>เมื่อสมัครทดสอบแอป Android</h3>
 <p>เฉพาะเมื่อคุณเลือกสมัคร: อีเมลบัญชี Google และชื่อที่คุณพิมพ์ เพื่อเพิ่มคุณเข้าการทดสอบบน Google Play มีแค่ทีมงานที่เห็น ไม่นำไปใช้อย่างอื่น และจะลบหลังจบการทดสอบ ถ้าต้องการให้ลบก่อน ใช้ปุ่ม <b>รายงาน</b> ในเกม</p>
 <h3>บริการที่ใช้</h3>
-<p>เกมเปิดผ่าน Vercel เซิร์ฟเวอร์เกมอยู่บน Render และฐานข้อมูล MongoDB ฟอนต์จาก Google Fonts แชทเสียงใช้ตัวช่วยเชื่อมต่อของ Google และ Cloudflare บริการเหล่านี้เห็นที่อยู่ IP เหมือนเว็บไซต์ทั่วไป</p>
+<p>เกมเปิดผ่าน Vercel เซิร์ฟเวอร์เกมอยู่บน Render และฐานข้อมูล MongoDB ฟอนต์จาก Google Fonts การเข้าสู่ระบบด้วย Google ให้บริการโดย Google แชทเสียงใช้ตัวช่วยเชื่อมต่อของ Google และ Cloudflare บริการเหล่านี้เห็นที่อยู่ IP เหมือนเว็บไซต์ทั่วไป</p>
 <h3>เด็ก</h3>
 <p>Sigilheart มีแชทกับผู้เล่นอื่น เหมาะสำหรับผู้เล่นอายุ 13 ปีขึ้นไป</p>
 <h3>ระยะเวลาเก็บ</h3>
@@ -110,6 +112,10 @@ button:disabled{opacity:.6;cursor:default}
 <button type="submit" id="dGo">Delete my account · ลบบัญชีของฉัน</button>
 <div id="delMsg" role="status" aria-live="polite"></div>
 </form>
+<div id="gDel" hidden>
+<p><b>Made your account with Google?</b> Type DELETE in the last box above, then confirm with Google.<br><span class="muted">สร้างบัญชีด้วย Google? พิมพ์ DELETE ในช่องสุดท้ายด้านบน แล้วยืนยันด้วย Google</span></p>
+<div id="gDelBtn"></div>
+</div>
 </div>
 </section>
 </div>
@@ -127,6 +133,21 @@ document.getElementById('delForm').addEventListener('submit',async ev=>{ev.preve
     q('delForm').reset();say('Your account was deleted. · ลบบัญชีของคุณแล้ว','ok');
     try{const a=JSON.parse(localStorage.getItem('embervale.account')||'null');if(a&&a.username===user)localStorage.removeItem('embervale.account');}catch(e){}
   }catch(e){say(e.message,'bad');}finally{go.disabled=false;}});
+// accounts made with Google confirm with Google instead of a password (only when the server has Google sign-in on)
+(async()=>{try{
+  const r=await fetch(SERVER+'/api/embervale/google-config').then(x=>x.json());if(!r||!r.clientId)return;
+  const q=id=>document.getElementById(id),msg=q('delMsg'),say=(t,c)=>{msg.textContent=t;msg.className=c||'';};
+  const s=document.createElement('script');s.src='https://accounts.google.com/gsi/client';s.async=true;
+  s.onload=()=>{google.accounts.id.initialize({client_id:r.clientId,ux_mode:'popup',callback:async resp=>{
+      if(q('dWord').value.trim().toUpperCase()!=='DELETE')return say('Type DELETE in the last box to confirm. · พิมพ์ DELETE ในช่องสุดท้าย','bad');
+      say('Deleting… (the server may take up to a minute to wake up) · กำลังลบ…');
+      try{const x=await fetch(SERVER+'/api/embervale/google/delete',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({credential:resp.credential,confirm:'DELETE'})});
+        const j=await x.json().catch(()=>({}));if(!x.ok)throw new Error(j.error||'The server did not answer. Try again in a moment.');
+        q('delForm').reset();say('Your account was deleted. · ลบบัญชีของคุณแล้ว','ok');
+        try{const a=JSON.parse(localStorage.getItem('embervale.account')||'null');if(a&&a.username===j.username)localStorage.removeItem('embervale.account');}catch(e){}
+      }catch(e){say(e.message,'bad');}}});
+    q('gDel').hidden=false;google.accounts.id.renderButton(q('gDelBtn'),{theme:'filled_black',size:'large',shape:'pill',text:'continue_with'});};
+  document.head.appendChild(s);}catch(e){}})();
 </script>
 </body>
 </html>
