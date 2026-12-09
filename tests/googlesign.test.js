@@ -8,8 +8,9 @@ const FAKE_GSI = `window.google={accounts:{id:{initialize(o){window.__gcb=o.call
 const UA_MSG = 'Mozilla/5.0 (Linux; Android 14; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/124.0 Mobile Safari/537.36 [FB_IAB/FB4A;FBAV/460.0.0.0;]';
 module.exports = async t => {
   const browser = await pptr.launch({ executablePath: BROWSER, headless: true });
-  const open = async ({ clientId = 'test-client.apps.googleusercontent.com', ua } = {}) => {
+  const open = async ({ clientId = 'test-client.apps.googleusercontent.com', ua, stored } = {}) => {
     const page = await browser.newPage(); const errs = [], calls = [];
+    if (stored) await page.evaluateOnNewDocument(() => localStorage.setItem('embervale.account', JSON.stringify({ token: 'tok-bob', username: 'bob' })));
     page.on('pageerror', e => errs.push(e.message));
     if (ua) await page.setUserAgent(ua);
     await page.setRequestInterception(true);
@@ -35,6 +36,7 @@ module.exports = async t => {
       return json(404, { error: 'no' });
     });
     await page.goto(GAME + '?server=http://127.0.0.1:9'); await new Promise(r => setTimeout(r, 1800));
+    if (stored) return { page, errs, calls };
     await page.evaluate(() => { try { setAccount(null); if (typeof TC !== 'undefined') { TC.formOpen = true; refreshTitle(); } } catch (e) {} });
     await new Promise(r => setTimeout(r, 200));
     return { page, errs, calls };
@@ -45,8 +47,8 @@ module.exports = async t => {
     const a = await open();
     t.ok(await vis(a.page, '#gsBtnIn .fakeG') && await vis(a.page, '#acIn'), 'the Google button shows under the login form');
     t.ok(await a.page.evaluate(() => window.__gcid) === 'test-client.apps.googleusercontent.com', 'it uses the client ID the server gave');
-    t.ok(await a.page.evaluate(() => { TC.formOpen = false; refreshTitle(); const hid = document.getElementById('acGoogle').hidden; TC.formOpen = true; refreshTitle(); return hid && !document.getElementById('acGoogle').hidden; }),
-      'the Google button opens and closes with the Log in form');
+    t.ok(await a.page.evaluate(() => { TC.formOpen = false; refreshTitle(); const g = document.getElementById('acGoogle'), ok = !g.hidden && g.querySelector('.gsOr').hidden; TC.formOpen = true; refreshTitle(); return ok; }),
+      'the Google button shows even while the Log in form is folded away');
     // a new Google player chooses a username
     await a.page.evaluate(() => { window.__nextCred = 'cred-new-xxxxxxxxxxxxxxxx'; document.querySelector('#gsBtnIn .fakeG').click(); });
     await new Promise(r => setTimeout(r, 400));
@@ -85,6 +87,10 @@ module.exports = async t => {
     t.ok(a.calls.includes('POST /google/link') && await a.page.evaluate(() => ACC.google === true) && !(await vis(a.page, '#acGLink')), 'connecting links it and hides the offer');
     t.ok(!a.errs.length, 'no script errors' + a.errs.map(e => ': ' + e).join(''));
     await a.page.close();
+    // already logged in when the page opens (a password account not linked yet): Connect Google shows by itself
+    const s1 = await open({ stored: true }); await new Promise(r => setTimeout(r, 800));
+    t.ok(await vis(s1.page, '#acGLink .fakeG'), 'opening the game already logged in shows Connect Google');
+    await s1.page.close();
     // Google turned off on the server: nothing shows, Google's script is not even loaded
     const b = await open({ clientId: null });
     t.ok(!(await vis(b.page, '#acGoogle')) && !b.calls.includes('gsi') && await vis(b.page, '#acIn'), 'with Google off on the server, only the usual login shows');

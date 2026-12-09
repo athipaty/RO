@@ -1,5 +1,5 @@
 "use strict";
-/* ================= Sign in with Google, optional (v2.3.190, user request) =================
+/* ================= Sign in with Google, optional (v2.3.190, user request; v2.3.191 shown without opening Log in) =================
    Username + password accounts work as before; Google is one more way in.
    - The server says whether it is turned on (GET /google-config gives the client ID, or null), so nothing shows until
      the server has EMBERVALE_GOOGLE_CLIENT_ID set.
@@ -43,9 +43,9 @@ function gsTitle(){
   const box=document.getElementById('acGoogle'),link=document.getElementById('acGLink'),form=document.getElementById('acIn');if(!box||!link||!form)return;
   const on=!!GSI.cid,inAcct=!!ACC.token,naming=!!GSI.cred&&!inAcct;
   if(naming)form.hidden=true; // refreshTitle (and titlecards' Log in toggle) decide the form otherwise
-  box.hidden=!on||inAcct||(form.hidden&&!naming);
+  box.hidden=!on||inAcct; // shown even while the Log in form is folded away (titlecards), so it is easy to find
   link.hidden=!on||!inAcct||!ACC.loaded||ACC.google!==false||gsBlocked()||!GSI.ready;
-  document.getElementById('gsName').hidden=!naming;box.querySelector('.gsOr').hidden=naming;
+  document.getElementById('gsName').hidden=!naming;box.querySelector('.gsOr').hidden=naming||form.hidden;
   document.getElementById('gsBtnIn').hidden=naming||gsBlocked();
   document.getElementById('gsInapp').hidden=naming||!gsBlocked();
   if(on&&GSI.ready){if(!box.hidden)gsRender('gsBtnIn','continue_with');if(!link.hidden)gsRender('gsBtnLink','signin_with');}}
@@ -98,7 +98,9 @@ async function gsStart(){gsEls();
   try{const r=await api('GET','/google-config');GSI.cid=r&&typeof r.clientId==='string'&&r.clientId?r.clientId:null;}catch(e){GSI.cid=null;}
   if(!GSI.cid||gsBlocked())return gsRefresh();
   const s=document.createElement('script');s.src='https://accounts.google.com/gsi/client';s.async=true;
-  s.onload=()=>{try{google.accounts.id.initialize({client_id:GSI.cid,callback:gsCredential,auto_select:false,cancel_on_tap_outside:true,ux_mode:'popup',itp_support:true});GSI.ready=true;}catch(e){}gsRefresh();};
+  s.onload=()=>{try{google.accounts.id.initialize({client_id:GSI.cid,callback:gsCredential,auto_select:false,cancel_on_tap_outside:true,ux_mode:'popup',itp_support:true});GSI.ready=true;}catch(e){}gsRefresh();
+    // the title screen asked the server about the account before this file ran, so ask once more whether it is linked
+    if(ACC.token&&ACC.google===undefined)api('GET','/characters').then(gsRefresh,()=>{});};
   s.onerror=gsRefresh;
   document.head.appendChild(s);gsRefresh();}
 if(document.readyState==='loading')addEventListener('DOMContentLoaded',()=>setTimeout(gsStart,0));else setTimeout(gsStart,0);
