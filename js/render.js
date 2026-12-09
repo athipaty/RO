@@ -842,7 +842,14 @@ function renderMini(){
       mctx.closePath();mctx.fillStyle=dir==='down'?'#ffb040':'#bfe8ff';mctx.fill();mctx.lineWidth=1.2;mctx.strokeStyle=`rgba(26,16,8,${.6+a*.4})`;mctx.stroke();continue;}
     mctx.beginPath();mctx.arc(p.x,p.y,4.5,0,7);mctx.strokeStyle=`rgba(143,240,255,${a+.3})`;mctx.lineWidth=1.5;mctx.stroke();dot(pt.x,pt.y,2,'#8ff0ff');}
   for(const n of Z.npcs)if(!n.folk)dot(n.x,n.y,1.8,'#ffcf5a');
-  for(const m of mobs)if(!m.dead)dot(m.x,m.y,m.d.boss?3.2:1.5,m.d.boss?'#ff5a3a':'#e05050',m.d.boss?'#2a0a08':null);
+  for(const m of mobs)if(!m.dead&&!m.d.boss)dot(m.x,m.y,1.5,'#e05050');
+  // (v2.3.185) the boss stands out: a red crowned badge with a pulsing ring where it is; while it waits to come back,
+  // a grey badge at its lair so you know where to go
+  for(const m of mobs)if(m.d.boss){const alive=!m.dead,p=miniPt(alive?m.x:(m.sx??m.x),alive?m.y:(m.sy??m.y));
+    if(alive){const k=(now*1.3)%1;mctx.beginPath();mctx.arc(p.x,p.y,6+k*7,0,7);mctx.strokeStyle=`rgba(255,90,58,${.85*(1-k)})`;mctx.lineWidth=2;mctx.stroke();}
+    mctx.beginPath();mctx.arc(p.x,p.y,6,0,7);mctx.fillStyle=alive?'#ff4a2a':'rgba(120,124,134,.85)';mctx.fill();mctx.lineWidth=1.6;mctx.strokeStyle='#1a0806';mctx.stroke();
+    mctx.beginPath();mctx.moveTo(p.x-3.4,p.y+2.2);mctx.lineTo(p.x-3.4,p.y-2.4);mctx.lineTo(p.x-1.7,p.y-.6);mctx.lineTo(p.x,p.y-3.2);mctx.lineTo(p.x+1.7,p.y-.6);mctx.lineTo(p.x+3.4,p.y-2.4);mctx.lineTo(p.x+3.4,p.y+2.2);mctx.closePath();
+    mctx.fillStyle=alive?'#fff1c8':'#e4e6ea';mctx.fill();}
   for(const [peer,o] of NET.others)if(o.z===zoneId&&!o.dead)dot(o.x,o.y,2,inParty(peer)?'#8fe0a8':'#9fd3ff','#0b1a12');
   if(MINI.goal&&now-MINI.goal.t<1.5){const p=miniPt(MINI.goal.x,MINI.goal.y),k=(now-MINI.goal.t)/1.5;mctx.beginPath();mctx.arc(p.x,p.y,3+k*6,0,7);mctx.strokeStyle=`rgba(255,240,180,${1-k})`;mctx.lineWidth=1.5;mctx.stroke();}
   // you: a bright dot with a soft pulse
