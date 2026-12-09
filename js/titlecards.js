@@ -149,10 +149,9 @@ function tcLandSet(){const t=document.getElementById('title'),stage=document.que
   const on=TC_LAND.matches;if(on===TCL.on)return;TCL.on=on;t.classList.toggle('tcLand',on);
   const name=stage.querySelector('.t-name')||panel.querySelector('.t-name'),cr=document.getElementById('creator');
   if(on){TCL.marks=[name,cr].map(el=>{if(!el)return null;const m=document.createComment('tcl');el.before(m);return m;});
-    {const rb=document.getElementById('lkRand'),row=document.querySelector('#creator .lkrow');if(rb&&row){TCL.rand=document.createComment('tcr');rb.before(TCL.rand);row.classList.add('tcRandRow');row.appendChild(rb);}} // (v2.3.159) Surprise me on the Build row, never under the start button
+    // (v2.3.163) Surprise me now lives on the Build row in both layouts (below)
     const box=document.createElement('div');box.id='tcLooks';box.className='t-sec';if(name)box.appendChild(name);if(cr)box.appendChild(cr);panel.prepend(box);}
-  else{{const rb=document.getElementById('lkRand');if(rb&&TCL.rand&&TCL.rand.parentNode){TCL.rand.replaceWith(rb);}TCL.rand=null;const row=document.querySelector('.tcRandRow');if(row)row.classList.remove('tcRandRow');}
-    if(TCL.marks)[name,cr].forEach((el,i)=>{const m=TCL.marks[i];if(el&&m&&m.parentNode){m.replaceWith(el);}});TCL.marks=null;const b=document.getElementById('tcLooks');if(b)b.remove();}
+  else{if(TCL.marks)[name,cr].forEach((el,i)=>{const m=TCL.marks[i];if(el&&m&&m.parentNode){m.replaceWith(el);}});TCL.marks=null;const b=document.getElementById('tcLooks');if(b)b.remove();}
   tcGrid();try{tcDelPlace();tcPlaceArrows();tcPlaceSides();}catch(e){}}
 function tcGrid(){const stage=document.querySelector('#title .t-stage');if(!stage)return;let g=document.getElementById('tcGrid');
   if(!TCL.on){if(g)g.hidden=true;return;}
@@ -211,7 +210,7 @@ document.addEventListener('input',ev=>{if(!TCL.on||ev.target.id!=='nameIn')retur
 #tcLooks .t-name>span{font-size:13px;color:var(--muted)}
 #tcLooks #nameIn{padding:6px 10px;font-size:15px}
 #tcLooks #creator.tcCreator{margin:0}
-#tcLooks .lkrow.tcRandRow{grid-template-columns:52px auto 1fr!important}#tcLooks .tcRandRow>#lkRand{justify-self:end;margin:0!important;padding:4px 12px;font-size:13px;white-space:nowrap}`;document.head.appendChild(st);})();
+`;document.head.appendChild(st);})();
 try{tcLandSet();}catch(e){}addEventListener('load',()=>{try{tcLandSet();}catch(e){}});
 
 // (v2.3.161) Surprise me only picks colours that are shown
@@ -219,3 +218,33 @@ try{tcLandSet();}catch(e){}addEventListener('load',()=>{try{tcLandSet();}catch(e
   const pick=(arr,id,cur)=>TC_HIDE[id].includes(cur)?(a=>a[Math.floor(Math.random()*a.length)])(arr.filter(c=>!TC_HIDE[id].includes(c))):cur;
   const h=pick(HAIRS,'swHair',newLook.hair),e=pick(EYES,'swEye',newLook.eye),k=pick(SKINS,'swSkin',newLook.skin);
   if(h!==newLook.hair||e!==newLook.eye||k!==newLook.skin)setNewLook({...newLook,hair:h,eye:e,skin:k},true);});})();
+
+/* ---- (v2.3.163, user request) Surprise me: on the Build row in both layouts, with its own look ----
+   A dice and a purple-to-amber glow so it reads as the fun button; the dice rolls when tapped. */
+(()=>{const rb=document.getElementById('lkRand'),row=document.querySelector('#creator .lkrow');if(!rb||!row)return;
+  row.classList.add('tcRandRow');row.appendChild(rb);
+  if(!rb.querySelector('.dice')){const lbl=rb.textContent.trim();rb.textContent='';const d=document.createElement('span');d.className='dice';d.setAttribute('aria-hidden','true');d.textContent='🎲';
+    const t=document.createElement('span');t.className='txt';t.textContent=lbl;rb.append(d,t);rb.title=lbl;rb.setAttribute('aria-label',lbl);}
+  rb.addEventListener('click',()=>{rb.classList.remove('roll');void rb.offsetWidth;rb.classList.add('roll');});
+  const st=document.createElement('style');st.textContent=
+`#creator .lkrow,#title .t-name,#tcLooks .t-name{grid-template-columns:58px 1fr!important}
+#creator .lkrow>span,#title .t-name>span{white-space:nowrap}
+#creator .lkrow.tcRandRow{grid-template-columns:58px auto minmax(0,1fr)!important}
+#creator .tcRandRow>#lkRand.compact{padding:6px 9px!important}#creator .tcRandRow>#lkRand.compact .txt{display:none}#creator .tcRandRow>#lkRand.compact .dice{font-size:16px}
+#creator .tcRandRow>#lkRand{justify-self:end;margin:0!important;display:inline-flex;align-items:center;gap:5px;padding:5px 12px 5px 9px!important;border-radius:999px!important;
+  border:1px solid rgba(255,214,140,.65)!important;background:linear-gradient(135deg,#6b3fb8 0%,#b8457e 55%,#e8913a 100%)!important;color:#fff!important;
+  font-weight:800!important;font-size:12.5px!important;white-space:nowrap;letter-spacing:.01em;text-shadow:0 1px 2px rgba(0,0,0,.35);
+  box-shadow:0 0 0 1px rgba(0,0,0,.25),0 3px 10px rgba(184,69,126,.35);position:relative;overflow:hidden;min-height:0!important;line-height:1.2}
+#creator .tcRandRow>#lkRand::after{content:'';position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.35) 50%,transparent 70%);
+  transform:translateX(-120%);animation:tcShine 3.6s ease-in-out infinite}
+#creator .tcRandRow>#lkRand:hover{filter:brightness(1.08)}
+#creator .tcRandRow>#lkRand .dice{display:inline-block;font-size:14px;line-height:1}
+#creator .tcRandRow>#lkRand.roll .dice{animation:tcRoll .5s cubic-bezier(.3,1.4,.5,1)}
+@keyframes tcShine{0%,60%{transform:translateX(-120%)}100%{transform:translateX(120%)}}
+@keyframes tcRoll{from{transform:rotate(-360deg) scale(1.4)}to{transform:none}}
+@media (prefers-reduced-motion:reduce){#creator .tcRandRow>#lkRand::after{animation:none}}`;document.head.appendChild(st);})();
+// (v2.3.163) on a narrow phone, if the words don't fit beside Build, the button keeps its look with the dice alone
+function tcRandFit(){const rb=document.getElementById('lkRand'),st=document.querySelector('#creator .tcRandRow .t-step');if(!rb||!st||!rb.offsetParent)return;
+  rb.classList.remove('compact');if(rb.getBoundingClientRect().left<st.getBoundingClientRect().right+6)rb.classList.add('compact');}
+{const _rtF=refreshTitle;refreshTitle=function(){_rtF.apply(this,arguments);try{tcRandFit();}catch(e){}};}
+addEventListener('resize',()=>{try{tcRandFit();}catch(e){}});addEventListener('load',()=>{try{tcRandFit();}catch(e){}});
