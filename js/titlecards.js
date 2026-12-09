@@ -149,7 +149,7 @@ function tcLandSet(){const t=document.getElementById('title'),stage=document.que
   if(on){TCL.marks=[name,cr].map(el=>{if(!el)return null;const m=document.createComment('tcl');el.before(m);return m;});
     const box=document.createElement('div');box.id='tcLooks';box.className='t-sec';if(name)box.appendChild(name);if(cr)box.appendChild(cr);panel.prepend(box);}
   else{if(TCL.marks)[name,cr].forEach((el,i)=>{const m=TCL.marks[i];if(el&&m&&m.parentNode){m.replaceWith(el);}});TCL.marks=null;const b=document.getElementById('tcLooks');if(b)b.remove();}
-  tcGrid();try{tcPlaceArrows();tcPlaceSides();}catch(e){}}
+  tcGrid();try{tcDelPlace();tcPlaceArrows();tcPlaceSides();}catch(e){}}
 function tcGrid(){const stage=document.querySelector('#title .t-stage');if(!stage)return;let g=document.getElementById('tcGrid');
   if(!TCL.on){if(g)g.hidden=true;return;}
   if(!g){g=document.createElement('div');g.id='tcGrid';g.setAttribute('role','tablist');g.setAttribute('aria-label','Character slots');stage.appendChild(g);}
@@ -161,7 +161,13 @@ function tcGrid(){const stage=document.querySelector('#title .t-stage');if(!stag
     const sub=s?esc(slotDesc(s)):'';b.innerHTML=`<b>${nm}</b>${sub?`<span>${sub}</span>`:''}`;b.prepend(c);
     if(n!==CS.slot){tcSideDraw(c,n);c.hidden=false;}
     b.addEventListener('click',()=>{if(CS.slot===n)return;sfx('click');setSlot(n);acMsg('');refreshTitle();});g.appendChild(b);}
-  tcTileLive();}
+  tcTileLive();tcDelPlace();}
+// (v2.3.158) sideways: the delete button sits on the top-right corner of the picked hero's tile
+function tcDelPlace(){const del=document.getElementById('slotDel');if(!del)return;
+  if(!TCL.on){del.style.top=del.style.left=del.style.right='';return;}
+  const t=document.querySelector('#tcGrid .tcTile.on');if(!t)return;const w=del.offsetWidth||26;
+  del.style.right='auto';del.style.top=(t.offsetTop+5)+'px';del.style.left=(t.offsetLeft+t.offsetWidth-w-5)+'px';}
+addEventListener('resize',()=>{try{tcDelPlace();}catch(e){}});
 // the picked tile shows the live preview (copied from the hero canvas, which is redrawn 25 times a second anyway)
 function tcTileLive(){if(!TCL.on)return;const c=document.querySelector('#tcGrid .tcTile.on canvas'),src=document.getElementById('lookCv');if(!c||!src||!src.width)return;
   const g=c.getContext('2d');g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,c.width,c.height);g.drawImage(src,0,0,c.width,c.height);}
@@ -185,7 +191,7 @@ document.addEventListener('input',ev=>{if(!TCL.on||ev.target.id!=='nameIn')retur
 @media (max-width:820px){#title.tcLand .t-brand::after{display:none}}
 #title.tcLand .t-stage{justify-content:flex-start!important;overflow-y:auto}
 #title.tcLand .t-stage>.t-cv,#title.tcLand #slotInfo,#title.tcLand .tcArrow,#title.tcLand .tcSide{display:none!important}
-#title.tcLand .t-stage>#slotDel{top:6px;right:6px;width:30px;height:30px}
+#title.tcLand .t-stage>#slotDel{width:26px;height:26px;z-index:4;box-shadow:0 2px 6px rgba(0,0,0,.5)}#title.tcLand .t-stage>#slotDel svg{width:14px;height:14px}
 #tcGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;width:100%;margin:auto 0}
 .tcTile{display:flex;flex-direction:column;align-items:center;gap:1px;padding:4px 4px 6px;border-radius:12px;border:1px solid rgba(240,181,74,.16);
   background:rgba(255,255,255,.03);color:inherit;cursor:pointer;min-width:0;font:inherit}

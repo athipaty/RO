@@ -1,1 +1,3 @@
-61 passed, 0 failed · 9 files in 0.8 min
+   ✓ the delete button sits on the top-right corner of the picked hero
+   ✓ the delete button sits on the picture's top-right corner, away from Continue
+62 passed, 0 failed · 9 files in 0.8 min
