@@ -7,6 +7,6 @@ module.exports = async t => {
       await new Promise(r => setTimeout(r, 800)); openPanel('help'); await new Promise(r => setTimeout(r, 50));
       const tx = document.getElementById('panel').textContent; closePanel(); return tx;
     });
-    t.ok(/Map Sets/.test(r) && /buy it from Brannoc/.test(r) && /learned by itself/.test(r), 'the Help window has a Map Sets section: material, buying the recipe, auto-learned scrolls, set powers');
+    t.ok(/Map Sets/.test(r) && /no recipe needed/.test(r) && !/recipe scroll|buy it from Brannoc/i.test(r), 'the Help window has a Map Sets section: material, no recipe needed (v2.3.206), set powers');
   } finally { await A.close(); }
 };

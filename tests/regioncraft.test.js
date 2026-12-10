@@ -13,13 +13,12 @@ module.exports = async t => {
       m.d = { ...m.d, elite: true }; m.myDmg = 5; m.hp = 0; Math.random = () => 0.01; killMob(m); Math.random = real; await sleep(50);
       out.matDrop = (typeof loot !== 'undefined' ? loot : (window.drops || [])).length;
       out.inGround = JSON.stringify((typeof loot !== 'undefined' ? loot : []).map(l => l.id));
-      // learn a recipe
-      giveItem('rcp_rc_meadow_h', 1); useItem('rcp_rc_meadow_h'); out.known = rcKnown('rc_meadow_h') && !invFind('rcp_rc_meadow_h');
-      out.saved = SAVE_EXTRA.includes('rcKnown');
+      // (v2.3.206) no recipes needed: every piece is known from the start
+      P.rcKnown = {}; out.known = RC_RECIPES.every(r => rcKnown(r[0]));
       // the panel: a Map Sets tab, locked rows for unknown recipes
       CRAFT.tab = 'forge'; openPanel('craft'); await sleep(50); out.tab = !!document.querySelector('#panel [data-act="crafttab"][data-arg="region"]');
       PANEL_ACTS.crafttab('region'); await sleep(50); const pan = document.getElementById('panel');
-      out.list = /Greenmoss/.test(pan.textContent) && /Rime/.test(pan.textContent) && pan.querySelectorAll('.rclock').length === RC_SETS.length * 3 - 1;
+      out.list = /Greenmoss/.test(pan.textContent) && /Rime/.test(pan.textContent) && pan.querySelectorAll('.rclock').length === 0 && !pan.querySelector('[data-act="rcbuy"]');
       // forging at the smithy
       const rc = RC_PIECE.rc_meadow_h.r; for (const [id, k] of Object.entries(rc[2])) giveItem(id, k); P.gold = 1e6;
       enterZone('town'); await sleep(400); const sm = Z.npcs.find(n => n.role === 'smith'); P.x = sm.x + 40; P.y = sm.y + 40; openPanel('craft'); CRAFT.tab = 'region'; refreshPanel(); await sleep(30);
@@ -45,10 +44,10 @@ module.exports = async t => {
     t.ok(r.sets === 35 && r.items, 'thirty-five maps each have a material, three pieces and recipe scrolls');
     t.ok((([a, b, c]) => a === b && /^[23]+$/.test(c) && c.length === +b)(r.drops.split(/[\/ ]/)), 'every piece has its own recipe of 2-3 ingredients ' + r.drops);
     t.ok(!/rcmat_/.test(r.inGround), 'map materials no longer drop (v2.3.169): ' + r.inGround);
-    t.ok(r.known && r.saved, 'using a scroll learns the recipe for good (saved)');
-    t.ok(r.tab && r.list, 'the forge has a Map Sets tab listing every set, unknown recipes locked');
-    t.ok(r.enabled && r.made, 'with the recipe and materials, Brannoc forges the piece ' + r.dbg);
-    t.ok(r.lockedNo, 'without the recipe, you cannot forge it');
+    t.ok(r.known, 'no recipe needed: every piece can be forged from its materials');
+    t.ok(r.tab && r.list, 'the forge has a Map Sets tab listing every set, nothing locked, no recipe to buy');
+    t.ok(r.enabled && r.made, 'with the materials, Brannoc forges the piece ' + r.dbg);
+    t.ok(r.lockedNo, 'without the materials, you cannot forge it');
     t.ok(r.two >= 80, 'two pieces give the set bonus (+80 Max HP) ' + r.two);
     t.ok(r.three && /Windrunner/.test(r.card) && /\(3\/3\)/.test(r.card), 'the card shows the set and its power ' + r.card);
     t.ok(r.fast, 'Windrunner: faster after a kill');
