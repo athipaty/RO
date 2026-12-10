@@ -17,6 +17,8 @@ const JOBS = [
   ['nightblade', { mortalcut: [['nbCut'], ['crescent', 'spikes', 'reticle']], killingintent: [['nbIntent'], ['vortex', 'motes']], fanofblades: [['nbFan'], ['streak']], shadowdouble: [['nbDouble'], ['rune', 'vortex']] }],
   ['venomancer', { miasma: [['vmCloud'], ['vortex', 'quake']], venomcoat: [['vmCoat'], ['dome', 'rune']], plagueburst: [['vmBurst'], ['flare', 'icicles']] }],
   ['venomancer', { mirage: [['phMirror'], ['halo', 'dome']] }],
+  ['soulreaper', { deathmark: [['srMark'], ['rune', 'crescent']], reapersharvest: [['srHarvest'], ['crescent', 'motes']], eclipseveil: [['srEclipse'], ['dome', 'halo', 'motes']] }],
+  ['plaguelord', { deathbloom: [['plBloom'], ['claws', 'motes']], pestilence: [['plSwarm'], ['vortex', 'motes', 'rune']], blightnova: [['plNova'], ['flare', 'quake']] }],
 ];
 module.exports = async t => {
   const g = await player('Jobfx2', newRoom(), { zone: 'meadow', server: 'http://127.0.0.1:9' });
