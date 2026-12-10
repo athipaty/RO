@@ -15,6 +15,7 @@ const JOBS = [
   ['runesmith', { emberwave: [['rsRoll', 'rsCracks'], ['quake', 'motes']], elementalavatar: [['rsSigil', 'rsOrbs'], ['halo', 'vortex', 'rune', 'spikes']] }],
   ['coinbreaker', { coinstrike: [['cbFlip'], ['reticle', 'motes']], cartcrash: [['cbCart'], ['crescent', 'quake', 'icicles']], jackpot: [['cbReels'], ['reticle', 'chain']], bigdeal: [['cbScroll'], ['crescent', 'halo']] }],
   ['nightblade', { mortalcut: [['nbCut'], ['crescent', 'spikes', 'reticle']], killingintent: [['nbIntent'], ['vortex', 'motes']], fanofblades: [['nbFan'], ['streak']], shadowdouble: [['nbDouble'], ['rune', 'vortex']] }],
+  ['venomancer', { miasma: [['vmCloud'], ['vortex', 'quake']], venomcoat: [['vmCoat'], ['dome', 'rune']], plagueburst: [['vmBurst'], ['flare', 'icicles']] }],
 ];
 module.exports = async t => {
   const g = await player('Jobfx2', newRoom(), { zone: 'meadow', server: 'http://127.0.0.1:9' });
