@@ -1,9 +1,15 @@
-/* idea: the Bulwark as a Bastion Knight */
-(function(){
-const K={fam:'bulwark2',body:'#eef1f6',sleeve:'#dfe4ec',steel:'#eef1f6',steel2:'#b4bcc8',steel3:'#8e96a4',red:'#a3242a',red2:'#741820',gold:'#e8c25a',gold2:'#b88a2a',belt:'#5a2a1e',pant:'#6a7280',boot:'#b4bcc8',tall:1};
-delete WARDEN_LOOKS.bulwark;OUTFITS.warden.bulwark=K;
-const cross=(cx,cy,s,col)=>{ctx.fillStyle=col;ctx.strokeStyle=K.gold;ctx.lineWidth=.8;ctx.beginPath();ctx.moveTo(cx-s*.3,cy-s);ctx.lineTo(cx+s*.3,cy-s);ctx.lineTo(cx+s*.3,cy-s*.3);ctx.lineTo(cx+s*.8,cy-s*.3);ctx.lineTo(cx+s*.8,cy+s*.3);ctx.lineTo(cx+s*.3,cy+s*.3);ctx.lineTo(cx+s*.3,cy+s*1.2);ctx.lineTo(cx-s*.3,cy+s*1.2);ctx.lineTo(cx-s*.3,cy+s*.3);ctx.lineTo(cx-s*.8,cy+s*.3);ctx.lineTo(cx-s*.8,cy-s*.3);ctx.lineTo(cx-s*.3,cy-s*.3);ctx.closePath();ctx.fill();ctx.stroke();};
-const _op=outfitPart;outfitPart=function(K,part,v){if(!K||K.fam!=='bulwark2')return _op.apply(this,arguments);
+"use strict";
+/* ================= the Bulwark as a Bastion Knight (v2.3.256, user approved) =================
+   Grows out of the Gatewatch Warden (js/wardengate.js) in the Bulwark's white-silver, red and gold: big layered
+   pauldrons on both shoulders edged in gold, a white-silver breastplate with a red cross outlined in gold, a red tabard
+   with gold trim over a layered plate skirt, a dark red cape with a gold hem, steel vambraces and gauntlets, steel greaves
+   with round gold knee cops. The tower shield is the equipped shield, drawn as before. The v2.0.6 look stays in
+   WARDEN_LOOKS as bulwark_v2. Drawn through outfitPart (js/outfits.js). */
+if(typeof WARDEN_LOOKS!=='undefined'&&WARDEN_LOOKS.bulwark){WARDEN_LOOKS.bulwark_v2=WARDEN_LOOKS.bulwark;delete WARDEN_LOOKS.bulwark;}
+const BULWARK_BASTION={fam:'bulwark2',body:'#eef1f6',sleeve:'#dfe4ec',steel:'#eef1f6',steel2:'#b4bcc8',steel3:'#8e96a4',red:'#a3242a',red2:'#741820',gold:'#e8c25a',gold2:'#b88a2a',belt:'#5a2a1e',pant:'#6a7280',boot:'#b4bcc8',tall:1};
+if(typeof OUTFITS!=='undefined'){OUTFITS.warden=OUTFITS.warden||{};OUTFITS.warden.bulwark=BULWARK_BASTION;}
+const bwCross=(cx,cy,s,col)=>{ctx.fillStyle=col;ctx.strokeStyle=BULWARK_BASTION.gold;ctx.lineWidth=.8;ctx.beginPath();ctx.moveTo(cx-s*.3,cy-s);ctx.lineTo(cx+s*.3,cy-s);ctx.lineTo(cx+s*.3,cy-s*.3);ctx.lineTo(cx+s*.8,cy-s*.3);ctx.lineTo(cx+s*.8,cy+s*.3);ctx.lineTo(cx+s*.3,cy+s*.3);ctx.lineTo(cx+s*.3,cy+s*1.2);ctx.lineTo(cx-s*.3,cy+s*1.2);ctx.lineTo(cx-s*.3,cy+s*.3);ctx.lineTo(cx-s*.8,cy+s*.3);ctx.lineTo(cx-s*.8,cy-s*.3);ctx.lineTo(cx-s*.3,cy-s*.3);ctx.closePath();ctx.fill();ctx.stroke();};
+if(typeof outfitPart==='function'){const _op=outfitPart;outfitPart=function(K,part,v){if(!K||K.fam!=='bulwark2')return _op.apply(this,arguments);
  const {x,by,f,bk,sway,OL,fs}=v;ctx.save();ctx.lineJoin='round';ctx.lineCap='round';
  try{
   if(part==='back'){
@@ -27,7 +33,7 @@ const _op=outfitPart;outfitPart=function(K,part,v){if(!K||K.fam!=='bulwark2')ret
     if(!bk){
       // breastplate with a gold rim and the red cross
       ctx.fillStyle=K.steel;ctx.strokeStyle=OL;ctx.lineWidth=1.3;ctx.beginPath();ctx.moveTo(x-7.2,by-14);ctx.quadraticCurveTo(x,by-11.6,x+7.2,by-14);ctx.lineTo(x+7.6,by-4);ctx.quadraticCurveTo(x,by-1.4,x-7.6,by-4);ctx.closePath();fs();
-            cross(x+f*.4,by-6.6,2.3,K.red);
+            bwCross(x+f*.4,by-6.6,2.3,K.red);
       // the red tabard hanging in front, gold trim
       ctx.fillStyle=K.red;ctx.strokeStyle=OL;ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(x-3.6,by-1);ctx.lineTo(x+3.6,by-1);ctx.lineTo(x+3.4+sway*.15,by+6.6);ctx.lineTo(x+sway*.15,by+5.4);ctx.lineTo(x-3.4+sway*.15,by+6.6);ctx.closePath();fs();
       ctx.strokeStyle=K.gold;ctx.lineWidth=.9;ctx.beginPath();ctx.moveTo(x-2.6,by);ctx.lineTo(x-2.5+sway*.15,by+5.2);ctx.moveTo(x+2.6,by);ctx.lineTo(x+2.5+sway*.15,by+5.2);ctx.stroke();}
@@ -35,5 +41,4 @@ const _op=outfitPart;outfitPart=function(K,part,v){if(!K||K.fam!=='bulwark2')ret
     // belt with a gold buckle
     ctx.strokeStyle=OL;ctx.lineWidth=3.2;ctx.beginPath();ctx.moveTo(x-8.4,by-1.8);ctx.lineTo(x+8.4,by-1.8);ctx.stroke();ctx.strokeStyle=K.belt;ctx.lineWidth=2;ctx.stroke();
     ctx.fillStyle=K.gold;ctx.strokeStyle=OL;ctx.lineWidth=.8;ctx.beginPath();ctx.roundRect(x-1.8,by-3.3,3.6,3,.6);fs();}
- }catch(e){}finally{ctx.restore();ctx.lineWidth=1.5;ctx.strokeStyle=OL;}};
-})();
+ }catch(e){}finally{ctx.restore();ctx.lineWidth=1.5;ctx.strokeStyle=OL;}};}
