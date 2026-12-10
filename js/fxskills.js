@@ -143,9 +143,9 @@ const SKILL_FX2={
   frostnova:l=>{if(typeof fnFx==='function'&&fnFx())return;fxF({k:'icicles',x:P.x,y:P.y,col:'#bfe6ff',r:110,n:16,dur:.9});fxF({k:'flare',x:P.x,y:P.y,col:'#8fd0f0',r:90,dur:.35,h:8});},
   arcstorm:(l,x,y)=>{if(typeof asFx==='function'&&asFx(x,y))return;for(let i=0;i<3;i++){const a1=Math.random()*6.28;fxF({k:'chain',x,y,pts:[{x:x+Math.cos(a1)*90,y:y+Math.sin(a1)*60,h:90},{x,y,h:20},{x:x-Math.cos(a1)*90,y:y-Math.sin(a1)*60,h:4}],col:'#c8b0ff',dur:.3,t0:now+i*.12});}
     fxF({k:'rune',x,y,col:'#c8b0ff',g:'ϟ',r:70,dur:.8});},
-  twinshot:(l,t)=>{fxF({k:'streak',x0:P.x,y0:P.y,x:t.x,y:t.y,col:'#9fe08a',w:5,dur:.2});fxF({k:'streak',x0:P.x,y0:P.y+6,x:t.x,y:t.y,col:'#9fe08a',w:5,dur:.2,t0:now+.11});},
-  arrowrain:(l,x,y)=>{fxF({k:'rune',x,y,col:'#d8e070',g:'⇊',r:100,dur:.8});fxF({k:'icicles',x,y,col:'#d8c890',r:100,n:14,tall:.6,dur:.8,t0:now+.25});},
-  hawkeye:l=>{fxF({k:'halo',x:P.x,y:P.y,o:P,col:'#e0c070',dur:1.4});fxF({k:'reticle',x:P.x,y:P.y,col:'#e0c070',dur:.5,h:24});},
+  twinshot:(l,t)=>{if(typeof rgTwinShot==='function'&&rgTwinShot(t))return;fxF({k:'streak',x0:P.x,y0:P.y,x:t.x,y:t.y,col:'#9fe08a',w:5,dur:.2});fxF({k:'streak',x0:P.x,y0:P.y+6,x:t.x,y:t.y,col:'#9fe08a',w:5,dur:.2,t0:now+.11});},
+  arrowrain:(l,x,y)=>{if(typeof rgArrowRain==='function'&&rgArrowRain(x,y))return;fxF({k:'rune',x,y,col:'#d8e070',g:'⇊',r:100,dur:.8});fxF({k:'icicles',x,y,col:'#d8c890',r:100,n:14,tall:.6,dur:.8,t0:now+.25});},
+  hawkeye:l=>{if(typeof rgHawkEye==='function'&&rgHawkEye())return;fxF({k:'halo',x:P.x,y:P.y,o:P,col:'#e0c070',dur:1.4});fxF({k:'reticle',x:P.x,y:P.y,col:'#e0c070',dur:.5,h:24});},
   smite:(l,t)=>{fxF({k:'beam',x:t.x,y:t.y,col:'#fff0a0',w:18,dur:.45});fxF({k:'flare',x:t.x,y:t.y,col:'#fff0a0',r:34,dur:.3,h:fxSz(t)});},
   mend:l=>{fxF({k:'motes',x:P.x,y:P.y,o:P,col:'#7fd38a',col2:'#e0ffe8',shape:'petal',n:14,r:28,dur:1.1});fxF({k:'rune',x:P.x,y:P.y,o:P,col:'#7fd38a',g:'+',r:28,dur:.9});},
   blessing:l=>{fxF({k:'halo',x:P.x,y:P.y,o:P,col:'#f0e0a0',dur:1.6});fxF({k:'motes',x:P.x,y:P.y,o:P,col:'#fff0a0',shape:'star',n:14,r:30,dur:1.3});fxF({k:'beam',x:P.x,y:P.y,col:'#fff6d0',w:24,dur:.5});},
