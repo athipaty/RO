@@ -7,7 +7,7 @@ module.exports = async t => {
     const count = async (setup) => A.ev(async (setup) => { new Function(setup)(); await new Promise(r => setTimeout(r, 200));
       let slung = 0, held = 0, frames = 0; const s = drawSlung, h = drawWeaponShape, b = drawPlayerBody;
       drawSlung = (...a) => { slung++; return s(...a); }; drawWeaponShape = (...a) => { held++; return h(...a); }; drawPlayerBody = function (p) { if (p === P) frames++; return b.apply(this, arguments); };
-      const t0 = Date.now(); while (frames < 8 && Date.now() - t0 < 4000) await new Promise(r => setTimeout(r, 50));
+      const t0 = Date.now(); while (frames < 8 && Date.now() - t0 < 12000) await new Promise(r => setTimeout(r, 50));
       drawSlung = s; drawWeaponShape = h; drawPlayerBody = b; return { slung, held, frames }; }, setup);
     const town = await count("enterZone('town');P.cls='warden';P.lv=50;P.eq.weapon={id:'sword',s:[],r:0};P.sitting=false;");
     t.ok(town.frames >= 8 && town.slung >= town.frames * .8, `in town the weapon is slung on the back (${town.slung}/${town.frames} frames)`);

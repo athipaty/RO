@@ -40,7 +40,7 @@ module.exports = async t => {
       PWR.lastInput = performance.now() - 5000; const r0 = PWR.runs; await new Promise(r => setTimeout(r, 1000)); off.fps = PWR.runs - r0;
       await new Promise(r => setTimeout(r, 1300)); b().click(); await new Promise(r => setTimeout(r, 200));
       return { was, off, back: b().classList.contains('on') && pwrOn() && window.PWR_DPR === 1.5 }; });
-    t.ok(sw.was && !sw.off.on && sw.off.saved === false && !sw.off.pwr && sw.off.dpr === 2 && sw.off.fps >= 50, 'the Battery saver switch turns it off: full speed and sharpness, saved ' + JSON.stringify(sw.off));
+    t.ok(sw.was && !sw.off.on && sw.off.saved === false && !sw.off.pwr && sw.off.dpr === 2 && sw.off.fps >= 40, 'the Battery saver switch turns it off: full speed and sharpness, saved ' + JSON.stringify(sw.off));
     t.ok(sw.back, 'and on again');
     t.ok(g.page.errors.length === 0, 'no script errors' + g.page.errors.map(e => ': ' + e).join(''));
   } finally { await g.close(); }

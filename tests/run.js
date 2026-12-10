@@ -45,9 +45,10 @@ if (part) { const [k, n] = part.split('/').map(Number); if (k >= 1 && n >= k) { 
 const freeMB = () => Math.round(os.freemem() / 1048576);
 function waitForMemory() { const need = 900; let waited = 0;
   while (freeMB() < need && waited < 120) { if (waited === 0) console.log(`   (waiting: only ${freeMB()} MB free)`); spawnSync(process.execPath, ['-e', 'setTimeout(()=>{},5000)']); waited += 5; } }
-// close headless test browsers left running (Windows; elsewhere the browser dies with its process)
+// close headless test browsers left running (a crashed or timed-out test can leave one behind, and on a small machine
+// a few of them eat the CPU the next tests need for their frames). Only puppeteer's own throwaway profiles are matched.
 function sweepBrowsers() {
-  if (process.platform !== 'win32') return;
+  if (process.platform !== 'win32') { try { execSync('pkill -f "[p]uppeteer_dev_chrome_profile"', { stdio: 'ignore' }); } catch (e) {} return; }
   try { execSync('powershell -NoProfile -Command "Get-CimInstance Win32_Process -Filter \\"Name=\'msedge.exe\' or Name=\'chrome.exe\'\\" | Where-Object { $_.CommandLine -match \'--headless\' -and $_.CommandLine -match \'puppeteer\' } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }"', { stdio: 'ignore', timeout: 20000 }); } catch (e) {}
 }
 function runFile(f) {
