@@ -22,7 +22,7 @@ if(typeof outfitPart==='function'){const _op=outfitPart;outfitPart=function(K,pa
     ctx.save();ctx.translate(sx,sy);ctx.rotate(ang);ctx.fillStyle=K.leather;ctx.strokeStyle=OL;ctx.lineWidth=1;ctx.beginPath();ctx.roundRect(L*.55,-3.2,L*.36,6.4,1.6);fs();
     ctx.strokeStyle=K.bronze;ctx.lineWidth=1;for(const d of [.64,.8]){ctx.beginPath();ctx.moveTo(L*d,-3);ctx.lineTo(L*d,3);ctx.stroke();}ctx.restore();
     // the big rounded pauldron on the shield side, a small one on the sword side
-    const big=k===-f||bk,r=big?6.4:4.4,px=sx+(sx-x>0?1:-1)*(big?2.4:1.2),py=sy+(big?2.6:1.8);ctx.fillStyle=K.steel;ctx.strokeStyle=OL;ctx.lineWidth=1.3;ctx.beginPath();ctx.ellipse(px,py,r,r*.8,0,Math.PI*.95,Math.PI*2.05);ctx.closePath();fs();
+    const big=k===-f,r=big?6.4:4.4,px=sx+(sx-x>0?1:-1)*(big?2.4:1.2),py=sy+(big?2.6:1.8);ctx.fillStyle=K.steel;ctx.strokeStyle=OL;ctx.lineWidth=1.3;ctx.beginPath();ctx.ellipse(px,py,r,r*.8,0,Math.PI*.95,Math.PI*2.05);ctx.closePath();fs();
     if(big){ctx.fillStyle=K.steel2;ctx.beginPath();ctx.ellipse(px,py+.4,r*.95,r*.42,0,0,Math.PI);fs();ctx.fillStyle=K.bronze;ctx.beginPath();ctx.arc(px,py-2,1.2,0,7);ctx.fill();}}
   else if(part==='torso'){
     // quilted gambeson below the breastplate

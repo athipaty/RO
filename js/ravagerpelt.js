@@ -17,7 +17,7 @@ if(typeof outfitPart==='function'){const _op=outfitPart;outfitPart=function(K,pa
     // leg wraps and an iron-capped boot cuff
     ctx.strokeStyle=K.wrap;ctx.lineWidth=1.2;for(const d of [0,2.2]){ctx.beginPath();ctx.moveTo(fx-2.8,ky+d);ctx.lineTo(fx+2.8,ky+d+1.2);ctx.stroke();}
     ctx.fillStyle=K.iron;ctx.strokeStyle=OL;ctx.lineWidth=1;ctx.beginPath();ctx.roundRect(fx-3.4,fy-5.6,6.8,2.6,1);fs();}
-  else if(part==='arm'){const {sx,sy,hx,hy2,k}=v,ang=Math.atan2(hy2-sy,hx-sx),L=Math.hypot(hx-sx,hy2-sy),o=sx-x>0?1:-1,weapon=k===f&&!bk;
+  else if(part==='arm'){const {sx,sy,hx,hy2,k}=v,ang=Math.atan2(hy2-sy,hx-sx),L=Math.hypot(hx-sx,hy2-sy),o=sx-x>0?1:-1,weapon=k===f;
     // bare arms: cloth wraps on the upper arm, a studded iron bracer, a leather glove
     ctx.save();ctx.translate(sx,sy);ctx.rotate(ang);ctx.strokeStyle=K.wrap;ctx.lineWidth=1.3;for(const d of [.2,.3]){ctx.beginPath();ctx.moveTo(L*d-.8,-2.6);ctx.lineTo(L*d+.8,2.6);ctx.stroke();}
     ctx.fillStyle=K.iron;ctx.strokeStyle=OL;ctx.lineWidth=1;ctx.beginPath();ctx.roundRect(L*.52,-3.4,L*.36,6.8,1.4);fs();
