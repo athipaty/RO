@@ -287,6 +287,13 @@ setInterval(()=>{try{if(!P||P.dead||!Array.isArray(P.inv))return;let g=0,n=0;for
   if(it&&it.rcLearn){const k=e.n||1;g+=(typeof sellValue==='function'?sellValue(e.id):Math.floor(it.price/2))*k;n+=k;takeItem(e.id,k);}}
   if(n){P.gold+=g;addLog(rcT(`Map Sets no longer need recipes: Brannoc bought your ${n} old recipe scroll${n>1?'s':''} for ${fmt(g)} gold.`,`ชุดประจำแผนที่ไม่ต้องใช้สูตรแล้ว บรานน็อครับซื้อม้วนสูตรเก่า ${n} ม้วนของคุณ ${fmt(g)} gold`),'l-rare');
     if(typeof save==='function')save();if(typeof refreshPanel==='function')refreshPanel();}}catch(e){}},1000);
+// (v2.3.206, user request) and the ones in storage too: taken out and paid for the same way (saved with the storage)
+setInterval(()=>{try{if(!P||P.dead||!Array.isArray(P.storage)||typeof storageApply!=='function'||CS.busy||CS.oldSt)return;
+  const old=P.storage.filter(e=>e&&ITEMS[e.id]&&ITEMS[e.id].rcLearn);if(!old.length)return;
+  let g=0,n=0;for(const e of old){const k=e.n||1;g+=(typeof sellValue==='function'?sellValue(e.id):Math.floor(ITEMS[e.id].price/2))*k;n+=k;}
+  const next=P.storage.filter(e=>!old.includes(e)).map(x=>({...x}));
+  storageApply(next,()=>{P.gold+=g;},()=>{P.gold-=g;});
+  addLog(rcT(`Map Sets no longer need recipes: Brannoc bought the ${n} old recipe scroll${n>1?'s':''} in your storage for ${fmt(g)} gold.`,`ชุดประจำแผนที่ไม่ต้องใช้สูตรแล้ว บรานน็อครับซื้อม้วนสูตรเก่า ${n} ม้วนในคลังของคุณ ${fmt(g)} gold`),'l-rare');}catch(e){}},1500);
 
 /* ---- the set on the item's card ---- */
 {const _idRC=itemDesc;itemDesc=function(e){const d=_idRC.apply(this,arguments),it=e&&ITEMS[e.id],s=it&&it.rcSet&&RC_SETS.find(x=>x.id===it.rcSet);

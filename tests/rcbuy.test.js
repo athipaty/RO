@@ -24,12 +24,16 @@ module.exports = async t => {
       // an old scroll in the bag is taken away and paid for
       const g1 = P.gold, val = sellValue('rcp_rc_woods_s') * 2; giveItem('rcp_rc_woods_s', 2); await sleep(1500);
       out.sold = [!P.inv.some(e => e.id === 'rcp_rc_woods_s'), P.gold - g1, val];
+      // and the ones in storage (v2.3.207)
+      const g2 = P.gold, v2 = sellValue('rcp_rc_woods_a') * 3; P.storage = [...P.storage, { id: 'rcp_rc_woods_a', n: 3 }, { id: 'red', n: 2 }]; await sleep(2000);
+      out.stor = [!P.storage.some(e => e.id === 'rcp_rc_woods_a'), P.storage.some(e => e.id === 'red'), P.gold - g2, v2];
       return out; });
     t.ok(r.noScroll, 'no recipe scrolls drop from monsters');
     t.ok(r.noBuy, 'no "Buy recipe" buttons or recipe text in Map Sets');
     t.ok(r.forgeBtn && r.forgeAll, 'every set has a Forge button with no recipe');
     t.ok(r.forged, 'a piece forges from its materials alone');
     t.ok(r.sold[0] && r.sold[1] === r.sold[2], `old scrolls in the bag are bought back (+${r.sold[1]} gold)`);
+    t.ok(r.stor[0] && r.stor[1] && r.stor[2] === r.stor[3], `old scrolls in storage are taken out and paid for, other items stay (+${r.stor[2]} gold)`);
     t.ok(!A.page.errors.length, 'no script errors ' + A.page.errors.join(' | '));
   } finally { await A.close(); }
 };
