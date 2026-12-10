@@ -93,7 +93,7 @@ const SKILL_FX={
   holystrike:(l,t)=>{if(typeof clHolyStrike==='function'&&clHolyStrike(t))return;fxF({k:'rune',x:t.x,y:t.y,col:'#fff0a0',g:'✚',r:26,dur:.8});fxF({k:'crescent',x:t.x,y:t.y,ang:2.4,r:28,col:'#fff6c0',dur:.3,h:fxSz(t)});},
   renew:l=>{fxF({k:'motes',x:P.x,y:P.y,o:P,col:'#ffb0d0',col2:'#9ff0b0',shape:'petal',n:20,r:36,dur:1.8});fxF({k:'flare',x:P.x,y:P.y,col:'#9ff0b0',r:40,dur:.5,h:20});},
   shieldcharge:(l,t)=>{if(typeof scImpact==='function')return scImpact(l,t); /* (v2.3.214) its own effect, js/shieldfx.js */fxF({k:'streak',x0:P.x,y0:P.y,x:t.x,y:t.y,col:'#c8d0dc',w:10,dur:.25});fxF({k:'flare',x:t.x,y:t.y,col:'#e8eef8',r:34,dur:.3,h:fxSz(t)});fxF({k:'quake',x:t.x,y:t.y,r:40,col:'#6a7480',dur:.5});},
-  rampage:l=>{for(let i=0;i<4;i++)fxF({k:'claws',x:P.x+Math.cos(i*1.57+.4)*40,y:P.y+Math.sin(i*1.57+.4)*22,ang:i*1.57+1.2,r:34,col:'#ff5a3a',dur:.35,t0:now+i*.05});fxF({k:'flare',x:P.x,y:P.y,col:'#ff4a2a',r:60,dur:.35,h:16});},
+  rampage:l=>{if(typeof rvRampage==='function'&&rvRampage())return;for(let i=0;i<4;i++)fxF({k:'claws',x:P.x+Math.cos(i*1.57+.4)*40,y:P.y+Math.sin(i*1.57+.4)*22,ang:i*1.57+1.2,r:34,col:'#ff5a3a',dur:.35,t0:now+i*.05});fxF({k:'flare',x:P.x,y:P.y,col:'#ff4a2a',r:60,dur:.35,h:16});},
   chainlightning:(l,t)=>{const pts=[{x:P.x,y:P.y,h:22},{x:t.x,y:t.y,h:fxSz(t)}];
     mobs.filter(m=>m!==t&&!m.dead&&Math.hypot(m.x-t.x,m.y-t.y)<=120).sort((a,b)=>Math.hypot(a.x-t.x,a.y-t.y)-Math.hypot(b.x-t.x,b.y-t.y)).slice(0,1+Math.floor(l/3)).forEach(m=>pts.push({x:m.x,y:m.y,h:fxSz(m)}));
     fxF({k:'chain',x:t.x,y:t.y,pts,col:'#b8a8ff',dur:.5});},
@@ -152,8 +152,8 @@ const SKILL_FX2={
   shieldbash:(l,t)=>{fxF({k:'flare',x:t.x,y:t.y,col:'#e8eef8',r:40,dur:.3,h:fxSz(t)});fxF({k:'quake',x:t.x,y:t.y,r:40,col:'#6a7480',glow:'#c8d0dc',dur:.5});},
   bastion:l=>{fxF({k:'dome',x:P.x,y:P.y,o:P,col:'#c8ccd4',r:40,dur:1.5});fxF({k:'quake',x:P.x,y:P.y,r:50,col:'#6a7480',glow:'#c8ccd4',dur:.6});},
   warcry:l=>{if(typeof buWarCry==='function'&&buWarCry())return;fxF({k:'flare',x:P.x,y:P.y,col:'#ff5a3a',r:130,dur:.45,h:20});fxF({k:'rune',x:P.x,y:P.y,o:P,col:'#e8c25a',g:'!',r:50,dur:1});},
-  rendingblow:(l,t)=>{fxF({k:'claws',x:t.x,y:t.y,ang:.9,r:38,col:'#d0503a',dur:.35,h:fxSz(t)});fxF({k:'crescent',x:t.x,y:t.y,ang:-1,r:30,col:'#8a1a10',dur:.3,h:fxSz(t)});},
-  frenzy:l=>{fxF({k:'halo',x:P.x,y:P.y,o:P,col:'#ff5a3a',dur:1.4});fxF({k:'motes',x:P.x,y:P.y,o:P,col:'#ff7a4a',col2:'#ffd0a0',n:16,r:26,dur:1.2});fxF({k:'flare',x:P.x,y:P.y,col:'#ff4a2a',r:60,dur:.4,h:20});},
+  rendingblow:(l,t)=>{if(typeof rvRendingBlow==='function'&&rvRendingBlow(t))return;fxF({k:'claws',x:t.x,y:t.y,ang:.9,r:38,col:'#d0503a',dur:.35,h:fxSz(t)});fxF({k:'crescent',x:t.x,y:t.y,ang:-1,r:30,col:'#8a1a10',dur:.3,h:fxSz(t)});},
+  frenzy:l=>{if(typeof rvFrenzy==='function'&&rvFrenzy())return;fxF({k:'halo',x:P.x,y:P.y,o:P,col:'#ff5a3a',dur:1.4});fxF({k:'motes',x:P.x,y:P.y,o:P,col:'#ff7a4a',col2:'#ffd0a0',n:16,r:26,dur:1.2});fxF({k:'flare',x:P.x,y:P.y,col:'#ff4a2a',r:60,dur:.4,h:20});},
   earthshatter:l=>{fxF({k:'quake',x:P.x,y:P.y,r:110,col:'#5a3a1a',dur:.9});fxF({k:'icicles',x:P.x,y:P.y,col:'#a07a4a',r:100,n:14,dur:.8,t0:now+.1});},
   glaciallance:(l,t)=>{fxF({k:'streak',x0:P.x,y0:P.y,x:t.x,y:t.y,col:'#9fe0ff',w:9,dur:.3});fxF({k:'icicles',x:t.x,y:t.y,col:'#cfeeff',r:26,n:8,tall:1.4,dur:.8,t0:now+.2});},
   cinderfall:(l,x,y)=>{for(let i=0;i<fxN(5);i++)fxF({k:'meteor',x:x+rnd(-80,80),y:y+rnd(-50,50),col:'#ff6a2a',size:7,r:36,dur:.7,t0:now+i*.1});},

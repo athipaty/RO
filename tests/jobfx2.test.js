@@ -3,6 +3,7 @@
 const { player, newRoom, wait } = require('./helpers');
 const JOBS = [
   ['bulwark', { ironbody: [['buPlates', 'buStomp'], []], warcry: [['buRoar', 'buDust', 'buTaunt'], ['flare', 'rune']] }],
+  ['ravager', { rendingblow: [['rvTears'], ['claws', 'slash']], frenzy: [['rvAura', 'rvBeat'], ['halo']], rampage: [['rvStorm'], ['claws']] }],
 ];
 module.exports = async t => {
   const g = await player('Jobfx2', newRoom(), { zone: 'meadow', server: 'http://127.0.0.1:9' });
