@@ -50,6 +50,25 @@ function pendBarHtml(){
   if(!panel.hidden&&(live||keep)&&!panel.querySelector('.pendbar')){const h2=panel.querySelector('h2');
     if(h2)h2.insertAdjacentHTML('afterend',pendBarHtml());else panel.insertAdjacentHTML('afterbegin',pendBarHtml());}}catch(e){}return r;};}
 
+/* (v2.3.201) The window is centred on screen, so when a skill card grows a little after Learn (or a row changes), the
+   whole window slid up a few pixels. On a computer the Stats and Skills windows now keep the top edge they opened with,
+   and grow downwards instead. */
+const PIN={kind:null};
+const pinDragged=k=>typeof winPos!=='undefined'&&!!(k&&winPos[k]);
+function pinUnset(){const k=PIN.kind;PIN.kind=null;if(!panel)return;panel.style.maxHeight='';
+  if(!pinDragged(k)){panel.style.left=panel.style.top=panel.style.transform='';}} // a dragged window keeps its spot (js/drag.js)
+function pinPanel(){if(!pendDesk()||panel.hidden||!PEND_KEEP.includes(panelKind)){if(PIN.kind)pinUnset();return;}
+  if(PIN.kind===panelKind&&panel.style.transform==='none')return; // already held by its top-left corner
+  if(PIN.kind&&PIN.kind!==panelKind)pinUnset();
+  const r=panel.getBoundingClientRect();if(!r.height)return;const top=Math.max(8,Math.round(r.top));
+  PIN.kind=panelKind;panel.style.transform='none';panel.style.left=Math.round(r.left)+'px';panel.style.top=top+'px';
+  panel.style.maxHeight=Math.max(240,Math.min(620,innerHeight-top-12))+'px';}
+{const _rpPin=refreshPanel;refreshPanel=function(){const r=_rpPin.apply(this,arguments);try{pinPanel();}catch(e){}return r;};}
+// after js/drag.js has placed the window (it wraps openPanel later), hold it where it landed
+{const _opPin=openPanel;openPanel=function(kind){if(PIN.kind&&kind!==PIN.kind)pinUnset();const r=_opPin.apply(this,arguments);setTimeout(()=>{try{pinPanel();}catch(e){}},0);return r;};}
+{const _cpPin=closePanel;closePanel=function(){const r=_cpPin.apply(this,arguments);try{pinUnset();}catch(e){}return r;};}
+addEventListener('resize',()=>{try{if(PIN.kind){pinUnset();setTimeout(()=>{try{pinPanel();}catch(e){}},0);}}catch(e){}});
+
 (()=>{const st=document.createElement('style');st.textContent=`
 .pendbar{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;margin:6px 0 8px;padding:7px 10px;border:1px solid #e8c25a;border-radius:8px;background:#2a2412;color:#f4e6c4;font-size:13px}
 .pendtx{flex:1 1 160px;min-width:0}.pendbt{display:flex;gap:6px}
