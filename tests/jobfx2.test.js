@@ -11,6 +11,7 @@ const JOBS = [
   ['wildstalker', { toxicfang: [['wsFangs'], ['claws', 'spikes', 'motes']], eaglecall: [['wsEagle', 'wsFeathers', 'wsCrest'], ['halo', 'motes']] }],
   ['falconer', { falconstrike: [['fcStoop'], ['claws', 'streak']], falcondive: [['fcPlunge'], ['streak', 'quake']] }],
   ['templar', { crusade: [['tpSmash', 'tpStamp'], ['crescent', 'rune', 'slash', 'pillar']], holyaegis: [['tpAegis'], ['dome', 'halo']], judgment: [['tpBurst', 'tpSpear'], ['beam', 'quake', 'pillar']] }],
+  ['oracle', { sanctuary: [['orCircle', 'orRibbon'], ['rune', 'motes']], radiance: [['orSun', 'orPour'], ['beam', 'rune', 'pillar']], divinegrace: [['orStar', 'orCirclet'], ['halo', 'motes']] }],
 ];
 module.exports = async t => {
   const g = await player('Jobfx2', newRoom(), { zone: 'meadow', server: 'http://127.0.0.1:9' });
