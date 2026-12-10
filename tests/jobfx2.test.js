@@ -1,0 +1,31 @@
+// v2.3.225+: second and master job skills get their own look and sound, one job at a time.
+// Each row: the job, and for each skill the new effect kinds it must show and the old ones it must not.
+const { player, newRoom, wait } = require('./helpers');
+const JOBS = [
+  ['bulwark', { ironbody: [['buPlates', 'buStomp'], []], warcry: [['buRoar', 'buDust', 'buTaunt'], ['flare', 'rune']] }],
+];
+module.exports = async t => {
+  const g = await player('Jobfx2', newRoom(), { zone: 'meadow', server: 'http://127.0.0.1:9' });
+  try {
+    await wait(1200);
+    const r = await g.ev(async (JOBS) => { const w = ms => new Promise(r => setTimeout(r, ms)); achCheck = () => {}; audioInit(); AU.sfx = true; const out = {};
+      let chime = 0, snd = 0; const _t = tone, _n = noise; tone = function (o) { snd++; if (o.f === 392 && o.type === 'triangle' && !o.t) chime++; return _t.apply(this, arguments); }; noise = function () { snd++; return _n.apply(this, arguments); };
+      const M = mobs.find(x => !x.dead); const kinds = new Set();
+      for (const [cls, skills] of JOBS) { P.cls = cls; P.lv = 99;
+        for (const id in skills) { for (const k of skills[id][0]) kinds.add(k);
+          P.skills[id] = 5; S = computeStats(); S.cast = 100; P.sp = S.maxsp; P.hp = S.maxhp - 50; P.x = Z.spawn.x; P.y = Z.spawn.y; P.path = []; MV.jump = null;
+          const m = M; if (!mobs.includes(m)) mobs.push(m); m.dead = false; m.dying = false; m.x = P.x + 40; m.y = P.y; m.hp = m.d.hp * 5000; m.d = { ...m.d, spd: 0 }; P.target = m;
+          const old = new Set(fx); chime = 0; snd = 0; lastSfx.skill = -9; P.cd = {}; P.casting = null; useSkill(id);
+          { const t0 = performance.now(); while (!fx.some(f => !old.has(f) && skills[id][0].includes(f.k)) && performance.now() - t0 < 1500) await w(20); }
+          await w(40); out[cls + '.' + id] = { kinds: [...new Set(fx.filter(f => !old.has(f)).map(f => f.k))], chime, snd }; await w(1300); } }
+      tone = _t; noise = _n;
+      out.errs = []; for (const lite of [false, true]) { window.LITE = lite; for (const k of kinds) for (const a of [0, .1, .3, .5, .7, .9, 1]) {
+        try { ctx.save(); FXK[k]({ x: 0, y: 0, x0: -40, y0: 10, h: 14, r: 80, w: 20, dir: -1, ang: .7, seed: 4 }, a); } catch (e) { out.errs.push(k + ': ' + e.message); } finally { ctx.restore(); } } }
+      window.LITE = false; return out; }, JOBS);
+    for (const [cls, skills] of JOBS) for (const id in skills) { const o = r[cls + '.' + id], [want, gone] = skills[id];
+      t.ok(want.every(k => o.kinds.includes(k)) && !gone.some(k => o.kinds.includes(k)), `${cls}: ${id} shows its new effect ` + o.kinds);
+      t.ok(o.chime === 0 && o.snd >= 4, `${cls}: ${id} plays its own sound ` + JSON.stringify({ chime: o.chime, snd: o.snd })); }
+    t.ok(r.errs.length === 0, 'every piece draws without errors, Lite mode too ' + r.errs.join('; '));
+    t.ok(g.page.errors.length === 0, 'no script errors' + g.page.errors.map(e => ': ' + e).join(''));
+  } finally { await g.close(); }
+};
