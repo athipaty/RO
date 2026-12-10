@@ -24,6 +24,8 @@ const JOBS = [
   ['tempestsage', { thunderlance: [['tsStrike'], ['chain', 'pillar']], meteor: [['tsMeteor'], ['meteor', 'quake', 'beam', 'killburst']], tempest: [['tsStorm'], ['vortex', 'chain', 'nova', 'bolt']], timestop: [['tsClock'], ['rune', 'flare']] }],
   ['voidcaller', { lifedrain: [['vcRibbon'], ['streak', 'motes']], voidrift: [['vcTear'], ['vortex', 'rune', 'nova']] }],
   ['deadeye', { headshot: [['deSight', 'dePin'], ['reticle', 'streak', 'critburst']], arrowstorm: [['deRain'], ['meteor', 'rune', 'arrowfall']], horizonshot: [['deSun', 'deFlare'], ['reticle', 'streak', 'critburst']] }],
+  ['dawnknight', { dawnbreaker: [['dkDawn'], ['beam', 'quake', 'ring', 'pillar']], solarjudgment: [['dkSolar'], ['beam', 'rune', 'pillar']], lastbreath: [['dkBreath'], ['halo', 'beam', 'quake', 'pillar', 'ring']] }],
+  ['starseer', { starfall: [['ssFall'], ['meteor', 'pillar', 'ring']], resurgence: [['ssSpring'], ['beam', 'motes', 'heal']], constellation: [['ssMap'], ['motes', 'rune', 'beam', 'ring']], revive: [['ssRise'], ['motes', 'ring']] }],
   ['skywarden', { talonstorm: [['swTalons'], ['vortex', 'claws']], skydominion: [['swCrest'], ['halo', 'motes', 'ring']], skyfall: [['swPlunge'], ['reticle', 'quake', 'flare']] }],
 ];
 module.exports = async t => {
@@ -37,7 +39,7 @@ module.exports = async t => {
         for (const id in skills) { for (const k of skills[id][0]) kinds.add(k);
           P.skills[id] = 5; S = computeStats(); S.cast = 100; P.sp = S.maxsp; P.hp = S.maxhp - 50; P.x = Z.spawn.x; P.y = Z.spawn.y; P.path = []; MV.jump = null;
           const m = M; if (!mobs.includes(m)) mobs.push(m); m.dead = false; m.dying = false; m.x = P.x + 40; m.y = P.y; m.hp = m.d.hp * 5000; m.d = { ...m.d, spd: 0 }; P.target = m;
-          const old = new Set(fx); chime = 0; snd = 0; lastSfx.skill = -9; P.cd = {}; P.casting = null; useSkill(id); if (typeof AIM !== 'undefined' && AIM && AIM.id === id) aimCast({ x: m.x, y: m.y });
+          const old = new Set(fx); chime = 0; snd = 0; lastSfx.skill = -9; P.cd = {}; P.casting = null; if (typeof CHI !== 'undefined') { CHI.n = CHI_MAX; CHI.t = now; } useSkill(id); if (typeof AIM !== 'undefined' && AIM && AIM.id === id) aimCast({ x: m.x, y: m.y });
           { const t0 = performance.now(); const seen = new Set(); while (!skills[id][0].every(k => seen.has(k)) && performance.now() - t0 < 1500) { for (const f of fx) if (!old.has(f)) seen.add(f.k); await w(20); }
           await w(40); for (const f of fx) if (!old.has(f)) seen.add(f.k); out[cls + '.' + id] = { kinds: [...seen], chime, snd }; } await w(1300); } }
       tone = _t; noise = _n; basicAttack = _ba;
