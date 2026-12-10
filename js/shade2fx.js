@@ -3,10 +3,10 @@
    Nightblade, Venomancer and Phantom (js/shade2.js): a signature effect for every skill, their outfit pieces,
    their finisher and cast circle, and how they sit. Loaded after js/fightstyle3.js. */
 const SKILL_FX_SH2={
-  mortalcut:(l,t)=>{fxF({k:'crescent',x:t.x,y:t.y,ang:.6,r:34,w:12,col:'#ff5a7a',dur:.28,h:fxSz(t)});fxF({k:'spikes',x:t.x,y:t.y,col:'#ffb0c0',dur:.3,h:fxSz(t),t0:now+.1});fxF({k:'reticle',x:t.x,y:t.y,col:'#ff5a7a',dur:.3,h:fxSz(t)});},
+  mortalcut:(l,t)=>{if(typeof nbMortalCut==='function'&&nbMortalCut(t))return; /* (v2.3.237) js/nightbladefx.js */fxF({k:'crescent',x:t.x,y:t.y,ang:.6,r:34,w:12,col:'#ff5a7a',dur:.28,h:fxSz(t)});fxF({k:'spikes',x:t.x,y:t.y,col:'#ffb0c0',dur:.3,h:fxSz(t),t0:now+.1});fxF({k:'reticle',x:t.x,y:t.y,col:'#ff5a7a',dur:.3,h:fxSz(t)});},
   shadowleap:(l,t)=>{fxF({k:'streak',x0:P.x,y0:P.y,x:t.x,y:t.y,col:'#c890a8',w:10,dur:.22});fxF({k:'crescent',x:t.x,y:t.y,ang:-2.2,r:28,col:'#ffd0e0',dur:.22,h:fxSz(t),t0:now+.15});fxF({k:'chain',x:t.x,y:t.y,pts:[{x:P.x,y:P.y,h:16},{x:t.x,y:t.y,h:fxSz(t)}],col:'#c890a8',dur:.25});},
-  killingintent:l=>{fxF({k:'vortex',x:P.x,y:P.y,o:P,col:'#ff5a7a',col2:'#2a1018',r:44,imp:true,dur:.7});fxF({k:'motes',x:P.x,y:P.y,o:P,col:'#ff7a8a',col2:'#2a1018',n:14,r:30,dur:1.1});fxF({k:'spikes',x:P.x,y:P.y,col:'#ff5a7a',dur:.4,h:20});},
-  fanofblades:l=>{for(let i=0;i<8;i++){const a=i*Math.PI/4;fxF({k:'streak',x0:P.x,y0:P.y,x:P.x+Math.cos(a)*100,y:P.y+Math.sin(a)*60,col:'#ffa0b0',w:5,dur:.25,t0:now+i*.02});}
+  killingintent:l=>{if(typeof nbKillingIntent==='function'&&nbKillingIntent())return; /* (v2.3.237) js/nightbladefx.js */fxF({k:'vortex',x:P.x,y:P.y,o:P,col:'#ff5a7a',col2:'#2a1018',r:44,imp:true,dur:.7});fxF({k:'motes',x:P.x,y:P.y,o:P,col:'#ff7a8a',col2:'#2a1018',n:14,r:30,dur:1.1});fxF({k:'spikes',x:P.x,y:P.y,col:'#ff5a7a',dur:.4,h:20});},
+  fanofblades:l=>{if(typeof nbFanOfBlades==='function'&&nbFanOfBlades())return; /* (v2.3.237) js/nightbladefx.js */for(let i=0;i<8;i++){const a=i*Math.PI/4;fxF({k:'streak',x0:P.x,y0:P.y,x:P.x+Math.cos(a)*100,y:P.y+Math.sin(a)*60,col:'#ffa0b0',w:5,dur:.25,t0:now+i*.02});}
     fxF({k:'crescent',x:P.x,y:P.y,ang:0,r:50,w:10,col:'#ffd0e0',dur:.3,h:10});fxF({k:'icicles',x:P.x,y:P.y,col:'#ffd0e0',r:100,n:10,dur:.5});},
   toxicfang:(l,t)=>{if(typeof wsToxicFang==='function'&&wsToxicFang(t))return; /* (v2.3.231) js/wildstalkerfx.js */fxF({k:'claws',x:t.x,y:t.y,ang:.4,r:26,col:'#9be35a',dur:.3,h:fxSz(t)});fxF({k:'motes',x:t.x,y:t.y,col:'#9be35a',col2:'#3a5a1a',n:10,r:22,dur:.9,t0:now+.1});fxF({k:'spikes',x:t.x,y:t.y,col:'#9be35a',dur:.3,h:fxSz(t)});},
   miasma:(l,x,y)=>{fxF({k:'vortex',x,y,col:'#7ac850',col2:'#2a4a1a',r:100,dur:1.2});fxF({k:'motes',x,y,col:'#9be35a',col2:'#5a7a2a',n:26,r:90,dur:3.6});fxF({k:'quake',x,y,r:100,col:'#2a4a1a',glow:'#9be35a',dur:.6});},
@@ -14,7 +14,7 @@ const SKILL_FX_SH2={
   plagueburst:(l,t)=>{fxF({k:'flare',x:t.x,y:t.y,col:'#d0ff70',r:80,dur:.4,h:fxSz(t)});fxF({k:'quake',x:t.x,y:t.y,r:80,col:'#3a5a1a',glow:'#d0ff70',dur:.6,t0:now+.1});fxF({k:'icicles',x:t.x,y:t.y,col:'#d0ff70',r:80,n:8,dur:.5});},
   phantomedge:(l,t)=>{fxF({k:'crescent',x:t.x-10,y:t.y,ang:.7,r:26,col:'#a8c8ff',dur:.2,h:fxSz(t)});fxF({k:'crescent',x:t.x+10,y:t.y,ang:-2.4,r:26,col:'#e0e8ff',dur:.2,h:fxSz(t),t0:now+.15});fxF({k:'halo',x:P.x,y:P.y,o:P,col:'#a8c8ff',dur:.5});},
   mirage:l=>{fxF({k:'halo',x:P.x,y:P.y,o:P,col:'#c8d8ff',dur:1.4});fxF({k:'motes',x:P.x,y:P.y,o:P,col:'#c8d8ff',col2:'#ffffff',shape:'star',n:12,r:32,dur:1.2});fxF({k:'dome',x:P.x,y:P.y,o:P,col:'#c8d8ff',r:30,dur:1});},
-  shadowdouble:l=>{fxF({k:'rune',x:P.x,y:P.y,o:P,col:'#8890c8',g:'⧉',r:40,dur:1.2});fxF({k:'vortex',x:P.x,y:P.y,o:P,col:'#8890c8',col2:'#1e1a28',r:36,dur:.6});fxF({k:'streak',x0:P.x-30,y0:P.y,x:P.x,y:P.y,col:'#8890c8',w:8,dur:.3});},
+  shadowdouble:l=>{if(typeof nbShadowDouble==='function'&&nbShadowDouble())return; /* (v2.3.237) js/nightbladefx.js */fxF({k:'rune',x:P.x,y:P.y,o:P,col:'#8890c8',g:'⧉',r:40,dur:1.2});fxF({k:'vortex',x:P.x,y:P.y,o:P,col:'#8890c8',col2:'#1e1a28',r:36,dur:.6});fxF({k:'streak',x0:P.x-30,y0:P.y,x:P.x,y:P.y,col:'#8890c8',w:8,dur:.3});},
   shadowwaltz:(l,t)=>{fxF({k:'chain',x:t.x,y:t.y,pts:[{x:P.x,y:P.y,h:20},{x:t.x,y:t.y,h:fxSz(t)}],col:'#9aa8ff',dur:.35});fxF({k:'motes',x:t.x,y:t.y,col:'#9aa8ff',col2:'#e0e8ff',n:12,r:40,dur:.8});fxF({k:'stampede',x:t.x,y:t.y,r:60,col:'#9aa8ff',dur:.6});},
 };
 if(typeof SKILL_FX!=='undefined')for(const id in SKILL_FX_SH2){const sk=SKILLS[id];if(!sk||!sk.run||SKILL_FX[id])continue;SKILL_FX[id]=SKILL_FX_SH2[id];const run=sk.run,fxf=SKILL_FX_SH2[id];

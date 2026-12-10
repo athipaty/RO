@@ -64,7 +64,7 @@ function sh2Poison(t,mult,n){for(let k=1;k<=n;k++)setTimeout(()=>{if(!liveFoe(t)
 // Venom Coat poisons and the Shadow Double copies normal attacks
 {const _baSh2=basicAttack;basicAttack=function(t){const r=_baSh2.apply(this,arguments);try{const on=id=>P.buffs[id]&&P.buffs[id].until>now;
   if(t&&!t.dead){const vc=P.skills.venomcoat||0;if(vc&&on('venomcoat')&&Math.random()*100<vc*4)sh2Poison(t,.4+vc*.06,3);
-    const sd=P.skills.shadowdouble||0;if(sd&&on('shadowdouble'))setTimeout(()=>{if(P&&liveFoe(t)){fx.push({k:'ring',x:t.x,y:t.y,r:20,col:'#8890c8',t0:now,dur:.3});dealPhys(t,.4+sd*.06);}},160);}}catch(e){}return r;};}
+    const sd=P.skills.shadowdouble||0;if(sd&&on('shadowdouble'))setTimeout(()=>{if(P&&liveFoe(t)){if(!(typeof nbDoubleHit==='function'&&nbDoubleHit(t)))fx.push({k:'ring',x:t.x,y:t.y,r:20,col:'#8890c8',t0:now,dur:.3});dealPhys(t,.4+sd*.06);}},160);}}catch(e){}return r;};}
 
 const SH2={
   nightblade:{base:'shade',name:'Nightblade',hp:1.15,sp:1.05,aspd:.7,col:'#2a2236',acc:'#ff5a7a',
