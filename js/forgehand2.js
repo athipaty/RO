@@ -108,9 +108,9 @@ TRIALS.forgehand={mob:'rimestalker',need:25,item:'fang',items:10,gold:5000,
   say:'Steel is tested in the cold. The Rimestalkers of Frostpeak Pass have hides like iron. Cut through them, and bring me their fangs.'};
 // ---- how they look and strike ----
 const SKILL_FX_FH2={
-  runecleave:(l,t)=>{fxF({k:'rune',x:t.x,y:t.y,col:'#ff8a3a',g:'ᚱ',r:24,dur:.5});fxF({k:'flare',x:t.x,y:t.y,col:'#ff7a2a',r:60,dur:.35,t0:now+.2,h:fxSz(t)});fxF({k:'spikes',x:t.x,y:t.y,col:'#ffb070',dur:.3,h:fxSz(t),t0:now+.2});},
+  runecleave:(l,t)=>{if(typeof rnRuneCleave==='function'&&rnRuneCleave(t))return;fxF({k:'rune',x:t.x,y:t.y,col:'#ff8a3a',g:'ᚱ',r:24,dur:.5});fxF({k:'flare',x:t.x,y:t.y,col:'#ff7a2a',r:60,dur:.35,t0:now+.2,h:fxSz(t)});fxF({k:'spikes',x:t.x,y:t.y,col:'#ffb070',dur:.3,h:fxSz(t),t0:now+.2});},
   emberwave:(l,x,y)=>{fxF({k:'quake',x,y,r:100,col:'#3a1a0a',glow:'#ff7a2a',dur:1.3});fxF({k:'motes',x,y,col:'#ffb04a',col2:'#ff3a1a',n:22,r:90,dur:1.4});},
-  hammerquake:l=>{fxF({k:'quake',x:P.x,y:P.y,r:110,col:'#3a2a1a',glow:'#c8a070',dur:.7});fxF({k:'icicles',x:P.x,y:P.y,col:'#c8a070',r:110,n:10,dur:.5});fxF({k:'halo',x:P.x,y:P.y,o:P,col:'#c8a070',dur:.6});},
+  hammerquake:l=>{if(typeof rnHammerQuake==='function'&&rnHammerQuake())return;fxF({k:'quake',x:P.x,y:P.y,r:110,col:'#3a2a1a',glow:'#c8a070',dur:.7});fxF({k:'icicles',x:P.x,y:P.y,col:'#c8a070',r:110,n:10,dur:.5});fxF({k:'halo',x:P.x,y:P.y,o:P,col:'#c8a070',dur:.6});},
   temperedge:l=>{fxF({k:'rune',x:P.x,y:P.y,o:P,col:'#ffd08a',g:'◇',r:30,dur:.9});fxF({k:'spikes',x:P.x,y:P.y,col:'#ff8a3a',dur:.35,h:18});},
   coinstrike:(l,t)=>{fxF({k:'motes',x:t.x,y:t.y,col:'#ffe68a',col2:'#e8b030',shape:'star',n:10,r:24,dur:.6});fxF({k:'flare',x:t.x,y:t.y,col:'#ffd84a',r:34,dur:.25,h:fxSz(t)});fxF({k:'reticle',x:t.x,y:t.y,col:'#ffd84a',dur:.3,h:fxSz(t)});},
   cartcrash:l=>{fxF({k:'crescent',x:P.x,y:P.y,ang:0,r:70,w:14,col:'#c89a5a',dur:.4,h:8});fxF({k:'quake',x:P.x,y:P.y,r:100,col:'#3a2a1a',glow:'#e8c090',dur:.5});fxF({k:'icicles',x:P.x,y:P.y,col:'#c89a5a',r:100,n:8,dur:.4});},

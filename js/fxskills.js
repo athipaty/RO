@@ -202,8 +202,8 @@ if(typeof placeZone==='function'){const _pz=placeZone;placeZone=function(k,l,x,y
 const SKILL_FX3={
   runestrike:(l,t)=>{fxF({k:'rune',x:t.x,y:t.y,col:'#ff8a4a',g:'ᚱ',r:fxSz(t)+12,dur:.7});fxF({k:'crescent',x:t.x,y:t.y,ang:.8,r:32,w:12,col:'#ff7a3a',dur:.3,h:fxSz(t)});},
   frostrune:l=>{fxF({k:'rune',x:P.x,y:P.y,o:P,col:'#8fd0f0',g:'ᛁ',r:60,dur:.9});fxF({k:'icicles',x:P.x,y:P.y,col:'#cfeeff',r:90,n:14,dur:.8,t0:now+.1});},
-  runeward:l=>{fxF({k:'dome',x:P.x,y:P.y,o:P,col:'#7fd3ff',r:36,dur:1.4});fxF({k:'rune',x:P.x,y:P.y,o:P,col:'#7fd3ff',g:'ᛉ',r:40,dur:1.2});},
-  stormbrand:(l,t)=>{fxF({k:'crescent',x:t.x,y:t.y,ang:-.6,r:34,w:12,col:'#c8b0ff',dur:.3,h:fxSz(t)});fxF({k:'chain',x:t.x,y:t.y,pts:[{x:t.x+15,y:t.y,h:200},{x:t.x,y:t.y,h:fxSz(t)}],col:'#d8c8ff',dur:.3});},
+  runeward:l=>{if(typeof rnRuneWard==='function'&&rnRuneWard())return;fxF({k:'dome',x:P.x,y:P.y,o:P,col:'#7fd3ff',r:36,dur:1.4});fxF({k:'rune',x:P.x,y:P.y,o:P,col:'#7fd3ff',g:'ᛉ',r:40,dur:1.2});},
+  stormbrand:(l,t)=>{if(typeof rnStormbrand==='function'&&rnStormbrand(t))return;fxF({k:'crescent',x:t.x,y:t.y,ang:-.6,r:34,w:12,col:'#c8b0ff',dur:.3,h:fxSz(t)});fxF({k:'chain',x:t.x,y:t.y,pts:[{x:t.x+15,y:t.y,h:200},{x:t.x,y:t.y,h:fxSz(t)}],col:'#d8c8ff',dur:.3});},
   runeburst:l=>{for(const [i,c] of [['ᚱ','#ff8a4a'],['ᛁ','#8fd0f0'],['ᛊ','#c8b0ff']].entries())fxF({k:'rune',x:P.x+Math.cos(i*2.1)*50,y:P.y+Math.sin(i*2.1)*30,col:c[1],g:c[0],r:34,dur:.9,t0:now+i*.08});fxF({k:'flare',x:P.x,y:P.y,col:'#ffd27a',r:120,dur:.45,h:10});},
   elementalavatar:l=>{fxF({k:'halo',x:P.x,y:P.y,o:P,col:'#ffb070',dur:1.6});fxF({k:'vortex',x:P.x,y:P.y,o:P,col:'#ff8a4a',col2:'#8fd0f0',r:60,dur:.8});fxF({k:'motes',x:P.x,y:P.y,o:P,col:'#ffd27a',col2:'#8fd0f0',orbit:true,n:18,r:34,dur:1.6});},
   worldrune:(l,x,y)=>{fxF({k:'rune',x,y,col:'#c8964a',g:'ᛜ',r:110,dur:1.1});fxF({k:'quake',x,y,r:110,col:'#5a3a1a',glow:'#e0b070',dur:.9,t0:now+.2});},
