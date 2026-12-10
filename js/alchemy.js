@@ -16,7 +16,7 @@ const LAB_OIL={fire:['Fire','#ff7a3a'],water:['Water','#5aa8f0'],wind:['Wind','#
 for(const [el,[nm,col]] of Object.entries(LAB_OIL))ITEMS[el+'oil']={name:nm+' Oil',type:'use',price:600,col,g:'O',labOil:el,desc:`For 5 minutes your weapon strikes with ${nm.toLowerCase()}: weapon attacks and physical skills without an element of their own.`};
 // [output, how many, {material: count}, gold]
 const LAB={tab:'elixir',
-  // v2.3.195: SP tonics are no longer sold in shops (the owner's call); Verena makes them from monster loot
+  // SP tonics: sold in shops again since v2.3.211, and Verena makes them from monster loot as well
   tonic:[['blue',3,{spore:3,sap:2},30],['azure',2,{blue:3,shard:2},120]],
   elixir:[['titanbrew',2,{trollhide:4,core:3},800],['archbrew',2,{wispglow:4,shadeveil:3},800],['aegisbrew',2,{crabshell:5,lurkerscale:3},800],
     ['galebrew',2,{batwing:5,mantisblade:2},800],['phoenix',2,{fur:4,core:2,bogmoss:4},1200]],
@@ -55,7 +55,5 @@ if(typeof TH!=='undefined'){for(const [k,v] of [["Alchemist's Laboratory",'ห�
   if(typeof TH_PAT!=='undefined')TH_PAT.unshift([/^([\d,]+) gold · one oil at a time; a new one replaces the last$/,'$1 โกลด์ · ใช้น้ำมันได้ทีละชนิด ชนิดใหม่จะแทนที่ชนิดเดิม'],
     [/^Your weapon is coated with (\w+) Oil for (\d+)s more\.$/,(m,e,s)=>`อาวุธเคลือบ${thText(e+' Oil')}อีก ${s} วินาที`]);}
 
-// v2.3.195: Blue Tonic and Azure Tonic leave the shops; brew Blue at the everyday brewing or get both from Verena
-if(typeof SHOP!=='undefined')while(SHOP.includes('blue'))SHOP.splice(SHOP.indexOf('blue'),1);
-if(typeof ROYAL_SHOP!=='undefined')while(ROYAL_SHOP.includes('azure'))ROYAL_SHOP.splice(ROYAL_SHOP.indexOf('azure'),1);
+// (v2.3.211, user request) Blue Tonic and Azure Tonic are back in the shops (General Store and royal shop); Verena still makes them too
 if(typeof TH!=='undefined')Object.assign(TH,{'SP tonics':'ยาฟื้น SP'});
