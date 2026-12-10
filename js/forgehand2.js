@@ -52,7 +52,7 @@ if(typeof JS_FIRST!=='undefined'&&!JS_FIRST.includes('fh1'))JS_FIRST.push('fh1')
 
 // ---- each first-job skill's own effect ----
 if(typeof SKILL_FX!=='undefined'){const FH_FX={
-  hew:(l,t)=>{fxF({k:'claws',x:t.x,y:t.y,ang:.5,r:26,col:'#ffb070',dur:.25,h:fxSz(t)});fxF({k:'chain',x:t.x,y:t.y,pts:[{x:P.x,y:P.y,h:20},{x:t.x,y:t.y,h:fxSz(t)}],col:'#ffd08a',dur:.2});},
+  hew:(l,t)=>{if(typeof hvImpact==='function')return hvImpact('hew',t); /* (v2.3.215) js/heavyfx.js */fxF({k:'claws',x:t.x,y:t.y,ang:.5,r:26,col:'#ffb070',dur:.25,h:fxSz(t)});fxF({k:'chain',x:t.x,y:t.y,pts:[{x:P.x,y:P.y,h:20},{x:t.x,y:t.y,h:fxSz(t)}],col:'#ffd08a',dur:.2});},
   widechop:l=>{fxF({k:'crescent',x:P.x,y:P.y,ang:0,r:60,w:12,col:'#e8c090',dur:.35,h:10});fxF({k:'spikes',x:P.x,y:P.y,col:'#ffd08a',dur:.3,h:10});},
   anvildrop:(l,x,y)=>{fxF({k:'streak',x0:x,y0:y-200,x,y,col:'#c8ccd4',w:9,dur:.22});fxF({k:'quake',x,y,r:90,col:'#3a3a3a',glow:'#c8ccd4',dur:.6,t0:now+.22});fxF({k:'spikes',x,y,col:'#c8ccd4',dur:.3,h:6,t0:now+.22});},
   forgefire:l=>{fxF({k:'vortex',x:P.x,y:P.y,o:P,col:'#ff8a3a',col2:'#3a1a0a',r:36,imp:true,dur:.6});fxF({k:'motes',x:P.x,y:P.y,o:P,col:'#ffd08a',col2:'#ff5a1a',orbit:true,n:12,r:26,dur:1.2});fxF({k:'rune',x:P.x,y:P.y,o:P,col:'#ff8a3a',g:'♨',r:28,dur:.8});}};
