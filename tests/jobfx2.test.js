@@ -24,6 +24,8 @@ const JOBS = [
   ['tempestsage', { thunderlance: [['tsStrike'], ['chain', 'pillar']], meteor: [['tsMeteor'], ['meteor', 'quake', 'beam', 'killburst']], tempest: [['tsStorm'], ['vortex', 'chain', 'nova', 'bolt']], timestop: [['tsClock'], ['rune', 'flare']] }],
   ['voidcaller', { lifedrain: [['vcRibbon'], ['streak', 'motes']], voidrift: [['vcTear'], ['vortex', 'rune', 'nova']] }],
   ['deadeye', { headshot: [['deSight', 'dePin'], ['reticle', 'streak', 'critburst']], arrowstorm: [['deRain'], ['meteor', 'rune', 'arrowfall']], horizonshot: [['deSun', 'deFlare'], ['reticle', 'streak', 'critburst']] }],
+  ['forgemaster', { moltencore: [['fmCore'], ['quake', 'icicles', 'halo']], meteorhammer: [['fmHammer'], ['streak', 'flare', 'quake']], worldrune: [['fmRune'], ['rune', 'quake']] }],
+  ['goldlord', { goldrain: [['glRain'], ['motes', 'rune', 'crescent']], royalhaul: [['glChest'], ['icicles', 'vortex', 'crescent']], fortuneblade: [['glBlade'], ['claws', 'reticle', 'halo']] }],
   ['dawnknight', { dawnbreaker: [['dkDawn'], ['beam', 'quake', 'ring', 'pillar']], solarjudgment: [['dkSolar'], ['beam', 'rune', 'pillar']], lastbreath: [['dkBreath'], ['halo', 'beam', 'quake', 'pillar', 'ring']] }],
   ['starseer', { starfall: [['ssFall'], ['meteor', 'pillar', 'ring']], resurgence: [['ssSpring'], ['beam', 'motes', 'heal']], constellation: [['ssMap'], ['motes', 'rune', 'beam', 'ring']], revive: [['ssRise'], ['motes', 'ring']] }],
   ['skywarden', { talonstorm: [['swTalons'], ['vortex', 'claws']], skydominion: [['swCrest'], ['halo', 'motes', 'ring']], skyfall: [['swPlunge'], ['reticle', 'quake', 'flare']] }],
