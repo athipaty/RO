@@ -46,8 +46,14 @@ function hideInvite(){$('#invite').hidden=true;SOC.invite=null;}
 $('#invYes').addEventListener('click',()=>{if(SOC.invite)soc('partyAccept',{peer:SOC.invite.peer});hideInvite();});
 $('#invNo').addEventListener('click',()=>{if(SOC.invite)soc('partyDecline',{peer:SOC.invite.peer});hideInvite();});
 $('#pLeave').addEventListener('click',()=>soc('partyLeave',{}));
-$('#pMode').addEventListener('click',()=>{if(SOC.party)soc('partyMode',{mode:SOC.party.mode==='share'?'each':'share'});});
-$('#pLoot').addEventListener('click',()=>{if(SOC.party)soc('partyLoot',{loot:SOC.party.loot==='turns'?'each':'turns'});});
+// (v2.3.242) everyone sees the party's EXP and loot rules (on phones too, folded or not); only the leader can change them,
+// and a member who taps one is told the rule now in force and who can change it
+function partyRuleNote(){const p=SOC.party;if(!p)return;let ln='the leader';for(const m of p.members||[])if(m.peer===p.leader){ln=m.name||ln;break;}
+  const th=typeof LANG!=='undefined'&&LANG==='th',exp=p.mode==='share'?(th?'แบ่ง EXP กัน':'EXP is shared'):(th?'ต่างคนต่างได้ EXP ของตัวเอง':'each keeps their own EXP'),
+    lt=p.loot==='turns'?(th?'ของดรอปผลัดกันรับ':'drops go to each member in turn'):(th?'ต่างคนต่างได้ของดรอปของตัวเอง':'each rolls their own drops');
+  addLog(th?`กติกาปาร์ตี้: ${exp} · ${lt} มีแค่หัวหน้าปาร์ตี้ (${ln}) ที่เปลี่ยนได้`:`Party rules: ${exp} · ${lt}. Only the party leader (${ln}) can change them.`);sfx('click');}
+$('#pMode').addEventListener('click',()=>{const p=SOC.party;if(!p)return;if(p.leader!==selfPeer())return partyRuleNote();soc('partyMode',{mode:p.mode==='share'?'each':'share'});});
+$('#pLoot').addEventListener('click',()=>{const p=SOC.party;if(!p)return;if(p.leader!==selfPeer())return partyRuleNote();soc('partyLoot',{loot:p.loot==='turns'?'each':'turns'});});
 function renderParty(){const box=$('#partyBox'),p=SOC.party;box.hidden=!p;if(!p)return;
   const me=selfPeer(),lead=p.leader===me,list=box.querySelector('.pm');
   // sit just under the status box, whatever its size
@@ -56,8 +62,8 @@ function renderParty(){const box=$('#partyBox'),p=SOC.party;box.hidden=!p;if(!p)
   const fold=box.classList.contains('fold'),f=$('#pFold');f.textContent=fold?'+':'−';f.setAttribute('aria-expanded',String(!fold));f.title=fold?'Show party members':'Fold the party box';
   box.querySelector('.pt').textContent=fold?`Party (${p.members.length})`:`Party · ${p.mode==='share'?'sharing EXP':'each keeps own EXP'}${p.loot==='turns'?' · loot by turns':''}`;
   // the loot rule needs a server that knows it (older ones send no loot field)
-  const lb=$('#pLoot');lb.hidden=!lead||!p.loot;lb.textContent=p.loot==='turns'?'Loot: each own':'Loot: take turns';lb.title=p.loot==='turns'?'Everyone rolls their own drops again':'One drop roll per kill, given to each member in turn';
-  const mb=$('#pMode');mb.hidden=!lead;mb.textContent=p.mode==='share'?'Each keeps own':'Share EXP';
+  const lb=$('#pLoot');lb.hidden=!p.loot;lb.classList.toggle('ro',!lead);lb.textContent=p.loot==='turns'?'Loot: each own':'Loot: take turns';lb.title=p.loot==='turns'?'Everyone rolls their own drops again':'One drop roll per kill, given to each member in turn';
+  const mb=$('#pMode');mb.hidden=false;mb.classList.toggle('ro',!lead);mb.textContent=p.mode==='share'?'Each keeps own':'Share EXP';
   // the rows are rebuilt only when something in them changes (rebuilding twice a second wasted work and could swallow a tap
   // on Follow); otherwise just the HP bars move
   const fol=m=>typeof following==='function'&&following(m.peer);

@@ -26,8 +26,8 @@ function picSet(b,k,label){if(!b)return;if(label){b.title=label;b.setAttribute('
 {const _rpPI=renderParty;renderParty=function(){_rpPI.apply(this,arguments);const box=document.getElementById('partyBox'),p=SOC.party;if(!box||!p)return;
   const q=id=>document.getElementById(id),reset=b=>{if(b)b._pic=null;}; // the words were just put back by the code before: draw the icon again
   const f=q('pFold'),fold=box.classList.contains('fold');reset(f);picSet(f,fold?'unfold':'fold',fold?'Show party members':'Fold the party box');
-  const m=q('pMode');if(m&&!m.hidden){reset(m);picSet(m,p.mode==='share'?'share':'own',p.mode==='share'?'EXP is shared · tap so each keeps their own':'Each keeps their own EXP · tap to share');}
-  const l=q('pLoot');if(l&&!l.hidden){reset(l);picSet(l,p.loot==='turns'?'lootTurns':'loot',p.loot==='turns'?'Loot by turns · tap so each rolls their own':'Each rolls their own loot · tap to take turns');}
+  const m=q('pMode');if(m&&!m.hidden){reset(m);const ro=typeof selfPeer==='function'&&p.leader!==selfPeer();picSet(m,p.mode==='share'?'share':'own',p.mode==='share'?(ro?'EXP is shared · only the leader can change it':'EXP is shared · tap so each keeps their own'):(ro?'Each keeps their own EXP · only the leader can change it':'Each keeps their own EXP · tap to share'));}
+  const l=q('pLoot');if(l&&!l.hidden){reset(l);const ro=typeof selfPeer==='function'&&p.leader!==selfPeer();picSet(l,p.loot==='turns'?'lootTurns':'loot',p.loot==='turns'?(ro?'Loot by turns · only the leader can change it':'Loot by turns · tap so each rolls their own'):(ro?'Each rolls their own loot · only the leader can change it':'Each rolls their own loot · tap to take turns'));}
   const v=q('pVoice');if(v){reset(v);picSet(v,'voice',VC.on?'Leave the party voice chat':'Join the party voice chat');}
   const mi=q('pMic');if(mi&&!mi.hidden){reset(mi);picSet(mi,VC.listen?'listen':VC.muted?'micOff':'mic',VC.listen?'Listening only: tap to talk too':VC.muted?'Unmute your microphone':'Mute your microphone');mi.classList.toggle('off',!!VC.muted);}
   const s=q('pSnd');if(s){reset(s);picSet(s,'gear','Sound settings: music, effects and voice volumes');}
