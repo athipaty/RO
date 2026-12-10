@@ -16,6 +16,8 @@ const LAB_OIL={fire:['Fire','#ff7a3a'],water:['Water','#5aa8f0'],wind:['Wind','#
 for(const [el,[nm,col]] of Object.entries(LAB_OIL))ITEMS[el+'oil']={name:nm+' Oil',type:'use',price:600,col,g:'O',labOil:el,desc:`For 5 minutes your weapon strikes with ${nm.toLowerCase()}: weapon attacks and physical skills without an element of their own.`};
 // [output, how many, {material: count}, gold]
 const LAB={tab:'elixir',
+  // v2.3.195: SP tonics are no longer sold in shops (the owner's call); Verena makes them from monster loot
+  tonic:[['blue',3,{spore:3,sap:2},30],['azure',2,{blue:3,shard:2},120]],
   elixir:[['titanbrew',2,{trollhide:4,core:3},800],['archbrew',2,{wispglow:4,shadeveil:3},800],['aegisbrew',2,{crabshell:5,lurkerscale:3},800],
     ['galebrew',2,{batwing:5,mantisblade:2},800],['phoenix',2,{fur:4,core:2,bogmoss:4},1200]],
   oil:[['fireoil',2,{core:3,thorn:4},500],['wateroil',2,{lurkerscale:3,shell:4},500],['windoil',2,{wispbreath:6,batwing:3},500],
@@ -27,7 +29,7 @@ const labCan=([out,n,mats,gold])=>P.gold>=gold&&Object.entries(mats).every(([id,
 const labDrops=id=>Object.values(MOBS).filter(m=>!m.boss&&(m.drops||[]).some(([d])=>d===id)).map(m=>m.name);
 PANELS.alchemy=()=>{const list=LAB[LAB.tab]||LAB.elixir;
   let h=`<h2>Alchemist's Laboratory</h2><div class="say">"Anyone can stir a tonic. What I make takes rare things and a steady hand: elixirs that turn a battle, oils that give your blade an element, and a little transmutation besides." — Alchemist Verena</div>`;
-  h+=`<div class="tabs" role="tablist">`+[['elixir','Grand elixirs'],['oil','Elemental oils'],['trans','Transmutation']].map(([k,l])=>`<button class="btn small ${LAB.tab===k?'on':''}" role="tab" aria-selected="${LAB.tab===k}" data-act="labtab" data-arg="${k}">${l}</button>`).join('')+`</div>`;
+  h+=`<div class="tabs" role="tablist">`+[['tonic','SP tonics'],['elixir','Grand elixirs'],['oil','Elemental oils'],['trans','Transmutation']].map(([k,l])=>`<button class="btn small ${LAB.tab===k?'on':''}" role="tab" aria-selected="${LAB.tab===k}" data-act="labtab" data-arg="${k}">${l}</button>`).join('')+`</div>`;
   h+=`<div class="sub">${fmt(P.gold)} gold${LAB.tab==='oil'?' · one oil at a time; a new one replaces the last':''}</div>`;
   const oil=labOilNow();if(LAB.tab==='oil'&&oil)h+=`<div class="arbox">Your weapon is coated with ${LAB_OIL[oil.el][0]} Oil for ${Math.max(0,Math.ceil(oil.until-now))}s more.</div>`;
   list.forEach(([out,n,mats,gold],i)=>{const it=ITEMS[out],ok=labCan([out,n,mats,gold]);
@@ -52,3 +54,8 @@ if(typeof TH!=='undefined'){for(const [k,v] of [["Alchemist's Laboratory",'ห�
   ['"Anyone can stir a tonic. What I make takes rare things and a steady hand: elixirs that turn a battle, oils that give your blade an element, and a little transmutation besides." — Alchemist Verena','"ใคร ๆ ก็คนยาได้ แต่ของที่ข้าทำต้องใช้ของหายากและมือที่นิ่ง ยาที่พลิกการต่อสู้ น้ำมันที่ให้ธาตุแก่อาวุธ และการแปรธาตุอีกเล็กน้อย" — นักเล่นแร่เวเรนา']])if(!TH[k])TH[k]=v;
   if(typeof TH_PAT!=='undefined')TH_PAT.unshift([/^([\d,]+) gold · one oil at a time; a new one replaces the last$/,'$1 โกลด์ · ใช้น้ำมันได้ทีละชนิด ชนิดใหม่จะแทนที่ชนิดเดิม'],
     [/^Your weapon is coated with (\w+) Oil for (\d+)s more\.$/,(m,e,s)=>`อาวุธเคลือบ${thText(e+' Oil')}อีก ${s} วินาที`]);}
+
+// v2.3.195: Blue Tonic and Azure Tonic leave the shops; brew Blue at the everyday brewing or get both from Verena
+if(typeof SHOP!=='undefined')while(SHOP.includes('blue'))SHOP.splice(SHOP.indexOf('blue'),1);
+if(typeof ROYAL_SHOP!=='undefined')while(ROYAL_SHOP.includes('azure'))ROYAL_SHOP.splice(ROYAL_SHOP.indexOf('azure'),1);
+if(typeof TH!=='undefined')Object.assign(TH,{'SP tonics':'ยาฟื้น SP'});
