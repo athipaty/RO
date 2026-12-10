@@ -6,6 +6,7 @@ const JOBS = [
   ['ravager', { rendingblow: [['rvTears'], ['claws', 'slash']], frenzy: [['rvAura', 'rvBeat'], ['halo']], rampage: [['rvStorm'], ['claws']] }],
   ['runeguard', { runecleave: [['rnCleave', 'rnBurst'], ['rune']], hammerquake: [['rnSlabs', 'quake'], ['icicles']], runeward: [['rnWard'], ['rune']], stormbrand: [['rnBrand'], ['crescent', 'chain']] }],
   ['stormcaller', { cinderfall: [['scSkyGlow', 'scRock'], ['meteor']], haste: [['scDial', 'scSpeed'], ['vortex']], chainlightning: [['scChain'], ['chain']] }],
+  ['hexweaver', { shadowlance: [['hxThorns', 'hxDrain'], ['streak', 'vortex']], hushfield: [['hxHush'], ['rune', 'motes']], soulsiphon: [['hxSiphon'], ['nova', 'vortex']], frailty: [['hxFrail'], ['ring', 'rune']], stasis: [['hxStasis'], ['dome', 'rune']] }],
 ];
 module.exports = async t => {
   const g = await player('Jobfx2', newRoom(), { zone: 'meadow', server: 'http://127.0.0.1:9' });
@@ -18,7 +19,7 @@ module.exports = async t => {
         for (const id in skills) { for (const k of skills[id][0]) kinds.add(k);
           P.skills[id] = 5; S = computeStats(); S.cast = 100; P.sp = S.maxsp; P.hp = S.maxhp - 50; P.x = Z.spawn.x; P.y = Z.spawn.y; P.path = []; MV.jump = null;
           const m = M; if (!mobs.includes(m)) mobs.push(m); m.dead = false; m.dying = false; m.x = P.x + 40; m.y = P.y; m.hp = m.d.hp * 5000; m.d = { ...m.d, spd: 0 }; P.target = m;
-          const old = new Set(fx); chime = 0; snd = 0; lastSfx.skill = -9; P.cd = {}; P.casting = null; useSkill(id);
+          const old = new Set(fx); chime = 0; snd = 0; lastSfx.skill = -9; P.cd = {}; P.casting = null; useSkill(id); if (typeof AIM !== 'undefined' && AIM && AIM.id === id) aimCast({ x: m.x, y: m.y });
           { const t0 = performance.now(); while (!fx.some(f => !old.has(f) && skills[id][0].includes(f.k)) && performance.now() - t0 < 1500) await w(20); }
           await w(40); out[cls + '.' + id] = { kinds: [...new Set(fx.filter(f => !old.has(f)).map(f => f.k))], chime, snd }; await w(1300); } }
       tone = _t; noise = _n;
