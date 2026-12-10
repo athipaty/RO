@@ -9,12 +9,12 @@ const tutTouch=()=>typeof isTouchUI!=='function'||isTouchUI();
 const TUT_STEPS=[
   {k:'walk',t:()=>tutTouch()?'Drag anywhere on the screen to walk.':'Click the ground (or use WASD) to walk.',th:()=>tutTouch()?'ลากนิ้วบนหน้าจอเพื่อเดิน':'คลิกที่พื้น (หรือกด WASD) เพื่อเดิน'},
   // (v2.3.7) second: a new hero has 24 stat points; spending them before the first fight makes it much easier
-  {k:'points',t:()=>`You have ${P.statPts} stat points: ${tutTouch()?'tap':'click'} the glowing Stats button, then ✨ Recommended.`,th:()=>`คุณมีแต้มสถานะ ${P.statPts} แต้ม: แตะปุ่มสถานะที่เรืองแสง แล้วกด ✨ แนะนำ`},
-  {k:'talk',t:()=>`Talk to Elder Hollis in Chapel Close: ${tutTouch()?'tap':'click'} the person with a ! over their head.`,th:()=>'คุยกับผู้เฒ่าฮอลลิสที่ย่านโบสถ์: แตะคนที่มี ! อยู่เหนือหัว'},
+  {k:'points',t:()=>`You have ${P.statPts} stat points: ${tutTouch()?'tap the glowing Stats button':'click the glowing Stats button (or press C)'}, then ✨ Recommended.`,th:()=>`คุณมีแต้มสถานะ ${P.statPts} แต้ม: ${tutTouch()?'แตะปุ่มสถานะที่เรืองแสง':'คลิกปุ่มสถานะที่เรืองแสง (หรือกด C)'} แล้วกด ✨ แนะนำ`},
+  {k:'talk',t:()=>`Talk to Elder Hollis in Chapel Close: ${tutTouch()?'tap':'click'} the person with a ! over their head.`,th:()=>`คุยกับผู้เฒ่าฮอลลิสที่ย่านโบสถ์: ${tutTouch()?'แตะ':'คลิก'}คนที่มี ! อยู่เหนือหัว`},
   {k:'meadow',t:()=>'Head out the east gate to Greenmoss Meadow. The gold arrow shows the way.',th:()=>'ออกประตูตะวันออกไปทุ่งหญ้ากรีนมอส ลูกศรสีทองจะชี้ทางให้'},
   {k:'kill',t:()=>tutTouch()?'Tap a monster, or press the red sword button, to fight.':'Click a monster to fight it.',th:()=>tutTouch()?'แตะมอนสเตอร์ หรือกดปุ่มดาบสีแดงเพื่อต่อสู้':'คลิกมอนสเตอร์เพื่อต่อสู้'},
-  {k:'loot',t:()=>`Pick up what it dropped: walk over it or ${tutTouch()?'tap':'click'} it.`,th:()=>'เก็บของที่มันดรอป: เดินไปทับหรือแตะที่ของ'},
-  {k:'stats',t:()=>'Level up, then open Stats and press + to grow stronger.',th:()=>'เลเวลอัป แล้วเปิดหน้าสถานะและกด + เพื่อเพิ่มพลัง'}];
+  {k:'loot',t:()=>`Pick up what it dropped: walk over it or ${tutTouch()?'tap':'click'} it.`,th:()=>`เก็บของที่มันดรอป: เดินไปทับหรือ${tutTouch()?'แตะ':'คลิก'}ที่ของ`},
+  {k:'stats',t:()=>tutTouch()?'Level up, then open Stats and press + to grow stronger.':'Level up, then open Stats (C) and click + to grow stronger.',th:()=>tutTouch()?'เลเวลอัป แล้วเปิดหน้าสถานะและกด + เพื่อเพิ่มพลัง':'เลเวลอัป แล้วเปิดหน้าสถานะ (C) และคลิก + เพื่อเพิ่มพลัง'}];
 const TUT={x:null,y:null,kill:false,loot:false,pts:null,el:null};
 const tutTh=()=>typeof LANG!=='undefined'&&LANG==='th';
 function tutStart(){if(!P)return;
@@ -56,7 +56,7 @@ setInterval(()=>{try{tutTick();}catch(e){}},300);
 if(typeof SAVE_EXTRA!=='undefined')SAVE_EXTRA.push('tut','tutV');
 // (v2.3.7) the button the current step needs glows
 setInterval(()=>{try{const k=P&&running&&typeof P.tut==='number'&&TUT_STEPS[P.tut]&&TUT_STEPS[P.tut].k;
-  for(const b of document.querySelectorAll('.qk[data-open="status"]'))b.classList.toggle('tutGlow',k==='points'||k==='stats'&&P.statPts>0);}catch(e){}},400);
+  for(const b of document.querySelectorAll('.qk[data-open="status"],#menu .dk[data-open="status"]'))b.classList.toggle('tutGlow',k==='points'||k==='stats'&&P.statPts>0);}catch(e){}},400);
 // the quest log can turn the tips back on
 if(typeof PANELS!=='undefined'&&PANELS.quests){const _pqT=PANELS.quests;PANELS.quests=function(){let h=_pqT.apply(this,arguments);
   if(P&&P.tut==='done'&&P.lv<=15)h+=`<div class="tbtns" style="justify-content:flex-start"><button class="btn small ghost" data-act="tutagain">${tutTh()?'แสดงคำแนะนำก้าวแรกอีกครั้ง':'Show the first-steps tips again'}</button></div>`;return h;};}
@@ -64,7 +64,8 @@ if(typeof PANEL_ACTS!=='undefined')PANEL_ACTS.tutagain=()=>{P.tut=0;TUT.x=TUT.y=
 
 (()=>{const st=document.createElement('style');st.textContent=`
 @keyframes tutGlow{0%,100%{box-shadow:0 0 0 2px #f0b54a,0 0 6px 2px rgba(240,181,74,.5)}50%{box-shadow:0 0 0 3px #ffe08a,0 0 18px 6px rgba(255,214,110,.75)}}
-.qk.tutGlow{animation:tutGlow 1.1s ease-in-out infinite;border-color:#ffe08a!important}
+.qk.tutGlow,.dk.tutGlow{animation:tutGlow 1.1s ease-in-out infinite;border-color:#ffe08a!important}
+body:not(.touchui) #menu .dk.tutGlow{position:relative;z-index:2}
 #tutCard{position:fixed;left:50%;transform:translateX(-50%);z-index:7;width:min(320px,calc(100vw - 32px));box-sizing:border-box;padding:9px 12px 8px;border-radius:12px;
   border:1.5px solid #e8c25a;background:linear-gradient(180deg,#2a2412,#15130c);color:#f4ead6;box-shadow:0 0 0 3px rgba(232,194,90,.12),0 10px 26px rgba(0,0,0,.5);font-size:14px;line-height:1.4}
 #tutCard.side{width:min(250px,34vw);padding:6px 9px;font-size:12px;line-height:1.3}#tutCard.side .tuthd{margin-bottom:1px}#tutCard.side .tutx{margin-top:2px;font-size:11px}

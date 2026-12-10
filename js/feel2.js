@@ -19,7 +19,7 @@ function comboShow(){let el=COMBO.el;if(!el){el=COMBO.el=document.createElement(
 
 /* ---- 3. loot flies into the bag ---- */
 const FLY={n:0};
-function flyTarget(){for(const s of ['#quick .qk[data-open="items"]','#quickL .qk[data-open="items"]','#menuBtn']){const e=document.querySelector(s);if(e&&e.getClientRects().length){const r=e.getBoundingClientRect();if(r.width)return {x:r.left+r.width/2,y:r.top+r.height/2,el:e};}}return {x:40,y:innerHeight-60,el:null};}
+function flyTarget(){for(const s of ['#quick .qk[data-open="items"]','#quickL .qk[data-open="items"]','#menu .dk[data-open="items"]','#menuBtn']){const e=document.querySelector(s);if(e&&e.getClientRects().length){const r=e.getBoundingClientRect();if(r.width)return {x:r.left+r.width/2,y:r.top+r.height/2,el:e};}}return {x:40,y:innerHeight-60,el:null};}
 function lootFly(l){if(FLY.n>=6||!l||typeof cv==='undefined'||(typeof REDUCED_MOTION!=='undefined'&&REDUCED_MOTION.matches))return;
   const p=proj(l.x,l.y),cr=cv.getBoundingClientRect(),sx=cr.left+(p.x-camX)*cr.width/VW,sy=cr.top+(p.y-camY-8)*cr.height/VH,tg=flyTarget();
   if(sx<-40||sx>innerWidth+40||sy<-40||sy>innerHeight+40)return;

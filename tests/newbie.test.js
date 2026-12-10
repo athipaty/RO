@@ -25,7 +25,7 @@ module.exports = async t => {
       // the first time HP runs low in the wild, a word on tonics and sitting
       enterZone('meadow'); P.lowTip = 0; P.hp = Math.floor(S.maxhp * .2); await w(800); out.lowTip = P.lowTip === 1 && /Low on HP/.test(document.getElementById('log').textContent); P.hp = S.maxhp;
       // (v1.66.2) the help page speaks of taps, not keys
-      openPanel('help'); await w(150); const ht = panel.textContent; out.helpKeys = ['WASD', 'Tab targets', 'press X', '(C)', '(K)', 'Press J', 'right-click', '(G)', '(E)', 'Enter or'].filter(k => ht.includes(k)); out.helpNew = /Drag anywhere/.test(ht) && /Tidewater Isle/.test(ht) && /✨ Recommended/.test(ht); closePanel();
+      openPanel('help'); await w(150); const hbox = panel.querySelector('.helpph'); /* v2.3.198: a computer gets its own wording (tests/helpdesk.test.js); check the phone page */ const ht = panel.textContent.replace(hbox.textContent, HELP_PHONE.map(e => e[0] + ' ' + e[2]).join(' ')); out.helpKeys = ['WASD', 'Tab targets', 'press X', '(C)', '(K)', 'Press J', 'right-click', '(G)', '(E)', 'Enter or'].filter(k => ht.includes(k)); out.helpNew = /Drag anywhere/.test(ht) && /Tidewater Isle/.test(ht) && /✨ Recommended/.test(ht); closePanel();
       // (v1.66.3) no blank goal chip when the next story quest needs a higher level; Corvin's First Aid note opens Skills
       P.tut = 'done'; for (const id of ['letter', 'sprouts', 'watch']) { delete QS().active[id]; if (!QS().done.includes(id)) QS().done.push(id); } P.lv = 4; P.track = null;
       const gw = goalWhat(); out.gap = gw && /Reach Lv \d+ for the next story: hunt in /.test(gw.text) ? gw.text : (gw && gw.text) || 'none';
