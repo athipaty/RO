@@ -6,7 +6,7 @@
   smokestep:SKILL_FX.smokestep,
   ambush:(l,t)=>{if(!t)return;for(let i=0;i<3;i++)fxF({k:'claws',x:t.x+(i-1)*10,y:t.y-4,ang:2.2+i*.3,r:30,col:'#b8a8f0',dur:.35,t0:now+i*.05});
     fxF({k:'motes',x:t.x,y:t.y,col:'#d8c8ff',col2:'#6a5a9a',n:12,r:26,dur:.6});},
-  horizonshot:(l,t)=>{if(!t)return;fxF({k:'reticle',x:t.x,y:t.y,col:'#ffd27a',dur:.5,h:fxSz(t)});fxF({k:'streak',x0:P.x,y0:P.y,x:t.x,y:t.y,col:'#ffe6a8',w:6,dur:.22});},
+  horizonshot:(l,t)=>{if(!t||typeof deHorizonHit==='function')return; /* (v2.3.247) js/rangermasterfx.js */fxF({k:'reticle',x:t.x,y:t.y,col:'#ffd27a',dur:.5,h:fxSz(t)});fxF({k:'streak',x0:P.x,y0:P.y,x:t.x,y:t.y,col:'#ffe6a8',w:6,dur:.22});},
   lastbreath:(l,t)=>{fxF({k:'halo',x:P.x,y:P.y,o:P,col:'#ffe27a',dur:1});if(t)fxF({k:'beam',x:t.x,y:t.y,col:'#fff2b0',w:34,dur:.6});
     if(t)fxF({k:'quake',x:t.x,y:t.y,r:70,col:'#ffe27a',glow:'#fff6c0',seed:11,dur:.6});}};
   for(const id in LATE){const sk=SKILLS[id],fxf=LATE[id];if(!sk||!sk.run||!fxf)continue;SKILL_FX[id]=fxf;const run=sk.run;

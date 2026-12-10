@@ -23,6 +23,8 @@ const JOBS = [
   ['warbringer', { cataclysm: [['wbRift'], ['meteor', 'quake', 'spark']], execution: [['wbAxe'], ['crescent', 'slash', 'impact']] }],
   ['tempestsage', { thunderlance: [['tsStrike'], ['chain', 'pillar']], meteor: [['tsMeteor'], ['meteor', 'quake', 'beam', 'killburst']], tempest: [['tsStorm'], ['vortex', 'chain', 'nova', 'bolt']], timestop: [['tsClock'], ['rune', 'flare']] }],
   ['voidcaller', { lifedrain: [['vcRibbon'], ['streak', 'motes']], voidrift: [['vcTear'], ['vortex', 'rune', 'nova']] }],
+  ['deadeye', { headshot: [['deSight', 'dePin'], ['reticle', 'streak', 'critburst']], arrowstorm: [['deRain'], ['meteor', 'rune', 'arrowfall']], horizonshot: [['deSun', 'deFlare'], ['reticle', 'streak', 'critburst']] }],
+  ['skywarden', { talonstorm: [['swTalons'], ['vortex', 'claws']], skydominion: [['swCrest'], ['halo', 'motes', 'ring']], skyfall: [['swPlunge'], ['reticle', 'quake', 'flare']] }],
 ];
 module.exports = async t => {
   const g = await player('Jobfx2', newRoom(), { zone: 'meadow', server: 'http://127.0.0.1:9' });
