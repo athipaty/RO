@@ -21,6 +21,8 @@ const JOBS = [
   ['plaguelord', { deathbloom: [['plBloom'], ['claws', 'motes']], pestilence: [['plSwarm'], ['vortex', 'motes', 'rune']], blightnova: [['plNova'], ['flare', 'quake']] }],
   ['aegislord', { titanslam: [['alSlam'], ['quake', 'icicles', 'killburst']], fortress: [['alFort'], ['dome', 'rune', 'motes']] }],
   ['warbringer', { cataclysm: [['wbRift'], ['meteor', 'quake', 'spark']], execution: [['wbAxe'], ['crescent', 'slash', 'impact']] }],
+  ['tempestsage', { thunderlance: [['tsStrike'], ['chain', 'pillar']], meteor: [['tsMeteor'], ['meteor', 'quake', 'beam', 'killburst']], tempest: [['tsStorm'], ['vortex', 'chain', 'nova', 'bolt']], timestop: [['tsClock'], ['rune', 'flare']] }],
+  ['voidcaller', { lifedrain: [['vcRibbon'], ['streak', 'motes']], voidrift: [['vcTear'], ['vortex', 'rune', 'nova']] }],
 ];
 module.exports = async t => {
   const g = await player('Jobfx2', newRoom(), { zone: 'meadow', server: 'http://127.0.0.1:9' });
