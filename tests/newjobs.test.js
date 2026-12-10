@@ -23,9 +23,9 @@ module.exports = async t => {
       await w(1500); return { n: ids.length, bad, hurt: m.hp < 1e7, fx: ids.every(id => SKILL_FX[id]) }; });
     t.ok(!run.bad.length && run.hurt && run.fx, `all ${run.n} new active skills run, hit and have their own effect` + (run.bad.length ? ': ' + run.bad.join(', ') : ''));
     // the falcon joins normal attacks
-    const fal = await g.ev(async () => { const w = ms => new Promise(r => setTimeout(r, ms)); const m = mobs.find(x => !x.dead); P.skills.keentalon = 10; P.target = null;
+    const fal = await g.ev(async () => { const w = ms => new Promise(r => setTimeout(r, ms)); const m = mobs.find(x => !x.dead); P.skills.keentalon = 10; P.target = null; P.x = m.x - 25; P.y = m.y; /* within reach: no bow in this test, so the normal attack is a close-range hit */
       let hits = 0; const _d = dealPhys; dealPhys = function () { hits++; return _d.apply(this, arguments); }; const _r = Math.random; Math.random = () => .01;
-      basicAttack(m); Math.random = _r; await w(900); dealPhys = _d; return hits; });
+      const mx = m.x, my = m.y, pin = setInterval(() => { m.x = mx; m.y = my; P.x = mx - 25; P.y = my; }, 10); /* a wandering monster can step out of reach */ basicAttack(m); const n0 = now; for (let k = 0; k < 100 && now - n0 < .8; k++) await w(50); /* game time, not wall time: a slow headless browser draws few frames */ await w(300); clearInterval(pin); Math.random = _r; /* the falcon's chance is rolled when the arrow lands */ dealPhys = _d; return hits; });
     t.ok(fal >= 2, `with Keen Talon the falcon joins a normal attack (${fal} hits)`);
     // passives count in stats
     const st = await g.ev(() => { P.cls = 'ascetic'; P.buffs = {}; P.skills = { innercalm: 10, stillmind: 10 }; S = computeStats(); return { dmgred: S.dmgred, cls: CLASSES.ascetic.name }; });

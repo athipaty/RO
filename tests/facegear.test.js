@@ -17,7 +17,7 @@ module.exports = async t => {
     t.ok(eq.d1 === eq.d0 + 1, 'their bonuses count (DEX +1 from the spectacles)');
     const win = await A.ev(() => { openPanel('equip'); const tx = panel.textContent; closePanel(); return /face/.test(tx) && /mouth/.test(tx) && /Round Spectacles/.test(tx); });
     t.ok(win, 'the Equipment window shows the Face and Mouth slots');
-    const drawn = await A.ev(async () => { let n = 0; const o = drawFaceGear; drawFaceGear = (...a) => { if (a[0] === 'roundspecs' && a[1] === 'trailscarf') n++; return o(...a); }; await new Promise(r => setTimeout(r, 500)); drawFaceGear = o; return n; });
+    const drawn = await A.ev(async () => { let n = 0; const o = drawFaceGear; drawFaceGear = (...a) => { if (a[0] === 'roundspecs' && a[1] === 'trailscarf') n++; return o(...a); }; for (let k = 0; k < 40 && n <= 2; k++) await new Promise(r => setTimeout(r, 100)); /* a slow headless browser draws few frames */ drawFaceGear = o; return n; });
     t.ok(drawn > 2, 'they are drawn on your hero');
     t.ok(await poll(B, () => { const o = [...NET.others.values()][0]; return o && o.fc === 'roundspecs' && o.mo === 'trailscarf'; }), 'other players get them in your presence');
     const seen = await B.ev(async () => { let n = 0; const o = drawFaceGear; drawFaceGear = (...a) => { if (a[0] === 'roundspecs') n++; return o(...a); }; await new Promise(r => setTimeout(r, 600)); drawFaceGear = o; return n; });
