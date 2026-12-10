@@ -1,4 +1,4 @@
-// v1.75.0: money that keeps up with the hunt (js/economy.js); v2.3.193: late loot sells for less, the Grand Tonic, smoother late gear
+// v1.75.0: money that keeps up with the hunt (js/economy.js); v2.3.197: all loot sells at x2, the Grand Tonic, smoother late gear
 // prices, a little less quest gold from Lv 40.
 const { player, wait, newRoom } = require('./helpers');
 module.exports = async t => {
@@ -11,10 +11,9 @@ module.exports = async t => {
       P.lv = 75; P.inv = [{ id: 'grandtonic', n: 3 }, { id: 'crimson', n: 3 }]; S = computeStats(); P.hp = Math.round(S.maxhp * .3); P.cd = {}; P.auto = true; P.target = null; enterZone('meadow');
       const before = P.hp; autoHunt(); const drank = before < P.hp ? (P.inv.find(i => i.id === 'grandtonic') || { n: 0 }).n : -1;
       P.lv = 70; const dq = (() => { dqEnsure(); const q = P.qs.dq; const id = Object.keys(q.list)[0]; const x = q.list[id]; return { lv: MOBS[x.mob].lv, gold: QUESTS[id].reward.gold }; })();
-      return { early: [early, sellValue(early), ITEMS[early].price], late: [late, sellValue(late), ITEMS[late].price, ITEMS[late]._sellK], perHp: [g.price / g.heal, c.price / c.heal, ph.price / ph.heal], royal: ROYAL_SHOP.includes('grandtonic'),
-        storm: ITEMS.stormaxe.price, sun: ITEMS.sunplate.price, star: ITEMS.staraxe.price, drank, dq, k: [ECON_QK(30), ECON_QK(45), ECON_QK(70)], mid: [ECON_SELL_K(40), ECON_SELL_K(65), ECON_SELL_K(90), ECON_SELL_K(99)] }; });
-    t.ok(r.early[1] === Math.round(r.early[2] * 2.5) && r.late[3] === 1.625 && r.late[1] === Math.round(r.late[2] * 1.625), `late loot sells for less (${r.late[0]} ${r.late[1]} gold, x${r.late[3]}), early loot keeps x2.5 (${r.early[0]} ${r.early[1]})`);
-    t.ok(r.mid[0] === 2.5 && Math.abs(r.mid[1] - 2.0625) < 1e-9 && r.mid[2] === 1.625 && r.mid[3] === 1.625, 'the sell factor goes x2.5 at Lv 40 down to x1.625 from Lv 90');
+      return { early: [early, sellValue(early), ITEMS[early].price], late: [late, sellValue(late), ITEMS[late].price], perHp: [g.price / g.heal, c.price / c.heal, ph.price / ph.heal], royal: ROYAL_SHOP.includes('grandtonic'),
+        storm: ITEMS.stormaxe.price, sun: ITEMS.sunplate.price, star: ITEMS.staraxe.price, drank, dq, k: [ECON_QK(30), ECON_QK(45), ECON_QK(70)] }; });
+    t.ok(r.early[1] === r.early[2] * 2 && r.late[1] === r.late[2] * 2, `every monster material sells for x2 its price, early (${r.early[0]} ${r.early[1]}) and late (${r.late[0]} ${r.late[1]}) alike`);
     t.ok(r.royal && r.perHp[0] < r.perHp[1] && r.perHp[0] < r.perHp[2], 'the Grand Tonic in the royal shop is the cheapest healing per HP');
     t.ok(r.drank === 2, 'auto-hunt drinks it when it covers what is missing');
     t.ok(r.storm === 44200 && r.sun === 110900 && r.star === 90000, 'the Lv 60 Storm and Lv 90 Sun gear cost 15% less; the Star gear stays');

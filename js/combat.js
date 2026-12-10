@@ -167,7 +167,7 @@ function potCd(it){if(it.cure)return 2.5;if(it.sp&&!it.heal)return 1.2;
 // v1.40.6 anything a shop sells (the stores and the smith's ore and stone) sells back for half its price, so buying
 // and selling again never makes gold; monster loot no shop sells keeps its higher value
 const shopSells=id=>(typeof SHOP!=='undefined'&&SHOP.includes(id))||(typeof ROYAL_SHOP!=='undefined'&&ROYAL_SHOP.includes(id))||id==='emberore'||id==='glintstone';
-const sellValue=id=>{const it=ITEMS[id];if(shopSells(id))return Math.floor(it.price/2);return it.type==='etc'?Math.round(it.price*(it._sellK||2.5)):Math.floor(it.price/2);};
+const sellValue=id=>{const it=ITEMS[id];if(shopSells(id))return Math.floor(it.price/2);return it.type==='etc'?Math.round(it.price*2):Math.floor(it.price/2);};
 
 /* ================= skills use ================= */
 function skillReady(id){return (P.cd[id]||0)<=now;}
