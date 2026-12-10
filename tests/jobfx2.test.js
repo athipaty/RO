@@ -9,6 +9,7 @@ const JOBS = [
   ['hexweaver', { shadowlance: [['hxThorns', 'hxDrain'], ['streak', 'vortex']], hushfield: [['hxHush'], ['rune', 'motes']], soulsiphon: [['hxSiphon'], ['nova', 'vortex']], frailty: [['hxFrail'], ['ring', 'rune']], stasis: [['hxStasis'], ['dome', 'rune']] }],
   ['sharpshooter', { piercingshot: [['spBrackets', 'spBore'], ['streak', 'spikes']], volley: [['spFan', 'spWave'], ['arrowfall', 'rune', 'streak']], rapidfire: [['spFlicker', 'spPips'], ['streak']] }],
   ['wildstalker', { toxicfang: [['wsFangs'], ['claws', 'spikes', 'motes']], eaglecall: [['wsEagle', 'wsFeathers', 'wsCrest'], ['halo', 'motes']] }],
+  ['falconer', { falconstrike: [['fcStoop'], ['claws', 'streak']], falcondive: [['fcPlunge'], ['streak', 'quake']] }],
 ];
 module.exports = async t => {
   const g = await player('Jobfx2', newRoom(), { zone: 'meadow', server: 'http://127.0.0.1:9' });
