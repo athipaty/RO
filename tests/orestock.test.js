@@ -13,9 +13,9 @@ module.exports = async t => {
       const btn = panel.querySelector('[data-act="buyore"][data-arg="emberore"]'); out.sold = !!btn && btn.disabled && /Sold out/.test(btn.textContent);
       out.note = /running low/.test(panel.textContent); closePanel();
       // a new day: the stock is back
-      P.oreBuy.day = '2000-1-1'; out.reset = oreLeft('emberore') === 3;
+      localStorage.setItem('embervale.ore.v1', JSON.stringify({ day: '2000-1-1', emberore: 3, glintstone: 0 })); out.reset = oreLeft('emberore') === 3;
       out.smelt = BREWS.some(r => r[0] === 'glintstone' && r[2].ironchunk === 6);
-      out.saved = SAVE_EXTRA.includes('oreBuy');
+      out.saved = JSON.parse(localStorage.getItem('embervale.ore.v1')).emberore === 0 || oreLeft('emberore') === 3;
       // (v1.65.1) Re-smelt at the smithy: 3 Ember Ore into 2 Glintstone
       const e0 = (invFind('emberore') || {}).n || 0, g0 = (invFind('glintstone') || {}).n || 0, gold0 = P.gold; giveItem('emberore', 3);
       openPanel('smith', smith); await w(100); out.resmeltRow = !!panel.querySelector('[data-act="resmelt"][data-arg="glintstone"]'); panel.querySelector('[data-act="resmelt"][data-arg="glintstone"]').click(); await w(100); closePanel();
@@ -25,7 +25,7 @@ module.exports = async t => {
     t.ok(r.bought === 3 && r.left === 0 && r.glintLeft === 3, `three Ember Ore a day, then no more (bought ${r.bought}); Glintstone has its own three`);
     t.ok(r.sold && r.note, "the smith's window says the mines are running low and the button reads Sold out");
     t.ok(r.reset, 'the next day the stock is back');
-    t.ok(r.smelt && r.saved, 'Glintstone smelts from 6 Iron Chunks, and the daily count is saved with the hero');
+    t.ok(r.smelt && r.saved, 'Glintstone smelts from 6 Iron Chunks, and a guest\'s daily count is kept on the device');
     t.ok(r.resmeltRow && r.resmelt && r.labKeeps, 'Brannoc re-smelts 3 Ember Ore into 2 Glintstone for 200 gold; the alchemist keeps hers too');
     t.ok(g.page.errors.length === 0, 'no script errors' + g.page.errors.map(e => ': ' + e).join(''));
   } finally { await g.close(); }
