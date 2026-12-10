@@ -5,7 +5,7 @@ module.exports = async t => {
   try {
     const cal = await A.ev(() => { const at = (y, m, d) => Date.UTC(y, m, d, 5) ; return [festNow(at(2027, 1, 14)), festNow(at(2027, 3, 12)), festNow(at(2027, 3, 25)), festNow(at(2026, 9, 31)), festNow(at(2026, 10, 5)), festNow(at(2026, 11, 24)), festNow(at(2027, 6, 1))].join(); });
     t.ok(cal === 'blossom,splash,,harvest,lanterns,snow,', 'the calendar: Feb blossom, Apr 10-20 splash, Oct harvest, Nov lanterns, Dec snow: ' + cal);
-    const drop = await A.ev(() => { enterZone('meadow'); const real = festNow; const kill = () => { const m = mobs.find(x => !x.dead); m.myDmg = 5; const n0 = loot.filter(l => l.id === 'gourdtok').length; const r = Math.random; Math.random = () => .05; killMob(m); Math.random = r; return loot.filter(l => l.id === 'gourdtok').length - n0; };
+    const drop = await A.ev(() => { enterZone('meadow'); const real = festNow; const kill = () => { const m = mobs.find(x => !x.dead); m.myDmg = 5; const n0 = loot.filter(l => l.id === 'gourdtok').length; const r = Math.random; Math.random = () => .02; killMob(m); Math.random = r; return loot.filter(l => l.id === 'gourdtok').length - n0; };
       festNow = () => 'harvest'; const got = kill(); festNow = () => null; const after = kill(); festNow = real; return { got, after, bag: !!invFind('gourdtok') }; });
     t.ok(drop.got === 1 && drop.after === 0 && !drop.bag, 'during a festival its token drops on the ground; outside festivals it does not');
     const trade = await A.ev(() => { const real = festNow; festNow = () => 'harvest'; P.inv = []; giveItem('gourdtok', 35); enterZone('town'); const pim = Z.npcs.find(n => n.role === 'festival'); openNpc(pim);

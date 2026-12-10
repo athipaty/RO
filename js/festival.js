@@ -6,7 +6,7 @@
      Harvest Moon      October        drifting leaves               token: Harvest Gourd
      Lantern Nights    November       (existing lanterns)           token: Lantern Wick
      Frostfall         December       (existing snow)               token: Frost Ribbon
-   During a festival, every monster you defeat has a 12% chance (bosses 100%) to drop the festival's token.
+   During a festival, every monster you defeat has a 3% chance (bosses 100%) to drop the festival's token.
    Festival Keeper Pim on Travellers' Green trades tokens for that festival's limited hat or face item and a treat.
    Outside festivals Pim shows the calendar. Tokens and prizes are ordinary items (trade, store, sell). */
 const FESTS={
@@ -64,7 +64,7 @@ drawFaceGear=function(fc,mo,x,hy,f){
 // they drop on the ground like any other loot (only for the player who helped defeat the monster)
 const _killMobF=killMob;
 killMob=function(m){const mine=!m.dead&&(m.myDmg||0)>0;const r=_killMobF.apply(this,arguments);const fe=festNow();
-  if(mine&&fe&&m.d&&(m.d.boss||Math.random()<.12))for(let i=0;i<(m.d.boss?3:1);i++)dropLoot(m,FESTS[fe].tok);
+  if(mine&&fe&&m.d&&(m.d.boss||Math.random()<.03))for(let i=0;i<(m.d.boss?3:1);i++)dropLoot(m,FESTS[fe].tok);
   return r;};
 
 /* ---- Festival Keeper Pim ---- */
@@ -74,7 +74,7 @@ PANELS.festival=()=>{const fe=festNow();
   if(!fe){h+=`<div class="say">"No festival right now, friend. Come back when the town is dressed up! Here's when they are:"</div>`;}
   else{const F=FESTS[fe],n=tokCount(F.tok),pr=ITEMS[F.prize],tr=ITEMS[F.treat];
     h+=`<div class="say">"The ${F.name} is on! Bring me ${ITEMS[F.tok].name}s from the monsters you defeat and I'll make it worth your while."</div>`;
-    h+=`<div class="sub">You have:</div><div class="cms">${itemHaveChip(F.tok)}</div><div class="sub">Monsters drop them 12% of the time during the festival; bosses always drop 3.</div>`;
+    h+=`<div class="sub">You have:</div><div class="cms">${itemHaveChip(F.tok)}</div><div class="sub">Monsters drop them 3% of the time during the festival; bosses always drop 3.</div>`;
     h+=`<div class="row">${icon({id:F.prize})}<div class="grow"><div class="nm">${pr.name}</div><div class="ds">${pr.desc}</div><div class="cms">${itemChip(F.tok,PRIZE_COST)}</div></div><button class="btn small" data-act="festbuy" data-arg="prize" ${n>=PRIZE_COST?'':'disabled'}>Trade</button></div>`;
     h+=`<div class="row">${icon({id:F.treat})}<div class="grow"><div class="nm">${tr.name}</div><div class="ds">${tr.desc}</div><div class="cms">${itemChip(F.tok,TREAT_COST)}</div></div><button class="btn small" data-act="festbuy" data-arg="treat" ${n>=TREAT_COST?'':'disabled'}>Trade</button></div>`;}
   h+=`<h3>Festival calendar</h3>`+FEST_ORDER.map(k=>`<div class="row">${icon({id:FESTS[k].prize})}<div class="grow"><div class="nm" style="color:${FESTS[k].col}">${FESTS[k].name}${k===fe?' · on now':''}</div><div class="ds">${FESTS[k].when}</div><div class="ds">Prize: ${ITEMS[FESTS[k].prize].name}</div></div></div>`).join('');
