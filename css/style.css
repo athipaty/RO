@@ -1645,7 +1645,7 @@ body.touchui #panel.npcsheet .x{border-radius:50%!important}
 #panel .tcmk i{font-style:normal}#panel .tcmk.q{border-color:#ffe08a;color:#ffe6a0}#panel .tcmk.b{border-color:#ffcf5a;color:#ffd98a}#panel .tcmk.w{border-color:#ff8a7a;color:#ffb0a0}
 #panel .tcgo{display:flex;flex-direction:column;align-items:center;gap:4px}
 /* the party box: each member's HP bar on its own line under the name, the full width of the row (v1.42.1) */
-.pmr,body.touchui #partyBox .pmr{grid-template-columns:minmax(0,1fr) auto auto auto;row-gap:3px;padding:3px 0 5px}
+.pmr,body.touchui #partyBox .pmr{grid-template-columns:minmax(0,1fr) auto auto auto auto;row-gap:3px;padding:3px 0 5px}
 #partyBox .pmr .ph{grid-column:1/-1;grid-row:2;height:7px}
 #partyBox .pmr+.pmr{border-top:1px solid rgba(255,255,255,.06)}
 #panel .aidnote{margin:6px 0 8px;padding:8px 10px;border-radius:10px;background:rgba(200,80,40,.18);border:1px solid rgba(255,140,90,.5);color:#ffd0b0;font-size:13px}
@@ -2111,3 +2111,6 @@ html[lang="th"] #title .t-brand::after{content:'ตำนานแห่งผ�
 html body:not(.touchui) #minibox .zn{display:none}
 html body.touchui #minibox.pmap .zn,html body.touchui #minibox.sidemap.big .zn{position:absolute;top:10px;right:10px;z-index:3;margin:0;width:32px;height:32px;padding:0;border-radius:50%;font-size:0;line-height:0;background:rgba(10,12,16,.78);box-shadow:0 0 0 1px rgba(255,255,255,.18);display:flex;align-items:center;justify-content:center;color:var(--ink)}
 html body.touchui #minibox.pmap .zn::after,html body.touchui #minibox.sidemap.big .zn::after{content:'▴';font-size:15px;line-height:1;opacity:1}
+
+/* (v2.3.243) hand the party lead on: the crown glows gold while it waits for the second tap */
+#partyBox .pmr .plead.on{color:#ffd84a;border-color:#ffd84a;box-shadow:0 0 8px rgba(255,216,74,.6)}

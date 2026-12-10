@@ -83,6 +83,12 @@ function renderParty(){const box=$('#partyBox'),p=SOC.party;box.hidden=!p;if(!p)
     if(!isMe&&o&&typeof followStart==='function'){const f=document.createElement('button');f.className='btn small'+(following(m.peer)?' on':'');
       f.textContent=following(m.peer)?'Stop':'Follow';const lbl=following(m.peer)?`Stop following ${m.name}`:`Follow ${m.name}`;f.title=lbl;f.setAttribute('aria-label',lbl);
       f.addEventListener('click',ev=>{ev.stopPropagation();if(following(m.peer))followStop(`You stopped following ${m.name}.`);else followAsk(m.peer);});row.append(f);}
+    // (v2.3.243) the leader can hand the lead to a member who is here: tap the crown, then tap it again to confirm
+    if(lead&&!isMe&&o){const c=document.createElement('button');c.className='btn small plead';c.textContent='♔';const t0=`Make ${m.name} the party leader`;c.title=t0;c.setAttribute('aria-label',t0);
+      if(typeof picSet==='function')picSet(c,'crown',t0);
+      c.addEventListener('click',ev=>{ev.stopPropagation();if(c._ask&&now<c._ask){c._ask=0;soc('partyLead',{peer:m.peer});return;}
+        c._ask=now+3;c.classList.add('on');const th=typeof LANG!=='undefined'&&LANG==='th';addLog(th?`แตะมงกุฎอีกครั้งเพื่อให้ ${m.name} เป็นหัวหน้าปาร์ตี้`:`Tap the crown again to make ${m.name} the party leader.`);sfx('click');
+        setTimeout(()=>{c.classList.remove('on');},3000);});row.append(c);}
     if(lead&&!isMe){const k=document.createElement('button');k.className='btn small';k.textContent='×';k.title=`Remove ${m.name} from the party`;
       k.setAttribute('aria-label',`Remove ${m.name} from the party`);k.addEventListener('click',()=>soc('partyKick',{peer:m.peer}));row.append(k);}
     list.append(row);}
