@@ -14,7 +14,8 @@ $('#mini').addEventListener('click',ev=>{ev.stopPropagation();if(!P||!running||P
   if(typeof npcBusy==='function'&&npcBusy()){busyHint();return;}
   sfx('click');P.target=null;P.queued=null;P.npcGoal=null;P.sitting=false;MINI.goal={x,y,t:now};clickMark={x,y,t:now};pathTo(x,y,true);});
 // on the large minimap, name where each exit leads
-function miniLabels(){if(!miniBig||!Z)return;mctx.font='bold 9px system-ui,sans-serif';mctx.textBaseline='middle';
+// (v2.3.212, user request) exit names are no longer drawn on the minimap: the glowing exit rings stay, names are on the world map (M)
+function miniLabels(){return;if(!miniBig||!Z)return;mctx.font='bold 9px system-ui,sans-serif';mctx.textBaseline='middle';
   for(const pt of Z.portals){const D=ZONES[pt.to];if(!D)continue;const nm=pt.side==='down'?'▼ '+D.name:D.name;const p=miniPt(pt.x,pt.y),tw=mctx.measureText(nm).width;
     const tx=clamp(p.x-tw/2,2,mctx.canvas.width-tw-2),ty=clamp(p.y-9,6,mctx.canvas.height-6);mctx.fillStyle='rgba(0,0,0,.6)';mctx.fillRect(tx-2,ty-6,tw+4,12);mctx.fillStyle='#8ff0ff';mctx.fillText(nm,tx,ty);}}
 

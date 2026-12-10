@@ -28,6 +28,10 @@ module.exports = async t => {
       c.dispatchEvent(new MouseEvent('click', { bubbles: true, clientX: r.left + p.x * r.width / c.width, clientY: r.top + p.y * r.height / c.height }));
       const end = P.path.length ? P.path[P.path.length - 1] : null; return { moving: P.path.length > 0, near: end ? Math.hypot(end.x - tx, end.y - ty) < 120 : false }; });
     t.ok(walk.moving && walk.near, 'tapping a spot on the minimap walks your hero there');
+    // (v2.3.212) the minimap no longer writes the names of the maps its exits lead to, small or large
+    const names = await g.ev(async () => { setMiniBig(true); let n = 0; const f = mctx.fillText; mctx.fillText = function (txt) { if (Object.values(ZONES).some(D => String(txt).includes(D.name))) n++; return f.apply(this, arguments); };
+      await new Promise(r => setTimeout(r, 600)); mctx.fillText = f; setMiniBig(false); return { n, exits: Z.portals.length }; });
+    t.ok(names.exits > 0 && names.n === 0, 'the minimap shows no map names at its exits ' + JSON.stringify(names));
     t.ok(g.page.errors.length === 0, 'no script errors' + g.page.errors.map(e => ': ' + e).join(''));
   } finally { await g.close(); }
 };
