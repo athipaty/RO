@@ -14,7 +14,8 @@
 // ---- 1. loot sell price (v2.3.197): one rule for every monster material, x2 its price (was x2.5; the Lv 60+
 // boost and the v2.3.193 level taper are gone), so the same rate holds at every level (js/combat.js sellValue).
 // ---- 2. the Grand Tonic ----
-ITEMS.grandtonic={name:'Grand Tonic',type:'use',price:420,heal:1000,col:'#c8306a',g:'G',desc:'Restores 1000 HP.'};
+// (v2.3.205) 1000 -> 1300 HP: late healing was eating the loot of heroes with little HP
+ITEMS.grandtonic={name:'Grand Tonic',type:'use',price:420,heal:1300,col:'#c8306a',g:'G',desc:'Restores 1300 HP.'};
 if(typeof ROYAL_SHOP!=='undefined'&&!ROYAL_SHOP.includes('grandtonic')){const i=ROYAL_SHOP.indexOf('crimson');ROYAL_SHOP.splice(i<0?ROYAL_SHOP.length:i+1,0,'grandtonic');}
 if(typeof TH!=='undefined')Object.assign(TH,{'Grand Tonic':'ยาบำรุงชั้นยอด'});
 // ---- 3. the price walls ----

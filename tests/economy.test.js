@@ -9,7 +9,7 @@ module.exports = async t => {
       const early = mat('hopper'), late = mat('astralserpent');
       const g = ITEMS.grandtonic, c = ITEMS.crimson, ph = ITEMS.phoenix;
       P.lv = 75; P.inv = [{ id: 'grandtonic', n: 3 }, { id: 'crimson', n: 3 }]; S = computeStats(); P.hp = Math.round(S.maxhp * .3); P.cd = {}; P.auto = true; P.target = null; enterZone('meadow');
-      const before = P.hp; autoHunt(); const drank = before < P.hp ? (P.inv.find(i => i.id === 'grandtonic') || { n: 0 }).n : -1;
+      const cm = mobs.find(m => !m.dead); if (cm) { cm.state = 'chase'; cm.x = P.x + 100; cm.y = P.y; } /* in a fight (v2.3.205: with nothing around, auto-hunt rests instead) */ const before = P.hp; autoHunt(); const drank = before < P.hp ? (P.inv.find(i => i.id === 'grandtonic') || { n: 0 }).n : -1;
       P.lv = 70; const dq = (() => { dqEnsure(); const q = P.qs.dq; const id = Object.keys(q.list)[0]; const x = q.list[id]; return { lv: MOBS[x.mob].lv, gold: QUESTS[id].reward.gold }; })();
       return { early: [early, sellValue(early), ITEMS[early].price], late: [late, sellValue(late), ITEMS[late].price], perHp: [g.price / g.heal, c.price / c.heal, ph.price / ph.heal], royal: ROYAL_SHOP.includes('grandtonic'),
         storm: ITEMS.stormaxe.price, sun: ITEMS.sunplate.price, star: ITEMS.staraxe.price, drank, dq, k: [ECON_QK(30), ECON_QK(45), ECON_QK(70)] }; });

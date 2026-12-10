@@ -17,7 +17,11 @@
    capes, auras, capeOwned, auraOwned, looks}. The stylist's preview (js/stylist.js) shows it too. */
 const WARD_DYES=[['crimson','Crimson','ชาด',0],['ember','Ember','ถ่านไฟ',22],['gold','Gold','ทอง',44],['moss','Moss','มอส',95],['jade','Jade','หยก',150],['teal','Teal','น้ำทะเล',180],
   ['sky','Sky','ฟ้า',205],['royal','Royal','น้ำเงินหลวง',228],['violet','Violet','ม่วง',268],['plum','Plum','พลัม',300],['rose','Rose','กุหลาบ',330],['sand','Sand','ทราย',36],
-  ['snow','Snow','หิมะ',-1],['shadow','Shadow','เงา',-2]];
+  ['snow','Snow','หิมะ',-1],['shadow','Shadow','เงา',-2],
+  // (v2.3.205) premium colours: a gold sink for rich heroes (WARD_PREMIUM prices)
+  ['gilded','Gilded','ทองคำเปลว',-3,1],['obsidian','Obsidian','นิลดำ',-4,1],['pearl','Pearl','มุก',-5,1]];
+const WARD_PREMIUM={dye:300000,capeDye:150000,auraDye:150000};
+const wardPrem=k=>{const d=WARD_DYES.find(x=>x[0]===k);return !!(d&&d[4]);};
 const WARD_COST={dye:lv=>2000+lv*150,cape:25000,capeDye:lv=>1000+lv*60,aura:15000,auraDye:lv=>1000+lv*60,hat:id=>Math.max(3000,Math.round(((ITEMS[id]||{}).price||2000)*1.5/100)*100)};
 const WARD_PARTS=['dye','cape','hat','aura'];
 const wardTh=()=>typeof LANG!=='undefined'&&LANG==='th';
@@ -38,12 +42,13 @@ const WARD_SKIP=new Set(['skin','glow','eye','fam','kit']);
 const wardCache=new Map();
 function wardDyed(K,dye,key){const ck=key+'|'+dye;if(wardCache.has(ck))return wardCache.get(ck);const d=WARD_DYES.find(x=>x[0]===dye);if(!d)return K;
   const out={...K};for(const k in K){const v=K[k];if(WARD_SKIP.has(k)||typeof v!=='string'||!/^#[0-9a-f]{6}$/i.test(v))continue;let [h,s,l]=wHex2Hsl(v);
-    if(d[3]===-1){s*=.25;l=Math.min(.94,l*.55+.42);}else if(d[3]===-2){s*=.45;l=Math.max(.08,l*.45);}else if(s>.08){h=d[3];s=Math.max(s,.35);}
+    if(d[3]===-1){s*=.25;l=Math.min(.94,l*.55+.42);}else if(d[3]===-2){s*=.45;l=Math.max(.08,l*.45);}else if(d[3]===-3){h=44+(l-.5)*16;s=Math.min(.95,Math.max(s,.55)+.25);l=Math.min(.86,l*.75+.22);}else if(d[3]===-4){h=262;s=Math.min(.35,s*.6+.12);l=Math.max(.05,l*.32);}else if(d[3]===-5){h=200+(l-.5)*40;s=Math.min(.22,s*.3+.06);l=Math.min(.95,l*.4+.56);}else if(s>.08){h=d[3];s=Math.max(s,.35);}
     out[k]=wHsl2Hex(h,s,l);}
   wardCache.set(ck,out);return out;}
-const wardSwatch=k=>{const d=WARD_DYES.find(x=>x[0]===k);return !d?null:d[3]===-1?'#eef2f6':d[3]===-2?'#26242c':wHsl2Hex(d[3],.62,.5);};
-function wardCapeCol(k){const d=WARD_DYES.find(x=>x[0]===k)||WARD_DYES[0];if(d[3]===-1)return ['#e8ecf0','#ffffff'];if(d[3]===-2)return ['#1e1c24','#5a5468'];return [wHsl2Hex(d[3],.55,.38),wHsl2Hex(d[3]+15,.7,.62)];}
-function wardAuraCol(k){const d=WARD_DYES.find(x=>x[0]===k);if(!d)return null;return d[3]===-1?'#ffffff':d[3]===-2?'#6a4a9a':wHsl2Hex(d[3],.8,.6);}
+const WARD_SPECIAL={'-3':['#e0b040','#fff0a0','#ffd860'],'-4':['#16121e','#4a3a6a','#7a5ab0'],'-5':['#e6eef4','#ffffff','#cfe6f0']}; // swatch / cape pair / aura
+const wardSwatch=k=>{const d=WARD_DYES.find(x=>x[0]===k);return !d?null:d[3]===-1?'#eef2f6':d[3]===-2?'#26242c':WARD_SPECIAL[d[3]]?WARD_SPECIAL[d[3]][0]:wHsl2Hex(d[3],.62,.5);};
+function wardCapeCol(k){const d=WARD_DYES.find(x=>x[0]===k)||WARD_DYES[0];if(WARD_SPECIAL[d[3]])return [WARD_SPECIAL[d[3]][0],WARD_SPECIAL[d[3]][1]];if(d[3]===-1)return ['#e8ecf0','#ffffff'];if(d[3]===-2)return ['#1e1c24','#5a5468'];return [wHsl2Hex(d[3],.55,.38),wHsl2Hex(d[3]+15,.7,.62)];}
+function wardAuraCol(k){const d=WARD_DYES.find(x=>x[0]===k);if(!d)return null;if(WARD_SPECIAL[d[3]])return WARD_SPECIAL[d[3]][2];return d[3]===-1?'#ffffff':d[3]===-2?'#6a4a9a':wHsl2Hex(d[3],.8,.6);}
 // ---- drawing: put a look on while one hero is drawn (dye, cape, costume hat), then take it off again ----
 const wardMaster=cls=>!!(CLASSES[cls]&&CLASSES[cls].tier===3);
 function wardWear(cls,w,fn,hatSet){const fam=typeof baseOf==='function'?baseOf(cls):cls,undo=[];
@@ -83,9 +88,9 @@ const wardHats=()=>{const shop=new Set([...(typeof SHOP!=='undefined'?SHOP:[]),.
 const wardTry=()=>{const w=wardMine(),o={};for(const k of WARD_PARTS)o[k]=WARDUI.pick[k]!==undefined?WARDUI.pick[k]:w[k];if(P&&!wardMaster(P.cls))o.aura=w.aura;return o;};
 // what the new look costs: only what you do not own yet
 function wardBill(t){const w=wardMine(),lines=[];t=t||wardTry();
-  if(t.dye&&t.dye!==w.dye&&!w.dyes.includes(t.dye))lines.push(['dye',WARD_COST.dye(P.lv)]);
-  if(t.cape&&t.cape!==w.cape){if(!w.capeOwned)lines.push(['cape',WARD_COST.cape]);else if(!w.capes.includes(t.cape))lines.push(['cape',WARD_COST.capeDye(P.lv)]);}
-  if(t.aura&&t.aura!==w.aura&&wardMaster(P.cls)){if(!w.auraOwned)lines.push(['aura',WARD_COST.aura]);else if(!w.auras.includes(t.aura))lines.push(['aura',WARD_COST.auraDye(P.lv)]);}
+  if(t.dye&&t.dye!==w.dye&&!w.dyes.includes(t.dye))lines.push(['dye',wardPrem(t.dye)?WARD_PREMIUM.dye:WARD_COST.dye(P.lv)]);
+  if(t.cape&&t.cape!==w.cape){if(!w.capeOwned)lines.push(['cape',WARD_COST.cape]);else if(!w.capes.includes(t.cape))lines.push(['cape',wardPrem(t.cape)?WARD_PREMIUM.capeDye:WARD_COST.capeDye(P.lv)]);}
+  if(t.aura&&t.aura!==w.aura&&wardMaster(P.cls)){if(!w.auraOwned)lines.push(['aura',WARD_COST.aura]);else if(!w.auras.includes(t.aura))lines.push(['aura',wardPrem(t.aura)?WARD_PREMIUM.auraDye:WARD_COST.auraDye(P.lv)]);}
   if(t.hat&&t.hat!==w.hat&&!w.hats.includes(t.hat))lines.push(['hat',WARD_COST.hat(t.hat)]);
   return {lines,total:lines.reduce((a,l)=>a+l[1],0),changed:WARD_PARTS.some(k=>t[k]!==w[k])};}
 function wardPreview(){const cv=document.getElementById('wardCv');if(!cv||!P)return;const g=cv.getContext('2d');g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,cv.width,cv.height);
@@ -95,7 +100,7 @@ setInterval(()=>{try{if(typeof panelKind!=='undefined'&&panelKind==='gemcut')war
 const wName=k=>{const d=WARD_DYES.find(x=>x[0]===k);return d?(wardTh()?d[2]:d[1]):(wardTh()?'ไม่มี':'None');};
 const wOwnTag=own=>own?`<b class="wown" title="${wardTh()?'เป็นของคุณแล้ว':'Yours'}">✓</b>`:'';
 function wardSwatches(part,cur,owned,noneLabel){return `<div class="wsws">`+[['',null],...WARD_DYES.map(d=>[d[0],wardSwatch(d[0])])].map(([k,c])=>
-  `<button class="wsw${cur===k?' on':''}" data-act="wardset" data-arg="${part}:${k}" aria-label="${k?wName(k):noneLabel}"><i style="${c?`background:${c}`:''}" class="${c?'':'none'}"></i><span>${k?wName(k):noneLabel}</span>${k&&owned.includes(k)?wOwnTag(1):''}</button>`).join('')+`</div>`;}
+  `<button class="wsw${cur===k?' on':''}" data-act="wardset" data-arg="${part}:${k}" aria-label="${k?wName(k):noneLabel}"><i style="${c?`background:${c}`:''}" class="${c?'':'none'}"></i><span>${k?wName(k):noneLabel}${k&&wardPrem(k)?' ★':''}</span>${k&&owned.includes(k)?wOwnTag(1):''}</button>`).join('')+`</div>`;}
 PANELS.gemcut=()=>{const th=wardTh(),w=wardMine(),t=wardTry(),bill=wardBill(t);
   let h=`<h2>${th?'ร้านย้อมและตู้เสื้อผ้า':'Dye & Wardrobe'}</h2><div class="say">${th?'"ลองได้ทุกอย่าง จ่ายเฉพาะสิ่งที่ยังไม่มี สีที่ซื้อแล้วเป็นของเจ้าตลอดไป"':'"Try anything on. You only pay for what is new, and a colour you buy is yours for good."'}</div>`;
   h+=`<div class="wardtop"><div class="wcv"><canvas id="wardCv" width="160" height="176" aria-hidden="true"></canvas>
@@ -103,7 +108,7 @@ PANELS.gemcut=()=>{const th=wardTh(),w=wardMine(),t=wardTry(),bill=wardBill(t);
     <div class="grow wtabs" role="tablist">`+[['dye','🎨',th?'ย้อมสี':'Dye'],['hat','🎩',th?'หมวก':'Hat'],['cape','🧣',th?'ผ้าคลุม':'Cape'],['aura','✨',th?'ออร่า':'Aura'],['looks','💾',th?'ชุดที่บันทึก':'Saved looks']]
       .map(([k,i,l])=>`<button class="wtab${WARDUI.tab===k?' on':''}" data-act="wardtab" data-arg="${k}" role="tab" aria-selected="${WARDUI.tab===k}"><i>${i}</i><span>${l}</span></button>`).join('')+`</div></div>`;
   const tab=WARDUI.tab;
-  if(tab==='dye')h+=`<div class="ds">${th?'ย้อมส่วนที่มีสีของชุดอาชีพ (โลหะ สีขาว สีดำ คงเดิม หิมะและเงาเปลี่ยนทั้งชุด)':'Colours the coloured parts of your job outfit (metal, white and black stay; Snow and Shadow change everything)'} · ${fmt(WARD_COST.dye(P.lv))} gold</div>`+wardSwatches('dye',t.dye,w.dyes,th?'สีเดิม':'Original');
+  if(tab==='dye')h+=`<div class="ds">${th?'ย้อมส่วนที่มีสีของชุดอาชีพ (โลหะ สีขาว สีดำ คงเดิม หิมะและเงาเปลี่ยนทั้งชุด)':'Colours the coloured parts of your job outfit (metal, white and black stay; Snow and Shadow change everything)'} · ${fmt(WARD_COST.dye(P.lv))} gold · ${th?'สี ★ พิเศษ':'★ premium colours'} ${fmt(WARD_PREMIUM.dye)} gold</div>`+wardSwatches('dye',t.dye,w.dyes,th?'สีเดิม':'Original');
   else if(tab==='cape')h+=`<div class="ds">${th?'ผ้าคลุมด้านหลัง':'A cape behind your hero.'} ${w.capeOwned?`${th?'สีใหม่':'A new colour'} ${fmt(WARD_COST.capeDye(P.lv))} gold`:`${th?'ครั้งแรก':'First cape'} ${fmt(WARD_COST.cape)} gold`}</div>`+wardSwatches('cape',t.cape,w.capes,th?'ไม่ใส่':'None');
   else if(tab==='aura'&&!wardMaster(P.cls))h+=`<div class="wlock"><b>✨</b><div>${th?'ออร่าเปิดเมื่อคุณเป็นอาชีพขั้นสูงสุด (มาสเตอร์) แล้วจะเปลี่ยนสีออร่าและวงเวทใต้เท้าของคุณได้':'The Aura opens with your master calling: it recolours the master aura and rune circle under your feet.'}</div></div>`;
   else if(tab==='aura')h+=`<div class="ds">${th?'เปลี่ยนสีออร่าและวงเวทของมาสเตอร์':'Recolours your master aura and rune circle.'} ${w.auraOwned?`${th?'สีใหม่':'A new colour'} ${fmt(WARD_COST.auraDye(P.lv))} gold`:`${th?'ครั้งแรก':'First aura'} ${fmt(WARD_COST.aura)} gold`}</div>`+wardSwatches('aura',t.aura,w.auras,th?'ไม่มี':'None');

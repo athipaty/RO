@@ -1,6 +1,6 @@
 "use strict";
 /* ================= constants & data ================= */
-const VERSION='2.3.204';
+const VERSION='2.3.205';
 // chance that a normal monster drops its sigil (card); bosses set their own sigChance
 const SIG_CHANCE=.01;
 /* (v1.51.0) one damage for everyone: heroes have 3x the HP they had, and monsters hit 3x as hard, tonics and fixed heals
@@ -100,7 +100,9 @@ function rarityOf(id){const it=ITEMS[id];if(!it)return 0;if(LEGENDARY.has(id))re
 const rarityCol=id=>RARITY[rarityOf(id)].col;
 /* ---- #18 refining ---- */
 const REFINE_CHANCE=[0,1,1,1,1,.9,.75,.55,.4,.25,.15]; // chance to reach +N
-const refineFee=n=>200*n;
+// (v2.3.205) +8 to +10 are a gold sink for rich heroes: 20k / 50k / 100k a try (up to +7: 200 x the level, as before)
+const REFINE_TOP_FEE={8:20000,9:50000,10:100000};
+const refineFee=n=>REFINE_TOP_FEE[n]||200*n;
 const refineMat=id=>ITEMS[id].type==='weapon'?'emberore':'glintstone';
 function refineBonus(e){const r=e.r||0;if(!r)return {};const it=ITEMS[e.id];
   if(it.type==='weapon'){const o={atk:r*Math.max(3,Math.round((it.atk||0)*.06))};if(it.matk)o.matk=r*Math.max(2,Math.round(it.matk*.06));return o;}
@@ -195,7 +197,7 @@ const ZONES={
   arena:{name:'Ember Arena',w:48,h:34,theme:'arena',music:'boss',safe:true,lvl:'Open PvP',links:{}},
   frost:{name:'Frostpeak Pass',w:64,h:44,theme:'frost',seed:67,density:.08,ponds:3,lvl:'Lv 42–55',mobs:[['rimestalker',12],['frostwisp',11],['snowhulk',9],['frostmatron',1],['rimestalker',3,'frostmatron'],['iceimp',4],['glacierbeetle',3]],links:{west:'crypt',east:'fen'}},
   // v1.7.0 Mirelight Fen: many ponds, willow-dark trees and green fireflies
-  fen:{name:'Mirelight Fen',w:66,h:46,theme:'fen',seed:131,density:.08,ponds:13,lvl:'Lv 55–70',mobs:[['bogling',12],['fenlurker',9],['marshwisp',7],['rotcap',6],['miregolem',4],['mirematriarch',1],['bogmantis',3,'mirematriarch'],['bogmantis',4]],links:{west:'frost'}},
+  fen:{name:'Mirelight Fen',w:66,h:46,theme:'fen',seed:131,density:.08,ponds:13,lvl:'Lv 55–70',mobs:[['bogling',14],['fenlurker',9],['marshwisp',7],['rotcap',6],['miregolem',4],['mirematriarch',1],['bogmantis',3,'mirematriarch'],['bogmantis',2]] /* v2.3.205: roaming Bog Mantis 4 -> 2 (Lv 67, aggressive, fastest here), +2 Bogling */,links:{west:'frost'}},
 };
 const KEEP_C=[22,17],KEEP_R=4; // the crystal (tile) and its capture ring (tiles); the server uses the same numbers
 const ARENA_PITS=[[12,9],[35,9],[12,26],[35,26]];
