@@ -13,6 +13,7 @@ const JOBS = [
   ['templar', { crusade: [['tpSmash', 'tpStamp'], ['crescent', 'rune', 'slash', 'pillar']], holyaegis: [['tpAegis'], ['dome', 'halo']], judgment: [['tpBurst', 'tpSpear'], ['beam', 'quake', 'pillar']] }],
   ['oracle', { sanctuary: [['orCircle', 'orRibbon'], ['rune', 'motes']], radiance: [['orSun', 'orPour'], ['beam', 'rune', 'pillar']], divinegrace: [['orStar', 'orCirclet'], ['halo', 'motes']] }],
   ['runesmith', { emberwave: [['rsRoll', 'rsCracks'], ['quake', 'motes']], elementalavatar: [['rsSigil', 'rsOrbs'], ['halo', 'vortex', 'rune', 'spikes']] }],
+  ['coinbreaker', { coinstrike: [['cbFlip'], ['reticle', 'motes']], cartcrash: [['cbCart'], ['crescent', 'quake', 'icicles']], jackpot: [['cbReels'], ['reticle', 'chain']], bigdeal: [['cbScroll'], ['crescent', 'halo']] }],
 ];
 module.exports = async t => {
   const g = await player('Jobfx2', newRoom(), { zone: 'meadow', server: 'http://127.0.0.1:9' });
