@@ -88,7 +88,7 @@ const SKILL_FX={
   sunder:(l,t)=>{if(typeof wdFx==='function'&&wdFx('sunder',l,t))return;fxF({k:'crescent',x:t.x,y:t.y,ang:1.57,r:36,w:14,col:'#ff9a4a',dur:.25,h:fxSz(t)+10});fxF({k:'quake',x:t.x,y:t.y,r:75,col:'#5a3a1a',dur:.7,t0:now+.12});},
   secondwind:l=>{if(typeof wdFx==='function'&&wdFx('secondwind',l))return;fxF({k:'motes',x:P.x,y:P.y,o:P,col:'#8fe0a8',col2:'#d8ffe0',shape:'leaf',n:18,r:34,dur:1.3});fxF({k:'rune',x:P.x,y:P.y,o:P,col:'#8fe0a8',r:30,dur:1});},
   mindspike:(l,t)=>fxF({k:'spikes',x:t.x,y:t.y,col:'#e0b0ff',dur:.45,h:fxSz(t)}),
-  manashield:l=>{fxF({k:'dome',x:P.x,y:P.y,o:P,col:'#7fb8ff',r:34,dur:1.6});fxF({k:'rune',x:P.x,y:P.y,o:P,col:'#7fb8ff',r:36,g:'◍',dur:1.2});},
+  manashield:l=>{if(typeof msFx==='function'&&msFx())return;fxF({k:'dome',x:P.x,y:P.y,o:P,col:'#7fb8ff',r:34,dur:1.6});fxF({k:'rune',x:P.x,y:P.y,o:P,col:'#7fb8ff',r:36,g:'◍',dur:1.2});},
   aimedshot:(l,t)=>{fxF({k:'reticle',x:t.x,y:t.y,col:'#ffe08a',dur:.45,h:fxSz(t)});fxF({k:'streak',x0:P.x,y0:P.y,x:t.x,y:t.y,col:'#ffe08a',dur:.3,t0:now+.12});},
   holystrike:(l,t)=>{fxF({k:'rune',x:t.x,y:t.y,col:'#fff0a0',g:'✚',r:26,dur:.8});fxF({k:'crescent',x:t.x,y:t.y,ang:2.4,r:28,col:'#fff6c0',dur:.3,h:fxSz(t)});},
   renew:l=>{fxF({k:'motes',x:P.x,y:P.y,o:P,col:'#ffb0d0',col2:'#9ff0b0',shape:'petal',n:20,r:36,dur:1.8});fxF({k:'flare',x:P.x,y:P.y,col:'#9ff0b0',r:40,dur:.5,h:20});},
@@ -139,9 +139,9 @@ const SKILL_FX2={
   whirl:l=>{if(typeof wdFx==='function'&&wdFx('whirl',l))return;fxF({k:'vortex',x:P.x,y:P.y,o:P,col:'#ffb070',col2:'#ffffff',r:95,dur:.5});for(let i=0;i<4;i++)fxF({k:'crescent',x:P.x,y:P.y,ang:i*1.57,r:44,col:'#ffd0a0',dur:.3,t0:now+i*.06});},
   endure:l=>{if(typeof wdFx==='function'&&wdFx('endure',l))return;fxF({k:'flare',x:P.x,y:P.y,col:'#e8a050',r:60,dur:.5,h:20});fxF({k:'rune',x:P.x,y:P.y,o:P,col:'#ffc27a',g:'✊',r:28,dur:.8});},
   ironwill:l=>{fxF({k:'dome',x:P.x,y:P.y,o:P,col:'#b0b8c8',r:30,dur:1.2});fxF({k:'rune',x:P.x,y:P.y,o:P,col:'#d0d8e8',g:'◆',r:30,dur:1});},
-  emberbolt:(l,t)=>{fxF({k:'flare',x:t.x,y:t.y,col:'#ff8a3a',r:40,dur:.35,t0:now+.25,h:fxSz(t)});fxF({k:'motes',x:t.x,y:t.y,col:'#ffb060',col2:'#ff5a1a',n:10,r:18,dur:.6,t0:now+.25});},
-  frostnova:l=>{fxF({k:'icicles',x:P.x,y:P.y,col:'#bfe6ff',r:110,n:16,dur:.9});fxF({k:'flare',x:P.x,y:P.y,col:'#8fd0f0',r:90,dur:.35,h:8});},
-  arcstorm:(l,x,y)=>{for(let i=0;i<3;i++){const a1=Math.random()*6.28;fxF({k:'chain',x,y,pts:[{x:x+Math.cos(a1)*90,y:y+Math.sin(a1)*60,h:90},{x,y,h:20},{x:x-Math.cos(a1)*90,y:y-Math.sin(a1)*60,h:4}],col:'#c8b0ff',dur:.3,t0:now+i*.12});}
+  emberbolt:(l,t)=>{if(typeof ebImpact==='function')return; /* (v2.3.220) burst plays where the bolt lands, js/arcanefx.js */fxF({k:'flare',x:t.x,y:t.y,col:'#ff8a3a',r:40,dur:.35,t0:now+.25,h:fxSz(t)});fxF({k:'motes',x:t.x,y:t.y,col:'#ffb060',col2:'#ff5a1a',n:10,r:18,dur:.6,t0:now+.25});},
+  frostnova:l=>{if(typeof fnFx==='function'&&fnFx())return;fxF({k:'icicles',x:P.x,y:P.y,col:'#bfe6ff',r:110,n:16,dur:.9});fxF({k:'flare',x:P.x,y:P.y,col:'#8fd0f0',r:90,dur:.35,h:8});},
+  arcstorm:(l,x,y)=>{if(typeof asFx==='function'&&asFx(x,y))return;for(let i=0;i<3;i++){const a1=Math.random()*6.28;fxF({k:'chain',x,y,pts:[{x:x+Math.cos(a1)*90,y:y+Math.sin(a1)*60,h:90},{x,y,h:20},{x:x-Math.cos(a1)*90,y:y-Math.sin(a1)*60,h:4}],col:'#c8b0ff',dur:.3,t0:now+i*.12});}
     fxF({k:'rune',x,y,col:'#c8b0ff',g:'ϟ',r:70,dur:.8});},
   twinshot:(l,t)=>{fxF({k:'streak',x0:P.x,y0:P.y,x:t.x,y:t.y,col:'#9fe08a',w:5,dur:.2});fxF({k:'streak',x0:P.x,y0:P.y+6,x:t.x,y:t.y,col:'#9fe08a',w:5,dur:.2,t0:now+.11});},
   arrowrain:(l,x,y)=>{fxF({k:'rune',x,y,col:'#d8e070',g:'⇊',r:100,dur:.8});fxF({k:'icicles',x,y,col:'#d8c890',r:100,n:14,tall:.6,dur:.8,t0:now+.25});},

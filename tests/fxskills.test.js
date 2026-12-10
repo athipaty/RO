@@ -13,6 +13,8 @@ module.exports = async t => {
         if (sk.kind === 'target') sk.run(10, m); else if (sk.kind === 'area') sk.run(10, m.x, m.y); else sk.run(10);
         // (v2.3.79) a skill that leaps first shows its effect on landing
         { const t0 = performance.now(); while (MV.jump && performance.now() - t0 < 1500) await w(20); }
+        // (v2.3.220) a bolt or a dash shows its burst where it lands, so give it a moment to arrive
+        { const t0 = performance.now(); while (!fx.some(f => FXK[f.k]) && performance.now() - t0 < 1500) await w(20); }
         const mine = fx.filter(f => FXK[f.k]).map(f => f.k); if (!mine.length) missing.push(id); kinds[id] = mine; sigs.add(mine.slice().sort().join('+'));
         await w(120); }
       const actives = Object.keys(SKILLS).filter(id => !['shadowhop', 'shadowswap', 'blink', 'backflip', 'guardswap', 'hammerleap'].includes(id) && SKILLS[id].kind !== 'passive' && SKILLS[id].kind !== 'ground').length, ground = Object.keys(SKILLS).filter(id => SKILLS[id].kind === 'ground').every(id => ZONE_FX[id]);
