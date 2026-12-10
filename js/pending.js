@@ -30,18 +30,31 @@ PANEL_ACTS.pendundo=()=>{pendUndo(true);sfx('click');refreshPanel();};
 {const _snP=snapshot;snapshot=function(){if(!pendOn())return _snP.apply(this,arguments);pendApply(1);try{return _snP.apply(this,arguments);}finally{pendApply(-1);}};}
 
 // the bar at the top of the window
-function pendBarHtml(){const parts=[];
+/* (v2.3.200) On a computer the bar sat in the window's flow, so the first + pushed every stat row down 60px and Save
+   pulled them back up: the next click landed on the wrong row. The Stats and Skills windows now always keep the bar's
+   place (a quiet "nothing planned" bar with the buttons off), on one line, so nothing moves. Phones and tablets keep
+   their floating pill (css/style.css). */
+const PEND_KEEP=['status','skills'];
+const pendDesk=()=>!document.body.classList.contains('touchui');
+function pendBarHtml(){
+  if(!pendOn()){const pts=panelKind==='skills'?(P&&P.skillPts):(P&&P.statPts);
+    return `<div class="pendbar idle" role="status"><span class="pendtx">${pts>0?(panelKind==='skills'?'Pick skills to learn, then Save.':'Press + to plan your points, then Save.'):'No points to spend right now.'}</span>`+
+      `<span class="pendbt"><button class="btn small pendsave" disabled>Save</button><button class="btn small" disabled>Undo</button></span></div>`;}
+  const parts=[];
   for(const k in PEND.st)parts.push(`${k.toUpperCase()} +${PEND.st[k]}`);
   for(const id in PEND.sk)parts.push(`${SKILLS[id]?SKILLS[id].name:id} +${PEND.sk[id]}`);
-  return `<div class="pendbar" role="status"><span class="pendtx"><b>Not saved yet:</b> ${esc(parts.join(', '))}</span>`+
+  return `<div class="pendbar" role="status"><span class="pendtx" title="${esc(parts.join(', '))}"><b>Not saved yet:</b> ${esc(parts.join(', '))}</span>`+
     `<span class="pendbt"><button class="btn small pendsave" data-act="pendsave">Save</button><button class="btn small" data-act="pendundo">Undo</button></span></div>`;}
 {const _rpP=refreshPanel;refreshPanel=function(){const r=_rpP.apply(this,arguments);try{
-  if(!panel.hidden&&pendOn()&&panelKind===PEND.kind&&!panel.querySelector('.pendbar')){const h2=panel.querySelector('h2');
+  const live=pendOn()&&panelKind===PEND.kind,keep=pendDesk()&&PEND_KEEP.includes(panelKind);
+  if(!panel.hidden&&(live||keep)&&!panel.querySelector('.pendbar')){const h2=panel.querySelector('h2');
     if(h2)h2.insertAdjacentHTML('afterend',pendBarHtml());else panel.insertAdjacentHTML('afterbegin',pendBarHtml());}}catch(e){}return r;};}
 
 (()=>{const st=document.createElement('style');st.textContent=`
 .pendbar{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;margin:6px 0 8px;padding:7px 10px;border:1px solid #e8c25a;border-radius:8px;background:#2a2412;color:#f4e6c4;font-size:13px}
-.pendtx{flex:1 1 160px;min-width:0}.pendbt{display:flex;gap:6px}.pendbar .pendsave{background:#e8c25a;color:#2a2012;font-weight:800;border-color:#e8c25a}`;document.head.appendChild(st);})();
+.pendtx{flex:1 1 160px;min-width:0}.pendbt{display:flex;gap:6px}
+body:not(.touchui) .pendbar{flex-wrap:nowrap;min-height:44px;box-sizing:border-box}body:not(.touchui) .pendbar .pendtx{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pendbar.idle{border-color:rgba(232,194,90,.3);background:rgba(255,255,255,.03);color:#a99f8a}.pendbar.idle .pendsave{background:transparent;color:#7a705c;border-color:rgba(232,194,90,.3)}.pendbar .pendsave{background:#e8c25a;color:#2a2012;font-weight:800;border-color:#e8c25a}`;document.head.appendChild(st);})();
 
-if(typeof TH!=='undefined'){Object.assign(TH,{'Not saved yet:':'ยังไม่บันทึก:','Save':'บันทึก','Undo':'ย้อนกลับ','Not saved: your planned points are back.':'ไม่ได้บันทึก: แต้มที่วางแผนไว้ถูกคืนแล้ว'});
+if(typeof TH!=='undefined'){Object.assign(TH,{'Not saved yet:':'ยังไม่บันทึก:','Press + to plan your points, then Save.':'กด + เพื่อวางแผนแต้ม แล้วกดบันทึก','Pick skills to learn, then Save.':'เลือกสกิลที่จะเรียน แล้วกดบันทึก','No points to spend right now.':'ตอนนี้ไม่มีแต้มให้ใช้','Save':'บันทึก','Undo':'ย้อนกลับ','Not saved: your planned points are back.':'ไม่ได้บันทึก: แต้มที่วางแผนไว้ถูกคืนแล้ว'});
   if(typeof TH_PAT!=='undefined')TH_PAT.unshift([/^Saved: (\d+) points? spent\.$/,'บันทึกแล้ว: ใช้ไป $1 แต้ม']);}
