@@ -85,16 +85,20 @@ function goalPlacePhone(el){const obs=[];for(const e of document.querySelectorAl
   el.hidden=true;}
 setInterval(()=>{try{goalChip(true);}catch(e){}},500);
 // the arrow: around the hero when the goal is off screen (v1.82.0: on every screen), a small bouncing marker over it when it is on screen
+const GOAL_NEAR=220; // screen px from the hero within which the arrow gives way to the marker alone
 {const _rG=render;render=function(){const r=_rG.apply(this,arguments);try{if(!running||!goalOn()||!P||P.dead||!GOAL.t)return r;
     let pt=GOAL.pt;if(pt&&pt.m){if(pt.m.dead)return r;pt={x:pt.m.x,y:pt.m.y};}if(!pt)return r;
     const p=proj(pt.x,pt.y),sx=p.x-camX,sy=p.y-camY-20,mT=78,mB=VH-(document.body.classList.contains('touchui')?120:90),mL=40,mR=VW-40;
     ctx.save();ctx.setTransform(DPR,0,0,DPR,0,0);
-    if(sx>mL&&sx<mR&&sy>mT&&sy<mB){const b=Math.sin(now*5)*4,y=sy-34+b;ctx.fillStyle='rgba(255,207,90,.95)';ctx.strokeStyle='rgba(30,20,8,.8)';ctx.lineWidth=2;
+    /* (v2.3.241) on a big desktop screen the goal came on screen while still far off and the arrow left at once: now the
+       marker shows over it whenever it is on screen, and the arrow stays round the hero until you are within GOAL_NEAR */
+    const onS=sx>mL&&sx<mR&&sy>mT&&sy<mB,hp0=proj(P.x,P.y),far=Math.hypot(sx-(hp0.x-camX),sy-(hp0.y-camY-22))>GOAL_NEAR;
+    if(onS){const b=Math.sin(now*5)*4,y=sy-34+b;ctx.fillStyle='rgba(255,207,90,.95)';ctx.strokeStyle='rgba(30,20,8,.8)';ctx.lineWidth=2;
       ctx.beginPath();ctx.moveTo(sx,y+10);ctx.lineTo(sx-8,y);ctx.lineTo(sx-3,y);ctx.lineTo(sx-3,y-8);ctx.lineTo(sx+3,y-8);ctx.lineTo(sx+3,y);ctx.lineTo(sx+8,y);ctx.closePath();ctx.stroke();ctx.fill();}
     /* (v1.82.0) on every screen the arrow circles close around the hero like a compass, just outside the body: on the
        screen edge it sat among the buttons and boxes and was far from where you look (upright phones had this since
        v1.21.3, at a wider ring) */
-    else{const hp=proj(P.x,P.y),hx=hp.x-camX,hy=hp.y-camY-22,ang=Math.atan2(sy-hy,sx-hx),R=56,ax=hx+Math.cos(ang)*R,ay=hy+Math.sin(ang)*R*.78;
+    if(!onS||far){const hp=proj(P.x,P.y),hx=hp.x-camX,hy=hp.y-camY-22,ang=Math.atan2(sy-hy,sx-hx),R=56,ax=hx+Math.cos(ang)*R,ay=hy+Math.sin(ang)*R*.78;
       const pulse=.8+.2*Math.sin(now*4),nudge=Math.sin(now*5)*2.5;ctx.translate(ax+Math.cos(ang)*nudge,ay+Math.sin(ang)*nudge*.78);ctx.rotate(ang);ctx.globalAlpha=pulse;
       ctx.fillStyle='rgba(14,18,26,.6)';ctx.beginPath();ctx.arc(-4,0,11,0,7);ctx.fill();
       ctx.fillStyle='#ffcf5a';ctx.strokeStyle='rgba(30,20,8,.9)';ctx.lineWidth=1.8;ctx.beginPath();ctx.moveTo(8,0);ctx.lineTo(-7,-7);ctx.lineTo(-3,0);ctx.lineTo(-7,7);ctx.closePath();ctx.stroke();ctx.fill();}
