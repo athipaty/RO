@@ -92,7 +92,7 @@ const SKILL_FX={
   aimedshot:(l,t)=>{fxF({k:'reticle',x:t.x,y:t.y,col:'#ffe08a',dur:.45,h:fxSz(t)});fxF({k:'streak',x0:P.x,y0:P.y,x:t.x,y:t.y,col:'#ffe08a',dur:.3,t0:now+.12});},
   holystrike:(l,t)=>{fxF({k:'rune',x:t.x,y:t.y,col:'#fff0a0',g:'✚',r:26,dur:.8});fxF({k:'crescent',x:t.x,y:t.y,ang:2.4,r:28,col:'#fff6c0',dur:.3,h:fxSz(t)});},
   renew:l=>{fxF({k:'motes',x:P.x,y:P.y,o:P,col:'#ffb0d0',col2:'#9ff0b0',shape:'petal',n:20,r:36,dur:1.8});fxF({k:'flare',x:P.x,y:P.y,col:'#9ff0b0',r:40,dur:.5,h:20});},
-  shieldcharge:(l,t)=>{fxF({k:'streak',x0:P.x,y0:P.y,x:t.x,y:t.y,col:'#c8d0dc',w:10,dur:.25});fxF({k:'flare',x:t.x,y:t.y,col:'#e8eef8',r:34,dur:.3,h:fxSz(t)});fxF({k:'quake',x:t.x,y:t.y,r:40,col:'#6a7480',dur:.5});},
+  shieldcharge:(l,t)=>{if(typeof scImpact==='function')return scImpact(l,t); /* (v2.3.214) its own effect, js/shieldfx.js */fxF({k:'streak',x0:P.x,y0:P.y,x:t.x,y:t.y,col:'#c8d0dc',w:10,dur:.25});fxF({k:'flare',x:t.x,y:t.y,col:'#e8eef8',r:34,dur:.3,h:fxSz(t)});fxF({k:'quake',x:t.x,y:t.y,r:40,col:'#6a7480',dur:.5});},
   rampage:l=>{for(let i=0;i<4;i++)fxF({k:'claws',x:P.x+Math.cos(i*1.57+.4)*40,y:P.y+Math.sin(i*1.57+.4)*22,ang:i*1.57+1.2,r:34,col:'#ff5a3a',dur:.35,t0:now+i*.05});fxF({k:'flare',x:P.x,y:P.y,col:'#ff4a2a',r:60,dur:.35,h:16});},
   chainlightning:(l,t)=>{const pts=[{x:P.x,y:P.y,h:22},{x:t.x,y:t.y,h:fxSz(t)}];
     mobs.filter(m=>m!==t&&!m.dead&&Math.hypot(m.x-t.x,m.y-t.y)<=120).sort((a,b)=>Math.hypot(a.x-t.x,a.y-t.y)-Math.hypot(b.x-t.x,b.y-t.y)).slice(0,1+Math.floor(l/3)).forEach(m=>pts.push({x:m.x,y:m.y,h:fxSz(m)}));
