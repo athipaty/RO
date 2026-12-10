@@ -125,7 +125,7 @@ button{font:inherit;color:inherit}
 .tabs .btn.on{border-color:var(--exp);color:var(--exp)}
 .eqgrid{display:grid;grid-template-columns:1fr 120px 1fr;gap:8px;align-items:center;margin:8px 0 10px}
 #eqCv{width:120px;height:150px;border-radius:8px;background:radial-gradient(circle at 50% 60%,#3c4a5e,#1a2230);border:1px solid var(--edge-dim)}
-.eqcol{display:flex;flex-direction:column;gap:8px;min-width:0}
+.eqcol{display:flex;flex-direction:column;gap:8px;min-width:0;align-self:start} /* (v2.3.210, user request) both columns start at the top, not centred against the taller side */
 .eqslot{display:flex;flex-direction:column;align-items:flex-start;gap:4px;padding:6px;border:1px solid var(--edge-dim);border-radius:6px;background:#10141b;min-width:0}
 .eqslot .grow{min-width:0;width:100%}.eqslot .nm{font-weight:700;font-size:12.5px;overflow-wrap:anywhere}.eqslot .ds{font-size:11px;color:var(--muted)}
 .eqk{font-size:10.5px;text-transform:uppercase;letter-spacing:.08em;color:var(--edge)}
