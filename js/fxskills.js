@@ -103,7 +103,7 @@ const SKILL_FX={
   sacredbulwark:l=>{fxF({k:'dome',x:P.x,y:P.y,o:P,col:'#ffe08a',r:36,dur:1.6});fxF({k:'motes',x:P.x,y:P.y,o:P,col:'#fff0a0',shape:'star',n:12,r:36,dur:1.4});},
   exorcism:(l,t)=>{fxF({k:'beam',x:t.x,y:t.y,col:'#fff6c0',w:26,dur:.6});fxF({k:'rune',x:t.x,y:t.y,col:'#ffe27a',g:'✶',r:30,dur:.8});fxF({k:'motes',x:t.x,y:t.y,col:'#ffffff',col2:'#ffe27a',n:14,r:24,dur:.8});},
   retribution:l=>{fxF({k:'quake',x:P.x,y:P.y,r:110,col:'#8a6a2a',dust:'#e8d8a0',dur:.8});fxF({k:'flare',x:P.x,y:P.y,col:'#ffd76a',r:90,dur:.4,h:12});fxF({k:'dome',x:P.x,y:P.y,o:P,col:'#ffd76a',r:30,dur:.6});},
-  execution:(l,t)=>{const mx=t.maxhp||(t.d&&t.d.hp),low=mx>0&&t.hp/mx<.3;fxF({k:'crescent',x:t.x,y:t.y,ang:1.2,r:low?48:38,w:low?18:13,col:'#ff3a2a',dur:.35,h:fxSz(t)+6});
+  execution:(l,t)=>{const mx=t.maxhp||(t.d&&t.d.hp),low=mx>0&&t.hp/mx<.3;if(typeof wbExecution==='function'&&wbExecution(t,low))return; /* (v2.3.245) js/wardenmasterfx.js */fxF({k:'crescent',x:t.x,y:t.y,ang:1.2,r:low?48:38,w:low?18:13,col:'#ff3a2a',dur:.35,h:fxSz(t)+6});
     fxF({k:'flare',x:t.x,y:t.y,col:'#ff2a1a',r:low?80:50,dur:.4,t0:now+.1,h:fxSz(t)});if(low)fxF({k:'motes',x:t.x,y:t.y,col:'#c01a10',n:16,r:26,dur:.7});},
   tempest:l=>{fxF({k:'vortex',x:P.x,y:P.y,o:P,col:'#9fe0ff',col2:'#ffffff',r:150,dur:1});for(let i=0;i<3;i++){const a1=Math.random()*6.28,a2=a1+2;
     fxF({k:'chain',x:P.x,y:P.y,pts:[{x:P.x+Math.cos(a1)*120,y:P.y+Math.sin(a1)*80,h:60},{x:P.x,y:P.y,h:30},{x:P.x+Math.cos(a2)*120,y:P.y+Math.sin(a2)*80,h:10}],col:'#bfefff',dur:.35,t0:now+i*.15});}},
@@ -173,9 +173,9 @@ const SKILL_FX2={
   sanctuary:l=>{if(typeof orSanctuary==='function'&&orSanctuary())return; /* (v2.3.234) js/oraclefx.js */fxF({k:'rune',x:P.x,y:P.y,o:P,col:'#9fffc0',g:'✚',r:80,dur:1.4});fxF({k:'motes',x:P.x,y:P.y,o:P,col:'#9fffc0',col2:'#ffffff',shape:'petal',n:20,r:70,dur:1.5});},
   radiance:(l,x,y)=>{if(typeof orRadiance==='function'&&orRadiance(x,y))return; /* (v2.3.234) js/oraclefx.js */for(let i=0;i<fxN(4);i++)fxF({k:'beam',x:x+rnd(-70,70),y:y+rnd(-45,45),col:'#fff6c0',w:16,dur:.5,t0:now+i*.08});fxF({k:'rune',x,y,col:'#fff6c0',r:110,dur:.8});},
   divinegrace:l=>{if(typeof orDivineGrace==='function'&&orDivineGrace())return; /* (v2.3.234) js/oraclefx.js */fxF({k:'halo',x:P.x,y:P.y,o:P,col:'#7fd3ff',dur:1.6});fxF({k:'motes',x:P.x,y:P.y,o:P,col:'#7fd3ff',col2:'#ffffff',shape:'star',n:14,r:30,dur:1.4});},
-  titanslam:l=>{fxF({k:'quake',x:P.x,y:P.y,r:140,col:'#5a3a1a',glow:'#ffd76a',dur:1});fxF({k:'icicles',x:P.x,y:P.y,col:'#a08a6a',r:130,n:18,tall:1.3,dur:.9,t0:now+.1});fxF({k:'flare',x:P.x,y:P.y,col:'#ffd76a',r:110,dur:.4,h:10});},
-  fortress:l=>{fxF({k:'dome',x:P.x,y:P.y,o:P,col:'#ffd76a',r:46,dur:1.8});fxF({k:'rune',x:P.x,y:P.y,o:P,col:'#ffd76a',g:'▣',r:50,dur:1.4});},
-  cataclysm:(l,x,y)=>{fxF({k:'meteor',x,y,col:'#e0703a',size:16,r:120,dur:.9});fxF({k:'quake',x,y,r:130,col:'#5a2a10',glow:'#ff9a5a',dur:.9,t0:now+.5});},
+  titanslam:l=>{if(typeof alTitanSlam==='function'&&alTitanSlam())return; /* (v2.3.245) js/wardenmasterfx.js */fxF({k:'quake',x:P.x,y:P.y,r:140,col:'#5a3a1a',glow:'#ffd76a',dur:1});fxF({k:'icicles',x:P.x,y:P.y,col:'#a08a6a',r:130,n:18,tall:1.3,dur:.9,t0:now+.1});fxF({k:'flare',x:P.x,y:P.y,col:'#ffd76a',r:110,dur:.4,h:10});},
+  fortress:l=>{if(typeof alFortress==='function'&&alFortress())return; /* (v2.3.245) js/wardenmasterfx.js */fxF({k:'dome',x:P.x,y:P.y,o:P,col:'#ffd76a',r:46,dur:1.8});fxF({k:'rune',x:P.x,y:P.y,o:P,col:'#ffd76a',g:'▣',r:50,dur:1.4});},
+  cataclysm:(l,x,y)=>{if(typeof wbCataclysm==='function'&&wbCataclysm(x,y))return; /* (v2.3.245) js/wardenmasterfx.js */fxF({k:'meteor',x,y,col:'#e0703a',size:16,r:120,dur:.9});fxF({k:'quake',x,y,r:130,col:'#5a2a10',glow:'#ff9a5a',dur:.9,t0:now+.5});},
   bloodrage:l=>{fxF({k:'halo',x:P.x,y:P.y,o:P,col:'#ff4a3a',dur:1.5});fxF({k:'vortex',x:P.x,y:P.y,o:P,col:'#ff4a3a',col2:'#3a0a08',r:50,dur:.6});fxF({k:'motes',x:P.x,y:P.y,o:P,col:'#c01a10',n:16,r:28,dur:1.2});},
   thunderlance:(l,t)=>{fxF({k:'chain',x:t.x,y:t.y,pts:[{x:t.x+20,y:t.y,h:260},{x:t.x,y:t.y,h:fxSz(t)}],col:'#d8c8ff',dur:.35});fxF({k:'flare',x:t.x,y:t.y,col:'#d8c8ff',r:50,dur:.35,h:fxSz(t)});},
   meteor:(l,x,y)=>{fxF({k:'meteor',x,y,col:'#ff5a1a',size:20,r:150,dur:1});fxF({k:'quake',x,y,r:150,col:'#4a1a08',glow:'#ff7a2a',dur:1,t0:now+.55});},
