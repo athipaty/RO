@@ -216,7 +216,7 @@ const SKILL_FX3={
   moments:(l,x,y)=>{for(let k=0;k<3;k++)fxF({k:'flare',x:x+rnd(-60,60),y:y+rnd(-40,40),col:'#fff0a0',r:60,dur:.35,t0:now+k*.22,h:8});fxF({k:'rune',x,y,col:'#fff0a0',g:'⁂',r:120,dur:1});},
   falconstrike:(l,t)=>{fxF({k:'claws',x:t.x,y:t.y,ang:1,r:30,col:'#e8c070',dur:.3,t0:now+.12,h:fxSz(t)});},
   falcondive:(l,x,y)=>{fxF({k:'streak',x0:x-80,y0:y-160,x,y,col:'#e8c070',w:12,dur:.3});fxF({k:'quake',x,y,r:90,col:'#6a4a2a',glow:'#e8c070',dur:.6,t0:now+.2});},
-  eaglecall:l=>{fxF({k:'halo',x:P.x,y:P.y,o:P,col:'#ffe08a',dur:1.4});fxF({k:'motes',x:P.x,y:P.y,o:P,col:'#e8c070',shape:'leaf',n:14,r:30,dur:1.2});},
+  eaglecall:l=>{if(typeof wsEagleCall==='function'&&wsEagleCall())return; /* (v2.3.231) js/wildstalkerfx.js */fxF({k:'halo',x:P.x,y:P.y,o:P,col:'#ffe08a',dur:1.4});fxF({k:'motes',x:P.x,y:P.y,o:P,col:'#e8c070',shape:'leaf',n:14,r:30,dur:1.2});},
   raptorstorm:(l,t)=>{for(let k=0;k<3;k++)fxF({k:'claws',x:t.x+rnd(-8,8),y:t.y+rnd(-6,6),ang:rnd(0,3),r:30,col:'#f0b060',dur:.3,t0:now+k*.17,h:fxSz(t)});},
   talonstorm:(l,x,y)=>{fxF({k:'vortex',x,y,col:'#e8c070',col2:'#ffffff',r:140,dur:.8});for(let k=0;k<5;k++)fxF({k:'claws',x:x+rnd(-90,90),y:y+rnd(-60,60),ang:rnd(0,3),r:34,col:'#ffd27a',dur:.3,t0:now+k*.08});},
   skydominion:l=>{fxF({k:'halo',x:P.x,y:P.y,o:P,col:'#fff0a0',dur:1.6});fxF({k:'motes',x:P.x,y:P.y,o:P,col:'#ffe08a',col2:'#ffffff',shape:'leaf',orbit:true,n:18,r:40,dur:1.6});},
