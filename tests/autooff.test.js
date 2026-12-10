@@ -11,7 +11,7 @@ module.exports = async t => {
       barSel = 1; openPanel('hotbar'); await w(200); const sw = panel.querySelector('[data-act="hbautooff"]'); o.sw = !!sw && /Uses this skill/.test(panel.textContent);
       sw.click(); await w(200); o.after = autoSkillList().join(); o.says = /Skips this skill/.test(panel.textContent);
       o.badge = [...document.querySelectorAll('#hotbar .slot')].filter(b => b.classList.contains('autoOff')).map(b => b._slot.skill).join();
-      o.still = P.bar[1] && P.bar[1].s === 'endure'; save(); o.saved = JSON.stringify(localStorage).includes('autoOff');
+      o.still = P.bar[1] && P.bar[1].s === 'endure'; save(); o.saved = JSON.stringify(localStorage).includes('autoOff'); await w(700); // the double-tap guard ignores a second tap on the same spot within 0.6 s
       panel.querySelector('[data-act="hbautooff"]').click(); await w(150); o.back = autoSkillList().join(); closePanel(); return o; });
     t.ok(r.sw && r.before === 'cleave,endure', `the hotbar editor has an Auto-hunt switch for the chosen skill (${JSON.stringify(r)})`);
     t.ok(r.after === 'cleave' && r.says && r.still, 'switched off, auto-hunt skips the skill but it stays on the bar');

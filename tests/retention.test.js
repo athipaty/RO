@@ -18,11 +18,11 @@ module.exports = async t => {
     t.ok(wb.paid && wb.gone, 'tapping it pays gold and a long EXP blessing, then the pill goes away');
     t.ok(wb.none && wb.seen, 'an hour away gives no gift, and the last-played time is kept');
     // ---- friends window
-    const fr = await g.ev(() => { P.friends = []; const btn = !!document.getElementById('mFriends'); openPanel('friends'); const empty = /No friends yet/.test(panel.textContent);
+    const fr = await g.ev(async () => { P.friends = []; const btn = !!document.getElementById('mFriends'); openPanel('friends'); const empty = /No friends yet/.test(panel.textContent);
       panel.querySelector('#frName').value = 'Mira'; panel.querySelector('[data-act="fradd"]').click(); const added = P.friends.includes('Mira') && panel.querySelectorAll('.frrow').length === 1;
       FR.wait = true; frGot({ online: ['mira'] }); const on = !!panel.querySelector('.frdot.on') && !!panel.querySelector('[data-act="frwhisper"]');
       FR.wait = true; frGot({ online: [] }); const off = !!panel.querySelector('.frdot.off') && !panel.querySelector('[data-act="frwhisper"]');
-      panel.querySelector('[data-act="frdel"]').click(); const armed = P.friends.length === 1; panel.querySelector('[data-act="frdel"]').click();
+      panel.querySelector('[data-act="frdel"]').click(); const armed = P.friends.length === 1; await new Promise(r => setTimeout(r, 700)); /* the double-tap guard ignores a second tap within 0.6 s */ panel.querySelector('[data-act="frdel"]').click();
       const removed = P.friends.length === 0; closePanel(); return { btn, empty, added, on, off, armed, removed }; });
     t.ok(fr.btn && fr.empty && fr.added, 'the menu has Friends; the window adds a friend by name ' + JSON.stringify(fr));
     t.ok(fr.on && fr.off, 'online friends get a green dot and Whisper, offline ones a grey dot');

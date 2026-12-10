@@ -11,7 +11,7 @@ module.exports = async t => {
       const id = Object.keys(ITEMS).find(k => ITEMS[k].type === 'etc' && !ITEMS[k].keep);
       dropLoot({ x: P.x + 60, y: P.y, d: { boss: false } }, id); const l = loot[loot.length - 1]; l.t0 = now; // it just fell
       autoHunt(); const waited = !P.target && !P.path.length && !P.lootGoal;
-      await sleep(600); autoHunt(); const went = P.lootGoal === l;
+      await sleep(600); autoHunt(); const went = P.lootGoal === l || !loot.includes(l); /* the game's own auto-hunt may have picked it up already */
       P.auto = false; P.lootGoal = null; P.path = []; return { waited, went, n: loot.length }; });
     t.ok(r.waited, 'right after a kill, auto-hunt waits for the drop instead of picking the next monster ' + JSON.stringify(r));
     t.ok(r.went, 'then it goes for the drop');

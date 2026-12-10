@@ -33,7 +33,11 @@ async function openGame(room, opts = {}) {
   if (process.env.NO_WEB) { await page.setRequestInterception(true);
     // the socket.io client normally comes from a CDN: NO_WEB_SIO=<path to socket.io.min.js> serves a local copy
     const sio = process.env.NO_WEB_SIO && fs.existsSync(process.env.NO_WEB_SIO) ? fs.readFileSync(process.env.NO_WEB_SIO, 'utf8') : null;
-    page.on('request', r => { const u = r.url(); if (sio && /socket\.io(-client)?.*\.js/.test(u)) return r.respond({ status: 200, contentType: 'application/javascript', body: sio }); if (/^(file:|data:|blob:|https?:\/\/(localhost|127\.0\.0\.1)[:/])/.test(u)) r.continue(); else r.abort(); }); }
+    // the public MQTT broker (the backup path) cannot be reached either: NO_WEB_MQTT=<ws://host:port of a local broker> and
+    // NO_WEB_MQTT_JS=<path to mqtt.min.js> serve the client and point it at that broker instead
+    const mq = process.env.NO_WEB_MQTT && process.env.NO_WEB_MQTT_JS && fs.existsSync(process.env.NO_WEB_MQTT_JS)
+      ? fs.readFileSync(process.env.NO_WEB_MQTT_JS, 'utf8') + `\n;(()=>{const m=window.mqtt,c=m.connect;window.mqtt=Object.assign({},m,{connect:(u,o)=>c(${JSON.stringify(process.env.NO_WEB_MQTT)},o)});})();` : null;
+    page.on('request', r => { const u = r.url(); if (mq && /mqtt.*\.js/.test(u)) return r.respond({ status: 200, contentType: 'application/javascript', body: mq }); if (sio && /socket\.io(-client)?.*\.js/.test(u)) return r.respond({ status: 200, contentType: 'application/javascript', body: sio }); if (/^(file:|data:|blob:|https?:\/\/(localhost|127\.0\.0\.1)[:/])/.test(u)) r.continue(); else r.abort(); }); }
   await page.goto(GAME + '?room=' + room + (opts.server ? '&server=' + encodeURIComponent(opts.server) : SERVER_Q));
   // (v2.3.147) tests work out click spots from world positions without the desktop camera zoom: start them in the Wide
   // camera (no zoom); tests/desktopui.test.js covers the zoom. opts.camera picks another.

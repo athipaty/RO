@@ -14,6 +14,9 @@ const CG_MS=600;
 // for 1.3 s, and the button that slid into it is shown greyed out with a small timer bar until it is ready.
 const CG_LOSE=new Set(['sell','sellall','sellstack','dropinv','qdrop','tsdel','tsdelall']);
 const CG_LOSE_MS=1300;
+// (v2.3.209) buttons that only pick something to look at (a square on the world map) never slide into a spot by
+// themselves: quick taps on two squares must both count
+const CG_FREE=new Set(['wsmsel']);
 const cgMs=a=>CG_LOSE.has(a)?CG_LOSE_MS:CG_MS;
 const cgRow=b=>b.closest('.row, .cxcard, .bxcard, .fbn, .fbr, li, tr, .slot, .invcell, [data-item]')||b.parentElement||b;
 // which place in its list the row is (the 3rd row stays the 3rd row when the list redraws)
@@ -22,7 +25,7 @@ function cgSig(b){const row=cgRow(b);
   // the thing in that spot, without numbers (a stack count or an amount going down is still the same thing)
   return (b.dataset.act||'')+'|'+String(row.textContent||'').replace(/[\d.,×x%]+/g,'').replace(/\s+/g,' ').trim().slice(0,120);}
 panel.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.closest('[data-act]');if(!b||b.disabled)return;
-  const a=b.dataset.act;if(a==='close')return;
+  const a=b.dataset.act;if(a==='close'||CG_FREE.has(a))return;
   const slot=cgSlot(b),sig=cgSig(b),t=performance.now();
   // (phones) a box that sat over the list just closed: the next tap fell through it onto the list
   if(t<CG.block){ev.stopImmediatePropagation();ev.preventDefault();return;}

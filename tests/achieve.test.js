@@ -11,7 +11,9 @@ module.exports = async t => {
   try {
     t.ok(await poll(A, () => NET.others.size === 1), 'two players see each other');
     const first = await A.ev(() => { const g0 = P.gold; const m = mobs.find(m => !m.dead && m.d.id === 'sproutling'); m.myDmg = 1; killMob(m); achCheck();
-      return { got: !!P.ach.got.kill1, gold: P.gold - g0, toast: document.getElementById('achToast').classList.contains('show'), log: /Achievement: First Steps/.test(document.getElementById('log').textContent) }; });
+      return { got: !!P.ach.got.kill1, gold: P.gold - g0, log: /Achievement: First Steps/.test(document.getElementById('log').textContent) }; });
+    // the toast waits its turn behind the region card (js/calm.js), so give it a few seconds
+    first.toast = await poll(A, () => { const e = document.getElementById('achToast'); return !!e && e.classList.contains('show') && /First Steps/.test(e.textContent); }, null, 12000);
     t.ok(first.got && first.toast && first.log && first.gold >= 50, 'defeating a first monster earns "First Steps", a toast and 50 gold');
     t.ok(await A.ev(() => P.ach.c.kills === 1 && P.ach.kk.sproutling === 1), 'kills are counted, also by kind');
     const prog = await A.ev(() => { openPanel('ach'); const row = [...panel.querySelectorAll('.ach')].find(r => r.textContent.includes('Sprout Squasher')); return row && /1 \/ 50/.test(row.textContent) && !!row.querySelector('.abar'); });

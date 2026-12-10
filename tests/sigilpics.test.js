@@ -24,7 +24,7 @@ module.exports = async t => {
     const warm = await g.ev(async () => { P.tut = 'done'; const ids = Object.keys(ITEMS); P.storage = [];
       for (const k of ids.filter(k => ITEMS[k].type === 'sigil').slice(100, 140)) P.storage.push({ id: k, n: 1 });
       for (const k of ids.filter(k => ITEMS[k].type === 'etc').slice(10, 50)) P.storage.push({ id: k, n: 2 });
-      const before = iconWarmList().length; await new Promise(r => setTimeout(r, 6000)); const after = iconWarmList().length;
+      const before = iconWarmList().length; for (let i = 0; i < 30 && iconWarmList().length; i++) await new Promise(r => setTimeout(r, 500)); /* warmed in idle time: up to 15 s on a slow machine */ const after = iconWarmList().length;
       let made = 0; const f0 = itemIconCanvas; itemIconCanvas = function () { made++; return f0.apply(this, arguments); };
       const t0 = performance.now(); openPanel('storage'); const ms = Math.round(performance.now() - t0); itemIconCanvas = f0; closePanel();
       return { before, after, made, ms }; });

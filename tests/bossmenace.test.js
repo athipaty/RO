@@ -22,7 +22,7 @@ module.exports = async t => {
     t.ok(c.sig && c.sig.name === c.name && c.sig.dur >= .5, `a signature skill shows a cast bar named "${c.name}" for ${c.sig && c.sig.dur.toFixed(1)}s`);
     t.ok(c.mark === 'Ground Mark' && c.slam === 'Ground Slam', 'Ground Mark and Ground Slam show their bars too');
     await wait(400);
-    await A.page.screenshot({ path: 'C:/Users/loret/AppData/Local/Temp/claude/21c9610cd7b69764/6128e17c-9757-4d08-bbc0-52a781c0e61a/scratchpad/look/castbar.png' });
+    await A.page.screenshot({ path: require('path').join(require('os').tmpdir(), 'bossmenace-castbar.png') }); // a picture to look at by hand
     await wait(2500);
     t.ok(await A.ev(() => { const boss = mobs.find(m => m.d.boss && !m.dead); return !boss.cast; }), 'the bar goes when the blow lands');
     // (v1.81.0) heavy bosses: no shove or white flash when hit, no slide when swinging, no camera shake from their blows

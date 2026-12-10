@@ -4,6 +4,8 @@ module.exports = async t => {
   const g = await player('Dragger', newRoom(), { zone: 'town', server: 'http://127.0.0.1:9' });
   try {
     await wait(1500);
+    // headless Chrome reports no mouse (pointer:fine is false); dragging is for a desktop with a mouse, so say there is one
+    await g.ev(() => { const mm = window.matchMedia.bind(window); window.matchMedia = q => /pointer:\s*fine/.test(q) ? { matches: true, media: q, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {} } : mm(q); });
     const box = () => g.ev(() => { const r = panel.getBoundingClientRect(); return { x: Math.round(r.left), y: Math.round(r.top), w: Math.round(r.width) }; });
     const title = () => g.ev(() => { const r = panel.querySelector('h2').getBoundingClientRect(); return { x: r.left + 30, y: r.top + r.height / 2 }; });
     await g.ev(() => openPanel('items'));

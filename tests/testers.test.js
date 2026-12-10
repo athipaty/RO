@@ -14,7 +14,7 @@ module.exports = async t => {
       return { ids: l.slice(0, 2).map(n => n.id), box: !!document.querySelector('#panel .tsbox #tsEmail'), name: document.getElementById('tsName') && document.getElementById('tsName').value }; });
     t.ok(pre.ids[0] === 'launch' && pre.ids[1] === 'testers', 'the testers post is pinned right after the launch post ' + JSON.stringify(pre.ids));
     t.ok(pre.box && pre.name === 'Tess', 'the post has a sign-up box, with the hero name filled in');
-    await A.page.screenshot({ path: '/tmp/claude-0/-home-user/44e095fc-8e01-5095-9e94-d62961541085/scratchpad/testers.png' });
+    await A.page.screenshot({ path: require('path').join(require('os').tmpdir(), 'testers.png') });
 
     const bad = await A.ev(async () => { const e = document.getElementById('tsEmail'); e.value = 'nope'; e.dispatchEvent(new Event('input', { bubbles: true }));
       document.querySelector('[data-act="tssign"]').click(); await new Promise(r => setTimeout(r, 100)); return { sent: __sent.filter(s => s[1] === '/testers').length, err: document.querySelector('.tsbox').textContent }; });

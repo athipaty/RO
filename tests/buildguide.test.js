@@ -45,8 +45,8 @@ module.exports = async t => {
     // /build opens it; the choice is saved
     t.ok(await g.ev(() => { chatCommand('build', ''); const ok = panelKind === 'buildguide'; closePanel(); save(true); return ok && JSON.parse(localStorage.getItem('embervale.save.v1')).p.build === 'duel'; }), '/build opens the guide, and the followed build is saved');
     // free resets on the test server
-    const rs = await g.ev(() => { P.st.str = 20; P.skills = { cleave: 3 }; P.gold = 5; openPanel('job'); const b = () => panel.querySelector('[data-act="respec"][data-arg="stats"]'); const txt = panel.textContent;
-      b().click(); b().click(); closePanel(); return { free: /Free/.test(txt), str: P.st.str, gold: P.gold }; });
+    const rs = await g.ev(async () => { achCheck = () => {}; /* achievements pay gold while we measure */ const pause = () => new Promise(r => setTimeout(r, 700)); /* the double-tap guard ignores a second tap within 0.6 s */ P.st.str = 20; P.skills = { cleave: 3 }; P.gold = 5; openPanel('job'); const b = () => panel.querySelector('[data-act="respec"][data-arg="stats"]'); const txt = panel.textContent;
+      await pause(); b().click(); await pause(); b().click(); await pause(); closePanel(); return { free: /Free/.test(txt), str: P.st.str, gold: P.gold }; });
     t.ok(rs.free && rs.str === 1 && rs.gold === 5, 'Guild Hall resets are free on the test server');
     t.ok(g.page.errors.length === 0, 'no script errors' + g.page.errors.map(e => ': ' + e).join(''));
   } finally { await g.close(); }

@@ -15,9 +15,9 @@ module.exports = async t => {
       NET.room = { presence: () => Promise.resolve(), server: true }; NET.viaBroker = false; P.path = []; P.target = null; P.moving = false; P.hurtT = -99; NET.sendT = 0; NET.lastSent = ''; NET.sentRt = 0;
       let sentObj = null; NET.room.presence = s => { sentObj = s; return Promise.resolve(); }; netTick(.016); const idleGap = NET.sendT - performance.now() / 1000;
       P.moving = true; NET.sendT = 0; NET.lastSent = ''; NET.sentRt = 0; netTick(.016); const moveGap = NET.sendT - performance.now() / 1000; P.moving = false; NET.room = null;
-      return { noBase, full, applied, otherZone, dz: sentObj && sentObj.dz === 1, idleGap, moveGap }; });
+      return { noBase, full, applied, otherZone, dz: sentObj && sentObj.dz >= 1, idleGap, moveGap }; });
     t.ok(r.noBase && r.full && r.applied && r.otherZone, 'a change list updates only the monsters it names (bad entries and other regions are ignored); without a full list first it waits');
-    t.ok(r.dz, 'the game tells the server it takes change lists (dz)');
+    t.ok(r.dz, 'the game tells the server it takes change lists (dz: 2 since v2.3.128, which also takes event lists)');
     t.ok(r.idleGap > .4 && r.moveGap < .2, `standing still it sends every ${r.idleGap.toFixed(2)}s, moving every ${r.moveGap.toFixed(2)}s`);
     t.ok(!A.page.errors.length, 'no script errors ' + A.page.errors.slice(0, 3).join(' | '));
   } finally { await A.close(); }
