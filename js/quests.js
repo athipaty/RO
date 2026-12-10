@@ -83,6 +83,7 @@ const today=()=>new Date().toISOString().slice(0,10);
 function QS(){if(!P.qs||typeof P.qs!=='object')P.qs={};const q=P.qs;if(!q.active||typeof q.active!=='object')q.active={};if(!Array.isArray(q.done))q.done=[];if(!q.daily||typeof q.daily!=='object')q.daily={};
   for(const id in q.active)if(!QUESTS[id])delete q.active[id];return q;}
 function qAvailable(id){const q=QUESTS[id],s=QS();if(s.active[id]||P.lv<q.lv||(q.maxLv&&P.lv>q.maxLv))return false;
+  if(q.daily&&P.cls==='novice')return false; // (v2.3.251) dailies wait until the first job, so a new player is not swamped
   if(q.after&&!s.done.includes(q.after))return false;return q.daily?s.daily[id]!==today():!s.done.includes(id);}
 function objHave(id,o){const a=QS().active[id];if(!a)return 0;if(o.kill)return Math.min(o.n,(a.k&&a.k[o.kill])||0);
   if(o.item){const e=invFind(o.item);return Math.min(o.n,e?e.n:0);}if(o.visit)return P.visited.includes(o.visit)||P.zone===o.visit?1:0;return 0;}

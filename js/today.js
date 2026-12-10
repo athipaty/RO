@@ -47,15 +47,15 @@ PANELS.today=()=>{const th=tdTh();let h=`<h2>${th?'วันนี้':'Today'}<
   // the gift
   const gd=typeof loginNext==='function'?loginNext():null;
   h+=`<h3>${th?'ของขวัญรายวัน':'Daily gift'}</h3><div class="row"><span class="tdic">🎁</span><div class="grow"><div class="nm">${gd?(th?`พร้อมรับ: วันที่ ${gd}`:`Ready: day ${gd} of 7`):(th?'รับแล้ววันนี้':'Taken today')}</div></div>${gd?`<button class="btn small" data-act="tdgift">${th?'รับ':'Open'}</button>`:'<span class="muted">✓</span>'}</div>`;
-  // dailies
-  try{if(typeof dqEnsure==='function')dqEnsure();const q=P.qs||{},g=q.dq,day=typeof today==='function'?today():'';const ids=g&&g.list?Object.keys(g.list):[];const done=ids.filter(id=>q.daily&&q.daily[id]===day).length,act=ids.filter(id=>q.active&&q.active[id]).length;
+  // dailies (not yet for a Novice: they open with the first job)
+  try{if(P.cls!=='novice'&&typeof dqEnsure==='function')dqEnsure();if(P.cls==='novice')throw 0;const q=P.qs||{},g=q.dq,day=typeof today==='function'?today():'';const ids=g&&g.list?Object.keys(g.list):[];const done=ids.filter(id=>q.daily&&q.daily[id]===day).length,act=ids.filter(id=>q.active&&q.active[id]).length;
     h+=`<h3>${th?'เควสรายวัน':'Daily quests'}</h3><div class="row"><span class="tdic">❖</span><div class="grow"><div class="nm">${th?`เสร็จ ${done} จาก ${ids.length}`:`${done} of ${ids.length} done`}${act?(th?` · กำลังทำ ${act}`:` · ${act} in progress`):''}</div>${tdBar(done,ids.length)}<div class="ds">${th?'รับจากผู้อาวุโสฮอลลิสในเฮิร์ธเวล':'From Elder Hollis in Hearthvale'}</div></div><button class="btn small" data-act="tdway" data-arg="hollis">${th?'นำทาง':'Show the way'}</button></div>`;}catch(e){}
   // bounties
   try{if(typeof bState==='function'){const b=bState(),dd=(b.d||[]).filter(x=>x.claimed).length,ready=(b.d||[]).filter(x=>!x.claimed&&bDone(x)).length;
     h+=`<h3>${th?'กระดานค่าหัว':'Bounties'}</h3><div class="row"><span class="tdic">★</span><div class="grow"><div class="nm">${th?`รายวัน: รับแล้ว ${dd} จาก ${(b.d||[]).length}`:`Daily: ${dd} of ${(b.d||[]).length} claimed`}${ready?(th?` · พร้อมรับ ${ready}`:` · ${ready} ready to claim`):''}</div>${tdBar(dd,(b.d||[]).length)}<div class="ds">${b.w?(th?'รายสัปดาห์: ':'Weekly: ')+esc(bTitle(b.w))+(b.w.claimed?' ✓':''):''} · ${th?'แต้ม':'points'} ${Math.min(10,b.pts||0)}/10</div></div><button class="btn small" data-act="tdway" data-arg="guild">${th?'นำทาง':'Show the way'}</button></div>`;}}catch(e){}
   // weekly goals
   const w=wkState();h+=`<h3>${th?'เป้าหมายประจำสัปดาห์':'Weekly goals'}</h3><div class="ds" style="margin-bottom:4px">${th?'เริ่มใหม่ทุกวันจันทร์':'New every Monday'}</div>`;
-  for(const g of WK_GOALS){const v=Math.min(g.n,w.c[g.k]||0),got=!!w.got[g.k],r=wkReward(g);
+  for(const g of WK_GOALS){if(g.k==='daily'&&P.cls==='novice')continue;const v=Math.min(g.n,w.c[g.k]||0),got=!!w.got[g.k],r=wkReward(g);
     h+=`<div class="row${got?' claimed':''}"><span class="tdic">${g.k==='boss'?'☠':g.k==='party'?'⚑':g.k==='daily'?'❖':'⚔'}</span><div class="grow"><div class="nm">${th?g.th:g.en} <span class="muted">${v}/${g.n}</span></div>${tdBar(v,g.n)}<div class="ds">${fmt(r.gold)} gold · ${fmt(r.exp)} EXP · ${ITEMS[r.pot].name} ×${r.n}</div></div>`+
       (got?`<span class="muted">${th?'รับแล้ว':'Claimed'}</span>`:`<button class="btn small" data-act="tdwk" data-arg="${g.k}" ${v>=g.n?'':'disabled'}>${th?'รับ':'Claim'}</button>`)+`</div>`;}
   // (v2.1.0, user request) all four done: the grand weekly prize

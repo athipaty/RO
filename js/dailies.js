@@ -98,9 +98,13 @@ function dqEnsure(){if(!P)return;
 // a daily from an earlier day that is finished or abandoned leaves the list at the next day's roll (see dqEnsure)
 
 // the quest log: who has a daily for you today
-{const _pq=PANELS.quests;PANELS.quests=function(){let h=_pq.apply(this,arguments);try{const s=QS(),g=P.qs.dq,th=dqTH();if(!g)return h;
+{const _pq=PANELS.quests;PANELS.quests=function(){let h=_pq.apply(this,arguments);try{const s=QS(),g=P.qs.dq,th=dqTH();if(!g||P.cls==='novice')return h;
   const ids=Object.keys(g.list).filter(id=>QUESTS[id]);const open=ids.filter(id=>qAvailable(id)),done=ids.filter(id=>s.daily[id]===today()).length;
   h+=`<h3>${th?'ภารกิจประจำวันวันนี้':"Today's daily quests"}</h3><div class="ds">${th?`ทำแล้ว ${done}/${ids.length} · ภารกิจใหม่ทุกวัน`:`${done}/${ids.length} done · new ones every day`}</div>`;
   for(const id of open){const q=QUESTS[id];h+=`<div class="row qrow"><div class="grow"><div class="nm">${esc(q.name)}</div><div class="ds qobjs"><span class="qwait">${esc(q.wait)}</span>${npcLine(q.from,th?'รับจาก':'From')}</div>`+
     `<div class="ds qrew">${th?'รางวัล':'Rewards'}: ${esc(rewardBits(q.reward,th).join(' · '))}</div></div></div>`;}
   }catch(e){}return h;};}
+
+// (v2.3.251) a Novice sees no dailies (qAvailable); taking the first job opens them, and says so once
+if(typeof becomeJob==='function'){const _bjDQ=becomeJob;becomeJob=function(){const was=P&&P.cls,r=_bjDQ.apply(this,arguments);
+  try{if(r&&was==='novice'){const th=dqTH();addLog(th?'ตอนนี้ผู้เฒ่าฮอลลิสที่น้ำพุใน Hearthvale มีเควสรายวันให้คุณแล้ว ใหม่ทุกวัน (☰ → วันนี้)':'Elder Hollis by the fountain in Hearthvale now has daily quests for you, new every day (☰ → Today).','l-good');}}catch(e){}return r;};}

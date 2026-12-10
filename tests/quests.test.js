@@ -47,7 +47,7 @@ module.exports = async t => {
     t.ok(wild.ok && wild.walk && wild.near, 'Warden Pell stands near the meadow entrance on open ground');
 
     // v1.48.0 five random dailies a day from Elder Hollis
-    const dq = await g.ev(async () => { const w = ms => new Promise(r => setTimeout(r, ms)); P.lv = 14; P.qs.dq = null; enterZone('town'); await w(300);
+    const dq = await g.ev(async () => { const w = ms => new Promise(r => setTimeout(r, ms)); P.lv = 14; P.cls = 'warden'; P.qs.dq = null; enterZone('town'); await w(300);
       const ids = Object.keys(QS().dq.list), q = ids.map(i => QUESTS[i]);
       return { n: ids.length, daily: q.every(x => x.daily && /^Daily: /.test(x.name)), lucky: q.filter(x => /★/.test(x.name)).length,
         givers: q.every(x => Z.npcs.some(n => NPC_KEY[n.name] === x.from)), offered: ids.every(i => questsAt(QUESTS[i].from).offer.includes(i)),

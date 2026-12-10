@@ -29,7 +29,7 @@ module.exports = async t => {
     // Looking for party: others get an Invite button
     t.ok(await ev(async () => { chatLog('Cy', '[LFG] Lv 9 Ranger looking for a party in Greenmoss Meadow', zoneId, false); await new Promise(r => setTimeout(r, 100)); const last = document.getElementById('log').lastElementChild; return !!(last && last.querySelector('.lfgInv')); }), 'a Looking for party message from someone else has an Invite button');
     // the Today board and weekly goals
-    const td = await ev(() => { openPanel('today'); const txt = panel.textContent; const w = wkState(); w.c.mobs = 300; refreshPanel(); const g0 = P.gold; PANEL_ACTS.tdwk('mobs'); const paid = P.gold - g0; const again = P.gold; PANEL_ACTS.tdwk('mobs'); closePanel();
+    const td = await ev(() => { P.cls = 'warden'; openPanel('today'); const txt = panel.textContent; const w = wkState(); w.c.mobs = 300; refreshPanel(); const g0 = P.gold; PANEL_ACTS.tdwk('mobs'); const paid = P.gold - g0; const again = P.gold; PANEL_ACTS.tdwk('mobs'); closePanel();
       return { has: /Daily gift/.test(txt) && /Daily quests/.test(txt) && /Weekly goals/.test(txt) && /Boss board/.test(txt) && /Looking for party/.test(txt), paid, once: P.gold === again, menu: !!document.getElementById('mToday') }; });
     t.ok(td.has && td.menu, 'the Today board (☰ → Today) shows the gift, dailies, bounties, weekly goals, play together and the boss board');
     t.ok(td.paid > 0 && td.once, `a finished weekly goal pays once (+${td.paid} gold)`);

@@ -10,10 +10,10 @@ module.exports = async t => {
       const gift = document.getElementById('giftPill'); out.giftHidden = !gift || getComputedStyle(gift).display === 'none';
       out.badgeHidden = getComputedStyle(document.getElementById('onlineBadge')).display === 'none';
       const logText = document.getElementById('log').textContent; out.noOre = !/mines are running low/.test(logText); out.noFest = !/is on! Monsters drop/.test(logText);
-      // Elder Hollis: the story quest first and marked, the dailies folded
+      // Elder Hollis: the story quest first and marked; a Novice gets no dailies yet (v2.3.251)
       const n = Z.npcs.find(n => /Hollis/.test(n.name)); P.x = n.x + 30; P.y = n.y + 30; openNpc(n); await w(200);
       const main = panel.querySelector('.tq.tqmain'), fold = panel.querySelector('details.tqd');
-      out.story = !!main && !QUESTS[main.dataset.arg.split(':')[1]].daily; out.folded = !!fold && !fold.open && fold.querySelectorAll('.tq').length >= 2; closePanel();
+      const first = main || panel.querySelector('.tq[data-arg]'); out.story = !!first && !QUESTS[first.dataset.arg.split(':')[1]].daily; out.folded = !fold && ![...panel.querySelectorAll('.tq[data-arg]')].some(b => (QUESTS[b.dataset.arg.split(':')[1]] || {}).daily); closePanel(); // v2.3.251: no dailies before the first job
       // Recommended spends the points
       openPanel('status'); await w(100); const b = panel.querySelector('[data-act="statauto"]'); const pts = P.statPts, atk = S.atk; if (b) b.click(); await w(100);
       out.auto = !!b && P.statPts < 3 && P.statPts < pts && S.atk > atk; closePanel();
@@ -36,7 +36,7 @@ module.exports = async t => {
       return out; });
     t.ok(r.newbie && r.giftHidden && r.badgeHidden, 'a new hero first sees a quiet screen: no gift chip, no online badge');
     t.ok(r.noOre && r.noFest, 'no news meant for later (ore shortage, festival) on the first screen');
-    t.ok(r.story && r.folded, 'Elder Hollis lists the story quest first and marked, the daily tasks folded under one heading');
+    t.ok(r.story && r.folded, 'Elder Hollis lists the story quest first and marked, and has no dailies for a Novice yet');
     t.ok(r.auto, '✨ Recommended spends the stat points on a sound build');
     t.ok(r.statBoxGone && r.skillAuto, 'the stat box hides when nothing can be bought; skill points have their own Recommended (a Novice learns First Aid)');
     t.ok(r.tipWaits, 'the first-steps tip waits while the story quest points at someone in town');
