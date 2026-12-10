@@ -109,7 +109,7 @@ TRIALS.forgehand={mob:'rimestalker',need:25,item:'fang',items:10,gold:5000,
 // ---- how they look and strike ----
 const SKILL_FX_FH2={
   runecleave:(l,t)=>{if(typeof rnRuneCleave==='function'&&rnRuneCleave(t))return;fxF({k:'rune',x:t.x,y:t.y,col:'#ff8a3a',g:'ᚱ',r:24,dur:.5});fxF({k:'flare',x:t.x,y:t.y,col:'#ff7a2a',r:60,dur:.35,t0:now+.2,h:fxSz(t)});fxF({k:'spikes',x:t.x,y:t.y,col:'#ffb070',dur:.3,h:fxSz(t),t0:now+.2});},
-  emberwave:(l,x,y)=>{fxF({k:'quake',x,y,r:100,col:'#3a1a0a',glow:'#ff7a2a',dur:1.3});fxF({k:'motes',x,y,col:'#ffb04a',col2:'#ff3a1a',n:22,r:90,dur:1.4});},
+  emberwave:(l,x,y)=>{if(typeof rsEmberWave==='function'&&rsEmberWave(x,y))return; /* (v2.3.235) js/runesmithfx.js */fxF({k:'quake',x,y,r:100,col:'#3a1a0a',glow:'#ff7a2a',dur:1.3});fxF({k:'motes',x,y,col:'#ffb04a',col2:'#ff3a1a',n:22,r:90,dur:1.4});},
   hammerquake:l=>{if(typeof rnHammerQuake==='function'&&rnHammerQuake())return;fxF({k:'quake',x:P.x,y:P.y,r:110,col:'#3a2a1a',glow:'#c8a070',dur:.7});fxF({k:'icicles',x:P.x,y:P.y,col:'#c8a070',r:110,n:10,dur:.5});fxF({k:'halo',x:P.x,y:P.y,o:P,col:'#c8a070',dur:.6});},
   temperedge:l=>{fxF({k:'rune',x:P.x,y:P.y,o:P,col:'#ffd08a',g:'◇',r:30,dur:.9});fxF({k:'spikes',x:P.x,y:P.y,col:'#ff8a3a',dur:.35,h:18});},
   coinstrike:(l,t)=>{fxF({k:'motes',x:t.x,y:t.y,col:'#ffe68a',col2:'#e8b030',shape:'star',n:10,r:24,dur:.6});fxF({k:'flare',x:t.x,y:t.y,col:'#ffd84a',r:34,dur:.25,h:fxSz(t)});fxF({k:'reticle',x:t.x,y:t.y,col:'#ffd84a',dur:.3,h:fxSz(t)});},
