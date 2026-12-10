@@ -17,3 +17,5 @@ ITEMS.kinship.desc='Pulls you to the side of a party member, wherever they are. 
 if(typeof LOGIN_GIFTS!=='undefined'&&LOGIN_GIFTS[4]){const g=LOGIN_GIFTS[4],_g=g.g;
   g.t=()=>`${dgN(2)} Golden Soup + ${dgN(2)} Waystone Shards + ${dgN(1)} Kinship Charm`;g.g=function(){const r=_g.apply(this,arguments);giveItem('kinship',dgN(1));return r;};}
 if(typeof ITEM_TH!=='undefined')for(const id of ['waystone','kinship'])if(ITEM_TH[id]&&!/ของหายาก/.test(ITEM_TH[id]))ITEM_TH[id]+=' ของหายาก: มอนสเตอร์ดรอปเป็นครั้งคราว';
+// in Thai the item card text was already translated when the game loaded: put the Thai text (with the Rare note) back
+if(typeof LANG!=='undefined'&&LANG==='th'&&typeof ITEM_TH!=='undefined')for(const id of ['waystone','kinship'])if(ITEM_TH[id])ITEMS[id].desc=ITEM_TH[id];
