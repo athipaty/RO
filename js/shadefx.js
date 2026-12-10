@@ -26,7 +26,7 @@ function shTwinFang(t){if(!t)return false;const h=fxSz(t);fxF({k:'shCut',x:t.x,y
   shSnd(t0=>{shShink(t0,1,5200);shShink(t0+.14,1,6000);tone({f:180,f2:90,dur:.06,vol:.2,t:t0});tone({f:200,f2:100,dur:.06,vol:.2,t:t0+.14});});return true;}
 
 // ---------- Backstab ----------
-FXK.shGhosts=(f,a)=>{const n=window.LITE?3:5,al=1-a;for(let i=0;i<n;i++){const k=(i+1)/(n+1),x=f.x0+(f.x-f.x0)*k,y=f.y0+(f.y-f.y0)*k,o=al*(.15+.45*k);
+FXK.shGhosts=(f,a)=>{const n=window.LITE?3:5,al=1-a,q0=typeof fxAt==='function'?fxAt(f,f.x0,f.y0):{x:f.x0,y:f.y0};for(let i=0;i<n;i++){const k=(i+1)/(n+1),x=q0.x+(f.x-q0.x)*k,y=q0.y+(f.y-q0.y)*k,o=al*(.15+.45*k);
   ctx.fillStyle=rgba('#4a3a78',o);ctx.beginPath();ctx.ellipse(x,y-14,7,13,0,0,7);ctx.fill();ctx.beginPath();ctx.arc(x,y-30,6,0,7);ctx.fill();}};
 FXK.shThrust=(f,a)=>{const h=f.h||14,cy=f.y-h*.7,k=Math.min(1,a/.2),al=a<.4?1:(1-a)/.6;ctx.lineCap='round';
   if(!window.LITE){ctx.shadowColor='#8a60ff';ctx.shadowBlur=14;}ctx.strokeStyle=rgba('#2a1a48',.8*al);ctx.lineWidth=9;ctx.beginPath();ctx.moveTo(f.x,cy-34);ctx.lineTo(f.x,cy-34+34*k);ctx.stroke();

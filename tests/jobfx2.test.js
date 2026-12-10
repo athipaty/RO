@@ -5,6 +5,7 @@ const JOBS = [
   ['bulwark', { ironbody: [['buPlates', 'buStomp'], []], warcry: [['buRoar', 'buDust', 'buTaunt'], ['flare', 'rune']] }],
   ['ravager', { rendingblow: [['rvTears'], ['claws', 'slash']], frenzy: [['rvAura', 'rvBeat'], ['halo']], rampage: [['rvStorm'], ['claws']] }],
   ['runeguard', { runecleave: [['rnCleave', 'rnBurst'], ['rune']], hammerquake: [['rnSlabs', 'quake'], ['icicles']], runeward: [['rnWard'], ['rune']], stormbrand: [['rnBrand'], ['crescent', 'chain']] }],
+  ['stormcaller', { cinderfall: [['scSkyGlow', 'scRock'], ['meteor']], haste: [['scDial', 'scSpeed'], ['vortex']], chainlightning: [['scChain'], ['chain']] }],
 ];
 module.exports = async t => {
   const g = await player('Jobfx2', newRoom(), { zone: 'meadow', server: 'http://127.0.0.1:9' });
