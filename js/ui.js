@@ -130,16 +130,14 @@ function refreshPanel(){
   const c=CLASSES[P.cls];
   if(panelKind==='status'){S=computeStats();
     h+=`<h2>${esc(P.name)}</h2><div class="sub">${c.name} · Base Lv ${P.lv} · Job Lv ${P.jl}</div>`;
-    h+=`<div class="sub">Stat points: <span class="gold">${P.statPts}</span>${typeof ACH!=='undefined'?` · <button class="btn small" data-act="openach">★ Achievements &amp; titles</button>`:''}</div>`;
+    h+=`<div class="sub">Stat points: <span class="gold">${P.statPts}</span></div>`;
     /* stat rows and Combat sit side by side on sideways phones (.stgrid in style.css); one column elsewhere */
     h+=`<div class="stgrid"><div class="stcol">`;
     for(const k of STATS){const v=P.st[k],bonus=S[k]-v,cost=statCost(v);
       h+=`<div class="st"><b>${k.toUpperCase()}</b><span class="muted" style="font-size:12px">${STAT_DESC[k]}</span><span>${v}${bonus?`<span class="gold"> +${bonus}</span>`:''}</span><button class="btn small" data-act="stat" data-arg="${k}" ${P.statPts<cost||v>=99?'disabled':''} title="Costs ${cost} points" aria-label="Raise ${k.toUpperCase()} (costs ${cost} points)"><b>+</b>${cost>2?`<small>${cost}</small>`:''}</button></div>`;}
     h+=`</div><div class="cbcol"><h3>Combat</h3><div class="dv"><div><span>ATK</span><span>${S.atk}</span></div><div><span>ASPD</span><span>${aspdOf(S.delay)}</span></div><div><span>Weight</span><span>${fmt(carryWeight())}/${fmt(maxWeight())}</span></div><div><span>MATK</span><span>${S.matk}</span></div><div><span>DEF</span><span>${S.def}</span></div><div><span>HIT</span><span>${S.hit}</span></div><div><span>FLEE</span><span>${S.flee}</span></div><div><span>CRIT</span><span>${S.crit}%</span></div><div><span>Range</span><span>${S.range}px</span></div>`+(S.critdmg?`<div><span>Crit damage</span><span>${150+S.critdmg}%</span></div>`:'')+(S.cast?`<div><span>Cast time</span><span>−${S.cast}%</span></div>`:'')+(S.dbl?`<div><span>Double attack</span><span>${S.dbl}%</span></div>`:'')+(S.dmgred?`<div><span>Damage taken</span><span>−${S.dmgred}%</span></div>`:'')+(S.heal?`<div><span>Healing</span><span>+${S.heal}%</span></div>`:'')+(typeof pvpCounterRows==='function'?pvpCounterRows():'')+(typeof WSIZE==='function'||typeof WSIZE==='object'?['Vs small','Vs medium','Vs large'].map((t,i)=>`<div><span>${t}</span><span>${WSIZE[weaponType()][i]}%</span></div>`).join(''):'')+`</div>`;
     h+=`</div></div>`; // closes .cbcol and .stgrid
-    h+=`<h3>Equipment</h3>`;
-    for(const slot of ['head','face','mouth','shoes','weapon','armor','accessory','acc2']){const e=P.eq[slot];
-      h+=`<div class="row">${e?icon(ITEMS[e.id]):'<span class="ico" style="background:#2a3240"></span>'}<div class="grow"><div class="nm">${e?ITEMS[e.id].name:'<span class="muted">No '+(SLOT_NAME[slot]||slot)+'</span>'}</div><div class="ds">${e?itemDesc(e):''}</div></div>${e?`<button class="btn small" data-act="unequip" data-arg="${slot}">Remove</button>`:''}</div>`;}
+    // (v2.3.295, user request) no Equipment list here any more: the Equip window has it
   }
   else if(panelKind==='items'){
     h+=`<h2>Items</h2><div class="sub">${fmt(P.gold)} gold · tap an item to use, equip or socket it</div><div class="tbtns" style="justify-content:flex-start;margin:0 0 6px"><button class="btn small" data-act="vendsetup">Open a shop</button></div>`;

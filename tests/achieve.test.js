@@ -31,7 +31,7 @@ module.exports = async t => {
     t.ok(await A.ev(() => { PANEL_ACTS.achwear('lv50'); return myTitle() === 'boss1'; }), "a title you haven't earned can't be worn");
     t.ok(await A.ev(() => { save(); const s = JSON.parse(localStorage.getItem(SAVE_KEY)).p.ach; return s.title === 'boss1' && s.c.kills === 1 && !!s.got.kill1; }), 'progress and the worn title are saved');
     t.ok(await A.ev(() => { const g0 = P.gold; achCheck(); achCheck(); return P.gold === g0; }), 'nothing is awarded twice');
-    t.ok(await A.ev(() => { closePanel(); openPanel('status'); const b = panel.querySelector('[data-act="openach"]'); b.click(); return panelKind === 'ach'; }), 'the Stats window opens it too');
+    t.ok(await A.ev(() => { closePanel(); openPanel('status'); const none = !panel.querySelector('[data-act="openach"]'); closePanel(); document.getElementById('mAch').click(); return none && panelKind === 'ach'; }), 'the menu opens it (v2.3.295: no longer a button in the Stats window)');
     await A.ev(() => { panel.querySelector('[data-act="achwear"][data-arg=""]').click(); });
     t.ok(await poll(B, () => { const o = [...NET.others.values()][0]; return o && !o.ti; }), 'taking it off removes it for others');
     t.ok(A.page.errors.length === 0 && B.page.errors.length === 0, 'no script errors' + [...A.page.errors, ...B.page.errors].map(e => ': ' + e).join(''));
