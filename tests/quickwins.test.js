@@ -7,7 +7,7 @@ module.exports = async t => {
   try {
     // ---- #38 region banner
     await g.ev(() => enterZone('meadow')); await wait(300);
-    t.ok(await g.ev(() => !document.getElementById('zoneBanner').hidden && document.querySelector('#zoneBanner b').textContent === 'Greenmoss Meadow'), 'entering a region shows its name banner');
+    t.ok(await g.ev(async () => { for (let i = 0; i < 20; i++) { const c = document.getElementById('zoneCard'); if (c && c.classList.contains('show') && /Greenmoss Meadow/.test(c.textContent)) return true; await new Promise(r => setTimeout(r, 150)); } return false; }), 'entering a region shows its name card');
 
     // ---- #17 / #13 weight
     t.ok(await g.ev(() => /^Weight \d+ \/ \d+/.test(document.getElementById('weight').textContent)), 'the status box shows carried weight');

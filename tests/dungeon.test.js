@@ -11,7 +11,7 @@ module.exports = async t => {
     t.ok(st && ['jungle', 'meadow'].every(z => st.road.split(',').includes(z)), 'the woods keep their roads to Greenmoss Meadow and Thornveil Jungle (south of it since v1.62.0): ' + (st && st.road));
 
     const down = await g.ev(async () => { const w = ms => new Promise(r => setTimeout(r, ms)); const p = Z.portals.find(p => p.to === 'deep1');
-      P.portalLock = 0; P.x = p.x; P.y = p.y; await w(400); return { z: zoneId, name: Z.D.name, banner: document.getElementById('zoneBanner').textContent }; });
+      P.portalLock = 0; P.x = p.x; P.y = p.y; await w(1200); return { z: zoneId, name: Z.D.name, banner: (document.getElementById('zoneCard') || {}).textContent || '' }; });
     t.ok(down.z === 'deep1' && /B1/.test(down.banner), 'walking onto the stairs takes you to Mossdeep Caverns B1');
 
     const up = await g.ev(async () => { const w = ms => new Promise(r => setTimeout(r, ms)); const p = Z.portals.find(p => p.to === 'woods');

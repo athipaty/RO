@@ -14,7 +14,7 @@ module.exports = async t => {
       const e = document.querySelector('#hotbar .slot.empty'); return { phone: document.body.classList.contains('touchui'), hidden: e ? getComputedStyle(e).visibility === 'hidden' : null }; });
     t.ok(slots.phone && slots.hidden === false, 'on a phone, empty hotbar slots stay visible (tap one to fill it)');
     // big popups take turns
-    const q = await ev(async () => { const w = ms => new Promise(r => setTimeout(r, ms)); regionCard('woods'); achToast('Test', 'Tester', 0); await w(300);
+    const q = await ev(async () => { const w = ms => new Promise(r => setTimeout(r, ms)); await w(4500); CALM.q.length = 0; CALM.busyUntil = 0; regionCard('woods'); achToast('Test', 'Tester', 0); await w(300);
       const a = document.getElementById('zoneCard').classList.contains('show'), b2 = (document.getElementById('achToast') || { classList: { contains: () => false } }).classList.contains('show');
       await w(4800); const c = (document.getElementById('achToast') || { classList: { contains: () => false } }).classList.contains('show'); return { a, b2, c }; });
     t.ok(q.a && !q.b2 && q.c, 'the region card and an achievement toast take turns (not both at once)');

@@ -11,7 +11,7 @@
      - a new region's card shows on its own: the tip card and gift chip step aside while it is up. */
 const isNewbie=()=>!!(P&&typeof P.tut==='number'&&P.lv<10);
 setInterval(()=>{try{document.body.classList.toggle('newbie',isNewbie());
-  const zc=document.getElementById('zoneCard');document.body.classList.toggle('zcard',!!(zc&&zc.classList.contains('show')));}catch(e){}},400);
+  const zc=document.getElementById('zoneCard');document.body.classList.toggle('zcard',!!(zc&&zc.classList.contains('show')&&zc.classList.contains('zcnew')));}catch(e){}},400);
 // ---- story quests first, daily tasks folded ----
 {const _ptN=PANELS.talk;PANELS.talk=function(){let h=_ptN.apply(this,arguments);if(!talk||talk.id)return h;
   const re=/<button class="tq offer" data-act="topen" data-arg="offer:([a-z0-9_]+)">[\s\S]*?<\/button>/g,story=[],daily=[];let m;

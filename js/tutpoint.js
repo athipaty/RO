@@ -65,7 +65,7 @@ function tpFrame(){requestAnimationFrame(tpFrame);
     if(!on){tpHide();return;}
     const k=TUT_STEPS[P.tut].k,t=performance.now();
     if(t-TP.q>250||TP.k!==k){TP.q=t;TP.k=k;TP.dom=tpDom(k);}
-    const zc=document.getElementById('zoneCard');if(zc&&zc.classList.contains('show')){tpHide();TP.k=k;return;}
+    const zc=document.getElementById('zoneCard');if(zc&&zc.classList.contains('show')&&zc.classList.contains('zcnew')){tpHide();TP.k=k;return;}
     if(TP.dom&&tpVis(TP.dom)){const r=TP.dom.getBoundingClientRect();const round=r.width<70&&r.height<70&&Math.abs(r.width-r.height)<14;tpPlace(r.left+r.width/2,r.top+r.height/2,Math.max(r.width,r.height)/2+8,false,false,round?0:r.width+14,round?0:r.height+12);return;}
     const w=tpWorld(k);if(!w||typeof proj!=='function'){tpHide();TP.k=k;return;}
     const cr=cv.getBoundingClientRect(),z=VW?cv.clientWidth/VW:1,q=proj(w.x,w.y),sx=cr.left+(q.x-camX)*z,sy=cr.top+(q.y-w.h-camY)*z;
