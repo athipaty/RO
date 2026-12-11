@@ -60,3 +60,19 @@ body:not(.touchui) .dk[data-key]::after{content:attr(data-key);position:absolute
   body:not(.touchui) #menu .dk:hover span{color:var(--ink)}
   body:not(.touchui) #dockExtra .act{height:46px}
   body:not(.touchui) #dockExtra{grid-template-rows:repeat(2,46px)}}`;document.head.appendChild(st);}
+
+/* ---- 4. see-through cards (v2.3.299, user request) ----
+   The cards over the world (status box, minimap, goal chip, chat log, hotbar, menu dock, monster card, party, who is
+   online) are lighter, so more of the world shows through. The words stay easy to read: a soft
+   dark shadow sits under every letter, and a card under the mouse goes back to nearly solid. No backdrop blur:
+   blurring what is behind a card every frame is slow on laptop graphics (see js/pixcheck.js and battery.js).
+   Windows (#panel: Status, Items, shops and so on) stay solid, since they are for reading. Phones are not touched. */
+{const st=document.createElement('style');st.id='deskGlassCss';const C='body:not(.touchui)',ids=['#hud','#minibox','#target','#partyBox','#whoList','#hotbar','#dock','#goalChip','#onlineBadge'];
+  st.textContent=`
+${ids.map(i=>C+' '+i).join(',')}{background:rgba(12,16,24,.52)!important;border-color:rgba(255,255,255,.12)!important;box-shadow:0 6px 18px rgba(0,0,0,.28)!important}
+${C} #log{background:rgba(10,13,20,.4)!important}
+${C} #log #logTabs{background:rgba(10,13,20,.35)!important}
+${[...ids,'#log'].map(i=>C+' '+i).join(',')}{text-shadow:0 1px 2px rgba(0,0,0,.9),0 0 1px rgba(0,0,0,.95)}
+${['#minibox','#hotbar','#dock','#goalChip','#target','#partyBox','#whoList'].map(i=>C+' '+i+':hover').join(',')}{background:rgba(12,16,24,.84)!important}
+${C} #log:hover{background:rgba(10,13,20,.8)!important}
+${C} #hud,${C} #minibox,${C} #hotbar,${C} #dock,${C} #log,${C} #goalChip,${C} #target,${C} #partyBox{transition:background-color .2s}`;document.head.appendChild(st);}
