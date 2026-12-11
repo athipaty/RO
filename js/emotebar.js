@@ -4,8 +4,9 @@
    emote, "More…" opens the full list where ☆ picks the favourites (kept in P.emofav). */
 EMOTES.push(['hi','Hello'],['ok','Thumbs up'],['no','No'],['lol','LOL'],['cool','Cool'],['idea','Idea!'],['sos','Help!'],['fire','On fire'],['flower','Flower'],['party','Party'],['coin','Gold'],['sry','Sorry']);
 EMOTE_KEYS.length=0;EMOTE_KEYS.push(...EMOTES.map(e=>e[0]));
-const EMO_DEFAULT=['hi','heart','gg','thx','ok','lol','wow','sry'];
-const emoFav=()=>{const f=Array.isArray(P&&P.emofav)?P.emofav.filter(k=>EMOTE_KEYS.includes(k)).slice(0,8):null;return f&&f.length?f:EMO_DEFAULT.slice();};
+// (v2.3.298, user request) 12 on the quick bar (was 8)
+const EMO_MAX=12;const EMO_DEFAULT=['hi','heart','gg','thx','ok','lol','wow','sry','smile','cry','party','sos'];
+const emoFav=()=>{const f=Array.isArray(P&&P.emofav)?P.emofav.filter(k=>EMOTE_KEYS.includes(k)).slice(0,EMO_MAX):null;return f&&f.length?f:EMO_DEFAULT.slice();};
 
 // pictures for the new ones
 const _drawEmoteIconBar=drawEmoteIcon;
@@ -57,9 +58,17 @@ window.addEventListener('keydown',ev=>{if(ev.key==='Escape'){const el=document.g
 const _emotePanelPatch=()=>{if(panelKind!=='emote')return;const fav=emoFav();
   panel.querySelectorAll('.emb').forEach(b=>{if(b.querySelector('.fav'))return;const k=b.dataset.arg,s=document.createElement('span');s.className='fav'+(fav.includes(k)?' on':'');
     s.setAttribute('role','button');s.tabIndex=0;s.dataset.k=k;s.title=fav.includes(k)?'On your emote bar (tap to remove)':'Add to your emote bar';s.setAttribute('aria-label',s.title);s.textContent=fav.includes(k)?'★':'☆';b.appendChild(s);});
-  if(!panel.querySelector('.emhint')){const d=document.createElement('div');d.className='sub emhint';d.textContent=`☆ puts an emote on your quick bar (E). ${fav.length}/8 chosen.`;panel.querySelector('.emgrid').before(d);}};
+  if(!panel.querySelector('.emhint')){const d=document.createElement('div');d.className='sub emhint';d.textContent=`☆ puts an emote on your quick bar (E). ${fav.length}/${EMO_MAX} chosen.`;panel.querySelector('.emgrid').before(d);}};
 const _refreshPanelEmo=refreshPanel;
 refreshPanel=function(){const r=_refreshPanelEmo.apply(this,arguments);_emotePanelPatch();return r;};
 panel.addEventListener('click',ev=>{const s=ev.target.closest('.fav');if(!s)return;ev.stopPropagation();ev.preventDefault();
-  const k=s.dataset.k;let f=emoFav();if(f.includes(k))f=f.filter(x=>x!==k);else{if(f.length>=8){addLog('Your emote bar is full (8). Remove one first.','l-bad');return;}f.push(k);}
+  const k=s.dataset.k;let f=emoFav();if(f.includes(k))f=f.filter(x=>x!==k);else{if(f.length>=EMO_MAX){addLog(`Your emote bar is full (${EMO_MAX}). Remove one first.`,'l-bad');return;}f.push(k);}
   P.emofav=f;save();refreshPanel();},true);
+
+// (v2.3.298, user request) the quick bar is a little see-through
+(()=>{const st=document.createElement('style');st.textContent=`
+html body #emoteBar{background:rgba(14,18,26,.58)!important;border-color:rgba(255,207,90,.3)!important;box-shadow:0 6px 16px rgba(0,0,0,.25)!important;-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px)}
+html body #emoteBar button{background:rgba(255,255,255,.07)}
+@media (orientation:portrait){body.touchui #emoteBar{gap:3px!important;padding:5px!important}
+  body.touchui #emoteBar button{width:38px!important;height:38px!important}body.touchui #emoteBar img{width:28px!important;height:28px!important}
+  body.touchui #emoteBar .more{width:38px!important;padding:0!important;font-size:0!important}body.touchui #emoteBar .more::before{content:'⋯';font-size:20px;color:#e8dcc0}}`;document.head.appendChild(st);})();

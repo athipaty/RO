@@ -60,7 +60,7 @@ for(const [id,path] of Object.entries(ICONS)){const b=document.getElementById(id
   const auto=$('#autoBtn');if(auto&&auto.parentElement===acts)auto.insertAdjacentElement('afterend',b);else acts.insertBefore(b,$('#chatBtn'));
   setInterval(()=>{const own=!!(P&&Array.isArray(P.mounts)&&P.mounts.length),on=typeof riding==='function'&&riding();
     // always shown on phones; dimmed until you own a mount
-    if(b.hidden)b.hidden=false;if(b.classList.contains('none')===own)b.classList.toggle('none',!own);if(b.classList.contains('on')!==on)b.classList.toggle('on',on);
+    if(b.hidden===own)b.hidden=!own; /* (v2.3.298, user request) hidden until you own a mount, to save room */if(b.classList.contains('none')===own)b.classList.toggle('none',!own);if(b.classList.contains('on')!==on)b.classList.toggle('on',on);
     // keep it right after Auto, but only while it lives in the top row (sideways it sits in #quickL)
     const auto2=$('#autoBtn');if(b.parentElement===acts&&auto2&&auto2.parentElement===acts&&b.previousElementSibling!==auto2)auto2.insertAdjacentElement('afterend',b);},400);})();
 // ---- turning Auto on asks what to pick up (one quick card), instead of a separate Loot button ----

@@ -17,7 +17,7 @@
     else if(vis(pg)){const c=pg.getBoundingClientRect();x=c.left+(c.width-size)/2;y=c.top-gap-size;}
     else{x=innerWidth-size-12;y=innerHeight*.5;}
     const k=[Math.round(x),Math.round(y),size].join();if(k!==last){last=k;box.style.left=Math.round(x)+'px';box.style.top=Math.round(y)+'px';box.style.setProperty('--rs',size+'px');}
-    box.hidden=false;placeMenu(side,x,y,size);}catch(e){}}
+    box.hidden=!!r.hidden;placeMenu(side,x,y,size);}catch(e){}}
   // sideways: Menu in the same row, left of Ride
   const mbox=document.createElement('div');mbox.id='menuR';mbox.hidden=true;document.body.appendChild(mbox);let mHome=null;
   function placeMenu(side,x,y,size){const m=document.getElementById('menuBtn');if(!m)return;

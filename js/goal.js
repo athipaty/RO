@@ -59,9 +59,9 @@ function goalChip(timer){let el=GOAL.el;const w=goalOn()&&running?goalWhat():nul
 // phones: try a few spots (the top strip next to the menu button, under the quick buttons, under the status box,
 // under the map) and take the first where the chip covers no button or box; with none free it hides (the arrow stays)
 // which boxes are open or folded (class names, hidden flags, counts: reading these never makes the browser lay out)
-const GOAL_KEYS=['hud','partyBox','target','quest','qtrack','minibox','log','buffs','quickL','quick','hotrows','actions','rideBtn','onlineBadge'];
+const GOAL_KEYS=['hud','partyBox','target','quest','qtrack','minibox','log','buffs','quickL','quick','hotrows','actions','rideBtn','onlineBadge','emoR'];
 function goalLayoutKey(){let k=document.body.className;for(const id of GOAL_KEYS){const e=document.getElementById(id);k+=e?'|'+e.className+(e.hidden?'h':'')+e.childElementCount:'|-';}return k;}
-const GOAL_OBST='#hud,#minibox,#partyBox,#log,#onlineBadge,#menuBtn,#quick .qk,#quickL .qk,#quickL>button,#actions>.act,#hotbar .slot,#buffs .buff,#rideBtn,#hotrows .hrow,#target,#quest,#qtrack';
+const GOAL_OBST='#hud,#minibox,#partyBox,#log,#onlineBadge,#menuBtn,#quick .qk,#quickL .qk,#quickL>button,#actions>.act,#hotbar .slot,#buffs .buff,#rideBtn,#emoR,#hotrows .hrow,#target,#quest,#qtrack';
 function goalPlacePhone(el){const obs=[];for(const e of document.querySelectorAll(GOAL_OBST)){if(!e.getClientRects().length||e.closest('#panel'))continue;const s=getComputedStyle(e);if(s.visibility==='hidden'||+s.opacity===0)continue;const r=e.getBoundingClientRect();if(r.width>2&&r.height>2)obs.push(r);}
   const R=id=>{const e=document.getElementById(id);return e&&e.getClientRects().length?e.getBoundingClientRect():null;},H=34,W=Math.min(300,innerWidth-20),cands=[];
   // (v1.93.0) a phone held upright: always in the left column, under the status box (or under the party box when you

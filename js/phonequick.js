@@ -34,7 +34,7 @@ function pqEmoPlace(){const b=pqEmoBtn(),phone=document.body.classList.contains(
 function pqBarPlace(){const bar=document.getElementById('emoteBar'),b=PQE.el;if(!bar||bar.hidden||!b||b.hidden)return;
   const q=b.getBoundingClientRect(),land=innerWidth>innerHeight;bar.classList.add('byEmoR');
   if(land){bar.style.maxWidth=Math.round(q.right-12)+'px';const w=bar.offsetWidth;bar.style.left=Math.max(8,Math.round(q.right-w))+'px';bar.style.top=Math.round(q.bottom+8)+'px';bar.style.bottom='auto';}
-  else{bar.style.maxWidth=Math.round(Math.min(q.left-18,300))+'px';const w=bar.offsetWidth,h=bar.offsetHeight;bar.style.left=Math.max(8,Math.round(q.left-8-w))+'px';
+  else{bar.style.maxWidth=Math.round(Math.min(q.left-18,310))+'px';const w=bar.offsetWidth,h=bar.offsetHeight;bar.style.left=Math.max(8,Math.round(q.left-8-w))+'px';
     bar.style.top=Math.max(8,Math.min(innerHeight-h-8,Math.round(q.bottom-h)))+'px';bar.style.bottom='auto';}}
 // opened any other way (E, the full list): its usual place
 if(typeof emoteBar==='function'){const _ebPQ=emoteBar;emoteBar=function(show){const r=_ebPQ.apply(this,arguments);const bar=document.getElementById('emoteBar');

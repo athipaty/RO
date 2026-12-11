@@ -9,7 +9,7 @@ module.exports = async t => {
     await page.setViewport({ width: 800, height: 370, isMobile: true, hasTouch: true, deviceScaleFactor: 1 });
     await page.goto(GAME + '?room=land' + Date.now() + '&server=http://127.0.0.1:9');
     await page.evaluate(() => { localStorage.clear(); document.getElementById('nameIn').value = 'Wide'; document.getElementById('newBtn').click(); });
-    await wait(2500); const ev = (f, ...a) => page.evaluate(f, ...a);
+    await wait(1500); await page.evaluate(() => { P.mounts = ['hopper']; }); await wait(1000); const ev = (f, ...a) => page.evaluate(f, ...a);
     const r = await ev(() => { const R = id => document.getElementById(id).getBoundingClientRect(); const hud = R('hud'), mb = R('minibox'), log = R('log'), tabs = document.getElementById('logTabs');
       const room = [...tabs.children].find(c => c.dataset && c.dataset.tab === 'room').getBoundingClientRect(); const menu = R('menuBtn'), atk = R('atkBtn');
       return { hudH: hud.height, mbH: mb.height, logRight: log.right, roomRight: room.right, menuTop: menu.top, menuRow: (() => { const sit = R('sitBtn'), ride = R('rideBtn'); return menu.left > innerWidth / 2 && Math.abs((menu.top + menu.height / 2) - (sit.top + sit.height / 2)) < 3 && menu.right <= ride.left; })(), atkBottom: atk.bottom, gold: getComputedStyle(document.getElementById('gold')).display };});
