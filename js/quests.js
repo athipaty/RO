@@ -154,15 +154,24 @@ PANEL_ACTS.qfinish=id=>{const q=QUESTS[id],s=QS();if(!qReady(id)||q.to!==talk.np
 
 /* ---- quest log (J) and the tracker in the status box ---- */
 PANELS.quests=()=>{const s=QS(),act=Object.keys(s.active);let h=`<h2>Quest log</h2><div class="sub">Pin a quest to see it in your status box. Talk to people with a <b class="gold">!</b> over their head for new quests.</div>`;
-  if(!act.length)h+=`<p class="muted">No active quests. ${nextHint()}</p>`;
+  // (v2.3.305, user request) Corvin's hunting contract, shown at the top of the screen, is in the quest log too
+  const c=P.quest,cm=c&&MOBS[c.mob];
+  if(cm){const zn=(Object.values(ZONES).find(z=>(z.mobs||[]).some(x=>x[0]===c.mob))||{}).name||'';
+    h+=`<div class="row qrow qcontract"><div class="grow"><div class="nm">Hunting contract${c.have>=c.need?' <span class="gold">· ready</span>':''}</div>`+
+      `<div class="ds">Defeat ${c.need} ${esc(cm.name)}</div><div class="ds">Progress ${c.have}/${c.need}</div><div class="ds">Reward ${fmt(c.exp)} EXP, ${fmt(c.gold)} gold</div>${zn?`<div class="ds muted">${esc(zn)}</div>`:''}</div>`+
+      `<div class="qbtns"><button class="btn small" data-act="qdrop">Abandon</button></div></div>`;}
+  if(!act.length&&!cm)h+=`<p class="muted">No active quests. ${nextHint()}</p>`;
+  else if(!act.length){const nh=nextHint();if(nh)h+=`<p class="muted">${nh}</p>`;}
   for(const id of act){const q=QUESTS[id];h+=`<div class="row qrow"><div class="grow"><div class="nm">${q.name}${qReady(id)?' <span class="gold">· ready</span>':''}</div>`+
     `<div class="ds qobjs">${q.obj.map(o=>objLineHTML(id,o,true)).join('')}${qReady(id)?npcLine(q.to,'Return to'):`<span class="qwait">${esc(q.wait)}</span>${q.to!==q.from||!q.obj.length?npcLine(q.to,'Then talk to'):''}`}</div></div>`+
     `<div class="qbtns"><button class="btn small${P.track===id?' on':''}" data-act="qtrack" data-arg="${id}">${P.track===id?'Pinned':'Pin'}</button><button class="btn small" data-act="qabandon" data-arg="${id}">Abandon</button></div></div>`;}
   const story=Object.keys(QUESTS).filter(id=>!QUESTS[id].daily&&!QUESTS[id].job),done=story.filter(id=>s.done.includes(id)).length;
   h+=`<h3>Story: The Ember Below</h3><div class="ds">${done}/${story.length} chapters complete${done===story.length?'. Hearthvale is safe, for now.':''}</div>`;
   return h;};
-function nextHint(){const id=Object.keys(QUESTS).find(id=>!QUESTS[id].daily&&qAvailable(id));if(id)return `${npcName(QUESTS[id].from)} has something for you.`;
-  const lock=Object.keys(QUESTS).find(id=>!QUESTS[id].daily&&!QS().done.includes(id)&&!QS().active[id]);return lock?`The next chapter opens at Base Lv ${QUESTS[lock].lv}.`:'';}
+// (v2.3.305) only the story counts here: the job-change quests (all Lv 1) made a Lv 99 hero read 'The next chapter opens at Base Lv 1.'
+function nextHint(){const story=id=>!QUESTS[id].daily&&!QUESTS[id].job;
+  const id=Object.keys(QUESTS).find(id=>story(id)&&qAvailable(id));if(id)return `${npcName(QUESTS[id].from)} has something for you.`;
+  const lock=Object.keys(QUESTS).find(id=>story(id)&&!QS().done.includes(id)&&!QS().active[id]&&QUESTS[id].lv>P.lv);return lock?`The next chapter opens at Base Lv ${QUESTS[lock].lv}.`:'';}
 PANEL_ACTS.qtrack=id=>{P.track=P.track===id?null:id;questHud();refreshPanel();save();};
 PANEL_ACTS.qabandon=id=>{delete QS().active[id];if(P.track===id)P.track=Object.keys(QS().active)[0]||null;addLog(`Quest abandoned: ${QUESTS[id].name}. You can pick it up again from ${npcName(QUESTS[id].from)}.`);questHud();refreshPanel();save();};
 let qhudKey='';
