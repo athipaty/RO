@@ -18,7 +18,7 @@ module.exports = async t => {
       return {thumb:document.body.classList.contains('thumbq'),logH:log.height,logW:log.right,tabs:hb,qH:q.height,qW:q.width,qGap:q.bottom<=log.top,
         top:btn.every(r=>r.top>=ob.bottom&&r.bottom<ob.bottom+70&&r.left>innerWidth/2),noOverlap:btn[0].left>=btn[1].right&&btn[1].left>=btn[2].right,
         empty:em?getComputedStyle(em).scale+'/'+getComputedStyle(em).opacity:'none'};`));
-    t.ok(lay.thumb && lay.logH <= 50 && lay.tabs.join() === 'logSay,logEmo', `the chat box is a slim strip with only 💬 and 😊 (${JSON.stringify(lay)})`);
+    t.ok(lay.thumb && lay.logH <= 50 && lay.tabs.join() === 'logSay', `the chat box is a slim strip with only 💬 (${JSON.stringify(lay)})`);
     t.ok(lay.qH < 200 && lay.qW > 100 && lay.qGap, 'the round buttons on the left are in two columns, above the strip');
     t.ok(lay.top && lay.noOverlap, 'Menu, Auto and Sit sit in a row at the top right, under the online badge');
     t.ok(lay.empty === 'none/0.5' || lay.empty === 'none', `empty ring slots are fainter but keep their size and place (${lay.empty})`);

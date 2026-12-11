@@ -1,24 +1,45 @@
 "use strict";
 /* ================= emotes one tap away, full screen offered at the start (v2.3.290, user request) =================
    Phones:
-   - 😊 sits right beside 💬 on the chat strip (upright and sideways): one tap opens the emote bar, a second one closes
-     it. The Emotes button in the menu stays.
+   - a round 😊 button on the right, for the right thumb, so you can emote while the left thumb walks (v2.3.292: it was
+     beside 💬 on the left): upright just above the round Ride button, sideways in the top-right row beside the menu
+     button. One tap opens the emote bar next to it, a second one closes it.
    - The Full screen button leaves the menu. Instead, when you join the game on a phone that is not full screen, a
      small card offers it: "Full screen" (Android goes full screen; iPhone Safari, which cannot, shows how to add the
      game to the Home Screen) or "Not now". "Don't ask again" stops it for good; Settings still has the Full screen row,
      and turning the phone sideways still offers the quick button (js/fullscreen.js). */
 const PQ_TH=()=>typeof LANG!=='undefined'&&LANG==='th';
 
-// ---- 😊 beside 💬 ----
-function pqEmoBtn(){const say=document.getElementById('logSay');if(!say||document.getElementById('logEmo'))return;
-  const b=document.createElement('button');b.type='button';b.id='logEmo';b.className='btn small';b.dataset.open='emote';b.textContent='😊';
+// ---- 😊 on the right ----
+const PQE={el:null,mine:false};
+function pqEmoBtn(){if(PQE.el)return PQE.el;const b=PQE.el=document.createElement('button');b.type='button';b.id='emoR';b.dataset.open='emote';b.textContent='😊';b.hidden=true;
   b.setAttribute('aria-label',PQ_TH()?'อีโมต':'Emotes');b.title=PQ_TH()?'อีโมต':'Emotes';
   b.addEventListener('click',ev=>{ev.stopPropagation();ev.preventDefault();if(!P||!running)return;if(typeof sfx==='function')sfx('click');
-    if(typeof emoteBar==='function')emoteBar();else togglePanel('emote');});
-  // the chat strip opens the chat on a tap: this button must not
-  b.addEventListener('pointerdown',ev=>ev.stopPropagation());
-  say.insertAdjacentElement('afterend',b);}
-setInterval(()=>{try{pqEmoBtn();}catch(e){}},1000);pqEmoBtn();
+    if(typeof emoteBar!=='function'){togglePanel('emote');return;}PQE.mine=true;const on=emoteBar();if(on)pqBarPlace();});
+  document.body.appendChild(b);return b;}
+// where: upright above the Ride button; sideways left of the menu button in the top row
+function pqEmoPlace(){const b=pqEmoBtn(),phone=document.body.classList.contains('touchui');
+  const vis=e=>e&&!e.hidden&&e.getClientRects().length&&getComputedStyle(e).visibility!=='hidden';
+  const busy=document.body.classList.contains('chatopen')||document.body.classList.contains('menuOpen')||!running||!P||document.body.classList.contains('ontitle');
+  if(!phone||busy){b.hidden=true;return;}
+  const land=innerWidth>innerHeight,ride=document.getElementById('rideR'),menu=document.getElementById('menuR'),mb=document.getElementById('menuBtn'),hp=document.getElementById('hotPage');
+  let r=null,sz=40;
+  if(land){const a=vis(menu)?menu:vis(mb)?mb:null;if(a){const q=a.getBoundingClientRect();sz=Math.round(Math.min(q.width,q.height))||38;r={x:q.left-8-sz,y:q.top+(q.height-sz)/2};}}
+  else{const a=vis(ride)?ride:vis(hp)?hp:null;if(a){const q=a.getBoundingClientRect();sz=Math.round(Math.min(q.width,q.height))||40;r={x:q.left+(q.width-sz)/2,y:q.top-8-sz};}}
+  if(!r){b.hidden=true;return;}
+  b.hidden=false;const st=`left:${Math.round(r.x)}px;top:${Math.round(r.y)}px;width:${sz}px;height:${sz}px;font-size:${Math.round(sz*.5)}px`;if(b._st!==st){b._st=st;b.style.cssText=st;}
+  // fades with the round buttons around it in a fight
+  const ref=land?(vis(menu)?menu:mb):ride;b.style.opacity=ref?getComputedStyle(ref).opacity:'';}
+// the emote bar opens beside the button: upright to its left, sideways under it
+function pqBarPlace(){const bar=document.getElementById('emoteBar'),b=PQE.el;if(!bar||bar.hidden||!b||b.hidden)return;
+  const q=b.getBoundingClientRect(),land=innerWidth>innerHeight;bar.classList.add('byEmoR');
+  if(land){bar.style.maxWidth=Math.round(q.right-12)+'px';const w=bar.offsetWidth;bar.style.left=Math.max(8,Math.round(q.right-w))+'px';bar.style.top=Math.round(q.bottom+8)+'px';bar.style.bottom='auto';}
+  else{bar.style.maxWidth=Math.round(Math.min(q.left-18,300))+'px';const w=bar.offsetWidth,h=bar.offsetHeight;bar.style.left=Math.max(8,Math.round(q.left-8-w))+'px';
+    bar.style.top=Math.max(8,Math.min(innerHeight-h-8,Math.round(q.bottom-h)))+'px';bar.style.bottom='auto';}}
+// opened any other way (E, the full list): its usual place
+if(typeof emoteBar==='function'){const _ebPQ=emoteBar;emoteBar=function(show){const r=_ebPQ.apply(this,arguments);const bar=document.getElementById('emoteBar');
+  if(bar&&!PQE.mine&&bar.classList.contains('byEmoR')){bar.classList.remove('byEmoR');bar.style.left=bar.style.top=bar.style.bottom=bar.style.maxWidth='';}PQE.mine=false;return r;};}
+setInterval(()=>{try{pqEmoPlace();}catch(e){}},300);addEventListener('resize',()=>setTimeout(()=>{try{pqEmoPlace();pqBarPlace();}catch(e){}},200));
 
 // ---- full screen: offered when you join, not in the menu ----
 const PQ_NOASK='sigil.fullNoAsk';
@@ -41,12 +62,10 @@ document.addEventListener('fullscreenchange',()=>{const el=document.getElementBy
 (()=>{const st=document.createElement('style');st.textContent=`
 /* the Full screen button is no longer in the phone menu */
 body.touchui #mFull{display:none!important}
-/* 😊 beside 💬: hidden on computers; on the folded upright strip it is round like 💬, and the strip makes room for it */
-#logEmo{display:none}
-body.touchui #logEmo{display:inline-flex;align-items:center;justify-content:center;flex:none;padding:0 7px!important;font-size:14px}
-body.thumbq:not(.chatopen) #log #logTabs>#logEmo{display:inline-flex!important;width:36px;height:36px;padding:0!important;font-size:18px;border-radius:50%;margin-left:4px}
-body.thumbq:not(.chatopen) #log{padding-left:90px!important;width:min(104px,calc(100vw - 286px))!important}
-body.chatopen #logEmo{display:none!important}
+/* 😊 on the right: a round button like Ride */
+#emoR{position:fixed;z-index:31;padding:0;border-radius:50%;display:grid;place-items:center;line-height:1;cursor:pointer;
+  background:radial-gradient(circle at 35% 28%,#2c3546,#0e121a 70%);border:2px solid #9c7a3e;box-shadow:0 0 0 1px #000,0 4px 10px rgba(0,0,0,.5);transition:opacity .45s ease}
+#emoR[hidden]{display:none}#emoR:active{transform:scale(.94);filter:brightness(1.25)}
 /* the full screen card */
 #fullAsk{position:fixed;left:50%;bottom:calc(max(12px,env(safe-area-inset-bottom)) + 12px);z-index:60;width:min(380px,calc(100vw - 32px));box-sizing:border-box;
   display:grid;grid-template-columns:auto 1fr;gap:6px 12px;align-items:center;padding:12px 14px;border-radius:16px;border:1px solid rgba(240,192,96,.5);
