@@ -1,10 +1,18 @@
-// Bounty board: 3 daily + 1 weekly for your level, kills count, claim pays and adds points, chest at 10; daily login gift
+// Bounty board: 3 daily + 1 weekly for your level, kills count, claim pays and adds points, chest at 10; daily login gift.
+// (v2.3.285) A Novice sees no bounty board in the Guild Hall and no bounties or boss board on the Today board.
 const { player, wait, newRoom } = require('./helpers');
 module.exports = async t => {
   const g = await player('Hunter', newRoom(), { server: 'http://127.0.0.1:9' });
   try {
     await wait(400);
     const r = await g.ev(async () => { const sleep = ms => new Promise(r => setTimeout(r, ms)), out = {};
+      // a Novice first: nothing in the Guild Hall, nothing on the Today board, kills don't count
+      P.cls = 'novice'; P.lv = 8; P.bounty = null; enterZone('town'); await sleep(200);
+      { const n = Z.npcs.find(n => n.role === 'job'); P.x = n.x + 30; P.y = n.y + 30; openNpc(n); await sleep(50); out.nGuild = !panel.querySelector('.bpts'); closePanel();
+        openPanel('today'); await sleep(50); out.nToday = !/Bounties|Boss board/.test(panel.innerHTML); closePanel();
+        const bb = bState(), x0 = bb.d.find(x => x.k === 'kill'); if (x0) { const m = { d: MOBS[x0.mob], dead: false, myDmg: 5, x: P.x, y: P.y, hp: 1 }; mobs.push(m); m.idx = mobs.length - 1; killMob(m); } out.nKill = !x0 || x0.have === 0; }
+      P.cls = 'warden';
+      openPanel('today'); await sleep(50); out.jToday = /Bounties/.test(panel.innerHTML) && /Boss board/.test(panel.innerHTML); closePanel();
       P.lv = 15; P.bounty = null; const b = bState(); out.n = b.d.length; out.weekly = !!b.w; out.near = b.d.every(x => Math.abs(MOBS[x.mob].lv - 15) <= 8);
       out.same = JSON.stringify(bMake(b.day)) === JSON.stringify(b.d.map(x => ({ ...x })));
       enterZone('town'); await sleep(200); const n = Z.npcs.find(n => n.role === 'job'); P.x = n.x + 30; P.y = n.y + 30; openNpc(n); await sleep(50);
@@ -26,6 +34,8 @@ module.exports = async t => {
       P.login = { last: '2020-01-01', day: 5 }; out.reset = loginNext() === 1;
       out.saved = SAVE_EXTRA.includes('bounty') && SAVE_EXTRA.includes('login') && snapshot().p.bounty.day === b.day;
       return out; });
+    t.ok(r.nGuild && r.nToday && r.nKill, 'a Novice has no bounty board, no bounties or boss board on Today, kills do not count ' + JSON.stringify([r.nGuild, r.nToday, r.nKill]));
+    t.ok(r.jToday, 'with a job the Today board shows bounties and the boss board');
     t.ok(r.n === 3 && r.weekly && r.near, '3 daily bounties near your level and a weekly one');
     t.ok(r.same, 'the picks stay the same all day');
     t.ok(r.board, 'the Guild Hall shows the board');

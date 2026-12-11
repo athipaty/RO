@@ -50,8 +50,8 @@ PANELS.today=()=>{const th=tdTh();let h=`<h2>${th?'วันนี้':'Today'}<
   // dailies (not yet for a Novice: they open with the first job)
   try{if(P.cls!=='novice'&&typeof dqEnsure==='function')dqEnsure();if(P.cls==='novice')throw 0;const q=P.qs||{},g=q.dq,day=typeof today==='function'?today():'';const ids=g&&g.list?Object.keys(g.list):[];const done=ids.filter(id=>q.daily&&q.daily[id]===day).length,act=ids.filter(id=>q.active&&q.active[id]).length;
     h+=`<h3>${th?'เควสรายวัน':'Daily quests'}</h3><div class="row"><span class="tdic">❖</span><div class="grow"><div class="nm">${th?`เสร็จ ${done} จาก ${ids.length}`:`${done} of ${ids.length} done`}${act?(th?` · กำลังทำ ${act}`:` · ${act} in progress`):''}</div>${tdBar(done,ids.length)}<div class="ds">${th?'รับจากผู้อาวุโสฮอลลิสในเฮิร์ธเวล':'From Elder Hollis in Hearthvale'}</div></div><button class="btn small" data-act="tdway" data-arg="hollis">${th?'นำทาง':'Show the way'}</button></div>`;}catch(e){}
-  // bounties
-  try{if(typeof bState==='function'){const b=bState(),dd=(b.d||[]).filter(x=>x.claimed).length,ready=(b.d||[]).filter(x=>!x.claimed&&bDone(x)).length;
+  // bounties (v2.3.285: not yet for a Novice, like the dailies)
+  try{if(typeof bState==='function'&&P.cls!=='novice'){const b=bState(),dd=(b.d||[]).filter(x=>x.claimed).length,ready=(b.d||[]).filter(x=>!x.claimed&&bDone(x)).length;
     h+=`<h3>${th?'กระดานค่าหัว':'Bounties'}</h3><div class="row"><span class="tdic">★</span><div class="grow"><div class="nm">${th?`รายวัน: รับแล้ว ${dd} จาก ${(b.d||[]).length}`:`Daily: ${dd} of ${(b.d||[]).length} claimed`}${ready?(th?` · พร้อมรับ ${ready}`:` · ${ready} ready to claim`):''}</div>${tdBar(dd,(b.d||[]).length)}<div class="ds">${b.w?(th?'รายสัปดาห์: ':'Weekly: ')+esc(bTitle(b.w))+(b.w.claimed?' ✓':''):''} · ${th?'แต้ม':'points'} ${Math.min(10,b.pts||0)}/10</div></div><button class="btn small" data-act="tdway" data-arg="guild">${th?'นำทาง':'Show the way'}</button></div>`;}}catch(e){}
   // weekly goals
   const w=wkState();h+=`<h3>${th?'เป้าหมายประจำสัปดาห์':'Weekly goals'}</h3><div class="ds" style="margin-bottom:4px">${th?'เริ่มใหม่ทุกวันจันทร์':'New every Monday'}</div>`;
@@ -63,7 +63,8 @@ PANELS.today=()=>{const th=tdTh();let h=`<h2>${th?'วันนี้':'Today'}<
     (w.grand?`<span class="muted">${th?'รับแล้ว':'Claimed'}</span>`:`<button class="btn small" data-act="tdgrand" ${all?'':'disabled'}>${th?'รับ':'Claim'}</button>`)+`</div>`;}
   // looking for party
   h+=`<h3>${th?'หาเพื่อนเล่น':'Play together'}</h3><div class="row"><span class="tdic">⚑</span><div class="grow"><div class="nm">${th?'หาปาร์ตี้':'Looking for party'}</div><div class="ds">${th?'บอกทุกคนในแชท คนอื่นกดชวนคุณได้ทันที':'Tells everyone in chat; others get an Invite button on it'}</div></div><button class="btn small" data-act="tdlfg">${th?'ประกาศ':'Ask'}</button></div>`;
-  // boss board
+  // boss board (v2.3.285: not yet for a Novice)
+  if(P.cls!=='novice'){
   h+=`<h3>${th?'กระดานบอส':'Boss board'}</h3>`;
   try{const wb=typeof NET!=='undefined'&&NET.wb;if(wb&&MOBS[wb.b]&&ZONES[wb.z]){const left=Math.max(0,wb.until-Date.now());
       h+=`<div class="row"><span class="tdic">☠</span><div class="grow"><div class="nm">${esc(MOBS[wb.b].name)} <span class="muted">${th?'บอสโลก':'World boss'} · Lv ${MOBS[wb.b].lv}</span></div><div class="ds">${esc(ZONES[wb.z].name)} · ${th?'เหลือ':'gone in'} ${tdMin(left)}</div></div><button class="btn small" data-act="tdboss" data-arg="${wb.b}|${wb.z}">${th?'นำทาง':'Show the way'}</button></div>`;}}catch(e){}
@@ -72,6 +73,7 @@ PANELS.today=()=>{const th=tdTh();let h=`<h2>${th?'วันนี้':'Today'}<
   if(!near.length)h+=`<div class="ds">${th?'ไม่มีบอสใกล้เลเวลของคุณ':'No bosses near your level.'}</div>`;
   for(const d of near){const k=(P.bossK||{})[d.id]||0,back=(P.bossT||{})[d.id]||0,wait=back-Date.now();
     h+=`<div class="row"><span class="tdic">${typeof mobPicURL==='function'?`<img src="${mobPicURL(d.id)}" alt="">`:'☠'}</span><div class="grow"><div class="nm">${esc(d.name)} <span class="muted">${d.mini?(th?'มินิบอส':'Mini-boss'):(th?'บอส':'Boss')} · Lv ${d.lv}</span></div><div class="ds">${esc(ZONES[zoneOf[d.id]].name)} · ${k?(th?`ชนะแล้ว ${k} ครั้ง`:`beaten ×${k}`):(th?'ยังไม่เคยชนะ':'not beaten yet')}${wait>0?(th?` · กลับมาใน ${tdMin(wait)}`:` · back in ${tdMin(wait)}`):''}</div></div><button class="btn small" data-act="tdboss" data-arg="${d.id}|${zoneOf[d.id]}">${th?'นำทาง':'Show the way'}</button></div>`;}
+  }
   return h;};
 PANEL_ACTS.tdgift=()=>{closePanel();if(typeof loginCard==='function')loginCard();};
 PANEL_ACTS.tdlfg=()=>tdLfg();

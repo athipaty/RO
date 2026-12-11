@@ -35,7 +35,8 @@ function bTitle(x){if(x.k==='any')return `Defeat ${x.n} monsters of Lv ${x.minLv
   return x.k==='bring'?`Bring ${x.n} ${ITEMS[x.item].name}`:x.k==='boss'?`Defeat ${m.name}`:`Defeat ${x.n} ${m.name}`;}
 // kills count by themselves
 {const _kmB=killMob;killMob=function(m){const mine=m&&!m.dead&&(m.myDmg||0)>0;const r=_kmB.apply(this,arguments);
-  try{if(mine&&P){const b=bState();for(const x of [...b.d,b.w]){if(!x||x.claimed||bDone(x))continue;
+  try{if(mine&&P&&P.cls!=='novice'){const b=bState(); // (v2.3.285) Novices have no bounties yet
+      for(const x of [...b.d,b.w]){if(!x||x.claimed||bDone(x))continue;
       if((x.k==='kill'||x.k==='boss')&&x.mob===m.d.id)x.have++;else if(x.k==='any'&&m.d.lv>=x.minLv)x.have++;else continue;
       if(bDone(x)){addLog(`Bounty done: ${bTitle(x)}. Claim it at the Guild Hall.`,'l-rare');floatT(P.x,P.y-56,'Bounty done!','#ffcf5a',15);sfx('rare');}}}}catch(e){}return r;};}
 function bRow(x,i){const r=bReward(x),done=bDone(x),pic=x.k==='bring'?itemChip(x.item,x.n):x.mob?mobChip(x.mob,x.n,bHave(x)):'';
@@ -58,7 +59,7 @@ PANEL_ACTS.bchest=()=>{const b=bState();if(!b||b.chest||(b.pts||0)<10)return;b.c
   const got=[];if(sigs.length&&R()<.6){const m=sigs[Math.floor(R()*sigs.length)];giveItem(m.id+'_sig',1);got.push(ITEMS[m.id+'_sig'].name);}else{giveItem('glintstone',2);giveItem('emberore',2);got.push('Glintstone ×2','Ember Ore ×2');}
   const gold=P.lv*400;P.gold+=gold;sfx('fanfare');fx.push({k:'lvpillar',x:P.x,y:P.y,t0:now,dur:1.6});addLog(`Weekly chest: ${got.join(', ')} and ${fmt(gold)} gold!`,'l-rare');refreshPanel();save();};
 // in the Guild Hall window, under the hunting contracts
-{const _rpBo=refreshPanel;refreshPanel=function(){const r=_rpBo.apply(this,arguments);try{if(panelKind==='job'&&P&&!panel.querySelector('.bpts'))panel.insertAdjacentHTML('beforeend',bountyHtml());}catch(e){}return r;};}
+{const _rpBo=refreshPanel;refreshPanel=function(){const r=_rpBo.apply(this,arguments);try{if(panelKind==='job'&&P&&P.cls!=='novice'&&!panel.querySelector('.bpts'))panel.insertAdjacentHTML('beforeend',bountyHtml());}catch(e){}return r;};}
 
 /* ---- daily login gifts ---- */
 /* (v2.0.21, user request: the gifts were too small to matter) the gifts grow with your level, day 3 brings an hour of
