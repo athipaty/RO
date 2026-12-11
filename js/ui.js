@@ -603,7 +603,7 @@ function startWith(data){
     if(pos&&ZONES[data.p.zone]&&zoneId===data.p.zone&&Number.isFinite(pos.x)&&Number.isFinite(pos.y)&&!blockedT(Math.floor(pos.x/TILE),Math.floor(pos.y/TILE))){P.x=pos.x;P.y=pos.y;P.path=[];}
     // buffs keep the time they had left
     if(sb&&typeof sb==='object'){P.buffs={};for(const k in sb){const f=sb[k];if(f&&f.left>0&&f.b&&typeof f.b==='object')P.buffs[k]={name:String(f.name||k),until:now+Math.min(+f.left,7200),b:f.b,...(f.from?{from:f.from}:{})};}S=computeStats();}}
-  if(!data){addLog(`Welcome to Hearthvale, ${P.name}.`,'l-lvl');addLog('Follow the First steps card at the top to get started.','l-good');}
+  if(!data){addLog(`Welcome, ${P.name}! Monsters roam Greenmoss Meadow, just outside Hearthvale.`,'l-lvl');addLog('Follow the First steps card at the top to get started.','l-good');}
   else addLog(`Welcome back, ${P.name}.`,'l-lvl');
   CS.sum[CS.slot]=slotSum({p:P});
   save();

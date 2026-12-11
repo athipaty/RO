@@ -287,3 +287,4 @@ Object.assign(TH,{'Play full screen on iPhone':'เล่นเต็มจอ�
   "Open":"เปิด","from the new icon: no browser bar, the whole screen is the game":"จากไอคอนใหม่: ไม่มีแถบเบราว์เซอร์ ทั้งจอเป็นเกม","Your character and progress stay the same (log in with your account there too).":"ตัวละครและความคืบหน้ายังเหมือนเดิม (เข้าสู่ระบบด้วยบัญชีของคุณที่นั่นด้วย)","Got it":"เข้าใจแล้ว"});
 // (v2.3.177) trades and shops need an account
 if(typeof TH!=='undefined'){TH['Trading and player shops need an account. Log in from the title screen.']='การแลกเปลี่ยนและร้านค้าผู้เล่นต้องใช้บัญชี เข้าสู่ระบบจากหน้าแรก';}
+if(typeof TH_PAT!=='undefined')TH_PAT.unshift([/^Welcome, (.+)! Monsters roam Greenmoss Meadow, just outside Hearthvale\.$/,'ยินดีต้อนรับ $1! มอนสเตอร์อยู่เต็มทุ่งหญ้ากรีนมอส นอกเมืองเฮิร์ธเวลนี่เอง']); // (v2.3.308) a new hero starts in the meadow
