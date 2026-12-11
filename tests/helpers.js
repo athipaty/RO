@@ -46,10 +46,13 @@ async function openGame(room, opts = {}) {
 }
 
 // open the game and start a brand new character
-async function player(name, room, { zone, server, camera } = {}) {
+// (v2.3.307) a real new hero starts in Greenmoss Meadow; tests written for the town start get town unless they pass
+// fresh: true (to stay where a new hero lands) or another zone
+async function player(name, room, { zone, server, camera, fresh } = {}) {
   const g = await openGame(room, { server, camera });
   await g.ev(n => { localStorage.clear(); document.getElementById('nameIn').value = n; document.getElementById('newBtn').click(); }, name);
   await wait(600);
+  if (!zone && !fresh) zone = 'town';
   if (zone) await g.ev(z => enterZone(z), zone);
   return g;
 }

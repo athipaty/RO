@@ -2,7 +2,7 @@
 // the meadow, a fight, loot and stat points; it can be skipped; older characters never see it.
 const { player, newRoom, wait } = require('./helpers');
 module.exports = async t => {
-  const g = await player('Newbie', newRoom(), { server: 'http://127.0.0.1:9' });
+  const g = await player('Newbie', newRoom(), { server: 'http://127.0.0.1:9', fresh: true });
   try {
     await wait(1500);
     const r = await g.ev(async () => {

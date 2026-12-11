@@ -3,7 +3,7 @@
 const { player, newRoom, wait } = require('./helpers');
 const SHOT = process.env.TP_SHOTS;
 module.exports = async t => {
-  const g = await player('Pointy', newRoom(), { server: 'http://127.0.0.1:9' });
+  const g = await player('Pointy', newRoom(), { server: 'http://127.0.0.1:9', fresh: true });
   const shot = async n => { if (SHOT) await g.page.screenshot({ path: `${SHOT}/tp_${n}.png` }); };
   const at = () => g.ev(() => { const h = document.getElementById('tpHand'), r = document.getElementById('tpRing');
     if (!h || h.hidden) return null; const hr = h.getBoundingClientRect(), rr = r.hidden ? null : r.getBoundingClientRect();
