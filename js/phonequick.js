@@ -85,3 +85,6 @@ body.touchui #mFull{display:none!important}
   body.touchui #hud,body.touchui #minibox{background:rgba(14,18,26,.42)!important;border-color:rgba(255,255,255,.06)!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
   body.touchui #onlineBadge{background:rgba(14,18,26,.6)!important}
   body.touchui #hud,body.touchui #minibox,body.touchui #onlineBadge{text-shadow:0 1px 2px rgba(0,0,0,.9),0 0 1px rgba(0,0,0,.95)}}`;document.head.appendChild(st);}
+// (v2.3.306, user request) the goal/quest chip under the status box and the auto-hunt summary card are as see-through too
+{const st=document.createElement('style');const C='background:rgba(14,18,26,.42)!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;text-shadow:0 1px 2px rgba(0,0,0,.9),0 0 1px rgba(0,0,0,.95)';
+  st.textContent=`@media (orientation:portrait){body.touchui #goalChip{${C}}}body.touchui #huntCard{${C}}`;document.head.appendChild(st);}
