@@ -33,6 +33,11 @@ module.exports = async t => {
     await secondTap('#zName');
     const m2 = await ev(() => document.getElementById('minibox').classList.contains('pmap'));
     t.ok(m1 !== m0 && m2 === m0 && await ev(() => JOY.on), `a second finger on the minimap pill opens and closes the map while walking (${m0} → ${m1} → ${m2})`);
+    // (v2.3.304) a second finger on Auto while auto-hunting just stops it (it used to be pressed twice: off, then the Auto choices)
+    await ev(() => { P.auto = true; document.getElementById('autoBtn').classList.add('on'); });
+    await secondTap('#autoBtn'); await wait(400);
+    const au = await ev(() => ({ auto: !!P.auto, card: !document.getElementById('autoPick').hidden }));
+    t.ok(!au.auto && !au.card, `a second finger on Auto stops auto-hunt without opening the choices (${JSON.stringify(au)})`);
     await touch('touchEnd', [J1]); await wait(200);
     // cast level in the hotbar editor
     const lv = await ev(() => { HP.page = 0; P.skills.firstaid = 5; delete (P.useLv || {}).firstaid; barSet(0, { s: 'firstaid' }); barSel = 0; openPanel('hotbar');

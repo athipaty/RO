@@ -14,7 +14,10 @@ addEventListener('pointerup',ev=>{const d=TT.down.get(ev.pointerId);TT.down.dele
   if(Math.hypot(ev.clientX-d.x,ev.clientY-d.y)>24)return;const now=document.elementFromPoint(ev.clientX,ev.clientY);
   if(ttBtn(now)!==d.el||d.el.disabled)return;d.el._ttAt=performance.now();
   // the press happens on the next frame, after the joystick's own pointer handling
-  requestAnimationFrame(()=>{try{d.el.click();}catch(e){}});},true);
+  // (v2.3.304) js/dragaim.js may have pressed it already (round buttons, shortcuts): pressing again turned Auto off and
+  // then straight back into the Auto choices
+  requestAnimationFrame(()=>{if(typeof DA!=='undefined'&&DA.swallow&&DA.swallow.el===d.el&&performance.now()-DA.swallow.t<600)return;
+    try{d.el.click();}catch(e){}});},true);
 addEventListener('pointercancel',ev=>TT.down.delete(ev.pointerId),true);
 // the phone's own click, if it does send one, is not counted twice
 addEventListener('click',ev=>{if(!ev.isTrusted)return;const b=ttBtn(ev.target);if(b&&b._ttAt&&performance.now()-b._ttAt<600){b._ttAt=0;ev.preventDefault();ev.stopImmediatePropagation();}},true);
