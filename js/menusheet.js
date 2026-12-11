@@ -11,8 +11,10 @@ const MS_TH=()=>typeof LANG!=='undefined'&&LANG==='th';
 const MS_GROUPS=[
   {k:'char',en:'Character',th:'ตัวละคร',ids:['status','skills','equip','items']},
   {k:'adv',en:'Adventure',th:'ผจญภัย',ids:['mToday','quests','worldmap','mRanks']},
-  {k:'soc',en:'Friends & chat',th:'เพื่อนและแชท',ids:['mFriends','guild','mRoom','emote']},
-  {k:'more',en:'More',th:'อื่น ๆ',ids:['mRide','mShot','mSound','mFull','settings','adminBtn','mExit']}];
+  // (v2.3.290) Emotes moved beside 💬 and Full screen to a card when you join (js/phonequick.js): Photo joins this
+  // group, so every group is one row of four
+  {k:'soc',en:'Friends & chat',th:'เพื่อนและแชท',ids:['mFriends','guild','mRoom','mShot','emote']},
+  {k:'more',en:'More',th:'อื่น ๆ',ids:['mRide','mSound','settings','adminBtn','mExit','mFull']}];
 const MS_ICON={status:'📊',skills:'✨',equip:'🛡️',items:'🎒',mToday:'☀️',quests:'📜',worldmap:'🗺️',mRanks:'🏆',mFriends:'👥',guild:'🏰',mRoom:'💬',
   emote:'😊',mRide:'🐾',mShot:'📷',mSound:'🔊',mFull:'⛶',settings:'⚙️',adminBtn:'🛠️',mExit:'🚪'};
 const msKey=b=>b.dataset.open||b.id;
@@ -62,6 +64,7 @@ body.touchui #dock .mgrp .dk i{font-size:0!important;line-height:1}
 body.touchui .mgrp .dk i::before{content:attr(data-em);font-size:23px;line-height:1;font-style:normal}
 body.touchui .mgrp .dk span{font-size:11.5px;color:#ece4d0;font-weight:600}
 body.touchui .mgrp .dk#mExit{background:rgba(201,67,59,.16);border-color:rgba(230,110,100,.4)}body.touchui .mgrp .dk#mExit span{color:#ffb8ae}
+body.touchui #menu .dk[data-open="emote"],body.touchui #menu #mFull{display:none!important}
 body.touchui.menuOpen #actions>*:not(#menuBtn),body.touchui.menuOpen #hotbar,body.touchui.menuOpen #quick{visibility:hidden}
 /* sideways phones: top right under the round buttons (js/rideright.js), the four groups two by two */
 @media (orientation:landscape) and (max-height:520px){

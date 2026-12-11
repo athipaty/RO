@@ -1,4 +1,5 @@
-// phones: a Full screen button in the menu (and Settings); the page can be added to the Home Screen
+// phones: joining offers full screen on a small card (v2.3.290: no longer a menu button) and Settings has it; the page can be
+// added to the Home Screen
 const pptr = require('puppeteer-core');
 const { BROWSER, wait } = require('./helpers');
 const GAME = process.env.GAME_URL || ('file://' + require('path').resolve(__dirname, '../index.html').split(String.fromCharCode(92)).join('/'));
@@ -12,11 +13,14 @@ module.exports = async t => {
     await wait(1500); const ev = (f, ...a) => page.evaluate(f, ...a);
     const meta = await ev(() => ({ manifest: !!document.querySelector('link[rel="manifest"]'), apple: !!document.querySelector('meta[name="apple-mobile-web-app-capable"]'), icon: !!document.querySelector('link[rel="apple-touch-icon"]') }));
     t.ok(meta.manifest && meta.apple && meta.icon, 'the page can be added to the Home Screen (opens without the browser bar)');
-    await ev(() => document.getElementById('menuBtn').click()); await wait(300);
-    const btn = await ev(() => { const b = document.getElementById('mFull'), r = b.getBoundingClientRect(); return { vis: r.width > 0 && getComputedStyle(b).display !== 'none', x: r.left + r.width / 2, y: r.top + r.height / 2 }; });
-    t.ok(btn.vis, 'the phone menu has a Full screen button');
-    await page.touchscreen.tap(btn.x, btn.y); await wait(600);
-    t.ok(await ev(() => !!document.fullscreenElement), 'pressing it goes full screen');
+    await wait(2500);
+    const card = await ev(() => { const c = document.getElementById('fullAsk'), b = c && c.querySelector('[data-fa="go"]'); if (!b || !c.classList.contains('show')) return null; const r = b.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; });
+    const inMenu = await ev(() => { document.getElementById('menuBtn').click(); const b = document.getElementById('mFull'); const v = !!(b && b.getClientRects().length); document.getElementById('menuBtn').click(); return v; });
+    t.ok(card && !inMenu, 'joining offers full screen on a small card, and the menu has no Full screen button');
+    await wait(400); if (card) await page.touchscreen.tap(card.x, card.y); await wait(600);
+    t.ok(await ev(() => !!document.fullscreenElement && !document.getElementById('fullAsk').classList.contains('show')), 'its Full screen button goes full screen');
+    const again = await ev(async () => { const w = ms => new Promise(r => setTimeout(r, ms)); await document.exitFullscreen(); await w(300); const c = document.getElementById('fullAsk'); c.querySelector('[data-fa="never"]').click(); pqFullAsk(); return !c.classList.contains('show') && localStorage.getItem('sigil.fullNoAsk') === '1'; });
+    t.ok(again, "\"Don't ask again\" stops the card");
     const s = await ev(() => { openPanel('settings'); const ok = !!panel.querySelector('[data-act="setfull"]'); closePanel(); return ok; });
     t.ok(s, 'Settings has a Full screen switch too');
     t.ok(errors.length === 0, 'no script errors' + errors.map(e => ': ' + e).join(''));
