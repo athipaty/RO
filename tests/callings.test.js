@@ -6,7 +6,7 @@ module.exports = async t => {
     await wait(500);
     const r = await g.ev(async () => { const sleep = ms => new Promise(r => setTimeout(r, ms)), out = {};
       out.none = callingNow() === null;
-      P.jl = 10; callTick(); out.card = /New quest!/.test(document.getElementById('lvCard').textContent) && /Your Calling/.test(document.getElementById('lvCard').textContent);
+      P.jl = 10; callTick(); out.card = /New quest!/.test(document.getElementById('lvCard').textContent) && /Corvin/.test(document.getElementById('lvCard').textContent) && !/Your Calling/.test(document.getElementById('lvCard').textContent);
       out.pinned = P.track === 'calling'; goalChip(); out.chip = document.getElementById('goalChip').textContent;
       questHud(); out.hud = document.getElementById('qtrack').textContent;
       openPanel('quests'); out.log = !!panel.querySelector('.callq'); closePanel();

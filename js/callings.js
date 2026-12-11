@@ -41,7 +41,7 @@ const CALL_GIFT={call1:[['red',5]],call2:[['orange',5]],call4:[['blue',5]]};
 let callLast=null;
 function callTick(){if(!P||!running)return;const q=callingNow(),id=q&&q.id;P.callSeen=P.callSeen||{};P.callDone=P.callDone||{};
   if(id&&!P.callSeen[id]){P.callSeen[id]=1;P.track='calling';
-    if(typeof levelCard==='function')levelCard(['New quest!',q.name,callStep(q).text],[['quests','Quest log']]);if(typeof sfx==='function')sfx('fanfare');
+    if(typeof levelCard==='function')levelCard(['New quest!',callStep(q).text],[['quests','Quest log']]);if(typeof sfx==='function')sfx('fanfare');
     addLog(`New quest: ${q.name}. ${callStep(q).text}.`,'l-rare');if(typeof save==='function')save();}
   // finished: the quest went away because the job changed (not because of a level drop, which cannot happen)
   if(callLast&&callLast!==id&&!P.callDone[callLast]&&(callLast!=='call3'||P.reborn)&&(callLast!=='call1'||P.cls!=='novice')){const done=callLast;P.callDone[done]=1;const gift=CALL_GIFT[done]||[];
