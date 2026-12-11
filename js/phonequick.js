@@ -79,3 +79,9 @@ body.touchui #mFull{display:none!important}
 #fullAsk .fab{grid-column:1/-1;display:flex;gap:8px;justify-content:flex-end}#fullAsk .fab .btn{min-height:36px;padding:4px 16px!important}
 @media (orientation:landscape) and (max-height:520px){#fullAsk{top:auto;bottom:max(8px,env(safe-area-inset-bottom));width:min(340px,calc(100vw - 32px));padding:9px 12px;gap:4px 10px}#fullAsk .fab .btn{min-height:32px}}`;
   document.head.appendChild(st);})();
+// (v2.3.301, user request) upright phones: the status box, map box and online badge are as see-through as sideways
+// (css/style.css sideways rules: .42 and .6); a soft shadow under the letters keeps them easy to read over the world
+{const st=document.createElement('style');st.textContent=`@media (orientation:portrait){
+  body.touchui #hud,body.touchui #minibox{background:rgba(14,18,26,.42)!important;border-color:rgba(255,255,255,.06)!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+  body.touchui #onlineBadge{background:rgba(14,18,26,.6)!important}
+  body.touchui #hud,body.touchui #minibox,body.touchui #onlineBadge{text-shadow:0 1px 2px rgba(0,0,0,.9),0 0 1px rgba(0,0,0,.95)}}`;document.head.appendChild(st);}
