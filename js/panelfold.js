@@ -190,6 +190,15 @@ body.touchui #panel[data-kind="smith"] .row .nm{font-size:13.5px;line-height:1.2
 body.touchui #panel[data-kind="smith"] .row .cmi{width:30px;height:30px}body.touchui #panel[data-kind="smith"] .row .cmi img{width:22px;height:22px}
 /* (v2.3.38, user request) Status sideways: one stat column on the left, shorter stat rows */
 #panel.pftwo[data-kind="status"] .stgrid{display:block}#panel.pftwo[data-kind="status"] .pfr>.cbcol{margin-bottom:6px}#panel.pftwo[data-kind="status"] .st{padding:3px 8px;min-height:0;margin:3px 0}#panel.pftwo[data-kind="status"] .st .btn{min-height:30px}#panel.pftwo[data-kind="status"] .statauto{padding:6px 8px;margin-bottom:4px}
+/* (v2.3.294, user request) sideways Stats: the stat list was squeezed into 38% while the right side had room to spare.
+   Now the two sides share the width more evenly, the right side reaches the edge (only its first heading keeps clear of
+   the ✕), and each stat row is compact: a narrower + and the short description beside it (two lines at most). */
+#panel.pftwo[data-kind="status"]:not([hidden]){grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)!important;gap:0 16px!important}
+#panel.pftwo[data-kind="status"]>.pfr{margin-right:4px!important}
+#panel.pftwo[data-kind="status"] .pfr>.cbcol>h3:first-child{margin-right:44px}
+#panel.pftwo[data-kind="status"] .st{display:grid!important;grid-template-columns:auto minmax(0,1fr) auto auto;align-items:center;column-gap:10px}
+#panel.pftwo[data-kind="status"] .st>span.muted{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:11.5px!important;line-height:1.25}
+#panel.pftwo[data-kind="status"] .st .btn{min-width:44px!important;width:44px!important;max-width:44px!important;padding:0!important}
 /* (v2.3.39, user request) Achievements, Sigil album and Build guide sideways */
 @media (orientation:landscape) and (max-height:520px){body.touchui #panel[data-kind="ach"] .achlist{display:grid;grid-template-columns:1fr 1fr;gap:4px 10px}body.touchui #panel[data-kind="ach"] .ach{padding:4px 8px;margin:0;min-height:0}body.touchui #panel[data-kind="ach"] .ach .nm{font-size:12.5px;line-height:1.2}body.touchui #panel[data-kind="ach"] .ach .ds{font-size:11px}body.touchui #panel[data-kind="ach"] .ach .abar{margin:3px 0 1px}
 body.touchui #panel[data-kind="album"] .pfgrid2{display:grid;grid-template-columns:1fr 1fr;gap:0 10px;align-items:start}body.touchui #panel[data-kind="album"] .pfgrid2 .albgrid{grid-template-columns:repeat(6,minmax(0,1fr));gap:4px}body.touchui #panel[data-kind="album"] .pfgrid2 .albcell{font-size:11px;padding:5px 2px;gap:3px}body.touchui #panel[data-kind="album"] .pfgrid2 .albq{width:34px;height:34px;font-size:16px}body.touchui #panel[data-kind="album"] .pfgrid2 .albcell .ico{width:38px!important;height:38px!important}body.touchui #panel[data-kind="album"] .pfgrid2 .albcell .ico img{width:36px!important;height:36px!important}body.touchui #panel[data-kind="album"] .pfgrid2 .albhead .nm{font-size:15px}body.touchui #panel[data-kind="album"] .pfgrid2 .albhead .ds{font-size:12.5px}

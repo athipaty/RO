@@ -10,7 +10,7 @@ module.exports = async t => {
       panel.querySelector('[data-act="stat"][data-arg="str"]').click(); await sl(200); let b = tops(); panel.querySelector('[data-act="pendsave"]').click(); await sl(200); let c = tops();
       out.stats = a === b && b === c; closePanel(); await sl(100);
       openPanel('skills'); await sl(300); a = tops(); panel.querySelector('[data-act="learn"]:not([disabled])').click(); await sl(200); b = tops();
-      panel.querySelector('[data-act="pendsave"]').click(); await sl(200); c = tops(); out.skills = a === b && b === c; out.sk = [a, b, c];
+      panel.querySelector('[data-act="pendsave"]').click(); await sl(200); c = tops(); { const n = a.split(',').length, cut = v => v.split(',').slice(0, n).join(); out.skills = a === cut(b) && cut(b) === cut(c); } out.sk = [a, b, c]; // (v2.3.294) with no Recommended button the window can have fewer than 8 buttons, so a button a learned skill adds (1-4) may join the list: only the ones that were there must stay put
       closePanel(); await sl(100); out.reset = !panel.style.top && !panel.style.transform;
       openPanel('items'); await sl(200); out.itemsFree = !panel.querySelector('.pendbar') && !panel.style.top; closePanel();
       return out; });

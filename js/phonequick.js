@@ -67,14 +67,15 @@ body.touchui #mFull{display:none!important}
   background:radial-gradient(circle at 35% 28%,#2c3546,#0e121a 70%);border:2px solid #9c7a3e;box-shadow:0 0 0 1px #000,0 4px 10px rgba(0,0,0,.5);transition:opacity .45s ease}
 #emoR[hidden]{display:none}#emoR:active{transform:scale(.94);filter:brightness(1.25)}
 /* the full screen card */
-#fullAsk{position:fixed;left:50%;bottom:calc(max(12px,env(safe-area-inset-bottom)) + 12px);z-index:60;width:min(380px,calc(100vw - 32px));box-sizing:border-box;
+/* upright: in the open sky under the top bar, clear of the skill buttons and the joystick */
+#fullAsk{position:fixed;left:50%;top:30%;z-index:60;width:min(380px,calc(100vw - 32px));box-sizing:border-box;
   display:grid;grid-template-columns:auto 1fr;gap:6px 12px;align-items:center;padding:12px 14px;border-radius:16px;border:1px solid rgba(240,192,96,.5);
   background:linear-gradient(180deg,rgba(40,32,14,.97),rgba(20,16,8,.97));box-shadow:0 10px 30px rgba(0,0,0,.55),0 0 18px rgba(255,190,70,.2);color:#f4ead6;
-  transform:translate(-50%,140%);opacity:0;visibility:hidden;transition:transform .3s cubic-bezier(.2,1.2,.4,1),opacity .2s,visibility .3s}
+  transform:translate(-50%,-12px);opacity:0;visibility:hidden;transition:transform .3s cubic-bezier(.2,1.2,.4,1),opacity .2s,visibility .3s}
 #fullAsk.show{transform:translate(-50%,0);opacity:1;visibility:visible}
 #fullAsk .fai{grid-row:1/3;width:42px;height:42px;border-radius:12px;display:grid;place-items:center;font-size:24px;color:#ffd77a;background:rgba(255,215,122,.12);border:1px solid rgba(255,215,122,.35)}
 #fullAsk .fat{display:flex;flex-direction:column;gap:2px;font-size:12.5px;line-height:1.35}#fullAsk .fat b{font-size:15px;color:#ffd77a}
 #fullAsk .fat a{color:#a89c80;font-size:11.5px;text-decoration:underline;align-self:flex-start;margin-top:2px}
 #fullAsk .fab{grid-column:1/-1;display:flex;gap:8px;justify-content:flex-end}#fullAsk .fab .btn{min-height:36px;padding:4px 16px!important}
-@media (orientation:landscape) and (max-height:520px){#fullAsk{bottom:max(8px,env(safe-area-inset-bottom));padding:9px 12px;gap:4px 10px}#fullAsk .fab .btn{min-height:32px}}`;
+@media (orientation:landscape) and (max-height:520px){#fullAsk{top:auto;bottom:max(8px,env(safe-area-inset-bottom));width:min(340px,calc(100vw - 32px));padding:9px 12px;gap:4px 10px}#fullAsk .fab .btn{min-height:32px}}`;
   document.head.appendChild(st);})();
