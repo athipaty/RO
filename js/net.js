@@ -116,7 +116,7 @@ function ingest(p){
   // their walk (v1.19.6): speed, direction and the next points of a tapped path, so we can show where they are now
   o.mvNew=s.sp!==undefined;o.sp=clamp(fin(s.sp),0,800);o.vx=clamp(fin(s.vx),-800,800);o.vy=clamp(fin(s.vy),-800,800);o.mvOn=!!s.mv;
   o.wp=Array.isArray(s.wp)?s.wp.slice(0,4).map(w=>Array.isArray(w)?[clamp(fin(w[0]),0,4000),clamp(fin(w[1]),0,4000)]:null).filter(Boolean):null;
-  o.x=clamp(fin(s.x),0,4000);o.y=clamp(fin(s.y),0,4000);o.face=s.f<0?-1:1;netSnap(o,fin(s.ts),o.z!==o.lastZ);o.lastZ=o.z;{const lv=clamp(Math.floor(fin(s.lv)),1,99);if(!fresh&&o.lv&&lv>o.lv&&typeof otherLevelUp==='function')otherLevelUp(o,lv);o.lv=lv;}
+  o.x=clamp(fin(s.x),0,4000);o.y=clamp(fin(s.y),0,4000);if(!s.mv||o.face===undefined)o.face=s.f<0?-1:1;netSnap(o,fin(s.ts),o.z!==o.lastZ);o.lastZ=o.z;{const lv=clamp(Math.floor(fin(s.lv)),1,99);if(!fresh&&o.lv&&lv>o.lv&&typeof otherLevelUp==='function')otherLevelUp(o,lv);o.lv=lv;}
   o.pg=clamp(Math.round(fin(s.pg)),0,9999);o.moving=!!s.mv;o.sitting=!!s.st;o.back=!!s.b;o.look=lookDecode(s.lk);o.wd=typeof wardParse==='function'&&s.wd?wardParse(s.wd):null;o.rb=s.rb===1?1:0;if(o.look&&s.bt>=1&&s.bt<BUILD_NAMES.length&&s.bt===Math.floor(s.bt))o.look.body=s.bt;o.vd=s.vd?clean(s.vd,30):null;o.dead=!!s.d;o.wid=typeof s.w==='string'&&ITEMS[s.w]&&ITEMS[s.w].type==='weapon'?s.w:null;o.guest=!!p.guest;
   {const hp0=o.hp;o.hurtT=(typeof hp0==='number'&&fin(s.hp)<hp0&&!s.d)?now:o.hurtT;if(s.d&&!o.wasDown)o.deadT=now;o.wasDown=!!s.d;}o.cs=typeof s.cs==='string'&&SKILLS[s.cs]?s.cs:null;o.ct=s.ct===1;o.rd=typeof rideRead==='function'?rideRead(s.rd):null;o.cr=typeof chatroomRead==='function'?chatroomRead(s.cr):null;if(typeof bondRead==='function')bondRead(o,s);if(typeof groundRead==='function')groundRead(o,s);
   o.hat=typeof s.h==='string'&&ITEMS[s.h]&&ITEMS[s.h].type==='head'?s.h:null;o.fc=typeof s.fg==='string'&&ITEMS[s.fg]&&ITEMS[s.fg].type==='face'?s.fg:null;o.mo=typeof s.mg==='string'&&ITEMS[s.mg]&&ITEMS[s.mg].type==='mouth'?s.mg:null;o.ar=typeof s.ar==='string'&&ITEMS[s.ar]&&ITEMS[s.ar].type==='armor'?s.ar:null;o.sh=typeof s.sh==='string'&&ITEMS[s.sh]&&ITEMS[s.sh].type==='shoes'?s.sh:null;o.hp=clamp(fin(s.hp),0,100);o.mh=clamp(fin(s.mh),0,1e7);o.df=clamp(fin(s.df),0,1e5);o.fl=clamp(fin(s.fl),0,1e4);if(typeof pvpCounterIn==='function')pvpCounterIn(o,s);if(typeof hideIn==='function')hideIn(o,s);if(typeof awIn==='function')awIn(o,s);{const kd=s.kd===1&&!s.d;if(kd&&!o.kd)o.kdT=now;o.kd=kd;o.br=s.br===1?1:0;}o.pv=s.pv===1?1:0;o.al=Number.isInteger(s.al)&&s.al>0&&s.al<64?s.al:0;
@@ -285,7 +285,10 @@ function netTick(dt){
   for(const o of NET.others.values()){if(o.z!==zoneId)continue;const[nx,ny]=netPos(o),dx=nx-o.rx,dy=ny-o.ry,d=Math.hypot(dx,dy);
     // small corrections (a guess that was a little off) glide in over a few frames; big moves land at once
     if(d<36&&d>0){const k=Math.min(1,dt*22);o.rx+=dx*k;o.ry+=dy*k;}else{o.rx=nx;o.ry=ny;}
-    if(o.moving||d>.5)o.walkT+=dt;if(Math.abs(dx-dy)>.3)o.face=sface(dx,dy);}
+    if(o.moving||d>.5)o.walkT+=dt;
+    // (v2.3.311) only a hero who is walking turns with the walk: a standing hero keeps the facing they sent, so the
+    // small glide that settles a guess no longer spins them left and right
+    if((o.mvOn||d>3)&&Math.abs(dx-dy)>.3)o.face=sface(dx,dy);}
   // your walk (v1.19.6): velocity from how you actually moved, and an early update when you start, stop, turn or pick a new spot
   if(P){const pv=NET.pv||(NET.pv={x:P.x,y:P.y,vx:0,vy:0,key:''});
     const hs=pv.h||(pv.h=[]),tn=performance.now();hs.push([tn,P.x,P.y]);while(hs.length>2&&tn-hs[0][0]>100)hs.shift();
