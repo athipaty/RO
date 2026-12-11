@@ -1,5 +1,5 @@
 // v2.3.287 (user request): while the first-steps tips run, a gold circle and a pointing hand sit on the thing to tap:
-// the ground, the Stats button and ✨ Recommended, Elder Hollis and his Accept button, the Meadow gate, a monster, loot.
+// the ground, the Stats button and a + button, Elder Hollis and his Accept button, the Meadow gate, a monster, loot.
 const { player, newRoom, wait } = require('./helpers');
 const SHOT = process.env.TP_SHOTS;
 module.exports = async t => {
@@ -17,7 +17,7 @@ module.exports = async t => {
     const statsSel = await g.ev(() => document.querySelector('.qk[data-open="status"]') && document.querySelector('.qk[data-open="status"]').getClientRects().length ? '.qk[data-open="status"]' : '#menu .dk[data-open="status"]');
     out.statsBtn = await near(await at(), statsSel); await shot('2stats');
     await g.ev(() => openPanel('status')); await wait(500);
-    out.reco = await near(await at(), '#panel [data-act="statauto"]'); await shot('3reco');
+    out.reco = await near(await at(), '#panel [data-act="stat"]'); await shot('3reco');
     await g.ev(() => { P.statPts = 0; refreshPanel(); }); await wait(600);
     out.closeX = await near(await at(), '#panel .x'); await shot('4close');
     await g.ev(() => closePanel()); await wait(500);
@@ -34,7 +34,7 @@ module.exports = async t => {
     await g.ev(() => { P.tut = 'done'; }); await wait(400); out.gone = !(await at());
     t.ok(out.walk && out.walk.ring, 'step 1: a circle on the ground next to you, and the hand');
     t.ok(out.statsBtn, 'step 2: the circle is on the Stats button');
-    t.ok(out.reco, 'with Stats open it moves to ✨ Recommended');
+    t.ok(out.reco, 'with Stats open it moves to a + button');
     t.ok(out.closeX, 'points spent: it points at the window\'s ✕');
     t.ok(out.hollis, 'step 3: it points at Elder Hollis (or the edge of the screen toward him)');
     t.ok(out.talkBtn && out.talkHand, 'in the talk window it points at his quest');

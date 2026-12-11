@@ -9,7 +9,7 @@ const tutTouch=()=>typeof isTouchUI!=='function'||isTouchUI();
 const TUT_STEPS=[
   {k:'walk',t:()=>tutTouch()?'Drag anywhere on the screen to walk.':'Click the ground (or use WASD) to walk.',th:()=>tutTouch()?'ลากนิ้วบนหน้าจอเพื่อเดิน':'คลิกที่พื้น (หรือกด WASD) เพื่อเดิน'},
   // (v2.3.7) second: a new hero has 24 stat points; spending them before the first fight makes it much easier
-  {k:'points',t:()=>`You have ${P.statPts} stat points: ${tutTouch()?'tap the glowing Stats button':'click the glowing Stats button (or press C)'}, then ✨ Recommended.`,th:()=>`คุณมีแต้มสถานะ ${P.statPts} แต้ม: ${tutTouch()?'แตะปุ่มสถานะที่เรืองแสง':'คลิกปุ่มสถานะที่เรืองแสง (หรือกด C)'} แล้วกด ✨ แนะนำ`},
+  {k:'points',t:()=>`You have ${P.statPts} stat points: ${tutTouch()?'tap the glowing Stats button':'click the glowing Stats button (or press C)'}, then + on the stats you want.`,th:()=>`คุณมีแต้มสถานะ ${P.statPts} แต้ม: ${tutTouch()?'แตะปุ่มสถานะที่เรืองแสง':'คลิกปุ่มสถานะที่เรืองแสง (หรือกด C)'} แล้วกด + ที่สถานะที่ต้องการ`},
   {k:'talk',t:()=>`Talk to Elder Hollis in Chapel Close: ${tutTouch()?'tap':'click'} the person with a ! over their head.`,th:()=>`คุยกับผู้เฒ่าฮอลลิสที่ย่านโบสถ์: ${tutTouch()?'แตะ':'คลิก'}คนที่มี ! อยู่เหนือหัว`},
   {k:'meadow',t:()=>'Head out the east gate to Greenmoss Meadow. The gold arrow shows the way.',th:()=>'ออกประตูตะวันออกไปทุ่งหญ้ากรีนมอส ลูกศรสีทองจะชี้ทางให้'},
   {k:'kill',t:()=>tutTouch()?'Tap a monster, or press the red sword button, to fight.':'Click a monster to fight it.',th:()=>tutTouch()?'แตะมอนสเตอร์ หรือกดปุ่มดาบสีแดงเพื่อต่อสู้':'คลิกมอนสเตอร์เพื่อต่อสู้'},

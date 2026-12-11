@@ -22,7 +22,7 @@ module.exports = async t => {
     const tags = await p.evaluate(() => { const shown = new Set([...panel.querySelectorAll('.skpic[data-arg]')].map(e => e.dataset.arg)); let all = 0, unmet = 0;
       for (const id of shown) for (const k in SKILL_REQ[id] || {}) if (shown.has(k)) { all++; if ((P.skills[k] || 0) < SKILL_REQ[id][k]) unmet++; }
       return { n: panel.querySelectorAll('svg.sklinks text').length, all, unmet }; });
-    t.ok(r.before.bar && !r.before.boxes && !r.before.nextLine && r.before.key === 'none', 'one slim bar on top (points, Recommended, Build guide); the key is hidden until asked');
+    t.ok(r.before.bar && !r.before.boxes && !r.before.nextLine && r.before.key === 'none', 'one slim bar on top (points, Build guide); the key is hidden until asked');
     t.ok(r.keyOn, 'the Key button shows what the marks mean');
     t.ok(r.back && r.selNext, 'Follow this build goes back to the Skills window with the next skill chosen');
     t.ok(r.nextTile && r.go && r.card, 'the next skill wears a NEXT tag, the Next line names it, and its card says to learn it next');

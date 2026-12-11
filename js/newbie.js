@@ -7,7 +7,7 @@
      - the daily gift chip, the online badge and empty hotbar slots stay hidden;
      - news meant for later (the ore shortage, festivals) waits until it means something (js/orestock.js, festival.js);
      - people list their story quests first and marked, and their daily tasks folded under one heading;
-     - Stats has a ✨ Recommended button that spends the points on a sound build for your job;
+     - (removed in v2.3.293) Stats had a ✨ Recommended button that spent the points on a sound build for your job;
      - a new region's card shows on its own: the tip card and gift chip step aside while it is up. */
 const isNewbie=()=>!!(P&&typeof P.tut==='number'&&P.lv<10);
 setInterval(()=>{try{document.body.classList.toggle('newbie',isNewbie());
@@ -30,13 +30,8 @@ function statAuto(){const w=statPlan();let n=0;for(let guard=0;guard<500&&P.stat
     if(!best)break;P.st[best]++;P.statPts-=statCost(P.st[best]-1);n++;}
   S=computeStats();P.hp=Math.min(P.hp,S.maxhp);return n;}
 PANEL_ACTS.statauto=()=>{const n=statAuto();if(!n)return;sfx('jobup');addLog(`Spent ${n} stat points on a sound build. You can still change course: + buys more of any stat.`,'l-good');refreshPanel();if(typeof save==='function')save();};
-{const _rpN=refreshPanel;refreshPanel=function(){const r=_rpN.apply(this,arguments);try{
-    if(panelKind==='status'&&P.statPts>0&&!panel.querySelector('.statauto')){const th=typeof LANG!=='undefined'&&LANG==='th',w=statPlan();
-      const plan=Object.keys(w).sort((a,b)=>w[b]-w[a]).map(k=>k.toUpperCase()).join(' · ');
-      const box=document.createElement('div');box.className='statauto';
-      box.innerHTML=`<button type="button" class="btn primary" data-act="statauto">✨ ${th?'แนะนำ':'Recommended'}</button><span>${th?'ใช้แต้มให้เหมาะกับอาชีพ':'Spends your points for your job'}: <b>${plan}</b></span>`;
-      const at=panel.querySelector('.st');
-      if(at&&at.parentNode)at.parentNode.insertBefore(box,at);else panel.appendChild(box);}}catch(e){}return r;};}
+// (v2.3.293, user request) no ✨ Recommended button in Stats any more: players spend their points with +
+
 if(typeof TH!=='undefined')Object.assign(TH,{'Daily tasks':'งานประจำวัน','Story':'เนื้อเรื่อง'});
 (()=>{const st=document.createElement('style');st.textContent=`
 body.newbie #giftPill,body.newbie #onlineBadge{display:none!important}
@@ -66,10 +61,7 @@ PANEL_ACTS.skillauto=()=>{const n=skillAuto();if(!n){addLog('Nothing more to lea
     if(panelKind==='status'){const box=panel.querySelector('.statauto');if(box&&!statCanBuy())box.remove();}
     if(panelKind==='skills'){const sub=panel.querySelector('.sub');
       if(sub&&touch){for(const n of sub.childNodes)if(n.nodeType===3&&/press 1–4|กด 1–4/.test(n.nodeValue))n.nodeValue=th?' · แตะ 1–4 ใต้สกิลที่เรียนแล้วเพื่อใส่ในปุ่มลัด':' · tap 1–4 under a learned skill to put it on your hotbar';}
-      if(P.skillPts>0&&!panel.querySelector('.skillauto')&&skillPlan().some(([id,to])=>(P.skills[id]||0)<to&&skillLearnable(id))){
-        const box=document.createElement('div');box.className='statauto skillauto';
-        box.innerHTML=`<button type="button" class="btn primary" data-act="skillauto">✨ ${th?'แนะนำ':'Recommended'}</button><span>${P.cls==='novice'?(th?'เรียนปฐมพยาบาล ต้องได้ปฐมพยาบาลเลเวล 10 ก่อนเปลี่ยนอาชีพแรกที่ Job Lv 10 ซึ่งจะได้สกิลจริง':'Learns First Aid. First Aid Lv 10 is needed before your first job at Job Lv 10, which brings real skills.'):(th?'ใช้แต้มตามบิลด์ของคุณ':'Spends your points along your build.')}</span>`;
-        if(sub&&sub.parentNode)sub.parentNode.insertBefore(box,sub.nextSibling);}}}catch(e){}return r;};}
+      /* (v2.3.293, user request) no ✨ Recommended button in Skills any more */}}catch(e){}return r;};}
 // the first-steps tip waits while the story quest points at someone in town
 {const st=TUT_STEPS.find(s=>s.k==='meadow');if(st){const t0=st.t,h0=st.th;const busy=()=>typeof GOAL!=='undefined'&&GOAL.t&&GOAL.t.npc&&typeof zoneId!=='undefined'&&(!GOAL.t.zone||GOAL.t.zone===zoneId)&&ZONES[zoneId]&&ZONES[zoneId].safe;
   st.t=()=>busy()?'Finish your quest first: follow the gold arrow to '+GOAL.t.npc+'. Then head out the east gate to Greenmoss Meadow.':t0();

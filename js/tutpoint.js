@@ -3,7 +3,7 @@
    While the first-steps tips run (js/tutorial.js), a pulsing gold circle sits on the very thing the current step needs,
    and a hand points at it, so a brand-new player never has to guess:
      walk    a spot on the ground next to you (on phones the hand drags toward it)
-     points  the Stats button, then ✨ Recommended inside the Stats window
+     points  the Stats button, then a + button inside the Stats window
      talk    Elder Hollis, then his story quest, Next ▸ and Accept in the talk window
      meadow  the gate to Greenmoss Meadow (or first the person the story quest sends you to, as the tip says)
      kill    the nearest monster
@@ -19,7 +19,7 @@ const tpPanel=()=>typeof panelKind!=='undefined'&&panelKind&&typeof panel!=='und
 function tpDom(k){const pk=tpPanel()?panelKind:null;
   const statsBtn=()=>tpFirst('.qk[data-open="status"]')||tpFirst('#menu .dk[data-open="status"]')||tpFirst('[data-open="status"]');
   if(k==='points'||k==='stats'){if(!(P.statPts>0))return pk?tpFirst('#panel .x'):null;
-    if(pk==='status')return tpFirst('#panel [data-act="statauto"]')||tpFirst('#panel [data-act="stat"]');
+    if(pk==='status')return tpFirst('#panel [data-act="stat"]');
     return pk?tpFirst('#panel .x'):statsBtn();}
   if((k==='talk'||k==='meadow')&&pk==='talk')return tpFirst('#panel [data-act="qaccept"]')||tpFirst('#panel [data-act="qfinish"]')||tpFirst('#panel [data-act="tnext"]')||tpFirst('#panel .tq.ready')||tpFirst('#panel .tq.tqmain')||tpFirst('#panel .tq.offer')||tpFirst('#panel .x');
   return pk?tpFirst('#panel .x'):null;}
