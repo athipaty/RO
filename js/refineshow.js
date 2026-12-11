@@ -6,7 +6,7 @@
    opens again afterwards so the next refine is one tap away.
    The roll and the result are decided and saved the moment you tap, exactly as before: the show only reveals it,
    so closing the game halfway changes nothing. A second refine waits until the show is over. */
-const RSHOW={on:null};
+const RSHOW={on:null,others:new Map()}; // others (v2.3.312): other heroes' refines, seen and heard nearby (sharefx.js)
 const RS_STRIKES=[.35,.85,1.35],RS_REVEAL=1.85,RS_END=3.1;
 function rsBusy(){return !!(RSHOW.on&&now-RSHOW.on.t0<RS_END);}
 
@@ -20,6 +20,7 @@ doRefine=function(key){if(rsBusy())return;const g=findGear(key);if(!g){refineArm
   e.r=ok?next:Math.max(0,next-2);
   S=computeStats();P.hp=Math.min(P.hp,S.maxhp);P.sp=Math.min(P.sp,S.maxsp);rebuildHotbar();save(true);
   sfx('rsRumble');RSHOW.on={t0:now,ok,e,id:e.id,next,name:itemName(e),panel:panelKind,done:false,struck:0};
+  if(typeof rsShare==='function')rsShare(ok,e.id,next);
   if(typeof closePanel==='function')closePanel();};
 
 // the reveal and the strikes happen on the game clock
@@ -41,8 +42,9 @@ function rsReveal(s){
   if(typeof refreshPanel==='function')refreshPanel();}
 
 // drawn over the hero: the piece in a ring of light, the hammer, then the burst or the crack
-function rsDraw(){const s=RSHOW.on;if(!s||!P)return;const t=now-s.t0;if(t<0||t>RS_END)return;
-  at(P.x,P.y,()=>{const x=P.x,y0=P.y-104,c=ctx;c.save();
+function rsDraw(){if(P&&RSHOW.on)rsDrawAt(RSHOW.on,P.x,P.y);for(const [o,s] of RSHOW.others)if(o.z===zoneId)rsDrawAt(s,o.rx!==undefined?o.rx:o.x,o.ry!==undefined?o.ry:o.y);}
+function rsDrawAt(s,PX,PY){const t=now-s.t0;if(t<0||t>RS_END)return;
+  at(PX,PY,()=>{const x=PX,y0=PY-104,c=ctx;c.save();
     const rise=Math.min(1,t/.3),pre=t<RS_REVEAL,post=t-RS_REVEAL,fade=post>0?Math.max(0,1-post/(RS_END-RS_REVEAL)):1;
     let y=y0-8*rise+(pre?0:(s.ok?-6*Math.min(1,post*3):10*Math.min(1,post*2)));
     c.globalAlpha=fade;
