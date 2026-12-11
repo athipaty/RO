@@ -61,7 +61,7 @@ function gkCheck(force){if(!running||!Z)return;
   if(gkHillsLost())gkHillsClear();
   if(force){gkRebuild(true);return;}
   if(GK.busy)return;GK.busy=true;const z=Z,pic=z._iso;
-  gkBlankSoon(z).then(bad=>{GK.busy=false;if(bad&&running&&Z===z&&z._iso===pic)gkRebuild(false);},()=>{GK.busy=false;});}
+  gkBlankSoon(z).then(bad=>{GK.busy=false;if(bad&&running&&Z===z&&z._iso===pic)try{gkRebuild(false);}catch(e){}},()=>{GK.busy=false;});}
 // every 20 s while playing (v1.40.7, was 4 s: the read-back stalls the graphics on phones); coming back to the game
 // checks straight away below. Not during a boss fight.
 setInterval(()=>{if(document.hidden||(typeof BS!=='undefined'&&BS.bossOn))return;gkCheck(false);},20000);
