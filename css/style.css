@@ -1158,10 +1158,12 @@ body:not(.touchui) #panel .skpright{position:sticky;top:0}
 #lvCard .lvb{display:flex;gap:8px;justify-content:center;margin-top:8px}#lvCard .lvb .btn{min-height:34px;padding:4px 14px!important}
 /* (v2.3.288) phones: one slim strip instead of a big box (it covered a third of a sideways phone): the title, the
    lines after it on one row (a long one is cut short), and the button at the end */
-body.touchui #lvCard{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;column-gap:10px;min-width:0;max-width:min(460px,calc(100vw - 32px));padding:5px 6px 5px 14px;border-radius:22px;text-align:left}
+body.touchui #lvCard{width:max-content;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;column-gap:10px;min-width:0;max-width:min(460px,calc(100vw - 32px));padding:5px 6px 5px 14px;border-radius:22px;text-align:left}
 body.touchui #lvCard .lvt{grid-column:1;grid-row:1/span 4;font-size:17px;letter-spacing:.2px;white-space:nowrap}
 body.touchui #lvCard .lvs{grid-column:2;min-width:0;font-size:12px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 body.touchui #lvCard .lvb{grid-column:3;grid-row:1/span 4;margin:0;gap:5px}body.touchui #lvCard .lvb .btn{min-height:30px;padding:2px 10px!important;font-size:12px}
+/* upright phones: under the status box and the round buttons (not over the HP bar), two buttons stacked */
+@media (orientation:portrait){body.touchui #lvCard{top:calc(max(14px,env(safe-area-inset-top)) + 124px)}body.touchui #lvCard .lvb{flex-direction:column;gap:4px}body.touchui #lvCard .lvb .btn{min-height:28px}}
 /* next goal chip (js/goal.js) */
 #goalChip{position:fixed;top:200px;right:10px;z-index:6;display:flex;align-items:center;gap:6px;padding:5px 10px 5px 8px;border-radius:999px;border:1px solid rgba(255,207,90,.45);
   background:rgba(14,18,26,.82);color:#f4e6c4;font:600 12px Inter,var(--ui);cursor:pointer;text-align:left;box-shadow:0 4px 14px rgba(0,0,0,.35)}
