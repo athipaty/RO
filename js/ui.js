@@ -596,7 +596,8 @@ function startWith(data){
   if(typeof sigwSweep==='function')sigwSweep(); // v1.40.0 retired signature weapons leave old saves
   S=computeStats();if(!data||P.hp<=0){P.hp=S.maxhp;P.sp=S.maxsp;}
   $('#title').hidden=true;running=true;rebuildHotbar();
-  enterZone(data&&ZONES[P.zone]?P.zone:'town');
+  // (v2.3.307, user request) a brand-new hero starts in Greenmoss Meadow just outside the town gate, a few steps from the first fight
+  if(data)enterZone(ZONES[P.zone]?P.zone:'town');else enterZone('meadow','town');
   if(data){const pos=data.p.pos,sb=data.p.savedBuffs;delete P.pos;delete P.savedBuffs;
     // back where you logged out, if that spot is still open ground in the same region
     if(pos&&ZONES[data.p.zone]&&zoneId===data.p.zone&&Number.isFinite(pos.x)&&Number.isFinite(pos.y)&&!blockedT(Math.floor(pos.x/TILE),Math.floor(pos.y/TILE))){P.x=pos.x;P.y=pos.y;P.path=[];}
@@ -626,12 +627,19 @@ addEventListener('pagehide',()=>{if(running)save(true);});
 $('#reviveBtn').addEventListener('click',()=>{P.dead=false;S=computeStats();P.hp=Math.round(S.maxhp*.5);P.sp=Math.round(S.maxsp*.5);$('#death').hidden=true;enterZone('town');save();});
 $('#newBtn').addEventListener('click',()=>{audioInit();
   /* (v1.97.0) a new hero needs a name typed first: the box starts empty */
-  {const ni=$('#nameIn');if(!ni.value.trim()){ni.classList.remove('needName');void ni.offsetWidth;ni.classList.add('needName');ni.focus();
-    acMsg(LANG==='th'?'พิมพ์ชื่อตัวละครก่อน แล้วกดเริ่มใหม่':'Type a name for your hero first, then tap New again.');return;}}
+  // (v2.3.307, user request) no typing needed: an empty box gets a made-up name (the box is filled in for you on the start screen too)
+  {const ni=$('#nameIn');if(!ni.value.trim())ni.value=randHeroName();}
   if(CS.sum[CS.slot]){const n=CS.sum.findIndex((s,i)=>!s&&slotOpen(i));
     if(n<0){acMsg('All your character slots are full. Delete a character first.');return;}setSlot(n);}
   startWith(null);});
 $('#contBtn').addEventListener('click',()=>{audioInit();playSlot();});
+// (v2.3.307) a made-up name, so a new player can start with one tap (they can still type their own; 🎲 rolls another)
+function randHeroName(){const A=['Ash','Bram','Cal','Dari','Ember','Fen','Gale','Hollo','Iri','Jun','Kael','Lumi','Mira','Nox','Ori','Pip','Quill','Rook','Sol','Tamsin','Una','Vale','Wren','Yara','Zeph'],
+  B=['','a','el','in','o','wyn','ix','ra','en','ley'];const r=a=>a[Math.floor(Math.random()*a.length)];
+  return (r(A)+r(B)+(Math.random()<.5?Math.floor(10+Math.random()*90):'')).slice(0,16);}
+{const ni=$('#nameIn');if(ni&&!ni.value.trim())ni.value=randHeroName();
+  if(ni&&!document.getElementById('nameDice')){const d=document.createElement('button');d.type='button';d.id='nameDice';d.className='btn small ghost';d.textContent='🎲';
+    d.setAttribute('aria-label','Another name');d.title='Another name';d.addEventListener('click',ev=>{ev.preventDefault();ni.value=randHeroName();ni.classList.remove('needName');});ni.insertAdjacentElement('afterend',d);}}
 /* (v1.97.0) the eye beside the password shows or hides what was typed; typing a name clears the red mark */
 {const eye=$('#acPassEye');if(eye)eye.addEventListener('click',()=>{const pw=$('#acPass'),show=pw.type==='password';pw.type=show?'text':'password';
   eye.setAttribute('aria-pressed',String(show));const t=show?'Hide password':'Show password';eye.title=t;eye.setAttribute('aria-label',t);eye.textContent=show?'🙈':'👁';});

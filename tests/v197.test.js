@@ -12,10 +12,11 @@ module.exports = async t => {
     await page.goto(GAME + '?room=v197' + Date.now() + '&server=http://127.0.0.1:9');
     const ev = (f, ...a) => page.evaluate(f, ...a);
     // the start screen
-    const start = await ev(async () => { localStorage.clear(); const ni = document.getElementById('nameIn'), o = { empty: ni.value === '' };
-      document.getElementById('newBtn').click(); await new Promise(r => setTimeout(r, 300)); o.blocked = !running && ni.classList.contains('needName');
+    // (v2.3.307, user request) the name box comes filled with a made-up name and 🎲 rolls another, so New starts in one tap
+    const start = await ev(async () => { localStorage.clear(); const ni = document.getElementById('nameIn'), o = { filled: ni.value.trim().length > 1 };
+      const n0 = ni.value; for (let i = 0; i < 5 && ni.value === n0; i++) document.getElementById('nameDice').click(); o.rolled = ni.value !== n0 && ni.value.length <= 16;
       const pw = document.getElementById('acPass'), eye = document.getElementById('acPassEye'); eye.click(); o.shown = pw.type === 'text'; eye.click(); o.hidden = pw.type === 'password'; return o; });
-    t.ok(start.empty && start.blocked, `the name box starts empty and New asks for a name first (${JSON.stringify(start)})`);
+    t.ok(start.filled && start.rolled, `the name box starts with a made-up name and the dice rolls another (${JSON.stringify(start)})`);
     t.ok(start.shown && start.hidden, 'the eye shows and hides the password');
     await ev(() => { document.getElementById('nameIn').value = 'Endura'; document.getElementById('newBtn').click(); }); await wait(1500);
     t.ok(await ev(() => running && P.name === 'Endura'), 'with a name typed, New starts the hero');

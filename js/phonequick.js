@@ -56,7 +56,11 @@ function pqFullAsk(){try{if(localStorage.getItem(PQ_NOASK))return;}catch(e){}
     `<a href="#" data-fa="never">${th?'ไม่ต้องถามอีก':"Don't ask again"}</a></div>`+
     `<div class="fab"><button type="button" class="btn primary" data-fa="go">${ios?(th?'วิธีทำ':'Show me'):(th?'เต็มจอ':'Full screen')}</button><button type="button" class="btn" data-fa="no">${th?'ไว้ก่อน':'Not now'}</button></div>`;
   el.classList.add('show');clearTimeout(pqFullAsk.t);pqFullAsk.t=setTimeout(()=>el.classList.remove('show'),15000);}
-{const _swPQ=startWith;startWith=function(){const r=_swPQ.apply(this,arguments);setTimeout(()=>{try{pqFullAsk();}catch(e){}},2500);return r;};}
+// (v2.3.307, user request) not in a new player's first minutes: it waits until the first steps are done (or Lv 5)
+const pqNewbie=()=>P&&P.lv<5&&P.tut!=='done';
+{const _swPQ=startWith;startWith=function(){const r=_swPQ.apply(this,arguments);
+  clearInterval(pqFullAsk.w);if(pqNewbie())pqFullAsk.w=setInterval(()=>{try{if(!running||!P||pqNewbie())return;clearInterval(pqFullAsk.w);setTimeout(()=>{try{pqFullAsk();}catch(e){}},4000);}catch(e){}},2000);
+  else setTimeout(()=>{try{pqFullAsk();}catch(e){}},2500);return r;};}
 document.addEventListener('fullscreenchange',()=>{const el=document.getElementById('fullAsk');if(el&&isFull())el.classList.remove('show');});
 
 (()=>{const st=document.createElement('style');st.textContent=`

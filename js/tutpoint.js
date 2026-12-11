@@ -26,7 +26,9 @@ function tpDom(k){const pk=tpPanel()?panelKind:null;
 // the world target for this step: {x,y,h} in world pixels (h: how far above the feet to aim)
 function tpWorld(k){if(tpPanel())return null;
   if(k==='walk'&&TUT.x!=null)return {x:TUT.x+70,y:TUT.y+70,h:0,walk:true};
-  if(k==='talk'&&Z&&Z.npcs){const n=Z.npcs.find(n=>n.name==='Elder Hollis');return n?{x:n.x,y:n.y,h:22}:null;}
+  // (v2.3.307) a new hero starts in the meadow: from there the hand points at the gate back to town
+  if(k==='talk'&&Z&&Z.npcs){const n=Z.npcs.find(n=>n.name==='Elder Hollis');if(n)return {x:n.x,y:n.y,h:22};
+    if(Z.portals&&typeof zoneStep==='function'){const st=zoneStep(zoneId,'town'),p=st&&Z.portals.find(p=>p.to===st);return p?{x:p.x,y:p.y,h:10}:null;}return null;}
   // the tip first sends you to finish the story quest in town (js/newbie.js): the hand goes where the gold arrow does
   if(k==='meadow'&&typeof GOAL!=='undefined'&&GOAL.t&&GOAL.t.npc&&(!GOAL.t.zone||GOAL.t.zone===zoneId)&&ZONES[zoneId]&&ZONES[zoneId].safe&&Z&&Z.npcs){const n=Z.npcs.find(n=>n.name===GOAL.t.npc);if(n)return {x:n.x,y:n.y,h:22};}
   if(k==='meadow'&&Z&&Z.portals&&typeof zoneStep==='function'){const st=zoneStep(zoneId,'meadow'),p=st&&Z.portals.find(p=>p.to===st);return p?{x:p.x,y:p.y,h:10}:null;}

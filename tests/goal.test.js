@@ -5,7 +5,9 @@ module.exports = async t => {
   try {
     await wait(600);
     const r = await g.ev(async () => { const sleep = ms => new Promise(r => setTimeout(r, ms)), out = {};
-      enterZone('town'); await sleep(200); goalChip(); out.newbie = document.getElementById('goalChip').textContent;
+      // (v2.3.307) during the first steps a new hero is sent to the nearest monster; after them, to the first quest
+      goalChip(); out.tutFight = document.getElementById('goalChip') && document.getElementById('goalChip').textContent;
+      P.tut = 'done'; enterZone('town'); await sleep(200); goalChip(); out.newbie = document.getElementById('goalChip').textContent;
       QS().active.sprouts = { k: {}, v: {} }; P.track = 'sprouts'; goalChip(); const el = document.getElementById('goalChip');
       out.town = el.textContent; out.townGate = GOAL.pt && Z.portals.find(p => p.x === GOAL.pt.x && p.y === GOAL.pt.y).to;
       out.step = zoneStep('town', 'frost') + ',' + zoneStep('capital', 'woods') + ',' + zoneStep('woods', 'deep2');
@@ -18,7 +20,8 @@ module.exports = async t => {
       // a rare drop gets a beam, a plain one does not
       out.beam = !!lootBeamCol({ id: 'sproutling_sig' }) && !lootBeamCol({ id: 'sap' }) && lootBeamCol({ id: 'sap', boss: true }) === '#ffcf5a';
       return out; });
-    t.ok(/has a quest/.test(r.newbie), 'a new hero is pointed at whoever has the first quest (' + r.newbie + ')');
+    t.ok(/Defeat 1 /.test(r.tutFight || ''), 'a brand-new hero is pointed at a monster first (' + r.tutFight + ')');
+    t.ok(/has a quest/.test(r.newbie), 'after the first steps the hero is pointed at whoever has the first quest (' + r.newbie + ')');
     t.ok(/Defeat Sproutling 0\/8/.test(r.town) && /Greenmoss Meadow/.test(r.town) && r.townGate === 'meadow', 'in town the chip shows the objective and the arrow aims at the meadow gate (' + r.town + ')');
     t.ok(r.step === 'heights,town,deep1', 'routes go gate by gate between regions (' + r.step + ')');
     t.ok(r.aimsMob && / m$/.test(r.meadow.trim()), 'in the meadow it aims at the nearest Sproutling with a distance (' + r.meadow + ')');

@@ -34,6 +34,11 @@ function goalWhat(){if(!P)return null;
   const nx=typeof qAvailable==='function'?Object.keys(QUESTS).find(k=>!QUESTS[k].daily&&qAvailable(k)):null;
   if(nx){const f=QUESTS[nx].from;return {zone:npcZoneOf(f),npc:npcName(f),text:`${npcName(f)} has a quest`};}
   return null;}
+// (v2.3.307) a brand-new hero's first goal is a fight in the meadow (js/tutorial.js steps meadow, kill and loot), not the walk back to town
+{const _gwT=goalWhat;goalWhat=function(){try{if(P&&typeof P.tut==='number'&&typeof TUT_STEPS!=='undefined'&&TUT_STEPS[P.tut]&&['walk','meadow','kill','loot'].includes(TUT_STEPS[P.tut].k)
+  &&!(typeof QS==='function'&&Object.keys(QS().active).length)&&!P.quest){let id='sproutling';
+    if(zoneId==='meadow'){let bd=1e9;for(const m of mobs)if(!m.dead&&!m.d.boss&&!m.d.mini){const d=Math.hypot(m.x-P.x,m.y-P.y);if(d<bd){bd=d;id=m.d.id;}}}
+    return {zone:'meadow',mob:id,text:`Defeat 1 ${MOBS[id].name}`};}}catch(e){}return _gwT.apply(this,arguments);};}
 // a point in this region to aim at
 function goalPoint(w){if(!w||!w.zone||!Z)return null;
   if(w.zone!==zoneId){const step=zoneStep(zoneId,w.zone);const pt=step&&Z.portals.find(p=>p.to===step);return pt?{x:pt.x,y:pt.y,gate:ZONES[step].name}:null;}

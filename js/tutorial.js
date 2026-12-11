@@ -7,19 +7,25 @@
 // (v2.3.147) phones get the tap and drag wording; a computer gets click and keys (js/layout.js isTouchUI)
 const tutTouch=()=>typeof isTouchUI!=='function'||isTouchUI();
 const TUT_STEPS=[
+  // (v2.3.307, user request) a new hero starts in Greenmoss Meadow by the town gate: the first fight comes first, then loot,
+  // stat points, and only then the walk back to Elder Hollis (the 'meadow' step stays for old saves; it ticks itself off)
   {k:'walk',t:()=>tutTouch()?'Drag anywhere on the screen to walk.':'Click the ground (or use WASD) to walk.',th:()=>tutTouch()?'ลากนิ้วบนหน้าจอเพื่อเดิน':'คลิกที่พื้น (หรือกด WASD) เพื่อเดิน'},
-  // (v2.3.7) second: a new hero has 24 stat points; spending them before the first fight makes it much easier
-  {k:'points',t:()=>`You have ${P.statPts} stat points: ${tutTouch()?'tap the glowing Stats button':'click the glowing Stats button (or press C)'}, then + on the stats you want.`,th:()=>`คุณมีแต้มสถานะ ${P.statPts} แต้ม: ${tutTouch()?'แตะปุ่มสถานะที่เรืองแสง':'คลิกปุ่มสถานะที่เรืองแสง (หรือกด C)'} แล้วกด + ที่สถานะที่ต้องการ`},
-  {k:'talk',t:()=>`Talk to Elder Hollis in Chapel Close: ${tutTouch()?'tap':'click'} the person with a ! over their head.`,th:()=>`คุยกับผู้เฒ่าฮอลลิสที่ย่านโบสถ์: ${tutTouch()?'แตะ':'คลิก'}คนที่มี ! อยู่เหนือหัว`},
+  // a new hero is already there, so this ticks itself off at once; it brings back anyone who wanders into town first
   {k:'meadow',t:()=>'Head out the east gate to Greenmoss Meadow. The gold arrow shows the way.',th:()=>'ออกประตูตะวันออกไปทุ่งหญ้ากรีนมอส ลูกศรสีทองจะชี้ทางให้'},
   {k:'kill',t:()=>tutTouch()?'Tap a monster, or press the red sword button, to fight.':'Click a monster to fight it.',th:()=>tutTouch()?'แตะมอนสเตอร์ หรือกดปุ่มดาบสีแดงเพื่อต่อสู้':'คลิกมอนสเตอร์เพื่อต่อสู้'},
   {k:'loot',t:()=>`Pick up what it dropped: walk over it or ${tutTouch()?'tap':'click'} it.`,th:()=>`เก็บของที่มันดรอป: เดินไปทับหรือ${tutTouch()?'แตะ':'คลิก'}ที่ของ`},
+  // (v2.3.7) second: a new hero has 24 stat points; spending them before the first fight makes it much easier
+  {k:'points',t:()=>`You have ${P.statPts} stat points: ${tutTouch()?'tap the glowing Stats button':'click the glowing Stats button (or press C)'}, then + on the stats you want.`,th:()=>`คุณมีแต้มสถานะ ${P.statPts} แต้ม: ${tutTouch()?'แตะปุ่มสถานะที่เรืองแสง':'คลิกปุ่มสถานะที่เรืองแสง (หรือกด C)'} แล้วกด + ที่สถานะที่ต้องการ`},
+  {k:'talk',t:()=>`${zoneId!=='town'?'Head back west to Hearthvale and t':'T'}alk to Elder Hollis in Chapel Close: ${tutTouch()?'tap':'click'} the person with a ! over their head.`,th:()=>`${zoneId!=='town'?'กลับไปทางตะวันตกสู่เฮิร์ธเวล แล้ว':''}คุยกับผู้เฒ่าฮอลลิสที่ย่านโบสถ์: ${tutTouch()?'แตะ':'คลิก'}คนที่มี ! อยู่เหนือหัว`},
   {k:'stats',t:()=>tutTouch()?'Level up, then open Stats and press + to grow stronger.':'Level up, then open Stats (C) and click + to grow stronger.',th:()=>tutTouch()?'เลเวลอัป แล้วเปิดหน้าสถานะและกด + เพื่อเพิ่มพลัง':'เลเวลอัป แล้วเปิดหน้าสถานะ (C) และคลิก + เพื่อเพิ่มพลัง'}];
 const TUT={x:null,y:null,kill:false,loot:false,pts:null,el:null};
 const tutTh=()=>typeof LANG!=='undefined'&&LANG==='th';
 function tutStart(){if(!P)return;
-  if(typeof P.tut==='number'&&P.tutV!==2){if(P.tut>=1)P.tut++;P.tutV=2;}
-  if(P.tut===undefined){const old=P.lv>3||(typeof QS==='function'&&((QS().done||[]).length||Object.keys(QS().active||{}).length));P.tut=old?'done':0;}}
+  if(typeof P.tut==='number'&&!P.tutV){if(P.tut>=1)P.tut++;P.tutV=2;}
+  // (v2.3.307) the steps were reordered: keep an old save on the same step
+  if(typeof P.tut==='number'&&P.tutV===2){const OLD=['walk','points','talk','meadow','kill','loot','stats'];const k=OLD[P.tut];
+    const n=TUT_STEPS.findIndex(x=>x.k===k);if(n>=0)P.tut=n;P.tutV=3;}
+  if(P.tut===undefined){const old=P.lv>3||(typeof QS==='function'&&((QS().done||[]).length||Object.keys(QS().active||{}).length));P.tut=old?'done':0;P.tutV=3;}}
 function tutDone(i){const s=TUT_STEPS[i];if(!s||!P)return false;
   if(s.k==='walk')return TUT.x!=null&&Math.hypot(P.x-TUT.x,P.y-TUT.y)>90;
   if(s.k==='talk')return typeof QS==='function'&&(Object.keys(QS().active||{}).length>0||(QS().done||[]).length>0);

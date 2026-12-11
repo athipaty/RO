@@ -2127,3 +2127,14 @@ html body.touchui #minibox.pmap .zn::after,html body.touchui #minibox.sidemap.bi
 
 /* (v2.3.243) hand the party lead on: the crown glows gold while it waits for the second tap */
 #partyBox .pmr .plead.on{color:#ffd84a;border-color:#ffd84a;box-shadow:0 0 8px rgba(255,216,74,.6)}
+/* (v2.3.307, user request) start in one tap: the 🎲 sits beside the name, and on an upright phone New adventure / Continue stay
+   pinned to the bottom of the start screen instead of below the fold */
+#title .t-name #nameDice{min-width:40px;padding:4px 8px}
+#title .t-stage .t-name:has(#nameDice),#title.tcNew .t-name:has(#nameDice){grid-template-columns:58px 1fr auto!important}
+#title:not(.tcNew) #nameDice{position:absolute;right:4px;bottom:4px}
+@media (orientation:portrait) and (max-width:600px){
+  body.ontitle #title .btns{position:fixed;left:16px;right:16px;bottom:max(12px,env(safe-area-inset-bottom));z-index:5;margin:0;padding:10px;border-radius:16px;
+    background:rgba(14,18,26,.82);box-shadow:0 -6px 24px rgba(0,0,0,.45)}
+  body.ontitle #title .btns .btn{flex:1}
+  body.ontitle #title .t-panel:has(.btns){-webkit-backdrop-filter:none!important;backdrop-filter:none!important} /* a blur here would pin the buttons to the panel, not the screen */
+  body.ontitle #title .t-main{padding-bottom:104px!important}}
