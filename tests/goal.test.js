@@ -12,9 +12,9 @@ module.exports = async t => {
       enterZone('meadow'); await sleep(200); goalChip(); out.meadow = el.textContent; out.aimsMob = !!(GOAL.pt && GOAL.pt.m && GOAL.pt.m.d.id === 'sproutling');
       el.click(); out.log = panelKind === 'quests'; closePanel();
       SETS.goal = false; goalChip(); out.off = el.hidden; SETS.goal = true;
-      // level-up card
-      gainExp(expNeed(P.lv) + 1, 0); await sleep(100); const c = document.getElementById('lvCard'); out.card = c && c.classList.contains('show') && /Level \d+!/.test(c.textContent);
-      c.querySelector('[data-lv="stats"]').click(); out.stats = panelKind === 'status'; closePanel();
+      // (v2.3.288) a level up shows the LEVEL UP burst, and no card any more
+      gainExp(expNeed(P.lv) + 1, 0); await sleep(100); const c = document.getElementById('lvCard'), b = document.getElementById('lvBurst'); out.card = !(c && c.classList.contains('show')) && !!(b && b.classList.contains('on'));
+
       // a rare drop gets a beam, a plain one does not
       out.beam = !!lootBeamCol({ id: 'sproutling_sig' }) && !lootBeamCol({ id: 'sap' }) && lootBeamCol({ id: 'sap', boss: true }) === '#ffcf5a';
       return out; });
@@ -24,7 +24,7 @@ module.exports = async t => {
     t.ok(r.aimsMob && / m$/.test(r.meadow.trim()), 'in the meadow it aims at the nearest Sproutling with a distance (' + r.meadow + ')');
     t.ok(r.log, 'tapping the chip opens the quest log');
     t.ok(r.off, 'Settings → Goal arrow hides it');
-    t.ok(r.card && r.stats, 'a level-up shows the card, and its button opens the Stats window');
+    t.ok(r.card, 'a level-up shows the LEVEL UP burst and no card');
     t.ok(r.beam, 'sigils and boss drops get a light beam, plain loot does not');
     t.ok(g.page.errors.length === 0, 'no script errors' + g.page.errors.map(e => ': ' + e).join(''));
   } finally { await g.close(); }

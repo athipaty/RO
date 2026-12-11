@@ -1157,7 +1157,8 @@ body:not(.touchui) #panel .skpright{position:sticky;top:0}
 #lvCard .lvs{font-size:13px;color:#f4e6c4}
 #lvCard .lvb{display:flex;gap:8px;justify-content:center;margin-top:8px}#lvCard .lvb .btn{min-height:34px;padding:4px 14px!important}
 /* (v2.3.288) phones: a small badge instead of a big box (it covered a third of a sideways phone): the title, a thin
-   gold line, and the small lines stacked beside it. No buttons (tap it to close); Stats and Skills are one tap away. */
+   gold line, and the small lines stacked beside it, no buttons (tap it to close). Level ups no longer use it
+   (js/rewards.js); news such as a new quest does. */
 body.touchui #lvCard{width:max-content;display:grid;grid-template-columns:auto auto;align-items:center;column-gap:0;min-width:0;max-width:min(400px,calc(100vw - 32px));
   padding:6px 16px 6px 14px;border-radius:14px;text-align:left;background:linear-gradient(180deg,rgba(58,40,12,.94),rgba(24,18,8,.94));
   box-shadow:0 6px 18px rgba(0,0,0,.45),0 0 14px rgba(255,190,70,.28),inset 0 1px 0 rgba(255,231,160,.25)}

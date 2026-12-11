@@ -33,11 +33,11 @@ function levelCard(lines,btns){let el=document.getElementById('lvCard');
         if(k==='stats')openPanel('status');else if(k==='skills')openPanel('skills');else if(k==='quests')openPanel('quests');return;}el.classList.remove('show');});}
   el.innerHTML=`<div class="lvt">${lines[0]}</div>${lines.slice(1).map(s=>`<div class="lvs">${s}</div>`).join('')}`+(btns.length?`<div class="lvb">${btns.map(([k,l])=>`<button class="btn small" data-lv="${k}">${l}</button>`).join('')}</div>`:'');
   el.classList.remove('show');void el.offsetWidth;el.classList.add('show');clearTimeout(levelCard.t);levelCard.t=setTimeout(()=>el.classList.remove('show'),document.body.classList.contains('touchui')?4000:5200);}
-{const _ge=gainExp;gainExp=function(){const lv=P.lv,jl=P.jl,sp=P.statPts,kp=P.skillPts;const r=_ge.apply(this,arguments);
-  try{const dl=P.lv-lv,dj=P.jl-jl;if(dl>0||dj>0){const lines=[],btns=[];
-      if(dl>0){lines.push(`Level ${P.lv}!`);if(P.statPts>sp)lines.push(`+${P.statPts-sp} stat points`);btns.push(['stats','Spend stats']);}
-      if(dj>0){if(!dl)lines.push(`Job Level ${P.jl}!`);else lines.push(`Job Level ${P.jl}`);if(P.skillPts>kp)lines.push(`+${P.skillPts-kp} skill point${P.skillPts-kp>1?'s':''}`);btns.push(['skills','Learn skills']);}
-      levelCard(lines,btns);vib([60,40,90],0);}}catch(e){}return r;};}
+/* (v2.3.288, user request) level and job level ups no longer show this card: players found it in the way. The LEVEL UP
+   burst (js/juice.js), the light pillar and the chat line still mark the moment; the card stays for news such as a new
+   quest (js/callings.js). */
+{const _ge=gainExp;gainExp=function(){const lv=P.lv,jl=P.jl;const r=_ge.apply(this,arguments);
+  try{if(P.lv>lv||P.jl>jl)vib([60,40,90],0);}catch(e){}return r;};}
 
 /* rare drops buzz too (new loot is checked four times a second) */
 {let seen=-1;setInterval(()=>{try{if(typeof loot==='undefined'||!running)return;let top=seen;
