@@ -89,7 +89,7 @@ const BOSS_SIG={
 
 // play a signature skill (from the server's event, or from the game running the monsters)
 function bossSigCast(m,x,y,seed){const s=m&&m.d&&BOSS_SIG[m.d.id];if(!s||m.dead)return;
-  floatT(m.x,m.y-m.d.size-34,s.name+'!','#ffb070',15);if(P&&Math.hypot(P.x-m.x,P.y-m.y)<700)sfx('cast');
+  floatT(m.x,m.y-m.d.size-34,(typeof thText==='function'?thText(s.name):s.name)+'!','#ffb070',15);if(P&&Math.hypot(P.x-m.x,P.y-m.y)<700)sfx('cast');
   try{s.run(m,x,y,bsRng(seed));}catch(e){}}
 
 /* ---- every frame: circles and ground, and walking slowed ---- */

@@ -15,10 +15,10 @@ module.exports = async t => {
     t.ok(d.sizeKept && d.colKept && d.scale > 1, 'they are drawn bigger and darker, but their size and colour data stay the same (hit box, bestiary)');
     // the cast bar: signature skill, Ground Slam, Ground Mark
     const c = await A.ev(async () => { const w = ms => new Promise(r => setTimeout(r, ms)); const boss = mobs.find(m => m.d.boss && !m.dead); boss.x = P.x + 120; boss.y = P.y;
-      bossSigCast(boss, P.x, P.y, 99); const sig = boss.cast && { ...boss.cast };
+      bossSigOnly(boss, P.x, P.y, 99); const sig = boss.cast && { ...boss.cast };
       boss.cast = null; bossZone(boss, P.x, P.y, 80); const mark = boss.cast && boss.cast.name;
       boss.cast = null; bossCastBar(boss, 'Ground Slam', 1.1); const slam = boss.cast && boss.cast.name;
-      bossSigCast(boss, P.x, P.y, 7); await w(300); P.x = boss.x - 90; return { sig, mark, slam, name: BOSS_SIG[boss.d.id].name }; });
+      bossSigOnly(boss, P.x, P.y, 7); await w(300); P.x = boss.x - 90; return { sig, mark, slam, name: BOSS_SIG[boss.d.id].name }; });
     t.ok(c.sig && c.sig.name === c.name && c.sig.dur >= .5, `a signature skill shows a cast bar named "${c.name}" for ${c.sig && c.sig.dur.toFixed(1)}s`);
     t.ok(c.mark === 'Ground Mark' && c.slam === 'Ground Slam', 'Ground Mark and Ground Slam show their bars too');
     await wait(400);

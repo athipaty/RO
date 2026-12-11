@@ -16,7 +16,7 @@ module.exports = async t => {
       // (v1.63.0) with 50+ bosses this runs for minutes, and the region may tidy the borrowed boss away: put it back
       for (const id of Object.keys(BOSS_SIG)) { if (!mobs.includes(boss)) mobs.push(boss); boss.d = { ...MOBS[id], id }; boss.x = P.x + 50; boss.y = P.y; boss.dead = false;
         P.ail = {}; P.curse = {}; P.slowUntil = 0; hits = 0; const x0 = P.x, y0 = P.y;
-        bossSigCast(boss, P.x, P.y, 12345); const t0 = now; while (now - t0 < 3.6) await w(100); // game time (it runs slower than the clock when frames are slow)
+        bossSigOnly(boss, P.x, P.y, 12345); const t0 = now; while (now - t0 < 3.6) await w(100); // game time (it runs slower than the clock when frames are slow)
         out[id] = hits > 0 || Object.keys(P.ail).some(ailOn) || P.slowUntil > now - 3 || Math.hypot(P.x - x0, P.y - y0) > 20;
         P.x = x0; P.y = y0; HZ.length = 0; }
       hurtPlayer = hp; boss.d = keepD; if (!mobs.includes(boss)) mobs.push(boss); P.ail = {}; P.curse = {}; return out; });
@@ -25,8 +25,8 @@ module.exports = async t => {
 
     // the same seed puts the circles in the same places (every game sees the same thing)
     const same = await A.ev(() => { const boss = mobs.find(m => m.d.boss), keep = boss.d; boss.d = { ...MOBS.rimeheart, id: 'rimeheart' };
-      bossSigCast(boss, P.x, P.y, 777); const a = HZ.map(h => [Math.round(h.x), Math.round(h.y)]); HZ.length = 0;
-      bossSigCast(boss, P.x, P.y, 777); const b = HZ.map(h => [Math.round(h.x), Math.round(h.y)]); HZ.length = 0; boss.d = keep;
+      bossSigOnly(boss, P.x, P.y, 777); const a = HZ.map(h => [Math.round(h.x), Math.round(h.y)]); HZ.length = 0;
+      bossSigOnly(boss, P.x, P.y, 777); const b = HZ.map(h => [Math.round(h.x), Math.round(h.y)]); HZ.length = 0; boss.d = keep;
       return a.length > 1 && JSON.stringify(a) === JSON.stringify(b); });
     t.ok(same, 'the same seed puts the circles in the same places');
 
