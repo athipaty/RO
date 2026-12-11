@@ -120,12 +120,13 @@ function ingest(p){
   o.pg=clamp(Math.round(fin(s.pg)),0,9999);o.moving=!!s.mv;o.sitting=!!s.st;o.back=!!s.b;o.look=lookDecode(s.lk);o.wd=typeof wardParse==='function'&&s.wd?wardParse(s.wd):null;o.rb=s.rb===1?1:0;if(o.look&&s.bt>=1&&s.bt<BUILD_NAMES.length&&s.bt===Math.floor(s.bt))o.look.body=s.bt;o.vd=s.vd?clean(s.vd,30):null;o.dead=!!s.d;o.wid=typeof s.w==='string'&&ITEMS[s.w]&&ITEMS[s.w].type==='weapon'?s.w:null;o.guest=!!p.guest;
   {const hp0=o.hp;o.hurtT=(typeof hp0==='number'&&fin(s.hp)<hp0&&!s.d)?now:o.hurtT;if(s.d&&!o.wasDown)o.deadT=now;o.wasDown=!!s.d;}o.cs=typeof s.cs==='string'&&SKILLS[s.cs]?s.cs:null;o.ct=s.ct===1;o.rd=typeof rideRead==='function'?rideRead(s.rd):null;o.cr=typeof chatroomRead==='function'?chatroomRead(s.cr):null;if(typeof bondRead==='function')bondRead(o,s);if(typeof groundRead==='function')groundRead(o,s);
   o.hat=typeof s.h==='string'&&ITEMS[s.h]&&ITEMS[s.h].type==='head'?s.h:null;o.fc=typeof s.fg==='string'&&ITEMS[s.fg]&&ITEMS[s.fg].type==='face'?s.fg:null;o.mo=typeof s.mg==='string'&&ITEMS[s.mg]&&ITEMS[s.mg].type==='mouth'?s.mg:null;o.ar=typeof s.ar==='string'&&ITEMS[s.ar]&&ITEMS[s.ar].type==='armor'?s.ar:null;o.sh=typeof s.sh==='string'&&ITEMS[s.sh]&&ITEMS[s.sh].type==='shoes'?s.sh:null;o.hp=clamp(fin(s.hp),0,100);o.mh=clamp(fin(s.mh),0,1e7);o.df=clamp(fin(s.df),0,1e5);o.fl=clamp(fin(s.fl),0,1e4);if(typeof pvpCounterIn==='function')pvpCounterIn(o,s);if(typeof hideIn==='function')hideIn(o,s);if(typeof awIn==='function')awIn(o,s);{const kd=s.kd===1&&!s.d;if(kd&&!o.kd)o.kdT=now;o.kd=kd;o.br=s.br===1?1:0;}o.pv=s.pv===1?1:0;o.al=Number.isInteger(s.al)&&s.al>0&&s.al<64?s.al:0;
+  o.bot=s.bot===1; // (v2.3.309) a helper bot run by the server (worldbots.js): its name ends in (bot), and it is not counted as online
   o.guild=typeof guildTag==='function'?guildTag(p.guild):null;o.id=clean(s.id,16)||null;o.zt=fin(s.zt);o.hd=!!s.hd;
   o.mb=Array.isArray(s.mb)&&s.mb.length<=80?s.mb:null;o.ev=Array.isArray(s.ev)?s.ev.slice(-24):[];o.hx=Array.isArray(s.hx)?s.hx.slice(-24):[];o.hv=Array.isArray(s.hv)?s.hv.slice(-12):[];o.gl=typeof readGroundLoot==='function'?readGroundLoot(s.gl):[];o.tg=Number.isInteger(s.tg)&&s.tg>=0&&s.tg<500?s.tg:-1;o.pt=typeof petRead==='function'?petRead(s.pt):null;o.ti=typeof titleRead==='function'?titleRead(s.ti):null;
   if(s.em&&typeof s.em==='object'&&EMOTE_KEYS.includes(s.em.k)&&!(typeof isMuted==='function'&&isMuted(o.n))){const id=fin(s.em.i);if(id>(o.emSeen||0)){const first=!o.emSeen;o.emSeen=id;if(!(fresh&&first&&Math.abs(Date.now()-fin(s.em.t))>4000)){o.emote={k:s.em.k,start:now};if(o.z===zoneId)sfx('pop');}}}
   if(typeof supportRecv==='function')supportRecv(o,s.sp,fresh);
   if(typeof duelRecv==='function')duelRecv(o,s.dl,fresh);
-  if(fresh){addLog(`${o.n} (${CLASSES[o.cls].name} Lv ${o.lv}) is online.`,'l-good');friendSeen(o.n);}
+  if(fresh&&!o.bot){addLog(`${o.n} (${CLASSES[o.cls].name} Lv ${o.lv}) is online.`,'l-good');friendSeen(o.n);}
   const msgs=Array.isArray(s.ch)?s.ch.slice(-4):[];
   for(const m of msgs){
     if(!m||typeof m!=='object')continue;const id=fin(m.i);if(id<=o.seen)continue;o.seen=id;
@@ -135,20 +136,23 @@ function ingest(p){
     o.bubble={txt,until:now+7};chatLog(o.n,txt,o.z,false,o.guest);sfx('ping');
   }
 }
+// real players only: the server's helper bots are not counted
+function netPeople(){let n=0;for(const o of NET.others.values())if(!o.bot)n++;return n;}
 function updateOnline(){const el=$('#online');
   if(!NET.room){el.textContent=window.claude?.use||NET.relay===false?'Solo · chat offline':'Solo';return;}
-  const n=NET.others.size;el.textContent=n?`${n+1} adventurers online`:'Online · nobody else here yet';
+  const n=netPeople();el.textContent=n?`${n+1} adventurers online`:'Online · nobody else here yet';
   updateWho();}
 function updateWho(){
   const b=$('#onlineBadge'),list=$('#whoList');
   if(!NET.room){b.textContent=NET.status==='connecting'?'○ Connecting…':NET.status==='busy'?'○ Server full · retrying':'○ Offline · solo';b.classList.add('off');list.hidden=true;return;}
-  b.classList.remove('off');b.textContent=`● ${NET.others.size+1} online`+(NET.channel?` · ch ${NET.channel}`:'');
+  b.classList.remove('off');b.textContent=`● ${netPeople()+1} online`+(NET.channel?` · ch ${NET.channel}`:'');
   list.textContent='';
   const row=(name,o,me,peer)=>{const d=document.createElement('div');d.className='who'+(me?' me':'')+(peer&&inParty(peer)?' party':'');
     const nm=document.createElement('b');nm.textContent=name+(me?' (you)':'');
     const info=document.createElement('span');const z=o.z||zoneId;info.textContent=`${CLASSES[o.cls]?.name||'Novice'} Lv ${o.lv||1} · ${ZONES[z]?.name||''}${!me&&z===zoneId?' · here':''}${o.guild?' · '+o.guild.n:''}${typeof pingText==='function'?pingText(me?NET.ping:o.pg):''}`;
     d.append(nm,info);
-    if(peer&&P&&NET.room&&NET.room.server){const bs=document.createElement('div');bs.className='wb';
+    if(peer&&o.bot){const i=document.createElement('span');i.className='muted';i.textContent='Helper bot: hunts nearby, does not chat or trade';d.appendChild(i);}
+    else if(peer&&P&&NET.room&&NET.room.server){const bs=document.createElement('div');bs.className='wb';
       const mk=(label,fn)=>{const b=document.createElement('button');b.className='btn small';b.type='button';b.textContent=label;b.addEventListener('click',ev=>{ev.stopPropagation();fn();});bs.appendChild(b);};
       if(!inParty(peer)&&(!SOC.party||SOC.party.leader===selfPeer()))mk('Invite',()=>soc('partyInvite',{peer}));
       if(typeof canInvite==='function'&&canInvite()&&!o.guild&&!o.guest)mk('Guild',()=>gsoc('guildInvite',{peer}));
@@ -162,8 +166,9 @@ function updateWho(){
       d.appendChild(bs);}
     list.appendChild(d);};
   if(P)row(P.name,{cls:P.cls,lv:P.lv,z:zoneId,guild:typeof myGuildTag==='function'?myGuildTag():null},true);
-  for(const [peer,o] of NET.others)row(o.n,o,false,peer);
-  if(!NET.others.size){const d=document.createElement('div');d.className='who muted';d.textContent='Nobody else yet. Send your friend the link!';list.appendChild(d);}
+  for(const [peer,o] of NET.others)if(!o.bot)row(o.n,o,false,peer);
+  for(const [peer,o] of NET.others)if(o.bot)row(o.n,o,false,peer); // helper bots last
+  if(!netPeople()){const d=document.createElement('div');d.className='who muted';d.textContent='Nobody else yet. Send your friend the link!';list.appendChild(d);}
 }
 function chatLog(name,txt,zone,mine,guest){
   const el=$('#log'),d=document.createElement('div');d.className='l-chat'+(mine?' me':'');

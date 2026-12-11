@@ -513,6 +513,6 @@ function mobsTick(dt){const host=zoneHost();
 // another player levelled up: everyone in the region sees their pillar of light
 function otherLevelUp(o,lv){if(!P||o.z!==zoneId)return;fx.push({k:'lvpillar',o,x:o.rx,y:o.ry,t0:now,dur:2.6});
   texts.push({x:o.rx,y:o.ry-60,txt:'LEVEL UP',col:'#ffe27a',size:15,t0:now,dur:1.8,vx:0});if(dist({x:o.rx,y:o.ry},P)<600)sfx('levelup');
-  addLog(`${o.n} reached base level ${lv}!`,inParty(o.peer)?'l-good':'');}
+  if(!o.bot)addLog(`${o.n} reached base level ${lv}!`,inParty(o.peer)?'l-good':'');} // (v2.3.309) helper bots: the pillar only
 function updateFx(){fx=fx.filter(f=>now<f.t0+f.dur);texts=texts.filter(f=>now<f.t0+f.dur);}
 

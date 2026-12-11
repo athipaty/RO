@@ -39,7 +39,7 @@ function palReward(x){const lv=P.lv;return {exp:Math.round(expNeed(lv)*(x.k==='a
       if(palDone(x)){addLog(`Royal decree fulfilled: ${palTitle(x)}. Report to Herald Cassian at the palace.`,'l-rare');floatT(P.x,P.y-56,'Decree done!','#ffd76a',15);sfx('rare');}}}}catch(e){}return r;};}
 const palSealChip=n=>`<span class="palseal" title="Royal Seal">⚜ ${n}</span>`;
 function palHeroes(){const me={n:P.name,lv:P.lv,cls:P.cls,rb:P.reborn?1:0,g:typeof GD!=='undefined'&&GD.g?GD.g.name:'',me:1};
-  const list=[me];try{for(const o of NET.others.values())if(o&&o.n&&!o.guest)list.push({n:o.n,lv:o.lv||1,cls:o.cls,rb:o.rb,g:o.guild&&o.guild.n||''});}catch(e){}
+  const list=[me];try{for(const o of NET.others.values())if(o&&o.n&&!o.guest&&!o.bot)list.push({n:o.n,lv:o.lv||1,cls:o.cls,rb:o.rb,g:o.guild&&o.guild.n||''});}catch(e){}
   return list.sort((a,b)=>(b.rb||0)-(a.rb||0)||b.lv-a.lv).slice(0,20);}
 PANELS.palace=()=>{const s=palState();
   let h=`<h2>The Royal Palace</h2><div class="say">"Hear the will of the Crown! Aurelmark asks much of its heroes, and rewards them as no merchant can." — Herald Cassian</div>`;
