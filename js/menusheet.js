@@ -11,6 +11,7 @@ const MS_TH=()=>typeof LANG!=='undefined'&&LANG==='th';
 const MS_GROUPS=[
   {k:'char',en:'Character',th:'ตัวละคร',ids:['status','skills','equip','items']},
   {k:'adv',en:'Adventure',th:'ผจญภัย',ids:['mToday','quests','worldmap','mRanks']},
+  // (v2.3.291) Ride too: the round Ride button is always on screen
   // (v2.3.290) Emotes moved beside 💬 and Full screen to a card when you join (js/phonequick.js): Photo joins this
   // group, so every group is one row of four
   {k:'soc',en:'Friends & chat',th:'เพื่อนและแชท',ids:['mFriends','guild','mRoom','mShot','emote']},
@@ -64,7 +65,7 @@ body.touchui #dock .mgrp .dk i{font-size:0!important;line-height:1}
 body.touchui .mgrp .dk i::before{content:attr(data-em);font-size:23px;line-height:1;font-style:normal}
 body.touchui .mgrp .dk span{font-size:11.5px;color:#ece4d0;font-weight:600}
 body.touchui .mgrp .dk#mExit{background:rgba(201,67,59,.16);border-color:rgba(230,110,100,.4)}body.touchui .mgrp .dk#mExit span{color:#ffb8ae}
-body.touchui #menu .dk[data-open="emote"],body.touchui #menu #mFull{display:none!important}
+body.touchui #menu .dk[data-open="emote"],body.touchui #menu #mFull,body.touchui #menu #mRide{display:none!important}
 body.touchui.menuOpen #actions>*:not(#menuBtn),body.touchui.menuOpen #hotbar,body.touchui.menuOpen #quick{visibility:hidden}
 /* sideways phones: top right under the round buttons (js/rideright.js), the four groups two by two */
 @media (orientation:landscape) and (max-height:520px){
