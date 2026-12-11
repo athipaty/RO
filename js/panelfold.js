@@ -112,7 +112,12 @@ panel.addEventListener('click',ev=>{const b=ev.target.closest('.pfbtn');
 {const _op=openPanel;openPanel=function(){PF.open=null;PF.scroll=0;PF.kind=null;return _op.apply(this,arguments);};}
 // (v2.3.12) a closed window drops the two-column look (it kept a closed store drawn on screen, sideways)
 {const _cp=closePanel;closePanel=function(){const r=_cp.apply(this,arguments);panel.classList.remove('pftwo');return r;};}
-addEventListener('resize',()=>{if(panelKind&&P)setTimeout(()=>{try{refreshPanel();}catch(e){}},150);});
+// (v2.3.297) the phone keyboard opening shrinks the screen; redrawing then wiped the box being typed in (the room
+// password could not be typed, upright or sideways). Redraw only when the width or the two-column look changes, and not while typing.
+const PF_SZ={w:innerWidth,two:PF_MQ.matches};
+const pfTyping=()=>{const a=document.activeElement;return !!(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)&&a.closest&&a.closest('#panel'));};
+addEventListener('resize',()=>{if(panelKind&&P)setTimeout(()=>{try{const w=innerWidth,two=PF_MQ.matches;
+  if(Math.abs(w-PF_SZ.w)<2&&two===PF_SZ.two)return;if(pfTyping()&&two===PF_SZ.two)return;PF_SZ.w=w;PF_SZ.two=two;refreshPanel();}catch(e){}},150);});
 
 {const st=document.createElement('style');st.textContent=`
 #panel .pfbar{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}

@@ -65,11 +65,12 @@ const rcLogHtml=()=>RC.log.length?RC.log.map(l=>`<div class="crl${l.me?' me':''}
 PANELS.crcreate=()=>{const m=rcOwner()?RC.mine:null;
   return `<h2>${m?'Room settings':'Create a chat room'}</h2><div class="sub">A bubble with the title floats over your head; anyone in the region can tap it to join.</div>`+
     `<label class="crf">Title<input id="crTitle" maxlength="30" value="${esc(m?m.t:'')}" placeholder="Party for the Cinder Crypt" autocomplete="off"></label>`+
-    `<label class="crf">People (2-20)<select id="crMax">${Array.from({length:19},(_,i)=>i+2).map(n=>`<option value="${n}" ${n===(m?m.max:6)?'selected':''}>${n}</option>`).join('')}</select></label>`+
-    `<label class="crf">Password <span class="muted">(leave empty for an open room)</span><input id="crPw" maxlength="16" type="password" autocomplete="off"></label>`+
+    // (v2.3.297) a − n + stepper instead of a drop-down (on a phone the 2-20 list filled the screen), side by side with the password
+    `<div class="crrow"><div class="crf">People (2-20)<div class="crstep"><button type="button" class="btn small ghost" data-act="crdec" aria-label="Fewer">−</button><b id="crMaxV">${m?m.max:6}</b><button type="button" class="btn small ghost" data-act="crinc" aria-label="More">+</button><input type="hidden" id="crMax" value="${m?m.max:6}"></div></div>`+
+    `<label class="crf">Password<input id="crPw" maxlength="16" type="text" class="crpw" placeholder="Empty = open room" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done"></label></div>`+
     `<div class="tbtns"><button class="btn small ghost" data-act="crcancel">Cancel</button><button class="btn" data-act="crmake">${m?'Save':'Open the room'}</button></div>`;};
 PANELS.crpass=()=>{const p=RC.pending;if(!p)return '';return `<h2>🔒 ${esc(p.c.t)}</h2><div class="sub">${esc(p.o)}'s room has a password.</div>`+
-  `<label class="crf">Password<input id="crJoinPw" maxlength="16" type="password" autocomplete="off"></label><div class="tbtns"><button class="btn small ghost" data-act="crcancel">Cancel</button><button class="btn" data-act="crpass">Join</button></div>`;};
+  `<label class="crf">Password<input id="crJoinPw" maxlength="16" type="text" class="crpw" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go"></label><div class="tbtns"><button class="btn small ghost" data-act="crcancel">Cancel</button><button class="btn" data-act="crpass">Join</button></div>`;};
 PANELS.chatroom=()=>{const j=RC.join;if(!j||!rcIn())return `<h2>Chat room</h2><p class="muted">You are not in a chat room. Tap a chat bubble over someone's head to join, or press Alt+C to open your own.</p>`;
   const own=rcOwner(),t=own?RC.mine.t:j.t,max=own?RC.mine.max:j.max;
   let h=`<h2>💬 ${esc(t)}</h2><div class="sub">${CR.members.length}/${max} here${own&&RC.mine.pw?' · 🔒 password':''} · owner ${esc(own?P.name:j.owner)}</div>`;
@@ -99,7 +100,7 @@ CMD_HELP.push(['/chatroom, or Alt+C','open a chat room where you stand']);
 // leaving the game or going offline closes your room
 window.addEventListener('pagehide',()=>{try{if(rcOwner())rcClose(true);}catch(e){}});
 if(typeof TH!=='undefined'){for(const [k,v] of [['Create a chat room','สร้างห้องแชท'],['Room settings','ตั้งค่าห้อง'],['Title','ชื่อห้อง'],['People (2-20)','จำนวนคน (2-20)'],['Password','รหัสผ่าน'],
-  ['(leave empty for an open room)','(เว้นว่างไว้ถ้าเป็นห้องเปิด)'],['Open the room','เปิดห้อง'],['Save','บันทึก'],['Join','เข้าร่วม'],['Send','ส่ง'],['Settings','ตั้งค่า'],['Close the room','ปิดห้อง'],['Leave','ออก'],
+  ['(leave empty for an open room)','(เว้นว่างไว้ถ้าเป็นห้องเปิด)'],['Empty = open room','เว้นว่าง = ห้องเปิด'],['Fewer','น้อยลง'],['More','เพิ่ม'],['Open the room','เปิดห้อง'],['Save','บันทึก'],['Join','เข้าร่วม'],['Send','ส่ง'],['Settings','ตั้งค่า'],['Close the room','ปิดห้อง'],['Leave','ออก'],
   ['Chat room','ห้องแชท'],['Room','ห้อง'],['Nobody has said anything yet.','ยังไม่มีใครพูดอะไร'],['Say something…','พิมพ์ข้อความ…'],
   ['A bubble with the title floats over your head; anyone in the region can tap it to join.','จะมีป้ายชื่อห้องลอยเหนือหัวคุณ ใครอยู่ในพื้นที่เดียวกันก็แตะเพื่อเข้าร่วมได้'],
   ['You are not in a chat room. Tap a chat bubble over someone\'s head to join, or press Alt+C to open your own.','คุณยังไม่ได้อยู่ในห้องแชท แตะป้ายแชทเหนือหัวคนอื่นเพื่อเข้าร่วม หรือกด Alt+C เพื่อเปิดห้องของคุณเอง']])if(!TH[k])TH[k]=v;
@@ -122,3 +123,30 @@ PANEL_ACTS.crhide=()=>{closePanel();rcChip();};
 {const _pc=PANELS.chatroom;PANELS.chatroom=function(){const h=_pc.apply(this,arguments);
   return h.replace('<div class="tbtns">','<div class="tbtns"><button class="btn small" data-act="crhide">▾ Hide</button>');};}
 if(typeof TH!=='undefined')for(const [k,v] of [['▾ Hide','▾ ซ่อน'],['Open the chat room','เปิดห้องแชท']])if(!TH[k])TH[k]=v;
+
+// (v2.3.297, user request) the room window fits a phone, and its boxes can be typed in with the keyboard up
+PANEL_ACTS.crdec=()=>rcStep(-1);PANEL_ACTS.crinc=()=>rcStep(1);
+function rcStep(d){const i=document.getElementById('crMax'),v=document.getElementById('crMaxV');if(!i)return;const n=clamp((parseInt(i.value,10)||6)+d,2,20);i.value=n;if(v)v.textContent=n;}
+document.addEventListener('focusin',ev=>{const e=ev.target;if(!e||!e.closest||!e.closest('#panel')||!/^(INPUT|TEXTAREA)$/.test(e.tagName))return;
+  if(!document.body.classList.contains('touchui'))return;document.body.classList.add('kbtype');
+  for(const t of [320,700])setTimeout(()=>{try{if(document.activeElement===e)e.scrollIntoView({block:'center',behavior:'smooth'});}catch(_){}},t);});
+document.addEventListener('focusout',()=>setTimeout(()=>{const a=document.activeElement;if(!(a&&a.closest&&a.closest('#panel')&&/^(INPUT|TEXTAREA)$/.test(a.tagName)))document.body.classList.remove('kbtype');},60));
+(()=>{const st=document.createElement('style');st.textContent=`
+#panel .crrow{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:end;margin-left:0!important;margin-right:0!important}
+#panel .crrow .crf{margin:6px 0}
+#panel .crstep{display:flex;align-items:center;gap:6px}
+#panel .crstep .btn{width:40px;height:40px;padding:0;font-size:20px;line-height:1;border-radius:10px}
+#panel .crstep b{min-width:30px;text-align:center;font-size:17px;color:#ffe2a0}
+#panel input.crpw{-webkit-text-security:disc}
+#panel input.crpw:placeholder-shown{-webkit-text-security:none}
+body.touchui #panel[data-kind="crcreate"] .sub,body.touchui #panel[data-kind="crpass"] .sub{font-size:12px;margin:0 0 4px}
+body.touchui #panel[data-kind="crcreate"] .crf,body.touchui #panel[data-kind="crpass"] .crf{margin:5px 0;font-size:12.5px;gap:3px}
+body.touchui #panel[data-kind="crcreate"] .crf input,body.touchui #panel[data-kind="crpass"] .crf input{padding:8px 10px;font-size:16px;min-height:40px;box-sizing:border-box}
+body.touchui #panel[data-kind="crcreate"] h2,body.touchui #panel[data-kind="crpass"] h2{margin-bottom:2px}
+body.touchui #panel[data-kind="crcreate"] .tbtns,body.touchui #panel[data-kind="crpass"] .tbtns{margin-top:8px}
+@media (orientation:landscape) and (max-height:520px){
+  body.touchui #panel[data-kind="crcreate"] .sub{display:none}
+  body.touchui #panel[data-kind="crcreate"] .crrow{grid-template-columns:auto minmax(0,1fr)}
+  body.touchui #panel[data-kind="crcreate"] h2,body.touchui #panel[data-kind="crpass"] h2{font-size:18px}}
+/* the keyboard is up: the button row stops floating over the boxes */
+body.touchui.kbtype #panel .sheetacts{position:static!important;margin-bottom:0!important}`;document.head.appendChild(st);})();
