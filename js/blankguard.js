@@ -1,5 +1,5 @@
 "use strict";
-/* ================= the whole picture comes back (v2.3.299) =================
+/* ================= the whole picture comes back (v2.3.300) =================
    Seen on an iPhone (with the game open in two tabs): the screen showed only a plain green field and the buttons, with
    no ground, trees, players or monsters. The phone had wiped the game's stored pictures (it does this when memory runs
    short or after the game sits in the background). js/groundkeeper.js only checked the ground picture, and when the

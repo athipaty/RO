@@ -1,4 +1,4 @@
-// (v2.3.299) the whole picture comes back: when the phone wipes the game's stored pictures (seen on an iPhone as a plain
+// (v2.3.300) the whole picture comes back: when the phone wipes the game's stored pictures (seen on an iPhone as a plain
 // green field with only the buttons), a tiny test picture notices and everything is drawn again; a broken position is mended
 const { player, newRoom, wait } = require('./helpers');
 module.exports = async t => {
