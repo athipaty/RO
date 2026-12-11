@@ -1,5 +1,5 @@
 // (v2.3.309, owner request) the server's helper bots (routes/embervale/worldbots.js): the server marks their updates
-// bot:1 and their names end in (bot). The game shows them, but leaves them out of "N online" and the chat's
+// bot:1 and their names end in (bot). The game shows them, counts them in "N online" (v2.3.310) but leaves out the chat's
 // "is online" / level-up lines, and lists them last in the online list as helpers without Invite/Trade/Duel buttons.
 const { player, newRoom, wait } = require('./helpers');
 module.exports = async t => {
@@ -21,7 +21,7 @@ module.exports = async t => {
       return { botLines, badge, rows, lvLine, bot, human };
     });
     t.ok(r.bot === true && r.human === false, 'an update marked bot:1 is a helper bot; others are players');
-    t.ok(/● 2 online/.test(r.badge), `bots are not counted as online (${r.badge})`);
+    t.ok(/● 4 online/.test(r.badge), `bots are counted in the online number (${r.badge})`);
     t.ok(r.botLines === 0 && !r.lvLine, 'no "is online" or level-up chat lines for bots');
     const last = r.rows.slice(-2).join(' | ');
     t.ok(/Mira \(bot\)/.test(last) && /Helper bot/.test(last) && /RealPal/.test(r.rows.join(' ')) && !/Invite|Trade|Duel/.test(last), `the online list shows bots last, as helpers (${last.slice(0, 160)})`);
