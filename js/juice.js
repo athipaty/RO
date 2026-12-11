@@ -37,6 +37,9 @@ function levelBurst(big,small,job){const el=juiceEl('lvBurst');el.className=job?
 #rareDrop span{font-size:12px;font-weight:800;letter-spacing:.2em;text-transform:uppercase;color:var(--rc,#6fb0ff)}
 #rareDrop b{font-family:var(--display);font-size:22px;color:#fff;text-shadow:0 0 12px var(--rc,#6fb0ff)}
 @keyframes rdIn{0%{opacity:0;transform:translate(-50%,-30%) scale(.8)}12%{opacity:1;transform:translate(-50%,-50%) scale(1.06)}20%{transform:translate(-50%,-50%) scale(1)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-60%)}}
+/* (v2.3.288) phones: a smaller burst, higher up, so the hero and the monsters stay in view */
+body.touchui #lvBurst{top:30%}body.touchui #lvBurst .rays{width:190px;height:190px;margin:-95px 0 0 -95px}
+body.touchui #lvBurst b{font-size:clamp(24px,6vw,34px)}body.touchui #lvBurst.job b{font-size:clamp(20px,5vw,28px)}body.touchui #lvBurst span{font-size:13px;margin-top:2px}
 @media (prefers-reduced-motion:reduce){#lvBurst.on,#rareDrop.on{animation:none;opacity:1;transform:translate(-50%,-50%)}#lvBurst .rays{animation:none}}`;document.head.appendChild(st);})();
 
 if(typeof TH!=='undefined'){Object.assign(TH,{'LEVEL UP':'เลเวลอัป!','JOB LEVEL UP':'เลเวลอาชีพอัป!','Rare drop!':'ของหายาก!','Legendary drop!':'ของในตำนาน!'});
