@@ -78,6 +78,7 @@ window.addEventListener('keydown',ev=>{if(AIM&&ev.key==='Escape'){ev.stopImmedia
 
 /* ---- what the zones do (run every frame from updateHud) ---- */
 function groundTick(){if(!P)return;GZ=GZ.filter(z=>now<z.until);
+  if(typeof cfLand==='function')cfLand();
   for(const m of mobs){const b=m._burn;if(!b||m.dead)continue;if(b.until<now){m._burn=null;continue;}if(now>=b.tick){b.tick=now+1;dealMag(m,.2+b.l*.03,'fire');}} // (v2.3.323) still burning
   for(const z of GZ){
     if(z.k==='thornsnare'){for(const m of mobs){if(m.dead||Math.hypot(m.x-z.x,m.y-z.y)>26+m.d.size*.5)continue;

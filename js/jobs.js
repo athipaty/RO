@@ -51,10 +51,14 @@ const JSK={
   earthshatter:{name:'Earthshatter',max:10,col:'#c8964a',g:'E',sp:l=>20+l*2,cd:3,kind:'self',desc:l=>`Smash the ground: Earth damage to all within 120px, ${180+l*30}% ATK, ${10+l*2}% chance to stun.`,
     run:l=>{shakeUntil=now+.3;fx.push({k:'ring',x:P.x,y:P.y,r:120,col:'#c8964a',t0:now,dur:.4});aoe(P.x,P.y,120,m=>dealPhys(m,1.8+l*.3,{sure:true,el:'earth',ail:['stun',.1+l*.02,1.5]}));}},
   // Stormcaller
-  glaciallance:{name:'Glacial Lance',max:10,col:'#9fe0ff',g:'G',sp:l=>12+l*2,cd:1,kind:'target',range:240,desc:l=>`A spear of ice for ${260+l*40}% MATK (Water), ${20+l*3}% chance to freeze.`,
-    run:(l,t)=>shoot(P,t,'orb','#9fe0ff',()=>dealMag(t,2.6+l*.4,'water',['freeze',.2+l*.03,2]))},
-  cinderfall:{name:'Cinderfall',max:10,col:'#ff6a2a',g:'C',sp:l=>40+l*4,cd:6,kind:'area',range:260,radius:130,desc:l=>`Rain fire on your target's area: ${320+l*60}% MATK (Fire) to all within 130px.`,
-    run:(l,x,y)=>{for(let i=0;i<8;i++)fx.push({k:'pillar',x:x+rnd(-100,100),y:y+rnd(-70,70),t0:now+i*.06,dur:.4});fx.push({k:'ring',x,y,r:130,col:'#ff8a3a',t0:now,dur:.5});shakeUntil=now+.25;aoe(x,y,130,m=>dealMag(m,3.2+l*.6,'fire'));}},
+  // (v2.3.335, user request: stronger) was 260+40/Lv and 20+3%/Lv freeze, no splash
+  glaciallance:{name:'Glacial Lance',max:10,col:'#9fe0ff',g:'G',sp:l=>12+l*2,cd:1,kind:'target',range:240,desc:l=>`A spear of ice for ${320+l*50}% MATK (Water), ${25+l*3.5}% chance to freeze. It bursts into a glacier where it lands: foes within 70px take ${60+l*6}% MATK (Water) and are slowed.`,
+    run:(l,t)=>shoot(P,t,'orb','#9fe0ff',()=>{dealMag(t,3.2+l*.5,'water',['freeze',.25+l*.035,2]);
+      for(const m of mobs)if(m!==t&&!m.dead&&!m.dying&&Math.hypot(m.x-t.x,m.y-t.y)<=70+m.d.size){dealMag(m,.6+l*.06,'water');slowMob(m,2);}})},
+  // (v2.3.335, user request: stronger) was 320+60/Lv and no burn
+  cinderfall:{name:'Cinderfall',max:10,col:'#ff6a2a',g:'C',sp:l=>40+l*4,cd:6,kind:'area',range:260,radius:130,desc:l=>`Rain fire on your target's area: ${400+l*70}% MATK (Fire) to all within 130px, and they burn for 3s for ${20+l*3}% MATK a second.`,
+    run:(l,x,y)=>{for(let i=0;i<8;i++)fx.push({k:'pillar',x:x+rnd(-100,100),y:y+rnd(-70,70),t0:now+i*.06,dur:.4});fx.push({k:'ring',x,y,r:130,col:'#ff8a3a',t0:now,dur:.5});shakeUntil=now+.25;
+      CF_LAND.push({at:now+.75,x,y,l});}}, // (v2.3.335) the fire lands with the meteors (js/stormcaller2.js), not before them: cfLand() in groundTick
   manasurge:{name:'Mana Surge',max:10,col:'#7a9cff',g:'M',sp:l=>30,cd:30,kind:'self',desc:l=>`For 60s: +${l*10} MATK and +${l*2} INT.`,
     run:l=>buff('manasurge','Mana Surge',60,{matk:l*10,int:l*2})},
   // Hexweaver
@@ -200,3 +204,8 @@ function drawJobMantle(c,x,y,face,back){if(!c||c.tier!==2)return;const f=face<0?
   for(const k of [-1,1]){ctx.beginPath();ctx.ellipse(x+k*10,by-8,4.2,3,k*.4,0,7);ctx.fill();ctx.stroke();}
   if(!back){ctx.fillStyle=c.col;ctx.beginPath();ctx.moveTo(x-3.5,by-5.5);ctx.lineTo(x,by-1);ctx.lineTo(x+3.5,by-5.5);ctx.closePath();ctx.fill();ctx.stroke();
     ctx.fillStyle=c.acc;ctx.beginPath();ctx.arc(x+f*.5,by-4,1.6,0,7);ctx.fill();}}
+
+/* (v2.3.335) Cinderfall's damage waits for its meteors to strike (0.75s after the cast); run from groundTick (js/ground.js) */
+const CF_LAND=[];
+function cfLand(){for(let i=CF_LAND.length-1;i>=0;i--){const c=CF_LAND[i];if(now<c.at)continue;CF_LAND.splice(i,1);
+  aoe(c.x,c.y,130,m=>{dealMag(m,4+c.l*.7,'fire');if(!m.dead)m._burn={until:now+3,l:c.l,tick:m._burn&&m._burn.until>now?m._burn.tick:now+1};});}}

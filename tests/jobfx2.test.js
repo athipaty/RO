@@ -5,7 +5,7 @@ const JOBS = [
   ['bulwark', { ironbody: [['buPlates', 'buStomp'], []], warcry: [['buRoar', 'buDust', 'buTaunt'], ['flare', 'rune']] }],
   ['ravager', { rendingblow: [['rvTears'], ['claws', 'slash']], frenzy: [['rvAura', 'rvBeat'], ['halo']], rampage: [['rvStorm'], ['claws']] }],
   ['runeguard', { runecleave: [['rnCleave', 'rnBurst'], ['rune']], hammerquake: [['rnSlabs', 'quake'], ['icicles']], runeward: [['rnWard'], ['rune']], stormbrand: [['rnBrand'], ['crescent', 'chain']] }],
-  ['stormcaller', { cinderfall: [['scSkyGlow', 'scRock'], ['meteor']], haste: [['scDial', 'scSpeed'], ['vortex']], chainlightning: [['scChain'], ['chain']] }],
+  ['stormcaller', { cinderfall: [['sc2Sky', 'sc2Meteor'], ['meteor', 'scSkyGlow', 'scRock']], haste: [['scDial', 'scSpeed'], ['vortex']], chainlightning: [['scChain'], ['chain']] }],
   ['hexweaver', { shadowlance: [['hxThorns', 'hxDrain'], ['streak', 'vortex']], hushfield: [['hxHush'], ['rune', 'motes']], soulsiphon: [['hxSiphon'], ['nova', 'vortex']], frailty: [['hxFrail'], ['ring', 'rune']], stasis: [['hxStasis'], ['dome', 'rune']] }],
   ['sharpshooter', { piercingshot: [['spBrackets', 'spBore'], ['streak', 'spikes']], volley: [['spFan', 'spWave'], ['arrowfall', 'rune', 'streak']], rapidfire: [['spFlicker', 'spPips'], ['streak']] }],
   ['wildstalker', { toxicfang: [['wsFangs'], ['claws', 'spikes', 'motes']], eaglecall: [['wsEagle', 'wsFeathers', 'wsCrest'], ['halo', 'motes']] }],
