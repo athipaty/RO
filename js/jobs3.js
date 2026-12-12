@@ -42,7 +42,7 @@ const J3SK={
     run:(l,t)=>shoot(P,t,'orb','#e8e0ff',()=>{fx.push({k:'pillar',x:t.x,y:t.y,t0:now,dur:.3});dealMag(t,4+l*.6,'wind',['stun',.25+l*.03,1.5]);})},
   meteor:{name:'Meteor',max:10,col:'#ff5a1a',g:'M',sp:l=>60+l*5,cd:8,kind:'area',range:270,radius:150,desc:l=>`Call down a meteor on your target's area: ${450+l*80}% MATK (Fire) to all within 150px.`,
     run:(l,x,y)=>{shakeUntil=now+.5;fx.push({k:'beam',x,y,t0:now,dur:.6});fx.push({k:'killburst',x,y,s:34,col:'#ff7a2a',t0:now+.08,dur:.7});fx.push({k:'ring',x,y,r:150,col:'#ff8a3a',t0:now,dur:.6});
-      aoe(x,y,150,m=>dealMag(m,4.5+l*.8,'fire'));}},
+      CF_LAND.push({at:now+.78,fn:()=>aoe(x,y,150,m=>dealMag(m,4.5+l*.8,'fire'))});}}, // (v2.3.336) the same damage, landing with the rock (js/tempest2.js)
   lifedrain:{name:'Life Drain',max:10,col:'#c070ff',g:'D',sp:l=>16+l*2,cd:1,kind:'target',range:240,desc:l=>`Drain a monster for ${350+l*50}% MATK (Shadow). You heal ${l*3}% of your Max HP.`,
     run:(l,t)=>shoot(P,t,'orb','#c070ff',()=>{dealMag(t,3.5+l*.5,'shadow');healP(S.maxhp*l*.03);})},
   voidrift:{name:'Void Rift',max:10,col:'#7a3aaa',g:'V',sp:l=>40+l*4,cd:5,kind:'area',range:250,radius:130,desc:l=>`Tear open a rift on your target's area: ${320+l*50}% MATK (Shadow) to all within 130px, and they are slowed for 3s.`,

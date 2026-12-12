@@ -204,5 +204,5 @@ function drawJobMantle(c,x,y,face,back){if(!c||c.tier!==2)return;const f=face<0?
 
 /* (v2.3.335) Cinderfall's damage waits for its meteors to strike (0.75s after the cast); run from groundTick (js/ground.js) */
 const CF_LAND=[];
-function cfLand(){for(let i=CF_LAND.length-1;i>=0;i--){const c=CF_LAND[i];if(now<c.at)continue;CF_LAND.splice(i,1);
+function cfLand(){for(let i=CF_LAND.length-1;i>=0;i--){const c=CF_LAND[i];if(now<c.at)continue;CF_LAND.splice(i,1);if(c.fn){try{c.fn();}catch(e){}continue;}
   aoe(c.x,c.y,130,m=>dealMag(m,3.2+c.l*.6,'fire'));}} // the same damage as before, only on time
