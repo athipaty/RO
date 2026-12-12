@@ -779,7 +779,7 @@ function drawMob(m){
 function drawFx(){
   // (v1.60.9) progress capped at 1: an effect a moment past its end (removed on the next update) gave sparks a negative
   // size, and the error left the canvas's saved state behind (seen in the molten floors)
-  for(const f of fx){if(now<f.t0)continue;const a=Math.min(1,(now-f.t0)/f.dur);if(f.o){f.x=f.o===P?P.x:f.o.rx;f.y=f.o===P?P.y:f.o.ry;}const ax=f.k==='lvl'?P.x:f.x,ay=f.k==='lvl'?P.y:f.y;
+  for(const f of fx){if(now<f.t0)continue;const a=Math.min(1,(now-f.t0)/f.dur);if(f.o){f.x=f.o===P?P.x:Number.isFinite(f.o.rx)?f.o.rx:f.o.x;f.y=f.o===P?P.y:Number.isFinite(f.o.ry)?f.o.ry:f.o.y;} /* (v2.3.347) a monster has no rx/ry: it follows its x/y */const ax=f.k==='lvl'?P.x:f.x,ay=f.k==='lvl'?P.y:f.y;
     if(typeof fxOff==='function'&&fxOff(ax,ay))continue; // far off screen: not drawn
     ctx.save();const sp=proj(ax,ay);ctx.translate(sp.x-ax,sp.y-ay);
     switch(f.k){
