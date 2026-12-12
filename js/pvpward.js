@@ -202,7 +202,7 @@ for(const id of ['holyaegis','sanctuary']){const sk=SKILLS[id];if(!sk)continue;c
     if(z.k==='windveil')at(z.x,z.y,()=>{const r=WB_R.windveil;ctx.globalAlpha=fade;ctx.fillStyle='rgba(190,240,255,.12)';ctx.strokeStyle=`rgba(200,245,255,${.5+Math.sin(now*4)*.15})`;ctx.lineWidth=2;
         ctx.beginPath();ctx.ellipse(z.x,z.y,r*1.1,r*.55,0,0,7);ctx.fill();ctx.stroke();ctx.strokeStyle='rgba(235,252,255,.75)';ctx.lineWidth=1.5;
         for(let i=0;i<4;i++){const a=now*2.4+i*1.57;ctx.beginPath();ctx.ellipse(z.x,z.y-10-i*5,r*.8,r*.32,0,a,a+1.1);ctx.stroke();}ctx.globalAlpha=1;});
-    else if(z.k==='stoneward')at(z.x,z.y,()=>{const r=WB_R.stoneward;ctx.globalAlpha=fade;ctx.fillStyle='rgba(201,180,138,.16)';ctx.strokeStyle='rgba(225,205,160,.7)';ctx.lineWidth=2;
+    else if(z.k==='stoneward')at(z.x,z.y,()=>{if(typeof swDraw==='function'){swDraw(z,fade);return;} /* v2.3.329 js/stoneward2.js */const r=WB_R.stoneward;ctx.globalAlpha=fade;ctx.fillStyle='rgba(201,180,138,.16)';ctx.strokeStyle='rgba(225,205,160,.7)';ctx.lineWidth=2;
         ctx.beginPath();ctx.ellipse(z.x,z.y,r*1.1,r*.55,0,0,7);ctx.fill();ctx.stroke();
         for(let i=0;i<5;i++){const a=i*1.2566+.3,x=z.x+Math.cos(a)*r*1.05,y=z.y+Math.sin(a)*r*.52;ctx.fillStyle='#8a7a5a';ctx.fillRect(x-3,y-11,6,11);ctx.fillStyle='#b8a67e';ctx.fillRect(x-3,y-11,6,3);}ctx.globalAlpha=1;});
     else if(z.k==='hushfield')at(z.x,z.y,()=>{const r=WB_R.hushfield;ctx.globalAlpha=fade;ctx.fillStyle='rgba(70,30,110,.2)';ctx.strokeStyle=`rgba(170,120,230,${.45+Math.sin(now*2)*.15})`;ctx.lineWidth=2;ctx.setLineDash([3,6]);
@@ -232,5 +232,5 @@ if(typeof TH!=='undefined')Object.assign(TH,{'Deflected!':'ปัดออก!',
 
 /* ---- signature effects (js/fxskills.js): a burst when cast or placed ---- */
 if(typeof ZONE_FX!=='undefined'&&typeof fxF==='function')Object.assign(ZONE_FX,{
-  stoneward:(l,x,y)=>{fxF({k:'icicles',x,y,col:'#b8a67e',r:40,n:5,dur:.8});fxF({k:'flare',x,y,col:'#e8d8a8',r:40,dur:.3,h:4});},
+  stoneward:(l,x,y)=>{fxF({k:'flare',x,y,col:'#e8d8a8',r:40,dur:.3,h:4});fxF({k:'ring',x,y,r:52,col:'#e8d39a',dur:.45});}, /* v2.3.329: the stones rise out of the ground instead (js/stoneward2.js) */
   hushfield:(l,x,y)=>{fxF({k:'rune',x,y,col:'#9a6ad0',g:'∅',r:90,dur:1.4});fxF({k:'motes',x,y,col:'#c9a8f0',col2:'#6a3aa0',n:14,r:80,dur:1.2});}});
