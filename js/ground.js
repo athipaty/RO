@@ -13,7 +13,7 @@ Object.assign(SKILLS,{
   thornsnare:{name:'Thorn Snare',max:10,col:'#9a7a3a',g:'⌖',sp:l=>10,cd:1,kind:'ground',range:200,radius:26,
     desc:l=>`Set a hidden trap (up to 3, 40s): the first monster to step on it takes ${100+l*20}% ATK and is held for ${(2+l*.2).toFixed(1)}s.`},
   emberwall:{name:'Ember Wall',max:10,col:'#ff7a2a',g:'≡',sp:l=>18+l*2,cd:4,kind:'ground',range:220,radius:65,
-    desc:l=>`Raise a wall of fire for ${(5+l*.5).toFixed(1)}s across the ground: monsters crossing it take ${40+l*10}% MATK (Fire) twice a second and are slowed.`},
+    desc:l=>`Raise a long wall of fire for ${(5+l*.5).toFixed(1)}s across the ground: monsters crossing it take ${70+l*15}% MATK (Fire) twice a second, are slowed, and keep burning for 3s after for ${20+l*3}% MATK a second.`}, // (v2.3.323, user request) stronger: was 40+10/Lv, a shorter wall and no burn
   haven:{name:'Haven',max:10,col:'#9fffc0',g:'◎',sp:l=>25+l*2,cd:12,kind:'ground',range:200,radius:95,
     desc:l=>`Bless a circle of ground for ${10+l}s: anyone standing in it regenerates ${l*5} HP per second and gains ${l*2} DEF; monsters in it are slowed.`},
 });
@@ -25,7 +25,7 @@ for(const [base,id] of [['ranger','thornsnare'],['arcanist','emberwall'],['cleri
 let GZ=[],AIM=null,aimAt=null;
 const GZ_TOWN=['haven']; // ground skills that may be placed in town (js/pvpward.js adds the wards)
 const GZ_LIFE={thornsnare:()=>40,emberwall:l=>5+l*.5,haven:l=>10+l};
-function wallNodes(z){const out=[];for(let i=-2;i<=2;i++)out.push({x:z.x+Math.cos(z.ang)*i*26,y:z.y+Math.sin(z.ang)*i*26});return out;}
+function wallNodes(z){const out=[];for(let i=-3;i<=3;i++)out.push({x:z.x+Math.cos(z.ang)*i*26,y:z.y+Math.sin(z.ang)*i*26});return out;}
 
 /* ---- placing ---- */
 const _useSkillG=useSkill;
@@ -67,11 +67,13 @@ window.addEventListener('keydown',ev=>{if(AIM&&ev.key==='Escape'){ev.stopImmedia
 
 /* ---- what the zones do (run every frame from updateHud) ---- */
 function groundTick(){if(!P)return;GZ=GZ.filter(z=>now<z.until);
+  for(const m of mobs){const b=m._burn;if(!b||m.dead)continue;if(b.until<now){m._burn=null;continue;}if(now>=b.tick){b.tick=now+1;dealMag(m,.2+b.l*.03,'fire');}} // (v2.3.323) still burning
   for(const z of GZ){
     if(z.k==='thornsnare'){for(const m of mobs){if(m.dead||Math.hypot(m.x-z.x,m.y-z.y)>26+m.d.size*.5)continue;
         dealPhys(m,1+z.l*.2,{sure:true});ailMob(m,'stun',2+z.l*.2);fx.push({k:'spark',x:z.x,y:z.y-6,t0:now,dur:.3,r:0});z.until=0;break;}}
     else if(z.k==='emberwall'){const nodes=wallNodes(z);for(const m of mobs){if(m.dead||!nodes.some(n=>Math.hypot(m.x-n.x,m.y-n.y)<22+m.d.size*.5))continue;
-        if((z.hit.get(m)||0)>now)continue;z.hit.set(m,now+.5);dealMag(m,.4+z.l*.1,'fire');slowMob(m,1);}}
+        if((z.hit.get(m)||0)>now)continue;z.hit.set(m,now+.5);dealMag(m,.7+z.l*.15,'fire');slowMob(m,1);m._burn={until:now+3,l:z.l,tick:m._burn&&m._burn.until>now?m._burn.tick:now+1};
+        fx.push({k:'ewHit',x:m.x,y:m.y,t0:now,dur:.35,seed:(Math.random()*1e6)|0});}}
     else if(z.k==='haven'&&now>=z.tick){z.tick=now+1;for(const m of mobs)if(!m.dead&&Math.hypot(m.x-z.x,m.y-z.y)<95)slowMob(m,1.2);}}
   // standing in a Haven (yours or another player's)
   let hv=0;for(const z of allZones())if(z.k==='haven'&&Math.hypot(P.x-z.x,P.y-z.y)<95)hv=Math.max(hv,z.l);
@@ -96,9 +98,7 @@ function drawGround(){if(!P)return;
     if(z.k==='thornsnare'){if(!z.mine)continue;at(z.x,z.y,()=>{ctx.globalAlpha=.75*fade;ctx.strokeStyle='#6a5a2a';ctx.lineWidth=1.6;
         for(let i=0;i<6;i++){const a=i*Math.PI/3+.3;ctx.beginPath();ctx.moveTo(z.x,z.y);ctx.lineTo(z.x+Math.cos(a)*12,z.y+Math.sin(a)*6);ctx.stroke();}
         ctx.fillStyle='#9a7a3a';ctx.beginPath();ctx.ellipse(z.x,z.y,4,2,0,0,7);ctx.fill();ctx.globalAlpha=1;});}
-    else if(z.k==='emberwall'){for(const n of wallNodes(z))at(n.x,n.y,()=>{const fl=Math.sin(now*12+n.x)*2;ctx.globalAlpha=fade;
-        const g=ctx.createRadialGradient(n.x,n.y-8,1,n.x,n.y-8,16);g.addColorStop(0,'rgba(255,230,140,.95)');g.addColorStop(.5,'rgba(255,120,40,.7)');g.addColorStop(1,'rgba(200,40,10,0)');
-        ctx.fillStyle=g;ctx.beginPath();ctx.ellipse(n.x,n.y-8,11,17+fl,0,0,7);ctx.fill();ctx.globalAlpha=1;});}
+    else if(z.k==='emberwall'){for(const n of wallNodes(z))at(n.x,n.y,()=>ewFlame(n.x,n.y,fade,n.x*.37+n.y*.11));}
     else if(z.k==='haven')at(z.x,z.y,()=>{ctx.globalAlpha=fade;ctx.fillStyle='rgba(160,255,190,.13)';ctx.strokeStyle=`rgba(170,255,200,${.55+Math.sin(now*3)*.2})`;ctx.lineWidth=2;
         ctx.beginPath();ctx.ellipse(z.x,z.y,95*1.1,95*.55,0,0,7);ctx.fill();ctx.stroke();
         ctx.fillStyle='rgba(220,255,230,.7)';for(let i=0;i<5;i++){const a=now*.8+i*1.26,r=(now*30+i*19)%90;ctx.beginPath();ctx.arc(z.x+Math.cos(a)*r*1.1,z.y+Math.sin(a)*r*.55-((now*20+i*7)%14),1.4,0,7);ctx.fill();}
@@ -111,3 +111,4 @@ function drawGround(){if(!P)return;
   if(AIM&&aimAt&&!lineAim){const sk=SKILLS[AIM.id],d=Math.hypot(aimAt.x-P.x,aimAt.y-P.y),far=d>sk.range,r=sk.radius||40;
     at(aimAt.x,aimAt.y,()=>{ctx.strokeStyle=far?'rgba(255,140,120,.8)':'rgba(255,233,168,.9)';ctx.setLineDash([6,5]);ctx.lineWidth=2;
       ctx.beginPath();ctx.ellipse(aimAt.x,aimAt.y,r*1.1,r*.55,0,0,7);ctx.stroke();ctx.setLineDash([]);});}}
+
