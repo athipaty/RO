@@ -13,7 +13,7 @@ Object.assign(SKILLS,{
   thornsnare:{name:'Thorn Snare',max:10,col:'#9a7a3a',g:'⌖',sp:l=>10,cd:1,kind:'ground',range:200,radius:26,
     desc:l=>`Set a hidden trap (up to 3, 40s): the first monster to step on it takes ${100+l*20}% ATK and is held for ${(2+l*.2).toFixed(1)}s.`},
   emberwall:{name:'Ember Wall',max:10,col:'#ff7a2a',g:'≡',sp:l=>18+l*2,cd:4,kind:'ground',range:220,radius:65,
-    desc:l=>`(Tap: it goes up in front of the nearest monster, across its way to you. Drag to aim.) Raise a long wall of fire for ${(5+l*.5).toFixed(1)}s across the ground: monsters crossing it take ${70+l*15}% MATK (Fire) twice a second, are slowed, and keep burning for 3s after for ${20+l*3}% MATK a second.`}, // (v2.3.323, user request) stronger: was 40+10/Lv, a shorter wall and no burn
+    desc:l=>`(Tap: it goes up in front of the nearest monster, across its way to you. Drag to aim.) Raise a wall of fire for ${(5+l*.5).toFixed(1)}s across the ground: monsters crossing it take ${40+l*10}% MATK (Fire) twice a second and are slowed.`}, // (v2.3.337, user request) the v2.3.323 damage boost taken back
   haven:{name:'Haven',max:10,col:'#9fffc0',g:'◎',sp:l=>25+l*2,cd:12,kind:'ground',range:200,radius:95,
     desc:l=>`Bless a circle of ground for ${10+l}s: anyone standing in it regenerates ${l*5} HP per second and gains ${l*2} DEF; monsters in it are slowed.`},
 });
@@ -25,7 +25,7 @@ for(const [base,id] of [['ranger','thornsnare'],['arcanist','emberwall'],['cleri
 let GZ=[],AIM=null,aimAt=null;
 const GZ_TOWN=['haven']; // ground skills that may be placed in town (js/pvpward.js adds the wards)
 const GZ_LIFE={thornsnare:()=>40,emberwall:l=>5+l*.5,haven:l=>10+l};
-function wallNodes(z){const out=[];for(let i=-3;i<=3;i++)out.push({x:z.x+Math.cos(z.ang)*i*26,y:z.y+Math.sin(z.ang)*i*26});return out;}
+function wallNodes(z){const out=[];for(let i=-2;i<=2;i++)out.push({x:z.x+Math.cos(z.ang)*i*26,y:z.y+Math.sin(z.ang)*i*26});return out;}
 
 /* ---- placing ---- */
 const _useSkillG=useSkill;
@@ -84,7 +84,7 @@ function groundTick(){if(!P)return;GZ=GZ.filter(z=>now<z.until);
     if(z.k==='thornsnare'){for(const m of mobs){if(m.dead||Math.hypot(m.x-z.x,m.y-z.y)>26+m.d.size*.5)continue;
         dealPhys(m,1+z.l*.2,{sure:true});ailMob(m,'stun',2+z.l*.2);fx.push({k:'spark',x:z.x,y:z.y-6,t0:now,dur:.3,r:0});z.until=0;break;}}
     else if(z.k==='emberwall'){const nodes=wallNodes(z);for(const m of mobs){if(m.dead||!nodes.some(n=>Math.hypot(m.x-n.x,m.y-n.y)<22+m.d.size*.5))continue;
-        if((z.hit.get(m)||0)>now)continue;z.hit.set(m,now+.5);dealMag(m,.7+z.l*.15,'fire');slowMob(m,1);m._burn={until:now+3,l:z.l,tick:m._burn&&m._burn.until>now?m._burn.tick:now+1};
+        if((z.hit.get(m)||0)>now)continue;z.hit.set(m,now+.5);dealMag(m,.4+z.l*.1,'fire');slowMob(m,1); // (v2.3.337, user request) back to the old damage: no burn, the new look stays
         fx.push({k:'ewHit',x:m.x,y:m.y,t0:now,dur:.35,seed:(Math.random()*1e6)|0});}}
     else if(z.k==='haven'&&now>=z.tick){z.tick=now+1;for(const m of mobs)if(!m.dead&&Math.hypot(m.x-z.x,m.y-z.y)<95)slowMob(m,1.2);}}
   // standing in a Haven (yours or another player's)
