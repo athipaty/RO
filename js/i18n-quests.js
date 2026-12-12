@@ -193,7 +193,7 @@ Object.assign(TH,{
   // stylist
   'Pick something new first':'เลือกอะไรใหม่ก่อน','Back to my current look':'กลับไปลุคปัจจุบัน','Hairstyle':'ทรงผม','Hair colour':'สีผม','Eye colour':'สีตา','Skin tone':'สีผิว','Preview of your new look':'ตัวอย่างลุคใหม่ของคุณ',
   // festival
-  'Monsters drop them 3% of the time during the festival; bosses always drop 3.':'ช่วงเทศกาลมอนสเตอร์ดรอป 3% และบอสดรอป 3 ชิ้นเสมอ',
+  'Monsters drop them 1% of the time during the festival; bosses always drop 3.':'ช่วงเทศกาลมอนสเตอร์ดรอป 1% และบอสดรอป 3 ชิ้นเสมอ',
   'all of February':'ตลอดเดือนกุมภาพันธ์','April 10 – 20':'10 – 20 เมษายน','all of October':'ตลอดเดือนตุลาคม','all of November':'ตลอดเดือนพฤศจิกายน','all of December':'ตลอดเดือนธันวาคม',
   // Emberkeep
   'Nobody holds Emberkeep yet.':'ยังไม่มีใครครอง Emberkeep','Go to Emberkeep':'ไปที่ Emberkeep','No guild has reached the ring yet.':'ยังไม่มีกิลด์ไหนเข้าถึงวงแหวน',
