@@ -491,9 +491,33 @@ function drawHuman2(x,y,body,hair,face,walk,opt={}){
     ctx.fillStyle=WV.hat;ctx.beginPath();ctx.moveTo(-14,1.5);ctx.quadraticCurveTo(-12,-8,-f*1,-11);ctx.quadraticCurveTo(-f*8,-14,-f*15,-16);ctx.quadraticCurveTo(f*6,-12,14,1.5);ctx.quadraticCurveTo(0,4.5,-14,1.5);ctx.closePath();ctx.fill();ctx.stroke();
     ctx.fillStyle=WV.hatBand||WV.leather;ctx.beginPath();ctx.moveTo(-13.2,.2);ctx.quadraticCurveTo(0,3.4,13.2,.2);ctx.lineTo(12.6,-2.2);ctx.quadraticCurveTo(0,.8,-12.6,-2.2);ctx.closePath();ctx.fill();ctx.stroke();
     ctx.fillStyle='rgba(255,255,255,.22)';ctx.beginPath();ctx.ellipse(-f*3,-7,4,1.4,-f*.3,0,7);ctx.fill();ctx.restore();}
-  if(opt.hat){ctx.save();ctx.translate(x,hy);ctx.scale(1.35,1.35);ctx.translate(-x,-hy);drawHat(opt.hat,x,hy,f);ctx.restore();}
+  if(opt.hat)hero2Hat(opt.hat,x,hy,f,bk,walk,G,sd,!!opt.sit);
   return by;
 }
+/* (v2.3.315, user request) worn head gear that looks alive and fits the four ways a hero faces:
+   - facing you (down-left / down-right): turned a little toward the side the hero faces
+   - from behind (up-left / up-right): turned the other way and shaded, so you see the back of it rather than its front
+   - walking: it settles a beat after the head (a small bounce), tips with each step and leans into the walk
+   - standing: a slow, slight sway
+   Works for every hat, whichever file draws it (drawHat and its wrappers). */
+const HAT_BACK={c:null};
+function hero2Hat(id,x,hy,f,bk,walk,G,sd,sit){
+  const g=G||{bob:1},ph=walk?walk*12:0;
+  const dy=walk?-Math.abs(Math.sin(ph-.9))*1.1*(g.bob||1)+.5:Math.sin(now*2.2+sd-1.1)*.25;
+  const rot=(walk?Math.sin(ph-.5)*.07+(bk?f:-f)*.05:Math.sin(now*1.6+sd)*.02)+(bk?f*.04:-f*.05);
+  const dx=(bk?-f*.7:f*.9)+(walk?Math.sin(ph-.5)*.5:0);
+  const draw=()=>{ctx.translate(x+dx,hy+dy);ctx.rotate(rot);ctx.scale(1.35*(bk?.97:.98),1.35);ctx.translate(-x,-hy);drawHat(id,x,hy,bk?-f:f);};
+  if(!bk||sit){ctx.save();draw();ctx.restore();return;}
+  // from behind: draw it on its own little canvas, darken it there (only where the hat is), then put it on the hero
+  try{const T=ctx.getTransform(),sc=Math.max(1,Math.hypot(T.a,T.b)),W=80,H=80,pw=Math.ceil(W*sc),phh=Math.ceil(H*sc);
+    let c=HAT_BACK.c;if(!c){c=HAT_BACK.c=document.createElement('canvas');}if(c.width<pw||c.height<phh){c.width=Math.max(c.width,pw);c.height=Math.max(c.height,phh);}
+    const g2=c.getContext('2d');g2.setTransform(1,0,0,1,0,0);g2.clearRect(0,0,c.width,c.height);
+    const oc=ctx;ctx=g2;try{g2.setTransform(sc,0,0,sc,(W/2-x)*sc,(H*.7-hy)*sc);g2.save();draw();g2.restore();
+      g2.setTransform(1,0,0,1,0,0);g2.globalCompositeOperation='source-atop';g2.fillStyle='rgba(28,20,40,.14)';g2.fillRect(0,0,pw,phh);
+      const gr=g2.createLinearGradient(0,0,0,phh);gr.addColorStop(0,'rgba(255,255,255,.08)');gr.addColorStop(1,'rgba(0,0,0,.08)');g2.fillStyle=gr;g2.fillRect(0,0,pw,phh);g2.globalCompositeOperation='source-over';}
+    finally{ctx=oc;}
+    ctx.drawImage(c,0,0,pw,phh,x-W/2,hy-H*.7,W,H);}
+  catch(e){ctx.save();draw();ctx.restore();}}
 /* preview switch: loaded right after render.js so job looks (joblooks.js) and other wrappers sit on top of it.
    On by default (v1.15.0). ?hero2=0 / ?hero2=1 in the address is remembered on this device; only how this screen draws heroes changes. */
 const HERO2_ON=(()=>{try{const m=/[?&]hero2=([01])/.exec(location.search);if(m)localStorage.setItem('embervale.hero2',m[1]);return localStorage.getItem('embervale.hero2')!=='0';}catch(e){return true;}})();
