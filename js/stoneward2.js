@@ -116,3 +116,9 @@ FXK.swShatter=(f,a)=>{const r=seeded(f.seed),rx=WB_R.stoneward*1.3;ctx.save();ct
 if(typeof wardShow==='function'){const _ws2=wardShow;wardShow=function(k){if(k==='stoneward'){const s=swState();if(s){SW2.hitT=now;SW2.hitKey=swKey(s.z);
       if(s.left<=0)fx.push({k:'swShatter',x:s.z.x,y:s.z.y,t0:now,dur:.9,seed:(Math.random()*1e6)|0});}}
   return _ws2.apply(this,arguments);};}
+
+// (v2.3.335) raising the ward: golden light wells up from the ground and fades (see-through, so the hero stays in view)
+FXK.swRise=(f,a)=>{const R=WB_R.stoneward*1.3,h=90*Math.sin(Math.PI*Math.min(1,a*1.4)),al=1-a;
+  const g=ctx.createLinearGradient(0,f.y,0,f.y-h);g.addColorStop(0,`rgba(255,226,150,${.4*al})`);g.addColorStop(1,'rgba(255,226,150,0)');ctx.fillStyle=g;
+  ctx.beginPath();ctx.moveTo(f.x-R*.8,f.y);ctx.lineTo(f.x-R*.5,f.y-h);ctx.lineTo(f.x+R*.5,f.y-h);ctx.lineTo(f.x+R*.8,f.y);ctx.closePath();ctx.fill();
+  ctx.fillStyle=`rgba(255,240,190,${al})`;for(let i=0;i<10;i++){const ph=(a*1.6+i/10)%1,x=f.x+Math.sin(i*2.4)*R*.7,y=f.y-ph*h;ctx.fillRect(x-1.2,y-1.2,2.4,2.4);}};

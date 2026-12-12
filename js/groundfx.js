@@ -53,6 +53,7 @@ FXK.gfStones=(f,a)=>{const R=f.r||40,n=7,rnd2=seeded(f.seed||921),al=a<.8?1:(1-a
   if(a>.45){const k=Math.min(1,(a-.45)/.15);ctx.strokeStyle=rgba('#ffe9b0',.75*al*k);ctx.lineWidth=2.5;ctx.beginPath();ctx.ellipse(f.x,f.y-26,R,R*.45,0,0,7);ctx.stroke();
     if(a<.7){ctx.fillStyle=rgba('#fff2c8',.35*(1-(a-.45)/.25));ctx.beginPath();ctx.ellipse(f.x,f.y-13,R,R*.45+13,0,0,7);ctx.fill();}}};
 function gfStoneWard(x,y){ /* v2.3.329: the ward's own stones rise (js/stoneward2.js); this big burst covered the hero, so only its sound is kept */
+  if(typeof FXK!=='undefined'&&FXK.swRise)fxF({k:'swRise',x,y,dur:.7}); // (v2.3.335) a see-through golden light rising as it is raised
   fxSnd(t0=>{for(let i=0;i<7;i++){const s=t0+i*.078;tone({f:90+i*9,f2:50,dur:.14,vol:(.38)*1.7,t:s});noise({ft:'lowpass',f:900,f2:300,dur:.12,vol:(.35)*1.7,t:s});}
     noise({ft:'lowpass',f:400,f2:700,dur:.55,vol:(.3)*1.7,t:t0});[523,659,784].forEach((f,i)=>tone({type:'triangle',f,dur:.8,vol:(.09)*1.7,t:t0+.6+i*.03,send:true}));});}
 

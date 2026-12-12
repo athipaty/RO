@@ -24,7 +24,7 @@ const JOBS = [
   ['tempestsage', { thunderlance: [['tsStrike'], ['chain', 'pillar']], meteor: [['tsMeteor'], ['meteor', 'quake', 'beam', 'killburst']], tempest: [['tsStorm'], ['vortex', 'chain', 'nova', 'bolt']], timestop: [['tsClock'], ['rune', 'flare']] }],
   ['voidcaller', { lifedrain: [['vcRibbon'], ['streak', 'motes']], voidrift: [['vcTear'], ['vortex', 'rune', 'nova']] }],
   ['deadeye', { headshot: [['deSight', 'dePin'], ['reticle', 'streak', 'critburst']], arrowstorm: [['deRain'], ['meteor', 'rune', 'arrowfall']], horizonshot: [['deSun', 'deFlare'], ['reticle', 'streak', 'critburst']] }],
-  ['arcanist', { stoneward: [['flare', 'ring'], ['icicles', 'gfStones']], emberwall: [['gfEmbers'], ['flare', 'motes', 'ring']] }],
+  ['arcanist', { stoneward: [['swRise'], ['icicles', 'gfStones']], emberwall: [['gfEmbers'], ['flare', 'motes', 'ring']] }],
   ['ranger', { thornsnare: [['gfThorns'], ['icicles', 'ring']] }],
   ['cleric', { haven: [['gfHaven'], ['rune', 'motes', 'ring']], purify: [['gfWash'], ['motes', 'ring', 'heal']] }],
   ['forgemaster', { moltencore: [['fmCore'], ['quake', 'icicles', 'halo']], meteorhammer: [['fmHammer'], ['streak', 'flare', 'quake']], worldrune: [['fmRune'], ['rune', 'quake']] }],
