@@ -16,6 +16,19 @@ const HERO2_DRESS={
   arcanist:{pant:'#3a2a48',boot:'#3a2a40',trim:'#e8c25a',belt:'#e8c25a'},
   ranger:{pant:'#5a4a30',boot:'#5a3a22',trim:'#8a5a2b',belt:'#6b4423'},
   cleric:{pant:'#7a6a50',boot:'#7a6a50',trim:'#e8c25a',belt:'#c8a050'}};
+/* (v2.3.314) how each job family's outfit moves while walking: sk the side-to-side sway of the hem, lag how far it trails the
+   step (cloth follows the legs a beat late, heavy robes later), drag how much it streams back, tw a small twist of the
+   body with each step, lift a slight bounce of the hem. Novice: a light tunic flip. Warden: stiff armour that only
+   swings a little and turns with the heavy stomp. Arcanist: long robes that swish wide and late. Ranger: a quick coat
+   flick. Cleric: a heavy vestment that sways slowly and late. */
+const HERO2_CLOTH={
+  npc:{sk:.04,lag:.6,drag:.01,tw:.012,lift:0},
+  novice:{sk:.075,lag:.6,drag:.015,tw:.016,lift:.012},
+  warden:{sk:.03,lag:.35,drag:.008,tw:.026,lift:0},
+  arcanist:{sk:.1,lag:1.1,drag:.03,tw:.01,lift:.018},
+  ranger:{sk:.08,lag:.7,drag:.025,tw:.022,lift:.01},
+  cleric:{sk:.085,lag:1.3,drag:.02,tw:.008,lift:.012},
+  shade:{sk:.07,lag:.8,drag:.03,tw:.02,lift:.01}};
 const HERO2_SCARF={novice:'#c8402a',cleric:'#e8c25a',shade:'#8a1a2a'};
 function hero2Shade(hex,a){if(typeof mlShade==='function')return mlShade(hex,a);return hex;}
 // the Warden's full outfit (v1.22 preview): big shoulder guards, a crest, a long tabard, gauntlets and greaves
@@ -227,6 +240,10 @@ function drawHuman2(x,y,body,hair,face,walk,opt={}){
   arm(backArm);
   // ---- torso: shoulders, waist and hips (robes flare down to the boots) ----
   ctx.save();if(bw!==1){ctx.translate(x,0);ctx.scale(bw,1);ctx.translate(-x,0);}
+  /* (v2.3.314, user request) the clothes move with the walk: the whole outfit below the shoulders sways from step to step
+     a beat behind the legs and drags back a little, each job family its own way (HERO2_CLOTH) */
+  if(walk&&!opt.sit&&!opt.ride){const C=HERO2_CLOTH[opt.outfit]||HERO2_CLOTH[out]||HERO2_CLOTH.npc,ph=walk*12,sw=Math.sin(ph-C.lag),ay=by-15;
+    ctx.translate(x,ay);ctx.transform(1,0,C.sk*sw-f*C.drag,1+C.lift*Math.abs(Math.sin(ph-C.lag*.5)),0,0);ctx.rotate(C.tw*Math.sin(ph));ctx.translate(-x,-ay);}
   ctx.lineWidth=1.5;ctx.strokeStyle=OL;ctx.fillStyle=top;
   ctx.beginPath();ctx.moveTo(x-6,by-15.5);ctx.quadraticCurveTo(x-9.8,by-15,x-9.4,by-11);
   if(robe){ctx.lineTo(x-7.4,by-3);ctx.lineTo(x-10.5,y-2.5);ctx.quadraticCurveTo(x,y+.5,x+10.5,y-2.5);ctx.lineTo(x+7.4,by-3);}
