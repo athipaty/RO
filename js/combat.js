@@ -321,6 +321,7 @@ function update(dt){if(BZONES.length)bossZoneTick();
   P.atkT-=dt;
   // follow path
   if(P.casting)P.path=[]; // (v2.3.332) nothing walks you while a spell charges (auto-hunt, a queued chase...)
+  if(P.path.length){P._goal=P.path[P.path.length-1];P._goalT=now;} // (v2.3.339) where this walk is headed: a portal only takes you when you meant to go there
   if(P.path.length&&!held){const w=P.path[0];const dx=w.x-P.x,dy=w.y-P.y,d=Math.hypot(dx,dy),st=S.speed*dt;
     // (v1.60.2) a blocked step (a bank's corner, a tree) no longer freezes you or drops the walk: after a moment the way
     // is worked out again from where you stand, toward the same place; only if that fails too do you stop
@@ -336,7 +337,14 @@ function update(dt){if(BZONES.length)bossZoneTick();
   // npc
   if(P.npcGoal){if(dist(P,P.npcGoal)<48){P.path=[];openNpc(P.npcGoal);P.npcGoal=null;}else if(!P.path.length)P.npcGoal=null;}
   // portals
-  if(now>(P.portalLock||0))for(const pt of Z.portals)if(Math.hypot(P.x-pt.x,P.y-pt.y)<22){const from=zoneId;enterZone(pt.to,from);save();break;}
+  /* (v2.3.339, user report: "my character suddenly changed map") a portal used to take you whenever you came within
+     22px of it, however you got there: a chase after a monster, auto-hunt going for loot, or a monster knocking you back
+     could carry you through by accident. Now it does not take you while you chase or fight a monster (unless you steer
+     into it with the stick or keys), nor when the walk you are on is headed somewhere else; walking into it with the
+     stick or keys, a walk that ends at it (a tap on it, following your party leader) or simply standing on it still do */
+  if(now>(P.portalLock||0))for(const pt of Z.portals)if(Math.hypot(P.x-pt.x,P.y-pt.y)<22){
+    const g=P._goal&&now-(P._goalT||0)<.4?P._goal:null,fighting=P.target&&!P.target.dead&&!P.target.dying&&!P.assist;
+    if(!stickWalk&&(g?Math.hypot(g.x-pt.x,g.y-pt.y)>=44||fighting:fighting))continue;const from=zoneId;enterZone(pt.to,from);save();break;}
   // mobs
   mobsTick(dt);
   // projectiles
