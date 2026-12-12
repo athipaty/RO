@@ -3,9 +3,10 @@
    Shield Charge is left as it was. The other two keep their own effect (js/bulwarkfx.js) and gain weight around it:
    - Iron Body: steel shards fly in from all round and lock onto the hero under a silver dome of light with a hex
      pattern; the stomp cracks the ground in a ring and blows dust out; while it lasts, a steel sheen sweeps over the
-     hero now and then and a faint steel ring shines at the feet.
+     hero now and then, three steel plates orbit the hero and a ring of hex links turns at the feet.
    - War Cry: a red pulse at the edges of the screen, red-gold flames rise round the hero, the roar cracks the ground
      and blows a heavy shockwave out, and a red line flicks from each monster it turns back to the hero.
+     While it lasts (30 s): a pulsing red-gold glow and low flames behind the hero, embers rising and a burning ring at the feet.
    Original drawings and sounds, made for Sigilheart. No canvas filters (they stall the frame). */
 function bw2Shake(t){if(typeof shakeUntil!=='undefined')shakeUntil=Math.max(shakeUntil,now+t);}
 function bw2Flash(col,al){if(typeof ts2Flash==='function')ts2Flash(col,al);}
@@ -32,11 +33,33 @@ function bw2Cracks(x,y,R,k,seed,col,w){const r=seeded(seed);ctx.strokeStyle=col;
   if(a<.15)bw2Flash('#eef2ff',.2*(1-a/.15));_st(f,a);};}
 {const _ib=buIronBody;buIronBody=function(){const r=_ib.apply(this,arguments);setTimeout(()=>bw2Shake(.22),620);
   fxSnd(t0=>{for(let i=0;i<8;i++)noise({ft:'bandpass',f:4000-i*200,dur:.04,vol:.1,q:4,t:t0+.05+i*.06});tone({f:48,f2:24,dur:.6,vol:.6,t:t0+.62});noise({ft:'lowpass',f:900,f2:100,dur:.6,vol:.4,t:t0+.62});});return r;};}
-// while it lasts: a steel sheen now and then, a faint steel ring at the feet
-{const _dp=drawPlayer;drawPlayer=function(p){const r=_dp.apply(this,arguments);try{if(p===P&&!P.dead&&P.buffs&&P.buffs.ironbody&&P.buffs.ironbody.until>now){
-    ctx.strokeStyle=`rgba(210,222,240,${.35+.15*Math.sin(now*3)})`;ctx.lineWidth=1.6;ctx.beginPath();ctx.ellipse(P.x,P.y,20,8,0,0,7);ctx.stroke();
-    const ph=(now%2.6)/2.6;if(ph<.25){const s=ph/.25,x=P.x-16+s*32;const g=ctx.createLinearGradient(x-6,0,x+6,0);g.addColorStop(0,'rgba(255,255,255,0)');g.addColorStop(.5,'rgba(255,255,255,.55)');g.addColorStop(1,'rgba(255,255,255,0)');
-      ctx.fillStyle=g;ctx.fillRect(x-6,P.y-48,12,46);}}}catch(e){}return r;};}
+// while the buffs last (Iron Body 60 s, War Cry 30 s) the hero shows them: drawn behind and in front of the hero
+const bw2On=k=>P&&!P.dead&&P.buffs&&P.buffs[k]&&P.buffs[k].until>now;
+const bw2Fade=k=>{const b=P.buffs[k],left=b.until-now;return Math.min(1,left/1.5);}; // fades out in the last 1.5 s
+function bw2Plate(x,y,s,al,tilt){ctx.save();ctx.translate(x,y);ctx.scale(Math.abs(Math.cos(tilt))*.7+.3,1);ctx.beginPath();for(let i=0;i<6;i++){const an=i*1.047+.52;ctx.lineTo(Math.cos(an)*s,Math.sin(an)*s);}ctx.closePath();
+  ctx.fillStyle=`rgba(214,224,240,${.85*al})`;ctx.strokeStyle=`rgba(90,100,120,${al})`;ctx.lineWidth=1;ctx.fill();ctx.stroke();ctx.fillStyle=`rgba(255,255,255,${.7*al})`;ctx.fillRect(-s*.35,-s*.55,s*.3,s*.5);ctx.restore();}
+function bw2Buffs(front){const x=P.x,y=P.y;
+  if(bw2On('warcry')){const al=bw2Fade('warcry'),pu=.5+.5*Math.sin(now*5);
+    if(!front){// a pulsing red-gold glow on the ground and low flames behind the hero
+      ctx.save();ctx.translate(x,y);ctx.scale(1,.42);const g=ctx.createRadialGradient(0,0,4,0,0,34);g.addColorStop(0,`rgba(255,120,40,${(.5+.2*pu)*al})`);g.addColorStop(1,'rgba(255,60,20,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(0,0,34,0,7);ctx.fill();ctx.restore();
+      // a red-gold glow behind the body, so the hero stands out lit by rage
+      {const g2=ctx.createRadialGradient(x,y-24,4,x,y-24,32);g2.addColorStop(0,`rgba(255,150,60,${(.38+.12*pu)*al})`);g2.addColorStop(1,'rgba(255,60,20,0)');ctx.fillStyle=g2;ctx.beginPath();ctx.arc(x,y-24,32,0,7);ctx.fill();}
+      for(let i=0;i<7;i++){const an=Math.PI+i/6*Math.PI,fx0=x+Math.cos(an)*19,fy=y+Math.sin(an)*7,h=(26+9*Math.sin(now*7+i*1.9))*al;
+        ctx.fillStyle=i%2?`rgba(255,80,30,${.75*al})`:`rgba(255,190,70,${.8*al})`;ctx.beginPath();ctx.moveTo(fx0-4.5,fy);ctx.quadraticCurveTo(fx0-2,fy-h*.6,fx0+Math.sin(now*8+i)*2.5,fy-h);ctx.quadraticCurveTo(fx0+2,fy-h*.6,fx0+4.5,fy);ctx.fill();}}
+    else{// embers rising off the hero and a thin burning ring at the feet
+      for(let i=0;i<12;i++){const ph=(now*.8+i/12)%1,ex=x+Math.sin(i*2.3+now*1.5)*17*(1-ph*.3),ey=y-4-ph*60;ctx.fillStyle=`rgba(255,${170+((i*40)%85)},70,${(1-ph)*al})`;ctx.beginPath();ctx.arc(ex,ey,2.2+(i%3)*.7,0,7);ctx.fill();}
+      ctx.strokeStyle=`rgba(255,110,50,${(.7+.3*pu)*al})`;ctx.lineWidth=2.4;ctx.beginPath();ctx.ellipse(x,y,22+pu*2,9+pu,0,0,7);ctx.stroke();}}
+  if(bw2On('ironbody')){const al=bw2Fade('ironbody');
+    // three steel plates orbit the hero at chest height: the back half behind the hero, the front half in front
+    for(let i=0;i<3;i++){const an=now*1.6+i*2.094,sn=Math.sin(an);if((sn>0)!==front)continue;bw2Plate(x+Math.cos(an)*25,y-26+sn*7,6.5,al*(front?1:.75),an);}
+    if(!front){// a cool silver glow behind the body
+      const g=ctx.createRadialGradient(x,y-24,4,x,y-24,32);g.addColorStop(0,`rgba(225,235,255,${.4*al})`);g.addColorStop(1,'rgba(180,200,240,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y-24,32,0,7);ctx.fill();}
+    if(front){// a turning ring of hex links at the feet
+      for(let i=0;i<12;i++){const an=now*.8+i*.5236;ctx.fillStyle=`rgba(225,235,252,${(.7+.3*Math.sin(now*3+i))*al})`;ctx.strokeStyle=`rgba(90,100,125,${.8*al})`;ctx.lineWidth=.8;ctx.beginPath();const px=x+Math.cos(an)*24,py=y+Math.sin(an)*9.5;for(let j=0;j<6;j++){const b=j*1.047;ctx.lineTo(px+Math.cos(b)*3.2,py+Math.sin(b)*1.9);}ctx.closePath();ctx.fill();ctx.stroke();}
+      // a strong steel sheen sweeping over the hero now and then
+      const ph=(now%2.2)/2.2;if(ph<.3){const s=ph/.3,sx=x-18+s*36;const g=ctx.createLinearGradient(sx-7,0,sx+7,0);g.addColorStop(0,'rgba(255,255,255,0)');g.addColorStop(.5,`rgba(240,246,255,${.8*al})`);g.addColorStop(1,'rgba(255,255,255,0)');
+        ctx.fillStyle=g;ctx.beginPath();ctx.ellipse(sx,y-24,7,24,0,0,7);ctx.fill();}}}}
+{const _dp=drawPlayer;drawPlayer=function(p){const me=p===P&&P&&!P.dead;if(me)try{bw2Buffs(false);}catch(e){}const r=_dp.apply(this,arguments);if(me)try{bw2Buffs(true);}catch(e){}return r;};}
 
 // ---------------- War Cry ----------------
 {const _ro=FXK.buRoar;FXK.buRoar=(f,a)=>{const al=a<.1?a/.1:a>.7?(1-a)/.3:1;
