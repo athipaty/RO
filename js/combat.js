@@ -199,7 +199,7 @@ function castTime(id){const c=CAST[id];if(!c)return 0;const t=c*(1-castCut())*(1
 function beginCast(id,l,cost,fn){const ct=castTime(id);if(!ct)return castNow(id,l,cost,fn);
   P.casting={id,l,cost,fn,t0:now,dur:ct,tgt:P.target};P.queued=null;P.sitting=false;P.path=[];sfx('cast');}
 function castTick(){const c=P.casting;if(!c)return;
-  if(P.moving){P.casting=null;floatT(P.x,P.y-44,'Cast cancelled','#aab4c4',12);return;}
+  if(P.moving){P.casting=null;return;} // (v2.3.324, user request) no "Cast cancelled" text: too noisy; the cast bar simply goes
   if(SKILLS[c.id].kind==='target'&&(!c.tgt||c.tgt.dead)){P.casting=null;return;}
   if(now>=c.t0+c.dur){P.casting=null;if(P.sp<c.cost){floatT(P.x,P.y-30,'Not enough SP','#7ab0f0',13);return;}castNow(c.id,c.l,c.cost,c.fn);}}
 function interruptCast(){if(P.casting){P.casting=null;floatT(P.x,P.y-44,'Interrupted!','#ff9a6a',13);}}
