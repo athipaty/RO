@@ -608,7 +608,7 @@ function drawPlayerBody(P,wid){
     if(w.wt==='bow')W.bow=bowPhase(P);
     // held low at the side, tilted forward. Ranged: a small lift. Melee: raised over the shoulder, a fast arc down, then back.
     let ang=sw?(sw<.3?.6-sw/.3*.7:-.1+(sw-.3)/.7*1.9):.6,lift=0;
-    let castUp=0;if(P.casting&&!sw){ang=.08;castUp=9;}
+    let castUp=0;if(P.casting&&!sw){const fm=typeof baseOf==='function'?baseOf(P.cls):P.cls;ang=fm==='cleric'?-.05:.08;castUp=fm==='arcanist'?17:fm==='cleric'?24:9;castUp+=Math.sin(now*9)*1.2;} // (v2.3.318) the staff hand held high while casting
     if(!ranged&&p>=0){if(p<.3){const k=ease3(p/.3);ang=.6-1.6*k;lift=k;}else if(p<.55){const k=easeOut((p-.3)/.25);ang=-1+3.15*k;lift=1-k;}else{const k=ease3(Math.min(1,(p-.55)/.7));ang=2.15-1.55*k;}}
     const hp=p>=0&&W.bow<0&&typeof hitPose==='function'?hitPose(P,p,w):null;let reach=0;if(hp){ang=hp.ang;lift=hp.lift;reach=hp.reach||0;}
     W.behind=W.bow<0&&(!ranged||w.wt==='wand')&&p>=0&&ang<.15&&lift>.15;

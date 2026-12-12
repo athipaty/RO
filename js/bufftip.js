@@ -40,6 +40,15 @@ function btObstacles(){const out=[],vw=innerWidth,vh=innerHeight;
     // the HUD and the controls matter most: covering them counts six times
     const key=el.closest('#hud,#minibox,.actPad,#hotbar,#hotrows,#partyBox,#chatBox,#log,#goalChip,#atk,#joy,.joy');
     out.push({left:r.left,top:r.top,right:r.right,bottom:r.bottom,w:key?6:1});}return out;}
+// put a card at whichever of the candidate spots covers the least (HUD and controls count most), fully on screen
+function popPlace(c,a,cands,avoidHero){const m=8,vw=innerWidth,vh=innerHeight,cw=c.offsetWidth,ch=c.offsetHeight;
+  const clampX=x=>Math.max(m,Math.min(vw-cw-m,x)),clampY=y=>Math.max(m,Math.min(vh-ch-m,y));
+  const obs=btObstacles();if(avoidHero)obs.push({left:vw/2-34,top:vh/2-78,right:vw/2+34,bottom:vh/2+14,w:2});
+  let best=null,bs=1e18;cands.forEach(([x0,y0],k)=>{const x=clampX(x0),y=clampY(y0);let s=0;
+    for(const r of obs){const ox=Math.max(0,Math.min(x+cw,r.right)-Math.max(x,r.left)),oy=Math.max(0,Math.min(y+ch,r.bottom)-Math.max(y,r.top));s+=ox*oy*r.w;}
+    const ox=Math.max(0,Math.min(x+cw,a.right)-Math.max(x,a.left)),oy=Math.max(0,Math.min(y+ch,a.bottom)-Math.max(y,a.top));s+=ox*oy*50+k*40;
+    if(s<bs){bs=s;best=[x,y];}});
+  if(best){c.style.left=Math.round(best[0])+'px';c.style.top=Math.round(best[1])+'px';}}
 function btPlace(c,anchor){const m=8,vw=innerWidth,vh=innerHeight,cw=c.offsetWidth,ch=c.offsetHeight,a=anchor.getBoundingClientRect();
   const row=document.getElementById('buffs'),box=(row&&row.closest('#hud'))||row,h=box?box.getBoundingClientRect():a;
   const clampX=x=>Math.max(m,Math.min(vw-cw-m,x)),clampY=y=>Math.max(m,Math.min(vh-ch-m,y));
@@ -72,7 +81,7 @@ addEventListener('resize',()=>{if(BTIP.id&&BTIP.el&&document.body.contains(BTIP.
 setInterval(()=>{if(!BTIP.id)return;const el=document.querySelector(`#buffs .buff[data-buff="${CSS.escape(BTIP.id)}"]`);if(!el){btHide();return;}if(el!==BTIP.el){BTIP.el=el;el.classList.add('open');}},300);
 (()=>{const st=document.createElement('style');st.textContent=`
 #buffCard{position:fixed;z-index:85;width:max-content;max-width:min(270px,calc(100vw - 16px));padding:10px 12px 10px;border-radius:12px;
-  background:rgba(16,20,34,.97);border:1px solid rgba(232,194,90,.55);box-shadow:0 6px 22px rgba(0,0,0,.55);color:#f1ead8;font-size:13px;line-height:1.38}
+  background:var(--panel,rgba(14,18,26,.84));backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);border:1px solid rgba(232,194,90,.5);box-shadow:0 6px 22px rgba(0,0,0,.55);color:#f1ead8;font-size:13px;line-height:1.38}
 #buffCard[hidden]{display:none}
 #buffCard .hih{display:flex;gap:9px;align-items:center;margin:0 30px 6px 0}#buffCard .hih img,#buffCard .btg{width:32px;height:32px;flex:0 0 32px;border-radius:6px}
 #buffCard .btg{display:flex;align-items:center;justify-content:center;background:#10141b;border:1px solid var(--ac,#e8c25a);color:var(--ac,#ffe7a0);font-size:17px}
@@ -84,3 +93,12 @@ setInterval(()=>{if(!BTIP.id)return;const el=document.querySelector(`#buffs .buf
 #buffCard .hix{position:absolute;top:7px;right:7px;width:28px;height:28px;border-radius:50%;border:1px solid rgba(232,194,90,.5);background:rgba(255,255,255,.06);color:#f1ead8;font-size:13px;line-height:1;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
 #buffs .buff.open{outline:2px solid #ffe08a;outline-offset:1px}
 body.touchui #buffCard{font-size:13.5px}`;document.head.appendChild(st);})();
+
+// (v2.3.318, user request) every small pop-up card has the same see-through panel look and keeps clear of the HUD:
+// the hotbar's hold / hover card is placed the same way as the buff card
+(()=>{const st=document.createElement('style');st.textContent=`#hotInfo:not(.big){background:var(--panel,rgba(14,18,26,.84));backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+#hotInfo.big{background:rgba(14,18,26,.9)}`;document.head.appendChild(st);})();
+if(typeof hiShow==='function'){const _hiS=hiShow;hiShow=function(el,big){const r=_hiS.apply(this,arguments);try{if(r&&!big){const c=document.getElementById('hotInfo'),a=el.getBoundingClientRect(),cw=c.offsetWidth,ch=c.offsetHeight;
+  const cs=[[a.left+a.width/2-cw/2,a.top-ch-10],[a.left+a.width/2-cw/2,a.bottom+10],[a.right+10,a.top+a.height/2-ch/2],[a.left-cw-10,a.top+a.height/2-ch/2]];
+  for(let k=1;k<=5;k++){const y=a.top-ch-10-k*48;cs.push([a.left+a.width/2-cw/2,y],[a.left-cw/2,y],[a.right-cw/2,y],[innerWidth/2-cw/2,y]);} // further up, past the button clusters
+  popPlace(c,a,cs,true);}}catch(e){}return r;};}

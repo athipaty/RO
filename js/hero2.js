@@ -206,7 +206,10 @@ function drawHuman2(x,y,body,hair,face,walk,opt={}){
     for(const k of [-1,1]){ctx.beginPath();ctx.ellipse(x+k*7,y-2.5,6.5,3.6,k*.18,0,7);fs();}
     ctx.fillStyle=SHO?SHO.col:D.boot;for(const k of [-1,1]){ctx.beginPath();ctx.ellipse(x+k*2.5,y,3.4,2.4,0,0,7);fs();}}
   // ---- arms: shoulder to hand, swinging against the legs; up while casting; on the knees when sitting ----
-  const hand=k=>{if(opt.hands){const h=opt.hands[k===f?0:1];return [x+f*h[0],by+h[1]];}if(opt.ride)return [x+f*(9+(k===f?1.5:-1))*bw,y-10];if(opt.sit)return [x+k*10*bw,y-4];if(opt.cast)return [x+k*11.5*bw,by-17+Math.sin(now*9+k)*1.2];
+  const hand=k=>{if(opt.hands){const h=opt.hands[k===f?0:1];return [x+f*h[0],by+h[1]];}if(opt.ride)return [x+f*(9+(k===f?1.5:-1))*bw,y-10];if(opt.sit)return [x+k*10*bw,y-4];if(opt.cast){const fam=opt.outfit,wb=Math.sin(now*9+k)*1.2; /* (v2.3.318) casting poses: the mage lifts the staff hand high and the free hand open; the cleric raises both hands */
+      if(fam==='arcanist')return k===f?[x+f*11*bw,by-20+wb]:[x-f*15*bw,by-21+Math.sin(now*5)*1.5];
+      if(fam==='cleric')return [x+k*13*bw,by-23+wb];
+      return [x+k*11.5*bw,by-17+wb];}
     return [x+k*9.6*bw-k*wk*f*0+(walk?-k*wk*2.6*G.arm:0),by-3+(walk?Math.abs(wk)*-.6:0)+br*.3];};
   const sleeve=AK?(AK.sleeve==='skin'?L.skin:AK.sleeve):BERS?L.skin:WV?(WV.sleeve==='skin'?L.skin:WV.sleeve):out==='warden'?'#c9d0da':out==='cleric'?'#f4efe2':top;
   const arm=k=>{const sx=x+k*8*bw,sy=by-12,[hx,hy2]=hand(k);
