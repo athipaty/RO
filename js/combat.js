@@ -197,7 +197,7 @@ const CAST_INSTANT=.1;
 function castCut(){return Math.min(.999,softCap(Math.max(0,S.dex)/1.2,75,100)/100);}
 function castTime(id){const c=CAST[id];if(!c)return 0;const t=c*(1-castCut())*(1-(S.cast||0)/100);return t<CAST_INSTANT?0:t;}
 function beginCast(id,l,cost,fn){const ct=castTime(id);if(!ct)return castNow(id,l,cost,fn);
-  P.casting={id,l,cost,fn,t0:now,dur:ct,tgt:P.target};P.queued=null;P.sitting=false;P.path=[];sfx('cast');}
+  P.casting={id,l,cost,fn,t0:now,dur:ct,tgt:P.target};P.castGrip=true;P.moving=false;P.queued=null;P.sitting=false;P.path=[];sfx('cast');}
 function castTick(){const c=P.casting;if(!c)return;
   if(P.moving){P.casting=null;return;} // (v2.3.324, user request) no "Cast cancelled" text: too noisy; the cast bar simply goes
   if(SKILLS[c.id].kind==='target'&&(!c.tgt||c.tgt.dead)){P.casting=null;return;}
@@ -290,6 +290,9 @@ function update(dt){if(BZONES.length)bossZoneTick();
   let kx=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0), ky=(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0), ks=1;
   // phone joystick: an analogue direction on screen; a light push walks slower
   if(typeof JOY!=='undefined'&&JOY.on){const m=Math.hypot(JOY.x,JOY.y);if(m>.2){kx=JOY.x;ky=JOY.y;ks=clamp((m-.2)/.6,.45,1);}else{kx=ky=0;}}
+  /* (v2.3.331, user request) starting a cast while walking with the stick or keys stops you and casts: the push that was
+     already held is ignored until you let go (or the cast ends); pushing again, or tapping somewhere to walk, cancels it */
+  if(P.castGrip){if(!kx&&!ky)P.castGrip=false;else if(P.casting){kx=ky=0;}else P.castGrip=false;}
   P.moving=false;
   /* (v1.49.6) walking with the stick (or WASD) keeps a target that is within reach, so you can press Attack with the
      other thumb and hit while you move. A target out of reach is dropped as before, so walking away never makes the

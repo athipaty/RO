@@ -384,7 +384,7 @@ window.addEventListener('keydown',ev=>{
   if(/^f[1-9]$/.test(k)){ev.preventDefault();const i=+k.slice(1)-1;if(i<8)pressSlot(i);return;}
   if(k==='f12'){ev.preventDefault();$('#hotbar').hidden=!$('#hotbar').hidden;return;}
   if(k==='insert'){ev.preventDefault();if(!P.dead){P.sitting=!P.sitting;P.path=[];P.target=null;}return;}
-  if(['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright'].includes(k)){ev.preventDefault();if(npcBusy()){busyHint();return;}keys[k]=true;return;}
+  if(['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright'].includes(k)){ev.preventDefault();if(npcBusy()){busyHint();return;}if(!ev.repeat&&P&&P.castGrip)P.castGrip=false; /* a fresh press cancels a cast started while walking (v2.3.331) */keys[k]=true;return;}
   if(k==='enter'){ev.preventDefault();openChat();return;}
   if(k==='e'){togglePanel('emote');return;}
   if(ev.shiftKey&&/^Digit[1-4]$/.test(ev.code)){ev.preventDefault();lowerSlot(+ev.code.slice(5)-1);return;}
