@@ -207,7 +207,7 @@ function drawHuman2(x,y,body,hair,face,walk,opt={}){
     ctx.fillStyle=SHO?SHO.col:D.boot;for(const k of [-1,1]){ctx.beginPath();ctx.ellipse(x+k*2.5,y,3.4,2.4,0,0,7);fs();}}
   // ---- arms: shoulder to hand, swinging against the legs; up while casting; on the knees when sitting ----
   const hand=k=>{if(opt.hands){const h=opt.hands[k===f?0:1];return [x+f*h[0],by+h[1]];}if(opt.ride)return [x+f*(9+(k===f?1.5:-1))*bw,y-10];if(opt.sit)return [x+k*10*bw,y-4];if(opt.cast){const fam=opt.outfit,wb=Math.sin(now*9+k)*1.2; /* (v2.3.318) casting poses: the mage lifts the staff hand high and the free hand open; the cleric raises both hands */
-      if(fam==='arcanist')return k===f?[x+f*11*bw,by-20+wb]:[x-f*15*bw,by-21+Math.sin(now*5)*1.5];
+      if(fam==='arcanist'){const rl=opt.rel||0;return k===f?(rl?[x+f*(11+7*rl)*bw,by-20+6*rl]:[x+f*11*bw,by-20+wb]):[x-f*15*bw,by-21+Math.sin(now*5)*1.5+(rl?8*rl:0)];}
       if(fam==='cleric')return [x+k*13*bw,by-23+wb];
       return [x+k*11.5*bw,by-17+wb];}
     return [x+k*9.6*bw-k*wk*f*0+(walk?-k*wk*2.6*G.arm:0),by-3+(walk?Math.abs(wk)*-.6:0)+br*.3];};
@@ -239,7 +239,9 @@ function drawHuman2(x,y,body,hair,face,walk,opt={}){
     ctx.lineWidth=1.5;ctx.strokeStyle=OL;ctx.fillStyle=AK&&AK.handc?AK.handc:SW&&WV.glove?WV.glove:L.skin;ctx.beginPath();ctx.arc(hx,hy2,2.7,0,7);fs();};
   /* the arm on the side the hero faces is behind the body, the other in front (casting, sitting, start-screen stances
      and the back view keep the old order) */
-  const leadBehind=!opt.sit&&!opt.cast&&!opt.hands&&!bk,backArm=leadBehind?f:-f;
+  /* (v2.3.319, user request) casting is done with the RIGHT hand, like most people: seen from the front the right arm is on
+     the screen's left, so facing right the staff arm comes in front, facing left it is the far arm behind the body */
+  const leadBehind=!opt.sit&&!opt.cast&&!opt.hands&&!bk,backArm=leadBehind?f:(opt.cast&&!bk&&!opt.hands?-1:-f);
   arm(backArm);
   // ---- torso: shoulders, waist and hips (robes flare down to the boots) ----
   ctx.save();if(bw!==1){ctx.translate(x,0);ctx.scale(bw,1);ctx.translate(-x,0);}

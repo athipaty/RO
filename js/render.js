@@ -608,13 +608,16 @@ function drawPlayerBody(P,wid){
     if(w.wt==='bow')W.bow=bowPhase(P);
     // held low at the side, tilted forward. Ranged: a small lift. Melee: raised over the shoulder, a fast arc down, then back.
     let ang=sw?(sw<.3?.6-sw/.3*.7:-.1+(sw-.3)/.7*1.9):.6,lift=0;
-    let castUp=0;if(P.casting&&!sw){const fm=typeof baseOf==='function'?baseOf(P.cls):P.cls;ang=fm==='cleric'?-.05:.08;castUp=fm==='arcanist'?17:fm==='cleric'?24:9;castUp+=Math.sin(now*9)*1.2;} // (v2.3.318) the staff hand held high while casting
+    let castUp=0;const relK=!P.casting&&!sw&&P._rel&&now-P._rel.t<.32?1-(now-P._rel.t)/.32:0; /* (v2.3.319) the staff thrusts at the target as the spell flies */
+    if(relK>0){ang=.55+.35*(1-relK);castUp=6+10*relK;lift=-.45*relK;}
+    if(P.casting&&!sw){const fm=typeof baseOf==='function'?baseOf(P.cls):P.cls;ang=fm==='cleric'?-.05:.08;castUp=fm==='arcanist'?17:fm==='cleric'?24:9;castUp+=Math.sin(now*9)*1.2;} // (v2.3.318) the staff hand held high while casting
     if(!ranged&&p>=0){if(p<.3){const k=ease3(p/.3);ang=.6-1.6*k;lift=k;}else if(p<.55){const k=easeOut((p-.3)/.25);ang=-1+3.15*k;lift=1-k;}else{const k=ease3(Math.min(1,(p-.55)/.7));ang=2.15-1.55*k;}}
     const hp=p>=0&&W.bow<0&&typeof hitPose==='function'?hitPose(P,p,w):null;let reach=0;if(hp){ang=hp.ang;lift=hp.lift;reach=hp.reach||0;}
     W.behind=W.bow<0&&(!ranged||w.wt==='wand')&&p>=0&&ang<.15&&lift>.15;
     // standing or walking (not attacking, casting or seen from behind) the weapon is in the hand on the side the hero
     // faces, which is behind the body, so the weapon is too; it comes out in front when the hero attacks
-    if(p<0&&W.bow<0&&!P.casting&&!P.back&&!P.sitting&&w.wt!=='bow')W.behind=true; // (v1.69.0) a resting bow is held in front, across the body
+    if(p<0&&W.bow<0&&!P.casting&&!P.back&&!P.sitting&&w.wt!=='bow')W.behind=true;
+    if((P.casting||relK>0)&&!P.back&&(P.face||1)<0&&W.bow<0)W.behind=true; // (v2.3.319) casters cast with the RIGHT hand: facing left it is the far hand, behind the body // (v1.69.0) a resting bow is held in front, across the body
     // while walking (not attacking or casting) the weapon follows the front hand's swing; the classic art moves the
     // front hand +face*sin, the new art (hero2.js) -face*sin
     const ws=P.moving&&p<0&&!P.casting&&!P.sitting?Math.sin(gaitWalk(P)*12)*2.6*walkGait(P.cls).arm*(typeof HERO2_ON!=='undefined'&&HERO2_ON?-1:1):0;
@@ -642,7 +645,7 @@ function drawPlayerBody(P,wid){
   const SP=P.sitting&&!P._rider&&typeof sitPoseOf==='function'?sitPoseOf(P.cls):null;
   // (v1.69.0) shooting: the front hand on the grip, the back hand on the drawn string (hand offsets are x+face*dx, by+dy)
   let BOWH=null;if(w&&w.wt==='bow'&&W.bow>=0&&!SP&&!P._rider){const bY=P.y-9,g=bowShotGeo(P,bY,W.bow),f=P.face||1;BOWH=[[(g.grip[0]-P.x)*f-1,g.grip[1]-bY+2],[(g.str[0]-P.x)*f,g.str[1]-bY+2]];}
-  const by=drawHuman(P.x,P.y,c.col,c.hair,P.face,P.moving?gaitWalk(P):0,{gait:typeof walkGait==='function'?walkGait(P.cls):null,...(SP?{sitPose:SP,hands:SP.hands}:{}),sit:P.sitting,ride:!!P._rider,cast:!!P.casting&&!BOWH,...(BOWH?{hands:BOWH}:{}),hat,fc,mo,shoes:P.shoes!==undefined?P.shoes:(P.eq&&P.eq.shoes?P.eq.shoes.id:null),look:lookOf(P.name,P.look),outfit:baseOf(P.cls),cls:P.cls,back:!!P.back,armor:P.armor!==undefined?P.armor:(P.eq&&P.eq.armor?P.eq.armor.id:null)});
+  const by=drawHuman(P.x,P.y,c.col,c.hair,P.face,P.moving?gaitWalk(P):0,{gait:typeof walkGait==='function'?walkGait(P.cls):null,...(SP?{sitPose:SP,hands:SP.hands}:{}),sit:P.sitting,ride:!!P._rider,cast:(!!P.casting||!!(P._rel&&now-P._rel.t<.32))&&!BOWH,rel:P._rel&&!P.casting&&now-P._rel.t<.32?1-(now-P._rel.t)/.32:0,...(BOWH?{hands:BOWH}:{}),hat,fc,mo,shoes:P.shoes!==undefined?P.shoes:(P.eq&&P.eq.shoes?P.eq.shoes.id:null),look:lookOf(P.name,P.look),outfit:baseOf(P.cls),cls:P.cls,back:!!P.back,armor:P.armor!==undefined?P.armor:(P.eq&&P.eq.armor?P.eq.armor.id:null)});
   drawJobMantle(c,P.x,P.y+(P.sitting?6:0),P.face,!!P.back);
   // the hand shield: with the new Warden outfits (js/hero2.js WARDEN_V2) only the Bulwark carries one; the Warden is a plain swordsman
   if(baseOf(P.cls)==='warden'&&(typeof WARDEN_V2==='undefined'||!WARDEN_V2||P.cls==='bulwark')){ctx.fillStyle='#9aa0aa';ctx.strokeStyle='#2a1c14';ctx.lineWidth=1.5;ctx.beginPath();ctx.roundRect(P.x-P.face*13-5,by-14,10,14,3);ctx.fill();ctx.stroke();ctx.fillStyle='#e8c25a';ctx.beginPath();ctx.arc(P.x-P.face*13,by-7,2,0,7);ctx.fill();}

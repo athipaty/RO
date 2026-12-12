@@ -12,7 +12,12 @@ const CASTP=new Map(); // other heroes: when their current cast started (by name
 function castProgress(p){if(p===P&&P.casting&&P.casting.dur)return Math.max(0,Math.min(1,(now-P.casting.t0)/P.casting.dur));
   const key=p.name||'';let st=CASTP.get(key);if(!st||st.id!==p.casting){st={id:p.casting,t0:now};CASTP.set(key,st);if(CASTP.size>200)CASTP.clear();}
   return Math.min(1,(now-st.t0)/1.6);}
-function castFront(p){const fam=typeof baseOf==='function'?baseOf(p.cls):p.cls,col=typeof castCol==='function'?castCol(p.cls):'#cfe3ff',f=p.face<0?-1:1,k=castProgress(p),x=p.x,y=p.y;
+// (v2.3.319, user request "make the mage skills look real") the charge takes the colour of the spell being cast
+const CAST_EL=[[/ember|fire|flame|blaze|meteor|inferno|pyre|scorch|magma/,'#ff8a3a'],[/frost|ice|frozen|blizzard|glacier|rime|snow|chill/,'#8fd8ff'],
+  [/arc|storm|thunder|lightning|spark|tempest|volt|shock/,'#d6c8ff'],[/hex|curse|shadow|void|doom|wither|blight|drain|soul/,'#b46cff'],
+  [/shield|ward|barrier|aegis/,'#6fb6ff'],[/heal|holy|light|bless|sanct|smite|grace|radian/,'#ffe58a'],[/venom|poison|toxic/,'#8fe06a'],[/earth|stone|rock|quake/,'#d8a860']];
+function castElCol(id){if(!id||typeof SKILLS==='undefined'||!SKILLS[id])return null;const t=(id+' '+(SKILLS[id].name||'')).toLowerCase();for(const [re,c] of CAST_EL)if(re.test(t))return c;return null;}
+function castFront(p){const fam=typeof baseOf==='function'?baseOf(p.cls):p.cls,cid=p===P?(P.casting&&P.casting.id):p.casting,col=castElCol(cid)||(typeof castCol==='function'?castCol(p.cls):'#cfe3ff'),f=p.face<0?-1:1,k=castProgress(p),x=p.x,y=p.y;
   ctx.save();ctx.lineCap='round';
   if(fam==='arcanist'){
     // runes turning round the body (the ones in front)
@@ -41,3 +46,30 @@ function castFront(p){const fam=typeof baseOf==='function'?baseOf(p.cls):p.cls,c
   else{const gx=x+f*12,gy=y-30;ctx.globalAlpha=.4+.4*k;const g4=ctx.createRadialGradient(gx,gy,0,gx,gy,12);g4.addColorStop(0,'rgba(255,255,255,.85)');g4.addColorStop(.4,col);g4.addColorStop(1,'rgba(255,255,255,0)');ctx.fillStyle=g4;ctx.beginPath();ctx.arc(gx,gy,12,0,7);ctx.fill();}
   ctx.restore();}
 {const _dpCP=drawPlayer;drawPlayer=function(p){const r=_dpCP.apply(this,arguments);try{if(p&&p.casting&&!p.dead&&!p.sitting&&!p._rider)castFront(p);}catch(e){}return r;};}
+
+/* (v2.3.319, user request "make the mage skills look real")
+   - the spell leaves from the staff: when the cast completes the orb bursts in a flash and a ring of light, sparks are
+     thrown toward the target and the staff thrusts at it for a moment (render.js / hero2.js read P._rel)
+   - Ember Bolt and any other bolt the mage shoots starts at the staff tip instead of the chest */
+const CREL=[];
+const castTip=()=>({x:P.x+(P.face<0?-1:1)*28,y:P.y-42});
+if(typeof castNow==='function'){const _cn=castNow;castNow=function(id){const fam=typeof baseOf==='function'?baseOf(P.cls):P.cls;
+  if(fam!=='arcanist')return _cn.apply(this,arguments);
+  const n0=typeof shots!=='undefined'?shots.length:0,tgt=P.target;P._rel={t:now,id};const r=_cn.apply(this,arguments);
+  try{const tip=castTip();if(typeof shots!=='undefined')for(let i=n0;i<shots.length;i++){const s=shots[i];if(!s.hostile){s.x=tip.x;s.y=tip.y;}}
+    const col=castElCol(id)||(typeof castCol==='function'?castCol(P.cls):'#cfe3ff');let dx=P.face<0?-1:1,dy=0;
+    if(tgt&&!tgt.dead){const ex=tgt.x-tip.x,ey=(tgt.y-14)-tip.y,n=Math.hypot(ex,ey)||1;dx=ex/n;dy=ey/n;}
+    CREL.push({x:tip.x,y:tip.y,t0:now,col,dx,dy,seed:Math.random()*9});if(CREL.length>8)CREL.shift();}catch(e){}
+  return r;};}
+function castRelDraw(){for(let i=CREL.length-1;i>=0;i--){const e=CREL[i],a=(now-e.t0)/.45;if(a>=1){CREL.splice(i,1);continue;}
+  ctx.save();ctx.lineCap='round';
+  if(a<.25){const k=1-a/.25;const g=ctx.createRadialGradient(e.x,e.y,0,e.x,e.y,22);g.addColorStop(0,`rgba(255,255,255,${.95*k})`);g.addColorStop(.4,e.col);g.addColorStop(1,'rgba(255,255,255,0)');
+    ctx.globalAlpha=k;ctx.fillStyle=g;ctx.beginPath();ctx.arc(e.x,e.y,22,0,7);ctx.fill();}
+  ctx.globalAlpha=(1-a)*.9;ctx.strokeStyle=e.col;ctx.lineWidth=2.5*(1-a)+.5;ctx.beginPath();ctx.arc(e.x,e.y,6+a*26,0,7);ctx.stroke();
+  // a cone of sparks thrown at the target
+  for(let j=0;j<9;j++){const sp=((j*37+e.seed*10)%11)/11,ang=Math.atan2(e.dy,e.dx)+(sp-.5)*1.1,d=8+a*(30+sp*26),px=e.x+Math.cos(ang)*d,py=e.y+Math.sin(ang)*d+a*a*8;
+    ctx.globalAlpha=(1-a);ctx.fillStyle=j%3?e.col:'#ffffff';ctx.beginPath();ctx.arc(px,py,1.8*(1-a)+.6,0,7);ctx.fill();}
+  // the recoil: a short streak behind the staff
+  ctx.globalAlpha=(1-a)*.5;ctx.strokeStyle='#ffffff';ctx.lineWidth=1.4;ctx.beginPath();ctx.moveTo(e.x,e.y);ctx.lineTo(e.x-e.dx*14*(1-a),e.y-e.dy*14*(1-a));ctx.stroke();
+  ctx.restore();}}
+{const _dpCR=drawPlayer;drawPlayer=function(p){const r=_dpCR.apply(this,arguments);if(p===P&&CREL.length)try{castRelDraw();}catch(e){}return r;};}
