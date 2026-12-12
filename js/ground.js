@@ -13,7 +13,7 @@ Object.assign(SKILLS,{
   thornsnare:{name:'Thorn Snare',max:10,col:'#9a7a3a',g:'⌖',sp:l=>10,cd:1,kind:'ground',range:200,radius:26,
     desc:l=>`Set a hidden trap (up to 3, 40s): the first monster to step on it takes ${100+l*20}% ATK and is held for ${(2+l*.2).toFixed(1)}s.`},
   emberwall:{name:'Ember Wall',max:10,col:'#ff7a2a',g:'≡',sp:l=>18+l*2,cd:4,kind:'ground',range:220,radius:65,
-    desc:l=>`Raise a long wall of fire for ${(5+l*.5).toFixed(1)}s across the ground: monsters crossing it take ${70+l*15}% MATK (Fire) twice a second, are slowed, and keep burning for 3s after for ${20+l*3}% MATK a second.`}, // (v2.3.323, user request) stronger: was 40+10/Lv, a shorter wall and no burn
+    desc:l=>`(Tap: it goes up in front of the nearest monster, across its way to you. Drag to aim.) Raise a long wall of fire for ${(5+l*.5).toFixed(1)}s across the ground: monsters crossing it take ${70+l*15}% MATK (Fire) twice a second, are slowed, and keep burning for 3s after for ${20+l*3}% MATK a second.`}, // (v2.3.323, user request) stronger: was 40+10/Lv, a shorter wall and no burn
   haven:{name:'Haven',max:10,col:'#9fffc0',g:'◎',sp:l=>25+l*2,cd:12,kind:'ground',range:200,radius:95,
     desc:l=>`Bless a circle of ground for ${10+l}s: anyone standing in it regenerates ${l*5} HP per second and gains ${l*2} DEF; monsters in it are slowed.`},
 });
@@ -38,7 +38,17 @@ useSkill=function(id){const sk=SKILLS[id];if(!sk)return;
     ground=!P.target||P.target.dead;}
   if(!ground)return _useSkillG(id);
   if(AIM&&AIM.id===id){aimCancel();return;}
+  if(id==='emberwall'&&ewAutoPlace())return;
   if(aimStart(id))floatT(P.x,P.y-44,`${sk.name}: ${matchMedia('(pointer:fine)').matches?'click':'tap'} the ground`,'#ffe9a8',12);};
+/* (v2.3.330, user request) Ember Wall without dragging: with a monster about (your target, or the nearest one), the wall
+   goes up right in front of it, across the way it would walk to you, so it has to cross the fire to reach you. Up close
+   it goes up on the monster itself. No monster near: tap the ground as before. Dragging still aims it anywhere. */
+function ewAutoPlace(){const sk=SKILLS.emberwall;let m=P.target&&!P.target.dead&&!P.target.dying&&P.target.d?P.target:null;
+  if(!m){let bd=sk.range+80;for(const o of mobs)if(!o.dead&&!o.dying){const d=Math.hypot(o.x-P.x,o.y-P.y);if(d<bd){bd=d;m=o;}}}
+  if(!m||Math.hypot(m.x-P.x,m.y-P.y)>sk.range+80)return false;
+  if(!aimStart('emberwall'))return true; // the checks failed and already said why
+  const vx=P.x-m.x,vy=P.y-m.y,d=Math.hypot(vx,vy)||1,step=d<60?0:Math.min(40+((m.d&&m.d.size)||14)*.5,d*.45);
+  aimCast({x:m.x+vx/d*step,y:m.y+vy/d*step});return true;}
 /* the checks, then aiming is armed; also used by drag-aim on phones (js/dragaim.js) */
 function aimStart(id){const sk=SKILLS[id];if(!sk)return false;
   const l=castLv(id);if(!l||P.dead||P.casting)return false;
