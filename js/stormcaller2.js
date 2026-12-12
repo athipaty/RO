@@ -49,7 +49,6 @@ FXK.sc2Shard=(f,a)=>{sc2Crystal(f.x,f.y,26*Math.min(1,a/.1)*(a>.6?1-(a-.6)/.4:1)
 function sc2LanceHit(t){if(!t)return;const seed=(Math.random()*1e6)|0;
   fxF({k:'sc2Glacier',x:t.x,y:t.y+2,dur:1.3,seed});fxF({k:'sc2Mist',x:t.x,y:t.y,dur:1.1,seed:seed+1});fxF({k:'flare',x:t.x,y:t.y,h:fxSz(t),col:'#bfe8ff',r:56,dur:.28});
   fxF({k:'ring',x:t.x,y:t.y,r:70,col:'#cfeeff',dur:.45});
-  for(const m of mobs)if(m!==t&&!m.dead&&!m.dying&&Math.hypot(m.x-t.x,m.y-t.y)<=70+m.d.size)fxF({k:'sc2Shard',x:m.x,y:m.y+2,ang:(m.x-t.x)/120,dur:.7,t0:now+.06});
   if(typeof shakeUntil!=='undefined')shakeUntil=Math.max(shakeUntil,now+.12);
   fxSnd(t0=>{noise({ft:'highpass',f:2500,dur:.18,vol:.5,t:t0});tone({f:140,f2:45,dur:.28,vol:.5,t:t0});
     for(let i=0;i<9;i++)tone({type:'triangle',f:3200-i*240+(i%2)*300,dur:.08,vol:.07,t:t0+.03+i*.025});
@@ -102,3 +101,44 @@ function sc2Cinderfall(x,y){if(x==null)return false;const seed=(Math.random()*1e
     for(let i=0;i<n;i++){const s=t0+.12+i*.085;tone({f:1600,f2:350,slide:.6,dur:.6,vol:.022,t:s});const h=s+.63;
       tone({f:75+i*3,f2:30,dur:.3,vol:i?.38:.6,t:h});noise({ft:'lowpass',f:2200,f2:200,dur:.32,vol:i?.3:.5,t:h});noise({ft:'highpass',f:3000,dur:.06,vol:.12,t:h});}});return true;}
 scCinderfall=sc2Cinderfall; // js/fxskills.js calls this by name when Cinderfall lands
+
+// ---------------- Chain Lightning (v2.3.335, user request: look stronger; the damage is unchanged) ----------------
+/* - from the staff tip a real-looking bolt: a jagged path split again and again (not a smooth zigzag), a wide violet glow,
+     a blue body and a white-hot core, with side forks crackling off it
+   - each hop strikes three times in a third of a second, every flicker a new path, the way real lightning re-strikes
+   - every foe it hits: a white flash and starburst, sparks, a scorch ring, and crackling arcs running over its body */
+function sc2Path(x0,y0,x1,y1,r,rough){let pts=[[x0,y0],[x1,y1]];let off=Math.hypot(x1-x0,y1-y0)*rough;
+  for(let g=0;g<5;g++){const n=[pts[0]];for(let i=1;i<pts.length;i++){const a=pts[i-1],b=pts[i],dx=b[0]-a[0],dy=b[1]-a[1],l=Math.hypot(dx,dy)||1,o=(r()-.5)*off;
+      n.push([(a[0]+b[0])/2-dy/l*o,(a[1]+b[1])/2+dx/l*o]);n.push(b);}pts=n;off*=.52;}return pts;}
+function sc2Stroke(pts,w,c){ctx.strokeStyle=c;ctx.lineWidth=w;ctx.beginPath();ctx.moveTo(pts[0][0],pts[0][1]);for(let i=1;i<pts.length;i++)ctx.lineTo(pts[i][0],pts[i][1]);ctx.stroke();}
+const SC2_FLICK=[[0,.09],[.13,.21],[.27,.4]];
+FXK.sc2Chain=(f,a)=>{const pts=f.pts||[],hop=.07,T=a*f.dur;ctx.lineCap='round';ctx.lineJoin='round';
+  for(let i=1;i<pts.length;i++){const k=T-(i-1)*hop;if(k<0)continue;const p0=pts[i-1],p1=pts[i],q0=fxAt(f,p0.x,p0.y),q1=fxAt(f,p1.x,p1.y),x0=q0.x,y0=q0.y-(p0.h||14),x1=q1.x,y1=q1.y-(p1.h||14)*.6;
+    const fl=SC2_FLICK.findIndex(([s,e])=>k>=s&&k<e);
+    if(fl>=0){const r=seeded((f.seed||1)+i*97+fl*13),path=sc2Path(x0,y0,x1,y1,r,.28),al=fl===2?.8:1;
+      ctx.globalAlpha=al;sc2Stroke(path,14,'rgba(150,120,255,.22)');sc2Stroke(path,6,'rgba(140,170,255,.75)');sc2Stroke(path,2.2,'#ffffff');
+      for(let b=0;b<3;b++){const st=path[4+Math.floor(r()*(path.length-8))],an=Math.atan2(y1-y0,x1-x0)+(r()-.5)*2.2,L=18+r()*26,fork=sc2Path(st[0],st[1],st[0]+Math.cos(an)*L,st[1]+Math.sin(an)*L,r,.35);
+        sc2Stroke(fork,3,'rgba(140,170,255,.6)');sc2Stroke(fork,1.1,'rgba(255,255,255,.9)');}
+      // the flash where it bites
+      const g=ctx.createRadialGradient(x1,y1,1,x1,y1,34);g.addColorStop(0,'rgba(255,255,255,.95)');g.addColorStop(.4,'rgba(190,180,255,.5)');g.addColorStop(1,'rgba(150,120,255,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(x1,y1,34,0,7);ctx.fill();
+      ctx.globalAlpha=1;}
+    // starburst, sparks and a scorch ring after the first strike
+    if(k<.5){const q=k/.5,r=seeded((f.seed||1)+i*31);ctx.strokeStyle=`rgba(255,255,255,${1-q})`;ctx.lineWidth=1.6;
+      for(let s=0;s<8;s++){const an=s/8*6.283+r()*.3,d0=6+q*10,d1=14+q*30;ctx.beginPath();ctx.moveTo(x1+Math.cos(an)*d0,y1+Math.sin(an)*d0);ctx.lineTo(x1+Math.cos(an)*d1,y1+Math.sin(an)*d1);ctx.stroke();}
+      for(let s=0;s<fxN(10);s++){const an=r()*6.283,sp=20+r()*40,x=x1+Math.cos(an)*sp*q,y=y1+Math.sin(an)*sp*q+q*q*30;ctx.fillStyle=s%2?`rgba(220,210,255,${1-q})`:`rgba(255,255,255,${1-q})`;ctx.fillRect(x-1.2,y-1.2,2.4,2.4);}
+      ctx.strokeStyle=`rgba(120,100,220,${.7*(1-q)})`;ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(q1.x,q1.y,10+q*22,(10+q*22)*.42,0,0,7);ctx.stroke();}
+    // crackling arcs over the foe's body
+    if(k>.05&&k<.85){const r=seeded((f.seed||1)+i*7+Math.floor(k*20)),h=(p1.h||14);ctx.globalAlpha=1-(k/.85);
+      for(let s=0;s<3;s++){const ax=q1.x+(r()-.5)*h*1.2,ay=q1.y-r()*h*1.4,bx=ax+(r()-.5)*h,by=ay+(r()-.5)*h,arc=sc2Path(ax,ay,bx,by,r,.5);sc2Stroke(arc,2.4,'rgba(150,170,255,.7)');sc2Stroke(arc,.9,'#ffffff');}
+      ctx.globalAlpha=1;}}
+  // the staff tip charges and kicks back
+  if(T<.25){const p0=pts[0],q0=fxAt(f,p0.x,p0.y),q=T/.25,x=q0.x,y=q0.y-(p0.h||14);const g=ctx.createRadialGradient(x,y,1,x,y,22);g.addColorStop(0,`rgba(255,255,255,${1-q})`);g.addColorStop(1,'rgba(160,140,255,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,22,0,7);ctx.fill();}};
+function sc2ChainLightning(l,t){if(!t||!P)return false;const tip=typeof castTip==='function'?castTip():{x:P.x,y:P.y-42};
+  const pts=[{x:tip.x,y:P.y,h:P.y-tip.y},{x:t.x,y:t.y,h:fxSz(t)}];
+  mobs.filter(m=>m!==t&&!m.dead&&Math.hypot(m.x-t.x,m.y-t.y)<=120).sort((a,b)=>Math.hypot(a.x-t.x,a.y-t.y)-Math.hypot(b.x-t.x,b.y-t.y)).slice(0,1+Math.floor(l/3)).forEach(m=>pts.push({x:m.x,y:m.y,h:fxSz(m)}));
+  const dur=.9+(pts.length-2)*.07;fxF({k:'sc2Chain',x:t.x,y:t.y,pts,dur,seed:(Math.random()*1e6)|0});
+  if(typeof shakeUntil!=='undefined')shakeUntil=Math.max(shakeUntil,now+.1);
+  fxSnd(t0=>{for(let i=1;i<pts.length;i++){const s=t0+(i-1)*.07;
+      for(const [d,v] of [[0,.45],[.13,.3],[.27,.22]]){noise({ft:'highpass',f:1800+i*200,dur:.07,vol:v,t:s+d});tone({type:'sawtooth',f:700+i*150,f2:120,dur:.08,vol:.06,lp:6000,t:s+d});}
+      tone({f:70,f2:32,dur:.35,vol:.35,t:s});noise({ft:'lowpass',f:900,f2:120,dur:.6,vol:.25,t:s+.05});}});return true;}
+scChainLightning=sc2ChainLightning; // js/fxskills.js calls this by name when Chain Lightning hits
