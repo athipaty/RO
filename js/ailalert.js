@@ -1,3 +1,5 @@
+// (v2.3.320, user request) the banner card and the screen-edge glow are off: only the rings over the head, the pop on
+//   the hero, the jolt and the buzz remain
 // Sigilheart: ailment alerts (v2.3.318, user request: "make it look real and easy to realize — oh, I got stunned")
 //   the moment a status lands on you, you notice it four ways at once:
 //   - a short see-through banner under the top of the screen: big glyph, name and what it does to you
@@ -36,7 +38,7 @@ function ailVeil(){const [,v]=ailEls();if(!P||P.dead||!P.ail){v.style.opacity=0;
   const list=Object.keys(AILS).filter(k=>ailOn(k)&&k!=='blind');if(!list.length){v.style.opacity=0;return;} // blind already darkens your view
   const k=list.find(x=>AIL_HOLD[x])||list[0],c=AILS[k].col,pulse=AIL_HOLD[k]?.75+.25*Math.sin(now*6):.55+.15*Math.sin(now*3);
   v.style.background=`radial-gradient(ellipse at center,transparent 58%,${c}22 78%,${c}66 100%)`;v.style.opacity=pulse.toFixed(2);}
-function ailStart(k){AILA.start[k]=now;ailBanner(k);
+function ailStart(k){AILA.start[k]=now; /* (v2.3.320, user request) no banner card: the rings over the head are enough */
   AILA.fx.push({k,t0:now,end:0});
   if(AIL_HOLD[k]&&typeof shakeUntil!=='undefined')shakeUntil=Math.max(shakeUntil,now+.18);
   try{if(navigator.vibrate)navigator.vibrate(AIL_HOLD[k]?[60,40,60]:40);}catch(e){}}
@@ -45,7 +47,7 @@ setInterval(()=>{try{if(typeof P==='undefined'||!P||typeof AILS==='undefined')re
   const on={};if(!P.dead&&P.ail)for(const k in AILS)if(ailOn(k))on[k]=1;
   for(const k in on)if(!AILA.seen[k])ailStart(k);
   for(const k in AILA.seen)if(!on[k])ailEnd(k);
-  AILA.seen=on;ailVeil();}catch(e){}},80);
+  AILA.seen=on;}catch(e){}},80);
 // over the hero: onset ring burst, the draining timer ring with the glyph, and the "free" puff
 {const _dpAA=drawPlayer;drawPlayer=function(p){const r=_dpAA.apply(this,arguments);
   if(p!==P||!P||typeof ctx==='undefined')return r;
