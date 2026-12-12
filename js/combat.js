@@ -394,10 +394,18 @@ function updateMob(m,dt,T){
   let tg=null,dp=1e9;for(const t of T){const q=dist(m,t);if(q<dp){dp=q;tg=t;}}
   const d=m.d, slow=m.slowUntil>now?.4:1;
   if(m.slamAt){if(now>=m.slamAt){m.slamAt=0;m.slamT=now+7;netEvent('s',m);slamLand(m);}return;}
-  if(!tg){if(m.state==='chase'){m.state='idle';m.aggroed=false;}}
+  /* (v2.3.316, owner request) a boss never runs home to heal: it keeps after you wherever you go; if you get well away it
+     stops where it is (its new home), and after 40 s with nobody fighting it, it is back to full health right there.
+     The server does the same for shared monsters (sim.js). */
+  const big=d.boss||d.world||m.world;
+  if(big&&m.state==='chase')m.calmT=now;
+  if(big&&m.state!=='chase'&&m.hp<d.hp&&now-(m.calmT||now)>40)m.hp=d.hp;
+  if(big&&m.state==='return'){m.state='idle';m.sx=m.x;m.sy=m.y;}
+  if(!tg){if(m.state==='chase'){m.state='idle';m.aggroed=false;if(big){m.sx=m.x;m.sy=m.y;m.calmT=now;}}}
   else if(m.state!=='chase'&&d.aggro&&dp<170)m.state='chase';
   if(m.state==='chase'&&tg){
-    if(Math.hypot(m.x-m.sx,m.y-m.sy)>520||dp>600){m.state='return';m.aggroed=false;m.retT=0;}
+    if(big&&dp>900){m.state='idle';m.aggroed=false;m.sx=m.x;m.sy=m.y;m.calmT=now;m.moving=false;}
+    else if(!big&&(Math.hypot(m.x-m.sx,m.y-m.sy)>520||dp>600)){m.state='return';m.aggroed=false;m.retT=0;}
     else{
       if(d.boss&&now>m.slamT&&dp<160){m.slamAt=now+1.1;fx.push({k:'warn',x:m.x,y:m.y,r:130,t0:now,dur:1.1});if(typeof bossCastBar==='function')bossCastBar(m,'Ground Slam',1.1);netEvent('w',m);return;}
       // (v1.50.1) the boss marks the ground under you (within 420 px); it erupts 1.2 s later (js/combat.js bossZone)
