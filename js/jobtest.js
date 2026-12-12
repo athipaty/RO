@@ -3,7 +3,7 @@
    For testing every job's skills one by one. Quill stands hidden in the top-left corner of Aurelmark, behind the
    Market Row shops, and only shows up for admins (accounts in EMBERVALE_ADMINS) or on a device unlocked by opening
    the game once with #jobtester at the end of the address.
-   - pick any job (all 41, by family and tier), then confirm: you become it at max Job Lv with every skill of that job
+   - pick any job still in the game (31: two advanced jobs and two masters per family; retired ones are left out), then confirm: you become it at max Job Lv with every skill of that job
      at max level; SP and cooldowns work as normal (v2.3.326: the no-SP test mode is gone)
    - "Get a weapon": the strongest weapon this job can use at your level goes into your bag
    - "Restore my hero": puts back the job, job level, skills, skill points and hotbar you had before the first switch */
@@ -51,14 +51,14 @@ PANELS.jobtest=()=>{if(!jtAllowed())return '';const cur=CLASSES[P.cls];
       `<div class="ds">${jtT(`Job Lv ${typeof jobMax==='function'?jobMax(JT.ask):50}, every ${esc(c.name)} skill at max level. SP and cooldowns work as normal.`,`Job Lv ${typeof jobMax==='function'?jobMax(JT.ask):50} สกิลทุกตัวของ ${esc(c.name)} เต็ม ใช้ SP และคูลดาวน์ตามปกติ`)}</div></div>`+
       `<button class="btn small" data-act="jtyes" data-arg="${JT.ask}">${jtT('Confirm','ยืนยัน')}</button><button class="btn small" data-act="jtno">${jtT('Cancel','ยกเลิก')}</button></div>`;}
   const fams=['novice','warden','arcanist','ranger','cleric','shade','forgehand'];
-  for(const f of fams){const list=Object.keys(CLASSES).filter(k=>jtFam(k)===f).sort((a,b)=>jtTier(a)-jtTier(b));if(!list.length)continue;
+  for(const f of fams){const list=Object.keys(CLASSES).filter(k=>jtFam(k)===f&&!(typeof JOB_RETIRE!=='undefined'&&JOB_RETIRE[k])).sort((a,b)=>jtTier(a)-jtTier(b));if(!list.length)continue;
     h+=`<h3>${esc(CLASSES[f].name)}</h3><div class="tbtns" style="justify-content:flex-start;flex-wrap:wrap;gap:6px">`;
     for(const k of list){const c=CLASSES[k],here=k===P.cls;
       h+=`<button class="btn small" data-act="jtjob" data-arg="${k}" ${here?'disabled':''} style="border-color:${c.acc||c.col}${JT.ask===k?';background:'+(c.acc||c.col)+'55':''}">${['','','II ','III '][jtTier(k)]}${esc(c.name)}</button>`;}
     h+='</div>';}
   h+=`<div class="sub" style="margin-top:8px">${jtT('Only you can see Quill. Your level and stats stay as they are.','มีแค่คุณที่เห็นควิล เลเวลและสเตตัสของคุณยังเหมือนเดิม')}</div>`;
   return h;};
-PANEL_ACTS.jtjob=k=>{if(jtAllowed()&&CLASSES[k]&&k!==P.cls){JT.ask=k;sfx('click');refreshPanel();}};
+PANEL_ACTS.jtjob=k=>{if(jtAllowed()&&CLASSES[k]&&k!==P.cls&&!(typeof JOB_RETIRE!=='undefined'&&JOB_RETIRE[k])){JT.ask=k;sfx('click');refreshPanel();}};
 PANEL_ACTS.jtyes=k=>{if(jtAllowed()&&CLASSES[k]&&JT.ask===k){JT.ask=null;jtBecome(k);}};
 PANEL_ACTS.jtno=()=>{JT.ask=null;sfx('click');refreshPanel();};
 {const _opJA=openPanel;openPanel=function(kind){if(kind==='jobtest')JT.ask=null;return _opJA.apply(this,arguments);};}
