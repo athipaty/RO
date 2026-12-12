@@ -32,6 +32,11 @@ function levelCard(lines,btns){let el=document.getElementById('lvCard');
     el.addEventListener('click',ev=>{const b=ev.target.closest('[data-lv]');if(b){ev.stopPropagation();const k=b.dataset.lv;el.classList.remove('show');
         if(k==='stats')openPanel('status');else if(k==='skills')openPanel('skills');else if(k==='quests')openPanel('quests');return;}el.classList.remove('show');});}
   el.innerHTML=`<div class="lvt">${lines[0]}</div>${lines.slice(1).map(s=>`<div class="lvs">${s}</div>`).join('')}`+(btns.length?`<div class="lvb">${btns.map(([k,l])=>`<button class="btn small" data-lv="${k}">${l}</button>`).join('')}</div>`:'');
+  // (v2.3.313, user report) on a phone held upright the card sat at a fixed height over the HUD buttons; it now opens
+  // just under whatever is lowest of the hero panel, the top buttons and the quest tracker
+  el.style.top='';if(document.body.classList.contains('touchui')&&innerHeight>innerWidth){let y=0;
+    for(const q of document.querySelectorAll('#hud,#minibox,.actPad,#goalChip')){if(!q.offsetParent&&getComputedStyle(q).position!=='fixed')continue;const r=q.getBoundingClientRect();if(r.height>0&&r.top<innerHeight*.4)y=Math.max(y,r.bottom);}
+    if(y>0)el.style.top=Math.round(y+8)+'px';}
   el.classList.remove('show');void el.offsetWidth;el.classList.add('show');clearTimeout(levelCard.t);levelCard.t=setTimeout(()=>el.classList.remove('show'),document.body.classList.contains('touchui')?4000:5200);}
 /* (v2.3.288, user request) level and job level ups no longer show this card: players found it in the way. The LEVEL UP
    burst (js/juice.js), the light pillar and the chat line still mark the moment; the card stays for news such as a new
