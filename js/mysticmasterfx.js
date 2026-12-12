@@ -107,6 +107,6 @@ fxOwnSound(['thunderlance','meteor','tempest','timestop','lifedrain','voidrift']
 const mmShot=(id,draw,spd,cast,hit,trim)=>{if(!SKILLS[id])return;const _r=SKILLS[id].run;SKILLS[id].run=function(l,t){const n0=shots.length;const r=_r.apply(this,arguments);try{cast();}catch(e){}
   for(let i=n0;i<shots.length;i++){const s=shots[i];if(s.to===t){s.draw=draw;s.spd=spd;const h0=s.onHit;s.onHit=function(){const f0=fx.length;const r2=h0&&h0.apply(this,arguments);try{mmTrim(f0,trim);hit(t);}catch(e){}return r2;};break;}}return r;};};
 mmShot('thunderlance',s=>tsLanceShot(s),620,tsLanceCast,t=>tsLanceHit(t),['pillar']); // by name, so js/tempest2.js can redraw them
-mmShot('lifedrain',vcOrbShot,420,vcDrainCast,vcDrainHit,[]);
+mmShot('lifedrain',s=>vcOrbShot(s),420,vcDrainCast,t=>vcDrainHit(t),[]); // by name, so js/voidcaller2.js can redraw them
 for(const [id,ks] of [['meteor',['beam','killburst','ring']],['tempest',['nova','bolt']],['voidrift',['nova','ring']]])
   if(SKILLS[id]){const _r=SKILLS[id].run;SKILLS[id].run=function(){const n0=fx.length;const r=_r.apply(this,arguments);mmTrim(n0,ks);return r;};}
