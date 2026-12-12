@@ -4,8 +4,8 @@
      burst up, embers rain down and a scorch ring spreads, with smoke.
    - Frost Nova: a frost disc spreads over the ground, ice crystals spring up in a ring, cold mist rolls out and the
      crystals shatter into glittering shards.
-   - Arc Storm: a dark cloud gathers over the spot, forked lightning strikes several times with white flashes, and arcs
-     crackle along the ground.
+   - Arc Storm: (v2.3.322, no cloud) seven bolts drop out of the sky with flashes and scorch marks, arcs crackle
+     along the ground, then one big bolt strikes the middle.
    - Mana Shield: hexagon panels knit into a blue bubble, runes circle it and a ripple runs over it as it locks.
    Every sound is built from plain tones and noise, composed for Sigilheart; they replace the shared chime for these
    spells and follow the Sound effects switch and volume. Lite mode draws fewer bits. */
@@ -61,21 +61,42 @@ FXK.asCloud=(f,a)=>{const al=a<.15?a/.15:a>.75?(1-a)/.25:1,cy=f.y-150,rnd2=seede
 function asFork(x0,y0,x1,y1,rnd2,depth){const pts=[[x0,y0]],n=9;for(let i=1;i<n;i++){const k=i/n;pts.push([x0+(x1-x0)*k+(rnd2()-.5)*26,y0+(y1-y0)*k+(rnd2()-.5)*6]);}pts.push([x1,y1]);
   ctx.beginPath();pts.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));ctx.stroke();
   if(depth>0){const b=pts[3+Math.floor(rnd2()*4)];const save=ctx.lineWidth;ctx.lineWidth=save*.55;asFork(b[0],b[1],b[0]+(rnd2()-.5)*60,b[1]+40+rnd2()*30,rnd2,depth-1);ctx.lineWidth=save;}}
-FXK.asStrike=(f,a)=>{const rnd2=seeded(f.seed||83),al=a<.5?1:(1-a)/.5,top=f.y-150;ctx.lineCap='round';ctx.lineJoin='round';
-  if(!window.LITE){ctx.shadowColor='#c8b0ff';ctx.shadowBlur=14;}
-  for(const [w,c,o] of [[7,'#8a70e0',.5],[3,'#e8e0ff',.95],[1.4,'#ffffff',1]]){const r3=seeded(f.seed||83);ctx.strokeStyle=rgba(c,o*al);ctx.lineWidth=w;asFork(f.x+(r3()-.5)*30,top,f.x,f.y,r3,window.LITE?0:2);}
-  ctx.shadowBlur=0;if(a<.35){const fl=1-a/.35;ctx.fillStyle=rgba('#ffffff',.9*fl);ctx.beginPath();ctx.ellipse(f.x,f.y,14+a*50,(14+a*50)*.46,0,0,7);ctx.fill();}
-  // sparks thrown from the strike point
-  for(let i=0;i<fxN(8);i++){const an=-rnd2()*3.14,sp=20+rnd2()*30,x=f.x+Math.cos(an)*sp*a,y=f.y+Math.sin(an)*sp*a*.7+30*a*a;ctx.fillStyle=rgba('#e8e0ff',1-a);ctx.fillRect(x-1.2,y-1.2,2.4,2.4);}};
+/* (v2.3.322, user request: no cloud, stronger lightning) each bolt drops straight out of the sky: a faint leader
+   flickers down first, then the main bolt hits thick and white-hot with branches, flashes twice, lights up the whole
+   screen for an instant, and leaves a glowing scorch with cracks; the last bolt is a big one in the middle */
+FXK.asStrike=(f,a)=>{const rnd2=seeded(f.seed||83),big=f.big?1.7:1,top=f.y-300;ctx.lineCap='round';ctx.lineJoin='round';
+  // the leader: a thin flicker feeling its way down before the hit
+  if(a<.12){const k=a/.12,r3=seeded((f.seed||83)+1);ctx.strokeStyle=rgba('#d8c8ff',.55);ctx.lineWidth=1.2;asFork(f.x+(r3()-.5)*40,top,f.x,top+(f.y-top)*k,r3,0);return;}
+  const b=(a-.12)/.88,re=b>.28&&b<.4?.45:1,al=(b<.45?1:(1-b)/.55)*re; // it flickers off and back on, as real lightning does
+  if(!window.LITE){ctx.shadowColor='#b89cff';ctx.shadowBlur=26*big;}
+  for(const [w,c,o] of [[16*big,'#6a50d0',.35],[8*big,'#a890ff',.6],[3.6*big,'#efe8ff',1],[1.6*big,'#ffffff',1]]){const r3=seeded(f.seed||83);ctx.strokeStyle=rgba(c,o*al);ctx.lineWidth=w;asFork(f.x+(r3()-.5)*40,top,f.x,f.y,r3,window.LITE?1:3);}
+  ctx.shadowBlur=0;
+  // the flash: the whole screen for an instant, and a white burst where it lands
+  if(b<.18){const fl=1-b/.18;ctx.save();ctx.setTransform(typeof DPR!=='undefined'?DPR:1,0,0,typeof DPR!=='undefined'?DPR:1,0,0);ctx.fillStyle=rgba('#e8e0ff',(f.big?.32:.16)*fl);ctx.fillRect(0,0,typeof VW!=='undefined'?VW:innerWidth,typeof VH!=='undefined'?VH:innerHeight);ctx.restore();}
+  if(b<.35){const fl=1-b/.35,R=(18+b*70)*big;const g=ctx.createRadialGradient(f.x,f.y-6,0,f.x,f.y-6,R);g.addColorStop(0,rgba('#ffffff',.95*fl));g.addColorStop(.4,rgba('#c8b0ff',.6*fl));g.addColorStop(1,rgba('#8a70e0',0));ctx.fillStyle=g;ctx.beginPath();ctx.ellipse(f.x,f.y-6,R,R*.6,0,0,7);ctx.fill();}
+  // sparks and bits of ground thrown up
+  for(let i=0;i<fxN(14);i++){const an=-rnd2()*3.14,sp=(30+rnd2()*50)*big,x=f.x+Math.cos(an)*sp*b,y=f.y+Math.sin(an)*sp*b*.8+50*b*b;ctx.fillStyle=rgba(i%4?'#efe8ff':'#ffd870',1-b);ctx.fillRect(x-1.4,y-1.4,2.8,2.8);}};
+// the scorch left behind: a dark burn with glowing cracks and a little crackle of left-over charge
+FXK.asScorch=(f,a)=>{const rnd2=seeded(f.seed||91),big=f.big?1.5:1,al=a<.7?1:(1-a)/.3;
+  ctx.fillStyle=rgba('#1a1428',.45*al);ctx.beginPath();ctx.ellipse(f.x,f.y,16*big,7*big,0,0,7);ctx.fill();
+  ctx.strokeStyle=rgba('#c8b0ff',.9*al*(1-a*.6));ctx.lineWidth=1.3;ctx.beginPath();
+  for(let i=0;i<6;i++){const an=rnd2()*6.28,d=(14+rnd2()*12)*big;let x=f.x,y=f.y;ctx.moveTo(x,y);for(let k=1;k<=3;k++){x=f.x+Math.cos(an+(rnd2()-.5)*.5)*d*k/3;y=f.y+Math.sin(an+(rnd2()-.5)*.5)*d*k/3*.45;ctx.lineTo(x,y);}}ctx.stroke();
+  if(Math.sin(a*60+f.seed)>.5&&a<.8){const r3=seeded((f.seed||91)+Math.floor(a*20));ctx.strokeStyle=rgba('#ffffff',.8*al);ctx.lineWidth=1;ctx.beginPath();const an=r3()*6.28;ctx.moveTo(f.x,f.y);
+    ctx.lineTo(f.x+Math.cos(an)*8,f.y-6-r3()*6);ctx.lineTo(f.x+Math.cos(an)*14,f.y-2-r3()*8);ctx.stroke();}};
 FXK.asArcs=(f,a)=>{const R=f.r||105,al=Math.sin(Math.PI*a),rnd2=seeded((f.seed||89)+Math.floor(a*14));ctx.strokeStyle=rgba('#d8c8ff',.85*al);ctx.lineWidth=1.6;
   for(let i=0;i<fxN(4);i++){const a1=rnd2()*6.28,a2=a1+.6+rnd2()*1.2,r1=R*(.4+rnd2()*.6),r2=R*(.4+rnd2()*.6),x0=f.x+Math.cos(a1)*r1,y0=f.y+Math.sin(a1)*r1*.46,x1=f.x+Math.cos(a2)*r2,y1=f.y+Math.sin(a2)*r2*.46;
     ctx.beginPath();ctx.moveTo(x0,y0);for(let k=1;k<6;k++){const q=k/6;ctx.lineTo(x0+(x1-x0)*q+(rnd2()-.5)*12,y0+(y1-y0)*q+(rnd2()-.5)*8);}ctx.lineTo(x1,y1);ctx.stroke();}
   ctx.strokeStyle=rgba('#c8b0ff',.5*al);ctx.lineWidth=2;ctx.setLineDash([8,8]);ctx.lineDashOffset=a*80;ctx.beginPath();ctx.ellipse(f.x,f.y,R,R*.46,0,0,7);ctx.stroke();ctx.setLineDash([]);};
-function asFx(x,y){if(x==null)return false;fxF({k:'asCloud',x,y,dur:1.2});fxF({k:'asArcs',x,y,r:105,dur:1,t0:now+.15});
-  const spots=[[0,0],[-55,-18],[48,22],[20,-34],[-30,30]];for(let i=0;i<spots.length;i++){const [dx,dy]=spots[i];fxF({k:'asStrike',x:x+dx,y:y+dy,dur:.32,t0:now+.12+i*.13,seed:200+i*7});
-    setTimeout(()=>{if(typeof shakeUntil!=='undefined')shakeUntil=Math.max(shakeUntil,now+.05);},120+i*130);}
-  arSnd(t0=>{for(let i=0;i<5;i++){const s=t0+.12+i*.13;noise({ft:'highpass',f:2500,dur:.09,vol:.3,t:s});tone({type:'sawtooth',f:1400,f2:180,dur:.09,vol:.06,lp:5000,t:s});tone({f:90,f2:40,dur:.18,vol:.3,t:s+.01});}
-    noise({ft:'lowpass',f:400,f2:90,dur:1.3,vol:.35,t:t0+.2});tone({f:55,f2:38,dur:1.2,vol:.22,a:.15,t:t0+.2});});return true;}
+function asFx(x,y){if(x==null)return false;fxF({k:'asArcs',x,y,r:105,dur:1.3,t0:now+.1});
+  const spots=[[0,0],[-55,-18],[48,22],[20,-34],[-30,30],[62,-8],[-14,40]],T=[.08,.2,.31,.43,.52,.63,.74];
+  for(let i=0;i<spots.length;i++){const [dx,dy]=spots[i];fxF({k:'asStrike',x:x+dx,y:y+dy,dur:.36,t0:now+T[i],seed:200+i*7});fxF({k:'asScorch',x:x+dx,y:y+dy,dur:1.8,t0:now+T[i]+.04,seed:300+i*5});
+    setTimeout(()=>{if(typeof shakeUntil!=='undefined')shakeUntil=Math.max(shakeUntil,now+.09);},T[i]*1000+40);}
+  // the finale: one big bolt in the middle
+  fxF({k:'asStrike',x,y,dur:.5,t0:now+.92,seed:777,big:true});fxF({k:'asScorch',x,y,dur:2.2,t0:now+.96,seed:778,big:true});
+  setTimeout(()=>{if(typeof shakeUntil!=='undefined')shakeUntil=Math.max(shakeUntil,now+.22);},960);
+  arSnd(t0=>{T.forEach(d=>{const s=t0+d+.04;noise({ft:'highpass',f:2000,dur:.12,vol:.4,t:s});tone({type:'sawtooth',f:1600,f2:150,dur:.1,vol:.08,lp:6000,t:s});tone({f:80,f2:35,dur:.25,vol:.38,t:s+.01});});
+    const s=t0+.96;noise({ft:'highpass',f:1500,dur:.2,vol:.6,t:s});noise({ft:'lowpass',f:900,f2:60,dur:1.8,vol:.6,t:s+.02});tone({f:60,f2:28,dur:1.4,vol:.4,a:.02,t:s});
+    tone({type:'sawtooth',f:2000,f2:120,dur:.16,vol:.1,lp:7000,t:s});});return true;}
 
 // ---------- Mana Shield ----------
 FXK.msBubble=(f,a)=>{const cx=f.x,cy=f.y-22,Rx=26,Ry=34,knit=Math.min(1,a/.35),al=a<.65?1:(1-a)/.35,lock=a>.35?Math.max(0,1-(a-.35)/.2):0;

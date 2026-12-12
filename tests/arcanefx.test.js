@@ -15,14 +15,14 @@ module.exports = async t => {
         if (id === 'emberbolt') { await w(320); out.landed = [...new Set(fx.filter(f => !old.has(f)).map(f => f.k))]; }
         await w(1500); }
       tone = _t; noise = _n;
-      out.errs = []; for (const lite of [false, true]) { window.LITE = lite; for (const k of ['ebBurst', 'ebEmbers', 'ebScorch', 'fnDisc', 'fnCrystals', 'fnMist', 'fnGlint', 'asCloud', 'asStrike', 'asArcs', 'msBubble', 'msRunes']) for (const a of [0, .2, .5, .8, 1]) {
+      out.errs = []; for (const lite of [false, true]) { window.LITE = lite; for (const k of ['ebBurst', 'ebEmbers', 'ebScorch', 'fnDisc', 'fnCrystals', 'fnMist', 'fnGlint', 'asStrike', 'asScorch', 'asArcs', 'msBubble', 'msRunes']) for (const a of [0, .2, .5, .8, 1]) {
         try { ctx.save(); FXK[k]({ x: 0, y: 0, h: 14, r: 100, seed: 4 }, a); } catch (e) { out.errs.push(k + ': ' + e.message); } finally { ctx.restore(); } }
         try { ctx.save(); ebDraw({ x: 0, y: 0, to: { x: 50, y: 10 } }); } catch (e) { out.errs.push('ebDraw: ' + e.message); } finally { ctx.restore(); } }
       window.LITE = false; return out; });
     t.ok(r.emberbolt.fireball && !r.emberbolt.kinds.includes('flare'), 'Ember Bolt flies as a fireball ' + JSON.stringify(r.emberbolt));
     t.ok(['ebBurst', 'ebEmbers', 'ebScorch'].every(k => r.landed.includes(k)), 'and bursts into flame where it lands ' + r.landed);
     t.ok(['fnDisc', 'fnCrystals', 'fnMist'].every(k => r.frostnova.kinds.includes(k)) && !r.frostnova.kinds.includes('nova') && !r.frostnova.kinds.includes('icicles'), 'Frost Nova spreads frost and ice crystals ' + r.frostnova.kinds);
-    t.ok(['asCloud', 'asStrike', 'asArcs'].every(k => r.arcstorm.kinds.includes(k)) && !r.arcstorm.kinds.includes('bolt'), 'Arc Storm calls a cloud and forked strikes ' + r.arcstorm.kinds);
+    t.ok(['asStrike', 'asScorch', 'asArcs'].every(k => r.arcstorm.kinds.includes(k)) && !r.arcstorm.kinds.includes('asCloud') && !r.arcstorm.kinds.includes('bolt'), 'Arc Storm: no cloud, forked strikes with scorch marks ' + r.arcstorm.kinds);
     t.ok(['msBubble', 'msRunes'].every(k => r.manashield.kinds.includes(k)) && !r.manashield.kinds.includes('dome'), 'Mana Shield knits a hex bubble with runes ' + r.manashield.kinds);
     for (const id of ['emberbolt', 'frostnova', 'arcstorm', 'manashield']) t.ok(r[id].chime === 0 && r[id].snd >= 3, id + ' plays its own sound ' + JSON.stringify({ chime: r[id].chime, snd: r[id].snd }));
     t.ok(r.errs.length === 0, 'every piece draws without errors, Lite mode too ' + r.errs.join('; '));
