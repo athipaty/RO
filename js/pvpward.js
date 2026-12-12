@@ -37,7 +37,7 @@ const WB_SWAP={manashield:'stoneward',hexofsloth:'hushfield'},WB_GONE=['windveil
 const veilLife=l=>6+l*.4,hushLife=l=>4+l*.3;
 Object.assign(SKILLS,{
   stoneward:{name:'Stone Ward',max:10,col:'#c9b48a',g:'▣',sp:l=>30+l,cd:8,kind:'ground',range:200,radius:WB_R.stoneward,
-    desc:l=>`Raise a ring of standing stones for ${10+l}s: it blocks the next ${wardHits(l)} melee hits on each hero standing on it, from players and monsters. Up to 2 wards at once. You also get a mana shield for 120s: ${l*6}% of the damage you take is paid with SP instead of HP.`},
+    desc:l=>`(Tap: it rises at your own feet. Drag to place it elsewhere.) Raise a ring of standing stones for ${10+l}s: it blocks the next ${wardHits(l)} melee hits on each hero standing on it, from players and monsters. Up to 2 wards at once. You also get a mana shield for 120s: ${l*6}% of the damage you take is paid with SP instead of HP.`},
   hushfield:{name:'Hushfield',max:10,col:'#9a6ad0',g:'∅',sp:l=>16+l,cd:10,kind:'ground',range:230,radius:WB_R.hushfield,
     desc:l=>`Lay a field of silence for ${(8+l*.7).toFixed(1)}s. Monsters inside are slowed, and when it lands each has a ${20+l*4}% chance to be stunned for 2s. In player fights, for its first ${hushLife(l).toFixed(1)}s other heroes inside cannot start skills with a cast time or place ground skills, and their ground skills inside fade.`},
 });
@@ -219,7 +219,7 @@ for(const id of ['holyaegis','sanctuary']){const sk=SKILLS[id];if(!sk)continue;c
 
 /* ---- Thai ---- */
 if(typeof SKILL_TH!=='undefined'){Object.assign(SKILL_TH,{
-  stoneward:['ศิลาพิทักษ์','สร้างวงหินตั้ง {0} วินาที: กันการโจมตีประชิด {1} ครั้งถัดไปให้ทุกคนที่ยืนบนนั้น ทั้งจากผู้เล่นและมอนสเตอร์ ตั้งได้พร้อมกัน {2} อัน และคุณได้โล่มานา {3} วินาที: {4}% ของความเสียหายที่ได้รับจ่ายด้วย SP แทน HP'],
+  stoneward:['ศิลาพิทักษ์','(แตะ: ขึ้นใต้เท้าคุณเอง ลากเพื่อวางที่อื่น) สร้างวงหินตั้ง {0} วินาที: กันการโจมตีประชิด {1} ครั้งถัดไปให้ทุกคนที่ยืนบนนั้น ทั้งจากผู้เล่นและมอนสเตอร์ ตั้งได้พร้อมกัน {2} อัน และคุณได้โล่มานา {3} วินาที: {4}% ของความเสียหายที่ได้รับจ่ายด้วย SP แทน HP'],
   hushfield:['ทุ่งเงียบงัน','สร้างทุ่งแห่งความเงียบ {0} วินาที มอนสเตอร์ข้างในจะช้าลง และตอนที่ลงมีโอกาส {1}% ที่แต่ละตัวจะมึน {2} วินาที ในการต่อสู้ระหว่างผู้เล่น {3} วินาทีแรก ผู้เล่นอื่นข้างในร่ายสกิลที่ต้องร่ายหรือวางสกิลพื้นไม่ได้ และสกิลพื้นของพวกเขาข้างในจะหายไป'],
 });
   if(typeof LANG!=='undefined'&&LANG==='th'&&typeof thSkillDesc==='function')for(const id of ['stoneward','hushfield']){const sk=SKILLS[id],th=SKILL_TH[id];

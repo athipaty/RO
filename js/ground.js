@@ -39,6 +39,7 @@ useSkill=function(id){const sk=SKILLS[id];if(!sk)return;
   if(!ground)return _useSkillG(id);
   if(AIM&&AIM.id===id){aimCancel();return;}
   if(id==='emberwall'&&ewAutoPlace())return;
+  if(id==='stoneward'){if(aimStart('stoneward'))aimCast({x:P.x,y:P.y});return;} // (v2.3.333, user request) a tap raises the ward at your own feet; drag-aim still places it elsewhere
   if(aimStart(id))floatT(P.x,P.y-44,`${sk.name}: ${matchMedia('(pointer:fine)').matches?'click':'tap'} the ground`,'#ffe9a8',12);};
 /* (v2.3.330, user request) Ember Wall without dragging: with a monster about (your target, or the nearest one), the wall
    goes up right in front of it, across the way it would walk to you, so it has to cross the fire to reach you. Up close
@@ -47,7 +48,7 @@ function ewAutoPlace(){const sk=SKILLS.emberwall;let m=P.target&&!P.target.dead&
   if(!m){let bd=sk.range+80;for(const o of mobs)if(!o.dead&&!o.dying){const d=Math.hypot(o.x-P.x,o.y-P.y);if(d<bd){bd=d;m=o;}}}
   if(!m||Math.hypot(m.x-P.x,m.y-P.y)>sk.range+80)return false;
   if(!aimStart('emberwall'))return true; // the checks failed and already said why
-  const vx=P.x-m.x,vy=P.y-m.y,d=Math.hypot(vx,vy)||1,step=d<60?0:Math.min(40+((m.d&&m.d.size)||14)*.5,d*.45);
+  const vx=P.x-m.x,vy=P.y-m.y,d=Math.hypot(vx,vy)||1,step=d<50?0:d*.3; // (v2.3.332) 70% of the way to it: a monster 100px off gets the wall at 70px, just in front of it
   aimCast({x:m.x+vx/d*step,y:m.y+vy/d*step});return true;}
 /* the checks, then aiming is armed; also used by drag-aim on phones (js/dragaim.js) */
 function aimStart(id){const sk=SKILLS[id];if(!sk)return false;
