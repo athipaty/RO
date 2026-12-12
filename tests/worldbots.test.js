@@ -1,6 +1,6 @@
 // (v2.3.309, owner request) the server's helper bots (routes/embervale/worldbots.js): the server marks their updates
 // bot:1 and their names end in (bot). The game shows them, counts them in "N online" (v2.3.310) but leaves out the chat's
-// "is online" / level-up lines, and lists them last in the online list as helpers without Invite/Trade/Duel buttons.
+// "is online" / level-up lines, and lists them in the online list without Invite/Trade/Duel buttons (no "Helper bot" line since v2.3.313).
 const { player, newRoom, wait } = require('./helpers');
 module.exports = async t => {
   const g = await player('Watcher', newRoom(), { server: 'http://127.0.0.1:9' });
@@ -23,8 +23,9 @@ module.exports = async t => {
     t.ok(r.bot === true && r.human === false, 'an update marked bot:1 is a helper bot; others are players');
     t.ok(/● 4 online/.test(r.badge), `bots are counted in the online number (${r.badge})`);
     t.ok(r.botLines === 0 && !r.lvLine, 'no "is online" or level-up chat lines for bots');
-    const last = r.rows.slice(-2).join(' | ');
-    t.ok(/Mira \(bot\)/.test(last) && /Helper bot/.test(last) && /RealPal/.test(r.rows.join(' ')) && !/Invite|Trade|Duel/.test(last), `the online list shows bots last, as helpers (${last.slice(0, 160)})`);
+    // (v2.3.313, owner request) no "Helper bot" line: a helper is listed like anyone else, only without the buttons
+    const all = r.rows.join(' | '), botRow = r.rows.find(x => /Mira \(bot\)/.test(x)) || '';
+    t.ok(botRow && !/Helper bot/.test(all) && /RealPal/.test(all) && !/Invite|Trade|Duel/.test(botRow), `the online list shows bots like players, with no helper line (${botRow.slice(0, 160)})`);
     t.ok(g.page.errors.length === 0, 'no script errors' + g.page.errors.map(e => ': ' + e).join(''));
   } finally { await g.close(); }
 };

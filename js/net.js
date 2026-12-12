@@ -152,7 +152,8 @@ function updateWho(){
     const nm=document.createElement('b');nm.textContent=name+(me?' (you)':'');
     const info=document.createElement('span');const z=o.z||zoneId;info.textContent=`${CLASSES[o.cls]?.name||'Novice'} Lv ${o.lv||1} · ${ZONES[z]?.name||''}${!me&&z===zoneId?' · here':''}${o.guild?' · '+o.guild.n:''}${typeof pingText==='function'?pingText(me?NET.ping:o.pg):''}`;
     d.append(nm,info);
-    if(peer&&o.bot){const i=document.createElement('span');i.className='muted';i.textContent='Helper bot: hunts nearby, does not chat or trade';d.appendChild(i);}
+    // (v2.3.313, user request) no "Helper bot" line under the helpers any more; they just have no buttons
+    if(peer&&o.bot){}
     else if(peer&&P&&NET.room&&NET.room.server){const bs=document.createElement('div');bs.className='wb';
       const mk=(label,fn)=>{const b=document.createElement('button');b.className='btn small';b.type='button';b.textContent=label;b.addEventListener('click',ev=>{ev.stopPropagation();fn();});bs.appendChild(b);};
       if(!inParty(peer)&&(!SOC.party||SOC.party.leader===selfPeer()))mk('Invite',()=>soc('partyInvite',{peer}));
@@ -167,9 +168,8 @@ function updateWho(){
       d.appendChild(bs);}
     list.appendChild(d);};
   if(P)row(P.name,{cls:P.cls,lv:P.lv,z:zoneId,guild:typeof myGuildTag==='function'?myGuildTag():null},true);
-  for(const [peer,o] of NET.others)if(!o.bot)row(o.n,o,false,peer);
-  for(const [peer,o] of NET.others)if(o.bot)row(o.n,o,false,peer); // helper bots last
-  if(!netPeople()){const d=document.createElement('div');d.className='who muted';d.textContent='Nobody else yet. Send your friend the link!';list.appendChild(d);}
+  for(const [peer,o] of NET.others)row(o.n,o,false,peer);
+  if(!NET.others.size){const d=document.createElement('div');d.className='who muted';d.textContent='Nobody else yet. Send your friend the link!';list.appendChild(d);}
 }
 function chatLog(name,txt,zone,mine,guest){
   const el=$('#log'),d=document.createElement('div');d.className='l-chat'+(mine?' me':'');
