@@ -92,6 +92,9 @@ const WARDEN_LOOKS={
   runeguard:{kit:'rune',coat:'#22365e',steel:'#c4d4e6',trim:'#7fd3ff',boot:'#1e2236',sleeve:'#22365e',pant:'#2a2e48'},
   // (v1.68.0) the Warden masters have their own outfits (js/outfits_warden.js)
   runelord:{kit:'rune',coat:'#141a3a',steel:'#e8f4ff',trim:'#bfefff',boot:'#0e1228',sleeve:'#141a3a',pant:'#1a1e3a'}};
+// (v2.3.357) the step follows the way the hero really walks on screen (js/herowalk.js sets HW_CUR while a hero is drawn):
+// u is how far a foot or hand is forward; going right it moves right, going down the screen it moves down, going up it moves up
+let HW_CUR=null;function hwStep(u){const h=HW_CUR;return h?[u*h.x,u*h.y*.85]:null;}
 function drawHuman2(x,y,body,hair,face,walk,opt={}){
   const L=opt.look||{style:0,eye:'#5a3a22',skin:'#f6d6b8',seed:0};hair=L.hair||hair;
   const SHO=opt.shoes&&typeof ITEMS!=='undefined'&&ITEMS[opt.shoes]&&ITEMS[opt.shoes].type==='shoes'?ITEMS[opt.shoes]:null; // (v1.53.0) worn shoes colour the boots
@@ -183,7 +186,7 @@ function drawHuman2(x,y,body,hair,face,walk,opt={}){
   if(!bk)backLayer();
   // ---- legs: trousers and boots; a stride while walking (robes show only the boots under the hem) ----
   const hip=by+1;
-  if(!opt.sit){for(const k of (bk?[-f,f]:[f,-f])) /* (v2.0.5) the far leg first, so it passes behind the near one */{const s=k*wk*3.4*G.leg+k*(opt.stance||0),lift=walk?Math.max(0,-k*wk)*1.6:0,fx=x+k*3.6+s,fy=y-1.5-lift;
+  if(!opt.sit){for(const k of (bk?[-f,f]:[f,-f])) /* (v2.0.5) the far leg first, so it passes behind the near one */{const s=k*wk*3.4*G.leg+k*(opt.stance||0),lift=walk?Math.max(0,-k*wk)*1.6:0,hv=walk?hwStep(s*f):null,fx=x+k*3.6+(hv?hv[0]:s),fy=y-1.5-lift+(hv?hv[1]:0);
       if(!robe){ctx.strokeStyle=OL;ctx.lineWidth=6.2;ctx.beginPath();ctx.moveTo(x+k*3.6,hip-2);ctx.lineTo(fx,fy-2.5);ctx.stroke();
         ctx.strokeStyle=(WV&&WV.pant)||(AK&&AK.pant)||D.pant;ctx.lineWidth=FORT?4.6:3.6;ctx.beginPath();ctx.moveTo(x+k*3.6,hip-2);ctx.lineTo(fx,fy-2.5);ctx.stroke();}
       ctx.lineWidth=1.5;ctx.strokeStyle=OL;ctx.fillStyle=(SHO?SHO.col:WV?WV.boot:AK&&AK.boot?AK.boot:D.boot);ctx.beginPath();ctx.roundRect(fx-3,fy-(SW&&!WV.low&&(!WV.hunter||WV.master)||RUNE||(AK&&AK.tall)||(SHO&&SHO.tall)?7:5),6,SW&&!WV.low&&(!WV.hunter||WV.master)||RUNE||(AK&&AK.tall)||(SHO&&SHO.tall)?7:5,2);fs();
@@ -210,7 +213,7 @@ function drawHuman2(x,y,body,hair,face,walk,opt={}){
       if(fam==='arcanist'){const rl=opt.rel||0;return k===f?(rl?[x+f*(11+7*rl)*bw,by-20+6*rl]:[x+f*11*bw,by-20+wb]):[x-f*15*bw,by-21+Math.sin(now*5)*1.5+(rl?8*rl:0)];}
       if(fam==='cleric')return [x+k*13*bw,by-23+wb];
       return [x+k*11.5*bw,by-17+wb];}
-    return [x+k*9.6*bw-k*wk*f*0+(walk?-k*wk*2.6*G.arm:0),by-3+(walk?Math.abs(wk)*-.6:0)+br*.3];};
+    {const sw=walk?-k*wk*2.6*G.arm:0,hv=walk?hwStep(sw*f):null;return [x+k*9.6*bw+(hv?hv[0]:sw),by-3+(walk?Math.abs(wk)*-.6:0)+br*.3+(hv?hv[1]:0)];}};
   const sleeve=AK?(AK.sleeve==='skin'?L.skin:AK.sleeve):BERS?L.skin:WV?(WV.sleeve==='skin'?L.skin:WV.sleeve):out==='warden'?'#c9d0da':out==='cleric'?'#f4efe2':top;
   const arm=k=>{const sx=x+k*8*bw,sy=by-12,[hx,hy2]=hand(k);
     ctx.strokeStyle=OL;ctx.lineWidth=6.4;ctx.beginPath();ctx.moveTo(sx,sy);ctx.lineTo(hx,hy2-1.5);ctx.stroke();
