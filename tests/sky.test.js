@@ -4,6 +4,9 @@ module.exports = async t => {
   const g = await player('Skywatch', newRoom(), { zone: 'meadow', server: 'http://127.0.0.1:9' });
   try {
     await wait(1500);
+    // (v2.3.363) a new hero (level 5 or below) sees the meadow and town in daylight (js/firstlook.js); the clock is for a seasoned one
+    t.ok(await g.ev(() => darkness(23) === 0), 'a new hero sees the meadow in daylight, even at night');
+    await g.ev(() => { P.lv = 20; });
     const r = await g.ev(() => { const day = 12 / 24 * DAY_MS, night = 23 / 24 * DAY_MS, base = Math.floor(Date.now() / DAY_MS) * DAY_MS;
       return { noon: dayPart(gameHour(base + day)), mid: dayPart(gameHour(base + night)), dark0: darkness(12), dark1: darkness(23),
         same: weatherNow('woods', 1e12) === weatherNow('woods', 1e12 + 1000), varies: new Set(Array.from({ length: 60 }, (_, i) => weatherNow('woods', i * WEATHER_MS))).size,

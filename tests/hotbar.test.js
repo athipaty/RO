@@ -40,6 +40,10 @@ module.exports = async t => {
     await page.goto(GAME + '?room=hb' + Date.now() + '&server=http://127.0.0.1:9');
     await page.evaluate(() => { localStorage.clear(); document.getElementById('nameIn').value = 'Thumb'; document.getElementById('newBtn').click(); });
     await wait(900);
+    // (v2.3.363) until the first kill the empty slots stay hidden (js/firstlook.js): check the layout with all of them, after one
+    const calm = await page.evaluate(() => { const e = [...document.querySelectorAll('#hotbar .slot.empty')]; return e.length > 0 && e.every(s => !s.getClientRects().length); });
+    t.ok(calm, 'a new hero sees no empty slots before the first kill');
+    await page.evaluate(() => { P.exp = 1; }); await wait(1000);
     const lay = await page.evaluate(() => { const a = document.getElementById('atkBtn').getBoundingClientRect(), log = document.getElementById('log').getBoundingClientRect();
       const slots = [...document.querySelectorAll('#hotbar .slot:not(.edit)')].map(s => s.getBoundingClientRect());
       const overlaps = (r, q) => r.left < q.right && q.left < r.right && r.top < q.bottom && q.top < r.bottom;
