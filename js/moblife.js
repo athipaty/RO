@@ -23,8 +23,7 @@ function mlLife(m){const d=m.d,s=d.size||12,t=now,out={sx:1,sy:1,skew:0,dy:0,rot
   // 2. walking: a springy step and a lean into the way it goes
   if(m.moving){const w=Math.sin(t*9+ph),land=1-Math.abs(w);out.dy-=Math.abs(w)*s*.08;out.sx*=1+land*.05;out.sy*=1-land*.05;out.skew=-(m.face>0?1:-1)*.09;}
   // 3. turning round
-  if(m._lf===undefined)m._lf=m.face;if(m.face!==m._lf){m._lf=m.face;m._ft=t;}
-  if(m._ft&&t-m._ft<.16)out.sx*=.15+.85*((t-m._ft)/.16);
+  // (turning is handled in the drawMob wrapper: a steady facing and a soft cross-fade, no card flip)
   // 4. noticing you
   if(m._ag===undefined)m._ag=!!m.aggroed;if(!!m.aggroed!==m._ag){m._ag=!!m.aggroed;if(m._ag)m._agT=t;}
   if(m._agT&&t-m._agT<.32){const k=(t-m._agT)/.32;out.dy-=Math.sin(Math.PI*k)*s*.55;out.sy*=1+Math.sin(Math.PI*k)*.08;}
@@ -37,9 +36,20 @@ function mlLife(m){const d=m.d,s=d.size||12,t=now,out={sx:1,sy:1,skew:0,dy:0,rot
   if(m.dying){const k=Math.min(1,(t-m.dying)/.4);out.rot=(m.face>0?1:-1)*k*k*1.25;out.sy*=1-k*.15;}
   return out;}
 if(typeof drawMob==='function'){const _dmML=drawMob;drawMob=function(m){if(!m||!m.d||window.ML_OFF)return _dmML.apply(this,arguments);
-  let L;try{L=mlLife(m);if(typeof mobs!=="undefined"&&mobs[m.idx]===m)mlWatch(m);}catch(e){return _dmML.apply(this,arguments);}
-  const x=m.x,y=m.y;ctx.save();ctx.translate(x,y+L.dy);if(L.rot)ctx.rotate(L.rot);if(L.skew)ctx.transform(1,0,L.skew,1,0,0);ctx.scale(L.sx,L.sy);ctx.translate(-x,-y);
-  try{return _dmML.apply(this,arguments);}finally{ctx.restore();
+  // steady facing: a monster only turns once the new way has held a moment, so chasing up or down the screen
+  // no longer makes it flick back and forth; then it cross-fades round instead of flipping like a card
+  const rf=m.face>0?1:-1,t=now;if(m._vf===undefined||m.dying){m._vf=rf;m._fw=null;}
+  if(rf!==m._vf){if(m._fw===null||m._fw===undefined||m._fwd!==rf){m._fw=t;m._fwd=rf;}if(t-m._fw>=(m.moving?.3:.1)){m._pf=m._vf;m._vf=rf;m._tT=t;m._fw=null;}}else m._fw=null;
+  const args=arguments;m.face=m._vf;
+  let L;try{L=mlLife(m);if(typeof mobs!=="undefined"&&mobs[m.idx]===m)mlWatch(m);}catch(e){m.face=rf;return _dmML.apply(this,args);}
+  const x=m.x,y=m.y,TT=.22,turning=m._tT&&t-m._tT<TT&&t>=m._tT;ctx.save();ctx.translate(x,y+L.dy);if(L.rot)ctx.rotate(L.rot);if(L.skew)ctx.transform(1,0,L.skew,1,0,0);ctx.scale(L.sx,L.sy);ctx.translate(-x,-y);
+  try{if(!turning)return _dmML.apply(this,args);
+    const k=(t-m._tT)/TT,e=k*k*(3-2*k),ga=ctx.globalAlpha,sw=1-Math.sin(Math.PI*k)*.08;
+    // the old side fades and eases back, the new side fades in and eases forward: a turn, not a flip
+    ctx.save();ctx.translate(x,y);ctx.scale(sw,1);ctx.translate(-x-m._vf*e*1.5,-y);
+    m.face=m._pf;ctx.globalAlpha=ga*(1-e);_dmML.apply(this,args);
+    ctx.translate(m._vf*1.5,0);m.face=m._vf;ctx.globalAlpha=ga*Math.min(1,e*1.8);const r=_dmML.apply(this,args);ctx.restore();return r;}
+  finally{ctx.restore();m.face=rf;
     // 4. the "!" over a monster that has just noticed you
     if(m._agT&&now-m._agT<1&&!m.dying){try{const k=(now-m._agT),a=Math.min(1,(1-k)*4),pop=Math.min(1,k*6),s=m.d.size||12,yy=y-s*2.4-14-pop*4;
       ctx.save();ctx.globalAlpha*=a;ctx.translate(x,yy);ctx.scale(pop,pop);ctx.fillStyle='#fff6d0';ctx.strokeStyle='#7a2a10';ctx.lineWidth=1.6;
