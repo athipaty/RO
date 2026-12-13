@@ -621,14 +621,16 @@ function drawPlayerBody(P,wid){
     // while walking (not attacking or casting) the weapon follows the front hand's swing; the classic art moves the
     // front hand +face*sin, the new art (hero2.js) -face*sin
     const ws=P.moving&&p<0&&!P.casting&&!P.sitting?Math.sin(gaitWalk(P)*12)*2.6*walkGait(P.cls).arm*(typeof HERO2_ON!=='undefined'&&HERO2_ON?-1:1):0;
+    /* (v2.3.358) the hand swings along the path walked (js/herowalk.js), so the weapon in it does too */
+    const wv=ws&&typeof hwStep==='function'?hwStep(ws):null,wX=wv?wv[0]:P.face*ws,wY=wv?wv[1]:0;
     const bowRest=w.wt==='bow'&&p<0&&!P.casting; // (v1.69.0) a resting bow is held by its grip (below)
     drawHeld=by=>{
       if(bowRest&&!P.back){ /* held at the side, the top tipped a little forward; (v1.85.2) the same way round as from
            behind: the wood curving outward and the string toward the body (it used to be the other way round walking
            S and E), the whole bow outside the body, the hand over its inner side */
-        const hx=P.x+P.face*(9.6+ws),hy=by-3;ctx.save();ctx.translate(hx,hy);ctx.scale(P.face,1);ctx.rotate(BOW_IDLE_LEAN);drawWeaponShape(w,0);ctx.restore();
+        const hx=P.x+P.face*9.6+wX,hy=by-3+wY;ctx.save();ctx.translate(hx,hy);ctx.scale(P.face,1);ctx.rotate(BOW_IDLE_LEAN);drawWeaponShape(w,0);ctx.restore();
         ctx.fillStyle=(typeof lookOf==='function'&&(lookOf(P.name,P.look)||{}).skin)||'#f6d6b8';ctx.strokeStyle='#2a1c14';ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(hx,hy,2.7,0,7);ctx.fill();ctx.stroke();return;}
-      ctx.save();ctx.translate(P.x+P.face*(11-lift*15+reach+ws),by-3-lift*9-castUp);ctx.scale(P.face,1);
+      ctx.save();ctx.translate(P.x+P.face*(11-lift*15+reach)+wX,by-3-lift*9-castUp+wY);ctx.scale(P.face,1);
       // the smear the blade leaves behind as it comes down
       if(!ranged&&p>=.3&&p<.8&&ang>.1){const al=p<.55?1:1-(p-.55)/.25,a1=ang-Math.PI/2,a0=Math.max(-.15,ang-2.2)-Math.PI/2,R=w.wt==='sword'||w.wt==='axe'?27:22;
         ctx.fillStyle=`rgba(255,246,220,${.5*al})`;ctx.beginPath();ctx.arc(0,0,R,a0,a1);ctx.arc(0,0,R*.45,a1,a0,true);ctx.closePath();ctx.fill();
@@ -639,7 +641,7 @@ function drawPlayerBody(P,wid){
     // the side it faces, pointing toward where it walks (up-right leans right, up-left leans left); while walking
     // it moves with that hand's swing (ws) and rocks with the step
     if(p<0&&W.bow<0&&P.back&&!P.casting&&!P.sitting&&['novice','warden','cleric','arcanist','ranger','shade'].includes(baseOf(P.cls))){W.behind=false;
-      drawHeld=by=>{const st=P.moving?Math.sin(gaitWalk(P)*12):0;ctx.save();ctx.translate(P.x+P.face*(9+ws),by-4-Math.abs(ws)*.25);ctx.scale(P.face,1);const isBow=w.wt==='bow',a=isBow?.22+st*.1:.55+st*.28;ctx.rotate(a);
+      drawHeld=by=>{const st=P.moving?Math.sin(gaitWalk(P)*12):0;ctx.save();ctx.translate(P.x+P.face*9+wX,by-4-Math.abs(ws)*.25+wY);ctx.scale(P.face,1);const isBow=w.wt==='bow',a=isBow?.22+st*.1:.55+st*.28;ctx.rotate(a);
         drawWeaponShape(w,isBow?0:a); /* the bow undoes the turn it is given, so it gets 0 to keep the lean */ctx.fillStyle=(lookOf(P.name,P.look)||{}).skin||'#f6d6b8';ctx.strokeStyle='#2a1c14';ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(0,0,2.6,0,7);ctx.fill();ctx.stroke();ctx.restore();};}
     if(W.behind)drawHeld(P.y-(typeof HERO2_ON!=='undefined'&&HERO2_ON?9:7)+(P.sitting?6:0));}
   const SP=P.sitting&&!P._rider&&typeof sitPoseOf==='function'?sitPoseOf(P.cls):null;
