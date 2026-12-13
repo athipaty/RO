@@ -17,7 +17,7 @@ function mountTurn(key,p){const last=MART.lastPos.get(key);let a=MART.turn.get(k
   MART.turn.set(key,a);return a;}
 function mountPhase(key,p,k){const last=MART.lastPos.get(key),d=last?Math.hypot(p.x-last.x,p.y-last.y):0;MART.lastPos.set(key,{x:p.x,y:p.y});
   const per=k==='hopper'?78:66;/* v1.38.8 longer, calmer strides (were 46 and 38) */let ph=(MART.phase.get(key)||0)+Math.min(d,30)/per*Math.PI*2;if(!p.moving&&d<.2)ph+=(Math.round(ph/Math.PI)*Math.PI-ph)*.15;MART.phase.set(key,ph);return ph;}
-// (v2.3.355) the body turns to the way it really goes on screen. The map is drawn at a slant, so a mount walking
+// (v2.3.355; v2.3.356 replaces it for riders with the 3D mounts in mount3d.js, the stable icons still use it) the body turns to the way it really goes on screen. The map is drawn at a slant, so a mount walking
 // down the screen comes toward you nose first and one walking up goes away rump first; drawn flat from the side it
 // looked like it slid along sideways. The side drawing is narrowed (seen more from the front or back) and sheared so
 // the nose sits lower (coming toward you) or higher (going away), while the legs and the rider stay upright.

@@ -1,0 +1,165 @@
+"use strict";
+/* ================= mounts built in 3D (v2.3.356, user request) =================
+   Every mount is now a small 3D figure instead of a flat side drawing, so it looks right whichever way it goes:
+   - the body is a row of shaded rounds along the spine, turned to the real heading (8 ways and everything between),
+     so walking down the screen it comes toward you nose first and walking up it goes away rump first;
+   - four legs on two sides, drawn far side first and near side last, with knees and hocks that bend;
+     their stride is measured against the ground, so the hooves plant and push instead of sliding;
+   - the head is drawn in front of the rider when the mount faces you, behind when it faces away;
+   - only the eyes on the side you can see are drawn; ears, antlers, horns, mane, wings and tail sit on their own side;
+   - the saddle lies on the back with the blanket hanging down the near side, a stirrup and the reins to the mouth;
+   - it turns smoothly when you change direction, and standing still it settles at the same slant as the hero.
+   Gaits: the Grey Lupe and the Aurel Stag in a four-beat gallop, the Emberdrake in a low prowl with its wings
+   beating and its tail swaying, the Meadow Hopper in a bound (front paws reach, big hind feet push off together).
+   The stable keeps its side pictures. All original artwork, drawn in code. */
+const M3={ang:new Map(),t:new Map(),pend:null};
+// the heading on the map (an angle on the ground); standing still it follows the hero's own slant
+function m3Heading(key,p){const f=p.face<0?-1:1,b=!!p.back,def=b?(f>0?-Math.PI/2:Math.PI):(f>0?0:Math.PI/2);
+  let want=def;const last=MART.lastPos.get(key);
+  if(last&&p.moving){const dx=p.x-last.x,dy=p.y-last.y;if(Math.hypot(dx,dy)>.3)want=Math.atan2(dy,dx);else if(M3.ang.has(key))want=M3.ang.get(key);}
+  let a=M3.ang.get(key);const t=performance.now(),dt=Math.min(.1,(t-(M3.t.get(key)||t))/1000);M3.t.set(key,t);
+  if(a==null)a=want;else{let d=want-a;while(d>Math.PI)d-=2*Math.PI;while(d<-Math.PI)d+=2*Math.PI;a+=d*(1-Math.exp(-dt*11));}
+  M3.ang.set(key,a);return a;}
+const M3_PER={hopper:78,greylupe:66}; // the side drawings' stride lengths (mountart.js), used to rescale the phase
+const M3_RIG={
+  greylupe:{up:26,stride:11,lift:6,spine:[[-15,8.5,0],[-8,9.5,0],[0,10,0],[7,10.5,1],[13,10.5,1.5]],hips:[-12,11],hw:5,thigh:[6.6,5.6],shin:3.1,seat:-1},
+  aurelstag:{up:31,stride:12,lift:7,spine:[[-14,8,0],[-7,9,0],[0,9.3,0],[6,9.5,1],[12,9.5,2]],hips:[-11,10],hw:4.5,thigh:[6,5.2],shin:2.8,seat:-1},
+  emberdrake:{up:21,stride:9,lift:5,spine:[[-18,8,0],[-10,10,0],[-2,11,0],[6,11,.5],[13,10.5,1]],hips:[-12,10],hw:6.5,thigh:[8,7],shin:4.4,seat:-2},
+  hopper:{up:20,stride:0,lift:0,spine:[[-9,12,0],[0,13,1],[8,11,2]],hips:[-8,9],hw:6,thigh:[6,4.6],shin:4.6,seat:-1}};
+
+function drawMount3d(p,k){const L=MOUNT_LOOK[k],R=M3_RIG[k];if(!L||!R)return 0;
+  const key=p===P?'me':(p.name||'?'),c=ctx,x=p.x,y=p.y,mv=!!p.moving,th=m3Heading(key,p);
+  const ph0=mountPhase(key,p,k),ph=ph0*(M3_PER[k]||66)/(4*(R.stride||16.5)); // so the planted foot moves with the ground
+  const cs=Math.cos(th),sn=Math.sin(th),OL=k==='emberdrake'?'#2a0c08':k==='aurelstag'?'#3a2a1a':'#2a1c14';
+  const Z=1.12,pt=(a,b,h)=>{a*=Z;b*=Z;h*=Z;const wx=a*cs-b*sn,wy=a*sn+b*cs;return{x:x+(wx-wy)/Math.SQRT2,y:y+(wx+wy)/(2*Math.SQRT2)-h,d:wx+wy};};
+  const sideD=b=>pt(0,b,0).d-pt(0,0,0).d; // >0: that side faces the camera
+  const nearB=sideD(1)>=0?1:-1;
+  // the body's rise and fall with the stride
+  let bob,up;if(k==='hopper'){const air=mv?Math.max(0,Math.sin(ph0)):0;bob=air*7;up=R.up+bob;}
+  else{bob=mv?Math.sin(ph*2)*1.5:Math.sin(now*2)*.4;up=R.up+bob;}
+  c.save();c.lineJoin='round';c.lineCap='round';
+  // shadow along the body
+  {const s=1/(1+bob*.03),q=[];for(let i=0;i<20;i++){const t=i/20*6.283;q.push(pt(-1+Math.cos(t)*24*s,Math.sin(t)*10*s,0));}
+    c.fillStyle='rgba(0,0,0,.26)';c.beginPath();q.forEach((o,i)=>i?c.lineTo(o.x,o.y+2):c.moveTo(o.x,o.y+2));c.closePath();c.fill();}
+  const items=[];const add=(d,fn)=>items.push({d,fn});
+  const ball=(o,r,col,dark,light)=>{const g=c.createRadialGradient(o.x-r*.35,o.y-r*.45,r*.1,o.x,o.y,r*1.05);g.addColorStop(0,light||L.light);g.addColorStop(.55,col||L.body);g.addColorStop(1,dark||L.dark);c.fillStyle=g;c.beginPath();c.arc(o.x,o.y,r,0,7);c.fill();};
+  // a group of rounds with one outline around all of them
+  const group=(list)=>{const ps=list.map(s=>({s,o:pt(s[0],s[1],s[2])}));c.fillStyle=OL;for(const q of ps){c.beginPath();c.arc(q.o.x,q.o.y,q.s[3]*Z+1.5,0,7);c.fill();}
+    ps.sort((A,B)=>A.o.d-B.o.d);for(const q of ps)ball(q.o,q.s[3]*Z,q.s[4],q.s[5],q.s[6]);};
+  const limb=(pts,w,col)=>{const o=pts.map(q=>pt(q[0],q[1],q[2]));w*=Z;c.strokeStyle=OL;c.lineWidth=w+3;c.beginPath();o.forEach((q,i)=>i?c.lineTo(q.x,q.y):c.moveTo(q.x,q.y));c.stroke();
+    c.strokeStyle=col;c.lineWidth=w;c.beginPath();o.forEach((q,i)=>i?c.lineTo(q.x,q.y):c.moveTo(q.x,q.y));c.stroke();return o;};
+  const taper=(ch,w0,w1,col,hi)=>{const o=ch.map(q=>pt(q[0],q[1],q[2]+(hi?1.5:0))),n=o.length-1;
+    for(const pass of hi?[1]:[0,1])for(let i=0;i<n;i++){const w=(w0+(w1-w0)*i/n)*Z;c.strokeStyle=pass?col:OL;c.lineWidth=pass?w:w+3;c.beginPath();c.moveTo(o[i].x,o[i].y);c.lineTo(o[i+1].x,o[i+1].y);c.stroke();}};
+  const poly=(pts,fill,stroke,lw)=>{const o=pts.map(q=>pt(q[0],q[1],q[2]));c.beginPath();o.forEach((q,i)=>i?c.lineTo(q.x,q.y):c.moveTo(q.x,q.y));c.closePath();if(fill){c.fillStyle=fill;c.fill();}if(stroke){c.strokeStyle=stroke;c.lineWidth=lw||1.3;c.stroke();}return o;};
+  const topAt=(a)=>{let best=R.spine[0];for(const s of R.spine)if(Math.abs(s[0]-a)<Math.abs(best[0]-a))best=s;return up+best[2]+best[1];};
+
+  // ---- legs ----
+  if(k==='hopper'){const air=mv?Math.max(0,Math.sin(ph0)):0,reach=mv?Math.max(0,Math.sin(ph0+.6)):0;
+    for(const b of [-1,1]){const sd=sideD(b*6),dk=sd<0;
+      // big hind foot and thigh: tucked under on landing, stretched back in the air
+      add(pt(-8,b*7,0).d-.5,()=>{const ha=-8,fa=-5-air*8,fl=air*4;limb([[ha,b*7,up-6],[ha-3+air*2,b*7.5,up-12+air*3],[fa,b*7.5,fl]],R.thigh[0],dk?L.dark:L.body);
+        limb([[fa-2,b*7.5,fl],[fa+9-air*3,b*7.5,fl+air*3]],5.5,dk?L.dark:L.body);});
+      // small front paws reach forward in the air
+      add(pt(9,b*4.5,0).d,()=>{const fa=11+reach*6,fl=air*6;limb([[9,b*4.5,up-5],[10+reach*3,b*4.6,up-12+reach*2],[fa,b*4.6,fl]],4.6,dk?L.dark:L.body);
+        const o=pt(fa+1.5,b*4.6,fl);c.fillStyle=L.belly;c.beginPath();c.ellipse(o.x,o.y,3.2,1.9,0,0,7);c.fill();});}}
+  else{const beats=[[R.hips[0],-1,0],[R.hips[1],-1,Math.PI*.5],[R.hips[0],1,Math.PI],[R.hips[1],1,Math.PI*1.5]];
+    for(const [ha,b,o] of beats){const front=ha>0,s=Math.sin(ph+o),cc=Math.cos(ph+o),sw=mv?s*R.stride:0,lf=mv?Math.max(0,cc)*R.lift:0,hipUp=up-3,bb=b*R.hw;
+      const dk=sideD(bb)<0;
+      add(pt(ha,bb,hipUp).d,()=>{const fa=ha+sw,mid=(hipUp+lf)/2+1,knee=front?[ha+sw*.55+1+lf*.7,bb,mid+lf*.25]:[ha+sw*.45-4-lf*.5,bb,mid+1.5+lf*.2];
+        const col=dk?L.dark:L.body;limb([[ha,bb,hipUp+2],[(ha+knee[0])/2,bb,(hipUp+knee[2])/2+1],knee],R.thigh[front?1:0],col);
+        const o=limb([knee,[fa,bb,lf]],R.shin,col);const f=o[1];
+        // hoof, paw or claws
+        if(k==='emberdrake'){c.fillStyle=L.dark;c.beginPath();c.ellipse(f.x,f.y,3.8,2.2,0,0,7);c.fill();c.fillStyle='#f0e0c0';for(const dd of [-1.6,0,1.6]){const q=pt(fa+2.6,bb+dd,lf);c.beginPath();c.arc(q.x,q.y,.85,0,7);c.fill();}}
+        else if(k==='aurelstag'){c.fillStyle='#5a4a3a';c.beginPath();c.ellipse(f.x,f.y,2.6,1.7,0,0,7);c.fill();}
+        else{c.fillStyle=L.dark;c.beginPath();c.ellipse(f.x,f.y,3.2,1.9,0,0,7);c.fill();}});}}
+
+  // ---- tail ----
+  {const tw=mv?ph*1.5:now*2;
+    if(k==='greylupe'){const ch=[];for(let i=0;i<7;i++){const t=i/6;ch.push([-18-t*19,Math.sin(tw-i*.7)*t*4.5,up+4-t*2+Math.sin(tw-i*.5)*t*2.5]);}
+      add(pt(-19,0,up).d-.2,()=>{taper(ch,8.5,3,L.mane);taper(ch.slice(0,5),2.4,1,'rgba(150,156,168,.55)',true);});}
+    else if(k==='emberdrake'){const ch=[];for(let i=0;i<9;i++){const t=i/8;ch.push([-19-t*32,Math.sin(tw-i*.6)*t*7,up+2-t*9,6.5-t*4.6]);}
+      add(pt(-21,0,up).d-.2,()=>{taper(ch,12,3.2,L.body);taper(ch.slice(0,7),3,1.2,'rgba(240,120,90,.5)',true);const e=ch[8],tip=pt(e[0]-6,e[1],e[2]),a1=pt(e[0]-1,e[1]+3.5,e[2]),a2=pt(e[0]-1,e[1]-3.5,e[2]),b1=pt(e[0]-1,e[1],e[2]+3.5);
+        c.fillStyle=L.dark;c.strokeStyle=OL;c.lineWidth=1.3;c.beginPath();c.moveTo(tip.x,tip.y);c.lineTo(a1.x,a1.y);c.lineTo(b1.x,b1.y);c.lineTo(a2.x,a2.y);c.closePath();c.fill();c.stroke();});}
+    else if(k==='aurelstag')add(pt(-17,0,up).d-.2,()=>group([[-17,0,up+4+Math.sin(tw)*.8,3.8,'#fffaf0','#e8dcc0','#ffffff']]));
+    else add(pt(-20,0,up).d-.2,()=>group([[-20,0,up+3,5.5,L.belly,'#e0d0b8','#ffffff']]));}
+
+  // ---- wings (Emberdrake): folded at the sides, they lift and beat as it runs ----
+  if(k==='emberdrake'){const beat=mv?Math.sin(ph*1.5)*.5+.3:Math.sin(now*1.2)*.08;
+    for(const b of [-1,1]){const dk=sideD(b)<0,W=b*1;
+      add(pt(2,b*9,up).d+(dk?-.4:.4),()=>{const top=topAt(2),sh=[3,W*8,top-2];
+        const tips=[[-5,W*(13+beat*4),top+16+beat*12],[-13,W*(15+beat*5),top+10+beat*8],[-20,W*(13+beat*4),top+13+beat*10],[-24,W*10,top+2]];
+        poly([sh,...tips,[-8,W*8,top-3]],dk?'#6a1a12':'#8a2418',OL,1.4);c.strokeStyle='#4a1008';c.lineWidth=1;for(const t of tips.slice(0,3)){const a0=pt(...sh),a1=pt(...t);c.beginPath();c.moveTo(a0.x,a0.y);c.lineTo(a1.x,a1.y);c.stroke();}});}}
+
+  // ---- body ----
+  add(pt(0,0,up).d,()=>{const sp=[];R.spine.forEach((q,i)=>{sp.push([q[0],0,up+q[2],q[1]]);if(i>0&&i<R.spine.length-1||k==='hopper')for(const b of [-1,1])sp.push([q[0],b*q[1]*.42,up+q[2]-1.2,q[1]*.8]);});group(sp);
+    if(k==='hopper')group([[-10,nearB*6,up-3,8.5]]); // the near haunch
+    // a soft light along the back
+    c.fillStyle='rgba(255,255,255,.16)';for(const s of R.spine.slice(1,-1)){const o=pt(s[0],0,up+s[2]+s[1]*.55);c.beginPath();c.ellipse(o.x,o.y,s[1]*.45,s[1]*.22,0,0,7);c.fill();}
+    if(k==='emberdrake'){c.fillStyle=L.dark;c.strokeStyle=OL;c.lineWidth=1.1;for(let i=0;i<6;i++){const a=-16+i*5.2,t=topAt(a)-1;poly([[a-2.4,0,t],[a-.6,0,t+6.5-Math.abs(i-2.5)*.6],[a+2.4,0,t]],L.dark,OL,1.1);}}
+    if(k==='aurelstag'){c.fillStyle='rgba(255,255,255,.6)';for(const [a,b] of [[-9,2],[-4,-2],[-12,-1]]){const o=pt(a,b,topAt(a)-1.5);c.beginPath();c.arc(o.x,o.y,1.4,0,7);c.fill();}}});
+
+  // ---- saddle: blanket over the back and down the near side, the seat, a stirrup ----
+  const sa=R.seat,top=topAt(sa);
+  add(pt(0,0,up).d+.01,()=>{const ring=(rx,ry,h)=>{const q=[];for(let i=0;i<18;i++){const t=i/18*6.283;q.push([sa+Math.cos(t)*rx,Math.sin(t)*ry,h]);}return q;};
+    // the drape on the near side
+    const nb=nearB*8.5;poly([[sa-10,nb,top-2.5],[sa+10,nb,top-2.5],[sa+8.5,nb*1.08,top-11],[sa-8.5,nb*1.08,top-11]],L.blanket,OL,1.2);
+    limb([[sa-8.5,nb*1.09,top-10],[sa+8.5,nb*1.09,top-10]],1.6,L.trim);
+    poly(ring(11,8.6,top-1.5),L.blanket,OL,1.2);c.strokeStyle=L.trim;c.lineWidth=1.4;{const o=ring(9.5,7.2,top-1.2).map(q=>pt(...q));c.beginPath();o.forEach((q,i)=>i?c.lineTo(q.x,q.y):c.moveTo(q.x,q.y));c.closePath();c.stroke();}
+    poly(ring(7,5,top),'#5a3a22',OL,1.1);c.fillStyle='rgba(255,255,255,.18)';{const o=pt(sa+1.5,0,top+.4);c.beginPath();c.ellipse(o.x,o.y,3,1.3,0,0,7);c.fill();}
+    limb([[sa+1,nearB*8.8,top-4],[sa+1.5,nearB*9.2,top-15]],1,'#3a2a1a');const st=pt(sa+1.5,nearB*9.2,top-16.5);c.strokeStyle=L.trim;c.lineWidth=1.4;c.beginPath();c.arc(st.x,st.y,1.8,0,7);c.stroke();});
+
+  // ---- neck and head ----
+  const H=m3Head(k,L,R,up,mv,ph,ph0,pt,sideD);
+  const headD=pt(H.head[0],0,H.head[2]).d,front=headD>6;
+  const drawHeadBack=()=>{H.back(c,group,limb,poly,OL);};
+  const drawHeadFront=()=>{group(H.balls);H.face(c,OL,headD);};
+  add(pt(H.neck[0],0,H.neck[1]).d,()=>{drawHeadBack();if(!front)drawHeadFront();});
+  // the reins, from the seat to the mouth
+  add(pt(0,0,up).d+.02,()=>{const m=H.mouth;c.strokeStyle='#5a3a22';c.lineWidth=1;for(const b of [-1,1]){const a0=pt(sa+5,b*3,top+1),a1=pt(m[0],b*2.5,m[2]);c.beginPath();c.moveTo(a0.x,a0.y);c.quadraticCurveTo((a0.x+a1.x)/2,(a0.y+a1.y)/2+5,a1.x,a1.y);c.stroke();}});
+
+  items.sort((A,B)=>A.d-B.d);for(const it of items){try{it.fn();}catch(e){}}
+  c.restore();
+  // a head that faces you is drawn after the rider, in front of the rider's lap
+  if(front)M3.pend={p,fn:()=>{c.save();c.lineJoin='round';c.lineCap='round';try{drawHeadFront();}finally{c.restore();}}};
+
+  // dust, sparkles and embers kick up from the hind feet
+  if(mv){const h=pt(-16,0,0);if(Math.random()<.5)MART.dust.push({x:h.x+rnd(-3,3),y:h.y-1+rnd(-2,2),t0:now,r:rnd(3,6)});
+    if(MART.trail&&(k==='aurelstag'||k==='emberdrake')&&Math.random()<.7){const t=pt(-22,0,k==='aurelstag'?up+4:up),bk=pt(-40,0,up+10);MART.trail.push({x:t.x+rnd(-4,4),y:t.y+rnd(-3,3),t0:now,k,vx:(bk.x-t.x)*.8,vy:(bk.y-t.y)*.8-rnd(8,20)});}}
+  return (top+1)*Z;}
+
+// each mount's neck and head: the rounds, what sits behind them (ears, antlers, horns, mane) and the face
+function m3Head(k,L,R,up,mv,ph,ph0,pt,sideD){const eyes=(c,list,headD,col,slit)=>{for(const e of list){const o=pt(...e);if(o.d<headD-.8)continue;
+      c.fillStyle=col||L.eye;c.beginPath();c.arc(o.x,o.y,1.7,0,7);c.fill();if(slit){c.fillStyle='#1a0a08';c.fillRect(o.x-.45,o.y-1.3,.9,2.6);}else{c.fillStyle='#fff';c.beginPath();c.arc(o.x+.5,o.y-.6,.6,0,7);c.fill();}}};
+  const nod=mv?Math.sin(ph*2)*1.2:Math.sin(now*1.6)*.5;
+  if(k==='greylupe'){const hu=up+13+nod;return{neck:[17,up+6],head:[24,0,hu],mouth:[30,0,hu-2],
+    balls:[[16,0,up+5,7.5],[20,0,up+10,6.8],[24,0,hu,7.6],[30.5,0,hu-2,4.4,L.light,L.body,'#ffffff']],
+    back:(c,group,limb,poly,OL)=>{c.fillStyle=L.mane;for(let i=0;i<4;i++){const w=mv?Math.sin(ph*1.5+i)*1.6:0,o=pt(12+i*3.2,w,up+10+i*2.6);c.beginPath();c.arc(o.x,o.y,3.4,0,7);c.fill();}
+      for(const b of [-1,1])poly([[22,b*3.2,hu+5],[20.5,b*4.6,hu+14],[25,b*3.6,hu+5.5]],sideD(b)<0?L.dark:L.body,OL,1.3);},
+    face:(c,OL,hd)=>{eyes(c,[[27.5,3.6,hu+2],[27.5,-3.6,hu+2]],hd);const n=pt(34.5,0,hu-1.6);c.fillStyle='#1a1a20';c.beginPath();c.arc(n.x,n.y,1.6,0,7);c.fill();}};}
+  if(k==='aurelstag'){const hu=up+22+nod;return{neck:[13,up+6],head:[23,0,hu],mouth:[28.5,0,hu-2],
+    balls:[[13,0,up+6,6.2],[16.5,0,up+12,5.6],[19.5,0,up+17.5,5.2],[23,0,hu,6],[28.5,0,hu-2,3.8,L.light,L.body,'#ffffff']],
+    back:(c,group,limb,poly,OL)=>{for(const b of [-1,1]){const ear=[[21,b*3.5,hu+3],[18.5,b*9,hu+6],[22,b*4.5,hu+5]];poly(ear,sideD(b)<0?L.dark:L.body,OL,1.2);
+        for(const br of [[[21.5,b*2.4,hu+4],[19.5,b*5,hu+13],[16,b*7,hu+22]],[[19.5,b*5,hu+13],[23.5,b*8.5,hu+19]],[[17.8,b*6,hu+18],[12,b*10,hu+23]],[[16,b*7,hu+22],[17,b*5,hu+28]]])limb(br,2.2,L.horn);
+        const tp=pt(16,b*7,hu+22);c.fillStyle='#fff6c8';c.beginPath();c.arc(tp.x,tp.y,1.2,0,7);c.fill();}},
+    face:(c,OL,hd)=>{eyes(c,[[25.5,3.4,hu+1.5],[25.5,-3.4,hu+1.5]],hd);const n=pt(31.8,0,hu-1.8);c.fillStyle='#3a2a1a';c.beginPath();c.arc(n.x,n.y,1.4,0,7);c.fill();}};}
+  if(k==='emberdrake'){const hu=up+12+nod;return{neck:[16,up+5],head:[25,0,hu],mouth:[34,0,hu-2],
+    balls:[[16,0,up+5,7.4],[20.5,0,up+9,6.4],[25,0,hu,6.8],[31.5,0,hu-1.2,4.6],[36,0,hu-1.8,3.6]],
+    back:(c,group,limb,poly,OL)=>{for(const b of [-1,1])limb([[23,b*3,hu+4.5],[18,b*4.2,hu+9],[13.5,b*4.8,hu+11]],2.6,L.horn);},
+    face:(c,OL,hd)=>{eyes(c,[[28,3.6,hu+2],[28,-3.6,hu+2]],hd,L.eye,true);const n=pt(39,0,hu-1.6);c.fillStyle='#ffb040';c.beginPath();c.arc(n.x,n.y,1.3,0,7);c.fill();
+      const m=pt(33,0,hu-4);c.strokeStyle=OL;c.lineWidth=1;const m2=pt(38.5,0,hu-3);c.beginPath();c.moveTo(m.x,m.y);c.lineTo(m2.x,m2.y);c.stroke();}};}
+  // Meadow Hopper
+  const hu=up+12+(mv?-Math.max(0,-Math.sin(ph0))*2:Math.sin(now*1.6)*.4),flop=mv?Math.sin(ph0-1)*.6:Math.sin(now*1.5)*.15;
+  return{neck:[12,up+6],head:[16,0,hu],mouth:[22,0,hu-3],
+    balls:[[16,0,hu,9.6],[21.5,0,hu-3,5.4,L.light,L.body,'#ffffff']],
+    back:(c,group,limb,poly,OL)=>{for(const b of [-1,1]){const dk=sideD(b)<0,base=[13,b*3.8,hu+7],mid=[10-flop*2,b*4.6,hu+17],tip=[6-flop*5,b*5,hu+27-Math.abs(flop)*3];
+      limb([base,mid,tip],7.5,dk?L.dark:L.body);if(!dk){c.strokeStyle='#e8a0a0';c.lineWidth=3;const o=[base,mid,tip].map(q=>pt(...q));c.beginPath();c.moveTo((o[0].x+o[1].x)/2,(o[0].y+o[1].y)/2);c.lineTo(o[1].x,o[1].y);c.lineTo(o[2].x*.7+o[1].x*.3,o[2].y*.7+o[1].y*.3);c.stroke();}}},
+    face:(c,OL,hd)=>{eyes(c,[[20,5.2,hu+3],[20,-5.2,hu+3]],hd);const n=pt(26.6,0,hu-2.6);c.fillStyle='#c86a6a';c.beginPath();c.arc(n.x,n.y,1.5,0,7);c.fill();}};}
+
+// every rider's mount is drawn this way; the stable's little pictures keep the side drawing
+{const _side=drawMountArt;drawMountArt=function(p,k){const key=p===P?'me':(p.name||'?');
+  if(String(key).startsWith('icon:')||!M3_RIG[k])return _side.apply(this,arguments);
+  if(typeof heroDir4==='function')p._m8=heroDir4(p);return drawMount3d(p,k);};}
+// after the rider: a head that faces the camera goes in front of the rider's lap (same size as the mount)
+{const _dp=drawPlayer;drawPlayer=function(p){M3.pend=null;const r=_dp.apply(this,arguments);const q=M3.pend;M3.pend=null;
+  if(q&&q.p===p){const c=ctx,s=typeof MOUNT_SCALE!=='undefined'?MOUNT_SCALE:1;c.save();c.translate(p.x,p.y);c.scale(s,s);c.translate(-p.x,-p.y);try{q.fn();}catch(e){}finally{c.restore();}}
+  return r;};}
