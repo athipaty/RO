@@ -29,6 +29,16 @@ globalThis.__out = out;`;
 sandbox.Buffer = Buffer;
 vm.runInContext(code.replace(/^"use strict";/gm, ''), sandbox, { filename: 'export-world' });
 const out = sandbox.__out;
+// (v2.3.374) js/heights.js plants an old oak (a tree tile) on some hilltops when a region is first entered: the
+// server's map needs the same tile, or its monsters walk through the tree. Only LV_DESIGNS is read from that file
+// (the rest of it wraps browser code).
+{ const src = read('js/heights.js'), a = src.indexOf('{', src.indexOf('const LV_DESIGNS='));
+  let d = 0, b = a; for (; b < src.length; b++) { if (src[b] === '{') d++; else if (src[b] === '}' && --d === 0) break; }
+  const designs = vm.runInContext('(' + src.slice(a, b + 1) + ')', sandbox);
+  for (const id in out.zones) { const des = designs[id], z = out.zones[id]; if (!des) continue;
+    const t = Buffer.from(z.t, 'base64'); let n = 0;
+    for (const h of des.hills || []) if (h.oak) { t[h.oak[1] * z.w + h.oak[0]] = 2; n++; }
+    if (n) z.t = t.toString('base64'); } }
 const file = path.join(__dirname, 'embervale-world.json');
 fs.writeFileSync(file, JSON.stringify(out));
 console.log(`wrote ${path.relative(root, file)}: ${Object.keys(out.zones).length} regions, ${Object.keys(out.mobs).length} monsters, ${(fs.statSync(file).size / 1024).toFixed(1)} KB (game v${out.version})`);

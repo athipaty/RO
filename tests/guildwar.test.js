@@ -56,7 +56,9 @@ module.exports = async t => {
     // fighting: Vale knocks Rook back to the gate; the guest is not a target
     t.ok(await until(B, '() => GW.ents.size === 1 && [...GW.ents.values()][0].d.name === "Rook"'), 'rival guild members can be attacked in the keep (and the guest cannot)');
     const before = await A.ev(() => ({ x: P.x, y: P.y }));
-    await B.ev(() => hurtMob([...GW.ents.values()][0], 99999, true, 'phys'));
+    // (v2.3.374) the PvP safety rules (js/duel.js) let one hit take at most 30% of a hero's HP: Vale keeps hitting until Rook is out
+    for (let k = 0; k < 12; k++) { if (await A.ev(() => /knocked you out/.test(document.getElementById('log').textContent))) break;
+      await B.ev(() => { const e = [...GW.ents.values()][0]; if (e && !e.dead) hurtMob(e, 99999, false, 'phys'); }); await wait(800); }
     t.ok(await logHas(A, 'Vale knocked you out! You are back at the gate.'), 'a knocked-out player is told');
     t.ok(await A.ev(b => Math.hypot(P.x - Z.spawn.x, P.y - Z.spawn.y) < 5 && Math.hypot(P.x - b.x, P.y - b.y) > 200 && !P.dead && P.hp > 1, before), 'and sent back to the gate, alive');
     t.ok(await logHas(B, `${gb} has taken the Ember Crystal!`, 12000), 'with the ring to themselves, Blue takes the crystal');

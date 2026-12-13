@@ -10,7 +10,7 @@ module.exports = async t => {
       const sleep = ms => new Promise(r => setTimeout(r, ms)), isTh = s => /[฀-๿]/.test(s);
       const NAMES = new Set(); for (const o of [ITEMS, MOBS, ZONES, CLASSES, SKILLS, typeof MOUNTS !== 'undefined' ? MOUNTS : {}, typeof FESTS !== 'undefined' ? FESTS : {}]) for (const k in o) if (o[k] && o[k].name) NAMES.add(o[k].name);
       for (const z of ['town', 'capital']) for (const n of getZone(z).npcs) NAMES.add(n.name);
-      const ok = v => !v || isTh(v) || NAMES.has(v.replace(/ ×\d+$/, '')) || !/[a-z]{3,}/i.test(v) || /^[+\d][^a-z]*[A-Z]{2,}/.test(v) || /^(\+?\d+%? )?[A-Z]{2,}( \+?\d+%?)?(, .*)?$/.test(v);
+      const ok = v => !v || isTh(v) || NAMES.has(v.replace(/ ×\d+$/, '')) || NAMES.has(v.replace(/^[^a-z0-9]+/i, '')) /* a name with an icon in front, e.g. ⭐ Greenmoss Meadow */ || !/[a-z]{3,}/i.test(v) || /^[+\d][^a-z]*[A-Z]{2,}/.test(v) || /^(\+?\d+%? )?[A-Z]{2,}( \+?\d+%?)?(, .*)?$/.test(v);
       const eng = new Map(), grab = key => { const p = document.getElementById('panel'); const w = document.createTreeWalker(p, NodeFilter.SHOW_TEXT);
         for (let n; n = w.nextNode();) { const v = n.nodeValue.trim(); if (!ok(v) && !eng.has(v)) eng.set(v, key); } };
       P.gold = 5e6; for (const id of ['red', 'sap', 'emberore', 'glintstone', 'pelt', 'bone', 'sword', 'dust']) giveItem(id, 5);

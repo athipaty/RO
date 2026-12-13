@@ -29,10 +29,12 @@ module.exports = async t => {
     t.ok(back.every(Boolean), 'all three reconnect with their accounts');
     await wait(1500);
 
-    const made = await A.ev(async n => { const w = ms => new Promise(r => setTimeout(r, ms)); P.gold = 20000; openPanel('guild');
+    const made = await A.ev(async n => { const w = ms => new Promise(r => setTimeout(r, ms)); P.gold = 20000; const logN = document.querySelectorAll('#log div').length; openPanel('guild');
       document.getElementById('gName').value = n; panel.querySelector('[data-act="gemb"][data-arg="0:2"]').click(); panel.querySelector('[data-act="gemb"][data-arg="2:3"]').click();
       panel.querySelector('[data-act="gcreate"]').click(); await w(1500); const s = panel.textContent; closePanel();
-      return { g: GD.g && GD.g.name, emb: GD.g && GD.g.emblem.join(), rank: myGRank(), gold: P.gold, panel: s }; }, gname);
+      // (v2.3.374) founding a guild can also earn an achievement with its own gold: leave that out
+      const achGold = [...document.querySelectorAll('#log div')].slice(logN).reduce((a, d) => { const m = /Achievement:.*\+([\d,]+) gold/.exec(d.textContent); return a + (m ? +m[1].replace(/,/g, '') : 0); }, 0);
+      return { g: GD.g && GD.g.name, emb: GD.g && GD.g.emblem.join(), rank: myGRank(), gold: P.gold - achGold, panel: s }; }, gname);
     t.ok(made.g === gname && made.rank === 'leader', 'a logged-in player founds a guild and leads it');
     t.ok(made.emb === '2,0,3' && made.gold === 10000, 'the chosen emblem is kept and 10,000 gold is paid');
     await wait(1200);
@@ -80,7 +82,8 @@ module.exports = async t => {
       if (!has) await A.ev(() => gsoc('guildLeave', {})); else await A.ev(() => panel.querySelector('[data-act="gleave"]').click()); });
     await wait(1500);
     t.ok(await A.ev(() => GD.g === null) && await B.ev(() => myGRank() === 'leader' && GD.g.members.length === 1), 'when the leader leaves, the officer becomes leader');
-    await B.ev(() => { openPanel('guild'); panel.querySelector('[data-act="gdisband"]').click(); panel.querySelector('[data-act="gdisband"]').click(); }); await wait(1500);
+    // (v2.3.374) a person taps the confirm a moment later: an instant second tap on a changed button is ignored (js/clickguard.js)
+    await B.ev(async () => { openPanel('guild'); panel.querySelector('[data-act="gdisband"]').click(); await new Promise(r => setTimeout(r, 800)); panel.querySelector('[data-act="gdisband"]').click(); }); await wait(1500);
     t.ok(await B.ev(() => GD.g === null), 'the leader can disband the guild (after confirming)');
     const errs = [A, B, C].flatMap(g => g.page.errors);
     t.ok(errs.length === 0, 'no script errors' + errs.map(e => ': ' + e).join(''));

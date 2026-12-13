@@ -21,7 +21,7 @@ module.exports = async t => {
       P.eq.weapon = { id: Object.keys(ITEMS).find(k => ITEMS[k].type === 'weapon'), r: 0, s: Object.keys(ITEMS).filter(k => ITEMS[k].type === 'sigil').slice(0, 4) }; refreshPanel(); await sleep(150);
       const ws = [...panel.querySelector('.eqslot[data-slot="weapon"]').querySelectorAll('.sigslot')].map(e => e.getBoundingClientRect()), wr = panel.querySelector('.eqslot[data-slot="weapon"]').getBoundingClientRect();
       o.sigs = ws.length === 4 && ws.every(r => Math.abs(r.top - ws[0].top) < 2) && ws[3].right <= wr.right; delete P.eq.weapon;
-      openPanel('quests'); await sleep(250); const qL = panel.querySelector('.pfl'), qR = panel.querySelector('.pfr');
+      P.cls = 'warden'; P.lv = Math.max(P.lv, 12); S = computeStats(); /* (v2.3.374) novices get no daily quests since v2.3.317: show a hero with a job */ openPanel('quests'); await sleep(250); const qL = panel.querySelector('.pfl'), qR = panel.querySelector('.pfr');
       o.quests = !!qL && !!qR && qR.getBoundingClientRect().left < qL.getBoundingClientRect().left && qR.offsetWidth < qL.offsetWidth && /Today|daily/i.test(qR.textContent) && /Quest log/.test(qL.textContent);
       openPanel('settings'); await sleep(200); o.settings = !panel.classList.contains('pftwo');
       openPanel('ach'); await sleep(200); o.ach = getComputedStyle(panel.querySelector('.achlist')).gridTemplateColumns.split(' ').length === 2;

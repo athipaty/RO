@@ -1,6 +1,13 @@
 // Trading and player shops, refereed by the game server. Needs a local copy of the server:
 //   EMBER_SERVER=http://localhost:5055 GAME_URL=http://localhost:8080/index.html npm test -- trade
 const { player, wait, newRoom } = require('./helpers');
+// (v2.3.374) trading needs an account since v2.3.177: both players log in first
+async function account(prefix) {
+  const username = (prefix + Math.random().toString(36).slice(2, 9)).slice(0, 16);
+  const r = await fetch(process.env.EMBER_SERVER + '/api/embervale/register', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ username, password: 'secret1' }) });
+  const j = await r.json(); if (!j.token) throw new Error('register failed: ' + JSON.stringify(j)); return j;
+}
+const login = (g, a) => g.ev((tok, u) => { ACC.token = tok; ACC.username = u; NET.room.relogin(); }, a.token, a.username);
 
 module.exports = async t => {
   if (!process.env.EMBER_SERVER) { t.ok(true, 'skipped (set EMBER_SERVER to run against a local game server)'); return; }
@@ -10,6 +17,7 @@ module.exports = async t => {
   const stand = (g, dx) => g.ev(dx => { P.x = Z.spawn.x + dx; P.y = Z.spawn.y; P.path = []; NET.lastSent = ''; netTick(0); }, dx);
   const log = g => g.ev(() => document.getElementById('log').textContent);
   try {
+    { const [aa, ab] = await Promise.all([account('tra'), account('trb')]); await login(A, aa); await login(B, ab); await wait(1500); }
     await stand(A, 0); await stand(B, 40); await wait(2500);
     const g0 = { a: await A.ev(() => ({ gold: P.gold, red: invFind('red').n })), b: await B.ev(() => ({ gold: P.gold, red: invFind('red').n, scroll: invFind('scroll').n })) };
 

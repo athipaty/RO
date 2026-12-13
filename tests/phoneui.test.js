@@ -24,7 +24,7 @@ module.exports = async t => {
       enterZone('woods'); await sleep(900); const c = document.getElementById('zoneCard'); out.card = c && c.classList.contains('show') && /Whispering Woods/.test(c.textContent) && c.querySelectorAll('.zcm').length >= 4;
       out.through = getComputedStyle(c).pointerEvents === 'none'; c.classList.remove('show'); if (!P.visited.includes('meadow')) P.visited.push('meadow'); enterZone('meadow'); await sleep(200); enterZone('woods'); await sleep(900); out.once = !c.classList.contains('show');
       // town lights: at night, none by day
-      enterZone('town'); await sleep(200); const gh = gameHour; gameHour = () => 23; out.night = nightLights().length; gameHour = () => 12; out.day = nightLights().length; gameHour = gh;
+      enterZone('town'); { const n = Z.npcs.find(x => x.role === 'shop'); P.x = n.x; P.y = n.y + 40; } await sleep(700); P.lv = Math.max(P.lv, 6); /* (v2.3.374) coming from the Woods you arrive at its gate, away from the houses: stand by the shop; heroes up to level 5 always see daylight in town (js/firstlook.js) */ const gh = gameHour; gameHour = () => 23; out.night = nightLights().length; gameHour = () => 12; out.day = nightLights().length; gameHour = gh;
       return out; });
     t.ok(r.frame, 'an uncommon item gets a coloured frame');
     t.ok(r.tabs === 4, 'the four bag tabs have icons');

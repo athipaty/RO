@@ -19,6 +19,7 @@ module.exports = async t => {
     t.ok(start.filled && start.rolled, `the name box starts with a made-up name and the dice rolls another (${JSON.stringify(start)})`);
     t.ok(start.shown && start.hidden, 'the eye shows and hides the password');
     await ev(() => { document.getElementById('nameIn').value = 'Endura'; document.getElementById('newBtn').click(); }); await wait(1500);
+    await ev(() => { P.tut = 'done'; }); await wait(1200); // (v2.3.374) past the tutorial's calm first look, which hides the page button
     t.ok(await ev(() => running && P.name === 'Endura'), 'with a name typed, New starts the hero');
     // the build guide's job tabs wrap instead of running off the screen
     const bg = await ev(async () => { openPanel('buildguide'); await new Promise(r => setTimeout(r, 500));

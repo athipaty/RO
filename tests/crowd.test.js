@@ -8,14 +8,18 @@ module.exports = async t => {
     const r = await g.ev(async () => { const w = ms => new Promise(r => setTimeout(r, ms)); enterZone('meadow'); await w(300);
       for (let i = 0; i < 30; i++) mobs.push(spawnMob(Z.D.mobs[i % Z.D.mobs.length][0]));
       mobs.forEach((m, i) => { m.idx = i; const a = i / mobs.length * 6.28, d = 50 + (i % 6) * 35; m.x = P.x + Math.cos(a) * d; m.y = P.y + Math.sin(a) * d * .7; m.hp = 1e9; m.d = { ...m.d, hp: 1e9, atk: 0 }; });
-      skyOn = false; const kinds = new Set(mobs.map(m => m.d.id)).size; CROWD.frame = -1; const on = crowdOn(); CROWD.draws = 0; running = false; await w(50);
+      skyOn = false; const kinds = new Set(mobs.map(m => m.d.id)).size; CROWD.frame = -1; const on = crowdOn(); running = false; await w(50);
+      // hold the scene still so the counts and pixels don't depend on how fast this machine ran the last few frames:
+      // the living world (birds, butterflies, petals, wind) is paused, and every monster stands facing right
+      const lwWas = window.LW_OFF; window.LW_OFF = true; mobs.forEach(m => { m.moving = false; m.face = 1; m._vf = 1; m.hitF = -9; m.slowUntil = 0; m.ailUntil = 0; m.lunge = 0; m.kbT = 0; });
+      CROWD.frame = -1; CROWD.draws = 0;
       now += .1; render(); const draws = CROWD.draws;
       // the picture lands where the monster stands: compare a live drawing with the shared one, pixel for pixel near it
       const m = mobs.find(x => x.d.id === 'sproutling') || mobs[0]; const others = mobs.filter(x => x !== m); others.forEach(x => { x._sx = x.x; x.x = -9999; });
       m.ph = 0; m.hitF = -9; const px = () => { render(); return cv.getContext('2d').getImageData(0, 0, cv.width, cv.height).data; };
       window.__crowdForce = false; const tA = now; const A = px(); window.__crowdForce = true; now = tA; CROWD.pics.clear(); CROWD.frame = -1; const B = px();
       let diff = 0; for (let i = 0; i < A.length; i += 4) if (Math.abs(A[i] - B[i]) + Math.abs(A[i + 1] - B[i + 1]) + Math.abs(A[i + 2] - B[i + 2]) > 60) diff++;
-      others.forEach(x => { x.x = x._sx; }); window.__crowdForce = undefined; running = true; const ratio = diff / (A.length / 4);
+      others.forEach(x => { x.x = x._sx; }); window.__crowdForce = undefined; window.LW_OFF = lwWas; running = true; const ratio = diff / (A.length / 4);
       return { kinds, on, draws, mobs: mobs.length, diff, ratio };
     });
     t.ok(r.on, `a crowd of ${r.mobs} monsters switches shared pictures on`);

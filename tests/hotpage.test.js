@@ -10,7 +10,7 @@ module.exports = async t => {
     await page.goto(GAME + '?room=hp' + Date.now() + '&server=http://127.0.0.1:9');
     await page.evaluate(() => { localStorage.clear(); document.getElementById('nameIn').value = 'Pager'; document.getElementById('newBtn').click(); }); await wait(2500);
     const ev = (f, ...a) => page.evaluate(f, ...a);
-    await ev(() => { enterZone('meadow'); P.skills.firstaid = 1; getRows(); P.bars[0][0] = { s: 'firstaid' }; P.bars[1][2] = { i: 'scroll' }; rebuildHotbar(); }); await wait(900);
+    await ev(() => { P.tut = 'done'; /* (v2.3.374) past the tutorial's calm first look, which hides the page button */ enterZone('meadow'); P.skills.firstaid = 1; getRows(); P.bars[0][0] = { s: 'firstaid' }; P.bars[1][2] = { i: 'scroll' }; rebuildHotbar(); }); await wait(900);
     const ring = () => ev(() => [...document.querySelectorAll('#hotbar .slot[data-i]')].slice(0, 8).map(e => e._slot ? (e._slot.skill || e._slot.item) : '-').join(','));
     const btn = await ev(() => { const b = document.getElementById('hotPage'), r = b.getBoundingClientRect(); return { shown: !b.hidden && r.width > 0, right: r.left > innerWidth / 2, n: b.querySelector('b').textContent }; });
     t.ok(btn.shown && btn.right && btn.n === '1', 'phones show a page button on the right side, on page 1');

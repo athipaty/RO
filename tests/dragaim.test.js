@@ -16,7 +16,7 @@ module.exports = async t => {
     // a Ranger with Arrow Rain on slot 1 and First Aid on slot 2, out in the meadow, nothing targeted
     const setup = await page.evaluate(async () => {
       const sleep = ms => new Promise(r => setTimeout(r, ms));
-      enterZone('meadow'); await sleep(400); P.cls = 'ranger'; P.skills.arrowrain = 5; P.skills.twinshot = 3; P.skills.firstaid = 1; S = computeStats(); SKILLS.arrowrain.sp = () => 0; SKILLS.firstaid.sp = () => 0;
+      P.tut = 'done'; /* (v2.3.374) past the tutorial, which hides Sit and other round buttons */ enterZone('meadow'); await sleep(1200); P.cls = 'ranger'; P.skills.arrowrain = 5; P.skills.twinshot = 3; P.skills.firstaid = 1; S = computeStats(); SKILLS.arrowrain.sp = () => 0; SKILLS.firstaid.sp = () => 0;
       for (const m of mobs) { m.d = { ...m.d, atk: 0, aggro: false }; }
       P.target = null; const b = getBar(); b[0] = { s: 'arrowrain' }; b[1] = { s: 'firstaid' }; P.bar = b; document.getElementById('hotbar')._sig = null; rebuildHotbar(); await sleep(300);
       window.__press = []; const ps = pressSlot; pressSlot = function (i) { __press.push(i); return ps.apply(this, arguments); }; window.__sit = 0; document.getElementById('sitBtn').addEventListener('click', () => __sit++);

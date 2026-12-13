@@ -11,7 +11,7 @@ module.exports = async t => {
       kinds.forEach((id, i) => { const m = spawnMob(id); m.idx = i; m.x = P.x + (i % 10) * 40 - 200; m.y = P.y + Math.floor(i / 10) * 40 - 120; m.hp = 1e9; mobs.push(m); });
       window.__crowdForce = true; running = false; const first = [];
       // many kinds, both facings, moving and still: far more pictures than the budget allows
-      for (let round = 0; round < 8; round++) { mobs.forEach(m => { m.face = round % 2 ? 1 : -1; m.moving = (round >> 1) % 2 === 1; m.slowUntil = round > 3 ? now + 99 : 0; }); CROWD.frame = -1; now += .1; render();
+      for (let round = 0; round < 8; round++) { mobs.forEach(m => { m.face = m._vf = round % 2 ? 1 : -1; m._fw = null; m._tT = 0; m.moving = (round >> 1) % 2 === 1; m.slowUntil = round > 3 ? now + 99 : 0; }); CROWD.frame = -1; now += .1; render();
         if (!round) for (const e of CROWD.pics.values()) first.push(e.c); }
       let sum = 0; for (const e of CROWD.pics.values()) sum += e.c.width * e.c.height * 4; const bytes = CROWD.bytes;
       const freed = first.filter(c => c.width === 0).length, kept = first.filter(c => [...CROWD.pics.values()].some(e => e.c === c)).length;

@@ -46,8 +46,11 @@ body.touchui #dock.open .dk span{color:#d8dce6}
   body.touchui #dock #menu{grid-template-columns:repeat(6,62px)!important;gap:6px!important;width:auto!important}
   body.touchui #dock .dk{height:50px!important;gap:2px!important}body.touchui #dock .dk i{font-size:16px}body.touchui #dock .dk span{font-size:10px}}`;document.head.appendChild(st);
   // sideways: just under the row of round buttons
-  setInterval(()=>{const m=document.getElementById('menuBtn');if(!m||!m.getClientRects().length)return;const v=Math.round(m.getBoundingClientRect().bottom+8)+'px';
-    if(document.body.style.getPropertyValue('--dockTop')!==v)document.body.style.setProperty('--dockTop',v);},400);}
+  // (v2.3.374) the menu button now sits lower on the right, so on a short screen the card no longer fit under it and its
+  // last row (Exit) was cut off: it starts higher when it would not fit below the button
+  const dockAt=()=>{const m=document.getElementById('menuBtn');if(!m||!m.getClientRects().length)return;const d=document.getElementById('dock'),need=d&&d.classList.contains('open')?d.scrollHeight:0;const v=Math.round(Math.max(8,Math.min(m.getBoundingClientRect().bottom+8,innerHeight-need-8)))+'px';
+    if(document.body.style.getPropertyValue('--dockTop')!==v)document.body.style.setProperty('--dockTop',v);};setInterval(dockAt,400);
+  {const mb=document.getElementById('menuBtn');if(mb)mb.addEventListener('click',()=>requestAnimationFrame(dockAt));}}
 // (v2.3.6, user request) with the menu card open, the first tap outside it only closes it: the hero does not walk, no
 // button under the finger fires, and the joystick does not start
 {let eat=0;const dk=()=>document.getElementById('dock');

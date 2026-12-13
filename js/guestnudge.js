@@ -29,7 +29,9 @@ function gnuTick(){try{
 setInterval(gnuTick,5000);
 // back on the start screen after "Log in now": open the log-in form
 addEventListener('load',()=>{try{if(sessionStorage.getItem('embervale.openLogin')!=='1')return;sessionStorage.removeItem('embervale.openLogin');
-  if(typeof ACC!=='undefined'&&ACC.token)return;TC.formOpen=true;refreshTitle();setTimeout(()=>{const u=document.getElementById('acUser');if(u)u.focus();},300);}catch(e){}});
+  if(typeof ACC!=='undefined'&&ACC.token)return;
+  // (v2.3.374) the sign-in gate (js/gate.js) now owns the form: open it, as the start screen's Log in button does
+  if(typeof gateSet==='function'){if(typeof gtPass==='function')gtPass(false);gateSet(true);}else TC.formOpen=true;refreshTitle();setTimeout(()=>{const u=document.getElementById('acUser');if(u)u.focus();},300);}catch(e){}});
 // the start screen: a short warning under "Playing as a guest"
 {const _rtGNU=refreshTitle;refreshTitle=function(){_rtGNU.apply(this,arguments);try{const bar=document.getElementById('acBar');if(!bar)return;let w=document.getElementById('gnWarn');
   const guest=!(typeof ACC!=='undefined'&&ACC.token);

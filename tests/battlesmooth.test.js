@@ -4,7 +4,9 @@ const { player, newRoom, wait } = require('./helpers');
 module.exports = async t => {
   const g = await player('Smooth', newRoom());
   try {
-    await g.page.setViewport({ width: 1000, height: 600, deviceScaleFactor: 2 }); await wait(800);
+    /* (v2.3.374) a small window, so a test machine without a graphics card can really draw quick frames again (at 1000x600 2x a
+       software renderer manages ~15 a second, and the quality rightly stays low) */
+    await g.page.setViewport({ width: 640, height: 400, deviceScaleFactor: 1.5 }); await wait(800);
     await g.ev(() => { window.__bsForce = 0; }); await wait(200);
     /* read the full-quality start while it is still pinned: a busy machine could step it down in the moment after */
     const d0 = await g.ev(() => ({ level: BS.level, dpr: DPR }));

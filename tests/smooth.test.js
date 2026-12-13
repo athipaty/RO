@@ -7,6 +7,9 @@ module.exports = async t => {
   await wait(2000);
   const B = await player('Watcher', room, { zone: 'meadow', server: process.env.EMBER_SERVER ? undefined : 'http://127.0.0.1:9' });
   try {
+    // (v2.3.374) small windows: this measures the network glide, not drawing, and two full-size games drawn without a
+    // graphics card starved the timers on a test machine (B sampled every ~160 ms instead of 20)
+    for (const g of [A, B]) await g.page.setViewport({ width: 480, height: 320 });
     await wait(5000);
     t.ok(await B.ev(() => [...NET.others.values()].some(o => o.n === 'Walker')), 'the watcher sees the walker');
     // timing on a busy machine can wobble: measure a second walk if the first one misses, and judge the better one

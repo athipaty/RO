@@ -6,7 +6,8 @@ async function open(browser, vp) {
   const page = await browser.newPage(); page.errors = []; page.on('pageerror', e => page.errors.push(e.message));
   await page.setViewport(vp); await page.goto(GAME + '?room=npcf' + Date.now() + '&server=http://127.0.0.1:9');
   await page.evaluate(() => { localStorage.clear(); document.getElementById('nameIn').value = 'Talker'; document.getElementById('newBtn').click(); });
-  await wait(2500); return page;
+  await wait(2500); await page.evaluate(() => { P.tut = 'done'; enterZone('town'); }); await wait(600); // (v2.3.374) new heroes now start in Greenmoss Meadow
+  return page;
 }
 const check = () => { const out = {}; for (const role of ['shop', 'smith', 'stylist']) { const n = Z.npcs.find(x => x.role === role); if (!n) continue;
     closePanel(); openNpc(n); const r = panel.getBoundingClientRect(); out[role] = panel.classList.contains('npcfull') && r.width >= innerWidth - 1 && r.height >= innerHeight - 1; }

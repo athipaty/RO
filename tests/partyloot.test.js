@@ -17,15 +17,16 @@ module.exports = async t => {
     await B.ev(() => document.getElementById('invYes').click());
     await wait(1500);
     const before = await A.ev(() => ({ loot: SOC.party && SOC.party.loot, btn: !document.getElementById('pLoot').hidden }));
-    const bBtn = await B.ev(() => !document.getElementById('pLoot').hidden);
-    t.ok(before.loot === 'each' && before.btn && !bBtn, 'a new party starts with each their own loot; only the leader has the loot button');
+    // (v2.3.374) members see the rule too, on a read-only button (class ro) that only explains it
+    const bBtn = await B.ev(() => { const l = document.getElementById('pLoot'); return !l.hidden && !l.classList.contains('ro'); });
+    t.ok(before.loot === 'each' && before.btn && !bBtn && !(await A.ev(() => document.getElementById('pLoot').classList.contains('ro'))), 'a new party starts with each their own loot; only the leader can change it');
     await A.ev(() => document.getElementById('pLoot').click());
     await wait(1200);
     const on = await B.ev(() => ({ loot: SOC.party.loot, title: document.querySelector('#partyBox .pt').textContent }));
     t.ok(on.loot === 'turns' && /loot by turns/.test(on.title), `the leader switches to taking turns and everyone sees it ("${on.title}")`);
 
     // both hit the same monsters; count who gets drops (log lines tell whose turn it was)
-    const kills = 4;
+    const kills = 8; // (v2.3.374) a turn is only told when its kill drops something: 4 kills (2 each) left it to luck
     for (let k = 0; k < kills; k++) {
       const i = await A.ev(() => { const m = mobs.find(m => !m.dead && !m.d.boss); P.x = m.x - 30; P.y = m.y; return m.idx; });
       await B.ev(i => { const m = mobs[i]; P.x = m.x - 30; P.y = m.y + 20; }, i);
