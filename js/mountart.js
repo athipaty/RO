@@ -17,14 +17,29 @@ function mountTurn(key,p){const last=MART.lastPos.get(key);let a=MART.turn.get(k
   MART.turn.set(key,a);return a;}
 function mountPhase(key,p,k){const last=MART.lastPos.get(key),d=last?Math.hypot(p.x-last.x,p.y-last.y):0;MART.lastPos.set(key,{x:p.x,y:p.y});
   const per=k==='hopper'?78:66;/* v1.38.8 longer, calmer strides (were 46 and 38) */let ph=(MART.phase.get(key)||0)+Math.min(d,30)/per*Math.PI*2;if(!p.moving&&d<.2)ph+=(Math.round(ph/Math.PI)*Math.PI-ph)*.15;MART.phase.set(key,ph);return ph;}
-function drawMountArt(p,k){const L=MOUNT_LOOK[k];if(!L)return 0;const key=p===P?'me':(p.name||'?'),f=p.face<0?-1:1,turn=mountTurn(key,p),ph=mountPhase(key,p,k),mv=!!p.moving;
+// (v2.3.355) the body turns to the way it really goes on screen. The map is drawn at a slant, so a mount walking
+// down the screen comes toward you nose first and one walking up goes away rump first; drawn flat from the side it
+// looked like it slid along sideways. The side drawing is narrowed (seen more from the front or back) and sheared so
+// the nose sits lower (coming toward you) or higher (going away), while the legs and the rider stay upright.
+// Standing still it rests at the same slant as the hero (down-right, down-left, up-left or up-right).
+MART.head=new Map();
+function mountHeading(key,p){const f=p.face<0?-1:1,def={x:f*.707,y:(p.back?-1:1)*.354};let h=MART.head.get(key);
+  if(String(key).startsWith('icon:'))return {x:f,y:0};
+  const last=MART.lastPos.get(key);let want=def;
+  if(last&&p.moving){const dx=p.x-last.x,dy=p.y-last.y,d=Math.hypot(dx,dy);if(d>.3){const sx=(dx-dy)/Math.SQRT2/d,sy=(dx+dy)/(2*Math.SQRT2)/d;want={x:sx,y:sy};}else if(h)want=h;}
+  if(!h)h={x:want.x,y:want.y};else{h.x+=(want.x-h.x)*.22;h.y+=(want.y-h.y)*.22;}MART.head.set(key,h);return h;}
+// the mount's own space: facing f, narrowed by how much it heads across the screen, sheared by how much it heads down or up
+function mountSpace(c,h,f){const w=.56+.44*Math.min(1,Math.abs(h.x)),drop=clamp(h.y*.62,-.27,.27);c.transform(f*w,drop,0,1,0,0);}
+// its shadow lies along the body
+function mountShadow(x,y,r,h,f){const c=ctx;c.save();c.translate(x,y+2);mountSpace(c,h,f);c.fillStyle='rgba(0,0,0,.28)';c.beginPath();c.ellipse(0,0,r*1.15,r*.42,0,0,7);c.fill();c.restore();}
+function drawMountArt(p,k){const L=MOUNT_LOOK[k];if(!L)return 0;const key=p===P?'me':(p.name||'?'),turn=mountTurn(key,p),hd=mountHeading(key,p),f=Math.abs(hd.x)>.12?Math.sign(hd.x):(p.face<0?-1:1),ph=mountPhase(key,p,k),mv=!!p.moving;
   // turning: tilt the nose down (toward the camera) or up (away), and foreshorten the body on steep diagonals
   const tilt=clamp(turn*.42,-.36,.36),fx=.66+.34*Math.cos(turn);
   const x=p.x,y=p.y,c=ctx;c.save();c.lineJoin='round';c.lineCap='round';
   // dust behind the hind feet while running
   if(mv&&Math.random()<.5)MART.dust.push({x:x-f*16+rnd(-3,3),y:y-1+rnd(-2,2),t0:now,r:rnd(3,6)});
-  shadow(x,y+1,k==='hopper'?22:24);
-  const OL='#2a1c14',S=(fn)=>{c.save();c.translate(x,y);c.scale(f*fx,1);c.translate(0,-18);c.rotate(tilt);c.translate(0,18);fn();c.restore();};
+  mountShadow(x,y,k==='hopper'?22:24,hd,f);
+  const OL='#2a1c14',S=(fn)=>{c.save();c.translate(x,y);mountSpace(c,hd,f);fn();c.restore();};
   let lift;
   if(k==='hopper'){
     // a bounding gait: up in the air mid-stride, crouched on landing

@@ -14,14 +14,14 @@ Object.assign(MOUNT_LOOK,{
   emberdrake:{body:'#b83a2a',dark:'#7a2018',light:'#e0604a',belly:'#f0b060',mane:'#5a1810',blanket:'#2a1a1a',trim:'#e8c25a',eye:'#ffd040',horn:'#3a2a20'}});
 const MOUNT_SCALE=1.1; // v1.38.7 a little smaller (was 1.35)
 MART.trail=[];
-function drawRoyalMount(p,k){const L=MOUNT_LOOK[k],key=p===P?'me':(p.name||'?'),f=p.face<0?-1:1,turn=mountTurn(key,p),ph=mountPhase(key,p,k),mv=!!p.moving,stag=k==='aurelstag';
+function drawRoyalMount(p,k){const L=MOUNT_LOOK[k],key=p===P?'me':(p.name||'?'),turn=mountTurn(key,p),hd=mountHeading(key,p),f=Math.abs(hd.x)>.12?Math.sign(hd.x):(p.face<0?-1:1),ph=mountPhase(key,p,k),mv=!!p.moving,stag=k==='aurelstag';
   const tilt=clamp(turn*.42,-.36,.36),fx=.66+.34*Math.cos(turn),x=p.x,y=p.y,c=ctx;c.save();c.lineJoin='round';c.lineCap='round';
   // the trail: gold sparkles for the stag, embers for the drake
   if(mv&&Math.random()<.7)MART.trail.push({x:x-f*20+rnd(-4,4),y:y-rnd(4,20),t0:now,k,vx:-f*rnd(5,20),vy:-rnd(8,24)});
   if(!mv&&!stag&&Math.random()<.08)MART.trail.push({x:x+f*36,y:y-30,t0:now,k,vx:f*rnd(4,10),vy:-rnd(10,20)});
-  shadow(x,y+1,26);
+  mountShadow(x,y,26,hd,f);
   const OL=stag?'#3a2a1a':'#2a0c08',legLen=stag?13:9,bob=mv?Math.sin(ph*2)*1.6:Math.sin(now*2)*.4,by=(stag?-31:-24)+bob;
-  c.save();c.translate(x,y);c.scale(f*fx,1);c.translate(0,-18);c.rotate(tilt);c.translate(0,18);c.lineWidth=1.6;c.strokeStyle=OL;
+  c.save();c.translate(x,y);mountSpace(c,hd,f);c.lineWidth=1.6;c.strokeStyle=OL;
   const leg=(lx,beat,far)=>{const a=mv?Math.sin(ph+beat)*.6:0,bend=mv?Math.max(0,Math.sin(ph+beat+1.4))*.9:0;
     c.save();c.translate(lx,by+6);c.rotate(a);c.fillStyle=far?L.dark:L.body;c.beginPath();c.roundRect(-2.4,0,4.8,legLen,2.4);c.fill();c.stroke();
     c.translate(0,legLen-1);c.rotate(-bend*(lx>0?1:-1)*.8);c.beginPath();c.roundRect(-2,0,4,legLen,2);c.fill();c.stroke();
