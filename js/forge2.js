@@ -68,9 +68,10 @@ if(typeof fgAnvilDrop==='function'){const _ad=fgAnvilDrop;fgAnvilDrop=function(x
   fxSnd(t0=>{tone({f:42,f2:20,dur:.8,vol:.6,t:t0+.25});noise({ft:'lowpass',f:700,f2:80,dur:.8,vol:.45,t:t0+.25});});return r;};}
 
 // ---------------- Forge Fire ----------------
-FXK.fg2Forge=(f,a)=>{const al=a<.12?a/.12:a>.65?(1-a)/.35:1;fg2Sigil(f.x,f.y,70,now*.9,.85*al,'#ffa040');fg2Glow(f.x,f.y-30,80,.35*al,'#ff7a1a');
-  for(let i=0;i<12;i++){const an=i/12*6.283,x=f.x+Math.cos(an)*30,y=f.y+Math.sin(an)*12,h=(60+((i*17)%30))*Math.sin(Math.min(1,a*2.5)*Math.PI*.5)*(1-a*.4);fg2Flame(x,y,h,8,now*9+i,'#e0400a','#ffd06a',.8*al);}
-  fg2Sparks(f.x,f.y-20,(a*1.6)%1,fxN(14),f.seed||931,240,160,al);fg2Ring(f.x,f.y,a/.5,150,'#ffb060',8);};
+FXK.fg2Forge=(f,a)=>{const al=a<.12?a/.12:a>.65?(1-a)/.35:1;fg2Sigil(f.x,f.y,70,now*.9,.85*al,'#ffa040');fg2Glow(f.x,f.y-6,80,.28*al,'#ff7a1a');
+  /* (v2.3.349) only the flames at the hero's sides rise tall; those over the body stay low and see-through, so the hero stays in view */
+  for(let i=0;i<12;i++){const an=i/12*6.283,fr=Math.abs(Math.cos(an))<.8,x=f.x+Math.cos(an)*38,y=f.y+Math.sin(an)*13,h=(fr?12+((i*17)%6):34+((i*17)%14))*Math.sin(Math.min(1,a*2.5)*Math.PI*.5)*(1-a*.4);fg2Flame(x,y,h,fr?7:8,now*9+i,'#e0400a','#ffd06a',(fr?.55:.8)*al);}
+  fg2Sparks(f.x,f.y-6,(a*1.6)%1,fxN(14),f.seed||931,240,160,al);fg2Ring(f.x,f.y,a/.5,150,'#ffb060',8);};
 if(typeof fgForgeFire==='function'){const _ff=fgForgeFire;fgForgeFire=function(){const r=_ff.apply(this,arguments);if(!P)return r;fxF({k:'fg2Forge',x:P.x,y:P.y,o:P,dur:1.5});fg2Shake(.2);
   fxSnd(t0=>{noise({ft:'lowpass',f:600,f2:2000,dur:.8,vol:.35,t:t0});tone({f:55,f2:40,dur:.6,vol:.4,t:t0});});return r;};}
 
