@@ -6,24 +6,28 @@
    - Steps follow the ground: the step rate comes from how far the hero really moved (at the usual walking speed it is
      the same as before), so a faster hero steps faster, a slowed one slower, and a hero pressed against a wall stops
      stepping instead of walking on the spot.
-   - Turning round is a quick turn (the body narrows and opens again) instead of an instant flip.
+   - Turning round is a real turn: the hero swings round through facing you (v2.3.359; it was a squeeze before).
    Works for your hero and everyone you see. Sitting, riding and the menus' pictures are unchanged. */
-const HW={m:new Map(),BASE:145};
+const HW={m:new Map(),BASE:145,TURN:.2};
 function hwKey(p){return p===P?'me':(p.name||null);}
+// (v2.3.359) the facing shown right now: during a turn it slides from the old side through facing you to the new one
+function hwFacing(r){const k=(now-r.turnT)/HW.TURN;if(!(k>=0&&k<1))return r.face;const e=k*k*(3-2*k),f0=r.f0===undefined?-r.face:r.f0;return f0+(r.face-f0)*e;}
 // the screen direction a hero walks, smoothed a little so it turns instead of snapping
 function hwHeading(key,p){let r=HW.m.get(key);if(!r){r={x:p.x,y:p.y,hx:p.face<0?-1:1,hy:0,face:p.face<0?-1:1,turnT:-9};HW.m.set(key,r);}
   const dx=p.x-r.x,dy=p.y-r.y,d=Math.hypot(dx,dy);r.x=p.x;r.y=p.y;
   if(d>.2&&d<80){let sx=dx-dy,sy=(dx+dy)/2;const n=Math.hypot(sx,sy)||1;sx/=n;sy/=n;r.hx+=(sx-r.hx)*.35;r.hy+=(sy-r.hy)*.35;const m=Math.hypot(r.hx,r.hy)||1;r.hx/=m;r.hy/=m;}
-  const f=p.face<0?-1:1;if(f!==r.face){r.face=f;r.turnT=now;}
+  const f=p.face<0?-1:1;if(f!==r.face){r.f0=hwFacing(r);r.face=f;r.turnT=now;}
   if(HW.m.size>300)HW.m.clear();return r;}
 {const _dp=drawPlayer;drawPlayer=function(p){
   const key=p&&!p.held?hwKey(p):null,rid=p&&(p===P?(typeof riding==='function'&&riding()):!!p.riding);
   if(!key||p.dead||p.sitting||rid||p._rider){HW_CUR=null;return _dp.apply(this,arguments);}
   const r=hwHeading(key,p),prev=HW_CUR;HW_CUR=p.moving?{x:r.hx,y:r.hy}:null;
-  // a quick turn: the body narrows as it comes round and opens again (about an eighth of a second)
-  const k=(now-r.turnT)/.13;
-  try{if(k>=0&&k<1){const s=.45+.55*(k*k*(3-2*k)),c=ctx;c.save();c.translate(p.x,0);c.scale(s,1);c.translate(-p.x,0);try{return _dp.apply(this,arguments);}finally{c.restore();}}
-    return _dp.apply(this,arguments);}finally{HW_CUR=prev;}};}
+  /* (v2.3.359, the user found the squeeze unreal) a real turn: the head, face, hair, arms and legs swing round from one
+     side through facing you to the other (the drawing takes the facing as a number between -1 and 1), the hat, face gear
+     and weapon change sides at the middle, when the hero looks straight at you */
+  const fc=hwFacing(r),pT=HW_TURN,of=p.face;
+  try{if(fc!==r.face){HW_TURN=Math.abs(fc)<.04?(fc<0?-.04:.04):fc;p.face=fc<0?-1:1;}
+    return _dp.apply(this,arguments);}finally{HW_CUR=prev;HW_TURN=pT;p.face=of;}};}
 // steps measured against the ground: your hero
 {const _up=update;update=function(dt){const x0=P?P.x:0,y0=P?P.y:0,w0=P?P.walkT||0:0;const r=_up.apply(this,arguments);
   try{if(P&&P.walkT>w0){const d=Math.hypot(P.x-x0,P.y-y0);if(d<60)P.walkT=w0+d/HW.BASE;}}catch(e){}return r;};}

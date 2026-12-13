@@ -94,11 +94,11 @@ const WARDEN_LOOKS={
   runelord:{kit:'rune',coat:'#141a3a',steel:'#e8f4ff',trim:'#bfefff',boot:'#0e1228',sleeve:'#141a3a',pant:'#1a1e3a'}};
 // (v2.3.357) the step follows the way the hero really walks on screen (js/herowalk.js sets HW_CUR while a hero is drawn):
 // u is how far a foot or hand is forward; going right it moves right, going down the screen it moves down, going up it moves up
-let HW_CUR=null;function hwStep(u){const h=HW_CUR;return h?[u*h.x,u*h.y*.85]:null;}
+let HW_CUR=null,HW_TURN=null; /* (v2.3.359) HW_TURN: while a hero turns round, the facing as a number between -1 and 1 (js/herowalk.js) */function hwStep(u){const h=HW_CUR;return h?[u*h.x,u*h.y*.85]:null;}
 function drawHuman2(x,y,body,hair,face,walk,opt={}){
   const L=opt.look||{style:0,eye:'#5a3a22',skin:'#f6d6b8',seed:0};hair=L.hair||hair;
   const SHO=opt.shoes&&typeof ITEMS!=='undefined'&&ITEMS[opt.shoes]&&ITEMS[opt.shoes].type==='shoes'?ITEMS[opt.shoes]:null; // (v1.53.0) worn shoes colour the boots
-  const f=face<0?-1:1,out=HERO2_DRESS[opt.outfit]?opt.outfit:'npc',D=HERO2_DRESS[out],OL='#2a1c14',st=L.style|0,bk=!!opt.back,sd=L.seed||0;
+  const f=HW_TURN!==null&&!opt.ride&&!opt.sit?HW_TURN:face<0?-1:1,sf=f<0?-1:1,out=HERO2_DRESS[opt.outfit]?opt.outfit:'npc',D=HERO2_DRESS[out],OL='#2a1c14',st=L.style|0,bk=!!opt.back,sd=L.seed||0;
   const WV=(out==='warden'||out==='ranger'||out==='arcanist')&&WARDEN_V2?WARDEN_LOOKS[opt.cls]||null:null,wv2=!!WV,KN=wv2&&WV.kit==='knight',SW=wv2&&WV.kit==='sword',SWF=SW&&!WV.male&&((L.body|0)===2||(L.body|0)===4),FORT=wv2&&WV.kit==='fort',BERS=wv2&&WV.kit==='bers',RUNE=wv2&&WV.kit==='rune',WZ=wv2&&WV.kit==='wiz',GOLD=WV?WV.trim:'',STEEL=WV?WV.steel:'',STEEL2=WV?WV.steel2:'',RED=WV?WV.cloth:'';
   const glow=(fn)=>{if(WV&&WV.glow){ctx.save();ctx.shadowColor=WV.trim;ctx.shadowBlur=6;fn();ctx.restore();}else fn();};
   const G=opt.gait||{leg:1,bob:1,arm:1},wk=walk?Math.sin(walk*12):0,bob=walk?Math.abs(wk)*1.4*G.bob:0,br=walk||opt.sit?0:Math.sin(now*2.2+sd),sit=opt.sit?7:0;
@@ -189,7 +189,7 @@ function drawHuman2(x,y,body,hair,face,walk,opt={}){
   if(!bk)backLayer();
   // ---- legs: trousers and boots; a stride while walking (robes show only the boots under the hem) ----
   const hip=by+1;
-  if(!opt.sit){for(const k of (walk&&HW_CUR&&Math.abs(HW_CUR.y)>.3?(wk*f*HW_CUR.y>0?[-1,1]:[1,-1]):bk?[-f,f]:[f,-f])) /* (v2.0.5) the far leg first, so it passes behind the near one; (v2.3.358) walking up or down the screen the lower foot is the nearer one, so it is drawn last */{const s=k*wk*3.4*G.leg+k*(opt.stance||0),lift=walk?Math.max(0,-k*wk)*1.6:0,hv=walk?hwStep(s*f):null,fx=x+k*3.6+(hv?hv[0]:s),fy=y-1.5-lift+(hv?hv[1]:0);
+  if(!opt.sit){for(const k of (walk&&HW_CUR&&Math.abs(HW_CUR.y)>.3?(wk*f*HW_CUR.y>0?[-1,1]:[1,-1]):bk?[-sf,sf]:[sf,-sf])) /* (v2.0.5) the far leg first, so it passes behind the near one; (v2.3.358) walking up or down the screen the lower foot is the nearer one, so it is drawn last */{const s=k*wk*3.4*G.leg+k*(opt.stance||0),lift=walk?Math.max(0,-k*wk)*1.6:0,hv=walk?hwStep(s*f):null,fx=x+k*3.6+(hv?hv[0]:s),fy=y-1.5-lift+(hv?hv[1]:0);
       if(!robe){ctx.strokeStyle=OL;ctx.lineWidth=6.2;ctx.beginPath();ctx.moveTo(x+k*3.6,hip-2);ctx.lineTo(fx,fy-2.5);ctx.stroke();
         ctx.strokeStyle=(WV&&WV.pant)||(AK&&AK.pant)||D.pant;ctx.lineWidth=FORT?4.6:3.6;ctx.beginPath();ctx.moveTo(x+k*3.6,hip-2);ctx.lineTo(fx,fy-2.5);ctx.stroke();}
       ctx.lineWidth=1.5;ctx.strokeStyle=OL;ctx.fillStyle=(SHO?SHO.col:WV?WV.boot:AK&&AK.boot?AK.boot:D.boot);ctx.beginPath();ctx.roundRect(fx-3,fy-(SW&&!WV.low&&(!WV.hunter||WV.master)||RUNE||(AK&&AK.tall)||(SHO&&SHO.tall)?7:5),6,SW&&!WV.low&&(!WV.hunter||WV.master)||RUNE||(AK&&AK.tall)||(SHO&&SHO.tall)?7:5,2);fs();
@@ -212,8 +212,8 @@ function drawHuman2(x,y,body,hair,face,walk,opt={}){
     for(const k of [-1,1]){ctx.beginPath();ctx.ellipse(x+k*7,y-2.5,6.5,3.6,k*.18,0,7);fs();}
     ctx.fillStyle=SHO?SHO.col:D.boot;for(const k of [-1,1]){ctx.beginPath();ctx.ellipse(x+k*2.5,y,3.4,2.4,0,0,7);fs();}}
   // ---- arms: shoulder to hand, swinging against the legs; up while casting; on the knees when sitting ----
-  const hand=k=>{if(opt.hands){const h=opt.hands[k===f?0:1];return [x+f*h[0],by+h[1]];}if(opt.ride)return [x+f*(9+(k===f?1.5:-1))*bw,y-10];if(opt.sit)return [x+k*10*bw,y-4];if(opt.cast){const fam=opt.outfit,wb=Math.sin(now*9+k)*1.2; /* (v2.3.318) casting poses: the mage lifts the staff hand high and the free hand open; the cleric raises both hands */
-      if(fam==='arcanist'){const rl=opt.rel||0;return k===f?(rl?[x+f*(11+7*rl)*bw,by-20+6*rl]:[x+f*11*bw,by-20+wb]):[x-f*15*bw,by-21+Math.sin(now*5)*1.5+(rl?8*rl:0)];}
+  const hand=k=>{if(opt.hands){const h=opt.hands[k===sf?0:1];return [x+f*h[0],by+h[1]];}if(opt.ride)return [x+f*(9+(k===sf?1.5:-1))*bw,y-10];if(opt.sit)return [x+k*10*bw,y-4];if(opt.cast){const fam=opt.outfit,wb=Math.sin(now*9+k)*1.2; /* (v2.3.318) casting poses: the mage lifts the staff hand high and the free hand open; the cleric raises both hands */
+      if(fam==='arcanist'){const rl=opt.rel||0;return k===sf?(rl?[x+f*(11+7*rl)*bw,by-20+6*rl]:[x+f*11*bw,by-20+wb]):[x-f*15*bw,by-21+Math.sin(now*5)*1.5+(rl?8*rl:0)];}
       if(fam==='cleric')return [x+k*13*bw,by-23+wb];
       return [x+k*11.5*bw,by-17+wb];}
     {const sw=walk?-k*wk*2.6*G.arm:0,hv=walk?hwStep(sw*f):null;return [x+k*9.6*bw+(hv?hv[0]:sw),by-3+(walk?Math.abs(wk)*-.6:0)+br*.3+(hv?hv[1]:0)];}};
@@ -247,7 +247,7 @@ function drawHuman2(x,y,body,hair,face,walk,opt={}){
      and the back view keep the old order) */
   /* (v2.3.319, user request) casting is done with the RIGHT hand, like most people: seen from the front the right arm is on
      the screen's left, so facing right the staff arm comes in front, facing left it is the far arm behind the body */
-  const leadBehind=!opt.sit&&!opt.cast&&!opt.hands&&!bk,backArm=leadBehind?f:(opt.cast&&!bk&&!opt.hands?-1:-f);
+  const leadBehind=!opt.sit&&!opt.cast&&!opt.hands&&!bk,backArm=leadBehind?sf:(opt.cast&&!bk&&!opt.hands?-1:-sf);
   arm(backArm);
   // ---- torso: shoulders, waist and hips (robes flare down to the boots) ----
   ctx.save();if(bw!==1){ctx.translate(x,0);ctx.scale(bw,1);ctx.translate(-x,0);}
@@ -455,16 +455,16 @@ function drawHuman2(x,y,body,hair,face,walk,opt={}){
     ctx.strokeStyle=OL;ctx.lineWidth=1.5;if(st===2){ctx.fillStyle=hair;ctx.beginPath();ctx.ellipse(x,hy+10+Math.sin(now*4+sd)*.8,4.5,9.5,0,0,7);fs();}}
   else{ctx.fillStyle=L.skin;ctx.beginPath();ctx.ellipse(x,hy,12.5,12,0,0,7);fs();}
   if(!bk){const ex=x+f*2.6,ey=hy+2.5,blink=((now+sd)%4.2)<.12;
-    for(const k of [-1,1]){const cx=ex+k*4.8,far=k===-f,w=far?2:2.5;
+    for(const k of [-1,1]){const cx=ex+k*4.8,far=k===-sf,w=far?2:2.5;
       if(opt.sit||blink){ctx.strokeStyle=OL;ctx.lineWidth=1.4;ctx.beginPath();if(opt.sit)ctx.arc(cx,ey+1,2.3,Math.PI*1.15,Math.PI*1.85);else{ctx.moveTo(cx-w,ey);ctx.lineTo(cx+w,ey);}ctx.stroke();continue;}
       ctx.fillStyle='#fff';ctx.beginPath();ctx.ellipse(cx,ey,w+.6,4,0,0,7);ctx.fill();
       ctx.fillStyle=L.eye;ctx.beginPath();ctx.ellipse(cx+f*.4,ey+.5,w,3.6,0,0,7);ctx.fill();
       ctx.fillStyle='#14100c';ctx.beginPath();ctx.ellipse(cx+f*.5,ey+1,w*.5,1.9,0,0,7);ctx.fill();
       ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(cx-.6,ey-1.2,1.1,0,7);ctx.fill();ctx.beginPath();ctx.arc(cx+1,ey+2,.5,0,7);ctx.fill();
       ctx.strokeStyle=OL;ctx.lineWidth=(L.body|0)===1||(L.body|0)===3?2.3:1.6;ctx.beginPath();ctx.moveTo(cx-w-.8,ey-3.4);ctx.quadraticCurveTo(cx,ey-4.8,cx+w+.8,ey-3.4);ctx.stroke();
-      if(HERO2_HI){ctx.strokeStyle=OL;ctx.lineWidth=.7;const o=k===f?1:-1;ctx.beginPath();ctx.moveTo(cx+o*(w+.5),ey-3.1);ctx.lineTo(cx+o*(w+1.7),ey-4.3);ctx.moveTo(cx+o*(w+.2),ey-2);ctx.lineTo(cx+o*(w+1.4),ey-2.6);ctx.stroke();
+      if(HERO2_HI){ctx.strokeStyle=OL;ctx.lineWidth=.7;const o=k===sf?1:-1;ctx.beginPath();ctx.moveTo(cx+o*(w+.5),ey-3.1);ctx.lineTo(cx+o*(w+1.7),ey-4.3);ctx.moveTo(cx+o*(w+.2),ey-2);ctx.lineTo(cx+o*(w+1.4),ey-2.6);ctx.stroke();
         ctx.fillStyle='rgba(255,255,255,.55)';ctx.beginPath();ctx.ellipse(cx+f*.6,ey+2.1,w*.55,.55,0,0,7);ctx.fill();}
-      if((L.body|0)===2||(L.body|0)===4){const o=k===f?1:-1;ctx.lineWidth=1.1;ctx.beginPath();ctx.moveTo(cx+o*(w+.4),ey-2.6);ctx.lineTo(cx+o*(w+2),ey-4);ctx.moveTo(cx+o*(w+.6),ey-1.4);ctx.lineTo(cx+o*(w+2.3),ey-2.2);ctx.stroke();}}
+      if((L.body|0)===2||(L.body|0)===4){const o=k===sf?1:-1;ctx.lineWidth=1.1;ctx.beginPath();ctx.moveTo(cx+o*(w+.4),ey-2.6);ctx.lineTo(cx+o*(w+2),ey-4);ctx.moveTo(cx+o*(w+.6),ey-1.4);ctx.lineTo(cx+o*(w+2.3),ey-2.2);ctx.stroke();}}
     ctx.fillStyle='rgba(240,120,120,.35)';for(const k of [-1,1]){ctx.beginPath();ctx.ellipse(ex+k*6.5,hy+6.5,2.2,1.2,0,0,7);ctx.fill();}
     ctx.strokeStyle='#7a3a2a';ctx.lineWidth=1.1;ctx.beginPath();ctx.arc(ex,hy+7,1.4,.2,Math.PI-.2);ctx.stroke();
     // fringe: zig-zag bangs swept to the facing side (Short: a neat, even fringe)
@@ -489,7 +489,7 @@ function drawHuman2(x,y,body,hair,face,walk,opt={}){
     ctx.strokeStyle='rgba(255,255,255,.42)';ctx.lineWidth=1.6;ctx.beginPath();ctx.arc(x-f*1.5,hy+3,12.2,Math.PI*1.18,Math.PI*1.52);ctx.stroke();
     ctx.strokeStyle='rgba(255,255,255,.25)';ctx.lineWidth=.8;ctx.beginPath();ctx.arc(x-f*1.5,hy+3,10.4,Math.PI*1.22,Math.PI*1.45);ctx.stroke();ctx.restore();}
   else{ctx.fillStyle='rgba(255,255,255,.22)';ctx.beginPath();ctx.ellipse(x-f*4,hy-9,4,1.5,-f*.3,0,7);ctx.fill();}
-  if(!bk&&(opt.fc||opt.mo)&&typeof drawFaceGear==='function')drawFaceGear(opt.fc,opt.mo,x,hy,f);
+  if(!bk&&(opt.fc||opt.mo)&&typeof drawFaceGear==='function')drawFaceGear(opt.fc,opt.mo,x,hy+0,sf);
   if(SW&&WV.master&&!opt.hat){const cx2=x-f*10.5,cy2=hy-6;ctx.save();ctx.translate(cx2,cy2);ctx.rotate(-f*.7+Math.sin(now*2.6)*.05);ctx.strokeStyle=OL;ctx.lineWidth=.9;
     ctx.fillStyle='#ffffff';ctx.beginPath();ctx.ellipse(0,-5,2.2,5.4,0,0,7);ctx.fill();ctx.stroke();ctx.fillStyle=WV.featherTip;ctx.beginPath();ctx.ellipse(0,-8.4,1.6,2,0,0,7);ctx.fill();
     ctx.strokeStyle=WV.metal;ctx.lineWidth=.7;ctx.beginPath();ctx.moveTo(0,-1);ctx.lineTo(0,-9.6);ctx.stroke();ctx.fillStyle=WV.metal;ctx.strokeStyle=OL;ctx.lineWidth=.8;ctx.beginPath();ctx.ellipse(0,0,2.4,1.5,0,0,7);ctx.fill();ctx.stroke();ctx.restore();}
@@ -502,7 +502,7 @@ function drawHuman2(x,y,body,hair,face,walk,opt={}){
     ctx.fillStyle=WV.hat;ctx.beginPath();ctx.moveTo(-14,1.5);ctx.quadraticCurveTo(-12,-8,-f*1,-11);ctx.quadraticCurveTo(-f*8,-14,-f*15,-16);ctx.quadraticCurveTo(f*6,-12,14,1.5);ctx.quadraticCurveTo(0,4.5,-14,1.5);ctx.closePath();ctx.fill();ctx.stroke();
     ctx.fillStyle=WV.hatBand||WV.leather;ctx.beginPath();ctx.moveTo(-13.2,.2);ctx.quadraticCurveTo(0,3.4,13.2,.2);ctx.lineTo(12.6,-2.2);ctx.quadraticCurveTo(0,.8,-12.6,-2.2);ctx.closePath();ctx.fill();ctx.stroke();
     ctx.fillStyle='rgba(255,255,255,.22)';ctx.beginPath();ctx.ellipse(-f*3,-7,4,1.4,-f*.3,0,7);ctx.fill();ctx.restore();}
-  if(opt.hat)hero2Hat(opt.hat,x,hy,f,bk,walk,G,sd,!!opt.sit);
+  if(opt.hat)hero2Hat(opt.hat,x,hy,sf,bk,walk,G,sd,!!opt.sit);
   return by;
 }
 /* (v2.3.315, user request) worn head gear that looks alive and fits the four ways a hero faces:
