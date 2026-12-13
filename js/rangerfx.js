@@ -13,7 +13,7 @@ const rgSnd=fn=>{if(typeof AU==='undefined'||!AU.ctx||!AU.sfx)return;try{fn(AU.c
 function rgTwang(t,v){tone({type:'triangle',f:210,f2:120,dur:.12,vol:.3*v,t});tone({type:'sawtooth',f:105,dur:.06,vol:.05*v,lp:1200,t});noise({ft:'bandpass',f:2200,f2:700,dur:.1,vol:.25*v,q:2,t});}
 
 // ---------- Twin Shot ----------
-function rgArrow(s){const tx=s.to?s.to.x-s.x:1,ty=s.to?s.to.y-s.y:0,an=Math.atan2(ty,tx);ctx.rotate(an);ctx.lineCap='round';
+function rgArrow(s){const tx=s.to?s.to.x-s.x:1,ty=s.to?s.to.y-s.y:0,an=Math.atan2((tx+ty)/2,tx-ty);ctx.rotate(an);ctx.lineCap='round';
   // wind trail
   for(const [w,c,o,l] of [[6,'#9fe08a',.25,34],[3,'#d8ffc8',.55,24]]){const g=ctx.createLinearGradient(-l,0,0,0);g.addColorStop(0,rgba(c,0));g.addColorStop(1,rgba(c,o));ctx.strokeStyle=g;ctx.lineWidth=w;ctx.beginPath();ctx.moveTo(-l,0);ctx.lineTo(-4,0);ctx.stroke();}
   ctx.strokeStyle='#8a6a3a';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-13,0);ctx.lineTo(7,0);ctx.stroke();

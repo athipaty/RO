@@ -18,7 +18,7 @@
    Sounds are built from plain tones and noise, composed for Sigilheart, and follow the Sound effects switch and volume. */
 
 // ================= Deadeye =================
-function deNeedle(s){const tx=s.to?s.to.x-s.x:1,ty=s.to?s.to.y-s.y:0;ctx.rotate(Math.atan2(ty,tx));const g=s.deGold;
+function deNeedle(s){const tx=s.to?s.to.x-s.x:1,ty=s.to?s.to.y-s.y:0;ctx.rotate(Math.atan2((tx+ty)/2,tx-ty));const g=s.deGold;
   if(!window.LITE){ctx.shadowColor=g?'#ffd060':'#ff6a5a';ctx.shadowBlur=10;}ctx.strokeStyle=g?'rgba(255,230,150,.55)':'rgba(255,255,255,.5)';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-46,0);ctx.lineTo(-10,0);ctx.stroke();
   ctx.strokeStyle=g?'#fff0b0':'#ffffff';ctx.lineWidth=1.8;ctx.beginPath();ctx.moveTo(-14,0);ctx.lineTo(12,0);ctx.stroke();ctx.shadowBlur=0;
   ctx.fillStyle=g?'#ffe070':'#ffffff';ctx.beginPath();ctx.moveTo(16,0);ctx.lineTo(10,-2.5);ctx.lineTo(10,2.5);ctx.closePath();ctx.fill();
@@ -42,7 +42,7 @@ function dePinHit(t,gold){if(!t)return;fxF({k:'dePin',x:t.x,y:t.y,o:t,h:fxSz(t),
     tone({type:'triangle',f:gold?1760:2637,dur:.5,vol:.13,t:t0+.01,send:true});tone({type:'triangle',f:gold?2637:3520,dur:.35,vol:.06,t:t0+.02,send:true});});}
 
 FXK.deRain=(f,a)=>{const R=f.r||170,dark=a<.15?a/.15:a>.8?(1-a)/.2:1,rnd2=seeded(f.seed||613);
-  ctx.fillStyle=rgba('#14141c',.45*dark);ctx.beginPath();ctx.ellipse(f.x,f.y,R,R*.5,0,0,7);ctx.fill();
+  ctx.fillStyle=rgba('#14141c',.26*dark);ctx.beginPath();ctx.ellipse(f.x,f.y,R,R*.5,0,0,7);ctx.fill();
   const n=fxN(46);for(let i=0;i<n;i++){const ox=(rnd2()-.5)*2*R*.95,oy=(rnd2()-.5)*2*R*.45,st=.05+(i%4)*.1+rnd2()*.08,q=(a-st)/.18;if(Math.abs(ox/R)**2+Math.abs(oy/(R*.5))**2>1)continue;
     const gx=f.x+ox,gy=f.y+oy;if(q<0)continue;
     if(q<1){const y=gy-(1-q)*170,x=gx-(1-q)*60;ctx.strokeStyle=rgba('#3a2a1a',.7);ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x-9,y-26);ctx.stroke();ctx.strokeStyle=rgba('#fff4d0',1);ctx.lineWidth=2.2;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x-9,y-26);ctx.stroke();
@@ -59,7 +59,7 @@ FXK.deSun=(f,a)=>{const al=a<.15?a/.15:a>.6?Math.max(0,(1-a)/.4):1,rise=Math.min
   ctx.save();ctx.beginPath();ctx.rect(cx-60,cy-80,120,80);ctx.clip();const g=ctx.createRadialGradient(cx,cy+R*(1-rise),2,cx,cy+R*(1-rise),R*1.9);g.addColorStop(0,rgba('#fff4c8',.9*al));g.addColorStop(.45,rgba('#ffc860',.55*al));g.addColorStop(1,rgba('#ff9a40',0));
   ctx.fillStyle=g;ctx.beginPath();ctx.arc(cx,cy+R*(1-rise),R*1.9,0,7);ctx.fill();ctx.fillStyle=rgba('#fff0b0',al);ctx.beginPath();ctx.arc(cx,cy+R*(1-rise)+4,R*.6,0,7);ctx.fill();ctx.restore();
   ctx.strokeStyle=rgba('#ffd27a',.8*al);ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(cx-55,cy);ctx.lineTo(cx+55,cy);ctx.stroke();};
-function deComet(s){const tx=s.to?s.to.x-s.x:1,ty=s.to?s.to.y-s.y:0;ctx.rotate(Math.atan2(ty,tx));const g=ctx.createLinearGradient(-60,0,0,0);g.addColorStop(0,'rgba(255,180,80,0)');g.addColorStop(1,'rgba(255,220,140,.85)');
+function deComet(s){const tx=s.to?s.to.x-s.x:1,ty=s.to?s.to.y-s.y:0;ctx.rotate(Math.atan2((tx+ty)/2,tx-ty));const g=ctx.createLinearGradient(-60,0,0,0);g.addColorStop(0,'rgba(255,180,80,0)');g.addColorStop(1,'rgba(255,220,140,.85)');
   ctx.fillStyle=g;ctx.beginPath();ctx.moveTo(-60,0);ctx.lineTo(0,-4);ctx.lineTo(0,4);ctx.closePath();ctx.fill();if(!window.LITE){ctx.shadowColor='#ffc860';ctx.shadowBlur=12;}
   ctx.strokeStyle='#fff4d0';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-12,0);ctx.lineTo(12,0);ctx.stroke();ctx.fillStyle='#ffe6a8';ctx.beginPath();ctx.moveTo(17,0);ctx.lineTo(10,-3);ctx.lineTo(10,3);ctx.closePath();ctx.fill();ctx.shadowBlur=0;}
 FXK.deFlare=(f,a)=>{const h=f.h||14,cy=f.y-h*.7,p=f.pow||.5,al=1-a,W=(60+p*160)*(.4+Math.min(1,a/.15)*.6);

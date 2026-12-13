@@ -25,19 +25,18 @@ function rg2Wind(x,y,R,k,al,col){for(let i=0;i<3;i++){const r=R*(.4+i*.25)*(.6+k
 // ---------------- arrows landing (Arrow Rain, Volley, Arrow Storm) ----------------
 FXK.rg2Rain=(f,a)=>{const R=f.r||110,T=f.dur||1.6,land=(f.land||.4)/T,al=a<.85?1:(1-a)/.15;
   // the volley's shadow on the ground before it lands
-  if(a<land){const q=a/land;ctx.fillStyle=rgba('#1a1408',.25*q);ctx.beginPath();ctx.ellipse(f.x,f.y,R*(1.3-q*.3),R*.45*(1.3-q*.3),0,0,7);ctx.fill();return;}
+  if(a<land){const q=a/land;ctx.fillStyle=rgba('#1a1408',.13*q);ctx.beginPath();ctx.ellipse(f.x,f.y,R*(1.3-q*.3),R*.45*(1.3-q*.3),0,0,7);ctx.fill();return;}
   const k=(a-land)/(1-land),r=seeded(f.seed||1901);
   rg2Dust(f.x,f.y,Math.min(1,k*1.5),fxN(f.big?16:10),(f.seed||1901)+1,R,al);
   for(let i=0;i<fxN(f.big?22:14);i++){const an=r()*6.283,d=Math.sqrt(r())*R,x=f.x+Math.cos(an)*d,y=f.y+Math.sin(an)*d*.42,st=r()*.25;if(k<st)continue;
-    rg2Stuck(x,y,-Math.PI/2+(r()-.5)*.8+.5*(f.dir||1),al,f.col);if(k-st<.15)rg2Splinters(x,y,(k-st)/.15,3,i+7,30,1);}
+    rg2Stuck(x,y,Math.PI/2+(r()-.5)*.6-.35*(f.dir||1),al,f.col);if(k-st<.15)rg2Splinters(x,y,(k-st)/.15,3,i+7,30,1);}
   fg2Ring(f.x,f.y,k/.4,R*1.3,'#e8d8a8',f.big?9:6);};
 const rg2Rain=(x,y,R,land,big,col)=>{fxF({k:'rg2Rain',x,y,r:R,land,big,col,dir:P&&x<P.x?-1:1,dur:land+1.4});setTimeout(()=>{fg2Shake(big?.3:.15);},land*1000);
   fxSnd(t0=>{for(let i=0;i<(big?10:6);i++)noise({ft:'bandpass',f:900+((i*37)%5)*200,dur:.05,vol:.12,q:3,t:t0+land+i*.04});tone({f:70,f2:40,dur:.25,vol:big?.35:.2,t:t0+land});});};
 sf2Wrap('rgArrowRain',(x,y)=>{if(x==null)return;rg2Rain(x,y,110,.45,false);});
 sf2Wrap('spVolley',(x,y)=>{if(x==null)return;rg2Rain(x,y,100,.4,false,'#c8f08a');});
 sf2Wrap('deArrowStorm',(x,y)=>{if(x==null)return;fxF({k:'rg2Storm',x,y,r:170,dur:1.6});rg2Rain(x,y,170,.5,true,'#fff0b0');});
-FXK.rg2Storm=(f,a)=>{const R=f.r||170,al=a<.15?a/.15:a>.6?(1-a)/.4:1;ctx.fillStyle=rgba('#2a2418',.28*al);ctx.beginPath();ctx.ellipse(f.x,f.y,R*1.2,R*.5,0,0,7);ctx.fill();
-  for(let i=0;i<10;i++){const t=(a*3+i/10)%1,x=f.x-R+((i*53)%10)/10*R*2+t*60,y=f.y-160+t*150;ctx.strokeStyle=rgba('#e8e0c8',.5*al*(1-t));ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x-14,y-24);ctx.stroke();}};
+FXK.rg2Storm=(f,a)=>{const R=f.r||170,al=a<.15?a/.15:a>.6?(1-a)/.4:1;  for(let i=0;i<10;i++){const t=(a*3+i/10)%1,x=f.x-R+((i*53)%10)/10*R*2+t*60,y=f.y-160+t*150;ctx.strokeStyle=rgba('#e8e0c8',.5*al*(1-t));ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x-14,y-24);ctx.stroke();}};
 
 // ---------------- Hawk Eye ----------------
 FXK.rg2Hawk=(f,a)=>{const al=a<.15?a/.15:(1-a);rg2Wind(f.x,f.y,90,a,1);fg2Glow(f.x,f.y-30,50,.35*al,'#ffe08a');
@@ -49,7 +48,7 @@ sf2Wrap('rgHawkEye',()=>{fxF({k:'rg2Hawk',x:P.x,y:P.y,o:P,dur:1.3});});
 FXK.rg2Call=(f,a)=>{const al=a<.12?a/.12:(1-a);rg2Wind(f.x,f.y-10,110,a,1);fg2Glow(f.x,f.y-30,60,.3*al,'#fff2d8');
   rg2FeatherBurst(f.x,f.y-50,a,fxN(14),f.seed||1911,90,1);fg2Ring(f.x,f.y,a/.5,130,'#f0e0c0',7);};
 sf2Wrap('wsEagleCall',()=>{fxF({k:'rg2Call',x:P.x,y:P.y,o:P,dur:1.4});fg2Shake(.1);});
-FXK.rg2Dom=(f,a)=>{const al=a<.12?a/.12:(1-a);for(let i=0;i<5;i++)rg2Wind(f.x,f.y-i*14,70+i*12,(a+i*.1)%1,al,'#d8eeff');fg2Glow(f.x,f.y-40,70,.3*al,'#a8d8ff');
+FXK.rg2Dom=(f,a)=>{const al=a<.12?a/.12:(1-a);for(let i=0;i<5;i++)rg2Wind(f.x,f.y-i*14,70+i*12,(a+i*.1)%1,al,'#d8eeff');fg2Glow(f.x,f.y-40,70,.16*al,'#a8d8ff');
   rg2FeatherBurst(f.x,f.y-40,a,fxN(12),f.seed||1921,110,1);fg2Ring(f.x,f.y,a/.5,150,'#a8d8ff',8);};
 sf2Wrap('swSkyDominion',()=>{fxF({k:'rg2Dom',x:P.x,y:P.y,o:P,dur:1.5});fg2Shake(.15);});
 
@@ -57,9 +56,19 @@ sf2Wrap('swSkyDominion',()=>{fxF({k:'rg2Dom',x:P.x,y:P.y,o:P,dur:1.5});fg2Shake(
 FXK.rg2Talon=(f,a)=>{const h=f.h||14,cy=f.y-h*.6,al=a<.6?1:(1-a)/.4;fg2Glow(f.x,cy,40,.45*(1-a),'#fff2d8');rg2Claws(f.x,cy,a,1,f.s||1);
   rg2FeatherBurst(f.x,cy,a,fxN(10),f.seed||1931,70*(f.s||1),1);rg2Dust(f.x,f.y,a,fxN(6),(f.seed||1931)+1,40*(f.s||1),al);fg2Ring(f.x,f.y,a/.5,90*(f.s||1),'#f0e0c0',7);};
 sf2Wrap('fcStrike',t=>{if(!t)return;fxF({k:'rg2Talon',x:t.x,y:t.y,h:fxSz(t),dur:.8,t0:now+.16});setTimeout(()=>{fg2Shake(.12);fg2Stop(30);},160);});
-FXK.rg2Crater=(f,a)=>{const R=f.r||90,al=a<.7?1:(1-a)/.3;ctx.fillStyle=rgba('#3a2a1a',.4*al);ctx.beginPath();ctx.ellipse(f.x,f.y,R*.6,R*.25,0,0,7);ctx.fill();
-  ctx.strokeStyle=rgba('#8a6a4a',.6*al);ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(f.x,f.y,R*.6,R*.25,0,0,7);ctx.stroke();
-  rg2Dust(f.x,f.y,Math.min(1,a*1.4),fxN(14),f.seed||1941,R*1.2,1);rg2FeatherBurst(f.x,f.y-20,a,fxN(14),(f.seed||1941)+1,R*1.1,1);rg2Splinters(f.x,f.y,Math.min(1,a*1.5),fxN(10),(f.seed||1941)+2,120,1);
+FXK.rg2Crater=(f,a)=>{const R=f.r||90,al=a<.7?1:(1-a)/.3,sd=f.seed||1941,r=seeded(sd);
+  // cracks run out from the point of impact and a ring of earth is thrown up round it
+  {const g=Math.min(1,a*4),rc=seeded(sd+3);ctx.lineCap='round';ctx.lineJoin='round';
+    for(let i=0;i<7;i++){const an=i/7*6.283+rc()*.6,L=R*(.35+rc()*.25)*g;let px=f.x+Math.cos(an)*R*.18,py=f.y+Math.sin(an)*R*.08;
+      ctx.beginPath();ctx.moveTo(px,py);for(let k=1;k<=3;k++){const b=an+(rc()-.5)*.7;px+=Math.cos(b)*L/3;py+=Math.sin(b)*L/3*.42;ctx.lineTo(px,py);}
+      ctx.strokeStyle=rgba('#3a2814',.45*al);ctx.lineWidth=1.8;ctx.stroke();ctx.strokeStyle=rgba('#e8d0a0',.35*al);ctx.lineWidth=.7;ctx.stroke();}}
+  ctx.strokeStyle=rgba('#6a4a2a',.45*al);ctx.lineWidth=3;ctx.beginPath();ctx.ellipse(f.x,f.y,R*.5,R*.21,0,0,7);ctx.stroke();
+  for(let i=0;i<fxN(12);i++){const an=i/12*6.283+r()*.4,x=f.x+Math.cos(an)*R*.5,y=f.y+Math.sin(an)*R*.21,sz=3+r()*3;ctx.fillStyle=rgba(i%2?'#7a5a3a':'#a8885a',.8*al);
+    ctx.beginPath();ctx.moveTo(x-sz,y+1);ctx.lineTo(x-sz*.3,y-sz*1.1);ctx.lineTo(x+sz,y+1);ctx.closePath();ctx.fill();}
+  // clods of earth fly up and fall back
+  const q=Math.min(1,a*1.6);for(let i=0;i<fxN(10);i++){const an=r()*6.283,v=R*(.5+r()*.6),x=f.x+Math.cos(an)*v*q,y=f.y+Math.sin(an)*v*.42*q-(90+r()*50)*q+150*q*q;
+    if(q<1){ctx.fillStyle=rgba(i%2?'#6a4a2a':'#9a7a50',al);ctx.beginPath();ctx.arc(x,y,2+r()*2.5,0,7);ctx.fill();}}
+  rg2Dust(f.x,f.y,Math.min(1,a*1.4),fxN(14),sd,R*1.2,1);rg2FeatherBurst(f.x,f.y-20,a,fxN(14),sd+1,R*1.1,1);
   fg2Ring(f.x,f.y,a/.4,R*1.6,'#f0e0c0',10);fg2Ring(f.x,f.y,(a-.1)/.5,R*1.9,'#8a6a4a',6);};
 sf2Wrap('fcDive',(x,y)=>{if(x==null)return;fxF({k:'rg2Crater',x,y,r:90,dur:1.2,t0:now+.55});setTimeout(()=>fg2Stop(40),550);});
 sf2Wrap('swSkyfall',t=>{if(!t)return;fxF({k:'rg2Crater',x:t.x,y:t.y,r:110,dur:1.3,t0:now+.12});fxF({k:'rg2Talon',x:t.x,y:t.y,h:fxSz(t),s:1.5,dur:.9,t0:now+.12});setTimeout(()=>{fg2Shake(.3);fg2Stop(55);},120);});
@@ -79,17 +88,20 @@ FXK.rg2Thorns=(f,a)=>{const al=a<.7?1:(1-a)/.3,g=Math.min(1,a/.25),r=seeded(f.se
 sf2Wrap('gfThornSnare',(x,y)=>{if(x==null)return;fxF({k:'rg2Thorns',x,y,dur:1.3});});
 
 // ---------------- the hits, found as their own effect appears ----------------
-FXK.rg2Hit=(f,a)=>{const h=f.h||14,cy=f.y-h*.6,s=f.s||1,al=1-a,dir=f.dir||1;
-  if(f.line){const L=150*s*Math.min(1,a*5);const g=ctx.createLinearGradient(f.x,cy,f.x+dir*L,cy);g.addColorStop(0,rgba(f.col||'#fff2c0',.9*al));g.addColorStop(1,rgba(f.col||'#fff2c0',0));
-    ctx.fillStyle=g;ctx.beginPath();ctx.moveTo(f.x,cy-4*s);ctx.lineTo(f.x+dir*L,cy);ctx.lineTo(f.x,cy+4*s);ctx.closePath();ctx.fill();}
+FXK.rg2Hit=(f,a)=>{const h=f.h||14,cy=f.y-h*.6,s=f.s||1,al=1-a,an=f.ang!=null?f.ang:(f.dir||1)<0?Math.PI:0;
+  // the line of light runs on along the arrow's own path as it shows on screen
+  if(f.line){const L=150*s*Math.min(1,a*5);ctx.save();ctx.translate(f.x,cy);ctx.rotate(an);const g=ctx.createLinearGradient(0,0,L,0);g.addColorStop(0,rgba(f.col||'#fff2c0',.9*al));g.addColorStop(1,rgba(f.col||'#fff2c0',0));
+    ctx.fillStyle=g;ctx.beginPath();ctx.moveTo(0,-4*s);ctx.lineTo(L,0);ctx.lineTo(0,4*s);ctx.closePath();ctx.fill();ctx.restore();}
   fg2Glow(f.x,cy,30*s,.6*al,f.col||'#fff2c0');rg2Splinters(f.x,cy,a,fxN(6),f.seed||1971,50*s,1);rg2Dust(f.x,f.y,a,4,(f.seed||1971)+1,24*s,1);
   if(f.star)sh2Star(f.x,cy,26*s*(1-a*.6),al,'#fffbe0');fg2Ring(f.x,f.y,a/.6,60*s,f.col||'#e8d8a8',5*s);};
+// the screen angle from the hero to a point (the map is drawn at a slant: see proj in render.js)
+const rg2Ang=e=>{if(!P)return 0;const dx=e.x-P.x,dy=e.y-P.y;return Math.atan2((dx+dy)/2,dx-dy);};
 const RG2_ON={
-  rgPierce:e=>fxF({k:'rg2Hit',x:e.x,y:e.y,h:e.h,dir:e.dir,s:.8,dur:.45,t0:e.t0}),
-  spBore:e=>{fxF({k:'rg2Hit',x:e.x,y:e.y,h:e.h,dir:e.dir,s:1.2,line:true,col:'#d8f8a8',dur:.6,t0:e.t0});fg2Shake(.12);},
-  spPips:e=>fxF({k:'rg2Hit',x:e.x,y:e.y,h:e.h,dir:e.dir,s:.7,col:'#c8f08a',dur:.4,t0:e.t0}),
-  dePin:e=>{fxF({k:'rg2Hit',x:e.x,y:e.y,h:e.h,dir:P&&e.x<P.x?-1:1,s:e.gold?1.6:1,line:true,star:true,col:e.gold?'#ffd84a':'#fff0b0',dur:.7,t0:e.t0});if(e.gold){fg2Stop(50);fg2Flash('#fff0b0',.15);}},
-  deFlare:e=>{const p=e.pow||.6;fxF({k:'rg2Hit',x:e.x,y:e.y,h:e.h,dir:P&&e.x<P.x?-1:1,s:1+p,line:true,star:true,col:'#ffb84a',dur:.8,t0:e.t0});fg2Shake(.1+p*.2);fg2Stop(30+p*30);}};
+  rgPierce:e=>fxF({k:'rg2Hit',x:e.x,y:e.y,h:e.h,ang:rg2Ang(e),s:.8,dur:.45,t0:e.t0}),
+  spBore:e=>{fxF({k:'rg2Hit',x:e.x,y:e.y,h:e.h,ang:rg2Ang(e),s:1.2,line:true,col:'#d8f8a8',dur:.6,t0:e.t0});fg2Shake(.12);},
+  spPips:e=>fxF({k:'rg2Hit',x:e.x,y:e.y,h:e.h,ang:rg2Ang(e),s:.7,col:'#c8f08a',dur:.4,t0:e.t0}),
+  dePin:e=>{fxF({k:'rg2Hit',x:e.x,y:e.y,h:e.h,ang:rg2Ang(e),s:e.gold?1.6:1,line:true,star:true,col:e.gold?'#ffd84a':'#fff0b0',dur:.7,t0:e.t0});if(e.gold){fg2Stop(50);fg2Flash('#fff0b0',.15);}},
+  deFlare:e=>{const p=e.pow||.6;fxF({k:'rg2Hit',x:e.x,y:e.y,h:e.h,ang:rg2Ang(e),s:1+p,line:true,star:true,col:'#ffb84a',dur:.8,t0:e.t0});fg2Shake(.1+p*.2);fg2Stop(30+p*30);}};
 {const _uf=updateFx;updateFx=function(){const r=_uf.apply(this,arguments);try{for(const e of fx)if(!e._rg2&&RG2_ON[e.k]){e._rg2=1;RG2_ON[e.k](e);}}catch(e){}return r;};}
 
 // ---------------- while Hawk Eye / Eagle's Call / Sky Dominion last ----------------
