@@ -2141,11 +2141,11 @@ html body.touchui #minibox.pmap .zn::after,html body.touchui #minibox.sidemap.bi
   body.ontitle #title .t-main{padding-bottom:104px!important}}
 
 /* ================= the game's logo (v2.3.360, the user's pick) =================
-   Gold letters with a dark edge, white feathered wings, a sapphire sigil above and the tagline on a blue ribbon
+   Silver blackletter with a dark edge over a sword whose gold guard holds a sapphire sigil, the tagline in gold below
    (img/logo.webp). The short landscape top bar shows just the word and the sigil (img/logo-word.webp). */
 #title .t-brand h1.t-logoH{font-size:0!important;line-height:0!important;letter-spacing:0!important;filter:none!important;background:none!important;color:inherit!important;margin:0!important}
 #title .t-brand h1.t-logoH img{display:block;height:auto}
-#title .t-brand h1.t-logoH img.t-logo{width:min(440px,86vw);margin:2px auto 0;filter:drop-shadow(0 8px 20px rgba(0,0,0,.45));animation:tLogoIn .7s cubic-bezier(.2,1.3,.4,1) both}
+#title .t-brand h1.t-logoH img.t-logo{width:min(420px,84vw);margin:2px auto 0;filter:drop-shadow(0 8px 20px rgba(0,0,0,.45));animation:tLogoIn .7s cubic-bezier(.2,1.3,.4,1) both}
 #title .t-brand h1.t-logoH img.t-logo-w{display:none}
 #title .t-brand.t-brand::after{display:none!important}
 #title.tcLand .t-brand h1.t-logoH img.t-logo{display:none}
