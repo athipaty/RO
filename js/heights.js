@@ -399,6 +399,16 @@ function lvAffine(p,s){const [x0,y0]=p[0],[x1,y1]=p[1],[x2,y2]=p[2],d=(x1-x0)*(y
   return [a,b,c,dd,s[0].x-a*x0-c*y0,s[0].y-b*x0-dd*y0];}
 function lvHex(c,amt){let r=0,g=0,b=0;const m=/^#([0-9a-f]{6})$/i.exec(c||'');if(m){const n=parseInt(m[1],16);r=n>>16;g=n>>8&255;b=n&255;}else{r=120;g=110;b=95;}
   const f=v=>Math.max(0,Math.min(255,Math.round(v+amt))).toString(16).padStart(2,'0');return '#'+f(r)+f(g)+f(b);}
+// (v2.3.364) the light or shade over one triangle whose three corners have their own values: the value changes evenly
+// across a flat triangle, so one straight gradient along its steepest change matches all three corners exactly
+const lvShCol=s=>s>=0?`rgba(255,250,215,${Math.min(.2,s*.5).toFixed(3)})`:`rgba(10,30,10,${Math.min(.38,-s).toFixed(3)})`;
+function lvShadeFill(g,S,v){const [p0,p1,p2]=S,d1x=p1.x-p0.x,d1y=p1.y-p0.y,d2x=p2.x-p0.x,d2y=p2.y-p0.y,det=d1x*d2y-d2x*d1y;
+  const lo=Math.min(v[0],v[1],v[2]),hi=Math.max(v[0],v[1],v[2]);if(Math.abs(det)<1e-6||hi-lo<.003)return lvShCol((v[0]+v[1]+v[2])/3);
+  const dv1=v[1]-v[0],dv2=v[2]-v[0],a=(dv1*d2y-dv2*d1y)/det,b=(d1x*dv2-d2x*dv1)/det,g2=a*a+b*b;if(g2<1e-12)return lvShCol((v[0]+v[1]+v[2])/3);
+  const pm=S[v.indexOf(lo)],k=(hi-lo)/g2,gr=g.createLinearGradient(pm.x,pm.y,pm.x+a*k,pm.y+b*k);
+  for(let i=0;i<=6;i++){const s=lo+(hi-lo)*i/6;gr.addColorStop(i/6,lvShCol(s));}
+  if(lo<0&&hi>0){const z0=-lo/(hi-lo);gr.addColorStop(z0,'rgba(10,30,10,0)');gr.addColorStop(z0,'rgba(255,250,215,0)');}
+  return gr;}
 function lvPaint(z,hill){const L=z.lvd,dpr=typeof DPR==='number'&&DPR?picDPR():1,T=TILE,hc=L.hc,W=L.W;
   let mnx=1e9,mny=1e9,mxx=-1e9,mxy=-1e9;
   for(const i of hill.tiles){const tx=i%W,ty=(i/W)|0;[[tx,ty],[tx+1,ty],[tx+1,ty+1],[tx,ty+1]].forEach(([cx,cy],k)=>{const s=lvS(cx*T,cy*T,hc[i*4+k]);mnx=Math.min(mnx,s.x);mxx=Math.max(mxx,s.x);mny=Math.min(mny,s.y-14);mxy=Math.max(mxy,s.y+30);});}
@@ -406,13 +416,21 @@ function lvPaint(z,hill){const L=z.lvd,dpr=typeof DPR==='number'&&DPR?picDPR():1
   const cv=document.createElement('canvas');cv.width=Math.ceil(cw*dpr);cv.height=Math.ceil(ch*dpr);const g=cv.getContext('2d');if(!g)return null;
   const base=()=>g.setTransform(dpr,0,0,dpr,-mnx*dpr,-mny*dpr);base();
   const th=THEMES[z.D.theme]||{},grass=(th.g&&th.g[0])||'#5e9b4a',R=seeded(4242+hill.tiles.length);
+  // (v2.3.364) light that changes smoothly over the slope: each corner gets the tilt of the land around it, and a tile's
+  // two triangles blend between their corners, so a hill no longer shows a checkerboard of flat-shaded tiles
+  const cH=new Map(),cornerH=(cx,cy)=>{const key=cy*(W+1)+cx;let v=cH.get(key);if(v!==undefined)return v;let s=0,n=0;
+      const add=(tx,ty,k)=>{if(tx<0||ty<0||tx>=W||ty>=L.Hh)return;s+=hc[(ty*W+tx)*4+k];n++;};add(cx,cy,0);add(cx-1,cy,1);add(cx-1,cy-1,2);add(cx,cy-1,3);v=n?s/n:0;cH.set(key,v);return v;},
+    inHill=new Set(hill.tiles),edge=(cx,cy)=>![cy*W+cx,cy*W+cx-1,(cy-1)*W+cx-1,(cy-1)*W+cx].every(i=>inHill.has(i)), /* the light fades out at the hill's rim, into the plain ground around it */
+    vsh=(cx,cy,hOwn)=>edge(cx,cy)?0:((cornerH(cx+1,cy)-cornerH(cx-1,cy))-(cornerH(cx,cy+1)-cornerH(cx,cy-1)))/(2*T)*.95,
+    smooth=(tx,ty,h,sh)=>{return [vsh(tx,ty,h[0]),vsh(tx+1,ty,h[1]),vsh(tx+1,ty+1,h[2]),vsh(tx,ty+1,h[3])];};
   const order=hill.tiles.slice().sort((a,b)=>(a%W+((a/W)|0))-(b%W+((b/W)|0)));
   // one triangle of a tile: the flat ground picture laid onto the slope, then lit or shaded by its tilt
   const tri=(P,S,shadeA)=>{const cx=(S[0].x+S[1].x+S[2].x)/3,cy=(S[0].y+S[1].y+S[2].y)/3;
     g.save();g.beginPath();S.forEach((p,k)=>{const ex=p.x+(p.x>cx?.5:-.5),ey=p.y+(p.y>cy?.5:-.5);k?g.lineTo(ex,ey):g.moveTo(ex,ey);});g.closePath();g.clip();
     const m=lvAffine(P,S);if(m&&z.img){g.transform(...m);const bx=Math.min(P[0][0],P[1][0],P[2][0])-2,by=Math.min(P[0][1],P[1][1],P[2][1])-2;g.drawImage(z.img,bx,by,T+4,T+4,bx,by,T+4,T+4);base();}
     else{g.fillStyle=grass;g.fill();}
-    if(shadeA){g.fillStyle=shadeA>0?`rgba(255,250,215,${Math.min(.34,shadeA).toFixed(3)})`:`rgba(10,30,10,${Math.min(.38,-shadeA).toFixed(3)})`;g.fillRect(-1e5,-1e5,2e5,2e5);}
+    if(Array.isArray(shadeA)){g.fillStyle=lvShadeFill(g,S,shadeA);g.fillRect(-1e5,-1e5,2e5,2e5);}
+    else if(shadeA){g.fillStyle=shadeA>0?`rgba(255,250,215,${Math.min(.34,shadeA).toFixed(3)})`:`rgba(10,30,10,${Math.min(.38,-shadeA).toFixed(3)})`;g.fillRect(-1e5,-1e5,2e5,2e5);}
     g.restore();};
   for(const i of order){const tx=i%W,ty=(i/W)|0,X0=tx*T,Y0=ty*T,X1=X0+T,Y1=Y0+T,k=i*4,h=[hc[k],hc[k+1],hc[k+2],hc[k+3]];
     const C=[[X0,Y0],[X1,Y0],[X1,Y1],[X0,Y1]],S=C.map((p,j)=>lvS(p[0],p[1],h[j]));
@@ -462,10 +480,10 @@ function lvPaint(z,hill){const L=z.lvd,dpr=typeof DPR==='number'&&DPR?picDPR():1
       g.strokeStyle='#5a3d22';g.lineWidth=2;for(const e of sides){const a=lvS(e[2][0],e[2][1],0),b2=lvS(e[3][0],e[3][1],0);g.beginPath();g.moveTo(a.x,a.y-9);g.lineTo(b2.x,b2.y-9);g.stroke();
         for(const p of [a,b2]){g.beginPath();g.moveTo(p.x,p.y);g.lineTo(p.x,p.y-11);g.stroke();}}}
     else if(L.ford[i]){ // a ford: a gravel path down into the water, stepping stones along it
-      tri([C[0],C[1],C[2]],[S[0],S[1],S[2]],sh);tri([C[0],C[2],C[3]],[S[0],S[2],S[3]],sh);quad('rgba(196,176,138,.82)');
+      {const V=smooth(tx,ty,h,sh);tri([C[0],C[1],C[2]],[S[0],S[1],S[2]],[V[0],V[1],V[2]]);tri([C[0],C[2],C[3]],[S[0],S[2],S[3]],[V[0],V[2],V[3]]);};quad('rgba(196,176,138,.82)');
       for(let q=0;q<7;q++){const u=R(),v=R(),p=lvS(X0+u*T,Y0+v*T,(h[0]*(1-u)+h[1]*u)*(1-v)+(h[3]*(1-u)+h[2]*u)*v);g.fillStyle=q%2?'#8c8270':'#a89c86';g.beginPath();g.ellipse(p.x,p.y,1.4+R()*1.6,.9+R()*.6,0,0,7);g.fill();}
       for(const [u,v] of [[.3,.3],[.7,.7]]){const p=lvS(X0+u*T,Y0+v*T,(h[0]*(1-u)+h[1]*u)*(1-v)+(h[3]*(1-u)+h[2]*u)*v);g.fillStyle='#d8d2c4';g.beginPath();g.ellipse(p.x,p.y,5,2.6,0,0,7);g.fill();g.strokeStyle='rgba(60,55,45,.5)';g.lineWidth=1;g.stroke();}}
-    else{tri([C[0],C[1],C[2]],[S[0],S[1],S[2]],sh);tri([C[0],C[2],C[3]],[S[0],S[2],S[3]],sh);
+    else{{const V=smooth(tx,ty,h,sh);tri([C[0],C[1],C[2]],[S[0],S[1],S[2]],[V[0],V[1],V[2]]);tri([C[0],C[2],C[3]],[S[0],S[2],S[3]],[V[0],V[2],V[3]]);};
       if(wt===4)quad(L.style[i]?LV_FACE[L.style[i]][4]:L.stone[i]?'rgba(30,25,20,.28)':L.sand[i]?'rgba(90,50,15,.18)':'rgba(5,15,5,.3)'); // a hollow's floor lies in shadow
       if(L.sand[i]){g.lineCap='round';for(let q=0;q<2;q++){const v=.25+q*.45+R()*.1,a=lvS(X0+2,Y0+v*T,h[0]*(1-v)+h[3]*v),b2=lvS(X1-2,Y0+v*T+3,h[1]*(1-v)+h[2]*v); // wind ripples
         g.strokeStyle='rgba(120,85,40,.32)';g.lineWidth=1.2;g.beginPath();g.moveTo(a.x,a.y);g.quadraticCurveTo((a.x+b2.x)/2,(a.y+b2.y)/2-2.5,b2.x,b2.y);g.stroke();
