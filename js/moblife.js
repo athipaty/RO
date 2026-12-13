@@ -1,0 +1,67 @@
+"use strict";
+/* ================= monsters that live (v2.3.366, user request: "make the monsters look alive and real too") =================
+   Every monster, whatever its design (js/moblooks.js or the shared shapes in render.js), now moves like a living thing.
+   The design itself is untouched; this works on the whole body around its feet:
+   1. Breathing: standing still, the body swells and settles, slower for big monsters.
+   2. Walking: a springy step, landing a touch squashed, leaning into the way it goes.
+   3. Turning round: a quick flip through the middle instead of snapping to the other side.
+   4. Noticing you: when a monster turns on you it starts, hops, and a "!" pops over its head.
+   5. Being hit: the body squashes and springs back, and bits fly off it (in its own colour).
+   6. Small idle life: small monsters give a little hop now and then while they wait.
+   7. Dying: it tips over as it fades, and a puff of dust goes up.
+   8. Dust from the feet of walking monsters; in the cold regions every monster's breath steams.
+   Picture only: where a monster is, how it moves and what it does are unchanged (the same for everyone and the server). */
+
+const ML_FLY=/bat|wisp|ghost|imp|moth|wasp|fly|wraith|spirit|shade|phantom|wing|harp|drake|bird|hawk|owl|raven|sprite|fairy|pixie/i;
+const mlFlies=d=>!!(d&&(d.shape==='ghost'||d.shape==='imp'||ML_FLY.test(d.id||'')));
+const ML={bits:[],puffs:[],breath:[]};
+
+function mlLife(m){const d=m.d,s=d.size||12,t=now,out={sx:1,sy:1,skew:0,dy:0,rot:0};
+  if(m._ph===undefined)m._ph=Math.random()*6.28;const ph=m._ph;
+  // 1. breathing (slower for the big ones)
+  const br=1.9*Math.pow(12/Math.max(6,s),.35);out.sy*=1+Math.sin(t*br+ph)*.035;out.sx*=1-Math.sin(t*br+ph)*.02;
+  // 2. walking: a springy step and a lean into the way it goes
+  if(m.moving){const w=Math.sin(t*9+ph),land=1-Math.abs(w);out.dy-=Math.abs(w)*s*.08;out.sx*=1+land*.05;out.sy*=1-land*.05;out.skew=-(m.face>0?1:-1)*.09;}
+  // 3. turning round
+  if(m._lf===undefined)m._lf=m.face;if(m.face!==m._lf){m._lf=m.face;m._ft=t;}
+  if(m._ft&&t-m._ft<.16)out.sx*=.15+.85*((t-m._ft)/.16);
+  // 4. noticing you
+  if(m._ag===undefined)m._ag=!!m.aggroed;if(!!m.aggroed!==m._ag){m._ag=!!m.aggroed;if(m._ag)m._agT=t;}
+  if(m._agT&&t-m._agT<.32){const k=(t-m._agT)/.32;out.dy-=Math.sin(Math.PI*k)*s*.55;out.sy*=1+Math.sin(Math.PI*k)*.08;}
+  // 5. hit: squash and spring back
+  if(m.hitF&&t-m.hitF<.6){const e=t-m.hitF,k=Math.exp(-e*7)*Math.cos(e*28)*.16;out.sx*=1+k;out.sy*=1-k;}
+  if(m.lunge&&t-m.lunge<.22){const k=Math.sin((t-m.lunge)/.22*Math.PI);out.sx*=1+k*.1;out.sy*=1-k*.05;}
+  // 6. a little hop now and then, for small monsters waiting about
+  if(!m.moving&&!m.aggroed&&s<=13&&!mlFlies(d)){const c=(t*.23+ph*.37)%1;if(c<.07){const k=c/.07;out.dy-=Math.sin(Math.PI*k)*s*.45;out.sy*=1+Math.sin(Math.PI*k)*.1;out.sx*=1-Math.sin(Math.PI*k)*.06;}}
+  // 7. dying: tip over
+  if(m.dying){const k=Math.min(1,(t-m.dying)/.4);out.rot=(m.face>0?1:-1)*k*k*1.25;out.sy*=1-k*.15;}
+  return out;}
+if(typeof drawMob==='function'){const _dmML=drawMob;drawMob=function(m){if(!m||!m.d||window.ML_OFF)return _dmML.apply(this,arguments);
+  let L;try{L=mlLife(m);if(typeof mobs!=="undefined"&&mobs[m.idx]===m)mlWatch(m);}catch(e){return _dmML.apply(this,arguments);}
+  const x=m.x,y=m.y;ctx.save();ctx.translate(x,y+L.dy);if(L.rot)ctx.rotate(L.rot);if(L.skew)ctx.transform(1,0,L.skew,1,0,0);ctx.scale(L.sx,L.sy);ctx.translate(-x,-y);
+  try{return _dmML.apply(this,arguments);}finally{ctx.restore();
+    // 4. the "!" over a monster that has just noticed you
+    if(m._agT&&now-m._agT<1&&!m.dying){try{const k=(now-m._agT),a=Math.min(1,(1-k)*4),pop=Math.min(1,k*6),s=m.d.size||12,yy=y-s*2.4-14-pop*4;
+      ctx.save();ctx.globalAlpha*=a;ctx.translate(x,yy);ctx.scale(pop,pop);ctx.fillStyle='#fff6d0';ctx.strokeStyle='#7a2a10';ctx.lineWidth=1.6;
+      ctx.beginPath();ctx.ellipse(0,0,7,9,0,0,7);ctx.fill();ctx.stroke();ctx.fillStyle='#d8402a';ctx.fillRect(-1.4,-6,2.8,7.5);ctx.beginPath();ctx.arc(0,4.6,1.6,0,7);ctx.fill();ctx.restore();}catch(e){}}}};}
+
+/* ---- 5, 7, 8: bits, dust and breath ---- */
+function mlWatch(m){const t=now,d=m.d,s=d.size||12;
+  if(m.hitF&&m.hitF!==m._hs&&t-m.hitF<.1){m._hs=m.hitF;const n=5+Math.floor(Math.random()*4);
+    for(let i=0;i<n;i++){const a=-Math.PI*(.1+Math.random()*.8),sp=50+Math.random()*80;ML.bits.push({x:m.x,y:m.y,z:s*.9,vx:Math.cos(a)*sp*(Math.random()<.5?1:-1),vz:-Math.sin(a)*sp,c:Math.random()<.6?d.col:mlShade(d.col,-60),t0:t,r:1.2+Math.random()*1.6});}}
+  if(m.dying&&!m._dp){m._dp=1;for(let i=0;i<9;i++)ML.puffs.push({x:m.x+(Math.random()-.5)*s*1.6,y:m.y+(Math.random()-.5)*s*.8,t0:t+Math.random()*.15,s:1.2+Math.random()*.8,big:1});}
+  if(!m.dying)m._dp=0;
+  if(m.moving&&!mlFlies(d)&&(!m._du||t-m._du>.28)){m._du=t;ML.puffs.push({x:m.x-(m.face>0?1:-1)*s*.5,y:m.y,t0:t,s:.5+s/30});}
+  const cold=Z&&Z.D&&/frost|glacier|snow|tundra|ice/.test(Z.D.theme||'');
+  if(cold&&(!m._br||t-m._br>2.2+((m._ph||0)%1))){m._br=t;ML.breath.push({m,x:m.x,y:m.y,f:m.face>0?1:-1,s,t0:t});}}
+if(typeof drawGround==='function'){const _dgML=drawGround;drawGround=function(){const r=_dgML.apply(this,arguments);try{if(Z&&P&&!window.ML_OFF){
+    for(const p of ML.puffs){const a=(now-p.t0)/(p.big?.9:.6);if(a<0||a>=1)continue;const q=proj(p.x,p.y),r0=(3+a*(p.big?16:8))*p.s;
+      ctx.fillStyle=p.big?`rgba(220,215,205,${(1-a)*.5})`:`rgba(170,150,115,${(1-a)*.32})`;ctx.beginPath();ctx.ellipse(q.x,q.y-a*(p.big?14:4),r0*1.3,r0*.75,0,0,7);ctx.fill();}
+    ML.puffs=ML.puffs.filter(p=>now-p.t0<1);}}catch(e){}return r;};}
+if(typeof drawFx==='function'){const _dfML=drawFx;drawFx=function(){try{if(Z&&P&&!window.ML_OFF){const dt=Math.min(.05,typeof LW!=='undefined'&&LW.dt?LW.dt:.016);
+    for(const b of ML.bits){b.x+=b.vx*dt*.6;b.z+=b.vz*dt;b.vz-=260*dt;if(b.z<0){b.z=0;b.vz*=-.3;b.vx*=.5;}const a=1-(now-b.t0)/.9;if(a<=0)continue;
+      const q=proj(b.x,b.y);ctx.globalAlpha=a;ctx.fillStyle=b.c;ctx.beginPath();ctx.arc(q.x,q.y-b.z,b.r,0,7);ctx.fill();}
+    ctx.globalAlpha=1;ML.bits=ML.bits.filter(b=>now-b.t0<.9);
+    for(const b of ML.breath){const a=(now-b.t0)/1.3;if(a>=1)continue;const m=b.m,q=proj(m.x,m.y);
+      for(let k=0;k<3;k++){const kk=Math.max(0,a-k*.08);const x=q.x+b.f*(b.s*.9+kk*18+k*3),y=q.y-b.s*1.2-kk*10-k;ctx.fillStyle=`rgba(240,248,255,${(.42*(1-kk)).toFixed(3)})`;ctx.beginPath();ctx.ellipse(x,y,2.5+kk*7,1.8+kk*4,0,0,7);ctx.fill();}}
+    ML.breath=ML.breath.filter(b=>now-b.t0<1.3&&!b.m.dead);}}catch(e){ctx.globalAlpha=1;}return _dfML.apply(this,arguments);};}
