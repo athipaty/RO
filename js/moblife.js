@@ -29,8 +29,8 @@ function mlLife(m){const d=m.d,s=d.size||12,t=now,out={sx:1,sy:1,skew:0,dy:0,rot
   if(m._ag===undefined)m._ag=!!m.aggroed;if(!!m.aggroed!==m._ag){m._ag=!!m.aggroed;if(m._ag)m._agT=t;}
   if(m._agT&&t-m._agT<.32){const k=(t-m._agT)/.32;out.dy-=Math.sin(Math.PI*k)*s*.55;out.sy*=1+Math.sin(Math.PI*k)*.08;}
   // 5. hit: squash and spring back
-  if(m.hitF&&t-m.hitF<.6){const e=t-m.hitF,k=Math.exp(-e*7)*Math.cos(e*28)*.16;out.sx*=1+k;out.sy*=1-k;}
-  if(m.lunge&&t-m.lunge<.22){const k=Math.sin((t-m.lunge)/.22*Math.PI);out.sx*=1+k*.1;out.sy*=1-k*.05;}
+  if(m.hitF&&t>=m.hitF&&t-m.hitF<.6){const e=t-m.hitF,k=Math.exp(-e*7)*Math.cos(e*28)*.16;out.sx*=1+k;out.sy*=1-k;}
+  if(m.lunge&&t>=m.lunge&&t-m.lunge<.22){const k=Math.sin((t-m.lunge)/.22*Math.PI);out.sx*=1+k*.1;out.sy*=1-k*.05;}
   // 6. a little hop now and then, for small monsters waiting about
   if(!m.moving&&!m.aggroed&&s<=13&&!mlFlies(d)){const c=(t*.23+ph*.37)%1;if(c<.07){const k=c/.07;out.dy-=Math.sin(Math.PI*k)*s*.45;out.sy*=1+Math.sin(Math.PI*k)*.1;out.sx*=1-Math.sin(Math.PI*k)*.06;}}
   // 7. dying: tip over
