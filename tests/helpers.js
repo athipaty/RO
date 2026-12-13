@@ -38,6 +38,9 @@ async function openGame(room, opts = {}) {
     const mq = process.env.NO_WEB_MQTT && process.env.NO_WEB_MQTT_JS && fs.existsSync(process.env.NO_WEB_MQTT_JS)
       ? fs.readFileSync(process.env.NO_WEB_MQTT_JS, 'utf8') + `\n;(()=>{const m=window.mqtt,c=m.connect;window.mqtt=Object.assign({},m,{connect:(u,o)=>c(${JSON.stringify(process.env.NO_WEB_MQTT)},o)});})();` : null;
     page.on('request', r => { const u = r.url(); if (mq && /mqtt.*\.js/.test(u)) return r.respond({ status: 200, contentType: 'application/javascript', body: mq }); if (sio && /socket\.io(-client)?.*\.js/.test(u)) return r.respond({ status: 200, contentType: 'application/javascript', body: sio }); if (/^(file:|data:|blob:|https?:\/\/(localhost|127\.0\.0\.1)[:/])/.test(u)) r.continue(); else r.abort(); }); }
+  // (v2.3.362) the game now opens on the sign-in window (js/gate.js); tests about everything else start past it, as if
+  // "Play as a guest" was tapped this visit. opts.gate: true keeps the window (tests of the window itself).
+  if (!opts.gate) await page.evaluateOnNewDocument(() => { try { sessionStorage.setItem('sh.gate.pass', '1'); } catch (e) {} });
   await page.goto(GAME + '?room=' + room + (opts.server ? '&server=' + encodeURIComponent(opts.server) : SERVER_Q));
   // (v2.3.147) tests work out click spots from world positions without the desktop camera zoom: start them in the Wide
   // camera (no zoom); tests/desktopui.test.js covers the zoom. opts.camera picks another.
@@ -48,8 +51,8 @@ async function openGame(room, opts = {}) {
 // open the game and start a brand new character
 // (v2.3.307) a real new hero starts in Greenmoss Meadow; tests written for the town start get town unless they pass
 // fresh: true (to stay where a new hero lands) or another zone
-async function player(name, room, { zone, server, camera, fresh } = {}) {
-  const g = await openGame(room, { server, camera });
+async function player(name, room, { zone, server, camera, fresh, gate } = {}) {
+  const g = await openGame(room, { server, camera, gate });
   await g.ev(n => { localStorage.clear(); document.getElementById('nameIn').value = n; document.getElementById('newBtn').click(); }, name);
   await wait(600);
   if (!zone && !fresh) zone = 'town';

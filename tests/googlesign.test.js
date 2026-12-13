@@ -47,8 +47,9 @@ module.exports = async t => {
     const a = await open();
     t.ok(await vis(a.page, '#gsBtnIn .fakeG') && await vis(a.page, '#acIn'), 'the Google button shows under the login form');
     t.ok(await a.page.evaluate(() => window.__gcid) === 'test-client.apps.googleusercontent.com', 'it uses the client ID the server gave');
-    t.ok(await a.page.evaluate(() => { TC.formOpen = false; refreshTitle(); const g = document.getElementById('acGoogle'), ok = !g.hidden && g.querySelector('.gsOr').hidden; TC.formOpen = true; refreshTitle(); return ok; }),
-      'the Google button shows even while the Log in form is folded away');
+    // (v2.3.362) the Log in form no longer folds away: it lives in the sign-in window (js/gate.js), Google button with it
+    t.ok(await a.page.evaluate(() => { const g = document.getElementById('acGoogle'); return !g.hidden && !!g.closest('#gate') && !document.getElementById('gate').hidden; }),
+      'the Google button sits in the sign-in window, under the form');
     // a new Google player chooses a username
     await a.page.evaluate(() => { window.__nextCred = 'cred-new-xxxxxxxxxxxxxxxx'; document.querySelector('#gsBtnIn .fakeG').click(); });
     await new Promise(r => setTimeout(r, 400));
