@@ -13,7 +13,9 @@ module.exports = async t => {
       out.req = JSON.stringify([SKILL_REQ.ambush, SKILL_REQ.nightveil, SKILL_REQ.horizonshot]);
       const m = mobs.find(x => !x.dead); m.d = { ...m.d, hp: 1e7, def: 0, flee: 0 }; m.hp = m.maxhp = 1e7;
       P.buffs = { t: { name: 't', until: now + 99, b: { maxsp: 2000, crit: -999, atk: 500 } } };
-      const hit = async (id, from) => { m.hp = 1e7; P.cd = {}; P.sp = S.maxsp; P.target = m; const r0 = Math.random; Math.random = () => .5; const x0 = m.x, y0 = m.y; useSkill(id); for (let i = 0; i < (id === 'horizonshot' ? 25 : 1); i++) { m.x = x0; m.y = y0; await w(80); } Math.random = r0; return 1e7 - m.hp; };
+      // (v2.3.374) up close the hero also swings at the target on its own: for Horizon Shot count only the shot (the biggest hit)
+      let big = 0; { const _h = hurtMob; hurtMob = function (mm, d) { if (mm === m) big = Math.max(big, d); return _h.apply(this, arguments); }; }
+      const hit = async (id, from) => { big = 0; m.hp = 1e7; P.cd = {}; P.sp = S.maxsp; P.target = m; const r0 = Math.random; Math.random = () => .5; const x0 = m.x, y0 = m.y; useSkill(id); for (let i = 0; i < (id === 'horizonshot' ? 25 : 1); i++) { m.x = x0; m.y = y0; await w(80); } Math.random = r0; return id === 'horizonshot' ? big : 1e7 - m.hp; };
       // Ambush: plain vs from hiding
       P.cls = 'phantom'; P.skills = { ambush: 10, smokestep: 5 }; S = computeStats(); P.x = m.x - 30; P.y = m.y;
       out.plain = await hit('ambush'); P.cd = {}; useSkill('smokestep'); await w(50); out.wasHidden = hidden(); out.hide = await hit('ambush'); out.outAfter = !hidden();

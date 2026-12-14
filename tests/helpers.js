@@ -20,14 +20,9 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
 // every test run gets its own private room, so tests never meet real players
 const newRoom = () => 'test-' + Math.random().toString(36).slice(2, 10);
 
-// opts.server overrides the game server (e.g. an unreachable one to test the public-broker backup)
-async function openGame(room, opts = {}) {
-  if (!BROWSER) throw new Error('No Chrome or Edge found. Set the BROWSER environment variable to its path.');
-  const browser = await pptr.launch({ executablePath: BROWSER, headless: true });
-  const page = await browser.newPage();
-  await page.setViewport({ width: 1200, height: 800 });
-  page.errors = [];
-  page.on('pageerror', e => page.errors.push(e.message));
+// (v2.3.374) what every test page needs before it loads the game, shared by openGame and tests that open their own
+// pages (tests/voice.test.js): local copies of outside scripts under NO_WEB, and past the sign-in window
+async function preparePage(page, opts = {}) {
   // NO_WEB=1: skip outside requests (web fonts, CDNs) so tests still run when the internet is down; local files and
   // a local game server still load
   if (process.env.NO_WEB) { await page.setRequestInterception(true);
@@ -41,6 +36,17 @@ async function openGame(room, opts = {}) {
   // (v2.3.362) the game now opens on the sign-in window (js/gate.js); tests about everything else start past it, as if
   // "Play as a guest" was tapped this visit. opts.gate: true keeps the window (tests of the window itself).
   if (!opts.gate) await page.evaluateOnNewDocument(() => { try { sessionStorage.setItem('sh.gate.pass', '1'); } catch (e) {} });
+}
+
+// opts.server overrides the game server (e.g. an unreachable one to test the public-broker backup)
+async function openGame(room, opts = {}) {
+  if (!BROWSER) throw new Error('No Chrome or Edge found. Set the BROWSER environment variable to its path.');
+  const browser = await pptr.launch({ executablePath: BROWSER, headless: true });
+  const page = await browser.newPage();
+  await page.setViewport({ width: 1200, height: 800 });
+  page.errors = [];
+  page.on('pageerror', e => page.errors.push(e.message));
+  await preparePage(page, opts);
   await page.goto(GAME + '?room=' + room + (opts.server ? '&server=' + encodeURIComponent(opts.server) : SERVER_Q));
   // (v2.3.147) tests work out click spots from world positions without the desktop camera zoom: start them in the Wide
   // camera (no zoom); tests/desktopui.test.js covers the zoom. opts.camera picks another.
@@ -60,4 +66,4 @@ async function player(name, room, { zone, server, camera, fresh, gate } = {}) {
   return g;
 }
 
-module.exports = { openGame, player, wait, newRoom, BROWSER };
+module.exports = { openGame, preparePage, player, wait, newRoom, BROWSER };

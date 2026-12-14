@@ -27,6 +27,8 @@ module.exports = async t => {
     await wait(2000);
     // the Attack button goes for the nearest fighter (the arena is a safe area, where it used to refuse)
     const hp0 = await B.ev(() => { window.__hn = 0; const h = hurtNum; hurtNum = function () { window.__hn++; return h.apply(this, arguments); }; return P.hp; });
+    // (v2.3.374) a normal attack can miss (HIT against the other hero's dodge): give A a sure hand, or a miss reads as a lost press
+    await A.ev(() => { P.buffs = { ...(P.buffs || {}), sure: { name: 'Sure hand', until: now + 999, b: { hit: 200 } } }; S = computeStats(); });
     await A.ev(() => { P.target = null; document.getElementById('atkBtn').click(); });
     t.ok(await A.ev(() => !!(P.target && P.target.brawl)), 'the Attack button targets the nearest fighter');
     await wait(3000);

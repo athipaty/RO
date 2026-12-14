@@ -254,14 +254,22 @@ function netSnap(o,ts,jump){const t=Date.now(),st=ts>0?ts:t; // positions are ke
   o.dTarget=clamp((o.int||120)*.5+(o.jit||0)*.8+25,70,500);
   if(jump||!last){b.length=0;b.push({t:st-1,x:o.x,y:o.y});}
   else if(st-last.t>300&&(last.x!==o.x||last.y!==o.y))b.push({t:st-110,x:last.x,y:last.y}); // starting to walk after standing still: ease in
-  if(last&&st<=last.t)return;const was=o.mvNew&&b.length?netPos(o):null;b.push({t:st,x:o.x,y:o.y,mv:o.mvOn,vx:o.vx,vy:o.vy,wp:o.wp,sp:o.sp,nw:o.mvNew});
+  if(last&&st<=last.t)return;const was=o.mvNew&&b.length?netPosC(o):null;b.push({t:st,x:o.x,y:o.y,mv:o.mvOn,vx:o.vx,vy:o.vy,wp:o.wp,sp:o.sp,nw:o.mvNew});
   if(was){const nw=netPosRaw(o),dx=was[0]-nw[0],dy=was[1]-nw[1];o.corr=Math.hypot(dx,dy)<80?{x:dx,y:dy,t:Date.now()}:null;}if(b.length>20)b.splice(0,b.length-20);}
 // where a walk sent at e has got to dt seconds later: along the tapped path at their speed, or straight on
 function netAdvance(e,dt){if(dt<=0||!(e.mv||e.vx||e.vy))return [e.x,e.y];
   if(e.mv&&e.wp&&e.wp.length&&e.sp){let x=e.x,y=e.y,rem=e.sp*dt;for(const [wx,wy] of e.wp){const d=Math.hypot(wx-x,wy-y);if(d>=rem)return [x+(wx-x)/d*rem,y+(wy-y)/d*rem];x=wx;y=wy;rem-=d;}return [x,y];}
   return [e.x+e.vx*dt,e.y+e.vy*dt];}
 // a new update moves the guess a little: that difference fades out over 150 ms instead of showing as a hop
-function netPos(o){const p=netPosRaw(o),c=o.corr;if(!c)return p;const k=1-(Date.now()-c.t)/120;if(k<=0){o.corr=null;return p;}return [p[0]+c.x*k,p[1]+c.y*k];}
+function netPosC(o){const p=netPosRaw(o),c=o.corr;if(!c)return p;const k=1-(Date.now()-c.t)/120;if(k<=0){o.corr=null;return p;}return [p[0]+c.x*k,p[1]+c.y*k];}
+// (v2.3.374) an update that arrives late (a busy phone, a slow network) made a walker step back a little and then jump
+// ahead to catch up. While someone walks and the difference is small, the drawn position never goes backwards against
+// their walk and catches up at no more than 1.5 times their speed; teleports and big corrections still show at once.
+function netPos(o){let p=netPosC(o);const t=Date.now(),s=o.shown,l=o.buf&&o.buf[o.buf.length-1];
+  if(s&&l&&t-s.t<250){const dx=p[0]-s.x,dy=p[1]-s.y,d=Math.hypot(dx,dy),vx=fin(l.vx),vy=fin(l.vy),v=Math.hypot(vx,vy)||fin(l.sp);
+    if(d>0&&d<80&&v>5&&(l.mv||vx||vy)){if((vx||vy)&&dx*vx+dy*vy<0)p=[s.x,s.y];
+      else{const mx=v*1.5*(t-s.t)/1000+.5;if(d>mx)p=[s.x+dx/d*mx,s.y+dy/d*mx];}}}
+  o.shown={x:p[0],y:p[1],t};return p;}
 function netPosRaw(o){const b=o.buf;if(!b||!b.length)return [o.x,o.y];
   // players on v1.19.6+ send their walk: show them where they are now (plus a small cushion for uneven delivery)
   {const l=b[b.length-1];if(l.nw){const want=clamp((o.jit||0)*.5+20,20,120);o.lead=o.lead===undefined?want:o.lead+(want-o.lead)*.03;const td=Date.now()-(o.off||0)-o.lead;

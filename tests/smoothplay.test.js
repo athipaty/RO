@@ -3,6 +3,9 @@ const { player, newRoom } = require('./helpers');
 module.exports = async t => {
   const A = await player('Smooth', newRoom(), { server: 'http://127.0.0.1:9' });
   try {
+    // (v2.3.374) the live quality (js/battlesmooth.js) also lightens the drawing on a slow machine: hold it at full, so only
+    // Performance mode itself is tested here
+    await A.ev(() => { window.__bsForce = 0; });
     t.ok(await A.ev(() => fmt(1234567) === '1,234,567' && fmt(999) === '999' && fmt(-4500) === '-4,500' && fmt(12.6) === '13'), 'numbers still read 1,234,567');
     const cull = await A.ev(async () => { enterZone('meadow'); let n = 0; const o = drawMob; drawMob = m => { n++; return o(m); }; await new Promise(r => setTimeout(r, 1000)); drawMob = o;
       const frames = 60; const vis = mobs.filter(m => { if (m.dead) return false; const p = proj(m.x, m.y); return p.x > camX - 140 && p.x < camX + VW + 140 && p.y > camY - 40 && p.y < camY + VH + 190; }).length; return { perFrame: n / frames, all: mobs.filter(m => !m.dead).length, vis }; });

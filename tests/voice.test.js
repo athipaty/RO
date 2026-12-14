@@ -2,7 +2,7 @@
 // Needs a local game server (it passes the connection setup); Chrome gets a fake microphone that beeps.
 //   EMBER_SERVER=http://localhost:5055 GAME_URL=http://localhost:8080/index.html npm test -- voice
 const pptr = require('puppeteer-core');
-const { BROWSER, wait } = require('./helpers');
+const { BROWSER, wait, preparePage } = require('./helpers');
 
 module.exports = async t => {
   if (!process.env.EMBER_SERVER || !process.env.GAME_URL) { t.ok(true, 'skipped (set EMBER_SERVER and GAME_URL to run against a local game server)'); return; }
@@ -11,7 +11,7 @@ module.exports = async t => {
   try {
     const room = 'vc' + Date.now(), url = `${process.env.GAME_URL}?room=${room}&server=${encodeURIComponent(process.env.EMBER_SERVER)}`;
     const open = async name => { const ctx = await browser.createBrowserContext(); const p = await ctx.newPage(); p.errs = []; p.on('pageerror', e => p.errs.push(e.message));
-      await p.goto(url); await wait(2500); await p.evaluate(n => { document.getElementById('nameIn').value = n; document.getElementById('newBtn').click(); }, name); return p; };
+      await preparePage(p); await p.goto(url); await wait(2500); await p.evaluate(n => { document.getElementById('nameIn').value = n; document.getElementById('newBtn').click(); }, name); return p; };
     const A = await open('Voxa'), B = await open('Voxb');
     await wait(4000);
     for (const p of [A, B]) await p.evaluate(() => enterZone('meadow'));
@@ -22,7 +22,8 @@ module.exports = async t => {
     t.ok(await A.evaluate(() => !!SOC.party && !!document.getElementById('pVoice')), 'a party has the voice button');
 
     await A.evaluate(() => document.getElementById('pVoice').click()); await wait(1500);
-    await B.evaluate(() => document.getElementById('pVoice').click()); await wait(5000);
+    // (v2.3.374) B may already listen on its own (js/voiceauto.js: someone in the party talks): leave that, then join with the microphone
+    await B.evaluate(async () => { if (VC.on) { vcLeave(); await new Promise(r => setTimeout(r, 500)); } document.getElementById('pVoice').click(); }); await wait(5000);
     const st = p => p.evaluate(() => ({ on: VC.on, pcs: [...VC.pcs.values()].map(e => e.pc.connectionState),
       audio: [...VC.pcs.values()].some(e => e.audio && e.audio.srcObject && e.audio.srcObject.getAudioTracks().length > 0) }));
     const a = await st(A), b = await st(B);
