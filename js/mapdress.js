@@ -738,6 +738,58 @@ MD_LOOK.canyon={
   props:[['redrubble',4],['desertscrub',3],['tumbleweed',2],['bleachedbones',1],['skullpole',1],['hoodoo',2]],density:.02,wet:['datepalm','desertscrub'],
   swap(o,r){if(o.kind==='rock')return r<.35?'butte':r<.6?'hoodoo':'redboulder';if(o.kind==='cactus')return r<.45?'canyonsaguaro':r<.75?'canyonpear':'canyonbarrel';if(o.kind==='tree')return 'datepalm';}};
 
+/* ---- Mossdeep Caverns: stalagmites, glowing moss and mushrooms on a wet stone floor ---- */
+function mdGlowDot(g,x,y,r,c){const gr=g.createRadialGradient(x,y,0,x,y,r);gr.addColorStop(0,c);gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.fillRect(x-r,y-r,r*2,r*2);}
+function mdStalag(g,x,ay,h,w,col,R){g.fillStyle=mdShade(col,.6);g.beginPath();g.moveTo(x-w,ay);g.quadraticCurveTo(x-w*.5,ay-h*.5,x-w*.08,ay-h);g.lineTo(x+w*.1,ay-h);g.quadraticCurveTo(x+w*.5,ay-h*.5,x+w,ay);g.closePath();g.fill();
+  g.fillStyle=col;g.beginPath();g.moveTo(x-w,ay);g.quadraticCurveTo(x-w*.5,ay-h*.5,x-w*.08,ay-h);g.quadraticCurveTo(x-w*.1,ay-h*.4,x+w*.05,ay);g.closePath();g.fill();
+  g.strokeStyle='rgba(255,255,255,.12)';g.lineWidth=.8;for(let k=1;k<4;k++){const y=ay-h*k/4.5,ww=w*(1-k/4.5);g.beginPath();g.ellipse(x,y,ww,ww*.25,0,0,Math.PI);g.stroke();}
+  mdE(g,x-w*.35,ay-h*.45,w*.12,h*.18,'rgba(255,255,255,.18)');}
+MD_PIC.stalagmites=[64,84,32,76,(g,ax,ay,R,v)=>{mdE(g,ax,ay,26,7,'rgba(0,0,0,.35)');const col=['#6a5e52','#5e544a','#746656'][v%3];
+  const set=[[[0,56,11],[-14,30,8],[13,22,7]],[[-6,48,10],[9,62,10],[-18,18,6]],[[0,38,13],[16,26,7],[-13,32,8]]][v%3];
+  for(const [dx,h,w] of set.slice().sort((a,b)=>b[1]-a[1]))mdStalag(g,ax+dx,ay-(dx%2?1:0),h,w,col,R);
+  for(let i=0;i<8;i++){const x=ax+(R()-.5)*44,y=ay-R()*10;mdGlowDot(g,x,y,4,'rgba(120,230,110,.45)');mdE(g,x,y,2.6,1.4,'#4e9a40');}
+  for(let i=0;i<6;i++)mdE(g,ax+(R()-.5)*50,ay+(R()-.5)*3,2+R()*2,1.2+R(),mdShade(col,.7+R()*.4));}];
+MD_PIC.mossrock=[64,52,32,44,(g,ax,ay,R,v)=>{mdE(g,ax,ay,24,7,'rgba(0,0,0,.35)');const col=['#5e554c','#665c50','#544c44'][v%3];mdBoulder(g,ax,ay,22,22-v*3,col,R,{lichen:0,cracks:2});
+  // a thick cap of moss that glows faintly
+  for(let i=0;i<18;i++){const x=ax-14+R()*24,y=ay-18-v*.5-R()*5+Math.abs(x-ax+2)*.25;mdC(g,x,y,1.8+R()*1.4,i%3?'#3e7a32':'#5a9a40');}
+  for(let i=0;i<8;i++){const x=ax+(R()-.5)*30,y=ay-10-R()*12;mdGlowDot(g,x,y,5,'rgba(140,255,120,.35)');mdC(g,x,y,1,'#c8ffb0');}
+  for(let i=0;i<4;i++){const x=ax-12+R()*24;g.strokeStyle='rgba(90,160,70,.8)';g.lineWidth=1;g.beginPath();g.moveTo(x,ay-6);g.lineTo(x+(R()-.5)*2,ay+2);g.stroke();}}];
+MD_PIC.cavecrystal=[50,56,25,48,(g,ax,ay,R,v)=>{mdE(g,ax,ay,18,5,'rgba(0,0,0,.35)');const cols=[['#3a8a9a','#7ad8e8','#d0f8ff'],['#5a4aa0','#a088e8','#e8dcff'],['#3a9a5a','#80e8a0','#d8ffe4']][v%3];
+  mdGlowDot(g,ax,ay-16,26,cols[1].replace('#','')&&'rgba(140,220,240,.18)');
+  for(const [dx,h,w,a] of [[0,36,5,0],[-9,24,4,-.35],[9,26,4,.35],[-16,14,3,-.6],[15,12,3,.6]]){g.save();g.translate(ax+dx,ay-2);g.rotate(a);
+    g.fillStyle=cols[0];g.beginPath();g.moveTo(-w,0);g.lineTo(-w,-h*.8);g.lineTo(0,-h);g.lineTo(w,-h*.8);g.lineTo(w,0);g.closePath();g.fill();
+    g.fillStyle=cols[1];g.beginPath();g.moveTo(-w,0);g.lineTo(-w,-h*.8);g.lineTo(0,-h);g.lineTo(0,0);g.closePath();g.fill();g.fillStyle=cols[2];g.fillRect(-w*.7,-h*.75,w*.35,h*.6);g.restore();}
+  mdBoulder(g,ax,ay+1,13,6,'#544c44',R,{lichen:0,cracks:0});}];
+MD_PIC.glowshrooms=[46,34,23,30,(g,ax,ay,R,v)=>{const c=[['#3ab0a0','#8af0e0'],['#7a6ad0','#c8b8ff'],['#7ac040','#d0ff90']][v%3];
+  mdGlowDot(g,ax,ay-10,24,'rgba(140,240,220,.22)');
+  for(let i=0;i<6;i++){const x=ax+(R()-.5)*30,s=.6+R()*.7,h=8+R()*10;g.strokeStyle='#d8d0c0';g.lineWidth=1.6*s;g.beginPath();g.moveTo(x,ay);g.quadraticCurveTo(x+(R()-.5)*4,ay-h*.5,x,ay-h*s);g.stroke();
+    mdGlowDot(g,x,ay-h*s-1,8*s,'rgba(180,255,240,.3)');mdE(g,x,ay-h*s,6*s,3.2*s,c[0]);mdE(g,x-1.2*s,ay-h*s-1,3.6*s,1.6*s,c[1]);for(let k=0;k<3;k++)mdC(g,x+(R()-.5)*7*s,ay-h*s+(R()-.3)*2*s,.6,'#ffffff');}}];
+MD_PIC.cavepool=[60,26,30,20,(g,ax,ay,R,v)=>{mdE(g,ax,ay-4,24,8,'#2a2420');mdE(g,ax,ay-4.5,21,6.5,'#1e4a52');mdE(g,ax-6,ay-6,8,2,'rgba(160,230,240,.35)');
+  for(let i=0;i<3;i++){g.strokeStyle='rgba(160,230,240,.3)';g.lineWidth=.6;g.beginPath();g.ellipse(ax+6,ay-4,2+i*3,.8+i,0,0,7);g.stroke();}
+  for(let i=0;i<10;i++){const a=R()*6.28;mdE(g,ax+Math.cos(a)*23,ay-4+Math.sin(a)*7.5,2.2,1.2,R()<.5?'#3e7a32':'#544c44');}}];
+MD_PIC.cavebones=[48,22,24,18,(g,ax,ay,R,v)=>{mdE(g,ax-6,ay-4,5,4,'#d8d0b8');mdC(g,ax-8,ay-5,1,'#2a2218');mdC(g,ax-5,ay-5,1,'#2a2218');
+  g.strokeStyle='#d0c8b0';g.lineWidth=1.8;g.lineCap='round';for(const [x0,y0,x1,y1] of [[ax+2,ay-2,ax+16,ay-5],[ax+4,ay-6,ax+14,ay-1],[ax-16,ay-1,ax-10,ay-2]]){g.beginPath();g.moveTo(x0,y0);g.lineTo(x1,y1);g.stroke();mdC(g,x0,y0,1.6,'#d8d0b8');mdC(g,x1,y1,1.6,'#d8d0b8');}
+  for(let i=0;i<5;i++)mdE(g,ax+(R()-.5)*40,ay-R()*3,1.8,1,'#4e443c');}];
+MD_PIC.lantern=[36,52,18,46,(g,ax,ay,R,v)=>{mdE(g,ax,ay,10,3,'rgba(0,0,0,.35)');g.fillStyle='#4a3a2a';g.fillRect(ax-1.2,ay-40,2.4,40);g.fillRect(ax-1.2,ay-40,9,2);
+  mdGlowDot(g,ax+8,ay-31,20,'rgba(255,200,110,.35)');g.fillStyle='#2a2420';g.fillRect(ax+4,ay-36,8,10);g.fillStyle='#ffd070';g.fillRect(ax+5.2,ay-34.6,5.6,7);g.fillStyle='#fff4c0';g.fillRect(ax+7,ay-32.6,2,3);
+  g.fillStyle='#2a2420';g.beginPath();g.moveTo(ax+3,ay-36);g.lineTo(ax+8,ay-40);g.lineTo(ax+13,ay-36);g.fill();}];
+MD_LOOK.cave={
+  ground(g,z,f){const {W,H,T,R,at}=f;
+    for(let i=0;i<W*H/22;i++){const x=R()*W*T,y=R()*H*T,r=40+R()*90,k=R(),gr=g.createRadialGradient(x,y,0,x,y,r);gr.addColorStop(0,k<.5?'rgba(0,0,0,.22)':k<.8?'rgba(140,120,100,.1)':'rgba(60,140,60,.12)');gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.fillRect(x-r,y-r,r*2,r*2);}
+    // stone slabs and cracks in the cave floor
+    for(let i=0;i<W*H/10;i++){const x=R()*W*T,y=R()*H*T;if(at(Math.floor(x/T),Math.floor(y/T))!==0)continue;let px=x,py=y;g.strokeStyle='rgba(15,10,8,.45)';g.lineWidth=.9;g.beginPath();g.moveTo(px,py);for(let j=0;j<4;j++){px+=(R()-.5)*14;py+=(R()-.5)*7;g.lineTo(px,py);}g.stroke();
+      g.strokeStyle='rgba(140,124,108,.2)';g.beginPath();g.moveTo(x,y-1);g.lineTo(x+(px-x)*.4,y+(py-y)*.4-1);g.stroke();}
+    // glowing moss patches
+    for(let i=0;i<W*H/18;i++){const cx=1+Math.floor(R()*(W-2)),cy=1+Math.floor(R()*(H-2));if(at(cx,cy)!==0)continue;const n=20+Math.floor(R()*30),rad=T*(.5+R()*.9);
+      mdGlowDot(g,(cx+.5)*T,(cy+.5)*T,rad*1.3,'rgba(110,220,100,.12)');
+      for(let k=0;k<n;k++){const a=R()*6.283,d=Math.sqrt(R())*rad,x=(cx+.5)*T+Math.cos(a)*d,y=(cy+.5)*T+Math.sin(a)*d;if(at(Math.floor(x/T),Math.floor(y/T))!==0)continue;
+        g.fillStyle=k%3?'rgba(70,130,50,.6)':'rgba(110,170,70,.6)';g.beginPath();g.arc(x,y,1.4+R()*1.4,0,7);g.fill();if(R()<.12){g.fillStyle='rgba(200,255,170,.9)';g.beginPath();g.arc(x,y,.7,0,7);g.fill();}}}
+    // wet sheen, drips and pebbles
+    for(let i=0;i<W*H/40;i++){const x=R()*W*T,y=R()*H*T;if(at(Math.floor(x/T),Math.floor(y/T))!==0)continue;g.fillStyle='rgba(120,180,200,.12)';g.beginPath();g.ellipse(x,y,6+R()*10,2+R()*3,0,0,7);g.fill();}
+    for(let i=0;i<W*H/3;i++){const x=R()*W*T,y=R()*H*T;if(at(Math.floor(x/T),Math.floor(y/T))!==0)continue;g.fillStyle=R()<.5?'rgba(110,98,86,.65)':'rgba(40,34,30,.6)';g.beginPath();g.ellipse(x,y,1+R()*1.6,.7+R()*.8,R()*3,0,7);g.fill();}},
+  props:[['glowshrooms',4],['cavecrystal',2],['cavepool',2],['cavebones',2],['lantern',1]],density:.02,
+  swap(o,r){if(o.kind==='rock'||o.kind==='crag')return r<.55?'stalagmites':'mossrock';}};
+
 /* ---- putting it on a region ---- */
 function mdDecorate(z){const L=z&&z.D&&MD_LOOK[z.D.theme];if(!L||!z.t)return;
   const W=z.w,H=z.h,t=z.t,T=TILE,at=(x,y)=>x<0||y<0||x>=W||y>=H?-1:t[y*W+x];
