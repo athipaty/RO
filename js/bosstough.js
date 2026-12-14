@@ -12,10 +12,14 @@
    before) get a smaller dose so they stay below the real ones: 2.5x HP, 1.25x hits, the same enrage and rewards.
    Gear and sigils are left exactly as they are. tools/export-world.js runs this file too, so the game server's
    bosses get the same HP, drops and the enrage (routes/embervale/sim.js). */
-const BOSS_TOUGH={minLv:60,boss:{hp:4,atk:1.4},mini:{hp:2.5,atk:1.25},exp:1.6,drop:1.3,enrage:.5};
-for(const id in MOBS){const m=MOBS[id];if(!m||!m.boss||m.world||(m.lv|0)<BOSS_TOUGH.minLv||m._tough)continue;m._tough=1;
-  const k=m.mini?BOSS_TOUGH.mini:BOSS_TOUGH.boss;
+/* (v2.3.379) players reached the bosses below Lv 60 over-levelled and beat them alone with ease: every region boss
+   now gets the treatment. Below Lv 60 (bosses and the roaming mini-bosses alike): 4x HP, 1.4x hits and the enrage.
+   Lv 60+ bosses: 6x HP and 1.6x hits (were 4x, 1.4x); Lv 60+ mini-bosses: 4x and 1.4x (were 2.5x, 1.25x). */
+const BOSS_TOUGH={minLv:60,low:{hp:4,atk:1.4},boss:{hp:6,atk:1.6},mini:{hp:4,atk:1.4},exp:1.6,drop:1.3,enrage:.5,respawnMin:300};
+for(const id in MOBS){const m=MOBS[id];if(!m||!m.boss||m.world||m._tough)continue;m._tough=1;
+  const k=(m.lv|0)<BOSS_TOUGH.minLv?BOSS_TOUGH.low:m.mini?BOSS_TOUGH.mini:BOSS_TOUGH.boss;
   m.hp=Math.round(m.hp*k.hp);m.atk=Math.round(m.atk*k.atk);
+  m.respawn=Math.max(BOSS_TOUGH.respawnMin,(m.respawn||0)*2); // (v2.3.379) back twice as slowly, never under 5 minutes
   m.exp=Math.round((m.exp||0)*BOSS_TOUGH.exp);m.jexp=Math.round((m.jexp||0)*BOSS_TOUGH.exp);
   if(Array.isArray(m.drops))m.drops=m.drops.map(d=>Array.isArray(d)?[d[0],Math.min(1,d[1]*BOSS_TOUGH.drop),...d.slice(2)]:d);
   m.enrage=BOSS_TOUGH.enrage;}

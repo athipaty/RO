@@ -40,7 +40,7 @@ function hurtMob(m,dmg,crit,kind){m.hitF=now;m.myDmg=(m.myDmg||0)+dmg;const clie
 function killFx(m){m.burstT=now;fx.push({k:'killburst',x:m.x,y:m.y,s:m.d.size,col:m.d.col||'#d8e0a0',t0:now,dur:.6});hitStop(m.d.boss?.12:.05);if(m.d.boss||m.d.size>=24)shakeUntil=Math.max(shakeUntil,now+(m.d.boss?.35:.15));}
 function hitSound(){const w=P.eq.weapon&&ITEMS[P.eq.weapon.id];const t=w&&w.wt;return t==='sword'||t==='axe'?'hitBlade':t==='bow'?'hitArrow':'hitBlunt';}
 function killMob(m){
-  m.dead=true;m.dying=0;m.hp=0;m.respawnAt=now+(m.d.respawn||rnd(9,15));
+  m.dead=true;m.dying=0;m.hp=0;m.respawnAt=now+(m.d.respawn||rnd(20,30)); // (v2.3.379) 20-30 s (was 9-15 s): over-levelled heroes cleared a field faster than it filled back up
   if(P.target===m){P.target=null;P.queued=null;}
   fx.push({k:'poof',x:m.x,y:m.y,col:m.d.col,t0:now,dur:.45});if(!(now-(m.burstT||-9)<3)&&(m.myDmg||0)>0)killFx(m);
   const mine=(m.myDmg||0)>0;m.myDmg=0;if(!mine)return; // in a shared world you are rewarded for monsters you hit
