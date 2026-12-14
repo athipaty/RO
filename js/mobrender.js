@@ -86,20 +86,24 @@ function mrFinish(g,w,h,fx,fy,s,mat,t,hand){
 // zoomed or changes size): the monster still moves, breathes, bobs and squashes every frame (js/moblife.js works on
 // the map, outside this picture), only its own drawn motion (legs, wings) steps at that rate. Finishing a picture is
 // the heavy part, and doing it for every monster every frame made the map stutter.
-const MR_STEP=1/15;
+const MR_STEP=1/15,MR_BUDGET=2,MR_STALE=.4,MR_FR={k:-1,used:0};
 function mrDraw(fn,m,o){const main=ctx,T=main.getTransform(),k=Math.max(.5,Math.min(4,Math.hypot(T.a,T.b)||1)),s=o.s||12,tt=o.t||now;
   // a scratch picture just big enough for the monster (about 4 sizes each side and 6 above its feet)
-  const W=Math.ceil(s*8+40),H=Math.ceil(s*7.5+44),ox=W/2,oy=H-Math.ceil(s*1.2+16);let kk=Math.min(k,2.5);if(W*kk>1100)kk=1100/W;
+  const W=Math.ceil(s*8+40),H=Math.ceil(s*7.5+44),ox=W/2,oy=H-Math.ceil(s*1.2+16);let kk=Math.min(k,2.5);if(W*kk>1100)kk=1100/W;kk=Math.max(.5,Math.round(kk*8)/8); // (v2.3.375) in steps: the camera's zoom drifts a little all the time, and every drift made every picture anew
   const pw=Math.ceil(W*kk),ph=Math.ceil(H*kk),mat=mrMaterial(m.d||{}),glow=mat==='spirit'||mat==='ember';
-  let C=m._mrc;const fresh=C&&C.pw===pw&&C.ph===ph&&C.f===o.f&&C.mv===o.mv&&C.fn===fn&&tt>=C.t&&tt-C.t<MR_STEP;
-  if(!fresh){if(!C||!C.c){C=m._mrc={c:document.createElement('canvas')};}
+  let C=m._mrc;const same=C&&C.pw===pw&&C.ph===ph&&C.f===o.f&&C.fn===fn,fresh=same&&C.mv===o.mv&&tt>=C.t&&tt-C.t<MR_STEP;
+  // (v2.3.375, user: Old Orchard and Amberfield Hollow lag) finishing is capped at about 2 ms a frame: a crowd of these
+  // monsters made 100-180 finished pictures a second there. One that turned, was zoomed or is new is always made at once;
+  // the rest keep their last picture a little longer and take turns (oldest first, as each frame's budget allows).
+  if(MR_FR.k!==now){MR_FR.k=now;MR_FR.used=0;}
+  if(!fresh&&(!same||MR_FR.used<MR_BUDGET||tt-C.t>MR_STALE)){const t0=performance.now();if(!C||!C.c){C=m._mrc={c:document.createElement('canvas')};}
     const c=C.c;if(c.width<pw||c.height<ph){c.width=Math.max(c.width,pw);c.height=Math.max(c.height,ph);}const g=c.getContext('2d');
     g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='source-over';g.globalAlpha=1;g.clearRect(0,0,c.width,c.height);
     g.setTransform(kk,0,0,kk,(ox-o.x)*kk,(oy-o.y)*kk);
     const shadows=[],_sh=shadow;shadow=function(x,y,r){shadows.push([x-o.x,y-o.y,r]);};ctx=g;
     try{fn(m,o);}finally{ctx=main;shadow=_sh;}
     mrFinish(g,pw,ph,ox*kk,oy*kk,s*kk,mat,tt,!!fn._hand);
-    Object.assign(C,{pw,ph,f:o.f,mv:o.mv,fn,t:tt,shadows});}
+    Object.assign(C,{pw,ph,f:o.f,mv:o.mv,fn,t:tt,shadows});MR_FR.used+=performance.now()-t0;}
   for(const a of C.shadows)shadow(o.x+a[0],o.y+a[1],a[2]); // the ground shadow, on the ground as before
   if(glow){main.save();main.shadowColor=mat==='ember'?'rgba(255,130,40,.75)':(o.lite||o.col||'#dfe8ff');main.shadowBlur=s*.9*k*(.85+.15*Math.sin(tt*2.4));}
   main.drawImage(C.c,0,0,pw,ph,o.x-ox,o.y-oy,pw/kk,ph/kk);if(glow)main.restore();}
