@@ -54,7 +54,7 @@ function maGround(r){const g=ctx.createRadialGradient(0,0,0,0,0,r);g.addColorSto
 
 // size match (v2.3.373, user: "the new monsters look smaller"): each drawing measured against the old one it replaced
 // (area of the visible picture at the same scale); the ones that came out smaller are scaled up to match
-const MA_K={sproutling:1.1,hopper:1.15,hopperchief:1.25,mossbug:1.3,puffcap:1.26,dewdrop:1.3,thornling:1.06,greylupe:1.12,lupealpha:1,mushcap:1,barkling:1,webspinner:1.31,turnipsprite:1,mudpuddle:1,cropweevil:1,reedsnapper:1,grandscarecrow:1.03,pebblet:1,gustwisp:1.92,ridgeram:1.1,hornback:1.07,screebeetle:1.01,fluffwool:1.05,burrowmole:1.12,bumblewing:1.11,thistlehog:1.06,woolhorn:1.05,pinesprite:1,timberboar:1.18,hollowowl:1,ridgebruin:1.1,antlerking:1,glowworm:1.26,cavebat:1.12,shriekcap:1.03,stonecrab:1.08,crystalmite:1.39,gloomcap:1,gloomking:1,deepshade:1.57,cavetroll:1.16,dunejackal:1,scarab:1.34,scarabqueen:1.16,cactoid:1.12,wraith:1.2,miragewisp:1.66,gravehound:1.01,bonearcher:1.38,emberimp:1.38,ashgolem:1.43,warlord:1.35,rimestalker:1.01,iceimp:1.36,frostmatron:1.14,glacierbeetle:1.1,frostwisp:1.71,snowhulk:1.4,bogling:1.63,fenlurker:1.28,marshwisp:2.1,rotcap:1.09,miregolem:1.31,bogmantis:1.7,mirematriarch:1.29,sheafling:1,fieldvole:1.66,amberbeetle:1.46,harvestwisp:1.73,harvestmatron:1.03,applesprite:1.03,orchardbee:1.03,barkhound:1.49,cidertoad:1.18,gnarledelder:1,briarling:1.17,galemoth:1.61,hedgeboar:1.38,windsprite:2.33,bramblewarden:1.03,reedling:1.64,marshleech:1.08,firenewt:1.83,bogmussel:1.18,marshhag:1.29,mistwisp:1.8,reedfrog:1.58,valestag:1.43,lanternmoth:1.82,mistmother:1.31,mossnewt:1.92,brookotter:1.58,pebblecrab:1.35,glenpixie:2.44,glenkeeper:0.95,thornrat:1.75,mirebloom:1.58,bramblelupe:1.73,thornstonegolem:1.33,gnarlroot:0.85,cragling:1.75,cliffgoat:1.5,cragkestrel:1.72,stormwisp:1.77,skyclaw:0.94,claygolem:1.35,canyonvulture:1.62,redscorpion:1.47,quartzwraith:1.5,canyontyrant:0.93,ashcrawler:1.5,cinderlizard:1.5,emberhusker:1.52,ashwraith:1.5,ashcolossus:1.02,relicrat:1.61,ivycreeper:1.58,stonesentry:1.62,relicmimic:1.8,fallenpaladin:1.14,rustmite:1.6,slaghound:1.72,quarrygolem:1.37,lostminer:1.5,rustforeman:0.91,vineviper:1.26,howlerape:1.43,bloomtrap:1.4,jadetoad:1.67,orchidra:1.08,tidecrab:1.3,seagull:1.8,kelpling:1.7,tidepoolslime:1.47,reefmatriarch:1.15,shardling:1.22,prismmoth:1.75,geodetortoise:1.33,glasslynx:1.48,geodecolossus:1.1,grottoeel:1.06,pearlclam:1.24,driftwisp:1.5};
+const MA_K={sproutling:1.1,hopper:1.15,hopperchief:1.25,mossbug:1.3,puffcap:1.26,dewdrop:1.3,thornling:1.06,greylupe:1.12,lupealpha:1,mushcap:1,barkling:1,webspinner:1.31,turnipsprite:1,mudpuddle:1,cropweevil:1,reedsnapper:1,grandscarecrow:1.03,pebblet:1,gustwisp:1.92,ridgeram:1.1,hornback:1.07,screebeetle:1.01,fluffwool:1.05,burrowmole:1.12,bumblewing:1.11,thistlehog:1.06,woolhorn:1.05,pinesprite:1,timberboar:1.18,hollowowl:1,ridgebruin:1.1,antlerking:1,glowworm:1.26,cavebat:1.12,shriekcap:1.03,stonecrab:1.08,crystalmite:1.39,gloomcap:1,gloomking:1,deepshade:1.57,cavetroll:1.16,dunejackal:1,scarab:1.34,scarabqueen:1.16,cactoid:1.12,wraith:1.2,miragewisp:1.66,gravehound:1.01,bonearcher:1.38,emberimp:1.38,ashgolem:1.43,warlord:1.35,rimestalker:1.01,iceimp:1.36,frostmatron:1.14,glacierbeetle:1.1,frostwisp:1.71,snowhulk:1.4,bogling:1.63,fenlurker:1.28,marshwisp:2.1,rotcap:1.09,miregolem:1.31,bogmantis:1.7,mirematriarch:1.29,sheafling:1,fieldvole:1.66,amberbeetle:1.46,harvestwisp:1.73,harvestmatron:1.03,applesprite:1.03,orchardbee:1.03,barkhound:1.49,cidertoad:1.18,gnarledelder:1,briarling:1.17,galemoth:1.61,hedgeboar:1.38,windsprite:2.33,bramblewarden:1.03,reedling:1.64,marshleech:1.08,firenewt:1.83,bogmussel:1.18,marshhag:1.29,mistwisp:1.8,reedfrog:1.58,valestag:1.43,lanternmoth:1.82,mistmother:1.31,mossnewt:1.92,brookotter:1.58,pebblecrab:1.35,glenpixie:2.44,glenkeeper:0.95,thornrat:1.75,mirebloom:1.58,bramblelupe:1.73,thornstonegolem:1.33,gnarlroot:0.85,cragling:1.75,cliffgoat:1.5,cragkestrel:1.72,stormwisp:1.77,skyclaw:0.94,claygolem:1.35,canyonvulture:1.62,redscorpion:1.47,quartzwraith:1.5,canyontyrant:0.93,ashcrawler:1.5,cinderlizard:1.5,emberhusker:1.52,ashwraith:1.5,ashcolossus:1.02,relicrat:1.61,ivycreeper:1.58,stonesentry:1.62,relicmimic:1.8,fallenpaladin:1.14,rustmite:1.6,slaghound:1.72,quarrygolem:1.37,lostminer:1.5,rustforeman:0.91,vineviper:1.26,howlerape:1.43,bloomtrap:1.4,jadetoad:1.67,orchidra:1.08,tidecrab:1.3,seagull:1.8,kelpling:1.7,tidepoolslime:1.47,reefmatriarch:1.15,shardling:1.22,prismmoth:1.75,geodetortoise:1.33,glasslynx:1.48,geodecolossus:1.1,grottoeel:1.06,pearlclam:1.24,driftwisp:1.5,coralguard:1.35,inkcrawler:1.19,sirenwisp:1.5,grottoeel2:1.45,rimedrake:1.77,frostyeti:1.35,tuskwalrus:1.39,frostbeak:1.64,hrimfang:1.3};
 // wrap a drawing: face the right way, keep the light on the screen's left, turn white when hit
 function maLook(id,shR,draw){const K=MA_K[id]||1,fn=function(m,o){const {x,y,f}=o,F=f<0?-1:1;shadow(x,y,o.s*shR*K);
     const run=()=>{ctx.save();ctx.translate(x,y);ctx.scale(F*K,K);const LX0=LX;LX=-F;try{draw(m,o,o.s,o.t,!!o.mv);}finally{LX=LX0;ctx.restore();}};
@@ -4483,3 +4483,290 @@ maLook('driftwisp',.6,(m,o,s,t,mv)=>{const ph=m.ph||0,angry=!!m.aggroed,fy=-s*1.
   ctx.strokeStyle='#0a3a4a';ctx.lineWidth=s*.012;ctx.beginPath();if(angry){ctx.moveTo(s*.08,s*.0);ctx.lineTo(s*.18,s*.0);}else ctx.ellipse(s*.13,s*.0,s*.02,s*.025,0,0,7);ctx.stroke();
   ctx.restore();
   for(let i=0;i<4;i++){const k=((t*.4+i/4+ph*.1)%1);ctx.strokeStyle=`rgba(200,245,255,${(.8*(1-k)).toFixed(3)})`;ctx.lineWidth=s*.01;maE(Math.sin(i*2.3)*s*.35,fy-s*.3-k*s*.8,s*(.025+i%2*.015),s*(.025+i%2*.015));ctx.stroke();}});
+
+/* =============== Sunken Grotto B2 =============== */
+
+// a thick tube body along points [x,y,r]: a dark outline, banded fill, a belly line and a shine line
+function maTube(pts,col,dark,belly,band){ctx.lineCap='round';ctx.lineJoin='round';ctx.strokeStyle=dark;ctx.lineWidth=pts.reduce((a,p)=>Math.max(a,p[2]),0)*2.3;
+  for(let i=1;i<pts.length;i++){const [x0,y0,r0]=pts[i-1],[x1,y1,r1]=pts[i];ctx.lineWidth=(r0+r1)*1.15+1;ctx.beginPath();ctx.moveTo(x0,y0);ctx.lineTo(x1,y1);ctx.stroke();}
+  for(let i=1;i<pts.length;i++){const [x0,y0,r0]=pts[i-1],[x1,y1,r1]=pts[i];ctx.strokeStyle=band&&i%4<2?maS(col,-15):col;ctx.lineWidth=(r0+r1)*.95;ctx.beginPath();ctx.moveTo(x0,y0);ctx.lineTo(x1,y1);ctx.stroke();}
+  if(belly){ctx.strokeStyle=belly;for(let i=1;i<pts.length;i++){const [x0,y0,r0]=pts[i-1],[x1,y1,r1]=pts[i];ctx.lineWidth=(r0+r1)*.3;ctx.beginPath();ctx.moveTo(x0+r0*.2,y0+r0*.45);ctx.lineTo(x1+r1*.2,y1+r1*.45);ctx.stroke();}}
+  ctx.strokeStyle='rgba(255,255,255,.3)';for(let i=1;i<pts.length;i++){const [x0,y0,r0]=pts[i-1],[x1,y1,r1]=pts[i];ctx.lineWidth=(r0+r1)*.12;ctx.beginPath();ctx.moveTo(x0-r0*.2,y0-r0*.5);ctx.lineTo(x1-r1*.2,y1-r1*.5);ctx.stroke();}}
+
+// Coral Guard: a sentinel grown out of the living reef. A broad hunched body of pink brain coral with a maze-like
+// grooved surface, branching red coral horns, shoulders tufted with swaying sea anemones, thick arms of knobbly coral
+// ending in heavy fists, one arm carrying a big ribbed scallop shell as a shield; a dark hollow face with glowing teal
+// eyes; barnacles and a small starfish cling to it; it stomps and raises its shield when angry.
+maLook('coralguard',1.05,(m,o,s,t,mv)=>{const ph=m.ph||0,angry=!!m.aggroed,w=mv?t*5:0,bob=mv?Math.abs(Math.sin(w))*s*.05:0,C='#f08a90',CL='#ffd0c8',CD='#4a1018',op=ctx.globalCompositeOperation,glow=.6+.4*Math.sin(t*(angry?6:2)+ph),R=seeded(137);
+  maGround(s*1.0);
+  const leg=(x,p,far)=>{const sw=mv?Math.sin(w+p):0,l=mv?Math.max(0,Math.cos(w+p))*s*.07:0,c=far?maS(C,-35):C;maBody(x+sw*s*.04,-s*.32-l,s*.15,s*.24,c,{lite:CL,edge:CD,lw:s*.015});maBody(x+sw*s*.08+s*.05,-l-s*.06,s*.18,s*.08,maS(c,-10),{edge:CD,lw:s*.012});};
+  leg(-s*.18,Math.PI,true);
+  const carm=(far)=>{const sw=mv?Math.sin(w+(far?0:Math.PI))*.25:Math.sin(t*1.2+ph+(far?2:0))*.05,c=far?maS(C,-35):C;ctx.save();ctx.translate(far?-s*.35:s*.32,-s*1.2-bob);ctx.rotate((far?.25:-.25)+sw+(angry&&!far?-.5:0));ctx.strokeStyle=CD;ctx.lineCap='round';ctx.lineWidth=s*.22;ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(s*.04,s*.35);ctx.lineTo(s*.06,s*.62);ctx.stroke();ctx.strokeStyle=c;ctx.lineWidth=s*.17;ctx.stroke();
+    for(let i=0;i<4;i++)maBody(s*(.01+i*.015),s*(.08+i*.15),s*.045,s*.035,maS(c,-15+i*5),{lw:s*.006});maStone(s*.07,s*.7,s*.15,s*.13,far?maS('#e07078',-30):'#e07078',far?139:138);
+    if(!far){ctx.translate(s*.2,s*.55);ctx.rotate(.15);const SH=new Path2D();SH.moveTo(0,s*.3);for(let i=0;i<=8;i++){const a=Math.PI+i/8*Math.PI;SH.lineTo(Math.cos(a)*s*.27,Math.sin(a)*s*.33+(i%2?s*.03:0));}SH.closePath();
+      maFillP(SH,0,-s*.1,s*.35,'#f0d8b8','#fff4e0','#6a4a2a');ctx.save();ctx.clip(SH);ctx.strokeStyle='rgba(120,80,40,.5)';ctx.lineWidth=s*.022;for(let i=1;i<8;i++){const a=Math.PI+i/8*Math.PI;ctx.beginPath();ctx.moveTo(0,s*.28);ctx.lineTo(Math.cos(a)*s*.27,Math.sin(a)*s*.33);ctx.stroke();}ctx.restore();ctx.strokeStyle='#4a2a14';ctx.lineWidth=s*.02;ctx.stroke(SH);
+      ctx.fillStyle='#f0e0c8';ctx.fillRect(-s*.08,s*.26,s*.16,s*.07);ctx.strokeRect(-s*.08,s*.26,s*.16,s*.07);}
+    ctx.restore();};
+  carm(true);
+  ctx.save();ctx.translate(0,-bob);
+  // horns
+  const horn=(x,y,a,h,col)=>{ctx.save();ctx.translate(x,y);ctx.rotate(a);ctx.strokeStyle=maS(col,-50);ctx.lineCap='round';ctx.lineWidth=s*.075;ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(0,-h);ctx.moveTo(0,-h*.4);ctx.lineTo(-h*.35,-h*.7);ctx.moveTo(0,-h*.65);ctx.lineTo(h*.3,-h*.92);ctx.moveTo(-h*.2,-h*.55);ctx.lineTo(-h*.25,-h*.85);ctx.stroke();ctx.strokeStyle=col;ctx.lineWidth=s*.05;ctx.stroke();for(const [px,py] of [[0,-h],[-h*.35,-h*.7],[h*.3,-h*.92]])maBody(px,py,s*.035,s*.035,maS(col,30),{lw:s*.006});ctx.restore();};
+  horn(-s*.1,-s*1.6,-.45,s*.5,'#d84050');horn(s*.25,-s*1.65,.3,s*.45,'#e85060');
+  // body: brain coral
+  const B=new Path2D();B.moveTo(-s*.55,-s*.55);B.bezierCurveTo(-s*.75,-s*1.2,-s*.4,-s*1.75,s*.1,-s*1.72);B.bezierCurveTo(s*.6,-s*1.7,s*.65,-s*1.1,s*.48,-s*.6);B.quadraticCurveTo(0,-s*.45,-s*.55,-s*.55);B.closePath();
+  maFillP(B,0,-s*1.1,s*.75,C,CL,maS(C,-50));ctx.save();ctx.clip(B);ctx.strokeStyle='rgba(120,30,40,.45)';ctx.lineWidth=s*.022;
+  for(let j=0;j<9;j++){const y=-s*.6-j*s*.13;ctx.beginPath();for(let i=0;i<=16;i++){const x=-s*.7+i*s*.09;ctx.lineTo(x,y+Math.sin(i*1.3+j*2.1)*s*.04);}ctx.stroke();}
+  ctx.strokeStyle='rgba(255,230,220,.4)';ctx.lineWidth=s*.012;for(let j=0;j<9;j++){const y=-s*.63-j*s*.13;ctx.beginPath();for(let i=0;i<=16;i++){const x=-s*.7+i*s*.09;ctx.lineTo(x,y+Math.sin(i*1.3+j*2.1)*s*.04);}ctx.stroke();}ctx.restore();ctx.strokeStyle=CD;ctx.lineWidth=s*.025;ctx.stroke(B);
+  // barnacles, starfish
+  for(let i=0;i<5;i++){const x=-s*.45+R()*s*.5,y=-s*(.7+R()*.7);maBody(x,y,s*.04,s*.035,'#e8e4d8',{edge:'#5a5448',lw:s*.008});ctx.fillStyle='#4a4438';maE(x,y-s*.01,s*.012,s*.01);ctx.fill();}
+  ctx.save();ctx.translate(-s*.3,-s*1.0);ctx.rotate(t*.1);ctx.fillStyle='#f0a040';ctx.beginPath();for(let i=0;i<10;i++){const a=i/10*6.283,r=i%2?s*.035:s*.1;ctx.lineTo(Math.cos(a)*r,Math.sin(a)*r);}ctx.closePath();ctx.fill();ctx.strokeStyle='#7a4010';ctx.lineWidth=s*.01;ctx.stroke();ctx.restore();
+  // face
+  ctx.fillStyle='#2a0810';maE(s*.2,-s*1.38,s*.18,s*.14);ctx.fill();
+  for(const ex of [s*.14,s*.28]){ctx.globalCompositeOperation='lighter';maGlow(ex,-s*1.37,s*.09,'#4ae8d8',.6*glow);ctx.globalCompositeOperation=op;ctx.fillStyle='#c0fff4';maE(ex,-s*1.37,s*.03,angry?s*.017:s*.028);ctx.fill();}
+  ctx.strokeStyle='#4ae8d8';ctx.globalAlpha=.6;ctx.lineWidth=s*.012;ctx.beginPath();ctx.moveTo(s*.14,-s*1.28);ctx.lineTo(s*.28,-s*1.28);ctx.stroke();ctx.globalAlpha=1;
+  // anemones on the shoulders
+  for(const [x,y,col] of [[-s*.35,-s*1.55,'#a86ae0'],[s*.42,-s*1.45,'#f0c040']]){maBody(x,y,s*.09,s*.06,maS(col,-20),{edge:maS(col,-60),lw:s*.008});ctx.strokeStyle=col;ctx.lineWidth=s*.02;ctx.lineCap='round';for(let i=0;i<9;i++){const a=-2.6+i*.27,sw=Math.sin(t*2.5+i+ph)*.2;ctx.beginPath();ctx.moveTo(x+Math.cos(a)*s*.05,y-s*.03);ctx.quadraticCurveTo(x+Math.cos(a+sw)*s*.12,y-s*.1,x+Math.cos(a+sw*1.5)*s*.15,y-s*.15+Math.sin(a)*s*.02);ctx.stroke();}}
+  ctx.restore();
+  leg(s*.2,0,false);
+  carm(false);});
+
+// Ink Crawler: an octopus that crawls out of the deep pools on its arms. A soft bulbous mantle of deep indigo that
+// shimmers with shifting purple and teal colour spots, a big golden eye with a W-shaped pupil, eight curling arms
+// lined with pale suckers it walks on; it changes colour as it moves and puffs clouds of black ink when angry.
+maLook('inkcrawler',1.0,(m,o,s,t,mv)=>{const ph=m.ph||0,angry=!!m.aggroed,w=t*(mv?7:2)+ph,C='#3a2a6a',CL='#8a6ac8',CD='#0a0618',bob=Math.sin(w*.5)*s*.03;
+  maGround(s*1.05);
+  if(angry)for(let i=0;i<4;i++){const k=((t*.8+i/4)%1),x=-s*.6-k*s*.6,y=-s*.4-k*s*.2+Math.sin(i*2)*s*.1,r=s*(.12+k*.25);ctx.fillStyle=`rgba(10,6,20,${(.7*(1-k)).toFixed(3)})`;maE(x,y,r,r*.85);ctx.fill();}
+  const arm=(i,far)=>{const k=i/3,base=-s*.15+(k-.5)*s*.5,ph2=w+i*1.3+(far?1.5:0),reach=s*(.45+k*.15),c=far?maS(C,-30):C;const pts=[];for(let j=0;j<=10;j++){const u=j/10,x=base+(k-.4)*u*reach*1.4+Math.sin(ph2+u*3)*s*.06*u,y=-s*.35+u*s*.35-Math.max(0,Math.sin(ph2))*s*.06*Math.sin(u*Math.PI)-(u>.85?(u-.85)*s*.8*(Math.sin(ph2+u*4)*.5+.5):0);pts.push([x,y,s*(.07*(1-u*.8))]);}
+    maTube(pts,c,CD,far?null:'#d8b8d8',false);if(!far)for(let j=2;j<9;j+=2){const [x,y,r]=pts[j];ctx.fillStyle='#f0d8e8';maE(x+r*.3,y+r*.6,r*.35,r*.3);ctx.fill();}};
+  for(let i=0;i<4;i++)arm(i,true);
+  ctx.save();ctx.translate(0,bob);
+  // mantle
+  const B=new Path2D();B.moveTo(-s*.3,-s*.35);B.bezierCurveTo(-s*.75,-s*.45,-s*.85,-s*1.05,-s*.45,-s*1.15);B.bezierCurveTo(-s*.1,-s*1.25,s*.3,-s*1.0,s*.3,-s*.6);B.quadraticCurveTo(s*.25,-s*.35,-s*.3,-s*.35);B.closePath();
+  maFillP(B,-s*.2,-s*.8,s*.6,C,CL,CD);ctx.save();ctx.clip(B);const R=seeded(138);for(let i=0;i<22;i++){const x=-s*.7+R()*s*1.0,y=-s*(.4+R()*.8),pk=.5+.5*Math.sin(t*(angry?6:2)+i*1.7),hue=angry?(i%2?'rgba(200,40,80,':'rgba(240,120,40,'):(i%2?'rgba(170,110,240,':'rgba(60,200,200,');ctx.fillStyle=hue+(.15+.35*pk).toFixed(3)+')';maE(x,y,s*(.03+R()*.04)*(.6+pk*.5),s*(.03+R()*.03)*(.6+pk*.5));ctx.fill();}
+  ctx.fillStyle='rgba(255,255,255,.3)';maE(-s*.45,-s*.98,s*.18,s*.06,-.5);ctx.fill();ctx.restore();ctx.strokeStyle=CD;ctx.lineWidth=s*.02;ctx.stroke(B);
+  // head with eye and siphon
+  maBody(s*.12,-s*.5,s*.25,s*.2,C,{lite:CL,edge:CD,lw:s*.02});
+  maBody(s*.18,-s*.58,s*.11,s*.1,'#e0b030',{lite:'#fff0a0',edge:CD,lw:s*.015});ctx.fillStyle='#0a0602';ctx.beginPath();const ex=s*.18,ey=-s*.58;ctx.moveTo(ex-s*.07,ey-s*.02);ctx.lineTo(ex-s*.035,ey+s*.025);ctx.lineTo(ex,ey-s*.005);ctx.lineTo(ex+s*.035,ey+s*.025);ctx.lineTo(ex+s*.07,ey-s*.02);ctx.lineTo(ex+s*.035,ey+s*.005);ctx.lineTo(ex,ey-s*.02);ctx.lineTo(ex-s*.035,ey+s*.005);ctx.closePath();ctx.fill();
+  ctx.fillStyle='#fff';maE(ex-s*.04,ey-s*.05,s*.02,s*.015);ctx.fill();if(((t+ph)%5)<.15){ctx.fillStyle=C;maE(ex,ey,s*.11,s*.1);ctx.fill();}
+  ctx.strokeStyle=CD;ctx.lineWidth=s*.015;ctx.beginPath();ctx.moveTo(ex-s*.1,ey-s*.1);ctx.quadraticCurveTo(ex,ey-s*(angry?.08:.14),ex+s*.1,ey-s*.11);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(-s*.05,-s*.45);ctx.quadraticCurveTo(-s*.15,-s*.42,-s*.22,-s*.48);ctx.lineWidth=s*.05;ctx.strokeStyle=maS(C,-20);ctx.stroke();
+  ctx.restore();
+  for(let i=0;i<4;i++)arm(i,false);});
+
+// Siren Wisp: the drowned song of a siren, still singing in the grotto. A translucent lilac sea-spirit: a pale
+// serene face with closed singing eyes and an open mouth, long hair of drifting sea-foam that streams and curls
+// behind her, wisps of arms, and a fish-tail of mist with a fan fin, fading away; soft rings of song and little notes
+// float out from her; she drifts and sways, and her eyes open, glowing, when angry.
+maLook('sirenwisp',.7,(m,o,s,t,mv)=>{const ph=m.ph||0,angry=!!m.aggroed,fy=-s*1.0+Math.sin(t*1.5+ph)*s*.1,sway=Math.sin(t*1.1+ph)*.08,op=ctx.globalCompositeOperation,glow=.7+.3*Math.sin(t*2+ph),C='#d8b0f0';
+  ctx.fillStyle='rgba(60,20,80,.15)';maE(0,0,s*.55,s*.13);ctx.fill();
+  ctx.globalCompositeOperation='lighter';maGlow(0,fy,s*1.0,'#e0a8ff',.2*glow);ctx.globalCompositeOperation=op;
+  // song rings and notes
+  for(let i=0;i<3;i++){const k=((t*.5+i/3+ph*.1)%1);ctx.strokeStyle=`rgba(240,210,255,${(.6*(1-k)).toFixed(3)})`;ctx.lineWidth=s*.015;ctx.beginPath();ctx.arc(s*.2,fy-s*.05,s*(.2+k*.8),-.6,.6);ctx.stroke();}
+  for(let i=0;i<2;i++){const k=((t*.35+i*.5+ph*.1)%1),x=s*(.4+k*.6),y=fy-s*.2-k*s*.6+Math.sin(k*8)*s*.05;ctx.fillStyle=`rgba(250,230,255,${(.9*(1-k)).toFixed(3)})`;maE(x,y,s*.04,s*.03,-.4);ctx.fill();ctx.fillRect(x+s*.03,y-s*.15,s*.012,s*.15);if(i)ctx.fillRect(x+s*.03,y-s*.15,s*.08,s*.02);}
+  ctx.save();ctx.translate(0,fy);ctx.rotate(sway);
+  // misty fish tail
+  const tail=new Path2D();tail.moveTo(-s*.2,s*.0);tail.bezierCurveTo(-s*.3,s*.4,-s*.1+Math.sin(t*2)*s*.05,s*.75,-s*.25+Math.sin(t*2)*s*.1,s*1.05);tail.lineTo(-s*.5+Math.sin(t*2+1)*s*.1,s*1.25);tail.lineTo(-s*.15+Math.sin(t*2)*s*.1,s*1.12);tail.lineTo(s*.1+Math.sin(t*2-1)*s*.1,s*1.3);tail.lineTo(-s*.05+Math.sin(t*2)*s*.1,s*1.0);tail.bezierCurveTo(s*.15,s*.7,s*.2,s*.35,s*.15,s*.0);tail.closePath();
+  const tg=ctx.createLinearGradient(0,0,0,s*1.3);tg.addColorStop(0,'rgba(216,176,240,.8)');tg.addColorStop(1,'rgba(160,200,240,.05)');ctx.fillStyle=tg;ctx.fill(tail);ctx.save();ctx.clip(tail);ctx.strokeStyle='rgba(255,255,255,.3)';ctx.lineWidth=s*.012;for(let i=0;i<6;i++){ctx.beginPath();ctx.arc(0,s*(.15+i*.14),s*.15,.3,2.8);ctx.stroke();}ctx.restore();
+  // hair of sea foam, streaming back
+  for(let i=0;i<7;i++){const a=i/6,len=s*(.7+a*.3);ctx.strokeStyle=`rgba(${i%2?'240,225,255':'200,170,240'},${(.7-a*.2).toFixed(3)})`;ctx.lineWidth=s*(.09-a*.03);ctx.lineCap='round';ctx.beginPath();ctx.moveTo(s*.05,-s*.5+a*s*.15);
+    for(let j=1;j<=8;j++){const u=j/8;ctx.lineTo(s*.05-u*len,-s*.5+a*s*.2+u*s*(.2+a*.4)+Math.sin(t*2.5+u*5+i)*s*.06*u);}ctx.stroke();}
+  for(let i=0;i<5;i++){const k=((t*.3+i/5)%1);ctx.fillStyle=`rgba(255,255,255,${(.6*(1-k)).toFixed(3)})`;maE(-s*.4-k*s*.5,-s*.3+Math.sin(i*3)*s*.2,s*.02,s*.02);ctx.fill();}
+  // torso and arms
+  ctx.beginPath();ctx.moveTo(-s*.18,-s*.3);ctx.quadraticCurveTo(-s*.25,-s*.05,-s*.2,s*.02);ctx.lineTo(s*.15,s*.02);ctx.quadraticCurveTo(s*.2,-s*.15,s*.12,-s*.3);ctx.closePath();ctx.fillStyle='rgba(230,205,250,.85)';ctx.fill();
+  for(const k of [0,1]){ctx.strokeStyle=k?'rgba(240,220,255,.8)':'rgba(200,170,235,.6)';ctx.lineWidth=s*.05;ctx.beginPath();ctx.moveTo(s*(.05-k*.15),-s*.25);ctx.quadraticCurveTo(s*(.3-k*.2),-s*.05+Math.sin(t*1.5+k)*s*.05,s*(.35-k*.1),s*(.15-k*.1));ctx.stroke();}
+  // face
+  maBody(s*.12,-s*.48,s*.16,s*.19,'#f0e0ff',{lite:'#ffffff',edge:'rgba(120,80,160,.7)',lw:s*.012});
+  ctx.fillStyle='rgba(255,170,220,.35)';maE(s*.04,-s*.42,s*.035,s*.02);ctx.fill();maE(s*.22,-s*.42,s*.035,s*.02);ctx.fill();
+  for(const ex of [s*.06,s*.19]){if(angry){ctx.globalCompositeOperation='lighter';maGlow(ex,-s*.5,s*.07,'#ff8ae8',.7);ctx.globalCompositeOperation=op;ctx.fillStyle='#fff';maE(ex,-s*.5,s*.025,s*.02);ctx.fill();}else{ctx.strokeStyle='#6a3a8a';ctx.lineWidth=s*.014;ctx.beginPath();ctx.arc(ex,-s*.52,s*.03,.4,2.7);ctx.stroke();}}
+  ctx.fillStyle='#6a2a6a';maE(s*.13,-s*.38,s*.03,s*(.025+.015*Math.abs(Math.sin(t*3))));ctx.fill();
+  // a shell hairpin
+  maBody(-s*.02,-s*.64,s*.05,s*.04,'#f8d0e0',{edge:'#8a4a6a',lw:s*.006});
+  ctx.restore();});
+
+// Deep Eel: a big abyssal eel from the bottom of the grotto, swimming through the air as if it were water. A long
+// ribbon body almost black, with a line of glowing blue lights along each side and a fin frill top and bottom; a big
+// head with huge pale glowing eyes, a lantern lure dangling from its brow, and a long jaw of glassy fangs; it weaves in
+// slow S-curves, its lights pulsing, and gapes when angry.
+maLook('grottoeel2',1.2,(m,o,s,t,mv)=>{const ph=m.ph||0,angry=!!m.aggroed,w=t*(mv?5:2)+ph,C='#1e3442',CD='#04080c',op=ctx.globalCompositeOperation,glow=.5+.5*Math.sin(t*2.5+ph),fy=-s*.9+Math.sin(t*1.2+ph)*s*.08,gape=angry?.3+Math.abs(Math.sin(t*5))*.3:.08+Math.max(0,Math.sin(t*.9+ph))**4*.25;
+  ctx.fillStyle='rgba(0,10,20,.22)';maE(0,0,s*1.1,s*.2);ctx.fill();
+  const N=26,pts=[];for(let i=0;i<=N;i++){const u=i/N,x=-s*1.15+u*s*1.55,y=fy+Math.sin(u*Math.PI*2.2-w)*s*.22*(1-u*.6);pts.push([x,y,s*(u<.15?.025+u*.45:.095+Math.sin(u*Math.PI)*.02)]);}
+  // fins
+  for(const k of [-1,1]){ctx.fillStyle='rgba(40,90,120,.65)';ctx.beginPath();pts.forEach(([x,y,r],i)=>{const f=k*(r+s*(.06+Math.sin(i*1.1+t*6)*.015))*(i<3||i>N-4?.3:1);i?ctx.lineTo(x,y+f):ctx.moveTo(x,y+f);});for(let i=N;i>=0;i--){const [x,y]=pts[i];ctx.lineTo(x,y);}ctx.fill();
+    ctx.strokeStyle='rgba(120,200,230,.4)';ctx.lineWidth=s*.008;ctx.beginPath();pts.forEach(([x,y,r],i)=>{const f=k*(r+s*(.06+Math.sin(i*1.1+t*6)*.015))*(i<3||i>N-4?.3:1);i?ctx.lineTo(x,y+f):ctx.moveTo(x,y+f);});ctx.stroke();}
+  maTube(pts,C,CD,'#3a5a6a',false);
+  ctx.globalCompositeOperation='lighter';for(let i=2;i<N-2;i+=2){const [x,y,r]=pts[i],p=.4+.6*Math.max(0,Math.sin(t*3-i*.5+ph));ctx.fillStyle=`rgba(90,200,255,${(.35+.55*p*glow).toFixed(3)})`;maE(x,y+r*.15,s*.022,s*.018);ctx.fill();}ctx.globalCompositeOperation=op;
+  // head
+  const [hx,hy]=pts[N],[px,py]=pts[N-2],a=Math.atan2(hy-py,hx-px);ctx.save();ctx.translate(hx,hy);ctx.rotate(a);
+  ctx.save();ctx.rotate(gape);ctx.beginPath();ctx.moveTo(-s*.1,s*.04);ctx.quadraticCurveTo(s*.2,s*.12,s*.42,s*.03);ctx.lineTo(s*.4,s*0);ctx.lineTo(-s*.08,s*0);ctx.closePath();maFillLit(s*.15,s*.05,s*.25,'#2a4454','#5a7a8a',CD);ctx.strokeStyle=CD;ctx.lineWidth=s*.012;ctx.stroke();
+  for(let i=0;i<6;i++){const x=s*(.04+i*.06);ctx.fillStyle='rgba(220,245,255,.9)';ctx.beginPath();ctx.moveTo(x,s*.0);ctx.lineTo(x+s*.012,-s*(.05+(i%2)*.03));ctx.lineTo(x+s*.024,0);ctx.fill();}ctx.restore();
+  ctx.fillStyle='#020406';ctx.beginPath();ctx.moveTo(-s*.06,0);ctx.lineTo(s*.42,0);ctx.lineTo(Math.cos(gape)*s*.4,Math.sin(gape)*s*.4);ctx.closePath();ctx.fill();
+  ctx.beginPath();ctx.moveTo(-s*.15,s*.08);ctx.bezierCurveTo(-s*.15,-s*.2,s*.2,-s*.2,s*.45,-s*.02);ctx.lineTo(s*.44,s*.01);ctx.lineTo(-s*.12,s*.04);ctx.closePath();maFillLit(s*.1,-s*.06,s*.28,C,'#4a6a7a',CD);ctx.strokeStyle=CD;ctx.lineWidth=s*.015;ctx.stroke();
+  for(let i=0;i<6;i++){const x=s*(.06+i*.06);ctx.fillStyle='rgba(220,245,255,.9)';ctx.beginPath();ctx.moveTo(x,s*.005);ctx.lineTo(x+s*.012,s*(.05+(i%2)*.03));ctx.lineTo(x+s*.024,s*.005);ctx.fill();}
+  ctx.globalCompositeOperation='lighter';maGlow(s*.12,-s*.08,s*.12,'#a8e8ff',.5*glow+.2);ctx.globalCompositeOperation=op;maBody(s*.12,-s*.08,s*.055,s*.05,'#d0f4ff',{lite:'#ffffff',edge:'#2a5a7a',lw:s*.008});ctx.fillStyle=angry?'#ff3a3a':'#0a2a3a';maE(s*.13,-s*.08,s*.018,s*.03);ctx.fill();
+  // lure
+  const lx=s*.32+Math.sin(t*2)*s*.04,ly=-s*.42+Math.cos(t*2.3)*s*.03;ctx.strokeStyle='#3a5464';ctx.lineWidth=s*.015;ctx.beginPath();ctx.moveTo(s*.05,-s*.14);ctx.quadraticCurveTo(s*.2,-s*.5,lx,ly);ctx.stroke();
+  ctx.globalCompositeOperation='lighter';maGlow(lx,ly,s*.18,'#8ae8ff',.5+.4*glow);ctx.globalCompositeOperation=op;maBody(lx,ly,s*.035,s*.035,'#e8fcff',{lite:'#ffffff',lw:s*.004});
+  ctx.restore();});
+
+/* =============== Skyreach Glacier =============== */
+
+// Rime Drakeling: a young ice dragon, all frost and sharp edges. A slim body in pale blue scales that darken along the
+// back, a white belly of ridged plates, glassy ice-crystal horns and a row of ice spines; translucent wings of frosted
+// ice-membrane with blue veins; a long tail tipped with an ice shard, sharp little claws; bright cyan eyes; it flies
+// with quick wingbeats, frost puffing from its nose, and breathes a cone of frost when angry.
+maLook('rimedrake',.75,(m,o,s,t,mv)=>{const ph=m.ph||0,angry=!!m.aggroed,beat=Math.sin(t*(mv?10:5)+ph),fy=-s*.85+Math.sin(t*1.6+ph)*s*.08-beat*s*.04,C='#7ac0e0',CL='#e8faff',CD='#0e2a3e',op=ctx.globalCompositeOperation;
+  ctx.fillStyle='rgba(0,20,40,.18)';maE(0,0,s*.7,s*.15);ctx.fill();
+  ctx.save();ctx.translate(0,fy);
+  const wing=(far)=>{const a=beat*(far?.5:.6);ctx.save();ctx.translate(-s*.05,-s*.12);if(far)ctx.translate(-s*.08,-s*.04);ctx.rotate(-.25-a);
+    const pts=[[0,0],[-s*.2,-s*.65],[-s*.55,-s*.85],[-s*.7,-s*.5],[-s*.85,-s*.25],[-s*.6,-s*.1],[-s*.3,s*.05]];const W=new Path2D();W.moveTo(0,0);W.lineTo(pts[1][0],pts[1][1]);W.lineTo(pts[2][0],pts[2][1]);for(let i=3;i<7;i++){const [x0,y0]=pts[i-1],[x1,y1]=pts[i];W.quadraticCurveTo((x0+x1)/2+s*.06,(y0+y1)/2+s*.06,x1,y1);}W.closePath();
+    const g=ctx.createLinearGradient(0,0,-s*.7,-s*.7);g.addColorStop(0,far?'rgba(120,180,220,.75)':'rgba(170,220,245,.8)');g.addColorStop(1,far?'rgba(200,235,255,.55)':'rgba(235,250,255,.7)');ctx.fillStyle=g;ctx.fill(W);
+    ctx.strokeStyle=far?'#3a6a8a':'#4a8ab0';ctx.lineWidth=s*.035;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(pts[1][0],pts[1][1]);ctx.lineTo(pts[2][0],pts[2][1]);ctx.stroke();ctx.lineWidth=s*.015;for(const i of [3,4,5]){ctx.beginPath();ctx.moveTo(pts[1][0],pts[1][1]);ctx.lineTo(pts[i][0],pts[i][1]);ctx.stroke();}
+    ctx.strokeStyle='rgba(255,255,255,.6)';ctx.lineWidth=s*.01;ctx.stroke(W);maGem(pts[2][0],pts[2][1],s*.12,s*.025,-.6,'#c8f0ff',t,3+(far?1:0));ctx.restore();};
+  wing(true);
+  // tail
+  const tp=[];for(let i=0;i<=12;i++){const u=i/12;tp.push([-s*.3-u*s*.75,s*.02+u*s*.2+Math.sin(t*3+u*4+ph)*s*.08*u,s*(.09-u*.07)]);}maTube(tp,C,CD,CL,false);const [tx,ty]=tp[12];maGem(tx,ty,s*.18,s*.045,-1.9,'#b8ecff',t,5);
+  // legs
+  for(const [x,far] of [[-s*.2,1],[s*.18,1],[-s*.12,0],[s*.26,0]]){const c=far?maS(C,-30):C;maLeg(x,s*.02,x+s*.04,s*.14,x+s*.1,s*.2,s*.05,c);ctx.strokeStyle='#e0f8ff';ctx.lineWidth=s*.012;ctx.beginPath();ctx.moveTo(x+s*.1,s*.2);ctx.lineTo(x+s*.15,s*.23);ctx.stroke();}
+  // body
+  ctx.beginPath();ctx.ellipse(0,0,s*.38,s*.17,-.1,0,7);maFillLit(0,0,s*.38,C,CL,CD);ctx.save();ctx.clip();ctx.fillStyle='rgba(240,250,255,.85)';maE(s*.02,s*.12,s*.35,s*.08);ctx.fill();ctx.strokeStyle='rgba(120,170,200,.6)';ctx.lineWidth=s*.01;for(let i=-3;i<=3;i++){ctx.beginPath();ctx.moveTo(i*s*.08,s*.06);ctx.lineTo(i*s*.08+s*.01,s*.18);ctx.stroke();}
+  ctx.strokeStyle='rgba(20,60,90,.3)';ctx.lineWidth=s*.012;for(let i=0;i<8;i++){ctx.beginPath();ctx.arc(-s*.3+i*s*.08,-s*.05,s*.04,3.4,6);ctx.stroke();}ctx.restore();ctx.strokeStyle=CD;ctx.lineWidth=s*.015;ctx.beginPath();ctx.ellipse(0,0,s*.38,s*.17,-.1,0,7);ctx.stroke();
+  for(let i=0;i<5;i++)maGem(-s*.25+i*s*.1,-s*.14+i*s*.005,s*(.08+Math.sin(i/4*Math.PI)*.05),s*.022,-.3,'#c0ecff',t,i+ph);
+  // neck and head
+  ctx.strokeStyle=CD;ctx.lineWidth=s*.19;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(s*.25,-s*.05);ctx.quadraticCurveTo(s*.42,-s*.12,s*.5,-s*.3);ctx.stroke();ctx.strokeStyle=C;ctx.lineWidth=s*.15;ctx.stroke();ctx.strokeStyle=CL;ctx.lineWidth=s*.05;ctx.beginPath();ctx.moveTo(s*.3,s*.02);ctx.quadraticCurveTo(s*.47,-s*.06,s*.55,-s*.25);ctx.stroke();
+  const hx=s*.56,hy=-s*.36;maGem(hx-s*.08,hy-s*.06,s*.22,s*.035,-1.1,'#d8f6ff',t,7);
+  ctx.beginPath();ctx.moveTo(hx-s*.12,hy-s*.06);ctx.quadraticCurveTo(hx,hy-s*.14,hx+s*.12,hy-s*.06);ctx.lineTo(hx+s*.26,hy+s*.0);ctx.quadraticCurveTo(hx+s*.27,hy+s*.05,hx+s*.22,hy+s*.06);ctx.lineTo(hx,hy+s*.08);ctx.quadraticCurveTo(hx-s*.12,hy+s*.06,hx-s*.12,hy-s*.06);ctx.closePath();maFillLit(hx,hy-s*.03,s*.18,C,CL,CD);ctx.strokeStyle=CD;ctx.lineWidth=s*.012;ctx.stroke();
+  maGem(hx-s*.05,hy-s*.08,s*.2,s*.03,-.9,'#e8fbff',t,8);
+  ctx.globalCompositeOperation='lighter';maGlow(hx+s*.04,hy-s*.03,s*.07,'#6ae8ff',.6);ctx.globalCompositeOperation=op;maEye(hx+s*.04,hy-s*.03,s*.028,'#4ae0ff',t,{seed:ph,slit:true,every:5,lid:C});
+  ctx.strokeStyle=CD;ctx.lineWidth=s*.01;ctx.beginPath();ctx.moveTo(hx+s*.24,hy+s*.04);ctx.lineTo(hx+s*.06,hy+s*.05);ctx.stroke();ctx.fillStyle=CD;maE(hx+s*.22,hy-s*.01,s*.01,s*.008);ctx.fill();
+  // frost breath
+  if(angry){for(let i=0;i<8;i++){const k=((t*1.5+i/8)%1),x=hx+s*.28+k*s*.8,y=hy+s*.04+Math.sin(i*2.3)*k*s*.2,r=s*(.04+k*.12);ctx.fillStyle=`rgba(220,245,255,${(.75*(1-k)).toFixed(3)})`;maE(x,y,r,r);ctx.fill();if(i%2){ctx.strokeStyle=`rgba(255,255,255,${(.8*(1-k)).toFixed(3)})`;ctx.lineWidth=s*.008;ctx.beginPath();ctx.moveTo(x-r*.6,y);ctx.lineTo(x+r*.6,y);ctx.moveTo(x,y-r*.6);ctx.lineTo(x,y+r*.6);ctx.stroke();}}}
+  else{const k=((t*.6+ph)%1);ctx.fillStyle=`rgba(230,248,255,${(.6*(1-k)).toFixed(3)})`;maE(hx+s*.28+k*s*.15,hy-k*s*.06,s*(.02+k*.05),s*(.02+k*.04));ctx.fill();}
+  wing(false);
+  ctx.restore();});
+
+// Frost Yeti: the great white ape of the glacier. A huge hunched body under a thick coat of shaggy white fur tinged
+// blue in the shadows, with icicles and clumps of snow caught in it; enormous long arms ending in grey leathery hands;
+// a bare slate-blue face with a heavy brow, small fierce eyes, a flat nose and a wide mouth with yellowed fangs; it
+// lumbers on its knuckles, breath steaming, and roars and beats the snow with its fists when angry.
+maLook('frostyeti',1.25,(m,o,s,t,mv)=>{const ph=m.ph||0,angry=!!m.aggroed,run=mv?t*5:0,bob=mv?Math.abs(Math.sin(run))*s*.05:0,roar=angry?Math.abs(Math.sin(t*2.5)):0,C='#eef4f8',CS='#b8cce0',CD='#2a3a4e',FC='#6a8aa8';
+  maGround(s*1.15);
+  const leg=(x,p,far)=>{const sw=mv?Math.sin(run+p):0,c=far?CS:C;maBody(x,-s*.4,s*.2,s*.26,c,{lite:'#ffffff',edge:CD,lw:s*.015});maFur(x,-s*.32,s*.2,s*.22,c,10,s*.08,.3,2.8);maBody(x+sw*s*.06+s*.05,-s*.05,s*.17,s*.07,'#8a98a8',{edge:CD,lw:s*.012});};
+  const arm=(far)=>{const k=far?1:0,sw=mv?Math.sin(run+(far?0:Math.PI))*.3:Math.sin(t*1.1+ph+k)*.05,pound=angry?Math.max(0,Math.sin(t*5+k*Math.PI))*.6:0,c=far?CS:C;ctx.save();ctx.translate(s*(.1-k*.35),-s*1.4+bob*-1);ctx.rotate(-.25+sw-pound);
+    ctx.strokeStyle=CD;ctx.lineCap='round';ctx.lineWidth=s*.34;ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(s*.12,s*.55);ctx.lineTo(s*.18,s*1.15);ctx.stroke();ctx.strokeStyle=c;ctx.lineWidth=s*.3;ctx.stroke();
+    maFur(s*.08,s*.5,s*.16,s*.45,c,14,s*.12,-.3,3.4);maStrands(s*.1,s*.55,s*.14,s*.45,c,40,s*.08,171+k);
+    maBody(s*.2,s*1.2,s*.15,s*.12,'#6a7888',{lite:'#a8b8c8',edge:CD,lw:s*.015});ctx.strokeStyle='#3a4858';ctx.lineWidth=s*.012;for(let i=0;i<3;i++){ctx.beginPath();ctx.moveTo(s*(.12+i*.06),s*1.22);ctx.lineTo(s*(.12+i*.06),s*1.3);ctx.stroke();}
+    for(const [x,y] of [[-s*.08,s*.35],[s*.0,s*.8]])maGem(x,y,s*.12,s*.025,Math.PI,'#c8ecff',t,x+k);ctx.restore();};
+  leg(-s*.25,Math.PI,true);arm(true);
+  ctx.save();ctx.translate(0,-bob);
+  // body
+  const B=new Path2D();B.moveTo(-s*.6,-s*.45);B.bezierCurveTo(-s*.85,-s*1.2,-s*.5,-s*1.85,s*.1,-s*1.85);B.bezierCurveTo(s*.6,-s*1.8,s*.7,-s*1.1,s*.5,-s*.5);B.quadraticCurveTo(0,-s*.35,-s*.6,-s*.45);B.closePath();
+  maFillP(B,0,-s*1.15,s*.85,C,'#ffffff',CS);ctx.save();ctx.clip(B);const sg=ctx.createLinearGradient(-s*.8,0,s*.6,0);sg.addColorStop(0,'rgba(120,150,190,.45)');sg.addColorStop(.6,'rgba(120,150,190,0)');ctx.fillStyle=sg;ctx.fillRect(-s*.9,-s*1.9,s*1.6,s*1.6);maStrands(0,-s*1.15,s*.75,s*.7,C,140,s*.12,170);ctx.restore();ctx.strokeStyle=CD;ctx.lineWidth=s*.022;ctx.stroke(B);
+  maFur(-s*.05,-s*1.15,s*.7,s*.72,C,28,s*.13,1.6,4.8);maFur(0,-s*.5,s*.55,s*.12,C,12,s*.12,.2,2.9);
+  for(const [x,y] of [[-s*.4,-s*.55],[-s*.1,-s*.48],[s*.25,-s*.5]])maGem(x,y,s*.14,s*.03,Math.PI,'#bfe8ff',t,x);
+  ctx.fillStyle='rgba(255,255,255,.95)';for(const [x,y,r] of [[-s*.3,-s*1.75,s*.1],[s*.05,-s*1.83,s*.08],[-s*.5,-s*1.45,s*.07]]){maE(x,y,r,r*.6);ctx.fill();}
+  ctx.restore();
+  leg(s*.18,0,false);arm(false);
+  ctx.save();ctx.translate(0,-bob);
+  // head
+  const hx=s*.32,hy=-s*1.72;maFur(hx,hy,s*.26,s*.24,C,20,s*.1,-3.4,.3);maBody(hx,hy,s*.26,s*.24,C,{lite:'#ffffff',edge:CD,lw:s*.02});
+  ctx.beginPath();ctx.ellipse(hx+s*.1,hy+s*.04,s*.16,s*.15,0,0,7);maFillLit(hx+s*.1,hy+s*.04,s*.16,FC,'#a8c0d8','#1e2e40');ctx.strokeStyle=CD;ctx.lineWidth=s*.012;ctx.stroke();
+  ctx.fillStyle='#3a5068';ctx.fillRect(hx-s*.04,hy-s*.06,s*.3,s*.045);for(const ex of [hx+s*.05,hx+s*.17])maEye(ex,hy-s*.0,s*.03,'#c82a2a',t,{seed:ph+ex,every:4.8,lid:FC});
+  ctx.fillStyle='#1e2e40';maE(hx+s*.2,hy+s*.06,s*.03,s*.018);ctx.fill();
+  ctx.fillStyle='#1a0a10';ctx.beginPath();ctx.ellipse(hx+s*.14,hy+s*.13,s*(.07+roar*.02),s*(.015+roar*.06),0,0,7);ctx.fill();ctx.fillStyle='#e8dca0';for(const x of [hx+s*.09,hx+s*.18]){ctx.beginPath();ctx.moveTo(x-s*.012,hy+s*.11);ctx.lineTo(x,hy+s*.16+roar*s*.02);ctx.lineTo(x+s*.012,hy+s*.11);ctx.fill();}
+  const k=((t*.7+ph)%1);ctx.fillStyle=`rgba(240,248,255,${(.6*(1-k)).toFixed(3)})`;maE(hx+s*.3+k*s*.2,hy+s*.1-k*s*.15,s*(.04+k*.08),s*(.03+k*.06));ctx.fill();
+  ctx.restore();
+  if(angry&&Math.sin(t*5)>.9)for(let i=0;i<5;i++){ctx.fillStyle='rgba(255,255,255,.8)';maE(s*.5+Math.cos(i)*s*.3,-s*.05-Math.abs(Math.sin(i*2))*s*.2,s*.04,s*.03);ctx.fill();}});
+
+// Tusked Walrus: a huge old bull walrus of the ice floes. A massive wrinkled body of cinnamon-brown blubber in heavy
+// folds, paler and pinker where the skin stretches, old scars on its hide; a broad whiskered muzzle with a bristling
+// moustache, small dark eyes, and two long yellowed ivory tusks; flat front flippers it props itself on and rear
+// flippers behind; it humps along the ice and rears up, swinging its tusks, when angry.
+maLook('tuskwalrus',1.05,(m,o,s,t,mv)=>{const ph=m.ph||0,angry=!!m.aggroed,hump=mv?Math.max(0,Math.sin(t*4+ph))*s*.08:0,rear=angry?.15+.1*Math.sin(t*3):0,C='#9a6a52',CL='#e0b098',CD='#2a140c',R=seeded(172);
+  maGround(s*1.2);
+  // rear flippers
+  for(const [k,far] of [[0,1],[1,0]]){ctx.save();ctx.translate(-s*.82,-s*.1);ctx.rotate(-.2+k*.25+Math.sin(t*2+k)*.08);ctx.beginPath();ctx.moveTo(0,-s*.06);ctx.quadraticCurveTo(-s*.2,-s*.14,-s*.34,-s*.05);ctx.lineTo(-s*.3,s*.03);ctx.quadraticCurveTo(-s*.15,s*.05,0,s*.05);ctx.closePath();maFillLit(-s*.15,0,s*.18,far?maS(C,-30):maS(C,-10),CL,CD);ctx.strokeStyle=CD;ctx.lineWidth=s*.012;ctx.stroke();ctx.restore();}
+  ctx.save();ctx.translate(0,-hump);ctx.rotate(-rear);
+  // body
+  const B=new Path2D();B.moveTo(-s*.85,-s*.08);B.bezierCurveTo(-s*.95,-s*.55,-s*.5,-s*.95,s*.05,-s*.95);B.bezierCurveTo(s*.45,-s*.95,s*.65,-s*.7,s*.65,-s*.45);B.quadraticCurveTo(s*.55,-s*.05,s*.1,-s*.02);B.quadraticCurveTo(-s*.4,s*.02,-s*.85,-s*.08);B.closePath();
+  maFillP(B,-s*.1,-s*.5,s*.85,C,CL,CD);ctx.save();ctx.clip(B);ctx.fillStyle='rgba(240,170,150,.35)';maE(s*.1,-s*.15,s*.6,s*.2);ctx.fill();
+  ctx.strokeStyle='rgba(60,30,20,.4)';ctx.lineWidth=s*.02;for(let i=0;i<6;i++){const x=-s*.6+i*s*.2;ctx.beginPath();ctx.moveTo(x,-s*.9);ctx.quadraticCurveTo(x+s*.08,-s*.5,x-s*.02,-s*.05);ctx.stroke();}
+  ctx.strokeStyle='rgba(255,220,200,.3)';ctx.lineWidth=s*.012;for(let i=0;i<6;i++){const x=-s*.57+i*s*.2;ctx.beginPath();ctx.moveTo(x,-s*.88);ctx.quadraticCurveTo(x+s*.08,-s*.5,x-s*.02,-s*.05);ctx.stroke();}
+  ctx.strokeStyle='rgba(240,200,180,.7)';ctx.lineWidth=s*.012;for(let i=0;i<3;i++){const x=-s*.4+R()*s*.5,y=-s*(.5+R()*.3);ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+s*.12,y+s*.06);ctx.stroke();}
+  for(let i=0;i<30;i++){ctx.fillStyle='rgba(60,30,20,.2)';maE((R()-.5)*s*1.5,-s*(.2+R()*.7),s*.012,s*.012);ctx.fill();}ctx.fillStyle='rgba(255,255,255,.25)';maE(-s*.25,-s*.8,s*.3,s*.06,-.2);ctx.fill();ctx.restore();ctx.strokeStyle=CD;ctx.lineWidth=s*.025;ctx.stroke(B);
+  // head
+  const hx=s*.55,hy=-s*.62;maBody(hx,hy,s*.28,s*.26,C,{lite:CL,edge:CD,lw:s*.02});ctx.save();ctx.beginPath();ctx.ellipse(hx,hy,s*.28,s*.26,0,0,7);ctx.clip();ctx.strokeStyle='rgba(60,30,20,.35)';ctx.lineWidth=s*.015;for(let i=0;i<3;i++){ctx.beginPath();ctx.arc(hx-s*.2,hy,s*(.15+i*.06),-1,1);ctx.stroke();}ctx.restore();
+  // tusks
+  for(const [dx,far] of [[-s*.02,1],[s*.1,0]]){const sw=angry?Math.sin(t*3)*.15:0;ctx.save();ctx.translate(hx+s*.12+dx,hy+s*.12);ctx.rotate(sw);ctx.beginPath();ctx.moveTo(-s*.035,0);ctx.quadraticCurveTo(-s*.05,s*.35,s*.0,s*.62);ctx.quadraticCurveTo(s*.025,s*.35,s*.035,0);ctx.closePath();
+    const g=ctx.createLinearGradient(0,0,0,s*.6);g.addColorStop(0,far?'#b8a878':'#e8d8a8');g.addColorStop(1,far?'#d8d0b8':'#fffaf0');ctx.fillStyle=g;ctx.fill();ctx.strokeStyle='#5a4a2a';ctx.lineWidth=s*.012;ctx.stroke();ctx.strokeStyle='rgba(120,100,60,.4)';ctx.lineWidth=s*.008;for(let i=1;i<5;i++){ctx.beginPath();ctx.moveTo(-s*.03,s*i*.1);ctx.lineTo(s*.03,s*i*.1+s*.01);ctx.stroke();}ctx.restore();}
+  // muzzle with whiskers
+  maBody(hx+s*.17,hy+s*.08,s*.17,s*.12,'#c89a80',{lite:'#f0d0b8',edge:CD,lw:s*.015});ctx.fillStyle='rgba(80,40,20,.6)';for(let i=0;i<18;i++){maE(hx+s*(.06+(i%6)*.045),hy+s*(.04+Math.floor(i/6)*.04),s*.008,s*.008);ctx.fill();}
+  ctx.strokeStyle='#e8d8c0';ctx.lineWidth=s*.008;for(let i=0;i<9;i++){const y=hy+s*(.06+i*.018);ctx.beginPath();ctx.moveTo(hx+s*.2,y);ctx.lineTo(hx+s*(.36+Math.sin(i)*.03),y+s*(.02+i*.01));ctx.stroke();}
+  ctx.fillStyle=CD;maE(hx+s*.25,hy-s*.02,s*.025,s*.015);ctx.fill();maEye(hx+s*.1,hy-s*.12,s*.028,'#1a0a04',t,{seed:ph,noWhite:true,every:4.6,lid:C});
+  ctx.strokeStyle='rgba(60,30,20,.6)';ctx.lineWidth=s*.012;ctx.beginPath();ctx.arc(hx+s*.1,hy-s*.12,s*.045,3.6,5.8);ctx.stroke();
+  // front flipper
+  ctx.save();ctx.translate(s*.25,-s*.2);ctx.rotate(.3-(mv?Math.sin(t*4+ph)*.25:0));ctx.beginPath();ctx.moveTo(-s*.08,-s*.1);ctx.quadraticCurveTo(s*.08,s*.05,s*.12,s*.2);ctx.lineTo(s*.3,s*.22);ctx.quadraticCurveTo(s*.2,s*.06,s*.08,-s*.12);ctx.closePath();maFillLit(s*.1,s*.05,s*.2,maS(C,-10),CL,CD);ctx.strokeStyle=CD;ctx.lineWidth=s*.012;ctx.stroke();ctx.restore();
+  ctx.restore();});
+
+// Frostbeak Penguin: a fierce fighting penguin of the glacier. A sleek blue-black back and head, a bright white belly
+// with a gold wash at the throat, a long sharp beak sheathed in ice like a spear point, a crest of stiff frosted
+// feathers swept back like a helmet plume, red eyes; orange feet; it waddles with flippers out, and charges, beak
+// down, flippers flared, when angry. Now and then it slides on its belly.
+maLook('frostbeak',1.0,(m,o,s,t,mv)=>{const ph=m.ph||0,angry=!!m.aggroed,slide=mv&&((t*.2+ph)%1)<.35,wad=mv&&!slide?Math.sin(t*9+ph):Math.sin(t*1.5+ph)*.2,C='#22303e',CD='#060a10',lean=angry?.35:slide?1.35:0;
+  maGround(s*(slide?1.1:.75));
+  ctx.save();if(slide){ctx.translate(0,-s*.25);ctx.rotate(lean);ctx.translate(0,s*.25);}else{ctx.rotate(wad*.08+lean*.4);}
+  // feet
+  if(!slide)for(const [x,k] of [[-s*.12,1],[s*.08,0]]){const l=Math.max(0,wad*(k?1:-1))*s*.04;ctx.fillStyle=k?'#c8601a':'#f08a2a';ctx.beginPath();ctx.moveTo(x,-l);ctx.lineTo(x+s*.18,-l);ctx.lineTo(x+s*.15,-s*.05-l);ctx.lineTo(x,-s*.06-l);ctx.closePath();ctx.fill();ctx.strokeStyle='#5a2a08';ctx.lineWidth=s*.01;ctx.stroke();}
+  const flip=(far)=>{const a=far?.2:-.3,f=angry?Math.sin(t*10+(far?1:0))*.4-.6:wad*.25;ctx.save();ctx.translate(far?s*.05:-s*.05,-s*.95);ctx.rotate(a+f+(far?-.2:0));ctx.beginPath();ctx.moveTo(-s*.06,0);ctx.quadraticCurveTo(-s*.12,s*.35,-s*.04,s*.55);ctx.quadraticCurveTo(s*.04,s*.35,s*.06,0);ctx.closePath();maFillLit(0,s*.25,s*.2,far?maS(C,-20):C,'#5a7088',CD);ctx.strokeStyle=CD;ctx.lineWidth=s*.012;ctx.stroke();ctx.restore();};
+  flip(true);
+  // body
+  const B=new Path2D();B.moveTo(-s*.25,-s*.08);B.bezierCurveTo(-s*.42,-s*.6,-s*.32,-s*1.35,s*.0,-s*1.45);B.bezierCurveTo(s*.25,-s*1.45,s*.32,-s*1.1,s*.3,-s*.7);B.bezierCurveTo(s*.32,-s*.35,s*.22,-s*.08,s*.0,-s*.05);B.closePath();
+  maFillP(B,0,-s*.75,s*.6,C,'#5a7088',CD);ctx.save();ctx.clip(B);
+  const W=new Path2D();W.moveTo(-s*.05,-s*.05);W.bezierCurveTo(-s*.15,-s*.5,-s*.05,-s*1.0,s*.12,-s*1.15);W.bezierCurveTo(s*.3,-s*1.05,s*.38,-s*.6,s*.25,-s*.2);W.closePath();maFillP(W,s*.12,-s*.6,s*.45,'#f4f6f8','#ffffff','#9aa8b8');
+  const gg=ctx.createLinearGradient(0,-s*1.15,0,-s*.8);gg.addColorStop(0,'rgba(250,200,60,.85)');gg.addColorStop(1,'rgba(250,200,60,0)');ctx.fillStyle=gg;ctx.fillRect(-s*.1,-s*1.2,s*.5,s*.4);ctx.restore();ctx.strokeStyle=CD;ctx.lineWidth=s*.02;ctx.stroke(B);
+  // head crest
+  for(let i=0;i<5;i++){const a=-2.2-i*.18+Math.sin(t*2+i)*.04;ctx.save();ctx.translate(-s*.02,-s*1.4);ctx.rotate(a);ctx.beginPath();ctx.moveTo(0,-s*.02);ctx.lineTo(s*(.3-i*.03),0);ctx.lineTo(0,s*.03);ctx.closePath();ctx.fillStyle=i%2?'#c8e8f8':'#8ab8d8';ctx.fill();ctx.strokeStyle='#2a4a6a';ctx.lineWidth=s*.006;ctx.stroke();ctx.restore();}
+  // eye and beak
+  ctx.fillStyle='#fff';maE(s*.12,-s*1.28,s*.045,s*.04);ctx.fill();maEye(s*.13,-s*1.28,s*.028,'#d82a2a',t,{seed:ph,noWhite:true,every:4.2,lid:C});
+  if(angry){ctx.strokeStyle='#e0f0ff';ctx.lineWidth=s*.015;ctx.beginPath();ctx.moveTo(s*.06,-s*1.36);ctx.lineTo(s*.19,-s*1.32);ctx.stroke();}
+  ctx.save();ctx.translate(s*.22,-s*1.22);ctx.rotate(angry?.25:.08);ctx.beginPath();ctx.moveTo(0,-s*.05);ctx.lineTo(s*.42,-s*.0);ctx.lineTo(0,s*.04);ctx.closePath();const bg=ctx.createLinearGradient(0,0,s*.42,0);bg.addColorStop(0,'#3a3a3a');bg.addColorStop(.45,'#f0a030');bg.addColorStop(.55,'#b8e8ff');bg.addColorStop(1,'#f0fcff');ctx.fillStyle=bg;ctx.fill();ctx.strokeStyle='#2a3a4a';ctx.lineWidth=s*.01;ctx.stroke();
+  ctx.strokeStyle='rgba(255,255,255,.8)';ctx.lineWidth=s*.008;ctx.beginPath();ctx.moveTo(s*.22,-s*.02);ctx.lineTo(s*.38,-s*.005);ctx.stroke();ctx.restore();
+  flip(false);
+  ctx.restore();
+  if(slide)for(let i=0;i<4;i++){const k=((t*2+i/4)%1);ctx.fillStyle=`rgba(240,250,255,${(.7*(1-k)).toFixed(3)})`;maE(-s*.6-k*s*.4,-s*.05-Math.sin(k*Math.PI)*s*.1,s*.04,s*.03);ctx.fill();}});
+
+// Hrimfang the Glacier Wyrm: the ancient serpent-dragon of the glacier. A colossal coiled body of frost-blue scales,
+// pale and plated underneath, rising out of a cracked ice floe; a ridge of tall ice-crystal spines down its back; small
+// clawed forelegs; a long horned head with a jagged crown of ice horns, a beard of icicles, glowing white-blue eyes and
+// a jaw of icy fangs; cold mist pours off it; it sways and rears, and breathes a freezing gale when angry.
+maLook('hrimfang',1.3,(m,o,s,t,mv)=>{const ph=m.ph||0,angry=!!m.aggroed,w=t*(mv?3:1)+ph,C='#5aa0d0',CL='#d8f4ff',CD='#0a2236',op=ctx.globalCompositeOperation,glow=.6+.4*Math.sin(t*(angry?5:1.5)+ph),breath=angry?Math.max(0,Math.sin(t*1.8+ph)):0;
+  ctx.globalCompositeOperation='lighter';maGlow(0,-s*1.2,s*1.6,'#8ad8ff',.12+.08*glow);ctx.globalCompositeOperation=op;maGround(s*1.5);
+  // ice floe
+  ctx.beginPath();ctx.moveTo(-s*1.3,0);ctx.lineTo(-s*1.1,-s*.18);ctx.lineTo(-s*.3,-s*.25);ctx.lineTo(s*.6,-s*.2);ctx.lineTo(s*1.2,-s*.08);ctx.lineTo(s*1.25,s*.05);ctx.lineTo(-s*1.2,s*.08);ctx.closePath();maFillLit(0,-s*.1,s*1.2,'#c8e4f4','#ffffff','#5a8aaa');ctx.strokeStyle='#3a6a8a';ctx.lineWidth=s*.015;ctx.stroke();
+  ctx.strokeStyle='rgba(60,110,150,.5)';ctx.lineWidth=s*.01;ctx.beginPath();ctx.moveTo(-s*.5,-s*.22);ctx.lineTo(-s*.4,-s*.05);ctx.lineTo(-s*.55,s*.05);ctx.moveTo(s*.5,-s*.18);ctx.lineTo(s*.6,-s*.02);ctx.stroke();
+  // the body: a coil on the floe that rises into the neck
+  const N=34,pts=[];for(let i=0;i<=N;i++){const u=i/N;let x,y;if(u<.45){const a=Math.PI*.15+u/.45*Math.PI*1.7;x=-s*.2+Math.cos(a)*s*.85;y=-s*.35+Math.sin(a)*s*.15;}else{const v=(u-.45)/.55;x=-s*.2+Math.cos(Math.PI*1.85)*s*.85*(1-v)+v*s*.1+Math.sin(v*Math.PI*1.6-w*.6)*s*.4*Math.sin(v*Math.PI)+v*v*s*.25;y=-s*.35-v*s*1.7+Math.sin(w*.8)*s*.06*v;}
+    pts.push([x,y,s*(u<.08?.08+u*1.5:u<.9?.2-Math.max(0,u-.5)*.12:.15)]);}
+  // spines first (behind)
+  for(let i=4;i<N-2;i+=2){const [x,y,r]=pts[i],[x2,y2]=pts[i+1],a=Math.atan2(y2-y,x2-x)-Math.PI/2;const h=s*(.18+Math.sin(i/N*Math.PI)*.22);ctx.save();ctx.translate(x,y);ctx.rotate(a+Math.PI/2);maGem(0,-r*.6,h,s*.045,-.15,'#b8e8ff',t,i+ph);ctx.restore();}
+  maTube(pts,C,CD,CL,true);
+  ctx.save();ctx.strokeStyle='rgba(20,60,100,.35)';ctx.lineWidth=s*.012;for(let i=3;i<N;i++){const [x,y,r]=pts[i];ctx.beginPath();ctx.arc(x,y,r*.7,3.6,5.2);ctx.stroke();}ctx.restore();
+  // forelegs
+  const [fx,fy]=pts[Math.floor(N*.72)];for(const [k,far] of [[0,1],[1,0]]){const sw=Math.sin(t*1.5+k*2)*s*.05,c=far?maS(C,-35):C;maLeg(fx-s*.05+k*s*.1,fy,fx+s*.18+k*s*.08,fy+s*.12+sw,fx+s*.3+k*s*.08,fy+s*.05+sw,s*.07,c);for(let j=0;j<3;j++){ctx.strokeStyle='#e8f8ff';ctx.lineWidth=s*.015;ctx.beginPath();ctx.moveTo(fx+s*(.3+k*.08),fy+s*.05+sw);ctx.lineTo(fx+s*(.37+k*.08),fy+s*(.02+j*.04)+sw);ctx.stroke();}}
+  // head
+  const [hx,hy]=pts[N],[px,py]=pts[N-3],a=Math.atan2(hy-py,hx-px)+1.35;ctx.save();ctx.translate(hx,hy);ctx.rotate(a);
+  for(const [x,y,h,an] of [[-s*.2,-s*.12,s*.5,-1.3],[-s*.08,-s*.17,s*.42,-.95],[-s*.28,-s*.05,s*.35,-1.7]])maGem(x,y,h,s*.05,an,'#d8f6ff',t,x);
+  const jaw=.1+breath*.35;ctx.save();ctx.rotate(jaw);ctx.beginPath();ctx.moveTo(-s*.2,s*.06);ctx.quadraticCurveTo(s*.2,s*.14,s*.55,s*.04);ctx.lineTo(s*.52,0);ctx.lineTo(-s*.15,s*.0);ctx.closePath();maFillLit(s*.2,s*.06,s*.3,maS(C,-10),CL,CD);ctx.strokeStyle=CD;ctx.lineWidth=s*.015;ctx.stroke();
+  for(let i=0;i<5;i++){const x=s*(.08+i*.08);ctx.fillStyle='#f0fcff';ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x+s*.015,-s*.06);ctx.lineTo(x+s*.03,0);ctx.fill();}
+  for(let i=0;i<5;i++){const x=-s*.05+i*s*.08,l=s*(.1+(i%2)*.06);ctx.fillStyle='rgba(220,245,255,.9)';ctx.beginPath();ctx.moveTo(x,s*.08);ctx.lineTo(x+s*.02,s*.08+l);ctx.lineTo(x+s*.04,s*.08);ctx.fill();}ctx.restore();
+  ctx.fillStyle='#0a1a28';ctx.beginPath();ctx.moveTo(-s*.1,0);ctx.lineTo(s*.55,0);ctx.lineTo(Math.cos(jaw)*s*.52,Math.sin(jaw)*s*.52);ctx.closePath();ctx.fill();
+  ctx.beginPath();ctx.moveTo(-s*.25,s*.06);ctx.bezierCurveTo(-s*.28,-s*.22,s*.2,-s*.22,s*.6,-s*.04);ctx.lineTo(s*.58,s*.02);ctx.lineTo(-s*.15,s*.04);ctx.closePath();maFillLit(s*.15,-s*.08,s*.35,C,CL,CD);ctx.strokeStyle=CD;ctx.lineWidth=s*.018;ctx.stroke();
+  ctx.strokeStyle='rgba(20,60,100,.35)';ctx.lineWidth=s*.012;for(let i=0;i<4;i++){ctx.beginPath();ctx.arc(-s*.05+i*s*.12,-s*.06,s*.05,3.5,5.6);ctx.stroke();}
+  for(let i=0;i<5;i++){const x=s*(.12+i*.08);ctx.fillStyle='#f0fcff';ctx.beginPath();ctx.moveTo(x,s*.02);ctx.lineTo(x+s*.015,s*.08);ctx.lineTo(x+s*.03,s*.02);ctx.fill();}
+  ctx.fillStyle=CD;maE(s*.5,-s*.06,s*.018,s*.01);ctx.fill();
+  ctx.globalCompositeOperation='lighter';maGlow(s*.12,-s*.1,s*.14,'#aef0ff',.6*glow+.3);ctx.globalCompositeOperation=op;ctx.fillStyle='#f4fdff';ctx.beginPath();ctx.moveTo(s*.06,-s*.1);ctx.quadraticCurveTo(s*.12,-s*.15,s*.19,-s*.11);ctx.quadraticCurveTo(s*.12,-s*.07,s*.06,-s*.1);ctx.fill();ctx.strokeStyle=CD;ctx.lineWidth=s*.015;ctx.beginPath();ctx.moveTo(s*.03,-s*.15);ctx.lineTo(s*.2,-s*.14+(angry?s*.03:0));ctx.stroke();
+  // breath
+  if(breath>.1){for(let i=0;i<12;i++){const k=((t*1.6+i/12)%1),x=s*.6+k*s*1.4,y=s*.05+Math.sin(i*2.1)*k*s*.35,r=s*(.06+k*.2);ctx.fillStyle=`rgba(220,245,255,${(.7*breath*(1-k)).toFixed(3)})`;maE(x,y,r,r*.8);ctx.fill();if(i%3==0){ctx.strokeStyle=`rgba(255,255,255,${(.9*breath*(1-k)).toFixed(3)})`;ctx.lineWidth=s*.012;ctx.beginPath();ctx.moveTo(x-r*.5,y);ctx.lineTo(x+r*.5,y);ctx.moveTo(x,y-r*.5);ctx.lineTo(x,y+r*.5);ctx.stroke();}}}
+  else{const k=((t*.5+ph)%1);ctx.fillStyle=`rgba(230,248,255,${(.5*(1-k)).toFixed(3)})`;maE(s*.62+k*s*.2,-k*s*.1,s*(.04+k*.1),s*(.03+k*.08));ctx.fill();}
+  ctx.restore();
+  // cold mist
+  for(let i=0;i<5;i++){const k=((t*.15+i/5)%1);ctx.fillStyle=`rgba(230,245,255,${(.25*Math.sin(k*Math.PI)).toFixed(3)})`;maE(-s*1.1+k*s*2.2,-s*.15-Math.sin(i)*s*.05,s*.35,s*.1);ctx.fill();}});
