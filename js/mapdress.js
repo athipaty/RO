@@ -624,6 +624,120 @@ MD_LOOK.crags={
   props:[['scree',4],['edelweiss',3],['juniper',3],['featherrock',1],['cragcairn',1]],density:.024,
   swap(o,r){if(o.kind==='crag')return 'spire';if(o.kind==='rock')return 'crgboulder';if(o.kind==='tree')return 'windpine';}};
 
+/* ---- Old Aurel Ruins: marble columns, arches and broken walls, taken back by ivy ---- */
+function mdIvy(g,x0,y0,h,R,n){for(let i=0;i<n;i++){let x=x0+(R()-.5)*6,y=y0;g.strokeStyle='#3a5a2a';g.lineWidth=.9;g.beginPath();g.moveTo(x,y);const top=y0-h*(.4+R()*.6);
+    while(y>top){x+=(R()-.5)*4;y-=3;g.lineTo(x,y);}g.stroke();for(let yy=y0;yy>top;yy-=3.2)mdE(g,x0+(R()-.5)*8,yy,2.2,1.5,R()<.5?'#3e6a2c':'#5a8a3a',R()*3);}}
+const MD_MARBLE=['#d8d2c4','#cec6b4','#e2dccc'];
+function mdColumn(g,x,ay,h,w,col,R,broken){
+  g.fillStyle=mdShade(col,.62);g.fillRect(x-w*.62,ay-6,w*1.24,6);g.fillStyle=col;g.fillRect(x-w*.62,ay-8,w*1.24,3);
+  g.fillStyle=mdShade(col,.72);g.fillRect(x-w/2,ay-6-h,w,h);g.fillStyle=col;g.fillRect(x-w/2,ay-6-h,w*.55,h);g.fillStyle=mdShade(col,1.12);g.fillRect(x-w/2+1,ay-6-h,w*.18,h);
+  g.strokeStyle='rgba(90,84,70,.35)';g.lineWidth=.8;for(let k=1;k<4;k++){const xx=x-w/2+k*w/4;g.beginPath();g.moveTo(xx,ay-6);g.lineTo(xx,ay-6-h);g.stroke();}
+  for(let k=1;k<h/14;k++){g.beginPath();g.moveTo(x-w/2,ay-6-k*14);g.lineTo(x+w/2,ay-6-k*14+.8);g.stroke();}
+  if(broken){g.fillStyle=mdShade(col,.72);g.beginPath();g.moveTo(x-w/2,ay-6-h);for(let k=0;k<=5;k++)g.lineTo(x-w/2+k*w/5,ay-6-h-(k%2?4+R()*4:R()*2));g.lineTo(x+w/2,ay-6-h);g.closePath();g.fill();}
+  else{g.fillStyle=mdShade(col,.65);g.fillRect(x-w*.8,ay-6-h-5,w*1.6,5);g.fillStyle=col;g.fillRect(x-w*.8,ay-6-h-7,w*1.6,3);mdC(g,x-w*.7,ay-6-h-3,2.2,mdShade(col,.9));mdC(g,x+w*.7,ay-6-h-3,2.2,mdShade(col,.8));}}
+MD_PIC.ruincol=[76,116,38,106,(g,ax,ay,R,v)=>{mdShadow(g,ax,ay,22);const col=MD_MARBLE[v%3];
+  if(v===0){mdColumn(g,ax,ay,78,13,col,R,false);mdIvy(g,ax-3,ay-6,60,R,2);}
+  else if(v===1){mdColumn(g,ax-11,ay,70,11,col,R,false);mdColumn(g,ax+12,ay+2,40,11,col,R,true);
+    g.fillStyle=mdShade(col,.7);g.fillRect(ax-22,ay-90,34,6);g.fillStyle=col;g.fillRect(ax-22,ay-92,34,3);mdIvy(g,ax-11,ay-6,70,R,2);}
+  else{mdColumn(g,ax,ay,46,14,col,R,true);mdIvy(g,ax+2,ay-6,40,R,3);}
+  // fallen drums and chips at the foot
+  for(let i=0;i<6;i++){const x=ax+(R()-.5)*48,y=ay-R()*3;mdE(g,x,y,2+R()*2.6,1.2+R(),mdShade(col,.75+R()*.35));}mdTufts(g,ax,ay,46,10,['#4e7a34','#6a9a44'],R);}];
+MD_PIC.ruinarch=[96,112,48,102,(g,ax,ay,R,v)=>{mdShadow(g,ax,ay,30);const col=MD_MARBLE[(v+1)%3];
+  mdColumn(g,ax-24,ay,62,11,col,R,false);mdColumn(g,ax+24,ay,62,11,col,R,false);
+  // the arch with its keystone
+  g.strokeStyle=mdShade(col,.65);g.lineWidth=11;g.beginPath();g.arc(ax,ay-75,24,Math.PI,0);g.stroke();g.strokeStyle=col;g.lineWidth=8;g.beginPath();g.arc(ax,ay-76,24,Math.PI,0);g.stroke();
+  g.strokeStyle='rgba(90,84,70,.45)';g.lineWidth=.8;for(let k=1;k<8;k++){const a=Math.PI+k*Math.PI/8;g.beginPath();g.moveTo(ax+Math.cos(a)*20,ay-76+Math.sin(a)*20);g.lineTo(ax+Math.cos(a)*29,ay-76+Math.sin(a)*29);g.stroke();}
+  mdPoly(g,[[ax-4,ay-105],[ax+4,ay-105],[ax+3,ay-96],[ax-3,ay-96]],mdShade(col,1.1));
+  if(v===2){g.fillStyle='rgba(0,0,0,0)';mdE(g,ax+16,ay-92,8,5,'#6f8a5a');}
+  mdIvy(g,ax-24,ay-6,90,R,3);mdIvy(g,ax+24,ay-6,50,R,1);
+  for(let i=0;i<14;i++){const a=Math.PI+R()*Math.PI*.5;mdE(g,ax+Math.cos(a)*26,ay-76+Math.sin(a)*26+6+R()*8,2.2,1.5,R()<.5?'#3e6a2c':'#5a8a3a',R()*3);}
+  for(let i=0;i<6;i++){const x=ax+(R()-.5)*60;mdE(g,x,ay-R()*3,2+R()*2,1.2+R(),mdShade(col,.8));}}];
+MD_PIC.ruinwall=[88,72,44,64,(g,ax,ay,R,v)=>{mdShadow(g,ax,ay,32);const col=MD_MARBLE[v%3];
+  // a broken wall of square blocks with a window
+  const rows=6,bw=10,bh=7;for(let r=0;r<rows;r++){const n=6-(r>3?Math.floor(R()*3):0),off=r%2?bw/2:0;for(let i=0;i<n;i++){const x=ax-32+off+i*bw,y=ay-bh*(r+1);if(r>=2&&r<=4&&i===2&&v!==1)continue;
+      g.fillStyle=mdShade(col,.65);g.fillRect(x,y,bw,bh);g.fillStyle=mdShade(col,.85+R()*.25);g.fillRect(x,y,bw-1,bh-1);g.fillStyle='rgba(255,255,255,.2)';g.fillRect(x,y,bw-1,1.2);}}
+  if(v!==1){g.fillStyle='rgba(30,30,24,.25)';g.fillRect(ax-32+20+5,ay-bh*5,bw,bh*3);}
+  // a fallen block or two
+  for(let i=0;i<3;i++){const x=ax-20+R()*44;g.fillStyle=mdShade(col,.7);g.fillRect(x,ay-5,9,5);g.fillStyle=mdShade(col,.95);g.fillRect(x,ay-6,9,2);}
+  mdIvy(g,ax-24,ay-1,40,R,2);mdIvy(g,ax+14,ay-1,30,R,2);mdTufts(g,ax,ay,70,14,['#4e7a34','#6a9a44'],R);}];
+MD_PIC.drums=[64,30,32,24,(g,ax,ay,R,v)=>{mdShadow(g,ax,ay,26);const col=MD_MARBLE[v%3];
+  // a toppled column lying in pieces
+  for(let i=0;i<3;i++){const x=ax-18+i*16+(R()-.5)*3,y=ay-6;g.fillStyle=mdShade(col,.7);g.fillRect(x-6,y-6,13,12);mdE(g,x+7,y,3.5,6,mdShade(col,.9));g.strokeStyle='rgba(90,84,70,.4)';g.lineWidth=.6;g.beginPath();g.ellipse(x+7,y,2,3.6,0,0,7);g.stroke();
+    g.fillStyle=col;g.fillRect(x-6,y-6,13,3);}
+  mdIvy(g,ax-4,ay-1,10,R,1);mdTufts(g,ax,ay,56,10,['#4e7a34','#6a9a44'],R);}];
+MD_PIC.statuehead=[48,34,24,30,(g,ax,ay,R,v)=>{mdShadow(g,ax,ay,16);const col=MD_MARBLE[v%3];
+  // a great stone face lying on its side in the grass
+  mdE(g,ax,ay-10,13,11,mdShade(col,.7));mdE(g,ax-2,ay-11,11,10,col);mdE(g,ax-5,ay-14,4,3,mdShade(col,1.1));
+  g.strokeStyle='rgba(80,74,60,.6)';g.lineWidth=1;g.beginPath();g.moveTo(ax-8,ay-12);g.quadraticCurveTo(ax-5,ay-14,ax-2,ay-12);g.moveTo(ax+1,ay-12);g.quadraticCurveTo(ax+4,ay-14,ax+7,ay-12);g.stroke();
+  g.beginPath();g.moveTo(ax,ay-11);g.lineTo(ax-1,ay-6);g.lineTo(ax+1,ay-6);g.stroke();g.beginPath();g.moveTo(ax-3,ay-3);g.quadraticCurveTo(ax,ay-2,ax+3,ay-3);g.stroke();
+  for(let i=0;i<6;i++)mdE(g,ax-10+R()*8,ay-18+R()*6,2.6,1.3,'#4e7a34');mdTufts(g,ax,ay,36,10,['#4e7a34','#6a9a44'],R);}];
+MD_PIC.urn=[34,34,17,30,(g,ax,ay,R,v)=>{mdShadow(g,ax,ay,10);const c=v===1?'#a8643a':'#c8c0b0';g.fillStyle=mdShade(c,.7);g.beginPath();g.moveTo(ax-4,ay);g.quadraticCurveTo(ax-12,ay-10,ax-6,ay-20);g.lineTo(ax+6,ay-20);g.quadraticCurveTo(ax+12,ay-10,ax+4,ay);g.fill();
+  g.fillStyle=c;g.beginPath();g.moveTo(ax-4,ay);g.quadraticCurveTo(ax-12,ay-10,ax-6,ay-20);g.lineTo(ax,ay-20);g.quadraticCurveTo(ax-2,ay-10,ax,ay);g.fill();mdE(g,ax,ay-20,7,2,mdShade(c,.6));
+  if(v===2){g.fillStyle='#6f8a5a';g.beginPath();g.moveTo(ax+3,ay-18);g.lineTo(ax+9,ay-12);g.lineTo(ax+5,ay-8);g.fill();}
+  for(let i=0;i<4;i++)mdE(g,ax-6+R()*12,ay-20-R()*4,2.2,1.4,'#4e7a34');}];
+MD_LOOK.ruins={
+  ground(g,z,f){const {W,H,T,R,at}=f;
+    for(let i=0;i<W*H/26;i++){const x=R()*W*T,y=R()*H*T,r=60+R()*100,k=R(),gr=g.createRadialGradient(x,y,0,x,y,r);gr.addColorStop(0,k<.5?'rgba(240,240,200,.14)':'rgba(30,50,30,.14)');gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.fillRect(x-r,y-r,r*2,r*2);}
+    // patches of the old paving still showing through the turf
+    for(let i=0;i<W*H/22;i++){const cx=1+Math.floor(R()*(W-2)),cy=1+Math.floor(R()*(H-2));if(at(cx,cy)!==0)continue;const x0=cx*T,y0=cy*T,n=2+Math.floor(R()*3);
+      for(let j=0;j<n;j++)for(let i2=0;i2<n;i2++){if(R()<.3)continue;const x=x0+i2*12+(j%2)*6,y=y0+j*8;if(at(Math.floor(x/T),Math.floor(y/T))!==0)continue;
+        g.fillStyle='rgba(80,76,64,.3)';g.fillRect(x,y,11.5,7.5);g.fillStyle=`rgba(${200+Math.floor(R()*30)},${194+Math.floor(R()*30)},${178+Math.floor(R()*30)},.55)`;g.fillRect(x,y,11,7);
+        if(R()<.3){g.strokeStyle='rgba(60,56,46,.5)';g.lineWidth=.6;g.beginPath();g.moveTo(x+R()*11,y);g.lineTo(x+R()*11,y+7);g.stroke();}
+        g.fillStyle='rgba(90,140,60,.6)';g.fillRect(x+11,y,1,7);}}
+    // a broken mosaic here and there
+    for(let i=0;i<W*H/120;i++){const cx=1+Math.floor(R()*(W-2)),cy=1+Math.floor(R()*(H-2));if(at(cx,cy)!==0)continue;const x=(cx+.5)*T,y=(cy+.5)*T;
+      for(let k=0;k<60;k++){const a=R()*6.28,d=Math.sqrt(R())*14;if(R()<.3)continue;const px=x+Math.cos(a)*d,py=y+Math.sin(a)*d*.6;const ring=Math.floor(d/4);g.fillStyle=['#b8402a','#d8c8a0','#3a6a8a','#d8a030'][ring%4];g.fillRect(px,py,2,1.6);}}
+    // marble chips, ivy runners, wild flowers
+    for(let i=0;i<W*H/3;i++){const x=R()*W*T,y=R()*H*T;if(at(Math.floor(x/T),Math.floor(y/T))!==0)continue;const k=R();
+      if(k<.25){g.fillStyle='rgba(225,220,205,.8)';g.beginPath();g.ellipse(x,y,1.2+R(),.8+R()*.5,R()*3,0,7);g.fill();}
+      else if(k<.4){g.fillStyle=R()<.5?'rgba(60,100,40,.6)':'rgba(80,130,50,.6)';for(let p=0;p<3;p++){g.beginPath();g.ellipse(x+p*2.4,y+(p%2)*1.2,1.6,1,0,0,7);g.fill();}}
+      else if(k<.5){g.fillStyle=['#f4f0f8','#c8a0e0','#f0d040'][Math.floor(R()*3)];g.beginPath();g.arc(x,y,1.1,0,7);g.fill();}
+      else{const l=3+R()*6;g.strokeStyle='rgba(30,60,24,.2)';g.lineWidth=1;g.beginPath();g.moveTo(x,y);g.lineTo(x+(R()-.5)*3,y-l);g.stroke();}}},
+  props:[['drums',3],['statuehead',1],['urn',2],['ruinwall',2]],density:.016,
+  swap(o,r){if(o.kind==='ruin'||o.kind==='rock'||o.kind==='pillar')return r<.5?'ruincol':r<.75?'ruinarch':'ruinwall';}};
+
+/* ---- Redrock Canyon: red sandstone buttes and hoodoos on cracked red earth ---- */
+MD_PIC.butte=[88,96,44,86,(g,ax,ay,R,v)=>{mdE(g,ax+4,ay,34,9,'rgba(70,30,10,.25)');const col=['#b45a36','#c0663e','#a85230'][v%3],w=28,h=42+v*8;
+  // a flat-topped butte: a cap rock, steep banded cliffs, and a talus slope at the foot
+  mdPoly(g,[[ax-w-8,ay],[ax-w,ay-12],[ax+w,ay-12],[ax+w+8,ay]],mdShade(col,.8));
+  for(let i=0;i<14;i++)mdE(g,ax+(R()-.5)*(w*2+12),ay-R()*10,2+R()*2,1.3+R(),mdShade(col,.7+R()*.4));
+  mdPoly(g,[[ax-w,ay-10],[ax-w*.95,ay-h],[ax+w*.9,ay-h],[ax+w,ay-10]],mdShade(col,.62));
+  mdPoly(g,[[ax-w,ay-10],[ax-w*.95,ay-h],[ax-w*.1,ay-h],[ax-w*.2,ay-10]],col);
+  const bands=['rgba(240,200,150,.35)','rgba(90,30,10,.35)','rgba(220,140,90,.35)','rgba(110,40,20,.35)'];
+  for(let i=0;i<6;i++){const y=ay-12-i*(h-14)/6;g.fillStyle=bands[i%4];g.fillRect(ax-w*.97,y-3,w*1.95,2.6);}
+  g.strokeStyle='rgba(60,20,8,.45)';g.lineWidth=1;for(let i=0;i<5;i++){const x=ax-w*.8+i*w*.4;g.beginPath();g.moveTo(x,ay-h+2);g.lineTo(x+(R()-.5)*3,ay-12);g.stroke();}
+  // the cap
+  mdPoly(g,[[ax-w*1.05,ay-h],[ax-w*.95,ay-h-6],[ax+w*.9,ay-h-6],[ax+w*1.02,ay-h]],mdShade(col,.75));mdE(g,ax-2,ay-h-6,w*.98,4,mdShade(col,1.2));
+  for(let i=0;i<5;i++)mdE(g,ax+(R()-.5)*w*1.6,ay-h-7,2.4,1.4,'#6a7a3a');}];
+MD_PIC.hoodoo=[50,88,25,80,(g,ax,ay,R,v)=>{mdE(g,ax+3,ay,16,5,'rgba(70,30,10,.25)');const col=['#c0663e','#b45a36','#cc7448'][v%3],h=50+v*8;
+  // a thin spire of stacked, eroded stone with a harder cap rock on top
+  let y=ay,wd=10;for(let i=0;i<5;i++){const sh=h/5,w2=wd*(i%2?.72:1);g.fillStyle=mdShade(col,.65);g.beginPath();g.ellipse(ax,y-sh/2,w2,sh/2+1,0,0,7);g.fill();g.fillStyle=mdShade(col,.9+((i%2)*.2));g.beginPath();g.ellipse(ax-w2*.3,y-sh/2,w2*.6,sh/2,0,0,7);g.fill();
+    g.fillStyle=i%2?'rgba(240,200,150,.3)':'rgba(90,30,10,.3)';g.fillRect(ax-w2,y-sh*.55,w2*2,1.6);y-=sh;wd*=.9;}
+  mdE(g,ax+1,y+2,13,4.4,mdShade('#8a7060',.7));mdE(g,ax,y,13,4,'#8a7060');mdE(g,ax-3,y-1.4,7,1.8,'#a89080');
+  for(let i=0;i<8;i++)mdE(g,ax+(R()-.5)*30,ay-R()*4,1.8+R()*1.8,1.2+R(),mdShade(col,.7+R()*.4));}];
+MD_PIC.redboulder=[60,44,30,38,(g,ax,ay,R,v)=>{mdE(g,ax+3,ay,22,6,'rgba(70,30,10,.25)');const col=['#b45a36','#a85230','#c0663e'][v%3];mdBoulder(g,ax,ay,19,17,col,R,{lichen:0,cracks:2});
+  g.fillStyle='rgba(240,200,150,.3)';g.fillRect(ax-16,ay-9,32,1.6);g.fillStyle='rgba(90,30,10,.3)';g.fillRect(ax-17,ay-5,34,1.6);}];
+MD_PIC.canyonsaguaro=MD_PIC.saguaro;MD_PIC.canyonpear=MD_PIC.pricklypear;MD_PIC.canyonbarrel=MD_PIC.barrelcactus;
+MD_PIC.redrubble=[54,26,27,22,(g,ax,ay,R,v)=>{for(let i=0;i<20;i++){const x=ax+(R()-.5)*44*(1-i/30),y=ay-R()*6*(1-i/30)-i*.2;const c=mdShade('#b45a36',.65+R()*.55);mdE(g,x,y+.6,2+R()*2.4,1.3+R(),'rgba(0,0,0,.25)');mdE(g,x,y,2+R()*2.2,1.2+R(),c);}}];
+MD_PIC.skullpole=[36,58,18,52,(g,ax,ay,R,v)=>{mdE(g,ax+2,ay,10,3,'rgba(70,30,10,.25)');g.fillStyle='#5a3a22';g.fillRect(ax-1.4,ay-44,2.8,44);
+  mdE(g,ax,ay-46,6,4.6,'#ece4cc');mdE(g,ax,ay-43,4,2.4,'#e0d8c0');mdC(g,ax-2,ay-46,1.2,'#3a2a1a');mdC(g,ax+2,ay-46,1.2,'#3a2a1a');
+  g.strokeStyle='#e4dcc4';g.lineWidth=1.6;g.lineCap='round';for(const s of [-1,1]){g.beginPath();g.moveTo(ax+s*5,ay-48);g.quadraticCurveTo(ax+s*12,ay-50,ax+s*13,ay-56);g.stroke();}
+  for(const [c,y] of [['#c8402a',ay-36],['#3a7a8a',ay-32]]){g.strokeStyle=c;g.lineWidth=1.2;g.beginPath();g.moveTo(ax+1,y);g.quadraticCurveTo(ax+5,y+5,ax+3,y+10);g.stroke();}}];
+MD_LOOK.canyon={
+  ground(g,z,f){const {W,H,T,R,at}=f;
+    for(let i=0;i<W*H/26;i++){const x=R()*W*T,y=R()*H*T,r=60+R()*110,k=R(),gr=g.createRadialGradient(x,y,0,x,y,r);gr.addColorStop(0,k<.45?'rgba(255,210,160,.16)':k<.85?'rgba(110,40,10,.16)':'rgba(220,180,120,.14)');gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.fillRect(x-r,y-r,r*2,r*2);}
+    // cracked dry earth: patches of polygon cracks
+    for(let i=0;i<W*H/22;i++){const cx=1+Math.floor(R()*(W-2)),cy=1+Math.floor(R()*(H-2));if(at(cx,cy)!==0)continue;const x0=(cx+.5)*T,y0=(cy+.5)*T,rad=T*(.7+R()*.8);
+      g.strokeStyle='rgba(90,36,14,.4)';g.lineWidth=.8;for(let k=0;k<16;k++){let x=x0+(R()-.5)*rad*2,y=y0+(R()-.5)*rad*1.2;g.beginPath();g.moveTo(x,y);for(let j=0;j<3;j++){x+=(R()-.5)*10;y+=(R()-.5)*6;g.lineTo(x,y);}g.stroke();}
+      g.fillStyle='rgba(240,190,140,.12)';g.beginPath();g.ellipse(x0,y0,rad,rad*.6,0,0,7);g.fill();}
+    // stripes of differently coloured sand and red pebbles
+    for(let i=0;i<W*H*.7;i++){const x=R()*W*T,y=R()*H*T;if(at(Math.floor(x/T),Math.floor(y/T))!==0)continue;const k=R();
+      if(k<.5){const l=8+R()*14;g.strokeStyle=R()<.5?'rgba(250,210,170,.22)':'rgba(120,50,20,.18)';g.lineWidth=1.2;g.beginPath();g.moveTo(x,y);g.quadraticCurveTo(x+l*.5,y-1.5,x+l,y);g.stroke();}
+      else if(k<.75){g.fillStyle=R()<.5?'rgba(140,60,30,.65)':'rgba(200,120,80,.6)';g.beginPath();g.ellipse(x,y,1+R()*1.6,.8+R()*.7,R()*3,0,7);g.fill();}
+      else if(k<.78){g.fillStyle='#e8d040';g.beginPath();g.arc(x,y,1,0,7);g.fill();}}},
+  props:[['redrubble',4],['desertscrub',3],['tumbleweed',2],['bleachedbones',1],['skullpole',1],['hoodoo',2]],density:.02,wet:['datepalm','desertscrub'],
+  swap(o,r){if(o.kind==='rock')return r<.35?'butte':r<.6?'hoodoo':'redboulder';if(o.kind==='cactus')return r<.45?'canyonsaguaro':r<.75?'canyonpear':'canyonbarrel';if(o.kind==='tree')return 'datepalm';}};
+
 /* ---- putting it on a region ---- */
 function mdDecorate(z){const L=z&&z.D&&MD_LOOK[z.D.theme];if(!L||!z.t)return;
   const W=z.w,H=z.h,t=z.t,T=TILE,at=(x,y)=>x<0||y<0||x>=W||y>=H?-1:t[y*W+x];
