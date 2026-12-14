@@ -57,7 +57,7 @@
         // (v2.3.2, user request) with Menu on the right: level with the top of the status box, in the middle of the screen
         {const m=document.getElementById('menuBtn');if(m&&m.parentElement&&m.parentElement.id==='menuR'){top=hr.top;left=Math.max(8,innerWidth/2-w/2);}}
         // (v1.53.2) a boss HP bar across the top: the buff row goes under it instead of over it
-        const bb=document.getElementById('bossBar');if(vis(bb)){const br=bb.getBoundingClientRect();if(left<br.right&&left+w>br.left&&top<br.bottom+6&&top+(bf.getBoundingClientRect().height||32)>br.top)top=br.bottom+6;}
+        const bb=document.getElementById('bossBar');if(vis(bb)){const br=bb.getBoundingClientRect();if(left<br.right&&left+w>br.left&&top<br.bottom+6)top=br.bottom+6;} // (v2.3.374) also when it is above the bar: the quest line then took the top strip, pushed the bar down onto the row, the row jumped back up, the quest line hid... a flicker every second
         bf.style.top=Math.round(top)+'px';bf.style.left=Math.round(left)+'px';}}}
   // upright: the party box goes below the quick buttons if they would meet; buffs start under the online badge
   function stackUpright(){

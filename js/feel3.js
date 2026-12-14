@@ -23,7 +23,7 @@ function bossBar(){const m=running?bossNow():null;let el=BB.el;
   // under whatever sits at the top (goal chip, status box, map)
   let top=12;for(const id of ['goalChip','topBars']){const e=document.getElementById(id);if(e&&!e.hidden&&e.getClientRects().length){const r=e.getBoundingClientRect();if(r.top<80)top=Math.max(top,r.bottom+6);}}
   if(innerHeight>innerWidth)for(const id of ['hud','minibox']){const e=document.getElementById(id);if(e&&e.getClientRects().length)top=Math.max(top,e.getBoundingClientRect().bottom+8);}
-  const t=Math.round(top)+'px';if(el.style.top!==t)el.style.top=t;
+  const t=Math.round(top)+'px';if(el.style.top!==t){el.style.top=t;if(!el.hidden&&window.phoneLayout)setTimeout(window.phoneLayout,0);} // (v2.3.374) moved: the buff row follows at once
   if(el.hidden){el.hidden=false;if(window.phoneLayout)setTimeout(window.phoneLayout,0);}} // the buff row moves out from under it at once
 setInterval(()=>{try{bossBar();}catch(e){}},120);
 
