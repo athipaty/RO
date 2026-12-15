@@ -1560,6 +1560,100 @@ MD_LOOK.starfall={
   props:[['stargrass',4],['moonbloom',3],['fallenstar',2],['starshard',1],['orrery',1]],density:.02,wet:['stargrass','moonbloom'],
   swap(o,r){if(o.kind==='rock'||o.kind==='crag')return r<.7?'meteorite':r<.88?'monolith':'starshard';}};
 
+/* ---- Emberkeep: the guild-war castle: dressed stone columns, guild banners, braziers, weapon racks, shields and cannonballs ---- */
+function mdDressedCol(g,ax,ay,h,w,col,R){mdE(g,ax,ay,w+6,4,'rgba(0,0,0,.35)');
+  // a base, a fluted shaft with mortar lines, and a capital
+  mdPoly(g,[[ax-w-3,ay],[ax-w-3,ay-6],[ax+w+3,ay-6],[ax+w+3,ay]],mdShade(col,.6));mdPoly(g,[[ax-w-3,ay-6],[ax+w+3,ay-6],[ax+w+1,ay-9],[ax-w-1,ay-9]],mdShade(col,1.15));
+  g.fillStyle=mdShade(col,.72);g.fillRect(ax-w,ay-h,w*2,h-9);g.fillStyle=col;g.fillRect(ax-w,ay-h,w*.9,h-9);g.fillStyle=mdShade(col,1.2);g.fillRect(ax-w+1.4,ay-h,1.6,h-9);
+  g.strokeStyle='rgba(0,0,0,.28)';g.lineWidth=.7;for(let y=ay-16;y>ay-h;y-=9){g.beginPath();g.moveTo(ax-w,y);g.lineTo(ax+w,y);g.stroke();}
+  for(let i=0;i<3;i++){g.beginPath();g.moveTo(ax-w*.3+i*w*.5,ay-h+2);g.lineTo(ax-w*.3+i*w*.5,ay-10);g.stroke();}
+  mdPoly(g,[[ax-w-3,ay-h],[ax-w-3,ay-h-5],[ax+w+3,ay-h-5],[ax+w+3,ay-h]],mdShade(col,.65));mdPoly(g,[[ax-w-3,ay-h-5],[ax+w+3,ay-h-5],[ax+w+1,ay-h-8],[ax-w-1,ay-h-8]],mdShade(col,1.2));
+  for(let i=0;i<3;i++)mdE(g,ax-w+R()*w*2,ay-10-R()*(h-20),1.6,1,'rgba(90,110,70,.55)');}
+MD_PIC.keepcolumn=[40,96,20,88,(g,ax,ay,R,v)=>{mdDressedCol(g,ax,ay,74+v*4,8,['#6a6672','#726e7a','#646070'][v%3],R);
+  if(v===2){g.strokeStyle='rgba(20,18,24,.6)';g.lineWidth=.8;g.beginPath();g.moveTo(ax-4,ay-60);g.lineTo(ax+1,ay-50);g.lineTo(ax-2,ay-42);g.stroke();}}];
+MD_PIC.bannercol=[44,96,22,88,(g,ax,ay,R,v)=>{mdDressedCol(g,ax,ay,76,8,'#6a6672',R);
+  // a guild banner hung from the capital: red and gold, or blue and silver
+  const c=[['#a8302a','#e8c050'],['#2a4a9a','#d8d8e0'],['#3a6a3a','#e8c050']][v%3];g.fillStyle='#3a2a1e';g.fillRect(ax-10,ay-78,20,2);
+  g.fillStyle=c[0];g.beginPath();g.moveTo(ax-9,ay-76);g.lineTo(ax+9,ay-76);g.lineTo(ax+9,ay-34);g.lineTo(ax,ay-40);g.lineTo(ax-9,ay-34);g.closePath();g.fill();
+  g.fillStyle='rgba(0,0,0,.2)';g.fillRect(ax+3,ay-76,6,40);g.strokeStyle=c[1];g.lineWidth=1.2;g.strokeRect(ax-7,ay-73,14,1);
+  g.fillStyle=c[1];g.beginPath();g.moveTo(ax,ay-66);g.lineTo(ax+5,ay-58);g.lineTo(ax,ay-50);g.lineTo(ax-5,ay-58);g.closePath();g.fill();mdC(g,ax,ay-58,1.8,c[0]);},.01];
+MD_PIC.brazierpost=[44,90,22,82,(g,ax,ay,R,v)=>{mdDressedCol(g,ax,ay,44,7,'#6a6672',R);
+  // an iron fire bowl on top
+  const y=ay-52;mdGlowDot(g,ax,y-10,30,'rgba(255,150,60,.35)');g.fillStyle='#2a2626';g.beginPath();g.moveTo(ax-12,y);g.quadraticCurveTo(ax,y+10,ax+12,y);g.closePath();g.fill();mdE(g,ax,y,12,3,'#3a3434');
+  for(let i=0;i<5;i++){const x=ax-8+i*4,h=8+R()*10;g.fillStyle=i%2?'#ff8a2a':'#ffb040';g.beginPath();g.moveTo(x-3,y);g.quadraticCurveTo(x-2,y-h*.6,x,y-h);g.quadraticCurveTo(x+2,y-h*.6,x+3,y);g.fill();}mdE(g,ax,y-3,5,2.4,'#fff0b0');}];
+MD_PIC.weaponrack=[60,52,30,46,(g,ax,ay,R,v)=>{mdE(g,ax,ay,24,5,'rgba(0,0,0,.35)');
+  g.fillStyle='#5a4028';g.fillRect(ax-22,ay-30,3,30);g.fillRect(ax+19,ay-30,3,30);g.fillRect(ax-22,ay-30,44,3);g.fillRect(ax-22,ay-8,44,3);g.fillStyle='#7a5a38';g.fillRect(ax-22,ay-30,44,1.2);
+  // spears, a sword and an axe leaning in it
+  for(let i=0;i<5;i++){const x=ax-16+i*8;g.strokeStyle='#6a5034';g.lineWidth=1.8;g.beginPath();g.moveTo(x,ay-2);g.lineTo(x+2,ay-42);g.stroke();
+    if(i%2===0){g.fillStyle='#c8ccd4';g.beginPath();g.moveTo(x+.6,ay-42);g.lineTo(x+2,ay-50);g.lineTo(x+3.4,ay-42);g.closePath();g.fill();}
+    else{g.fillStyle='#b8bcc4';g.fillRect(x-1,ay-44,6,5);g.fillStyle='#e0e4ea';g.fillRect(x-1,ay-44,6,1.4);}}}];
+MD_PIC.shieldstack=[48,36,24,30,(g,ax,ay,R,v)=>{mdE(g,ax,ay,18,4,'rgba(0,0,0,.35)');
+  for(let i=0;i<3;i++){const x=ax-10+i*10,y=ay-10+(i%2)*2,c=['#a8302a','#2a4a9a','#6a5a3a'][(i+v)%3];mdE(g,x,y,8,10,'#3a3030');mdE(g,x,y,7,9,c);mdE(g,x-2,y-3,3,3,'rgba(255,255,255,.2)');mdC(g,x,y,2.2,'#c8b070');}}];
+MD_PIC.cannonballs=[40,26,20,22,(g,ax,ay,R,v)=>{mdE(g,ax,ay,14,3.6,'rgba(0,0,0,.35)');for(const [x,y] of [[-8,-3],[0,-3],[8,-3],[-4,-9],[4,-9],[0,-15]]){mdC(g,ax+x,ay+y,4.4,'#2a2a30');mdC(g,ax+x-1.4,ay+y-1.4,1.4,'#6a6a74');}}];
+MD_PIC.warbarrels=[48,40,24,34,(g,ax,ay,R,v)=>{mdE(g,ax,ay,18,4,'rgba(0,0,0,.35)');
+  for(const [x,y] of [[-8,0],[8,0],[0,-14]]){const bx=ax+x,by=ay+y;g.fillStyle='#6a4a2a';g.beginPath();g.moveTo(bx-7,by);g.quadraticCurveTo(bx-9,by-7,bx-7,by-14);g.lineTo(bx+7,by-14);g.quadraticCurveTo(bx+9,by-7,bx+7,by);g.closePath();g.fill();
+    g.fillStyle='#8a6438';g.fillRect(bx-6,by-13,4,12);g.fillStyle='#3a3030';g.fillRect(bx-8,by-11,16,1.6);g.fillRect(bx-8,by-4,16,1.6);mdE(g,bx,by-14,7,2.2,'#7a5432');}}];
+MD_LOOK.keep={
+  ground(g,z,f){const {W,H,T,R,at}=f;
+    for(let i=0;i<W*H/20;i++){const x=R()*W*T,y=R()*H*T,r=40+R()*80,k=R(),gr=g.createRadialGradient(x,y,0,x,y,r);gr.addColorStop(0,k<.55?'rgba(14,12,18,.2)':'rgba(200,160,110,.1)');gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.fillRect(x-r,y-r,r*2,r*2);}
+    // worn and cracked flagstones, some replaced with darker ones
+    for(let i=0;i<W*H/5;i++){const cx=Math.floor(R()*W),cy=Math.floor(R()*H);const t=at(cx,cy);if(t===3||t<0)continue;const x=(cx+R()*.6)*T,y=(cy+R()*.6)*T,w=8+R()*10,h=6+R()*6,k=R();
+      g.fillStyle=k<.5?'rgba(40,36,46,.28)':'rgba(140,134,150,.2)';g.fillRect(x,y,w,h);if(k<.25){g.strokeStyle='rgba(20,18,24,.45)';g.lineWidth=.7;g.beginPath();g.moveTo(x+1,y+1);g.lineTo(x+w*.5,y+h*.6);g.lineTo(x+w-1,y+h*.4);g.stroke();}}
+    // straw, soot from old fires, dropped arrows
+    for(let i=0;i<W*H/2.5;i++){const x=R()*W*T,y=R()*H*T;const t=at(Math.floor(x/T),Math.floor(y/T));if(t===3||t<0)continue;const k=R();
+      if(k<.06){g.strokeStyle='rgba(210,180,100,.6)';g.lineWidth=.8;const a=R()*3;g.beginPath();g.moveTo(x,y);g.lineTo(x+Math.cos(a)*5,y+Math.sin(a)*2.5);g.stroke();}
+      else if(k<.075){g.strokeStyle='rgba(90,70,50,.7)';g.lineWidth=.8;const a=R()*3;g.beginPath();g.moveTo(x,y);g.lineTo(x+Math.cos(a)*9,y+Math.sin(a)*4);g.stroke();g.fillStyle='#c8c8d0';g.fillRect(x+Math.cos(a)*9-1,y+Math.sin(a)*4-1,2,2);}
+      else if(k<.1){g.fillStyle='rgba(20,16,18,.3)';g.beginPath();g.ellipse(x,y,3+R()*5,1.6+R()*2,0,0,7);g.fill();}
+      else if(k<.3){g.fillStyle=R()<.5?'rgba(30,28,34,.35)':'rgba(170,166,180,.3)';g.fillRect(x,y,1,1);}}},
+  props:[['weaponrack',2],['shieldstack',2],['cannonballs',2],['warbarrels',2]],density:.01,
+  swap(o,r){if(o.kind==='pillar'||o.kind==='rock')return r<.62?'keepcolumn':r<.86?'bannercol':'brazierpost';}};
+
+/* ---- Ember Arena: a sun-baked fighting pit: sandstone columns, champion statues, torch posts, dummies, dropped weapons, amphorae ---- */
+MD_PIC.arenacol=[40,96,20,88,(g,ax,ay,R,v)=>{mdDressedCol(g,ax,ay,74+v*4,8,['#b8986a','#c0a072','#ae8e62'][v%3],R);
+  // a red cloth wrapped round it, chipped by blows
+  if(v!==1){g.fillStyle='#a8302a';g.beginPath();g.moveTo(ax-8,ay-44);g.lineTo(ax+8,ay-48);g.lineTo(ax+8,ay-42);g.lineTo(ax-8,ay-38);g.closePath();g.fill();g.fillStyle='#e8c050';g.fillRect(ax-8,ay-41,16,.8);}
+  for(let i=0;i<3;i++)mdE(g,ax+(R()<.5?-8:8),ay-20-R()*40,1.6,2.4,'rgba(60,40,24,.5)');}];
+MD_PIC.statuecol=[48,112,24,104,(g,ax,ay,R,v)=>{mdDressedCol(g,ax,ay,52,9,'#b8986a',R);
+  // a bronze champion on the plinth, raising a sword
+  const y=ay-60,c='#8a6a3a',d='#5a4426',l='#b8925a';g.fillStyle=d;g.fillRect(ax-4,y-14,3,14);g.fillRect(ax+1,y-14,3,14);
+  mdPoly(g,[[ax-6,y-14],[ax+6,y-14],[ax+5,y-30],[ax-5,y-30]],c);mdPoly(g,[[ax-6,y-14],[ax-1,y-14],[ax-1,y-30],[ax-5,y-30]],l);
+  mdC(g,ax,y-34,4,c);mdC(g,ax-1.2,y-35,1.6,l);g.fillStyle=d;g.fillRect(ax-4,y-39,8,2);
+  g.strokeStyle=c;g.lineWidth=2.4;g.lineCap='round';g.beginPath();g.moveTo(ax+5,y-28);g.lineTo(ax+10,y-38);g.stroke();g.strokeStyle='#d8d8e0';g.lineWidth=1.6;g.beginPath();g.moveTo(ax+10,y-38);g.lineTo(ax+13,y-52);g.stroke();
+  mdE(g,ax-7,y-22,4,6,d);mdE(g,ax-7.6,y-23,2.4,4,c);}];
+MD_PIC.torchpost=[30,70,15,62,(g,ax,ay,R,v)=>{mdE(g,ax,ay,8,3,'rgba(0,0,0,.35)');g.fillStyle='#4a3a2a';g.fillRect(ax-2,ay-50,4,50);g.fillStyle='#6a5234';g.fillRect(ax-2,ay-50,1.4,50);
+  g.fillStyle='#2a2626';g.beginPath();g.moveTo(ax-6,ay-50);g.lineTo(ax+6,ay-50);g.lineTo(ax+3,ay-44);g.lineTo(ax-3,ay-44);g.closePath();g.fill();
+  mdGlowDot(g,ax,ay-58,22,'rgba(255,160,60,.35)');for(let i=0;i<3;i++){const x=ax-3+i*3,h=8+R()*6;g.fillStyle=i%2?'#ff8a2a':'#ffb040';g.beginPath();g.moveTo(x-2.6,ay-50);g.quadraticCurveTo(x-1.6,ay-50-h*.6,x,ay-50-h);g.quadraticCurveTo(x+1.6,ay-50-h*.6,x+2.6,ay-50);g.fill();}}];
+MD_PIC.trainingdummy=[40,60,20,54,(g,ax,ay,R,v)=>{mdE(g,ax,ay,12,3.4,'rgba(0,0,0,.35)');
+  g.fillStyle='#5a4028';g.fillRect(ax-1.6,ay-44,3.2,44);g.fillRect(ax-14,ay-34,28,3);
+  // a straw-stuffed sack body, a sack head, and old slashes in it
+  mdE(g,ax,ay-26,9,12,'#c8a870');mdE(g,ax-3,ay-29,4,7,'#dcc088');mdC(g,ax,ay-44,6,'#c8a870');mdC(g,ax-1.6,ay-45,2.4,'#dcc088');
+  g.strokeStyle='#7a5a38';g.lineWidth=.8;g.beginPath();g.moveTo(ax-7,ay-18);g.lineTo(ax+7,ay-18);g.moveTo(ax-6,ay-30);g.lineTo(ax+4,ay-22);g.moveTo(ax+5,ay-32);g.lineTo(ax-2,ay-24);g.stroke();
+  for(let i=0;i<5;i++){g.strokeStyle='#e8d090';g.beginPath();const x=ax+(R()-.5)*14,y=ay-20-R()*14;g.moveTo(x,y);g.lineTo(x+(R()-.5)*5,y+3);g.stroke();}}];
+MD_PIC.weaponpile=[56,28,28,24,(g,ax,ay,R,v)=>{mdE(g,ax,ay,22,4,'rgba(0,0,0,.3)');
+  g.strokeStyle='#6a5034';g.lineWidth=1.8;g.beginPath();g.moveTo(ax-22,ay-2);g.lineTo(ax+18,ay-8);g.stroke();g.fillStyle='#c8ccd4';g.beginPath();g.moveTo(ax+18,ay-10);g.lineTo(ax+25,ay-9);g.lineTo(ax+18,ay-6);g.closePath();g.fill();
+  g.strokeStyle='#c8ccd4';g.lineWidth=2;g.beginPath();g.moveTo(ax-12,ay-9);g.lineTo(ax+6,ay-2);g.stroke();g.strokeStyle='#5a4028';g.lineWidth=2.4;g.beginPath();g.moveTo(ax-12,ay-9);g.lineTo(ax-17,ay-11);g.stroke();
+  mdE(g,ax+6,ay-6,7,4.4,'#8a3a2a');mdE(g,ax+6,ay-6,5,3,'#a8482a');mdC(g,ax+6,ay-6,1.4,'#e8c050');}];
+MD_PIC.amphora=[30,44,15,38,(g,ax,ay,R,v)=>{mdE(g,ax,ay,10,3,'rgba(0,0,0,.3)');const c=['#b8643a','#a85a34','#c07040'][v%3];
+  g.fillStyle=mdShade(c,.75);g.beginPath();g.moveTo(ax-2,ay);g.quadraticCurveTo(ax-11,ay-14,ax-4,ay-28);g.lineTo(ax+4,ay-28);g.quadraticCurveTo(ax+11,ay-14,ax+2,ay);g.closePath();g.fill();
+  g.fillStyle=c;g.beginPath();g.moveTo(ax-2,ay);g.quadraticCurveTo(ax-11,ay-14,ax-4,ay-28);g.lineTo(ax-1,ay-28);g.quadraticCurveTo(ax-5,ay-14,ax,ay);g.closePath();g.fill();
+  g.fillStyle=mdShade(c,.7);g.fillRect(ax-2.6,ay-34,5.2,7);mdE(g,ax,ay-34,3.6,1.4,mdShade(c,.55));g.strokeStyle=mdShade(c,.7);g.lineWidth=1.6;for(const d of [-1,1]){g.beginPath();g.moveTo(ax+d*2.6,ay-32);g.quadraticCurveTo(ax+d*8,ay-32,ax+d*6,ay-24);g.stroke();}
+  g.strokeStyle='#2a1a10';g.lineWidth=1;g.beginPath();g.moveTo(ax-7,ay-16);g.lineTo(ax+7,ay-16);g.stroke();}];
+MD_LOOK.arena={
+  ground(g,z,f){const {W,H,T,R,at}=f;
+    for(let i=0;i<W*H/22;i++){const x=R()*W*T,y=R()*H*T,r=40+R()*90,k=R(),gr=g.createRadialGradient(x,y,0,x,y,r);gr.addColorStop(0,k<.5?'rgba(90,60,30,.14)':'rgba(255,240,200,.14)');gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.fillRect(x-r,y-r,r*2,r*2);}
+    // sand raked in arcs, scuffed by fights
+    for(let i=0;i<W*H/6;i++){const x=R()*W*T,y=R()*H*T;if(at(Math.floor(x/T),Math.floor(y/T))!==0)continue;const r=6+R()*10;g.strokeStyle='rgba(150,110,60,.3)';g.lineWidth=.9;g.beginPath();g.arc(x,y,r,Math.PI*1.1,Math.PI*1.6);g.stroke();
+      g.strokeStyle='rgba(255,240,200,.3)';g.beginPath();g.arc(x,y-1,r,Math.PI*1.1,Math.PI*1.6);g.stroke();}
+    for(let i=0;i<W*H/30;i++){const cx=1+Math.floor(R()*(W-2)),cy=1+Math.floor(R()*(H-2));if(at(cx,cy)!==0)continue;const x=(cx+R())*T,y=(cy+R())*T;
+      for(let k=0;k<6;k++){g.fillStyle='rgba(110,80,40,.3)';g.beginPath();g.ellipse(x+k*5+(R()-.5)*2,y+(k%2)*3,1.6,1,0,0,7);g.fill();}}
+    // dropped petals from the crowd, pebbles, a few dark stains
+    for(let i=0;i<W*H/2.5;i++){const x=R()*W*T,y=R()*H*T;if(at(Math.floor(x/T),Math.floor(y/T))<0)continue;const k=R();
+      if(k<.04){g.fillStyle=['#d8403a','#f0c040','#f0f0e8'][Math.floor(R()*3)];g.beginPath();g.ellipse(x,y,1.3,.8,R()*3,0,7);g.fill();}
+      else if(k<.2){g.fillStyle=R()<.5?'rgba(120,90,60,.45)':'rgba(255,245,220,.45)';g.beginPath();g.ellipse(x,y,.9+R(),.6+R()*.5,0,0,7);g.fill();}
+      else if(k<.205){g.fillStyle='rgba(110,30,24,.25)';g.beginPath();g.ellipse(x,y,3+R()*3,1.4+R(),0,0,7);g.fill();}}},
+  props:[['trainingdummy',2],['weaponpile',2],['amphora',2],['torchpost',1]],density:.01,
+  swap(o,r){if(o.kind==='pillar'||o.kind==='rock')return r<.65?'arenacol':r<.85?'torchpost':'statuecol';}};
+
 /* ---- putting it on a region ---- */
 function mdDecorate(z){const L=z&&z.D&&MD_LOOK[z.D.theme];if(!L||!z.t)return;
   const W=z.w,H=z.h,t=z.t,T=TILE,at=(x,y)=>x<0||y<0||x>=W||y>=H?-1:t[y*W+x];
