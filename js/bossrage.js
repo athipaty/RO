@@ -84,9 +84,33 @@ if(typeof TH!=='undefined')for(const k in RAGE)if(!TH[RAGE[k].name])TH[RAGE[k].n
 
 /* ---- (user request) nothing hidden: every boss's numbers against your hero, exactly as the game works them out ----
    A boss hit on you: (its base ATK x the skill's multiplier x 0.9-1.1, minus your DEF x 0.6) x 3, then your damage cut.
-   The info window's ATK is already x3, so in its numbers: shown ATK x multiplier x 0.9-1.1, minus DEF x 1.8. Card and
-   gear effects that soak or reflect hits (an Aegis, a card's shield) come on top and are not counted here. */
-function bnHit(d,k,lo,hi){const cut=1-Math.min(90,(S&&S.dmgred)||0)/100,f=v=>Math.max(1,Math.round(Math.max(1,Math.round(d.atk*k*v-S.def*.6))*HP_K*cut));return [f(lo),f(hi)];}
+   The info window's ATK is already x3, so in its numbers: shown ATK x multiplier x 0.9-1.1, minus DEF x 1.8. Since
+   v2.3.431 your element resistance, damage cut and cards, sets and shields are counted or listed too (bnProtect). */
+// in the order the game applies them: the hit, the Woolhorn card on big hits, x3, your element resistance against the
+// boss's element (sigils), your damage cut. Effects that depend on the moment (standing still, low HP, shields, a dodge
+// roll) are listed on their own lines instead (bnProtect).
+const bnRes=d=>{try{const el=(d&&d.el)||'neutral';return Math.min(90,(typeof SFX!=='undefined'&&SFX['res_'+el])||0);}catch(e){return 0;}};
+const bnCard=id=>{try{return typeof bcK==='function'?bcK(id):0;}catch(e){return 0;}};
+function bnOne(d,raw){let x=Math.max(1,Math.round(raw));const wool=bnCard('woolhorn');if(wool&&S&&x*HP_K>S.maxhp*.15)x=Math.max(1,Math.round(x*(1-.3*Math.min(1.5,wool))));
+  x=Math.max(1,Math.round(x*HP_K));const res=bnRes(d);if(res)x=Math.max(1,Math.round(x*(1-res/100)));const cut=(S&&S.dmgred)||0;if(cut)x=Math.max(1,Math.round(x*(1-cut/100)));return x;}
+function bnHit(d,k,lo,hi){return [bnOne(d,d.atk*k*lo-S.def*.6),bnOne(d,d.atk*k*hi-S.def*.6)];}
+// what else stands between a hit and your HP right now, with its exact numbers
+function bnProtect(d,T){const L=[],K=bnCard,row=(a,b)=>L.push(`<div><span>${a}</span><span>${b}</span></div>`);
+  const res=bnRes(d);row(T(`Your ${(d.el||'neutral')} resistance`,`ต้านธาตุ ${(d.el||'neutral')}`),`${res}%`);
+  if(K('hornback'))row(T('Standing still 1 s+ (Hornback card)','ยืนนิ่ง 1 วิขึ้นไป (การ์ด Hornback)'),`−${Math.round(12*K('hornback'))}%`);
+  if(K('paleregent'))row(T(`Within ${100+(d.size|0)} px of it (Pale Regent card)`,`อยู่ใกล้ในระยะ ${100+(d.size|0)} (การ์ด Pale Regent)`),`−${Math.round(10*K('paleregent'))}%`);
+  if(K('woolhorn'))row(T(`Hits over 15% of your max HP (Woolhorn card, counted above)`,`ดาเมจเกิน 15% ของ HP สูงสุด (การ์ด Woolhorn รวมแล้ว)`),`−${Math.round(30*Math.min(1.5,K('woolhorn')))}%`);
+  if(K('hopperchief'))row(T('Hop clear (Hopper Chief card)','กระโดดหลบ (การ์ด Hopper Chief)'),`${Math.round(10*K('hopperchief'))}% · ${T('once per 4 s','ทุก 4 วิ')}`);
+  if(K('scarabqueen'))row(T('Shell block (Scarab Queen card)','กระดองกัน (การ์ด Scarab Queen)'),`${T('1 hit every','1 ครั้งทุก')} ${Math.round(10/Math.min(1.5,K('scarabqueen'))*10)/10} s`);
+  if(K('fallenpaladin'))row(T('Last Oath: a killing blow leaves you at 1 HP (Fallen Paladin card)','คำสาบานสุดท้าย: เหลือ 1 HP (การ์ด Fallen Paladin)'),`${T('every','ทุก')} ${Math.round(120/Math.min(1.5,K('fallenpaladin')))} s`);
+  try{if(typeof rcHas==='function'){
+    if(rcHas('dunes',3))row(T('Mirage (Dunes set): dodge and stun it','ภาพลวง (ชุด Dunes): หลบและทำให้มึน'),'12%');
+    if(rcHas('ruins',3))row(T('Ward (Ruins set): blocks 1 hit','ผนึก (ชุด Ruins): กัน 1 ครั้ง'),T('every 15 s','ทุก 15 วิ'));
+    if(rcHas('quarry',3))row(T('Below 30% HP (Quarry set)','HP ต่ำกว่า 30% (ชุด Quarry)'),'−25%');
+    if(rcHas('frost',3))row(T('Rime Shield below 50% HP (Frost set)','โล่น้ำแข็งเมื่อ HP ต่ำกว่า 50% (ชุด Frost)'),`${fmt(Math.round(S.maxhp*.15))} HP · 8 s · ${T('every','ทุก')} 20 s`);}}catch(e){}
+  const ms=P.buffs&&P.buffs.manashield;if(ms&&ms.until>now&&ms.b&&ms.b.msh)row(T('Mana Shield: part of each hit taken from SP','มานาชิลด์: หักจาก SP'),`${ms.b.msh}%`);
+  const ag=P.buffs&&P.buffs.aegisprayer;if(ag&&ag.until>now&&ag.pool>0)row(T('Aegis left','เกราะที่เหลือ'),`${fmt(Math.round(ag.pool*HP_K))} HP · ${ag.hits} ${T('hits','ครั้ง')}`);
+  return L.join('');}
 const bnRange=([a,b])=>a===b?fmt(a):`${fmt(a)}–${fmt(b)}`;
 // the multipliers a skill passes to bsHurt, read from the skill itself so the window can never disagree with the fight
 function bnKs(fn){const out=[];try{const src=String(fn);let r;const re=/bsHurt\(m,([0-9.]+)\)/g;while((r=re.exec(src)))out.push(+r[1]);}catch(e){}return [...new Set(out)].sort((a,b)=>a-b);}
@@ -94,7 +118,7 @@ function bossNumbersHtml(d){if(!d||!S||!P)return '';const th=typeof LANG!=='unde
   const k=(d.lv|0)<BOSS_TOUGH.minLv?'low':d.mini?'mini':'boss',hc=mobHitChance(d),luck=Math.round(softCap(1+S.luk*.1,10,25)*10)/10;
   const lowRes=d.world?0:BOSS_TOUGH.critRes[k],cap=d.world?100:BOSS_TOUGH.critCap[k],floor=d.world?5:BOSS_TOUGH.hitFloor[k];
   const yourHit=clamp(80+S.hit-d.flee,5,100),crit=Math.round(mobCritChance(d,S.crit)*10)/10;
-  const row=(a,b)=>`<div><span>${a}</span><span>${b}</span></div>`;let h=`<h3>${T('Numbers against you','ตัวเลขที่ใช้กับคุณ')}</h3><div class="sub muted">${T(`Worked out with your DEF ${S.def} and damage cut ${S.dmgred||0}%: hit = shown ATK × multiplier × 0.9–1.1 − DEF × 1.8, then the cut.`,`คิดจาก DEF ${S.def} และลดดาเมจ ${S.dmgred||0}% ของคุณ: ดาเมจ = ATK ที่แสดง × ตัวคูณ × 0.9–1.1 − DEF × 1.8 แล้วหักส่วนที่ลด`)}</div><div class="dv">`;
+  const row=(a,b)=>`<div><span>${a}</span><span>${b}</span></div>`;let h=`<h3>${T('Numbers against you','ตัวเลขที่ใช้กับคุณ')}</h3><div class="sub muted">${T(`Worked out with your DEF ${S.def}, ${(d.el||'neutral')} resistance ${bnRes(d)}% and damage cut ${S.dmgred||0}%: hit = (shown ATK × multiplier × 0.9–1.1 − DEF × 1.8) × (1 − resistance) × (1 − cut).`,`คิดจาก DEF ${S.def} ต้านธาตุ ${bnRes(d)}% และลดดาเมจ ${S.dmgred||0}% ของคุณ: ดาเมจ = (ATK ที่แสดง × ตัวคูณ × 0.9–1.1 − DEF × 1.8) × (1 − ต้านธาตุ) × (1 − ลดดาเมจ)`)}</div><div class="dv">`;
   h+=row(T('Its blow (×1)','ตีปกติ (×1)'),bnRange(bnHit(d,1,.85,1.1)));
   h+=row(T('Blows land','โอกาสตีโดนคุณ'),`${hc}% (${T('floor','ขั้นต่ำ')} ${floor}%)`)+row(T('Lucky dodge first','หลบโชคดีก่อน'),`${luck}%`);
   h+=row(T('Time between blows','เวลาระหว่างการตี'),d.enrage?`1.3 s · ${T('enraged','คลั่ง')} 0.9 s`:'1.3 s');
@@ -104,6 +128,7 @@ function bossNumbersHtml(d){if(!d||!S||!P)return '';const th=typeof LANG!=='unde
   const sg=BOSS_SIG[d.id];if(sg)for(const q of bnKs(sg.run))h+=row(`${esc(th&&typeof thText==='function'?thText(sg.name):sg.name)} (×${q})`,bnRange(bnHit(d,q,.9,1.1)));
   const F=BJ_FAM[bjFamily(d)];if(F)for(const id of F.arts){const A=BJ_ARTS[id];if(!A)continue;const ks=bnKs(A.run);for(const q of ks)h+=row(`${esc(th&&typeof thText==='function'?thText(A.name):A.name)} (×${q})`,bnRange(bnHit(d,q,.9,1.1)));}
   const R=RAGE[bjFamily(d)];if(R&&d.enrage)h+=row(`${T('Enraged','คลั่ง')}: ${esc(th?R.th:R.name)} (×${R.k}, ${th?R.thn:R.n}${R.ail?', '+(th?R.thail:R.ail):''})`,`${bnRange(bnHit(d,R.k,.9,1.1))} ${T('each','ต่อครั้ง')}`);
+  h+=bnProtect(d,T);
   h+=row(T('Your hit chance','โอกาสโจมตีโดน'),`${yourHit}%`);
   h+=row(T('Your crit chance','โอกาสคริติคอล'),d.world?`${crit}%`:`${crit}% (${S.crit} − ${lowRes}, ${T('max','สูงสุด')} ${cap}%)`);
   h+=row(T('Your crit damage','ดาเมจคริติคอล'),`×${(1.5+(S.critdmg||0)/100).toFixed(2)} (${T('ignores its DEF','ไม่หัก DEF')})`);
