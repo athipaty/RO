@@ -4,14 +4,20 @@
               traded or sold); about 1 in 10 is a rare piece that no shop sells (boss relics, rare drops), and some come
               refined +1 to +3
    Sigil Box  a random monster sigil from the whole game; about 1 in 20 is a boss sigil
-   Where they come from: any monster now and then (Gear Box 0.4%, Sigil Box 0.25%), mini-bosses (15% / 10%), region
+   Where they come from: the Relic Mimic, the one monster that looks like a box (8% / 5%), and the Relic Rat that hoards coins
+   beside it (2% / 1%; since v2.3.437, before any
+   monster had 0.4% / 0.25%), mini-bosses (15% / 10%), region
    bosses (30% / 20%), world bosses (50% / 35%), and the daily gift (day 2: a Gear Box, day 5: a Sigil Box).
    tools/export-world.js runs the top of this file too, so the game server drops them. */
 ITEMS.gearbox={name:'Gear Box',type:'use',price:600,col:'#e8b04a',g:'▣',box:'gear',desc:'Open it for a random piece of gear of any level. About 1 in 10 is rare, and some come refined.'};
 ITEMS.sigilbox={name:'Sigil Box',type:'use',price:800,col:'#b48cff',g:'✦',box:'sigil',desc:'Open it for a random monster sigil. About 1 in 20 is a boss sigil.'};
-const BOX_DROP={plain:[.004,.0025],mini:[.15,.10],boss:[.30,.20],world:[.50,.35]};
+const BOX_DROP={mimic:[.08,.05],rat:[.02,.01],mini:[.15,.10],boss:[.30,.20],world:[.50,.35]};
+// (v2.3.437, user request) of the ordinary monsters only the ones that look like a box drop them: the Relic Mimic
+const BOX_MIMIC=new Set(['relicmimic']);
+// and the Relic Rat, which hoards coins in the same ruins (more of them about, so a smaller chance)
+const BOX_RAT=new Set(['relicrat']);
 for(const id in MOBS){const m=MOBS[id];if(!m||!Array.isArray(m.drops)||m._box)continue;m._box=1;
-  const r=m.world?BOX_DROP.world:m.boss?(m.mini?BOX_DROP.mini:BOX_DROP.boss):BOX_DROP.plain;m.drops.push(['gearbox',r[0]],['sigilbox',r[1]]);}
+  const r=m.world?BOX_DROP.world:m.boss?(m.mini?BOX_DROP.mini:BOX_DROP.boss):BOX_MIMIC.has(id)?BOX_DROP.mimic:BOX_RAT.has(id)?BOX_DROP.rat:null;if(r)m.drops.push(['gearbox',r[0]],['sigilbox',r[1]]);}
 
 if(typeof window!=='undefined'){
 const BOX_GEAR=['weapon','armor','head','shoes','accessory'];
