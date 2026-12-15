@@ -15,7 +15,7 @@ function liveFoe(t){return !!t&&!t.dead&&(mobs.includes(t)||(!!t.pvp&&typeof pvp
 function aoe(x,y,r,fn){for(const m of mobs)if(!m.dead&&Math.hypot(m.x-x,m.y-y)<=r+m.d.size)fn(m);}
 function shoot(from,to,kind,col,onHit,hostile){shots.push({x:from.x,y:from.y-10,to,kind,col,onHit,spd:kind==='arrow'?620:440,hostile});}
 function dealPhys(m,mult,o={}){
-  if(m.dead)return;const crit=Math.random()*100<S.crit+(o.critPlus||0);
+  if(m.dead)return;const crit=Math.random()*100<mobCritChance(m.d,S.crit+(o.critPlus||0));
   if(!o.sure&&!crit&&!(S.truestrike&&Math.random()*100<S.truestrike)){const hc=clamp(80+S.hit-m.d.flee-(ailOn('blind')?45:0),5,100);if(Math.random()*100>hc){floatT(m.x,m.y-m.d.size-8,'Miss','#aab4c4',13);sfx('miss');if(zoneHost())sendHit(m,0,0);else provoke(m);return;}}
   const em=elemMult(o.el,m.d.el);let dmg=S.atk*mult*rnd(.9,1.1);dmg=crit?dmg*(1.5+(S.critdmg||0)/100):dmg-m.d.def*.6*(1-(S.pierce||0)/100);dmg*=em*(typeof sizeRaceMult==='function'?sizeRaceMult(m,'phys'):1);
   if(em!==1)elemHint(m,em);if(o.ail&&Math.random()<o.ail[1])ailMob(m,o.ail[0],o.ail[2]);
@@ -77,6 +77,9 @@ function hurtPlayer(dmg,src){
    that line against bosses. */
 function mobHitChance(d){const B=typeof BOSS_TOUGH!=='undefined'&&BOSS_TOUGH.hitFloor,fl=B&&d&&d.boss&&!d.world?((d.lv|0)<BOSS_TOUGH.minLv?B.low:d.mini?B.mini:B.boss):5;
   return clamp(85+d.hit-S.flee,fl,95);}
+// (v2.3.427) your critical chance against a monster: bosses resist it and cap it (BOSS_TOUGH.critRes/critCap)
+function mobCritChance(d,c){const B=typeof BOSS_TOUGH!=='undefined'&&BOSS_TOUGH.critRes;if(!B||!d||!d.boss||d.world)return c;
+  const k=(d.lv|0)<BOSS_TOUGH.minLv?'low':d.mini?'mini':'boss';return Math.max(0,Math.min(BOSS_TOUGH.critCap[k],c-B[k]));}
 function mobAttack(m){
   if(Math.random()*100<softCap(1+S.luk*.1,10,25)){floatT(P.x,P.y-30,'Lucky!','#7fe08a',14);fx.push({k:'ring',x:P.x,y:P.y,r:26,col:'#9ff0a8',t0:now,dur:.3});return;}
   const hc=mobHitChance(m.d);

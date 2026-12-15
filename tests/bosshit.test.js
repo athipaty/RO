@@ -9,6 +9,13 @@ module.exports = async t => {
     t.ok(r.voltaris === 50 && r.mire === 50, `FLEE 505: the Lv 60+ mini-bosses Voltaris and the Mire Matriarch still land 50% of their blows (${r.voltaris}%, ${r.mire}%)`);
     t.ok(r.hopper === 45, `a low mini-boss lands 45% (${r.hopper}%)`);
     t.ok(r.plain === 5, `an ordinary monster still lands only 5% (${r.plain}%)`);
+    const c = await A.ev(() => { const k = Object.keys(MOBS), plain = MOBS[k.find(i => !MOBS[i].boss && MOBS[i].lv > 80)],
+      big = MOBS[k.find(i => MOBS[i].boss && !MOBS[i].mini && !MOBS[i].world && MOBS[i].lv >= 60)];
+      return { boss: mobCritChance(big, 109), mini: mobCritChance(MOBS.voltaris, 109), low: mobCritChance(MOBS.hopperchief, 109),
+        lowSmall: mobCritChance(MOBS.hopperchief, 30), plain: mobCritChance(plain, 109) }; });
+    t.ok(c.boss === 50 && c.mini === 55 && c.low === 60, `a 109% crit build crits a Lv 60+ boss 50%, a mini-boss 55%, a low boss 60% (${c.boss}, ${c.mini}, ${c.low})`);
+    t.ok(c.lowSmall === 15, `a 30% crit build loses 15 points on a low boss (${c.lowSmall}%)`);
+    t.ok(c.plain === 109, `ordinary monsters are still always critted (${c.plain}%)`);
     t.ok(!A.page.errors.length, 'no script errors ' + A.page.errors.join(' | '));
   } finally { await A.close(); }
 };
