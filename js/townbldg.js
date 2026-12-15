@@ -393,14 +393,15 @@ function tbWare(b){const G=tbWareGeo(b),{X0,Y0,X1,Y1,bx0,bx1,by0,byF,xc,H,RH,dk}
   // the building: brick with stone corners and a stone band at each floor
   tbBox(bx0,by0,bx1,byF,0,H,brick,brickR);
   const F=tbF(bx0,byF),R=tbR(bx1,byF),W=bx1-bx0,D=byF-by0;
-  for(const [S,L,col] of [[F,W,'#7a3a2a'],[R,D,'#6a3022']]){ctx.globalAlpha=.4;for(let h=6;h<H;h+=6)tbSeg(S(0,h),S(L,h),col,.8);for(let h=0;h<H;h+=6)for(let u=((h/6)%2)*7+3;u<L;u+=14)tbSeg(S(u,h),S(u,h+6),col,.8);ctx.globalAlpha=1;
+  for(const [S,L,col] of [[F,W,'#7a3a2a'],[R,D,'#6a3022']]){tbTex(S,0,0,L,H,'brick',L*3+7);tbTex(S,0,0,L,8,'stone',L+11);
     for(const h of [34,66])tbQuad(S,0,h,L,h+4,stone);for(let h=0;h<H;h+=12){tbQuad(S,0,h,h%24?6:10,h+10,stone);tbQuad(S,L-(h%24?6:10),h,L,h+10,stone);}}
+  tbIvy(R,D-10,0,H-8,81,14);tbIvy(R,8,0,40,82,8);
   // barred windows down the side
   for(const h of [44,76])for(const u of [D*.3,D*.7]){tbQuad(R,u-7,h,u+7,h+14,'#2e2a26');for(const k of [-3.5,0,3.5])tbSeg(R(u+k,h),R(u+k,h+14),'#5a5652',1.2);tbQuad(R,u-8,h-3,u+8,h,stone);}
   // the gable roof to the street, with a hoist beam out of the top
   {const e=6,rF=P(xc,byF+e,H+RH),rB=P(xc,by0-e,H+RH),eL=P(bx0-e,byF+e,H),eT=P(bx0-e,by0-e,H),eB=P(bx1+e,byF+e,H),eR=P(bx1+e,by0-e,H);
     poly([eL,eT,rB,rF],shade(roof,-20),TB_OL);poly([F(0,H),F(W,H),F(W/2,H+RH)],brick,TB_OL);poly([eB,eR,rB,rF],roof,shade(roof,-40));
-    ctx.globalAlpha=.35;for(let k=1;k<6;k++){const t=k/6;tbSeg(P(xc+(bx1+e-xc)*t,byF+e,H+RH*(1-t)),P(xc+(bx1+e-xc)*t,by0-e,H+RH*(1-t)),'#2a2420',1);}ctx.globalAlpha=1;
+    tbTexQ(eB,eR,rB,rF,'slate',83,byF-by0+2*e,Math.hypot(bx1+e-xc,RH));tbTexQ(eT,eL,rF,rB,'slate',84,byF-by0+2*e,Math.hypot(xc-bx0+e,RH));
     tbSeg(eL,rF,'#5a4a3a',3);tbSeg(eB,rF,'#5a4a3a',3);}
   // loft doors stacked up the front, the top pair swung open
   for(const [h0,h1,open] of [[40,62,false],[72,94,true]]){tbQuad(F,W/2-12,h0,W/2+12,h1,open?'#2a2420':wood);
@@ -412,12 +413,13 @@ function tbWare(b){const G=tbWareGeo(b),{X0,Y0,X1,Y1,bx0,bx1,by0,byF,xc,H,RH,dk}
   {const a=P(xc,byF,H+RH-12),z=P(xc,G.hook.y,H+RH-12);tbBox(xc-3,byF,xc+3,G.hook.y,H+RH-16,H+RH-10,wood,shade(wood,-20),shade(wood,15));
     tbSeg(P(xc,byF,H+RH-30),P(xc,byF+18,H+RH-14),wood,3);tbDisc(z.x,z.y+6,4,4,'#5a5652',TB_OL);}
   // the loading dock: a plank platform with steps, goods stacked on it
-  tbBox(bx0-8,byF,bx1+8,byF+dk,0,12,'#8a6040','#6a4628','#a87a50');ctx.globalAlpha=.4;for(let x=bx0;x<bx1+8;x+=9)tbSeg(P(x,byF,12),P(x,byF+dk,12),'#5a3a1c',1);ctx.globalAlpha=1;
+  tbBox(bx0-8,byF,bx1+8,byF+dk,0,12,'#8a6040','#6a4628','#a87a50');tbTexQ(P(bx0-8,byF+dk,12),P(bx1+8,byF+dk,12),P(bx1+8,byF,12),P(bx0-8,byF,12),'wood',85,bx1-bx0+16,dk);tbTex(tbF(bx0-8,byF+dk),0,0,bx1-bx0+16,12,'wood',86);
   for(let k=0;k<3;k++)tbBox(bx1+8,byF+4+k*0,bx1+14+k*6,byF+dk,0,12-k*4,'#8a6040','#6a4628','#a87a50');
   // the sliding door on its rail, a padlock, and the key sign over it
   {tbQuad(F,W/2-30,12,W/2+30,48,'#2a2420');tbSeg(F(W/2-36,50),F(W/2+40,50),'#3a3632',2.4);
     tbQuad(F,W/2-8,12,W/2+30,48,'#6a4a2a');for(let u=W/2-4;u<W/2+30;u+=6)tbSeg(F(u,12),F(u,48),'#4a3018',1);tbSeg(F(W/2-8,12),F(W/2+30,48),'#4a3018',1.6);
     const lk=F(W/2-6,28);c.fillStyle='#c8a050';c.fillRect(lk.x-3,lk.y-3,6,6);c.strokeStyle='#8a6a2a';c.lineWidth=1.4;c.beginPath();c.arc(lk.x,lk.y-3,2.4,Math.PI,0);c.stroke();
+    tbLantern(F(W/2-40,40));tbLantern(F(W/2+40,40));
     const s=F(W/2,58);c.fillStyle='#2e3a4a';c.strokeStyle=TB_OL;c.lineWidth=1.2;c.beginPath();c.roundRect(s.x-15,s.y-8,30,16,3);c.fill();c.stroke();
     c.strokeStyle='#e8c25a';c.lineWidth=2.4;c.beginPath();c.arc(s.x-6,s.y,4,0,7);c.stroke();tbSeg({x:s.x-2,y:s.y},{x:s.x+10,y:s.y},'#e8c25a',2.4);tbSeg({x:s.x+6,y:s.y},{x:s.x+6,y:s.y+4},'#e8c25a',2);tbSeg({x:s.x+9,y:s.y},{x:s.x+9,y:s.y+3},'#e8c25a',2);}
   // goods on the dock
@@ -446,21 +448,24 @@ function tbWay(b){const G=tbWayGeo(b),{X0,Y0,X1,Y1,sx0,sx1,sy0,syF,H,RH}=G,P=TB_
   // the stable: plank walls, a stone footing
   tbBox(sx0,sy0,sx1,syF,0,H,wood,woodR);
   const F=tbF(sx0,syF),R=tbR(sx1,syF),W=sx1-sx0,D=syF-sy0;
-  for(const [S,L,col] of [[F,W,'#6a4426'],[R,D,'#5a3a20']]){ctx.globalAlpha=.5;for(let h=8;h<H;h+=7)tbSeg(S(0,h),S(L,h),col,1);ctx.globalAlpha=1;tbQuad(S,0,0,L,6,'#8a8478');for(const u of [0,L])tbSeg(S(u,0),S(u,H),'#4a2e18',3);}
+  for(const [S,L,col] of [[F,W,'#6a4426'],[R,D,'#5a3a20']]){tbTex(S,0,0,L,H,'wood',L*5+3);tbQuad(S,0,0,L,7,'#8a8478');tbTex(S,0,0,L,7,'stone',L+9);for(const u of [0,L])tbSeg(S(u,0),S(u,H),'#4a2e18',3);}
   // two stall doors: the left one a half door with a horse looking out, the right one a big X-braced door
   {const u0=W*.24;tbQuad(F,u0-16,0,u0+16,36,'#2a1c12');tbQuad(F,u0-16,0,u0+16,18,'#7a4a2a');tbSeg(F(u0-16,0),F(u0+16,18),'#4a2e18',1.6);tbSeg(F(u0-16,18),F(u0+16,0),'#4a2e18',1.6);
     // hay inside
     const hy=F(u0+8,22);tbDisc(hy.x,hy.y,6,4,'#d8b850');}
   {const u1=W*.62;tbQuad(F,u1-20,0,u1+20,38,'#7a4a2a');tbSeg(F(u1,0),F(u1,38),'#4a2e18',1.6);for(const s of [-1,1]){tbSeg(F(u1+s*20,0),F(u1,38),'#4a2e18',1.4);tbSeg(F(u1,0),F(u1+s*20,38),'#4a2e18',1.4);}
-    tbQuad(F,u1-22,38,u1+22,42,'#4a2e18');}
+    tbQuad(F,u1-22,38,u1+22,42,'#4a2e18');tbLantern(F(u1+26,34));}
+  tbIvy(F,4,0,H-4,91,10);tbIvy(R,D-6,0,H-6,92,10);tbFlowerBox(R,D/2-10,D/2+10,20,93);
   // a round window on the side and a horseshoe over the big door
   {const p=R(D/2,30);tbDisc(p.x,p.y,6,8,'#e8c878',TB_OL);tbSeg({x:p.x,y:p.y-8},{x:p.x,y:p.y+8},'#4a2e18',1);
     const hs=F(W*.62,44);c.strokeStyle='#c8ccd4';c.lineWidth=2.4;c.beginPath();c.arc(hs.x,hs.y,4,Math.PI*.85,Math.PI*2.15);c.stroke();}
   // the hip roof with a cupola and a weathervane
   {const e=10,yc=(sy0+syF)/2,hh=D/2,eT=P(sx0-e,sy0-e,H),eR=P(sx1+e,sy0-e,H),eB=P(sx1+e,syF+e,H),eL=P(sx0-e,syF+e,H),r1=P(sx0+hh,yc,H+RH),r2=P(sx1-hh,yc,H+RH);
     poly([eT,eR,r2,r1],shade(roof,-40));poly([eL,eT,r1],shade(roof,-25),shade(roof,-55));poly([eR,eB,r2],shade(roof,-12),shade(roof,-55));poly([eB,eL,r1,r2],roof,shade(roof,-55));
-    ctx.globalAlpha=.3;for(let k=1;k<5;k++){const t=k/5;tbSeg(P(sx0-e+(hh+e)*t,syF+e-(syF+e-yc)*t,H+RH*t),P(sx1+e-(hh+e)*t,syF+e-(syF+e-yc)*t,H+RH*t),shade(roof,-60),1);}ctx.globalAlpha=1;
-    const cx=(sx0+sx1)/2;tbBox(cx-10,yc-10,cx+10,yc+10,H+RH-4,H+RH+16,'#f0e6d0','#d0c4a8');tbQuad(tbF(cx-10,yc+10),5,H+RH+2,15,H+RH+12,'#2a2420',null);
+    const sl=Math.hypot(syF+e-yc,RH),clipT=(pts,f)=>{c.save();c.beginPath();c.moveTo(pts[0].x,pts[0].y);for(const q of pts)c.lineTo(q.x,q.y);c.closePath();c.clip();f();c.restore();};
+    clipT([eL,eB,r2,r1],()=>tbTexQ(eL,eB,P(sx1+e,yc,H+RH),P(sx0-e,yc,H+RH),'tiles',94,W+2*e,sl));
+    clipT([eR,eB,r2],()=>tbTexQ(eB,eR,P(sx1-hh,sy0-e,H+RH),P(sx1-hh,syF+e,H+RH),'tiles',95,D+2*e,Math.hypot(hh+e,RH)));
+        const cx=(sx0+sx1)/2;tbBox(cx-10,yc-10,cx+10,yc+10,H+RH-4,H+RH+16,'#f0e6d0','#d0c4a8');tbQuad(tbF(cx-10,yc+10),5,H+RH+2,15,H+RH+12,'#2a2420',null);
     const ap=P(cx,yc,H+RH+34);poly([P(cx-13,yc+13,H+RH+16),P(cx+13,yc+13,H+RH+16),ap],roof,TB_OL);poly([P(cx+13,yc+13,H+RH+16),P(cx+13,yc-13,H+RH+16),ap],shade(roof,-25),TB_OL);
     tbSeg(ap,{x:ap.x,y:ap.y-16},'#2a2420',1.4);}
   // the water trough by the stable
