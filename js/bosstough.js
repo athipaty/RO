@@ -23,9 +23,12 @@
 /* (v2.3.427, user request) and critical hits stop landing every time: against a boss your critical chance loses 15 points
    (20 for Lv 60+ mini-bosses, 25 for Lv 60+ bosses) and is capped at 60% (55%, 50%). A 109% crit build now crits a Lv 60+
    boss half the time; ordinary monsters are unchanged (js/combat.js mobCritChance). */
-const BOSS_TOUGH={minLv:60,low:{hp:6,atk:1.6},boss:{hp:8,atk:1.9},mini:{hp:5,atk:1.6},exp:2,drop:1.4,enrage:.6,respawnMin:300,hitFloor:{low:45,mini:50,boss:55},critRes:{low:15,mini:20,boss:25},critCap:{low:60,mini:55,boss:50}};
+/* (v2.3.428, user choice after a fight test) the starter bosses below Lv 30 (Hopper Chief, Lupe Alpha, the Bramblewarden...)
+   go back to 3x HP and 1.3x hits: at 6x a new player at the boss's level could not win alone at all (a Lv 12 Warden got the
+   Hopper Chief to 93% and died). From Lv 30 up everything above stays as it was. */
+const BOSS_TOUGH={minLv:60,starterLv:30,starter:{hp:3,atk:1.3},low:{hp:6,atk:1.6},boss:{hp:8,atk:1.9},mini:{hp:5,atk:1.6},exp:2,drop:1.4,enrage:.6,respawnMin:300,hitFloor:{low:45,mini:50,boss:55},critRes:{low:15,mini:20,boss:25},critCap:{low:60,mini:55,boss:50}};
 for(const id in MOBS){const m=MOBS[id];if(!m||!m.boss||m.world||m._tough)continue;m._tough=1;
-  const k=(m.lv|0)<BOSS_TOUGH.minLv?BOSS_TOUGH.low:m.mini?BOSS_TOUGH.mini:BOSS_TOUGH.boss;
+  const k=(m.lv|0)<BOSS_TOUGH.starterLv?BOSS_TOUGH.starter:(m.lv|0)<BOSS_TOUGH.minLv?BOSS_TOUGH.low:m.mini?BOSS_TOUGH.mini:BOSS_TOUGH.boss;
   m.hp=Math.round(m.hp*k.hp);m.atk=Math.round(m.atk*k.atk);
   m.respawn=Math.max(BOSS_TOUGH.respawnMin,(m.respawn||0)*2); // (v2.3.379) back twice as slowly, never under 5 minutes
   m.exp=Math.round((m.exp||0)*BOSS_TOUGH.exp);m.jexp=Math.round((m.jexp||0)*BOSS_TOUGH.exp);

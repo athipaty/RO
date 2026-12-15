@@ -22,7 +22,7 @@ module.exports = async t => {
       return out; });
     t.ok(r.pale.enrage === .6 && !r.pale.mini && r.pale.hp === 640000, `a Lv 60+ boss: 8x HP (Pale Regent ${r.pale.hp}), enrages below 60%`);
     t.ok(r.hollow.mini && r.hollow.hp === 500000 && r.hollow.enrage === .6, `a Lv 60+ mini-boss: 5x HP (Hollow King ${r.hollow.hp})`);
-    t.ok(r.hopper.enrage === .6 && r.hopper.hp === 18600 && r.antler.enrage === .6 && r.antler.hp === 108000, `bosses below Lv 60 too: 6x HP and the enrage (Hopper Chief ${r.hopper.hp}, Antler King ${r.antler.hp})`);
+    t.ok(r.hopper.enrage === .6 && r.hopper.hp === 9300 && r.antler.enrage === .6 && r.antler.hp === 108000, `bosses below Lv 60 too: 6x HP and the enrage (Antler King ${r.antler.hp}); starter bosses below Lv 30 3x (Hopper Chief ${r.hopper.hp})`);
     t.ok(!r.rime.enrage && r.rime.hp === 600000, 'world bosses are left as they were');
     t.ok(r.call && r.enraged && r.calm, 'below 60% HP it is enraged and calls ENRAGED! once; healed back up it calms down');
     t.ok(W.mobs.paleregent.hp === r.pale.hp && W.mobs.hollowking.enrage === .6 && W.mobs.paleregent.atk === r.pale.atk, 'the game server gets the same numbers (tools/embervale-world.json)');
