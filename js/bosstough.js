@@ -18,7 +18,9 @@
 /* (v2.3.421, user request: still easy to beat alone) every boss tougher again: below Lv 60 6x HP and 1.6x hits (were 4x,
    1.4x); Lv 60+ bosses 8x and 1.9x (were 6x, 1.6x); Lv 60+ mini-bosses 5x and 1.6x (were 4x, 1.4x); they enrage earlier,
    below 60% of their HP (was half); 2x EXP and job EXP (was 1.6x) and drops 1.4x as likely (was 1.3x) for the longer fight. */
-const BOSS_TOUGH={minLv:60,low:{hp:6,atk:1.6},boss:{hp:8,atk:1.9},mini:{hp:5,atk:1.6},exp:2,drop:1.4,enrage:.6,respawnMin:300};
+/* (v2.3.424) and their blows can no longer be dodged away: at least 55% of a Lv 60+ boss's swings land whatever your FLEE
+   (50% for Lv 60+ mini-bosses such as Voltaris and the Mire Matriarch, 45% below Lv 60); the floor used to be 5% (js/combat.js mobHitChance). */
+const BOSS_TOUGH={minLv:60,low:{hp:6,atk:1.6},boss:{hp:8,atk:1.9},mini:{hp:5,atk:1.6},exp:2,drop:1.4,enrage:.6,respawnMin:300,hitFloor:{low:45,mini:50,boss:55}};
 for(const id in MOBS){const m=MOBS[id];if(!m||!m.boss||m.world||m._tough)continue;m._tough=1;
   const k=(m.lv|0)<BOSS_TOUGH.minLv?BOSS_TOUGH.low:m.mini?BOSS_TOUGH.mini:BOSS_TOUGH.boss;
   m.hp=Math.round(m.hp*k.hp);m.atk=Math.round(m.atk*k.atk);

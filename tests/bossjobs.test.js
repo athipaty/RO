@@ -5,6 +5,8 @@ module.exports = async t => {
   const g = await player('Boss', newRoom(), { zone: 'meadow', server: 'http://127.0.0.1:9' });
   try {
     await wait(1000);
+    // (v2.3.424) bosses now land their blows through any FLEE: a harmless boss keeps the test hero alive while its moves are watched
+    await g.ev(() => { for (const m of mobs) if (m.d && m.d.boss) m.d = { ...m.d, atk: 1 }; });
     const r = await g.ev(async () => { const w = ms => new Promise(r => setTimeout(r, ms));
       const boss = mobs.find(m => m.d && m.d.boss) || null; if (!boss) return { boss: false };
       P.x = boss.x + 60; P.y = boss.y; const errs = []; const onErr = e => errs.push(String(e.message || e)); addEventListener('error', onErr);

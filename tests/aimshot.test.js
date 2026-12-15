@@ -44,6 +44,9 @@ module.exports = async t => {
     await drag(slot[1], 70, 0); const pierce = await st();
     t.ok(pierce.a > 0 && pierce.b > 0, `Piercing Shot goes through everyone in the line (${pierce.a} / ${pierce.b})`);
     // 4. drag out and back onto the button: cancelled, nothing cast
+    // (v2.3.424) a skill now ends with a short planted act (js/skillact.js), so the hero's normal attack on the monster the
+    // last shot hit can land a moment later: let it go and start this check from a clean count
+    await page.evaluate(() => { P.target = null; P.queued = null; P.path = []; }); for (let i = 0; i < 20 && await page.evaluate(() => !!P.meleeHit || shots.length > 0); i++) await wait(100); await wait(200); await st();
     { const [x, y] = slot[0]; await touch('touchStart', [[x, y, 1]]); await wait(60); for (const dx of [30, 60, 30, 5, 0]) { await touch('touchMove', [[x + dx, y, 1]]); await wait(50); }
       const red = await page.evaluate(() => document.getElementById('daStick').classList.contains('cancel')); await touch('touchEnd', [[x, y, 1]]); await wait(700);
       const c = await st(); const cd = await page.evaluate(() => !!AIM);

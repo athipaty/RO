@@ -71,9 +71,15 @@ function hurtPlayer(dmg,src){
   if(P.dead)return;if(S&&S.dmgred)dmg=Math.max(1,Math.round(dmg*(1-S.dmgred/100)));if(typeof manaShield==='function')dmg=manaShield(dmg);P.hp-=dmg;P.sitting=false;P.hurtT=now;interruptCast();if(P.ail&&P.ail.sleep)delete P.ail.sleep;fx.push({k:'spark',x:P.x,y:P.y-24,t0:now,dur:.22,r:rnd(0,6),col:'#ff8a7a'});sfx('hurt');hurtNum(P.x,P.y-30,dmg,false);
   if(P.hp<=0){P.hp=0;die(src);}
 }
+/* (v2.3.424, user request: bosses still easy alone) a high FLEE dodged almost every blow (FLEE 505 against a Lv 95 boss's
+   HIT 202: 5%, the floor), so no boss could hurt a dodge build however much HP it had. A boss's blows still land at
+   least BOSS_TOUGH.hitFloor of the time (js/bosstough.js): FLEE keeps paying off against everything else, and down to
+   that line against bosses. */
+function mobHitChance(d){const B=typeof BOSS_TOUGH!=='undefined'&&BOSS_TOUGH.hitFloor,fl=B&&d&&d.boss&&!d.world?((d.lv|0)<BOSS_TOUGH.minLv?B.low:d.mini?B.mini:B.boss):5;
+  return clamp(85+d.hit-S.flee,fl,95);}
 function mobAttack(m){
   if(Math.random()*100<softCap(1+S.luk*.1,10,25)){floatT(P.x,P.y-30,'Lucky!','#7fe08a',14);fx.push({k:'ring',x:P.x,y:P.y,r:26,col:'#9ff0a8',t0:now,dur:.3});return;}
-  const hc=clamp(85+m.d.hit-S.flee,5,95);
+  const hc=mobHitChance(m.d);
   if(Math.random()*100>hc){floatT(P.x,P.y-30,'Dodge','#9fd3ff',13);return;}
   hurtPlayer(Math.max(1,Math.round(m.d.atk*rnd(.85,1.1)-S.def*.6)),m.d.name);
   if(m.d.ail)tryAilment(m.d.ail);
@@ -293,6 +299,9 @@ function update(dt){if(BZONES.length)bossZoneTick();
   /* (v2.3.332, user request) a cast is a commitment: once it starts you stand still until it is done, whatever the stick,
      the keys or a tap say; only an interruption (a hit, a stun...) stops it */
   if(P.casting){kx=ky=0;P.path=[];}
+  /* (v2.3.424, user request) a skill is acted out with the feet planted (js/skillact.js): no walking until it is done; a
+     walk or chase that was under way waits and goes on after */
+  const acting=typeof actHold==='function'&&actHold();if(acting){kx=ky=0;}
   P.moving=false;
   /* (v1.49.6) walking with the stick (or WASD) keeps a target that is within reach, so you can press Attack with the
      other thumb and hit while you move. A target out of reach is dropped as before, so walking away never makes the
@@ -322,7 +331,7 @@ function update(dt){if(BZONES.length)bossZoneTick();
   // follow path
   if(P.casting)P.path=[]; // (v2.3.332) nothing walks you while a spell charges (auto-hunt, a queued chase...)
   if(P.path.length){P._goal=P.path[P.path.length-1];P._goalT=now;} // (v2.3.339) where this walk is headed: a portal only takes you when you meant to go there
-  if(P.path.length&&!held){const w=P.path[0];const dx=w.x-P.x,dy=w.y-P.y,d=Math.hypot(dx,dy),st=S.speed*dt;
+  if(P.path.length&&!held&&!acting){const w=P.path[0];const dx=w.x-P.x,dy=w.y-P.y,d=Math.hypot(dx,dy),st=S.speed*dt;
     // (v1.60.2) a blocked step (a bank's corner, a tree) no longer freezes you or drops the walk: after a moment the way
     // is worked out again from where you stand, toward the same place; only if that fails too do you stop
     const ok=d<=st?moveEnt(P,dx,dy,PR):moveEnt(P,dx/d*st,dy/d*st,PR);if(ok&&d<=st)P.path.shift();
