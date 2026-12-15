@@ -158,6 +158,24 @@ function ngQuill(hx,hy){ngBook(hx,hy+1,'#3a6a8a');const c=ctx;c.fillStyle='#f4ef
   ngLine('#8a8070',.6);c.beginPath();c.moveTo(hx+3,hy-1.6);c.quadraticCurveTo(hx+9,hy-10,hx+11.5,hy-17);c.stroke();}
 function ngPurse(hx,hy){const c=ctx;c.fillStyle='#8a5a32';ngLine(NG_OL,1.1);c.beginPath();c.moveTo(hx-4,hy);c.quadraticCurveTo(hx-6.5,hy+8,hx,hy+8.6);c.quadraticCurveTo(hx+6.5,hy+8,hx+4,hy);c.closePath();ngFs();
   ngLine('#e8c25a',1.2);c.beginPath();c.moveTo(hx-4,hy+1);c.lineTo(hx+4,hy+1);c.stroke();for(const [dx,dy] of [[-2,-1.4],[1.6,-2],[0,-3.2]]){c.fillStyle='#e8c25a';ngLine('#8a6a1a',.7);c.beginPath();c.ellipse(hx+dx,hy+dy,1.8,1.1,0,0,7);ngFs();}}
+// a thin circlet with a gem on the brow
+function ngCirclet(x,hy,gem){const c=ctx;ngLine(NG_OL,2.8);c.beginPath();c.ellipse(x,hy-1,13.3,12.6,0,Math.PI*1.1,Math.PI*1.9);c.stroke();ngLine('#e8c25a',1.6);c.beginPath();c.ellipse(x,hy-1,13.3,12.6,0,Math.PI*1.1,Math.PI*1.9);c.stroke();
+  c.fillStyle=gem;ngLine(NG_OL,1);c.beginPath();c.moveTo(x+1,hy-18);c.lineTo(x+4.2,hy-14);c.lineTo(x+1,hy-10.6);c.lineTo(x-2.2,hy-14);c.closePath();ngFs();c.fillStyle='rgba(255,255,255,.7)';c.beginPath();c.arc(x,hy-15,.9,0,7);c.fill();}
+// splashes of dye on an apron
+function ngDyeSpots(x,by){const c=ctx;for(const [dx,dy,col,r] of [[-3,-8,'#c83a8a',1.6],[2.5,-5,'#3a8ac8',1.3],[-1,0,'#e8c040',1.4],[3.5,2,'#5aa04a',1.1]]){c.fillStyle=col;c.beginPath();c.arc(x+dx,by+dy,r,0,7);c.fill();}}
+function ngCloth(hx,hy){const c=ctx;for(const [i,col] of [[0,'#c83a8a'],[1,'#7a4ac8'],[2,'#3a8ac8']]){c.fillStyle=col;ngLine(NG_OL,1);c.beginPath();c.moveTo(hx-3+i*2.6,hy-2);c.lineTo(hx+i*2.6,hy-2);
+    c.quadraticCurveTo(hx+2+i*2.6,hy+6,hx+i*2.6,hy+12-i);c.lineTo(hx-3+i*2.6,hy+11-i);c.quadraticCurveTo(hx-1+i*2.6,hy+5,hx-3+i*2.6,hy-2);c.closePath();ngFs();}
+  c.fillStyle='#7ac0e8';c.beginPath();c.ellipse(hx+5,hy+14.6,1.1,1.6,0,0,7);c.fill();}
+function ngBookStack(hx,hy){const c=ctx;for(const [i,col] of [[0,'#2a4a8a'],[1,'#8a2a2a'],[2,'#2a6a3a']]){c.fillStyle=col;ngLine(NG_OL,1);c.beginPath();c.roundRect(hx-6+(i%2)*1.5,hy+2-i*3.6,12,3.6,.8);ngFs();
+    c.fillStyle='#f4ecd8';c.fillRect(hx+4.6+(i%2)*1.5,hy+2.6-i*3.6,1.2,2.4);}}
+function ngFlask(hx,hy,col){const c=ctx,fx=hx+5,fy=hy+4;const gl=c.createRadialGradient(fx,fy,1,fx,fy,10);gl.addColorStop(0,col+'88');gl.addColorStop(1,col+'00');c.fillStyle=gl;c.beginPath();c.arc(fx,fy,10,0,7);c.fill();
+  c.fillStyle='rgba(220,240,255,.55)';ngLine(NG_OL,1.1);c.beginPath();c.moveTo(fx-1.6,fy-9);c.lineTo(fx+1.6,fy-9);c.lineTo(fx+1.6,fy-5);c.lineTo(fx+5.4,fy+3);c.quadraticCurveTo(fx,fy+5.6,fx-5.4,fy+3);c.lineTo(fx-1.6,fy-5);c.closePath();ngFs();
+  c.fillStyle=col;c.beginPath();c.moveTo(fx-3.6,fy-.6);c.lineTo(fx+3.6,fy-.6);c.lineTo(fx+5,fy+2.6);c.quadraticCurveTo(fx,fy+4.8,fx-5,fy+2.6);c.closePath();c.fill();
+  c.fillStyle='#8a5a32';c.fillRect(fx-1.8,fy-11,3.6,2.4);c.fillStyle='rgba(255,255,255,.8)';for(const [dx,dy] of [[1,-12.5],[-1,-15]]){c.beginPath();c.arc(fx+dx,fy+dy,.9,0,7);c.fill();}}
+function ngSigilDisc(hx,hy){const c=ctx,sx=hx+4,sy=hy+1;const gl=c.createRadialGradient(sx,sy,1,sx,sy,11);gl.addColorStop(0,'rgba(90,224,208,.55)');gl.addColorStop(1,'rgba(90,224,208,0)');c.fillStyle=gl;c.beginPath();c.arc(sx,sy,11,0,7);c.fill();
+  c.fillStyle='#4a4458';ngLine(NG_OL,1.1);c.beginPath();c.arc(sx,sy,5.6,0,7);ngFs();ngLine('#5ae0d0',1.2);c.beginPath();c.arc(sx,sy,3.6,0,7);c.stroke();c.beginPath();c.moveTo(sx,sy-3.6);c.lineTo(sx+3,sy+2);c.lineTo(sx-3,sy+2);c.closePath();c.stroke();}
+function ngCrystal(hx,hy){const c=ctx,cx2=hx+6,cy2=hy+1;const gl=c.createRadialGradient(cx2,cy2,1,cx2,cy2,12);gl.addColorStop(0,'rgba(200,150,255,.5)');gl.addColorStop(1,'rgba(200,150,255,0)');c.fillStyle=gl;c.beginPath();c.arc(cx2,cy2,12,0,7);c.fill();
+  c.fillStyle='#b070f0';ngLine('#4a1a7a',1.1);c.beginPath();c.moveTo(cx2,cy2-9);c.lineTo(cx2+4,cy2-1);c.lineTo(cx2,cy2+6);c.lineTo(cx2-4,cy2-1);c.closePath();ngFs();c.fillStyle='rgba(255,255,255,.55)';c.beginPath();c.moveTo(cx2,cy2-9);c.lineTo(cx2-4,cy2-1);c.lineTo(cx2,cy2-.4);c.closePath();c.fill();}
 /* ---- who wears what ----
    each entry: body(x,by,y,f,bk) under the head, head(x,hy,by,bk) over it, hand(hx,hy) in the near hand (redrawn over the grip) */
 const NPC_GARB={
@@ -178,6 +196,11 @@ const NPC_GARB={
   'Wren the Listener':{body:(x,by)=>ngShawl(x,by,'#6a8a5a'),head:(x,hy,by,bk)=>{if(!bk)ngSpecs(x,hy);},hand:ngQuill},
   'Herald Cassian':{body:(x,by)=>ngTabard(x,by,'#2a4a8a','#e8c25a','#e8c25a'),head:(x,hy)=>{ngBeret(x,hy,'#2a4a8a');const c=ctx;c.fillStyle='#e8c25a';ngLine(NG_OL,1);c.beginPath();c.moveTo(x-12,hy-12);c.quadraticCurveTo(x-24,hy-20,x-20,hy-28);c.quadraticCurveTo(x-16,hy-19,x-9,hy-13);c.closePath();ngFs();},hand:ngHorn},
   'Merchant Tavi':{body:(x,by)=>{ngSash(x,by,'#c8463a');ngWaistSash(x,by,'#e8c25a');},head:(x,hy)=>ngFez(x,hy,'#a8283a'),hand:ngPurse},
+  'Dyer Celestine':{body:(x,by)=>{ngApron(x,by,'#e8e0f0',true);ngDyeSpots(x,by);},head:(x,hy,by,bk)=>ngScarf(x,hy,'#7a4ac8',bk),hand:ngCloth},
+  'Librarian Oren':{body:(x,by,y,f,bk)=>ngMantle(x,by,'#3b5a7a','#c8b070',bk),head:(x,hy,by,bk)=>{if(!bk){ngSpecs(x,hy);ngTache(x,hy,'#c8c8c8');}},hand:ngBookStack},
+  'Alchemist Verena':{body:(x,by)=>{ngApron(x,by,'#e8e4d8',true);const c=ctx;c.fillStyle='#7ae07a';c.beginPath();c.arc(x+2,by-6,1.4,0,7);c.fill();},head:(x,hy)=>ngBand(x,hy,'#3a6a4a'),hand:(hx,hy)=>ngFlask(hx,hy,'#5ae07a')},
+  'Sigilwright Dorn':{body:(x,by)=>{ngApron(x,by,'#4a4458',true);ngSash(x,by,'#2e6e6a');},head:(x,hy)=>ngCap(x,hy,'#2e6e6a'),hand:ngSigilDisc},
+  'Awakener Liora':{body:(x,by,y,f,bk)=>ngMantle(x,by,'#e8e0f4','#a878e8',bk),head:(x,hy)=>ngCirclet(x,hy,'#b070f0'),hand:ngCrystal},
   'Tobin the Wayfarer':{body:(x,by,y,f,bk)=>{ngSash(x,by,'#8a5a32');ngMantle(x,by,'#5a6a3a','#c8a050',bk);},head:(x,hy)=>ngBrim(x,hy,'#7a5232','#3a2416','#c84a3a'),hand:(hx,hy)=>ngStaff(hx,hy,null,true)}};
 // draw the garb of the NPC being drawn (NG_CUR) over the body drawHuman just drew
 let NG_CUR=null;
