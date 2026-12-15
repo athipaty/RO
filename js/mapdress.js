@@ -1569,15 +1569,18 @@ function mdDressedCol(g,ax,ay,h,w,col,R){mdE(g,ax,ay,w+6,4,'rgba(0,0,0,.35)');
   for(let i=0;i<3;i++){g.beginPath();g.moveTo(ax-w*.3+i*w*.5,ay-h+2);g.lineTo(ax-w*.3+i*w*.5,ay-10);g.stroke();}
   mdPoly(g,[[ax-w-3,ay-h],[ax-w-3,ay-h-5],[ax+w+3,ay-h-5],[ax+w+3,ay-h]],mdShade(col,.65));mdPoly(g,[[ax-w-3,ay-h-5],[ax+w+3,ay-h-5],[ax+w+1,ay-h-8],[ax-w-1,ay-h-8]],mdShade(col,1.2));
   for(let i=0;i<3;i++)mdE(g,ax-w+R()*w*2,ay-10-R()*(h-20),1.6,1,'rgba(90,110,70,.55)');}
-MD_PIC.keepcolumn=[40,96,20,88,(g,ax,ay,R,v)=>{mdDressedCol(g,ax,ay,74+v*4,8,['#6a6672','#726e7a','#646070'][v%3],R);
-  if(v===2){g.strokeStyle='rgba(20,18,24,.6)';g.lineWidth=.8;g.beginPath();g.moveTo(ax-4,ay-60);g.lineTo(ax+1,ay-50);g.lineTo(ax-2,ay-42);g.stroke();}}];
-MD_PIC.bannercol=[44,96,22,88,(g,ax,ay,R,v)=>{mdDressedCol(g,ax,ay,76,8,'#6a6672',R);
+MD_PIC.keepcolumn=[56,100,28,92,(g,ax,ay,R,v)=>{const col=['#7a7682','#827e8a','#726e7c'][v%3];mdDressedCol(g,ax,ay,74+v*3,13,col,R);
+  // iron bands round the shaft, and on some a wall sconce with a small flame, or a crack with moss
+  for(const y of [ay-24,ay-58]){g.fillStyle='#2e2a30';g.fillRect(ax-13.5,y,27,3);g.fillStyle='#5a5660';g.fillRect(ax-13.5,y,27,1);for(let k=0;k<4;k++)mdC(g,ax-9+k*6,y+1.5,.8,'#8a8690');}
+  if(v===0){const y=ay-44;g.fillStyle='#2e2a30';g.fillRect(ax+11,y,6,2);g.fillRect(ax+15,y-6,2,8);mdGlowDot(g,ax+16,y-10,14,'rgba(255,160,60,.4)');g.fillStyle='#ff9a2a';g.beginPath();g.moveTo(ax+13.6,y-6);g.quadraticCurveTo(ax+15,y-12,ax+16,y-15);g.quadraticCurveTo(ax+17.4,y-11,ax+18.4,y-6);g.fill();mdE(g,ax+16,y-8,1.2,2,'#fff0b0');}
+  if(v===2){g.strokeStyle='rgba(20,18,24,.7)';g.lineWidth=1;g.beginPath();g.moveTo(ax-5,ay-70);g.lineTo(ax+1,ay-62);g.lineTo(ax-3,ay-50);g.lineTo(ax+2,ay-40);g.stroke();mdE(g,ax-6,ay-12,4,2.4,'#4a6a3a');mdE(g,ax-4,ay-14,2.4,1.4,'#6a8a4a');}}];
+MD_PIC.bannercol=[48,100,24,92,(g,ax,ay,R,v)=>{mdDressedCol(g,ax,ay,76,10,'#76727e',R);
   // a guild banner hung from the capital: red and gold, or blue and silver
   const c=[['#a8302a','#e8c050'],['#2a4a9a','#d8d8e0'],['#3a6a3a','#e8c050']][v%3];g.fillStyle='#3a2a1e';g.fillRect(ax-10,ay-78,20,2);
   g.fillStyle=c[0];g.beginPath();g.moveTo(ax-9,ay-76);g.lineTo(ax+9,ay-76);g.lineTo(ax+9,ay-34);g.lineTo(ax,ay-40);g.lineTo(ax-9,ay-34);g.closePath();g.fill();
   g.fillStyle='rgba(0,0,0,.2)';g.fillRect(ax+3,ay-76,6,40);g.strokeStyle=c[1];g.lineWidth=1.2;g.strokeRect(ax-7,ay-73,14,1);
   g.fillStyle=c[1];g.beginPath();g.moveTo(ax,ay-66);g.lineTo(ax+5,ay-58);g.lineTo(ax,ay-50);g.lineTo(ax-5,ay-58);g.closePath();g.fill();mdC(g,ax,ay-58,1.8,c[0]);},.01];
-MD_PIC.brazierpost=[44,90,22,82,(g,ax,ay,R,v)=>{mdDressedCol(g,ax,ay,44,7,'#6a6672',R);
+MD_PIC.brazierpost=[48,90,24,82,(g,ax,ay,R,v)=>{mdDressedCol(g,ax,ay,44,9,'#76727e',R);
   // an iron fire bowl on top
   const y=ay-52;mdGlowDot(g,ax,y-10,30,'rgba(255,150,60,.35)');g.fillStyle='#2a2626';g.beginPath();g.moveTo(ax-12,y);g.quadraticCurveTo(ax,y+10,ax+12,y);g.closePath();g.fill();mdE(g,ax,y,12,3,'#3a3434');
   for(let i=0;i<5;i++){const x=ax-8+i*4,h=8+R()*10;g.fillStyle=i%2?'#ff8a2a':'#ffb040';g.beginPath();g.moveTo(x-3,y);g.quadraticCurveTo(x-2,y-h*.6,x,y-h);g.quadraticCurveTo(x+2,y-h*.6,x+3,y);g.fill();}mdE(g,ax,y-3,5,2.4,'#fff0b0');}];
