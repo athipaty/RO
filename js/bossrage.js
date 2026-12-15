@@ -82,3 +82,22 @@ if(typeof refreshPanel==='function'){const _rpRG=refreshPanel;refreshPanel=funct
   const box=panel.querySelector('.bjob')||panel.querySelector('.bsig');if(box)box.appendChild(div);else panel.appendChild(div);};}
 if(typeof TH!=='undefined')for(const k in RAGE)if(!TH[RAGE[k].name])TH[RAGE[k].name]=RAGE[k].th;
 
+
+/* ---- (v2.3.433, user request) summons: an enraged boss calls monsters of its region to its side, when it enrages and
+   again at 30% HP: fallen ones rise beside it, then the nearest that are not fighting rush to it (2 below Lv 30, 3 below
+   Lv 60, 4 from Lv 60). Online the game server does it (event 'u', center-kitchen-backend sim.js); alone, the game. ---- */
+function bossSummonFx(m,n){if(!m||!m.d)return;const th=typeof LANG!=='undefined'&&LANG==='th';
+  fx.push({k:'ring',x:m.x,y:m.y,r:(m.d.size||20)+90,col:'#ff5a3a',t0:now,dur:.7});fx.push({k:'ring',x:m.x,y:m.y,r:(m.d.size||20)+50,col:'#ffcf5a',t0:now+.1,dur:.6});
+  floatT(m.x,m.y-m.d.size-30,th?'เรียกสมุน!':'Summons!','#ff7a5a',15);
+  if(P&&dist(m,P)<800){addLog(th?`${m.d.name} เรียกสมุน ${n} ตัวมาช่วย!`:`${m.d.name} summons ${n} of its minions!`,'l-bad');sfx('rare');}}
+function bossSummon(m,n){const pool=mobs.filter(o=>o!==m&&o.d&&!o.d.boss&&!o.d.world&&!o.lead&&!o.world);
+  const dead=pool.filter(o=>o.dead),idle=pool.filter(o=>!o.dead&&o.state!=='chase').sort((a,b)=>dist(a,m)-dist(b,m));let c=0;
+  for(const o of [...dead,...idle]){if(c>=n)break;if(o.dead)spawnMob(o.d.id,o);
+    for(let k=0;k<12;k++){const a=Math.random()*6.28,r=(m.d.size||20)+rnd(40,90),x=m.x+Math.cos(a)*r,y=m.y+Math.sin(a)*r;if(canStand(x,y,Math.min((o.d.size||12)*.6,11))){o.x=o.sx=x;o.y=o.sy=y;break;}}
+    o.state='chase';o.aggroed=true;o.path=null;c++;}
+  if(c){bossSummonFx(m,c);netEvent('u',m,null,{n:c});}return c;}
+if(typeof updateMob==='function'){const _umRG=updateMob;updateMob=function(m){
+  try{const d=m&&m.d;if(d&&!m.dead&&d.boss&&!m.world&&!d.world&&d.enrage){if(m.sum&&m.hp>=d.hp*.99)m.sum=0;
+    if((m.sum||0)<2&&m.hp<d.hp*(m.sum?.3:d.enrage)){m.sum=(m.sum||0)+1;bossSummon(m,d.lv<30?2:d.lv<60?3:4);}}}catch(e){}
+  return _umRG.apply(this,arguments);};}
+{const _mseRG=mobSkillEvent;mobSkillEvent=function(m,e){if(e&&e.k==='u'){bossSummonFx(m,Math.max(1,Math.min(9,fin(e.n)||1)));return;}return _mseRG.apply(this,arguments);};}
