@@ -1339,6 +1339,127 @@ MD_LOOK.barrow={
   props:[['candles',3],['bonepile',3],['burialurn',2],['barrowweb',2],['tombstone',1]],density:.02,
   swap(o,r){if(o.kind==='rock'||o.kind==='crag'||o.kind==='pillar')return r<.5?'barrowstone':r<.8?'slabstack':'tombstone';}};
 
+/* ---- Cinderpeak Caldera: a live crater: glassy obsidian spires, cracked magma boulders, ropey cooled flows, fumaroles and sulfur ---- */
+function mdGlowCrack(g,x,y,n,R,len){let px=x,py=y;g.lineCap='round';const pts=[[px,py]];for(let i=0;i<n;i++){px+=(R()-.5)*len;py+=(R()-.2)*len*.6;pts.push([px,py]);}
+  for(const [w,c] of [[3.4,'rgba(255,90,20,.35)'],[1.6,'#ff7a1a'],[.6,'#ffe08a']]){g.strokeStyle=c;g.lineWidth=w;g.beginPath();pts.forEach(([a,b],k)=>k?g.lineTo(a,b):g.moveTo(a,b));g.stroke();}}
+MD_PIC.obsidianspire=[64,116,32,106,(g,ax,ay,R,v)=>{mdE(g,ax,ay,22,6,'rgba(0,0,0,.4)');mdGlowDot(g,ax,ay-4,26,'rgba(255,100,30,.22)');
+  // shards of black volcanic glass, sharp edged, with a glassy blue-violet sheen and magma glowing in the seams
+  const set=v===1?[[-10,62,9,-.14],[9,84,10,.05],[20,40,6,.42]]:[[-8,88,10,-.06],[11,58,8,.2],[-20,40,6,-.45],[18,30,5,.6]];
+  for(const [dx,h,w,a] of set){g.save();g.translate(ax+dx,ay-2);g.rotate(a);const hh=h*(.92+R()*.16);
+    mdPoly(g,[[-w,0],[-w*.8,-hh*.7],[-w*.15,-hh],[w*.3,-hh*.84],[w,0]],'#16121a');mdPoly(g,[[-w,0],[-w*.8,-hh*.7],[-w*.15,-hh],[-w*.1,0]],'#2a2432');
+    mdPoly(g,[[-w*.7,-hh*.2],[-w*.62,-hh*.62],[-w*.3,-hh*.8],[-w*.4,-hh*.3]],'rgba(120,110,170,.45)');g.fillStyle='rgba(220,220,255,.7)';g.fillRect(-w*.55,-hh*.6,1,hh*.26);
+    g.restore();}
+  mdGlowCrack(g,ax-2,ay-8,3,R,6);mdGlowCrack(g,ax+8,ay-26,2,R,5);
+  for(let i=0;i<8;i++)mdE(g,ax+(R()-.5)*48,ay+(R()-.3)*3,2+R()*2.4,1+R(),R()<.5?'#1a161c':'#3a3036');}];
+MD_PIC.magmarock=[64,54,32,46,(g,ax,ay,R,v)=>{mdE(g,ax,ay,24,6,'rgba(0,0,0,.4)');mdGlowDot(g,ax,ay-8,24,'rgba(255,110,30,.25)');
+  mdBoulder(g,ax,ay,23,22-v*3,['#3a3034','#342a2e','#423638'][v%3],R,{lichen:0,cracks:0});
+  // glowing cracks run through it like a crust over molten rock
+  mdGlowCrack(g,ax-12,ay-16+v*2,4,R,7);mdGlowCrack(g,ax+4,ay-8,3,R,6);
+  for(let i=0;i<5;i++)mdC(g,ax+(R()-.5)*36,ay-4-R()*14,.8,'#ffb050');}];
+MD_PIC.ropeflow=[72,36,36,30,(g,ax,ay,R,v)=>{mdE(g,ax,ay,30,6,'rgba(0,0,0,.35)');
+  // a tongue of cooled ropey lava, its folds still faintly warm
+  g.fillStyle='#2a2226';g.beginPath();g.moveTo(ax-30,ay);g.quadraticCurveTo(ax-26,ay-14,ax-4,ay-14);g.quadraticCurveTo(ax+24,ay-14,ax+30,ay-2);g.closePath();g.fill();
+  for(let i=0;i<7;i++){const x=ax-22+i*7;g.strokeStyle='#4a3e42';g.lineWidth=1.6;g.beginPath();g.arc(x,ay-4,5+R()*2,Math.PI*1.1,Math.PI*1.9);g.stroke();g.strokeStyle='rgba(255,120,40,.35)';g.lineWidth=.8;g.beginPath();g.arc(x,ay-3,4,Math.PI*1.15,Math.PI*1.85);g.stroke();}
+  mdGlowCrack(g,ax+14,ay-4,2,R,5);}];
+MD_PIC.sulfurvent=[54,72,27,64,(g,ax,ay,R,v)=>{mdE(g,ax,ay,20,5,'rgba(0,0,0,.35)');
+  // a vent ringed with yellow sulfur crystals, breathing out steam
+  g.fillStyle='#4a3e3a';g.beginPath();g.moveTo(ax-18,ay);g.quadraticCurveTo(ax-10,ay-16,ax-5,ay-16);g.lineTo(ax+5,ay-16);g.quadraticCurveTo(ax+10,ay-16,ax+18,ay);g.closePath();g.fill();
+  mdE(g,ax,ay-16,6,2.2,'#1a1214');mdGlowDot(g,ax,ay-16,8,'rgba(255,120,40,.4)');
+  for(let i=0;i<14;i++){const a=R()*3.14,r=6+R()*10;mdC(g,ax+Math.cos(a)*r*(R()<.5?-1:1),ay-14+Math.sin(a)*3+R()*12,1+R()*1.4,['#e8d040','#f0e070','#c8b030'][i%3]);}
+  for(let i=0;i<5;i++){const y=ay-24-i*8,x=ax+Math.sin(i*1.3)*4+i;mdC(g,x,y,5+i*1.6,'rgba(230,226,220,'+(.4-i*.06)+')');}}];
+MD_PIC.obsidianshards=[52,30,26,26,(g,ax,ay,R,v)=>{mdE(g,ax,ay,20,4,'rgba(0,0,0,.35)');
+  for(let i=0;i<6;i++){const x=ax+(R()-.5)*34,y=ay-1,h=5+R()*9,w=2+R()*2,a=(R()-.5)*.9;g.save();g.translate(x,y);g.rotate(a);mdPoly(g,[[-w,0],[0,-h],[w,0]],'#18141c');mdPoly(g,[[-w,0],[0,-h],[0,0]],'#3a344a');g.fillStyle='rgba(220,220,255,.6)';g.fillRect(-w*.5,-h*.6,.8,h*.3);g.restore();}
+  mdGlowCrack(g,ax-10,ay,2,R,5);}];
+MD_PIC.emberbloom=[40,34,20,30,(g,ax,ay,R,v)=>{mdGlowDot(g,ax,ay-10,18,'rgba(255,140,40,.35)');
+  // a hardy fire flower that only grows on warm ash
+  for(let i=0;i<6;i++){const a=-Math.PI/2+(i-2.5)*.4;g.strokeStyle='#3a2a22';g.lineWidth=1.4;g.beginPath();g.moveTo(ax,ay);g.quadraticCurveTo(ax+Math.cos(a)*6,ay-4,ax+Math.cos(a)*11,ay+Math.sin(a)*8);g.stroke();}
+  for(let i=0;i<3;i++){const x=ax-7+i*7,y=ay-12-R()*8;g.strokeStyle='#4a3a2a';g.lineWidth=1;g.beginPath();g.moveTo(x,ay);g.lineTo(x,y);g.stroke();
+    for(let p=0;p<5;p++){const a=p/5*6.283-1.57;g.fillStyle=p%2?'#ff9a2a':'#ff5a1a';g.beginPath();g.moveTo(x,y);g.quadraticCurveTo(x+Math.cos(a-.4)*4,y+Math.sin(a-.4)*4,x+Math.cos(a)*5,y+Math.sin(a)*5);g.quadraticCurveTo(x+Math.cos(a+.4)*4,y+Math.sin(a+.4)*4,x,y);g.fill();}mdC(g,x,y,1.4,'#ffe080');}}];
+MD_PIC.charredbones=[76,40,38,32,(g,ax,ay,R,v)=>{mdE(g,ax,ay,28,5,'rgba(0,0,0,.35)');
+  // the scorched ribs and skull of a great beast that strayed too close to the lava
+  for(let i=0;i<5;i++){const x=ax-16+i*7;g.strokeStyle='#3a3230';g.lineWidth=2.8;g.beginPath();g.moveTo(x,ay-1);g.quadraticCurveTo(x-3,ay-16+i,x+5,ay-20+i*1.4);g.stroke();g.strokeStyle='#6a5a52';g.lineWidth=1;g.beginPath();g.moveTo(x-.6,ay-2);g.quadraticCurveTo(x-3.6,ay-16+i,x+4,ay-20+i*1.4);g.stroke();}
+  g.strokeStyle='#3a3230';g.lineWidth=3;g.beginPath();g.moveTo(ax-20,ay-4);g.lineTo(ax+18,ay-6);g.stroke();
+  mdE(g,ax+24,ay-6,8,5,'#4a3e3a');mdE(g,ax+28,ay-4,5,3,'#3a302c');mdC(g,ax+22,ay-7,1.6,'#120e10');g.strokeStyle='#5a4a42';g.lineWidth=2;g.beginPath();g.moveTo(ax+20,ay-10);g.quadraticCurveTo(ax+18,ay-18,ax+24,ay-22);g.stroke();
+  for(let i=0;i<4;i++)mdC(g,ax+(R()-.5)*44,ay-2-R()*4,.9,'#ff8a2a');}];
+MD_LOOK.caldera={
+  ground(g,z,f){const {W,H,T,R,at}=f;
+    for(let i=0;i<W*H/22;i++){const x=R()*W*T,y=R()*H*T,r=50+R()*100,k=R(),gr=g.createRadialGradient(x,y,0,x,y,r);gr.addColorStop(0,k<.5?'rgba(10,6,8,.24)':k<.8?'rgba(140,60,30,.13)':'rgba(170,160,150,.1)');gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.fillRect(x-r,y-r,r*2,r*2);}
+    // ropey folds of old cooled flows
+    for(let i=0;i<W*H/14;i++){const cx=1+Math.floor(R()*(W-2)),cy=1+Math.floor(R()*(H-2));if(at(cx,cy)!==0)continue;const x0=(cx+R())*T,y0=(cy+R())*T,n=3+Math.floor(R()*4);
+      for(let k=0;k<n;k++){const x=x0+k*5,y=y0+(R()-.5)*2;g.strokeStyle='rgba(20,14,16,.55)';g.lineWidth=1.4;g.beginPath();g.arc(x,y,4+R()*2,Math.PI*1.1,Math.PI*1.9);g.stroke();g.strokeStyle='rgba(110,96,96,.35)';g.lineWidth=.7;g.beginPath();g.arc(x,y-1,4,Math.PI*1.2,Math.PI*1.7);g.stroke();}}
+    // glowing cracks in the crust, brighter near the lava
+    for(let i=0;i<W*H/26;i++){const cx=1+Math.floor(R()*(W-2)),cy=1+Math.floor(R()*(H-2));if(at(cx,cy)!==0)continue;mdGlowCrack(g,(cx+R())*T,(cy+R())*T,2+Math.floor(R()*3),R,7);}
+    // yellow sulfur crusts
+    for(let i=0;i<W*H/50;i++){const cx=1+Math.floor(R()*(W-2)),cy=1+Math.floor(R()*(H-2));if(at(cx,cy)!==0)continue;const x=(cx+R())*T,y=(cy+R())*T,n=10+Math.floor(R()*14);
+      for(let k=0;k<n;k++){g.fillStyle=['rgba(220,200,60,.55)','rgba(240,220,110,.5)','rgba(190,170,50,.5)'][k%3];g.beginPath();g.arc(x+(R()-.5)*14,y+(R()-.5)*7,.8+R()*1.4,0,7);g.fill();}}
+    // ash grit, glassy flecks, drifting embers
+    for(let i=0;i<W*H/2.5;i++){const x=R()*W*T,y=R()*H*T;if(at(Math.floor(x/T),Math.floor(y/T))!==0)continue;const k=R();
+      if(k<.3){g.fillStyle=R()<.5?'rgba(14,10,12,.55)':'rgba(120,110,110,.4)';g.beginPath();g.ellipse(x,y,.9+R()*1.2,.6+R()*.6,0,0,7);g.fill();}
+      else if(k<.36){g.fillStyle='rgba(200,200,240,.7)';g.fillRect(x,y,1,1);}
+      else if(k<.42){mdGlowDot(g,x,y,2.6,'rgba(255,130,40,.55)');g.fillStyle='#ffc060';g.fillRect(x,y,1,1);}}},
+  props:[['obsidianshards',3],['ropeflow',3],['sulfurvent',2],['emberbloom',2],['charredbones',1]],density:.02,wet:['obsidianshards','emberbloom'],
+  swap(o,r){if(o.kind==='crag')return 'obsidianspire';if(o.kind==='rock')return r<.65?'magmarock':'ropeflow';}};
+
+/* ---- Stormcrown Peaks: wind-torn granite heights: scorched pinnacles, quartz-veined boulders, scree, alpine flowers, old lightning rods ---- */
+MD_PIC.stormspire=[70,120,35,110,(g,ax,ay,R,v)=>{mdE(g,ax,ay,24,6,'rgba(0,0,0,.3)');const h=[86,70,96][v%3];
+  // a ragged granite pinnacle, its top blackened by lightning, snow caught on a couple of ledges
+  const L=[],Rt=[];for(let k=0;k<=6;k++){const t=k/6,w=(1-t)*(20+R()*3)+2;L.push([ax-w+(R()-.5)*4+t*(v-1)*6,ay-h*t]);Rt.push([ax+w*.9+(R()-.5)*4+t*(v-1)*6,ay-h*t]);}
+  mdPoly(g,[...L,...Rt.slice().reverse()],'#4a4e58');
+  mdPoly(g,[...L,...L.map(([x,y],k)=>[x+(Rt[k][0]-x)*.45,y]).reverse()],'#6c707c');
+  const tp=L[6];mdPoly(g,[L[5],tp,Rt[6],Rt[5]],'#26262e');
+  g.strokeStyle='rgba(20,22,28,.5)';g.lineWidth=.9;for(let k=1;k<5;k++){if(R()<.4)continue;g.beginPath();g.moveTo(L[k][0]+2,L[k][1]);g.lineTo(L[k][0]+8+R()*6,L[k][1]+3);g.stroke();}
+  {const k=3+v%2,x=L[k][0]+3,y=L[k][1]+2;mdPoly(g,[[x-2,y],[x+2,y-3],[x+7,y-2],[x+9,y+1],[x+4,y+3]],'#e8eef4');mdE(g,x+3,y-1,2,.8,'#ffffff');}
+  g.strokeStyle='rgba(150,205,255,.85)';g.lineWidth=1;g.beginPath();g.moveTo(tp[0],tp[1]);g.lineTo(tp[0]-3,tp[1]+8);g.lineTo(tp[0]+1,tp[1]+13);g.lineTo(tp[0]-2,tp[1]+20);g.stroke();mdGlowDot(g,tp[0],tp[1],10,'rgba(140,200,255,.35)');
+  mdTufts(g,ax,ay,44,10,['#5a7a4a','#6a8a52'],R);for(let i=0;i<6;i++)mdE(g,ax+(R()-.5)*54,ay+(R()-.3)*3,2+R()*2,1.2+R(),'#5a5e68');}];
+MD_PIC.granite=[64,52,32,44,(g,ax,ay,R,v)=>{mdBoulder(g,ax,ay,23,22-v*3,['#6a6e78','#62666e','#72747e'][v%3],R,{lichen:1,cracks:1});
+  // white quartz veins and fine speckle
+  g.strokeStyle='rgba(240,240,245,.75)';g.lineWidth=1.3;g.beginPath();g.moveTo(ax-16,ay-6);g.quadraticCurveTo(ax-4,ay-14,ax+14,ay-10);g.stroke();g.lineWidth=.7;g.beginPath();g.moveTo(ax-6,ay-18);g.lineTo(ax+4,ay-4);g.stroke();
+  for(let i=0;i<16;i++){g.fillStyle=R()<.5?'rgba(20,20,24,.5)':'rgba(230,230,236,.55)';g.fillRect(ax+(R()-.5)*36,ay-2-R()*18,1,1);}
+  mdTufts(g,ax,ay,40,8,['#5a7a4a','#6a8a52'],R);}];
+MD_PIC.splitrock=[70,56,35,48,(g,ax,ay,R,v)=>{mdBoulder(g,ax,ay,25,24-v*2,['#62666e','#6a6e78','#5a5e66'][v%3],R,{lichen:0,cracks:0});
+  // a boulder split by a lightning strike: a black scorched gap that still crackles blue
+  const top=ay-22+v*2;g.fillStyle='#16161c';g.beginPath();g.moveTo(ax-3,top);g.lineTo(ax+3,top);g.lineTo(ax+1,ay-12);g.lineTo(ax+3,ay);g.lineTo(ax-3,ay);g.lineTo(ax-1,ay-12);g.closePath();g.fill();
+  g.fillStyle='rgba(20,20,26,.45)';g.beginPath();g.ellipse(ax,top+2,9,3,0,0,7);g.fill();
+  mdGlowDot(g,ax,ay-12,16,'rgba(140,200,255,.35)');g.strokeStyle='#bfe6ff';g.lineWidth=1;g.beginPath();g.moveTo(ax,top);g.lineTo(ax-1.6,top+6);g.lineTo(ax+1,top+11);g.lineTo(ax-.6,ay-2);g.stroke();
+  for(let i=0;i<6;i++)mdE(g,ax+(R()-.5)*54,ay+(R()-.3)*3,2+R()*2,1.2+R(),'#5a5e68');}];
+MD_PIC.stormscree=[64,26,32,22,(g,ax,ay,R,v)=>{mdE(g,ax,ay,26,5,'rgba(0,0,0,.25)');for(let i=0;i<18;i++){const x=ax+(R()-.5)*50,y=ay-1-R()*7*(1-Math.abs(x-ax)/30),s=1.6+R()*3;mdE(g,x,y,s,s*.65,['#5a5e68','#6e727c','#4a4e56','#80848c'][i%4]);mdE(g,x-s*.3,y-s*.3,s*.4,s*.2,'rgba(255,255,255,.25)');}}];
+MD_PIC.alpinegrass=[48,30,24,26,(g,ax,ay,R,v)=>{mdTufts(g,ax,ay,30,16,['#4a6a42','#5e7e4a','#6e8a52'],R);
+  for(let i=0;i<4;i++){const x=ax+(R()-.5)*26,y=ay-5-R()*6;const c=[['#f4f4ea','#e8d060'],['#7a8ae0','#f0f0ff'],['#e8e070','#c08a20']][(i+v)%3];for(let p=0;p<5;p++){const a=p/5*6.283;mdE(g,x+Math.cos(a)*1.8,y+Math.sin(a)*1.3,1.5,.9,c[0],a);}mdC(g,x,y,.9,c[1]);}}];
+MD_PIC.stormrod=[36,90,18,82,(g,ax,ay,R,v)=>{mdE(g,ax,ay,12,4,'rgba(0,0,0,.3)');
+  // an ancient iron rod set in a cairn by the old storm-watchers, still catching sparks
+  for(const [w,y] of [[12,0],[10,-6],[8,-11]])mdE(g,ax,ay+y-3,w,4,'#5a5e68');
+  g.fillStyle='#3a3432';g.fillRect(ax-1.6,ay-70,3.2,58);g.fillStyle='#6a5a4a';g.fillRect(ax-1.6,ay-70,1.2,58);
+  for(let i=0;i<3;i++){g.fillStyle='#4a3e36';g.fillRect(ax-4,ay-30-i*12,8,2);}
+  mdPoly(g,[[ax-3,ay-70],[ax,ay-78],[ax+3,ay-70]],'#3a3432');mdGlowDot(g,ax,ay-76,14,'rgba(140,200,255,.45)');
+  g.strokeStyle='#bfe6ff';g.lineWidth=1;for(let i=0;i<3;i++){const a=-Math.PI/2+(i-1)*.9;g.beginPath();g.moveTo(ax,ay-77);g.lineTo(ax+Math.cos(a)*5+(R()-.5)*3,ay-77+Math.sin(a)*5);g.lineTo(ax+Math.cos(a)*9,ay-77+Math.sin(a)*9);g.stroke();}}];
+MD_PIC.eaglenest=[56,32,28,26,(g,ax,ay,R,v)=>{mdE(g,ax,ay,20,4,'rgba(0,0,0,.3)');mdE(g,ax,ay-5,18,7,'#5a4632');
+  for(let i=0;i<26;i++){const a=R()*6.28,r=10+R()*8;g.strokeStyle=i%2?'#6a5238':'#4a3828';g.lineWidth=1.1;g.beginPath();g.moveTo(ax+Math.cos(a)*r,ay-5+Math.sin(a)*r*.4);g.lineTo(ax+Math.cos(a+.8)*r,ay-5+Math.sin(a+.8)*r*.4);g.stroke();}
+  mdE(g,ax,ay-7,11,4,'#2e2418');for(let i=0;i<2+v%2;i++){mdE(g,ax-4+i*4,ay-8,2.6,3.2,'#e8e4d8');mdC(g,ax-4.8+i*4,ay-9,.6,'#8a7a5a');}
+  mdE(g,ax+12,ay-8,2.4,1,'#d8d0c0',.6);}];
+MD_LOOK.storm={
+  ground(g,z,f){const {W,H,T,R,at}=f;
+    for(let i=0;i<W*H/20;i++){const x=R()*W*T,y=R()*H*T,r=50+R()*100,k=R(),gr=g.createRadialGradient(x,y,0,x,y,r);gr.addColorStop(0,k<.5?'rgba(10,12,18,.2)':k<.8?'rgba(90,120,80,.13)':'rgba(220,226,236,.12)');gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.fillRect(x-r,y-r,r*2,r*2);}
+    // a rough stone wash over the open ground so the old square tiling fades out
+    for(let y=0;y<H;y++)for(let x=0;x<W;x++){if(at(x,y)!==0)continue;g.fillStyle=['rgba(92,96,104,.62)','rgba(86,90,98,.62)','rgba(98,100,108,.62)'][Math.floor(R()*3)];g.fillRect(x*T-1,y*T-1,T+2,T+2);}
+    // weathered granite slabs that break up the old tiling
+    for(let i=0;i<W*H/6;i++){const cx=1+Math.floor(R()*(W-2)),cy=1+Math.floor(R()*(H-2));if(at(cx,cy)!==0)continue;const x=(cx+R())*T,y=(cy+R())*T,rx=6+R()*12,ry=rx*.5;
+      g.fillStyle=R()<.5?'rgba(110,114,124,.35)':'rgba(70,74,82,.35)';g.beginPath();for(let k=0;k<6;k++){const a=k/6*6.283,rr=.75+R()*.35;g.lineTo(x+Math.cos(a)*rx*rr,y+Math.sin(a)*ry*rr);}g.closePath();g.fill();
+      g.strokeStyle='rgba(200,204,212,.3)';g.lineWidth=.7;g.beginPath();g.moveTo(x-rx*.6,y-ry*.4);g.lineTo(x+rx*.4,y-ry*.6);g.stroke();}
+    // tough mountain turf, snow scraps and rain puddles
+    for(let i=0;i<W*H/14;i++){const cx=1+Math.floor(R()*(W-2)),cy=1+Math.floor(R()*(H-2));if(at(cx,cy)!==0)continue;const n=18+Math.floor(R()*24),rad=T*(.5+R());
+      for(let k=0;k<n;k++){const a=R()*6.283,d=Math.sqrt(R())*rad,x=(cx+.5)*T+Math.cos(a)*d,y=(cy+.5)*T+Math.sin(a)*d;if(at(Math.floor(x/T),Math.floor(y/T))!==0)continue;g.fillStyle=k%3?'rgba(80,110,64,.5)':'rgba(110,140,80,.5)';g.beginPath();g.arc(x,y,1.3+R()*1.3,0,7);g.fill();}}
+    for(let i=0;i<W*H/60;i++){const x=R()*W*T,y=R()*H*T;if(at(Math.floor(x/T),Math.floor(y/T))!==0)continue;const rx=5+R()*10;g.fillStyle='rgba(236,240,246,.75)';g.beginPath();g.ellipse(x,y,rx,rx*.4,0,0,7);g.fill();g.fillStyle='rgba(150,170,200,.35)';g.beginPath();g.ellipse(x+1,y+1.4,rx*.8,rx*.16,0,0,7);g.fill();}
+    for(let i=0;i<W*H/70;i++){const x=R()*W*T,y=R()*H*T;if(at(Math.floor(x/T),Math.floor(y/T))!==0)continue;const rx=5+R()*8;g.fillStyle='rgba(40,50,64,.45)';g.beginPath();g.ellipse(x,y,rx,rx*.42,0,0,7);g.fill();g.fillStyle='rgba(170,190,215,.45)';g.beginPath();g.ellipse(x-rx*.3,y-1,rx*.4,rx*.12,0,0,7);g.fill();}
+    // lightning scorch marks: a dark star with a blue sheen
+    for(let i=0;i<W*H/120;i++){const x=R()*W*T,y=R()*H*T;if(at(Math.floor(x/T),Math.floor(y/T))!==0)continue;g.strokeStyle='rgba(16,16,22,.6)';g.lineWidth=1.4;
+      for(let k=0;k<7;k++){const a=R()*6.28,l=5+R()*9;g.beginPath();g.moveTo(x,y);g.lineTo(x+Math.cos(a)*l,y+Math.sin(a)*l*.5);g.stroke();}mdGlowDot(g,x,y,6,'rgba(120,180,255,.35)');}
+    // gravel and grit
+    for(let i=0;i<W*H/2.5;i++){const x=R()*W*T,y=R()*H*T;if(at(Math.floor(x/T),Math.floor(y/T))!==0)continue;const k=R();
+      if(k<.35){g.fillStyle=R()<.5?'rgba(40,42,48,.55)':'rgba(170,174,182,.5)';g.beginPath();g.ellipse(x,y,.9+R()*1.4,.6+R()*.7,0,0,7);g.fill();}
+      else if(k<.45){g.strokeStyle='rgba(90,120,70,.55)';g.lineWidth=.8;g.beginPath();g.moveTo(x,y);g.lineTo(x+(R()-.5)*2,y-3-R()*2);g.stroke();}}},
+  props:[['stormscree',3],['alpinegrass',4],['eaglenest',1],['stormrod',1]],density:.02,wet:['alpinegrass'],
+  swap(o,r){if(o.kind==='crag')return r<.6?'stormspire':'granite';if(o.kind==='rock')return r<.75?'granite':'splitrock';}};
+
 /* ---- putting it on a region ---- */
 function mdDecorate(z){const L=z&&z.D&&MD_LOOK[z.D.theme];if(!L||!z.t)return;
   const W=z.w,H=z.h,t=z.t,T=TILE,at=(x,y)=>x<0||y<0||x>=W||y>=H?-1:t[y*W+x];
