@@ -1,4 +1,4 @@
-// v1.86.0 / v2.3.379: tougher bosses (js/bosstough.js): Lv 60+ bosses 6x HP and 1.6x hits, Lv 60+ mini-bosses 4x and 1.4x,
+// v1.86.0 / v2.3.379 / v2.3.421 (now 8x/1.9x, minis 5x/1.6x, below Lv 60 6x/1.6x, enrage below 60%): tougher bosses (js/bosstough.js): Lv 60+ bosses 6x HP and 1.6x hits, Lv 60+ mini-bosses 4x and 1.4x,
 // every boss below Lv 60 4x and 1.4x (was: left alone); before, Lv 60+ bosses 4x HP and 1.4x hits, Lv 60+ mini-bosses 2.5x
 // and 1.25x, both enrage below half HP (faster swings, a call); lower bosses and world bosses are left alone; the
 // game server's world.json carries the same numbers.
@@ -20,12 +20,12 @@ module.exports = async t => {
       out.call = texts.slice(t0).some(x => /ENRAGED|คลั่ง/.test(x.txt)) && m._enr === 1;
       out.enraged = bossEnraged(m); m.hp = m.d.hp; await w(300); out.calm = !bossEnraged(m) && !m._enr;
       return out; });
-    t.ok(r.pale.enrage === .5 && !r.pale.mini && r.pale.hp === 480000, `a Lv 60+ boss: 6x HP (Pale Regent ${r.pale.hp}), enrages at half`);
-    t.ok(r.hollow.mini && r.hollow.hp === 400000 && r.hollow.enrage === .5, `a Lv 60+ mini-boss: 4x HP (Hollow King ${r.hollow.hp})`);
-    t.ok(r.hopper.enrage === .5 && r.hopper.hp === 12400 && r.antler.enrage === .5 && r.antler.hp === 72000, `bosses below Lv 60 too: 4x HP and the enrage (Hopper Chief ${r.hopper.hp}, Antler King ${r.antler.hp})`);
+    t.ok(r.pale.enrage === .6 && !r.pale.mini && r.pale.hp === 640000, `a Lv 60+ boss: 8x HP (Pale Regent ${r.pale.hp}), enrages below 60%`);
+    t.ok(r.hollow.mini && r.hollow.hp === 500000 && r.hollow.enrage === .6, `a Lv 60+ mini-boss: 5x HP (Hollow King ${r.hollow.hp})`);
+    t.ok(r.hopper.enrage === .6 && r.hopper.hp === 18600 && r.antler.enrage === .6 && r.antler.hp === 108000, `bosses below Lv 60 too: 6x HP and the enrage (Hopper Chief ${r.hopper.hp}, Antler King ${r.antler.hp})`);
     t.ok(!r.rime.enrage && r.rime.hp === 600000, 'world bosses are left as they were');
-    t.ok(r.call && r.enraged && r.calm, 'below half HP it is enraged and calls ENRAGED! once; healed back up it calms down');
-    t.ok(W.mobs.paleregent.hp === r.pale.hp && W.mobs.hollowking.enrage === .5 && W.mobs.paleregent.atk === r.pale.atk, 'the game server gets the same numbers (tools/embervale-world.json)');
+    t.ok(r.call && r.enraged && r.calm, 'below 60% HP it is enraged and calls ENRAGED! once; healed back up it calms down');
+    t.ok(W.mobs.paleregent.hp === r.pale.hp && W.mobs.hollowking.enrage === .6 && W.mobs.paleregent.atk === r.pale.atk, 'the game server gets the same numbers (tools/embervale-world.json)');
     t.ok(!g.page.errors.length, 'no script errors ' + g.page.errors.slice(0, 3).join(' | '));
   } finally { await g.close(); }
 };
