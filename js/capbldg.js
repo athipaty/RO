@@ -12,13 +12,28 @@ function cbCyl(cx,cy,r,h0,h1,side,top,line){poly([...cbRing(cx,cy,r,h1,-Math.PI/
 const cbFountGeo=b=>{const X0=b.x*TILE,Y0=b.y*TILE,X1=(b.x+b.w)*TILE,Y1=(b.y+b.h)*TILE;return{cx:(X0+X1)/2,cy:(Y0+Y1)/2,R:56,mid:{r:26,h:44},top:{r:14,h:74}};};
 function cbFount(b){const G=cbFountGeo(b),{cx,cy,R}=G,st='#e2dacb',stS='#bdb3a0',stT='#f0eadc',gold='#e8c25a';
   // the paving under it: a ring of pale flagstones with a darker border
-  poly(cbRing(cx,cy,R+12,0),'#cfc7b6','#8a8272');ctx.globalAlpha=.35;for(let k=0;k<16;k++){const a=k*Math.PI/8;tbSeg(TB_P(cx+Math.cos(a)*R,cy+Math.sin(a)*R),TB_P(cx+Math.cos(a)*(R+12),cy+Math.sin(a)*(R+12)),'#6a6252',1);}ctx.globalAlpha=1;
-  // the basin: an outer wall with a broad rim, water inside
-  cbCyl(cx,cy,R,0,18,stS,stT);poly(cbRing(cx,cy,R-7,18),'#3f7fae','#6a6252');
+  poly(cbRing(cx,cy,R+22,0),'#cfc7b6','#8a8272');
+  {const Rn=seeded(b.x*7+b.y*3+1),ring=(r0,r1,n,off)=>{for(let k=0;k<n;k++){const a0=(k+off)*Math.PI*2/n,a1=(k+1+off)*Math.PI*2/n,q=[];
+      for(let i=0;i<=4;i++){const a=a0+(a1-a0)*i/4;q.push(TB_P(cx+Math.cos(a)*r1,cy+Math.sin(a)*r1));}for(let i=4;i>=0;i--){const a=a0+(a1-a0)*i/4;q.push(TB_P(cx+Math.cos(a)*r0,cy+Math.sin(a)*r0));}
+      {const d=Math.round((Rn()-.5)*22);poly(q,`rgb(${207+d},${199+d},${182+d})`,'rgba(106,98,82,.75)');}}};
+    ring(R,R+11,24,0);ring(R+11,R+22,30,.5);
+    for(let k=0;k<10;k++){const a=Rn()*Math.PI*2,r=R+2+Rn()*18,p=TB_P(cx+Math.cos(a)*r,cy+Math.sin(a)*r);ctx.fillStyle='rgba(90,130,60,.45)';ctx.beginPath();ctx.ellipse(p.x,p.y,1.8+Rn()*1.5,1+Rn()*.6,0,0,7);ctx.fill();}}
+  // the basin: an outer wall of dressed blocks with a broad rim, water inside
+  cbCyl(cx,cy,R,0,18,stS,stT);
+  {const n=28;ctx.globalAlpha=.7;poly(cbRing(cx,cy,R,9,-Math.PI/4,Math.PI*.75,30),null,'#7a705e');
+    for(let k=0;k<n;k++){const a=-Math.PI/4+k*Math.PI/n*1.0;for(const [h0,h1,o] of [[0,9,0],[9,18,.5]]){const aa=a+o*Math.PI/n;if(aa>Math.PI*.75)continue;tbSeg(TB_P(cx+Math.cos(aa)*R,cy+Math.sin(aa)*R,h0),TB_P(cx+Math.cos(aa)*R,cy+Math.sin(aa)*R,h1),'#7a705e',1);}}
+    for(let k=0;k<24;k++){const a=k*Math.PI/12;tbSeg(TB_P(cx+Math.cos(a)*(R-7),cy+Math.sin(a)*(R-7),18),TB_P(cx+Math.cos(a)*R,cy+Math.sin(a)*R,18),'#9a907c',1);}ctx.globalAlpha=1;
+    // moss along the foot of the wall
+    const Rm=seeded(b.x+b.y*5+9);for(let k=0;k<9;k++){const a=-Math.PI/4+Rm()*Math.PI,p=TB_P(cx+Math.cos(a)*R,cy+Math.sin(a)*R,1);for(let j=0;j<4;j++){ctx.fillStyle=j%2?'rgba(60,105,45,.8)':'rgba(95,140,60,.75)';ctx.beginPath();ctx.arc(p.x+(j-1.5)*2.2,p.y-1-Rm()*4,1.3+Rm()*.8,0,7);ctx.fill();}ctx.beginPath();ctx.fill();}}
+  // the water: deep in the middle, lighter at the edge, with lily pads and coins on the bottom
+  {const w0=TB_P(cx,cy,18),g=ctx.createRadialGradient(w0.x,w0.y,4,w0.x,w0.y,(R-7)*1.1);g.addColorStop(0,'#2a5f8e');g.addColorStop(1,'#5a9cc8');poly(cbRing(cx,cy,R-7,18),g,'#6a6252');
+    const Rl=seeded(b.x*11+b.y+3);for(let k=0;k<7;k++){const a=Rl()*Math.PI*2,r=G.mid.r+6+Rl()*(R-G.mid.r-18),p=TB_P(cx+Math.cos(a)*r,cy+Math.sin(a)*r,18);ctx.fillStyle='#e8c25a';ctx.beginPath();ctx.ellipse(p.x,p.y,1.6,.9,0,0,7);ctx.fill();}
+    for(const [a,r,fl] of [[2.1,R-16,1],[2.6,R-20,0],[.9,R-15,1],[3.9,R-17,0],[5.2,R-14,1]]){const p=TB_P(cx+Math.cos(a)*r,cy+Math.sin(a)*r,18);ctx.fillStyle='#4a8a3a';ctx.strokeStyle='#2e5a22';ctx.lineWidth=.8;
+      ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.ellipse(p.x,p.y,6,3,0,.4,Math.PI*2-.1);ctx.closePath();ctx.fill();ctx.stroke();if(fl){ctx.fillStyle='#f4b8d0';ctx.beginPath();ctx.arc(p.x-1,p.y-1.5,1.8,0,7);ctx.fill();ctx.fillStyle='#ffe07a';ctx.beginPath();ctx.arc(p.x-1,p.y-1.5,.7,0,7);ctx.fill();}}}
   // carved panels round the front of the basin wall
-  for(let k=0;k<6;k++){const a=-Math.PI/4+(k+.5)*Math.PI/6,p=TB_P(cx+Math.cos(a)*R,cy+Math.sin(a)*R,9);ctx.fillStyle='rgba(120,110,95,.45)';ctx.fillRect(p.x-4,p.y-4,8,8);}
+  for(let k=0;k<6;k++){const a=-Math.PI/4+(k+.5)*Math.PI/6,p=TB_P(cx+Math.cos(a)*R,cy+Math.sin(a)*R,9);ctx.fillStyle='rgba(120,110,95,.55)';ctx.fillRect(p.x-4,p.y-4,8,8);}
   // the column, the middle bowl, the upper stem and the top bowl
-  cbCyl(cx,cy,9,16,G.mid.h-6,st,null);for(const h of [24,32])poly(cbRing(cx,cy,10,h,-Math.PI/4,Math.PI*.75),null,'rgba(90,80,70,.5)');
+  cbCyl(cx,cy,9,16,G.mid.h-6,st,null);for(const h of [22,28,34])poly(cbRing(cx,cy,9.5,h,-Math.PI/4,Math.PI*.75),null,'rgba(90,80,70,.7)');
   cbCyl(cx,cy,G.mid.r,G.mid.h-6,G.mid.h,stS,stT);poly(cbRing(cx,cy,G.mid.r-4,G.mid.h),'#4a8cba');
   cbCyl(cx,cy,6,G.mid.h,G.top.h-4,st,null);
   cbCyl(cx,cy,G.top.r,G.top.h-4,G.top.h,stS,stT);poly(cbRing(cx,cy,G.top.r-3,G.top.h),'#5a9cc8');
