@@ -69,11 +69,18 @@ function buffWarmList(){if(!P||typeof SKILLS==='undefined')return [];const ids=[
   for(const id in P.buffs||{})ids.push(id);
   return [...new Set(ids)].filter(id=>BUFF_ICON[id]===undefined);}
 const BUFF_WARM={q:[],on:false};
-function buffWarmStep(){const id=BUFF_WARM.q.shift();if(id===undefined){BUFF_WARM.on=false;return;}
-  // only when the game is calm: not in a boss fight or right after a hit; otherwise try again a little later
-  const busy=(typeof BS!=='undefined'&&BS.bossOn)||(typeof P!=='undefined'&&P&&P.target&&!P.target.dead);
-  if(busy){BUFF_WARM.q.unshift(id);setTimeout(buffWarmNext,1500);return;}
-  try{if(BUFF_ICON[id]===undefined)buffIcon(id);}catch(e){}buffWarmNext();}
-function buffWarmNext(){if(typeof requestIdleCallback==='function')requestIdleCallback(buffWarmStep,{timeout:2000});else setTimeout(buffWarmStep,120);}
+// (v2.3.418) as many pictures as fit in the idle moment, not one per moment: where idle moments are few and short
+// (a busy phone, a loaded test machine) one each could take minutes
+function buffWarmStep(dl){const t0=performance.now();
+  for(let n=0;;n++){const id=BUFF_WARM.q.shift();if(id===undefined){BUFF_WARM.on=false;return;}
+    // only when the game is calm: not in a boss fight or right after a hit; otherwise try again a little later
+    const busy=(typeof BS!=='undefined'&&BS.bossOn)||(typeof P!=='undefined'&&P&&P.target&&!P.target.dead);
+    if(busy){BUFF_WARM.q.unshift(id);setTimeout(buffWarmNext,1500);return;}
+    try{if(BUFF_ICON[id]===undefined)buffIcon(id);}catch(e){}
+    // keep going while the idle moment has room; a callback forced by its timeout gets about 8 ms of work
+    const left=dl&&typeof dl.timeRemaining==='function'?dl.timeRemaining():0;
+    if(left<4&&!(dl&&dl.didTimeout&&performance.now()-t0<8))break;}
+  buffWarmNext();}
+function buffWarmNext(){if(typeof requestIdleCallback==='function')requestIdleCallback(buffWarmStep,{timeout:600});else setTimeout(buffWarmStep,120);}
 function buffWarm(){BUFF_WARM.q=buffWarmList();if(!BUFF_WARM.on&&BUFF_WARM.q.length){BUFF_WARM.on=true;setTimeout(buffWarmNext,800);}}
 {const _ezW=enterZone;enterZone=function(){const r=_ezW.apply(this,arguments);try{buffWarm();}catch(e){}return r;};}
