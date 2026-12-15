@@ -97,47 +97,60 @@ function getZone(id){
                      {name:'Guard Mirel',role:'gateguard',col:'#2a4a8a',hair:'#c86a2a',x:30.7*TILE,y:(H-5.6)*TILE});}
     zone.spawn={x:(W-6)*TILE,y:21*TILE};
   } else if(D.theme==='town'){
-    // v1.27.0 Hearthvale in four districts around a round open plaza; the four roads run out to the gates.
-    //   Market Row (north-west): shop, smithy, the stylist's stall      Adventurers' Yard (north-east): guild hall, arena, keep, training yard
-    //   Chapel Close (south-west): chapel, the elder, the mage, the veiled shade      Travellers' Green (south-east): warehouse, waystation, festival
-    // no extra trees on the south and east edges: they stand nearest the camera and would hide the people behind them
-    for(let y=1;y<H-1;y++)for(let x=1;x<W-1;x++){if(x===1||y===1){if(r()<.6)set(x,y,2);}else if(x===W-2||y===H-2){}else set(x,y,r()<.05?7:0);}
+    // v2.3.439 (user request: "imagine you are a player: what should each building be, to support your playing")
+    // Hearthvale rebuilt around what a hero does in town, in four quarters off a fountain square:
+    //   Travellers' Rest (south-west): where you arrive (Waystation, Hearth Scroll): the Waystation and the Chapel side
+    //       by side, so you are healed and on your way in a few steps; Elder Hollis greets new heroes; the festival tent
+    //   Market Square (south-east): everything to restock in one square: the General Store, the Smithy, the Warehouse
+    //   Adventurers' Quarter (north-east): the Guild Hall (jobs), the Arena, the Keep tower (guild war), a training yard
+    //   Lantern Lane (north-west): the Stylist's parlour, the mage and the veiled shade, quiet under the trees
+    // The four gates stay where they were (the roads cross at the fountain); the town is larger (48 x 36).
+    for(let y=1;y<H-1;y++)for(let x=1;x<W-1;x++){if(x===1||y===1){if(r()<.6)set(x,y,2);}else if(x===W-2||y===H-2){}else set(x,y,r()<.04?7:0);}
     const fill=(x0,y0,x1,y1,v)=>{for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++)set(x,y,v);};
-    // Market Row and Adventurers' Yard stay green: one dirt path from the General Store's door and one from the Guild Hall's
-    for(let y=18;y<=27;y++)for(let x=2;x<=16;x++)if(r()<.12)set(x,y,7);fill(3,24,17,25,1); // Chapel Close: a flowered green, a dirt walk
-    fill(22,24,37,25,1);fill(32,26,35,27,3);             // Travellers' Green: a dirt lane past the doors, a duck pond
-    for(let k=2;k<=37;k++){if(k<17||k>22){set(k,12,7);set(k,17,7);}}for(let k=2;k<=27;k++)if(k<12||k>17){set(17,k,7);set(22,k,7);}
-    fill(17,24,17,25,1);fill(22,24,22,25,1);fill(6,12,7,12,1);fill(27,12,28,12,1); // every walk runs through the hedges to the road // flower hedges between districts
-    fill(6,7,7,12,1);fill(27,8,28,12,1);                 // (v1.32.1)
-    fill(0,13,W-1,16,1);fill(18,0,21,H-1,1);             // the two roads, gate to gate: plain dirt paths again (v1.37.3)
-    for(let y=8;y<=22;y++)for(let x=13;x<=26;x++)if(Math.hypot(x+.5-20,y+.5-15)<6)set(x,y,1); // the round plaza
-    for(const [x,y] of [[17,2],[22,2],[2,12],[2,17],[2,23],[2,24],[2,25]])set(x,y,2); // trees framing the roads; a dark corner for Nyx
-    const B=[{x:3,y:3,w:7,h:4,name:'General Store',roof:'#8e3b2e',npc:{name:'Ilsa the Merchant',role:'shop',col:'#c86a3a',hair:'#8a3b1a'}},
-             {x:11,y:3,w:6,h:4,name:'Smithy',roof:'#5a4a42',npc:{name:'Brannoc the Smith',role:'smith',col:'#6a5040',hair:'#2b1d16'}},
-             {x:24,y:3,w:8,h:5,name:'Guild Hall',roof:'#2e4f8e',npc:{name:'Guildmaster Corvin',role:'job',col:'#3b5ea8',hair:'#c8c8c8'}},
-             {x:4,y:19,w:7,h:5,name:'Chapel',roof:'#cfc6b4',npc:{name:'Sister Maren',role:'heal',col:'#efe7d6',hair:'#e0c070'}},
-             {x:24,y:19,w:6,h:4,name:'Warehouse',roof:'#7a6a3a',npc:{name:'Wenna the Keeper',role:'storage',col:'#8a6a9a',hair:'#d86a9a'}},
-             {x:31,y:19,w:7,h:5,name:'Waystation',roof:'#3e7a4a',npc:{name:'Tobin the Wayfarer',role:'warp',col:'#4f8a4a',hair:'#5a3a20'}}];
+    // flower hedges along the roads between the quarters (each walk runs through them)
+    for(let k=2;k<=W-3;k++)if(k<14||k>25){set(k,12,7);set(k,17,7);}for(let k=2;k<=H-3;k++)if(k<9||k>20){set(17,k,7);set(22,k,7);}
+    fill(0,13,W-1,16,1);fill(18,0,21,H-1,1);                                     // the two roads, gate to gate
+    for(let y=8;y<=21;y++)for(let x=13;x<=26;x++)if(Math.hypot(x+.5-20,(y+.5-15)*1.1)<6.2)set(x,y,6); // the fountain square (paved)
+    // Lantern Lane: trees on the far side, a dark corner for Nyx
+    for(const [x,y] of [[2,8],[2,9],[9,2],[14,2],[16,2],[16,3]])set(x,y,2);
+    fill(5,7,15,8,1);fill(11,9,12,12,1);                                         // a lane past the parlour to the road
+    // Travellers' Rest: a forecourt in front of the Waystation and the Chapel (the arrival spot), a walk to the tent, a pond
+    fill(2,24,15,26,6);fill(15,17,16,24,6);fill(11,27,12,27,1);
+    for(let y=27;y<=33;y++)for(let x=2;x<=8;x++)if(Math.hypot(x+.5-5,(y+.5-31)*1.25)<2.6)set(x,y,3);
+    // Market Square: paved from the shop fronts down, with a walk in from the road
+    fill(24,23,W-3,29,6);fill(22,17,24,23,6);
+    // Adventurers' Quarter: a dirt training yard in front of the halls, a walk to the road
+    fill(23,8,40,11,1);fill(30,11,31,12,1);
+    const B=[{x:2,y:19,w:7,h:5,name:'Waystation',roof:'#3e7a4a',npc:{name:'Tobin the Wayfarer',role:'warp',col:'#4f8a4a',hair:'#5a3a20'}},
+             {x:9,y:19,w:7,h:5,name:'Chapel',roof:'#cfc6b4',npc:{name:'Sister Maren',role:'heal',col:'#efe7d6',hair:'#e0c070'}},
+             {x:24,y:19,w:7,h:4,name:'General Store',roof:'#8e3b2e',npc:{name:'Ilsa the Merchant',role:'shop',col:'#c86a3a',hair:'#8a3b1a'}},
+             {x:32,y:19,w:6,h:4,name:'Smithy',roof:'#5a4a42',npc:{name:'Brannoc the Smith',role:'smith',col:'#6a5040',hair:'#2b1d16'}},
+             {x:39,y:19,w:6,h:4,name:'Warehouse',roof:'#7a6a3a',npc:{name:'Wenna the Keeper',role:'storage',col:'#8a6a9a',hair:'#d86a9a'}},
+             {x:23,y:2,w:8,h:5,name:'Guild Hall',roof:'#2e4f8e',npc:{name:'Guildmaster Corvin',role:'job',col:'#3b5ea8',hair:'#c8c8c8'}},
+             {x:32,y:2,w:7,h:5,name:'Arena',roof:'#a8323a',npc:{name:'Arena Master Vexa',role:'arena',col:'#a8323a',hair:'#1c1c1c'}},
+             {x:40,y:2,w:5,h:5,name:'Keep Tower',roof:'#5a3a8a',npc:{name:'Keep Herald Orrin',role:'keep',col:'#5a3a8a',hair:'#d8b060'}},
+             {x:4,y:3,w:6,h:4,name:'Stylist',roof:'#d86a9a',npc:{name:'Lune the Stylist',role:'stylist',col:'#d86a9a',hair:'#7a4fb0'}},
+             {x:10,y:28,w:5,h:4,name:'Festival Tent',roof:'#e07ab0',npc:{name:'Festival Keeper Pim',role:'festival',col:'#e07ab0',hair:'#f0c040'}}];
     for(const b of B){fill(b.x,b.y,b.x+b.w-1,b.y+b.h-1,5);
       zone.buildings.push(b);
       const nx=(b.x+b.w/2+NPC_BESIDE)*TILE, ny=(b.y+b.h)*TILE+20;
       zone.npcs.push({...b.npc,x:nx,y:ny});}
+    // the fountain stands where the roads cross (drawn by capbldg.js; a building so it blocks and sorts right)
+    {const f={x:18,y:13,w:4,h:4,name:'',roof:'#cfc6b4',kind:'fountain'};fill(f.x,f.y,f.x+f.w-1,f.y+f.h-1,5);zone.buildings.push(f);}
+    // training dummies in the yard (drawn by js/hearthvale2.js)
+    for(const [x,y] of [[25,9],[27,10],[37,9]])zone.buildings.push({x,y,w:1,h:1,name:'',roof:'#8a6a3a',kind:'tdummy'}),set(x,y,5);
     zone.portals.push({x:(W-1.5)*TILE,y:15*TILE,to:'meadow',side:'east'});
     zone.portals.push({x:1.5*TILE,y:15*TILE,to:'capital',side:'west'});
-    // v1.37.3 the west side, toward the capital, is walled like Aurelmark, with gate towers either side of the road
+    // the west side, toward the capital, is walled like Aurelmark, with gate towers either side of the road
     for(let y=0;y<H;y++)if(y<13||y>16){set(0,y,5);set(1,y,5);}
     {const wall=(x,y,w,h,tower,end)=>zone.buildings.push({x,y,w,h,name:'',roof:'#c8c0b0',kind:'wall',side:'w',tower,towerEnd:end});
-      wall(0,0,2,6,true,false);wall(0,6,2,5,false,false);wall(0,19,2,6,false,false);wall(0,25,2,H-25,false,true);
+      wall(0,0,2,6,true,false);wall(0,6,2,5,false,false);wall(0,19,2,8,false,false);wall(0,27,2,H-27,false,true);
       for(const y of [11,17])zone.buildings.push({x:0,y,w:2,h:2,name:'',roof:'#c8c0b0',kind:'gatetower',up:y<13});}   // #32 the west gate leads to the capital, Aurelmark
     zone.portals.push({x:20*TILE,y:1.5*TILE,to:'heights',side:'north'});   // v1.17.0 Windwhistle Heights
     zone.portals.push({x:20*TILE,y:(H-1.5)*TILE,to:'farms',side:'south'}); // and Willowmere Farms
-    zone.npcs.push({name:'Arena Master Vexa',role:'arena',col:'#a8323a',hair:'#1c1c1c',x:26.8*TILE,y:10.4*TILE});
-    zone.npcs.push({name:'Keep Herald Orrin',role:'keep',col:'#5a3a8a',hair:'#d8b060',x:33.8*TILE,y:10.6*TILE});
-    zone.npcs.push({name:'Lune the Stylist',role:'stylist',col:'#d86a9a',hair:'#7a4fb0',x:6.5*TILE,y:10.2*TILE});
-    zone.npcs.push({name:'Festival Keeper Pim',role:'festival',col:'#e07ab0',hair:'#f0c040',x:27.5*TILE,y:26.2*TILE});
-    // district signposts where each district meets the plaza (drawn by drawObj, kind 'dsign')
-    zone.signs=[{x:15.2,y:10.6,name:'Market Lane'}, /* (v2.3.74) was Market Row, the same name as a district of Aurelmark */{x:24.8,y:10.6,name:'Adventurers\' Yard'},{x:15.2,y:19.4,name:'Chapel Close'},{x:23.4,y:24.4,name:'Travellers\' Green'}];
-    zone.spawn={x:20*TILE,y:19.5*TILE};
+    // quarter signposts where each quarter meets the square (drawn by drawObj, kind 'dsign')
+    zone.signs=[{x:15.2,y:10.6,name:'Lantern Lane'},{x:24.8,y:10.6,name:'Adventurers\' Quarter'},{x:15.0,y:19.6,name:'Travellers\' Rest'},{x:23.2,y:19.8,name:'Market Square'}];
+    zone.spawn={x:9.0*TILE,y:25.6*TILE};
   } else if(D.theme==='keep'){
     // a walled courtyard with four gates; cobbled inside, the golden capture ring around the crystal
     const [cx,cy]=KEEP_C;

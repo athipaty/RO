@@ -13,7 +13,7 @@ module.exports = async t => { const g = await player('Walker', newRoom(), { serv
     t.ok(town.n >= 15 && town.close.length === 0, 'Hearthvale: no two people stand so close that their names run together: ' + town.close.join('; '));
     t.ok(town.hilde && town.qh && town.hilde[0] === town.qh[0] && town.hilde[1] === town.qh[1], 'a moved story giver and their quest record agree: ' + town.hilde + ' / ' + town.qh);
     t.ok(town.off !== '#0b0d12' && /^rgba/.test(town.off) && town.pat, 'past the map edge: the ground colour with a forest, not black: ' + town.off);
-    t.ok(/Market Lane/.test(town.sign) && !/Market Row/.test(town.sign), "Hearthvale's sign no longer shares a name with Aurelmark's district: " + town.sign);
+    t.ok(/Market Square/.test(town.sign) && !/Market Row/.test(town.sign), /* (v2.3.439) the new Hearthvale's quarters */ "Hearthvale's sign no longer shares a name with Aurelmark's district: " + town.sign);
     t.ok(town.pond, 'the duck pond gets a stone rim');
     const cap = await g.ev(async () => { enterZone('capital'); await new Promise(r => setTimeout(r, 900)); P.x = 14 * TILE; P.y = 12 * TILE;
       await new Promise(r => setTimeout(r, 900)); const zn = document.getElementById('zName').textContent, ban = document.getElementById('zoneBanner'), bt = ban ? ban.textContent : '';

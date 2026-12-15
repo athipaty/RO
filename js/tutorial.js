@@ -16,7 +16,7 @@ const TUT_STEPS=[
   {k:'loot',t:()=>`Pick up what it dropped: walk over it or ${tutTouch()?'tap':'click'} it.`,th:()=>`เก็บของที่มันดรอป: เดินไปทับหรือ${tutTouch()?'แตะ':'คลิก'}ที่ของ`},
   // (v2.3.7) second: a new hero has 24 stat points; spending them before the first fight makes it much easier
   {k:'points',t:()=>`You have ${P.statPts} stat points: ${tutTouch()?'tap the glowing Stats button':'click the glowing Stats button (or press C)'}, then + on the stats you want.`,th:()=>`คุณมีแต้มสถานะ ${P.statPts} แต้ม: ${tutTouch()?'แตะปุ่มสถานะที่เรืองแสง':'คลิกปุ่มสถานะที่เรืองแสง (หรือกด C)'} แล้วกด + ที่สถานะที่ต้องการ`},
-  {k:'talk',t:()=>`${zoneId!=='town'?'Head back west to Hearthvale and t':'T'}alk to Elder Hollis in Chapel Close: ${tutTouch()?'tap':'click'} the person with a ! over their head.`,th:()=>`${zoneId!=='town'?'กลับไปทางตะวันตกสู่เฮิร์ธเวล แล้ว':''}คุยกับผู้เฒ่าฮอลลิสที่ย่านโบสถ์: ${tutTouch()?'แตะ':'คลิก'}คนที่มี ! อยู่เหนือหัว`},
+  {k:'talk',t:()=>`${zoneId!=='town'?'Head back west to Hearthvale and t':'T'}alk to Elder Hollis in Travellers' Rest: ${tutTouch()?'tap':'click'} the person with a ! over their head.`,th:()=>`${zoneId!=='town'?'กลับไปทางตะวันตกสู่เฮิร์ธเวล แล้ว':''}คุยกับผู้เฒ่าฮอลลิสที่ย่านพักนักเดินทาง: ${tutTouch()?'แตะ':'คลิก'}คนที่มี ! อยู่เหนือหัว`},
   {k:'stats',t:()=>tutTouch()?'Level up, then open Stats and press + to grow stronger.':'Level up, then open Stats (C) and click + to grow stronger.',th:()=>tutTouch()?'เลเวลอัป แล้วเปิดหน้าสถานะและกด + เพื่อเพิ่มพลัง':'เลเวลอัป แล้วเปิดหน้าสถานะ (C) และคลิก + เพื่อเพิ่มพลัง'}];
 const TUT={x:null,y:null,kill:false,loot:false,pts:null,el:null};
 const tutTh=()=>typeof LANG!=='undefined'&&LANG==='th';

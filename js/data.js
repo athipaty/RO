@@ -1,6 +1,6 @@
 "use strict";
 /* ================= constants & data ================= */
-const VERSION='2.3.438';
+const VERSION='2.3.439';
 // chance that a normal monster drops its sigil (card); bosses set their own sigChance
 const SIG_CHANCE=.01;
 /* (v1.51.0) one damage for everyone: heroes have 3x the HP they had, and monsters hit 3x as hard, tonics and fixed heals
@@ -182,7 +182,7 @@ for(const id in MOBS){const m=MOBS[id];m.id=id;m.hit=m.lv*2+12;
   ITEMS[id+'_sig']={name:m.name+' Sigil',type:'sigil',kind:m.sig.kind,b:m.sig.b,price:m.boss?20000:600,col:'#ffcf5a',g:'✦',desc:`Socket into ${/^[aeiou]/.test(m.sig.kind)?'an':'a'} ${m.sig.kind}: ${m.sig.txt}.`};}
 
 const ZONES={
-  town:{name:'Hearthvale',w:40,h:30,theme:'town',safe:true,lvl:'Safe town',links:{east:'meadow'}},
+  town:{name:'Hearthvale',w:48,h:36,theme:'town',safe:true,lvl:'Safe town',links:{east:'meadow'}},
   meadow:{name:'Greenmoss Meadow',w:64,h:44,theme:'meadow',seed:11,density:.045,ponds:3,lvl:'Lv 1–10',mobs:[['sproutling',16],['hopper',10],['mossbug',9],['hopperchief',1],['hopper',4,'hopperchief'],['puffcap',4],['dewdrop',3]],links:{west:'town',east:'woods'}},
   woods:{name:'Whispering Woods',w:64,h:46,theme:'woods',seed:23,density:.11,ponds:2,lvl:'Lv 10–20',mobs:[['thornling',13],['greylupe',10],['mushcap',9],['lupealpha',1],['greylupe',4,'lupealpha'],['barkling',4],['webspinner',3]],links:{west:'meadow',east:'dunes'},stairs:'deep1'},
   // #34 Mossdeep Caverns: a dungeon under the woods; each floor is harder, the Gloomcap King waits at the bottom

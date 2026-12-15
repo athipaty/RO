@@ -15,7 +15,7 @@ if(typeof FS_STYLES!=='undefined'&&typeof FS_HIT!=='undefined'){
   FS_STYLES.forgehand={cast:['flame','#ffb070'],melee:FS_HIT.slash?FS_HIT.slash('#ffb070'):null,fin:{n:'Hammerfall',f:t=>{shakeUntil=now+.25;
     fxF({k:'quake',x:t.x,y:t.y,r:70,col:'#3a2a1a',glow:'#ffb070',dur:.6});fxF({k:'motes',x:t.x,y:t.y,col:'#ffd08a',col2:'#ff7a2a',n:16,r:40,dur:.8,t0:now+.05});if(typeof sfx==='function')sfx('crit');}}};}
 
-/* ---- the story: three chapters with Forgemistress Hilde, who runs the old forge by Travellers' Green ---- */
+/* ---- the story: three chapters with Forgemistress Hilde, who runs the old forge by the Market Square ---- */
 Object.assign(QNPC,{hilde:{name:'Forgemistress Hilde',zone:'town',tx:23.2,ty:27.4,col:'#8a4a22',hair:'#c86a3a'}});
 NPC_KEY[QNPC.hilde.name]='hilde';
 if(typeof NPC_TH!=='undefined')NPC_TH['Forgemistress Hilde']='ช่างหลอมฮิลเด';if(typeof TH!=='undefined')TH['Forgemistress Hilde']='ช่างหลอมฮิลเด';
@@ -23,9 +23,9 @@ if(typeof NPC_SHORT_TH!=='undefined')NPC_SHORT_TH.unshift(['Forgemistress Hilde'
 {const _gr=greeting;greeting=function(k){if(k==='hilde')return JS_L('Mind the sparks. They bite.','ระวังสะเก็ดไฟ มันกัดนะ');return _gr.apply(this,arguments);};}
 const FH_STORY={
   fh1:{job:'forgehand',name:'The Old Forge',th:'เตาหลอมเก่า',from:'corvin',to:'hilde',lv:1,obj:[],reward:R1,
-    offer:['Hilde lit the old forge by Travellers\' Green again. She swings an axe as well as she swings a hammer.','She needs a strong pair of hands. Go and see her.'],
-    offerTh:['ฮิลเดจุดไฟเตาหลอมเก่าข้างลานนักเดินทางอีกครั้งแล้ว นางเหวี่ยงขวานได้ดีพอ ๆ กับเหวี่ยงค้อน','นางต้องการมือที่แข็งแรงสักคู่ ไปหานางสิ'],
-    wait:'Forgemistress Hilde is by Travellers\' Green in Hearthvale.',waitTh:'ช่างหลอมฮิลเดอยู่ที่ลานนักเดินทางในเฮิร์ธเวล',
+    offer:['Hilde lit the old forge by the Market Square again. She swings an axe as well as she swings a hammer.','She needs a strong pair of hands. Go and see her.'],
+    offerTh:['ฮิลเดจุดไฟเตาหลอมเก่าข้างจัตุรัสตลาดอีกครั้งแล้ว นางเหวี่ยงขวานได้ดีพอ ๆ กับเหวี่ยงค้อน','นางต้องการมือที่แข็งแรงสักคู่ ไปหานางสิ'],
+    wait:'Forgemistress Hilde is on the Market Square in Hearthvale.',waitTh:'ช่างหลอมฮิลเดอยู่ที่จัตุรัสตลาดในเฮิร์ธเวล',
     done:['Corvin sent you? Then roll up your sleeves.','An axe is a tool before it is a weapon. Learn to make one, and you will know how to use one.'],
     doneTh:['คอร์วินส่งเจ้ามางั้นรึ ถ้างั้นก็พับแขนเสื้อขึ้นมา','ขวานเป็นเครื่องมือก่อนจะเป็นอาวุธ เรียนรู้วิธีตีมันให้เป็น แล้วเจ้าจะรู้วิธีใช้มัน']},
   fh2:{job:'forgehand',name:'Coal and Iron',th:'ถ่านกับเหล็ก',from:'hilde',to:'hilde',lv:1,after:'fh1',reward:R2,
