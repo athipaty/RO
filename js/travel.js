@@ -33,3 +33,9 @@ function useTravelItem(id){const it=ITEMS[id];
     const ts=kinTargets();if(!ts.length){addLog('No party members are online to travel to.','l-bad');return true;}
     openPanel('kinship');return true;}
   return false;}
+/* (v2.3.435, user report: after a Waystone the hero walked off on its own) auto-hunt stays on through travel, and on
+   arrival it walks to the nearest monster. Changing map now switches it off; tap Auto to start again. */
+{const _ezAO=enterZone;enterZone=function(id){const was=zoneId,on=!!(P&&P.auto);const r=_ezAO.apply(this,arguments);
+  try{if(on&&was&&was!==zoneId){P.auto=false;P.target=null;P.path=[];const b=document.getElementById('autoBtn');if(b)b.classList.remove('on');
+    addLog(typeof LANG!=='undefined'&&LANG==='th'?'ล่าอัตโนมัติหยุดเมื่อเปลี่ยนแผนที่ แตะ Auto เพื่อเริ่มใหม่':'Auto-hunt switched off when you changed map. Tap Auto to start again.','l-sys');}}catch(e){}
+  return r;};}
