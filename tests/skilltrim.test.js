@@ -31,8 +31,8 @@ module.exports = async t => {
       // a merged passive: Bloodlust also gives Still Mind's damage cut
       P.skills = { bloodlust: 5 }; S = computeStats(); out.passive = S.dmgred;
       P.cls = 'warden'; S = computeStats(); out.passiveGated = S.dmgred;
-      // a merged buff: Second Wind also gives Iron Will (every 20 s)
-      P.skills = { secondwind: 5 }; for (const k in TRIM_RDY) delete TRIM_RDY[k]; P.buffs = {}; SKILLS.secondwind.run(5); out.buffs = Object.keys(P.buffs).sort().join(',');
+      // a merged buff: Second Wind also gives Iron Will, folded into one buff (v2.3.424)
+      P.skills = { secondwind: 5 }; for (const k in TRIM_RDY) delete TRIM_RDY[k]; P.buffs = {}; SKILLS.secondwind.run(5); out.buffs = Object.keys(P.buffs).sort().join(','); out.sw = P.buffs.secondwind && P.buffs.secondwind.b; out.swDesc = SKILLS.secondwind.desc(5);
       P.cls = keep.cls; P.skills = keep.skills; P.skillPts = keep.pts; P.bar = keep.bar; P.hot = keep.hot; P.buffs = {}; S = computeStats();
       openPanel('skills'); await w(300); out.tree = !!document.getElementById('panel').textContent; closePanel();
       return out;
@@ -44,7 +44,8 @@ module.exports = async t => {
     t.ok(r.rot.used === 0 && r.rot.cd === r.rot.own, 'one press, one damage: Rending Blow does not also fire Flurry, and keeps its own cooldown ' + JSON.stringify(r.rot));
     t.ok(r.bothDmg === 0, 'the merged buffs that go off with their kept skill deal no damage (' + r.bothDmg + ' hits)');
     t.ok(r.passive === 5 && r.passiveGated === 0, `Bloodlust also gives Still Mind's damage cut, only to jobs that had it (${r.passive}%, ${r.passiveGated}%)`);
-    t.ok(/ironwill/.test(r.buffs) && /secondwind/.test(r.buffs), 'Second Wind also gives Iron Will: ' + r.buffs);
+    t.ok(r.buffs === 'secondwind' && r.sw && r.sw.def > 15 && r.sw.regen > 0, 'Second Wind also gives Iron Will, as ONE buff with both stats added: ' + r.buffs + ' ' + JSON.stringify(r.sw));
+    t.ok((r.swDesc.match(/DEF/g) || []).length === 1 && !/every \d+s/.test(r.swDesc), 'and its description says each stat once: ' + r.swDesc);
     t.ok(/Also/.test(r.desc), 'a merged passive description says what it also gives: ' + r.desc);
     t.ok(r.tree, 'the Skills window opens');
   } finally { await g.close(); }
