@@ -176,6 +176,24 @@ function ngSigilDisc(hx,hy){const c=ctx,sx=hx+4,sy=hy+1;const gl=c.createRadialG
   c.fillStyle='#4a4458';ngLine(NG_OL,1.1);c.beginPath();c.arc(sx,sy,5.6,0,7);ngFs();ngLine('#5ae0d0',1.2);c.beginPath();c.arc(sx,sy,3.6,0,7);c.stroke();c.beginPath();c.moveTo(sx,sy-3.6);c.lineTo(sx+3,sy+2);c.lineTo(sx-3,sy+2);c.closePath();c.stroke();}
 function ngCrystal(hx,hy){const c=ctx,cx2=hx+6,cy2=hy+1;const gl=c.createRadialGradient(cx2,cy2,1,cx2,cy2,12);gl.addColorStop(0,'rgba(200,150,255,.5)');gl.addColorStop(1,'rgba(200,150,255,0)');c.fillStyle=gl;c.beginPath();c.arc(cx2,cy2,12,0,7);c.fill();
   c.fillStyle='#b070f0';ngLine('#4a1a7a',1.1);c.beginPath();c.moveTo(cx2,cy2-9);c.lineTo(cx2+4,cy2-1);c.lineTo(cx2,cy2+6);c.lineTo(cx2-4,cy2-1);c.closePath();ngFs();c.fillStyle='rgba(255,255,255,.55)';c.beginPath();c.moveTo(cx2,cy2-9);c.lineTo(cx2-4,cy2-1);c.lineTo(cx2,cy2-.4);c.closePath();c.fill();}
+// a guard's spear (axe: a halberd blade), shaft leaning out past the shoulder
+function ngSpear(hx,hy,axe){const c=ctx,bx=hx-1,b2=hy+16,tx=hx+7,ty=hy-30;ngLine(NG_OL,3.6);c.beginPath();c.moveTo(bx,b2);c.lineTo(tx,ty);c.stroke();ngLine('#7a5430',2.2);c.beginPath();c.moveTo(bx,b2);c.lineTo(tx,ty);c.stroke();
+  const a=Math.atan2(ty-b2,tx-bx);c.save();c.translate(tx,ty);c.rotate(a+Math.PI/2);c.fillStyle='#d4dae2';ngLine(NG_OL,1.2);c.beginPath();c.moveTo(0,-9);c.lineTo(2.6,-1);c.lineTo(0,1);c.lineTo(-2.6,-1);c.closePath();ngFs();
+  if(axe){c.fillStyle='#c4cad4';c.beginPath();c.moveTo(1,1);c.quadraticCurveTo(8,0,9,5);c.quadraticCurveTo(6,9,1,7);c.closePath();ngFs();}
+  c.fillStyle='#c8283a';ngLine(NG_OL,.9);c.beginPath();c.moveTo(-1.6,2);c.lineTo(1.6,2);c.lineTo(2.4,7);c.lineTo(-2.4,7);c.closePath();ngFs();c.restore();}
+// a groom's brush and a coil of lead rope
+function ngBrush(hx,hy){const c=ctx;ngLine('#c8a060',1.6);c.beginPath();c.ellipse(hx+1,hy+9,3.4,2.4,0,0,7);c.stroke();c.beginPath();c.ellipse(hx+1,hy+10.5,3.4,2.4,0,0,7);c.stroke();
+  c.save();c.translate(hx+5,hy-1);c.rotate(-.35);c.fillStyle='#9a6a3a';ngLine(NG_OL,1.1);c.beginPath();c.roundRect(-5,-2.6,10,4.2,2);ngFs();c.fillStyle='#e8d8b0';for(let i=-4;i<=4;i+=1.6)c.fillRect(i-.4,1.6,.8,2.2);c.restore();}
+// a horseshoe charm on the belt
+function ngShoe(x,by){const c=ctx;ngLine(NG_OL,2.6);c.beginPath();c.arc(x-4,by+1,2.2,Math.PI*.15,Math.PI*.85,true);c.stroke();ngLine('#b8bec8',1.4);c.beginPath();c.arc(x-4,by+1,2.2,Math.PI*.15,Math.PI*.85,true);c.stroke();}
+// a gold anvil badge (the crown's smith)
+function ngAnvil(x,by){const c=ctx;c.fillStyle='#e8c25a';ngLine(NG_OL,.9);c.beginPath();c.moveTo(x-3.2,by-6);c.lineTo(x+3.2,by-6);c.lineTo(x+1.6,by-4.4);c.lineTo(x+1.2,by-3);c.lineTo(x+2.4,by-2);c.lineTo(x-2.4,by-2);c.lineTo(x-1.2,by-3);c.lineTo(x-1.6,by-4.4);c.closePath();ngFs();
+  c.beginPath();c.moveTo(x-2,by-7);c.lineTo(x-1,by-8.6);c.lineTo(x,by-7.4);c.lineTo(x+1,by-8.6);c.lineTo(x+2,by-7);c.closePath();ngFs();}
+// a deep cowl brim: covers the crown so tall hair stays under the hood
+function ngCowl(x,hy,col){const c=ctx;c.fillStyle=col;ngLine(NG_OL,1.4);c.beginPath();c.moveTo(x-16.4,hy-1);c.ellipse(x,hy-2,16.4,18.4,0,Math.PI,Math.PI*1.5);c.lineTo(x+2,hy-22);c.ellipse(x,hy-2,16.4,18.4,0,Math.PI*1.5,0);c.lineTo(x+16.4,hy-1);c.quadraticCurveTo(x,hy-12,x-16.4,hy-1);c.closePath();ngFs();
+  c.fillStyle=shade(col,-25);c.beginPath();c.moveTo(x-12,hy-2);c.quadraticCurveTo(x,hy-11,x+12,hy-2);c.quadraticCurveTo(x,hy-8.5,x-12,hy-2);c.fill();}
+// a star-strewn seer's hood: a few gold stars over the cloth
+function ngStars(x,hy){const c=ctx;c.fillStyle='#f0d070';for(const [dx,dy,r] of [[-7,-8,1.3],[5,-11,1.1],[9,-3,.9],[-10,1,1]]){c.beginPath();for(let i=0;i<8;i++){const a=i*Math.PI/4,rr=i%2?r*.4:r*1.6;c.lineTo(x+dx+Math.cos(a)*rr,hy+dy+Math.sin(a)*rr);}c.fill();}}
 /* ---- who wears what ----
    each entry: body(x,by,y,f,bk) under the head, head(x,hy,by,bk) over it, hand(hx,hy) in the near hand (redrawn over the grip) */
 const NPC_GARB={
@@ -201,6 +219,11 @@ const NPC_GARB={
   'Alchemist Verena':{body:(x,by)=>{ngApron(x,by,'#e8e4d8',true);const c=ctx;c.fillStyle='#7ae07a';c.beginPath();c.arc(x+2,by-6,1.4,0,7);c.fill();},head:(x,hy)=>ngBand(x,hy,'#3a6a4a'),hand:(hx,hy)=>ngFlask(hx,hy,'#5ae07a')},
   'Sigilwright Dorn':{body:(x,by)=>{ngApron(x,by,'#4a4458',true);ngSash(x,by,'#2e6e6a');},head:(x,hy)=>ngCap(x,hy,'#2e6e6a'),hand:ngSigilDisc},
   'Awakener Liora':{body:(x,by,y,f,bk)=>ngMantle(x,by,'#e8e0f4','#a878e8',bk),head:(x,hy)=>ngCirclet(x,hy,'#b070f0'),hand:ngCrystal},
+  'Stablemaster Rowan':{body:(x,by)=>{ngApron(x,by,'#7a5a3a',false);ngWaistSash(x,by,'#4a6a3a');ngShoe(x,by);},head:(x,hy)=>ngBrim(x,hy,'#e0c070','#8a4a2a'),hand:ngBrush},
+  'Smith Garrow':{body:(x,by)=>{ngApron(x,by,'#3a2a22',true);ngAnvil(x,by+5);ngWaistSash(x,by,'#2a4a8a');},head:(x,hy,by,bk)=>{ngBand(x,hy,'#2a4a8a');if(!bk)ngBeard(x,hy,'#8a7a6a');},hand:ngHammer},
+  'Seer Valen':{body:(x,by,y,f,bk)=>{ngSash(x,by,'#e8c25a');ngMantle(x,by,'#1e2a5a','#e8c25a',bk);},head:(x,hy,by,bk)=>{ngHood(x,hy,by,'#26346a',bk);if(!bk)ngCowl(x,hy,'#26346a');ngStars(x,hy);},hand:ngOrb},
+  'Guard Aldric':{body:(x,by)=>{ngSteel(x,by);ngTabard(x,by,'#2a4a8a','#e8c25a','#e8c25a');},head:(x,hy)=>ngHelm(x,hy,'#2a4a8a'),hand:(hx,hy)=>ngSpear(hx,hy,false)},
+  'Guard Mirel':{body:(x,by)=>{ngSteel(x,by);ngTabard(x,by,'#2a4a8a','#e8c25a','#e8c25a');},head:(x,hy)=>ngHelm(x,hy,'#c8283a'),hand:(hx,hy)=>ngSpear(hx,hy,true)},
   'Tobin the Wayfarer':{body:(x,by,y,f,bk)=>{ngSash(x,by,'#8a5a32');ngMantle(x,by,'#5a6a3a','#c8a050',bk);},head:(x,hy)=>ngBrim(x,hy,'#7a5232','#3a2416','#c84a3a'),hand:(hx,hy)=>ngStaff(hx,hy,null,true)}};
 // draw the garb of the NPC being drawn (NG_CUR) over the body drawHuman just drew
 let NG_CUR=null;
