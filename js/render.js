@@ -251,7 +251,8 @@ function render(){
   // labels last
   for(const m of mobs)if(!m.dead)at(m.x,m.y,()=>{
     const show=m===P.target||now-m.hitF<4||m.d.boss;
-    if(show||m===hoverMob){if(typeof monLabel==='function')label(monLabel(m.d),m.x,m.y+m.d.size+16,monCol(m.d),11);else label(`${m.d.name}  Lv${m.d.lv}`,m.x,m.y+m.d.size+16,m.d.boss?'#ffcf5a':m.d.aggro?'#ff9a8a':'#ffffff',11);}
+    // v2.3.443: a monster you only splashed shows its health bar; its name is for your target, bosses and the one under your finger
+    if(m===P.target||m.d.boss||m===hoverMob){if(typeof monLabel==='function')label(monLabel(m.d),m.x,m.y+m.d.size+16,monCol(m.d),11);else label(`${m.d.name}  Lv${m.d.lv}`,m.x,m.y+m.d.size+16,m.d.boss?'#ffcf5a':m.d.aggro?'#ff9a8a':'#ffffff',11);}
     if(show){const w=Math.max(30,m.d.size*2.4),y=m.y-m.d.size*2-10;ctx.fillStyle='#000';ctx.fillRect(m.x-w/2-1,y-1,w+2,6);ctx.fillStyle='#d9483f';ctx.fillRect(m.x-w/2,y,m.dying?0:w*m.hp/m.d.hp,4);}
   });
   // NPC names show when you are near or point at them; from afar the role icon over their head says who they are
@@ -269,9 +270,12 @@ function render(){
   // v2.3.441: numbers start above the head and keep rising (they used to arc back down over the sprite),
   // numbers are drawn a bit smaller and fade sooner, so they no longer cover the characters
   for(const t of texts)at(t.x,t.y,()=>{const e=now-t.t0,a=e/t.dur,num=/^[0-9,+\-]{1,9}$/.test(t.txt);ctx.globalAlpha=a<.5?1:Math.max(0,1-(a-.5)/.5);
-    const k=num?.8:1,pop=(e<.1?1.5-5*e:1)*k,x=t.x+(t.vx||0)*e*.8,y=t.y-22-(t.vy||120)*.6*(e-.5*e*e/t.dur);
+    let k=num?.8:1,pop=(e<.1?1.5-5*e:1)*k,x=t.x+(t.vx||0)*e*.8,y=t.y-22-(t.vy||120)*.6*(e-.5*e*e/t.dur);
     // each floating number is drawn once into a small picture and reused (outlined text every frame is slow)
     if(!t.img)t.img=floatImg(t.txt,t.col,t.size);const im=t.img;
+    // v2.3.443: numbers that pop at the same spot at almost the same moment stack upward instead of piling on top of each other
+    if(t.sy===undefined){let n=0;if(num)for(const o of texts)if(o!==t&&o.sy!==undefined&&o.t0<=t.t0&&t.t0-o.t0<.35&&Math.abs(o.x-t.x)<40&&Math.abs(o.y-t.y)<40)n=Math.max(n,o.sn+1);t.sn=Math.min(n,4);t.sy=-t.sn*13;}
+    y+=t.sy;
     // critical hits (v1.21.6): a spiky gold-and-red starburst behind the number, turning slowly
     if(t.burst)drawCritBurst(x,y-t.size*.34*k,Math.max(im._w*.66,t.size*1.15)*pop*.85,e);
     if(pop!==1){ctx.save();ctx.translate(x,y);ctx.scale(pop,pop);drawFloat(im,-im._w/2,-im._b);ctx.restore();}else drawFloat(im,x-im._w/2,y-im._b);ctx.globalAlpha=1;});
