@@ -50,6 +50,8 @@ function worldGridHtml(){if(typeof WORLD_GRID==='undefined')return '';const ids=
 PANELS.worldmap=()=>{let h=`<h2>World map</h2><div class="sub">Hearthvale and the capital Aurelmark stand in the middle of the world. Four winding roads lead out, and the farther you go, the stronger the monsters. Tobin at the Waystation sends you to any region you have visited.</div>`;
   h+=worldGridHtml()+`<div class="wroad">`;
   h+=`<h3 class="warm">The city</h3>`+worldNode('town')+(ZONES.capital?worldNode('capital'):'');
+  // v2.3.441 the outpost villages: safe rest stops out in the far regions
+  if(typeof OUTPOSTS!=='undefined'){const op=Object.keys(OUTPOSTS).filter(id=>ZONES[id]);if(op.length)h+=`<h3 class="warm">Outposts <span class="ds">safe rest stops</span></h3>`+op.map(id=>worldNode(id)).join('');}
   for(const [dir,name,sub] of WORLD_ARMS){const arm=worldArm(dir);if(!arm.length)continue;h+=`<h3 class="warm">${name} <span class="ds">${sub}</span></h3>`;
     arm.forEach((id,i)=>{if(i)h+=`<div class="wlink" aria-hidden="true">│</div>`;h+=worldNode(id);
       if(WORLD_BRANCH[id])h+=`<div class="wbranch"><div class="ds wbl">▼ Stairs down in ${ZONES[id].name}</div>${WORLD_BRANCH[id].filter(z=>ZONES[z]).map(z=>worldNode(z,true)).join('')}</div>`;});}

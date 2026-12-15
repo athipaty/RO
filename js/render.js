@@ -266,12 +266,14 @@ function render(){
       ctx.fillStyle='#ffb347';ctx.fillRect(P.x-21,P.y-63,42*f,5);label(SKILLS[c.id].name,P.x,P.y-68,'#ffe7a0',10);}
     if(P.bubble&&now<P.bubble.until)bubble(P.bubble.txt,P.x,P.y-58);
     if(P.emote&&now-P.emote.start<3)drawEmote(P.emote.k,P.x+20,P.y-52,now-P.emote.start);});
-  for(const t of texts)at(t.x,t.y,()=>{const e=now-t.t0,a=e/t.dur;ctx.globalAlpha=a<.65?1:Math.max(0,1-(a-.65)/.35);
-    const pop=e<.1?1.8-8*e:1,x=t.x+(t.vx||0)*e,y=t.y-(t.vy||120)*e+125*e*e;
+  // v2.3.441: numbers start above the head and keep rising (they used to arc back down over the sprite),
+  // numbers are drawn a bit smaller and fade sooner, so they no longer cover the characters
+  for(const t of texts)at(t.x,t.y,()=>{const e=now-t.t0,a=e/t.dur,num=/^[0-9,+\-]{1,9}$/.test(t.txt);ctx.globalAlpha=a<.5?1:Math.max(0,1-(a-.5)/.5);
+    const k=num?.8:1,pop=(e<.1?1.5-5*e:1)*k,x=t.x+(t.vx||0)*e*.8,y=t.y-22-(t.vy||120)*.6*(e-.5*e*e/t.dur);
     // each floating number is drawn once into a small picture and reused (outlined text every frame is slow)
     if(!t.img)t.img=floatImg(t.txt,t.col,t.size);const im=t.img;
     // critical hits (v1.21.6): a spiky gold-and-red starburst behind the number, turning slowly
-    if(t.burst)drawCritBurst(x,y-t.size*.34,Math.max(im._w*.66,t.size*1.15)*pop,e);
+    if(t.burst)drawCritBurst(x,y-t.size*.34*k,Math.max(im._w*.66,t.size*1.15)*pop*.85,e);
     if(pop!==1){ctx.save();ctx.translate(x,y);ctx.scale(pop,pop);drawFloat(im,-im._w/2,-im._b);ctx.restore();}else drawFloat(im,x-im._w/2,y-im._b);ctx.globalAlpha=1;});
   ctx.restore();
   drawAmbient();

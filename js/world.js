@@ -38,7 +38,33 @@ function getZone(id){
   const obst=(D.theme==='dunes'||D.theme==='crypt'||D.theme==='cave'||D.theme==='arena'||D.theme==='keep'||D.theme==='heights'||D.theme==='caldera'||D.theme==='molten'||(THEMES[D.theme]&&THEMES[D.theme].rocky))?4:2;
   const zone={id,D,w:W,h:H,t,portals:[],npcs:[],buildings:[],spawn:null};
   for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(x===0||y===0||x===W-1||y===H-1)set(x,y,obst);
-  if(D.theme==='town'&&id==='capital'){
+  if(D.outpost){
+    // v2.3.441 an outpost village (js/outposts.js): a small safe square with a healer, a shop, a Waystation and storage
+    // round it, one gate to the hunting ground next door, and something of its land in the middle
+    const O=D.outpost,fill=(x0,y0,x1,y1,v)=>{for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++)set(x,y,v);},cx=17,cy=13;
+    for(let y=1;y<H-1;y++)for(let x=1;x<W-1;x++){if(x<=2||y<=2){if(r()<.75)set(x,y,obst);}else set(x,y,r()<.05&&D.theme!=='frost'?7:0);}
+    for(let y=3;y<H-2;y++)for(let x=3;x<W-2;x++)if(Math.hypot(x+.5-cx-.5,(y+.5-cy-.5)*1.15)<5.2)set(x,y,6);   // the square
+    const g=O.gate;
+    if(g==='north')fill(16,0,18,cy,1);else if(g==='east')fill(cx,12,W-1,14,1);else if(g==='west')fill(0,12,cx,14,1);else fill(16,cy,18,H-1,1);
+    const N={oasis:{shop:'Trading Post',heal:'Healing Spring',warp:'Caravan Stop',storage:'Storehouse'},camp:{shop:'Supply Tent',heal:"Healer's Lodge",warp:'Sled Station',storage:'Storehouse'},
+             stilts:{shop:'Stilt Store',heal:'Herb Hut',warp:'Ferry Dock',storage:'Storehouse'},harbor:{shop:'Chandlery',heal:'Tide Chapel',warp:'Harbor Office',storage:'Warehouse'}}[O.look];
+    const R={oasis:['#c8783a','#3aa0b0','#a8603a','#8a6a4a'],camp:['#5a6a8a','#a8403a','#6a4a3a','#4a6a8a'],stilts:['#6a7a3a','#7a8a5a','#3a5a4a','#6a5a3a'],harbor:['#2a5a8a','#e8e0d0','#1e3a5a','#8a6a3a']}[O.look];
+    const B=[['shop',4,3],['heal',23,3],['storage',4,16],['warp',23,16]].map(([role,x,y],i)=>{const f=O.folk[role];
+      return {x,y,w:7,h:4,name:N[role],roof:R[i],npc:{name:f[0],role,col:f[1],hair:f[2]}};});
+    for(const b of B){const fy=b.y+b.h,bx=Math.floor(b.x+b.w/2);fill(b.x,fy,b.x+b.w-1,fy+1,6);
+      for(let x=Math.min(bx,cx);x<=Math.max(bx,cx);x++)set(x,fy,6);for(let y=Math.min(fy,cy);y<=Math.max(fy,cy);y++)set(cx,y,6); // a walk along the front and in to the square
+      fill(b.x,b.y,b.x+b.w-1,fy-1,5);zone.buildings.push(b);
+      zone.npcs.push({...b.npc,x:(b.x+b.w/2+NPC_BESIDE)*TILE,y:(b.y+b.h)*TILE+20});}
+    // the middle of the square: the oasis pool, the camp's bonfire ring, the fen's pond, the harbour's lighthouse
+    if(O.look==='oasis'){for(let y=cy-2;y<=cy+2;y++)for(let x=cx-3;x<=cx+3;x++)if(Math.hypot(x-cx,(y-cy)*1.3)<2.9)set(x,y,3);}
+    else if(O.look==='stilts'){for(let y=cy-2;y<=cy+2;y++)for(let x=cx-2;x<=cx+2;x++)if(Math.hypot(x-cx,(y-cy)*1.2)<2.4)set(x,y,3);
+      for(let y=H-4;y<H-2;y++)for(let x=3;x<W-3;x++)if(r()<.6&&(x<13||x>21))set(x,y,3);}
+    else if(O.look==='harbor'){for(let y=H-5;y<H-1;y++)for(let x=1;x<W-1;x++)set(x,y,3);fill(16,H-5,18,H-2,1);}
+    zone.buildings.push({x:cx-1,y:cy-1,w:2,h:2,name:'',roof:'#8a7a5a',kind:'opiece',look:O.look});if(O.look!=='oasis'&&O.look!=='stilts')fill(cx-1,cy-1,cx,cy,5);
+    const px=g==='north'||g==='south'?17.5:g==='east'?W-1.5:1.5,py=g==='north'?1.5:g==='south'?H-1.5:13.5;
+    zone.portals.push({x:px*TILE,y:py*TILE,to:D.links[g]||O.from,side:g});
+    zone.spawn={x:17.5*TILE,y:(cy+5.6)*TILE};
+  } else if(D.theme==='town'&&id==='capital'){
     // v1.35.0 Aurelmark: four districts on green lawns, two broad paved avenues crossing at a round royal plaza with the
     // great fountain in the middle; paved forecourts and walks to every door; flower hedges between district and avenue.
     // Trees only on the far (north and west) edges, so nothing stands between the camera and the people.
