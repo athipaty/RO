@@ -221,12 +221,14 @@ function cbLib(b){const G=cbLibGeo(b),{X0,Y0,X1,Y1,bx0,bx1,by0,byF,W,xc,yc,H,po,
   poly([P(bx0,Y1),P(X1+26,Y1),P(X1+26,Y0+26),P(bx1,Y0)],'rgba(0,0,0,.2)');
   // the hall
   tbBox(bx0,by0,bx1,byF,0,H,stone,stoneR);const F=tbF(bx0,byF),R=tbR(bx1,byF),D=byF-by0;
-  for(const [S,L] of [[F,W],[R,D]]){c.globalAlpha=.25;for(let h=12;h<H-8;h+=12)tbSeg(S(0,h),S(L,h),'#8a8070',.8);c.globalAlpha=1;tbQuad(S,0,0,L,7,trim);tbQuad(S,0,H-9,L,H,trim);}
+  for(const [S,L] of [[F,W],[R,D]]){tbTex(S,0,0,L,H,'stone',L*5+401);tbQuad(S,0,0,L,7,trim);tbQuad(S,0,H-9,L,H,trim);}
   // tall arched windows with shelves of books behind the glass
   const bookCols=['#8a2a2a','#2a4a8a','#2a6a3a','#8a6a2a','#5a2a6a'];
   const win=(S,u)=>{cbArch(S,u-10,u+10,14,46,'#22344a');for(const h of [22,32,42]){tbSeg(S(u-9,h),S(u+9,h),'#6a4a2a',1.4);for(let k=0;k<5;k++){const p=S(u-8+k*3.8,h);c.fillStyle=bookCols[(k+h)%5];c.fillRect(p.x-1.2,p.y-(k%2?7:6),2.4,k%2?7:6);}}
     cbArch(S,u-10,u+10,14,46,null,'#8a7a5a');tbQuad(S,u-12,11,u+12,14,trim);};
   for(const u of [24,54,W-54,W-24])win(F,u);for(const u of [D*.3,D*.7])win(R,u);
+  for(const u of [24,W-24])tbFlowerBox(F,u-11,u+11,13,402+u|0);for(const u of [D*.3,D*.7])tbFlowerBox(R,u-11,u+11,13,404+u|0);
+  tbIvy(R,D-6,0,H-10,405,14);tbIvy(F,6,0,H-12,406,12);tbIvy(R,6,0,40,407,8);for(const u of [po.u0-8,po.u1+2])tbLantern(F(u,36));
   // the roof: flat behind a balustrade, slate edged
   poly([P(bx0,by0,H),P(bx1,by0,H),P(bx1,byF,H),P(bx0,byF,H)],shade(slate,25),TB_OL);
   {const n=Math.floor(W/9);for(let i=0;i<=n;i++){const p=P(bx0+i*W/n,byF,H);c.fillStyle='#f4ecdc';c.fillRect(p.x-1.6,p.y-9,3.2,9);}
@@ -305,21 +307,22 @@ function cbForge(b){const G=cbForgeGeo(b),{X0,Y0,X1,Y1,bx0,bx1,by0,byF,W,D,H,RH,
   poly([P(bx0,Y1),P(X1+28,Y1),P(X1+28,Y0+28),P(bx1,Y0)],'rgba(0,0,0,.22)');
   // the chimney, standing up through the back of the roof
   tbBox(ch.x0,ch.y0,ch.x0+ch.s,ch.y0+ch.s,0,ch.h,brick,shade(brick,-22),shade(brick,10));
-  {const F=tbF(ch.x0,ch.y0+ch.s),R=tbR(ch.x0+ch.s,ch.y0+ch.s);c.globalAlpha=.4;for(let h=8;h<ch.h;h+=8){tbSeg(F(0,h),F(ch.s,h),'#5a2a1e',.8);tbSeg(R(0,h),R(ch.s,h),'#4a2016',.8);}c.globalAlpha=1;
+  {const F=tbF(ch.x0,ch.y0+ch.s),R=tbR(ch.x0+ch.s,ch.y0+ch.s);tbTex(F,0,0,ch.s,ch.h,'brick',412);tbTex(R,0,0,ch.s,ch.h,'brick',413);
     tbBox(ch.x0-3,ch.y0-3,ch.x0+ch.s+3,ch.y0+ch.s+3,ch.h,ch.h+7,dark,shade(dark,-20),'#2a2420');}
   // the forge hall: heavy dressed stone
   tbBox(bx0,by0,bx1,byF,0,H,stone,stoneR);const F=tbF(bx0,byF),R=tbR(bx1,byF);
-  for(const [S,L,col] of [[F,W,'#7a7268'],[R,D,'#6a6258']]){c.globalAlpha=.45;for(let h=11;h<H;h+=11){tbSeg(S(0,h),S(L,h),col,.9);for(let u=((h/11)%2)*12+6;u<L;u+=24)tbSeg(S(u,h-11),S(u,h),col,.9);}c.globalAlpha=1;
+  for(const [S,L,col] of [[F,W,'#7a7268'],[R,D,'#6a6258']]){tbTex(S,0,0,L,H,'stone',L*3+411);
     tbQuad(S,0,0,L,8,dark);}
   // small high windows down the side, an iron-bound side door
   for(const u of [D*.22,D*.78]){tbQuad(R,u-7,40,u+7,54,'#2a2018');for(const k of [-3,3])tbSeg(R(u+k,40),R(u+k,54),iron,1.2);}
   tbGableX(bx0,by0,bx1,byF,H,RH,roof,stoneR);
   // the chimney again where it rises above the roof line (its foot is under the roof)
   {const top=ch.h,hRoof=H+RH*.55;const F2=tbF(ch.x0,ch.y0+ch.s),R2=tbR(ch.x0+ch.s,ch.y0+ch.s);
-    tbQuad(F2,0,hRoof,ch.s,top,brick);tbQuad(R2,0,hRoof,ch.s,top,shade(brick,-22));c.globalAlpha=.4;for(let h=Math.ceil(hRoof/8)*8;h<top;h+=8){tbSeg(F2(0,h),F2(ch.s,h),'#5a2a1e',.8);tbSeg(R2(0,h),R2(ch.s,h),'#4a2016',.8);}c.globalAlpha=1;
+    tbQuad(F2,0,hRoof,ch.s,top,brick);tbQuad(R2,0,hRoof,ch.s,top,shade(brick,-22));tbTex(F2,0,hRoof,ch.s,top,'brick',414);tbTex(R2,0,hRoof,ch.s,top,'brick',415);
     tbBox(ch.x0-3,ch.y0-3,ch.x0+ch.s+3,ch.y0+ch.s+3,top,top+7,dark,shade(dark,-20),'#2a2420');}
   // the furnace mouth: a wide stone arch, the fire inside (it flickers, drawn live), a gold keystone
   {const u0=W/2-32,u1=W/2+32;cbArch(F,u0-6,u1+6,0,30,dark);cbArch(F,u0,u1,0,30,'#2a1208');
+    for(const u of [u0-16,u1+10])tbLantern(F(u,38));tbIvy(R,D-6,0,H-8,416,12);tbIvy(F,6,0,H-14,417,10);
     const kp=F(W/2,64);c.fillStyle=gold;c.strokeStyle='#8a6a1a';c.lineWidth=1.2;c.beginPath();c.moveTo(kp.x-6,kp.y);c.lineTo(kp.x+6,kp.y);c.lineTo(kp.x+4,kp.y+9);c.lineTo(kp.x-4,kp.y+9);c.closePath();c.fill();c.stroke();}
   // the millrace along the side: a stone channel with water (its flow is drawn live)
   {const x0=bx1+6,x1=bx1+30;tbBox(x0,by0-6,x1,byF+8,0,10,'#8a8278','#6a6258','#8a8278');poly([P(x0+4,by0-6,9),P(x1-4,by0-6,9),P(x1-4,byF+8,9),P(x0+4,byF+8,9)],'#3a7ab8',null);}
