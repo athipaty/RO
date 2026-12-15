@@ -43,7 +43,8 @@ module.exports = async t => {
       for (const [cls, skills] of JOBS) { P.cls = cls; P.lv = 99;
         for (const id in skills) { for (const k of skills[id][0]) kinds.add(k);
           P.skills[id] = 5; S = computeStats(); S.cast = 100; P.sp = S.maxsp; P.hp = S.maxhp - 50; P.x = Z.spawn.x; P.y = Z.spawn.y; P.path = []; MV.jump = null;
-          const m = M; if (!mobs.includes(m)) mobs.push(m); m.dead = false; m.dying = false; m.x = P.x + 40; m.y = P.y; m.hp = m.d.hp * 5000; m.d = { ...m.d, spd: 0 }; P.target = m;
+          // a fresh copy of the mob for every skill: an earlier skill's poison ticks keep hitting their old target, and their sparks would count for this one
+          for (let i = mobs.length - 1; i >= 0; i--) if (mobs[i] === M || mobs[i].__fx2) mobs.splice(i, 1); const m = { ...M, __fx2: 1 }; mobs.push(m); m.dead = false; m.dying = false; m.x = P.x + 40; m.y = P.y; m.hp = m.d.hp * 5000; m.d = { ...m.d, spd: 0 }; P.target = m;
           const old = new Set(fx); chime = 0; snd = 0; lastSfx.skill = -9; P.cd = {}; P.casting = null; if (typeof CHI !== 'undefined') { CHI.n = CHI_MAX; CHI.t = now; } useSkill(id); if (typeof AIM !== 'undefined' && AIM && AIM.id === id) aimCast({ x: m.x, y: m.y });
           { const t0 = performance.now(); const seen = new Set(); while (!skills[id][0].every(k => seen.has(k)) && performance.now() - t0 < 1500) { for (const f of fx) if (!old.has(f)) seen.add(f.k); await w(20); }
           await w(40); for (const f of fx) if (!old.has(f)) seen.add(f.k); out[cls + '.' + id] = { kinds: [...seen], chime, snd }; } await w(1300); } }
