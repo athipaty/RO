@@ -1460,6 +1460,106 @@ MD_LOOK.storm={
   props:[['stormscree',3],['alpinegrass',4],['eaglenest',1],['stormrod',1]],density:.02,wet:['alpinegrass'],
   swap(o,r){if(o.kind==='crag')return r<.6?'stormspire':'granite';if(o.kind==='rock')return r<.75?'granite':'splitrock';}};
 
+/* ---- Molten Depths: tunnels under the caldera: hexagonal basalt columns, slag rocks dripping fire, fire crystals, old mine carts ---- */
+MD_PIC.hexbasalt=[74,110,37,100,(g,ax,ay,R,v)=>{mdE(g,ax,ay,26,7,'rgba(0,0,0,.45)');mdGlowDot(g,ax,ay-6,28,'rgba(255,100,30,.2)');
+  // a cluster of six-sided basalt columns of different heights, glowing seams between them
+  const cols=v===1?[[-16,46,8],[-4,70,9],[10,56,8],[20,34,7]]:[[-18,38,7],[-6,58,8],[6,80,9],[18,50,8],[-2,30,7]];
+  for(const [dx,h,w] of cols.sort((a,b)=>a[1]<b[1]?1:-1).reverse().sort(()=>0)){const x=ax+dx,top=ay-h*(.9+R()*.15),hw=w*.5;
+    mdPoly(g,[[x-w,ay-2],[x-w,top],[x-hw,top-3],[x+hw,top-3],[x+w,top],[x+w,ay-2]],'#241e22');mdPoly(g,[[x-w,ay-2],[x-w,top],[x-hw,top-3],[x-hw+1,ay-4]],'#3a3036');
+    mdPoly(g,[[x-w,top],[x-hw,top-3],[x+hw,top-3],[x+w,top],[x+hw,top+3],[x-hw,top+3]],'#4a3e42');
+    g.strokeStyle='rgba(0,0,0,.4)';g.lineWidth=.7;for(let k=1;k<4;k++){const y=top+(ay-top)*k/4+(R()-.5)*3;g.beginPath();g.moveTo(x-w,y);g.lineTo(x+w,y+1);g.stroke();}
+    g.strokeStyle='rgba(255,120,30,.75)';g.lineWidth=1;g.beginPath();g.moveTo(x+w,top+2);g.lineTo(x+w,ay-4);g.stroke();}
+  for(let i=0;i<8;i++)mdE(g,ax+(R()-.5)*56,ay+(R()-.3)*3,2+R()*2.4,1+R(),R()<.5?'#1a1418':'#3a3034');}];
+MD_PIC.slagrock=[64,58,32,50,(g,ax,ay,R,v)=>{mdE(g,ax,ay,24,6,'rgba(0,0,0,.45)');
+  mdBoulder(g,ax,ay,23,24-v*3,['#2e2628','#362c2e','#2a2224'][v%3],R,{lichen:0,cracks:0});
+  // glowing cracks, and a little molten slag pooled in a hollow on its shoulder, one thin drip running down
+  mdGlowCrack(g,ax-14,ay-12+v*2,3,R,6);mdGlowCrack(g,ax+6,ay-6,2,R,5);
+  const top=ay-20+v*3,px=ax+6;mdGlowDot(g,px,top+2,14,'rgba(255,120,30,.35)');mdE(g,px,top+2,6,2,'#ff6a1a');mdE(g,px-1.4,top+1.5,3,1,'#ffc050');
+  g.strokeStyle='#ff6a1a';g.lineWidth=1.3;g.lineCap='round';g.beginPath();g.moveTo(px+5,top+3);g.quadraticCurveTo(px+7,top+8,px+6,top+12);g.stroke();mdC(g,px+6,top+12.6,1.1,'#ff8a2a');}];
+MD_PIC.firecrystal=[56,62,28,56,(g,ax,ay,R,v)=>{mdE(g,ax,ay,18,5,'rgba(0,0,0,.4)');mdGlowDot(g,ax,ay-18,28,'rgba(255,120,40,.35)');
+  const c=[['#c03a10','#ff8a3a','#ffd090','#fff4d0'],['#b02a20','#ff6a3a','#ffb080','#fff0e0'],['#c05a10','#ffaa3a','#ffe090','#fffbe0']][v%3];
+  for(const [dx,h,w,a] of [[-10,22,4,-.4],[9,28,4.6,.32],[0,40,6,.02],[-3,18,3.6,-.1],[16,14,3,.7]])mdShard(g,ax+dx,ay-2,h*(.9+R()*.2),w,a,c,R);
+  for(let i=0;i<6;i++)mdE(g,ax+(R()-.5)*34,ay+(R()-.3)*2,2+R()*2,1+R(),'#2a2224');}];
+MD_PIC.slagcart=[64,46,32,40,(g,ax,ay,R,v)=>{mdE(g,ax,ay,24,5,'rgba(0,0,0,.45)');
+  // an abandoned ore cart, tipped a little off its broken rails, still full of glowing ore
+  g.strokeStyle='#4a3e3a';g.lineWidth=2;g.beginPath();g.moveTo(ax-30,ay+2);g.lineTo(ax+28,ay-2);g.moveTo(ax-30,ay+6);g.lineTo(ax+10,ay+3);g.stroke();
+  for(let i=0;i<5;i++){g.fillStyle='#3a2a22';g.fillRect(ax-26+i*12,ay-1,4,8);}
+  g.save();g.translate(ax,ay-6);g.rotate(-.08);mdPoly(g,[[-18,-18],[18,-18],[14,2],[-14,2]],'#4a3a34');mdPoly(g,[[-18,-18],[-4,-18],[-3,2],[-14,2]],'#5a4a42');
+  g.fillStyle='#2a2220';g.fillRect(-18,-19,36,2.4);g.fillRect(-16,-8,32,1.6);for(const x of [-12,10]){mdC(g,x,4,4.4,'#2a2220');mdC(g,x,4,1.6,'#5a4a42');}
+  for(let i=0;i<9;i++){const x=-14+R()*28,y=-19-R()*6;mdE(g,x,y,3.2,2.4,i%3?'#3a3034':'#ff7a2a');}mdGlowDot(g,0,-20,16,'rgba(255,120,40,.35)');g.restore();}];
+MD_PIC.ironchains=[46,70,23,62,(g,ax,ay,R,v)=>{mdE(g,ax,ay,14,4,'rgba(0,0,0,.4)');
+  // a rusted iron post with broken chains hanging from it, the links heat-glowing at the bottom
+  g.fillStyle='#3a3230';g.fillRect(ax-3,ay-56,6,56);g.fillStyle='#5a4a42';g.fillRect(ax-3,ay-56,2,56);g.fillStyle='#2a2220';g.fillRect(ax-5,ay-58,10,4);
+  for(const d of [-1,1]){let x=ax+d*3,y=ay-50;for(let k=0;k<6;k++){x+=d*1.6;y+=5;g.strokeStyle=k>3?'#ff7a2a':'#6a5248';g.lineWidth=1.3;g.beginPath();g.ellipse(x,y,k%2?1.4:2.4,k%2?2.4:1.4,0,0,7);g.stroke();}}}];
+MD_PIC.embercoals=[48,24,24,20,(g,ax,ay,R,v)=>{mdGlowDot(g,ax,ay-2,20,'rgba(255,100,30,.35)');for(let i=0;i<12;i++){const x=ax+(R()-.5)*32,y=ay-1-R()*5;mdE(g,x,y,2.4+R()*2,1.6+R(),i%3?'#2a2224':'#ff6a1a');if(i%3===0)mdE(g,x-.6,y-.4,1,.6,'#ffd080');}}];
+MD_LOOK.molten={
+  ground(g,z,f){const {W,H,T,R,at}=f;
+    for(let i=0;i<W*H/20;i++){const x=R()*W*T,y=R()*H*T,r=40+R()*90,k=R(),gr=g.createRadialGradient(x,y,0,x,y,r);gr.addColorStop(0,k<.6?'rgba(6,2,4,.26)':'rgba(200,70,20,.13)');gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.fillRect(x-r,y-r,r*2,r*2);}
+    // the tops of buried basalt columns: hexagon tiles here and there
+    for(let i=0;i<W*H/9;i++){const cx=1+Math.floor(R()*(W-2)),cy=1+Math.floor(R()*(H-2));if(at(cx,cy)!==0)continue;const x=(cx+R())*T,y=(cy+R())*T,r=4+R()*4;
+      g.fillStyle='rgba(50,40,44,.55)';g.beginPath();for(let k=0;k<6;k++){const a=k/6*6.283;g.lineTo(x+Math.cos(a)*r,y+Math.sin(a)*r*.55);}g.closePath();g.fill();g.strokeStyle='rgba(10,6,8,.6)';g.lineWidth=.8;g.stroke();}
+    // glowing cracks
+    for(let i=0;i<W*H/20;i++){const cx=1+Math.floor(R()*(W-2)),cy=1+Math.floor(R()*(H-2));if(at(cx,cy)!==0)continue;mdGlowCrack(g,(cx+R())*T,(cy+R())*T,2+Math.floor(R()*3),R,7);}
+    // soot, slag beads and embers
+    for(let i=0;i<W*H/2.5;i++){const x=R()*W*T,y=R()*H*T;if(at(Math.floor(x/T),Math.floor(y/T))!==0)continue;const k=R();
+      if(k<.3){g.fillStyle=R()<.5?'rgba(10,6,8,.55)':'rgba(110,96,96,.4)';g.beginPath();g.ellipse(x,y,.9+R()*1.3,.6+R()*.6,0,0,7);g.fill();}
+      else if(k<.38){mdGlowDot(g,x,y,2.6,'rgba(255,120,40,.55)');g.fillStyle='#ffc060';g.fillRect(x,y,1,1);}}},
+  props:[['embercoals',3],['firecrystal',2],['ironchains',1],['slagcart',1]],density:.018,wet:['firecrystal','embercoals'],
+  swap(o,r){if(o.kind==='crag')return 'hexbasalt';if(o.kind==='rock')return r<.6?'slagrock':'hexbasalt';}};
+
+/* ---- Starfall Expanse: where stars came down: meteorites in their craters, star shards, floating monoliths, glowing star-grass ---- */
+MD_PIC.meteorite=[70,54,35,44,(g,ax,ay,R,v)=>{
+  // a ring of thrown-up earth, and the dark iron stone in it, cracked with blue-white light
+  g.fillStyle='rgba(20,20,40,.55)';g.beginPath();g.ellipse(ax,ay-2,30,9,0,0,7);g.fill();g.strokeStyle='rgba(140,140,200,.5)';g.lineWidth=2.4;g.beginPath();g.ellipse(ax,ay-2,30,9,0,Math.PI*1.05,Math.PI*1.95);g.stroke();
+  mdBoulder(g,ax,ay-2,18,18-v*2,['#2e2c3a','#34323e','#282634'][v%3],R,{lichen:0,cracks:0});
+  mdGlowDot(g,ax,ay-12,22,'rgba(150,190,255,.35)');let x=ax-10,y=ay-14;g.lineCap='round';const pts=[[x,y]];for(let i=0;i<4;i++){x+=5+R()*2;y+=(R()-.5)*6;pts.push([x,y]);}
+  for(const [w,c] of [[3,'rgba(150,190,255,.4)'],[1.4,'#bfe0ff'],[.6,'#ffffff']]){g.strokeStyle=c;g.lineWidth=w;g.beginPath();pts.forEach(([a,b],k)=>k?g.lineTo(a,b):g.moveTo(a,b));g.stroke();}
+  for(let i=0;i<5;i++)mdC(g,ax+(R()-.5)*50,ay-2+(R()-.5)*6,.9,'#d8e8ff');}];
+MD_PIC.starshard=[56,90,28,82,(g,ax,ay,R,v)=>{mdE(g,ax,ay,18,5,'rgba(10,10,30,.4)');mdGlowDot(g,ax,ay-30,34,'rgba(170,190,255,.3)');
+  const c=[['#6a70c8','#b8c4ff','#eef0ff','#ffffff'],['#7a62c8','#c8b4ff','#f4eeff','#ffffff'],['#5a88c8','#b4d8ff','#eef8ff','#ffffff']][v%3];
+  for(const [dx,h,w,a] of [[-10,34,5,-.35],[2,64,8,.04],[12,40,5,.3],[-4,22,4,-.1]])mdShard(g,ax+dx,ay-2,h*(.9+R()*.2),w,a,c,R);
+  for(let i=0;i<4;i++){const x=ax+(R()-.5)*40,y=ay-20-R()*50;g.fillStyle='#ffffff';g.fillRect(x-.5,y-2,1,4);g.fillRect(x-2,y-.5,4,1);}}];
+MD_PIC.monolith=[56,108,28,100,(g,ax,ay,R,v)=>{mdE(g,ax,ay,16,5,'rgba(10,10,30,.45)');
+  // a rune-cut stone hanging in the air over its broken base, small stones orbiting it
+  mdPoly(g,[[ax-14,ay],[ax-12,ay-8],[ax+12,ay-9],[ax+14,ay]],'#2a2a40');mdPoly(g,[[ax-12,ay-8],[ax+12,ay-9],[ax+9,ay-11],[ax-9,ay-10]],'#4a4a6a');
+  const b=ay-22;mdGlowDot(g,ax,b-30,30,'rgba(150,170,255,.3)');
+  mdPoly(g,[[ax-10,b],[ax-12,b-46],[ax-4,b-62],[ax+8,b-58],[ax+11,b-40],[ax+9,b]],'#2e2e48');mdPoly(g,[[ax-10,b],[ax-12,b-46],[ax-4,b-62],[ax-1,b-60],[ax-1,b]],'#44446a');
+  g.strokeStyle='#b8c8ff';g.lineWidth=1.3;g.beginPath();g.moveTo(ax-4,b-48);g.lineTo(ax+2,b-40);g.lineTo(ax-4,b-32);g.moveTo(ax-1,b-26);g.lineTo(ax+4,b-20);g.moveTo(ax-5,b-16);g.lineTo(ax+3,b-12);g.stroke();
+  g.strokeStyle='rgba(200,210,255,.35)';g.lineWidth=.7;g.beginPath();g.ellipse(ax,b-30,22,6,-.2,0,7);g.stroke();for(let i=0;i<3;i++){const a=i*2.1+v;mdC(g,ax+Math.cos(a)*22,b-30+Math.sin(a)*6-Math.cos(a)*4,1.8,'#8a8ab8');}
+  for(let i=0;i<4;i++)mdC(g,ax+(R()-.5)*10,b+3+i*4,.8,'rgba(200,210,255,.7)');}];
+MD_PIC.stargrass=[44,30,22,26,(g,ax,ay,R,v)=>{for(let i=0;i<12;i++){const x=ax+(R()-.5)*30,h=6+R()*12,l=(R()-.5)*5;g.strokeStyle=i%2?'#4a5aa0':'#5a6ab8';g.lineWidth=1.1;g.beginPath();g.moveTo(x,ay);g.quadraticCurveTo(x+l*.3,ay-h*.6,x+l,ay-h);g.stroke();
+    if(i%3===0){mdGlowDot(g,x+l,ay-h,4,'rgba(170,200,255,.6)');mdC(g,x+l,ay-h,.9,'#ffffff');}}}];
+MD_PIC.moonbloom=[40,32,20,28,(g,ax,ay,R,v)=>{mdTufts(g,ax,ay,22,8,['#3a4a7a','#4a5a8a'],R);
+  for(let i=0;i<3;i++){const x=ax-8+i*8+(R()-.5)*3,y=ay-10-R()*8;g.strokeStyle='#4a5a8a';g.lineWidth=1;g.beginPath();g.moveTo(x,ay);g.lineTo(x,y);g.stroke();mdGlowDot(g,x,y,8,'rgba(220,230,255,.45)');
+    for(let p=0;p<6;p++){const a=p/6*6.283;mdE(g,x+Math.cos(a)*2.6,y+Math.sin(a)*1.9,2.2,1.1,'#eef0ff',a);}mdC(g,x,y,1.2,'#b8c8ff');}}];
+MD_PIC.fallenstar=[50,34,25,28,(g,ax,ay,R,v)=>{g.fillStyle='rgba(16,16,36,.6)';g.beginPath();g.ellipse(ax,ay-2,20,6,0,0,7);g.fill();g.strokeStyle='rgba(140,140,200,.5)';g.lineWidth=1.6;g.beginPath();g.ellipse(ax,ay-2,20,6,0,Math.PI*1.05,Math.PI*1.95);g.stroke();
+  // a little star fragment still burning in its scorched hole
+  mdGlowDot(g,ax,ay-6,20,'rgba(255,240,200,.45)');g.fillStyle='#fff6d8';g.beginPath();for(let p=0;p<10;p++){const a=p*Math.PI/5-Math.PI/2,r=p%2?2.4:6;g.lineTo(ax+Math.cos(a)*r,ay-6+Math.sin(a)*r);}g.closePath();g.fill();mdC(g,ax,ay-6,1.8,'#ffffff');}];
+MD_PIC.orrery=[56,62,28,56,(g,ax,ay,R,v)=>{mdE(g,ax,ay,16,4,'rgba(10,10,30,.45)');
+  // a broken brass star-gazer's orrery, left by those who came to watch the stars fall
+  g.fillStyle='#6a5230';g.fillRect(ax-2,ay-30,4,30);mdE(g,ax,ay-1,9,3,'#5a4428');
+  g.strokeStyle='#c8a050';g.lineWidth=1.4;g.beginPath();g.ellipse(ax,ay-38,16,6,-.3,0,7);g.stroke();g.beginPath();g.ellipse(ax,ay-38,10,12,.5,0,5);g.stroke();
+  mdC(g,ax,ay-38,4,'#e8c060');mdC(g,ax-1,ay-39,1.4,'#fff0b0');mdC(g,ax+15,ay-42,2,'#8aa8e8');mdC(g,ax-7,ay-28,1.6,'#e88a6a');
+  mdE(g,ax+14,ay-1,4,1.4,'#c8a050',.3);}];
+MD_LOOK.starfall={
+  ground(g,z,f){const {W,H,T,R,at}=f;
+    for(let i=0;i<W*H/20;i++){const x=R()*W*T,y=R()*H*T,r=50+R()*110,k=R(),gr=g.createRadialGradient(x,y,0,x,y,r);gr.addColorStop(0,k<.5?'rgba(8,8,24,.24)':k<.8?'rgba(110,120,220,.13)':'rgba(190,160,240,.1)');gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.fillRect(x-r,y-r,r*2,r*2);}
+    // old craters, big and small
+    for(let i=0;i<W*H/40;i++){const cx=1+Math.floor(R()*(W-2)),cy=1+Math.floor(R()*(H-2));if(at(cx,cy)!==0)continue;const x=(cx+R())*T,y=(cy+R())*T,rx=8+R()*18,ry=rx*.42;
+      g.fillStyle='rgba(16,16,40,.4)';g.beginPath();g.ellipse(x,y,rx,ry,0,0,7);g.fill();g.strokeStyle='rgba(150,150,210,.35)';g.lineWidth=1.6;g.beginPath();g.ellipse(x,y,rx,ry,0,Math.PI*1.05,Math.PI*1.95);g.stroke();
+      g.strokeStyle='rgba(10,10,30,.45)';g.lineWidth=1.2;g.beginPath();g.ellipse(x,y,rx,ry,0,.1,Math.PI-.1);g.stroke();}
+    // streaks scorched by falling stars
+    for(let i=0;i<W*H/60;i++){const x=R()*W*T,y=R()*H*T;if(at(Math.floor(x/T),Math.floor(y/T))!==0)continue;const l=18+R()*30,a=-.3+R()*.6;
+      const gr=g.createLinearGradient(x,y,x+Math.cos(a)*l,y+Math.sin(a)*l*.5);gr.addColorStop(0,'rgba(10,10,30,0)');gr.addColorStop(1,'rgba(10,10,30,.5)');g.strokeStyle=gr;g.lineWidth=3;g.beginPath();g.moveTo(x,y);g.lineTo(x+Math.cos(a)*l,y+Math.sin(a)*l*.5);g.stroke();}
+    // faint constellation lines drawn on the ground in silver, and starlight specks
+    for(let i=0;i<W*H/80;i++){const x0=R()*W*T,y0=R()*H*T;if(at(Math.floor(x0/T),Math.floor(y0/T))!==0)continue;let x=x0,y=y0;g.strokeStyle='rgba(200,210,255,.22)';g.lineWidth=.7;g.beginPath();g.moveTo(x,y);
+      const st=[[x,y]];for(let k=0;k<3+Math.floor(R()*3);k++){x+=(R()-.5)*30;y+=(R()-.5)*14;g.lineTo(x,y);st.push([x,y]);}g.stroke();for(const [a,b] of st){mdGlowDot(g,a,b,3,'rgba(220,230,255,.6)');g.fillStyle='#ffffff';g.fillRect(a,b,1,1);}}
+    for(let i=0;i<W*H/2.5;i++){const x=R()*W*T,y=R()*H*T;if(at(Math.floor(x/T),Math.floor(y/T))!==0)continue;const k=R();
+      if(k<.22){g.fillStyle='rgba(240,244,255,.85)';g.fillRect(x,y,1,1);}else if(k<.3){g.fillStyle=['#8a9aff','#c8a8ff','#a8d8ff'][Math.floor(R()*3)];g.beginPath();g.arc(x,y,.9,0,7);g.fill();}
+      else if(k<.42){g.strokeStyle='rgba(80,96,170,.55)';g.lineWidth=.8;g.beginPath();g.moveTo(x,y);g.lineTo(x+(R()-.5)*2,y-3-R()*3);g.stroke();}}},
+  props:[['stargrass',4],['moonbloom',3],['fallenstar',2],['starshard',1],['orrery',1]],density:.02,wet:['stargrass','moonbloom'],
+  swap(o,r){if(o.kind==='rock'||o.kind==='crag')return r<.7?'meteorite':r<.88?'monolith':'starshard';}};
+
 /* ---- putting it on a region ---- */
 function mdDecorate(z){const L=z&&z.D&&MD_LOOK[z.D.theme];if(!L||!z.t)return;
   const W=z.w,H=z.h,t=z.t,T=TILE,at=(x,y)=>x<0||y<0||x>=W||y>=H?-1:t[y*W+x];
