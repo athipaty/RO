@@ -1224,6 +1224,121 @@ MD_LOOK.dusk={
   props:[['glowshroom',3],['nightbloom',3],['duskfern',3],['webbush',2],['antlerskull',1],['runestone',1]],density:.02,wet:['duskfern','glowshroom','nightbloom'],
   swap(o,r){if(o.kind==='dusktree'||o.kind==='tree')return r<.5?'gloamoak':r<.8?'duskwillow':'hollowtree';if(o.kind==='rock'||o.kind==='cactus'||o.kind==='crag')return 'runestone';}};
 
+/* ---- Hollowmoor: a grey haunted heath: gnarled thorns, dead birches, gallows trees with lanterns, heather, old graves ---- */
+MD_PIC.moorthorn=[84,100,42,92,(g,ax,ay,R,v)=>{mdShadow(g,ax,ay,18);
+  // a wind-bent hawthorn, almost bare, with a few grey-green leaf clumps and dark red haws
+  g.strokeStyle='#2e2a32';g.lineCap='round';g.lineWidth=7;g.beginPath();g.moveTo(ax,ay);g.bezierCurveTo(ax-4,ay-18,ax+6,ay-30,ax+12,ay-42);g.stroke();
+  g.strokeStyle='#4a4450';g.lineWidth=2.6;g.beginPath();g.moveTo(ax-2,ay-1);g.bezierCurveTo(ax-6,ay-18,ax+4,ay-30,ax+10,ay-41);g.stroke();
+  const br=[[12,-42,-2.6,26],[12,-42,-.5,24],[6,-30,-2.9,20],[12,-42,-1.5,22],[3,-20,-.3,16]];
+  g.strokeStyle='#2e2a32';for(const [x,y,a,l] of br){g.lineWidth=2.6;const ex=ax+x+Math.cos(a)*l,ey=ay+y+Math.sin(a)*l*.8;g.beginPath();g.moveTo(ax+x,ay+y);g.quadraticCurveTo(ax+x+Math.cos(a)*l*.5,ay+y+Math.sin(a)*l*.2-4,ex,ey);g.stroke();
+    g.lineWidth=1;for(let k=0;k<3;k++){const t=.4+k*.25,px=ax+x+Math.cos(a)*l*t,py=ay+y+Math.sin(a)*l*.8*t-2;g.beginPath();g.moveTo(px,py);g.lineTo(px+(R()-.5)*8,py-4-R()*4);g.stroke();}
+    mdCanopy(g,ex,ey-2,8,5,['#2a3030','#3a4440','#52605a','#8a9a8a'],R,6);}
+  for(let i=0;i<7;i++)mdC(g,ax-14+R()*40,ay-70+R()*36,1.3,'#8a2a2a');},.01];
+MD_PIC.deadbirch=[60,116,30,108,(g,ax,ay,R,v)=>{mdShadow(g,ax,ay,12);
+  g.fillStyle='#bdb8b0';g.beginPath();g.moveTo(ax-5,ay);g.quadraticCurveTo(ax-4,ay-50,ax-2,ay-92);g.lineTo(ax+2,ay-92);g.quadraticCurveTo(ax+4,ay-50,ax+5,ay);g.closePath();g.fill();
+  g.fillStyle='#8a8580';g.fillRect(ax+1.5,ay-90,3,90);
+  // black bark marks and a broken top
+  for(let i=0;i<14;i++){const y=ay-6-R()*84;g.fillStyle='#2a2628';g.fillRect(ax-4+R()*3,y,3+R()*4,1.2);}
+  mdPoly(g,[[ax-2,ay-92],[ax+1,ay-100],[ax+3,ay-92]],'#bdb8b0');
+  g.strokeStyle='#8a8580';g.lineCap='round';for(const [y,d,l] of [[-70,-1,20],[-56,1,18],[-82,1,14],[-44,-1,12]]){g.lineWidth=2;g.beginPath();g.moveTo(ax,ay+y);g.quadraticCurveTo(ax+d*l*.5,ay+y-8,ax+d*l,ay+y-14);g.stroke();
+    g.lineWidth=.8;g.beginPath();g.moveTo(ax+d*l*.7,ay+y-11);g.lineTo(ax+d*(l*.7+5),ay+y-18);g.stroke();}
+  mdE(g,ax-3,ay-20,3,2,'#6a7a5a');mdE(g,ax+4,ay-8,6,3,'#5a5e4a');mdE(g,ax+2,ay-9,3,2,'#c8b890');},.008];
+MD_PIC.gallowtree=[90,110,40,100,(g,ax,ay,R,v)=>{mdShadow(g,ax,ay,18);
+  // a leaning dead oak with one long arm, and an old iron lantern hanging from it, burning green
+  g.strokeStyle='#26222a';g.lineCap='round';g.lineWidth=9;g.beginPath();g.moveTo(ax,ay);g.bezierCurveTo(ax+2,ay-30,ax-8,ay-50,ax-4,ay-70);g.stroke();
+  g.strokeStyle='#3e3842';g.lineWidth=3.4;g.beginPath();g.moveTo(ax-3,ay);g.bezierCurveTo(ax-1,ay-30,ax-10,ay-50,ax-6,ay-68);g.stroke();
+  g.strokeStyle='#26222a';g.lineWidth=4.4;g.beginPath();g.moveTo(ax-5,ay-64);g.quadraticCurveTo(ax+16,ay-76,ax+36,ay-70);g.stroke();
+  g.lineWidth=2.4;for(const [x,y,ex,ey] of [[-5,-70,-16,-92],[-4,-66,4,-94],[14,-72,20,-86],[-2,-44,-20,-58]]){g.beginPath();g.moveTo(ax+x,ay+y);g.quadraticCurveTo(ax+(x+ex)/2+3,ay+(y+ey)/2,ax+ex,ay+ey);g.stroke();}
+  const lx=ax+30,ly=ay-50;g.strokeStyle='#3a3a3a';g.lineWidth=.8;g.beginPath();g.moveTo(lx,ay-71);g.lineTo(lx,ly-8);g.stroke();
+  mdGlowDot(g,lx,ly,18,'rgba(150,255,150,.35)');g.fillStyle='#2a2a2a';g.fillRect(lx-4,ly-8,8,2);g.fillRect(lx-4,ly+5,8,2);
+  g.fillStyle='rgba(180,255,170,.85)';g.fillRect(lx-3,ly-6,6,11);g.strokeStyle='#2a2a2a';g.lineWidth=1;g.strokeRect(lx-3,ly-6,6,11);g.beginPath();g.moveTo(lx,ly-6);g.lineTo(lx,ly+5);g.stroke();
+  g.strokeStyle='rgba(220,220,230,.3)';g.lineWidth=.5;for(let i=0;i<5;i++){g.beginPath();g.moveTo(ax+12,ay-74);g.lineTo(ax+12+Math.cos(i)*9,ay-74+Math.sin(i)*7);g.stroke();}},.008];
+MD_PIC.heather=[44,24,22,20,(g,ax,ay,R,v)=>{mdE(g,ax,ay,16,4,'rgba(0,0,0,.22)');
+  for(let i=0;i<16;i++){const x=ax+(R()-.5)*30,h=5+R()*8;g.strokeStyle=i%2?'#3a4438':'#4a5244';g.lineWidth=1;g.beginPath();g.moveTo(x,ay);g.lineTo(x+(R()-.5)*3,ay-h);g.stroke();
+    for(let k=0;k<3;k++)mdC(g,x+(R()-.5)*2,ay-h+k*1.6,1,['#8a6aa0','#a07ab8','#6a5a8a'][(i+k+v)%3]);}}];
+MD_PIC.cottongrass=[40,30,20,26,(g,ax,ay,R,v)=>{mdTufts(g,ax,ay,22,10,['#5a6a4a','#6a7a52'],R);
+  for(let i=0;i<7;i++){const x=ax+(R()-.5)*22,h=12+R()*10;g.strokeStyle='#7a8a5a';g.lineWidth=.8;g.beginPath();g.moveTo(x,ay);g.quadraticCurveTo(x+1,ay-h*.5,x+(R()-.5)*3,ay-h);g.stroke();mdC(g,x+(R()-.5)*2,ay-h-1,2.2,'#f0f0ea');mdC(g,x-.6,ay-h-1.6,1,'#ffffff');}},.03];
+MD_PIC.oldgrave=[48,48,24,42,(g,ax,ay,R,v)=>{mdShadow(g,ax,ay,14);
+  // a tilted headstone, worn and lichened, with a low grass mound in front
+  g.save();g.translate(ax,ay-4);g.rotate((v-1)*.14);const col=['#6a6870','#5e5c66','#76727a'][v%3];
+  mdPoly(g,[[-9,0],[-9,-22],[-6,-28],[0,-30],[6,-28],[9,-22],[9,0]],mdShade(col,.7));mdPoly(g,[[-9,0],[-9,-22],[-6,-28],[0,-30],[1,0]],col);
+  g.strokeStyle='rgba(30,28,34,.6)';g.lineWidth=1;g.beginPath();g.moveTo(-4,-20);g.lineTo(4,-20);g.moveTo(0,-25);g.lineTo(0,-12);g.stroke();
+  mdE(g,-5,-24,3,2,'#8a9a6a');mdE(g,5,-6,3,2,'#7a8a5a');g.restore();
+  mdE(g,ax+2,ay+1,14,4,'#3e4838');mdTufts(g,ax,ay+1,26,8,['#4a5444','#5a604a'],R);}];
+MD_PIC.moorstone=[50,64,25,56,(g,ax,ay,R,v)=>{mdShadow(g,ax,ay,15);const col=['#5a5862','#64606a','#56545e'][v%3];
+  mdPoly(g,[[-11,0],[-13,-30],[-7,-48],[5,-50],[12,-36],[12,0]].map(([x,y])=>[ax+x,ay+y]),mdShade(col,.66));mdPoly(g,[[-11,0],[-13,-30],[-7,-48],[2,-49],[0,0]].map(([x,y])=>[ax+x,ay+y]),col);
+  for(let i=0;i<4;i++)mdE(g,ax-6+R()*14,ay-10-R()*34,2.6,1.6,R()<.5?'#8a9a6a':'#a8a87a');
+  g.strokeStyle='rgba(20,20,26,.45)';g.lineWidth=.8;g.beginPath();g.arc(ax-2,ay-28,4,0,5.5);g.stroke();g.beginPath();g.arc(ax-2,ay-28,1.8,0,5);g.stroke();
+  mdTufts(g,ax,ay,26,9,['#4a5444','#5a604a'],R);}];
+MD_PIC.wisplantern=[30,52,15,46,(g,ax,ay,R,v)=>{mdE(g,ax,ay,8,2.6,'rgba(0,0,0,.3)');g.fillStyle='#3a3230';g.fillRect(ax-1.4,ay-34,2.8,34);g.fillRect(ax-1,ay-36,8,2);
+  const lx=ax+6,ly=ay-28;mdGlowDot(g,lx,ly,16,'rgba(150,255,170,.35)');g.fillStyle='rgba(190,255,190,.9)';g.fillRect(lx-2.6,ly-5,5.2,9);g.strokeStyle='#2a2a2a';g.lineWidth=1;g.strokeRect(lx-2.6,ly-5,5.2,9);
+  g.fillStyle='#2a2a2a';g.fillRect(lx-3.4,ly-6.6,6.8,1.8);mdTufts(g,ax,ay,14,5,['#4a5444','#5a604a'],R);}];
+MD_LOOK.moor={
+  ground(g,z,f){const {W,H,T,R,at}=f;
+    for(let i=0;i<W*H/22;i++){const x=R()*W*T,y=R()*H*T,r=50+R()*100,k=R(),gr=g.createRadialGradient(x,y,0,x,y,r);gr.addColorStop(0,k<.45?'rgba(14,14,20,.22)':k<.75?'rgba(120,100,140,.12)':'rgba(200,205,215,.12)');gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.fillRect(x-r,y-r,r*2,r*2);}
+    // heather and dead bracken in patches
+    for(let i=0;i<W*H/12;i++){const cx=1+Math.floor(R()*(W-2)),cy=1+Math.floor(R()*(H-2));if(at(cx,cy)!==0)continue;const n=20+Math.floor(R()*30),rad=T*(.6+R()*1.2),brk=R()<.35;
+      for(let k=0;k<n;k++){const a=R()*6.283,d=Math.sqrt(R())*rad,x=(cx+.5)*T+Math.cos(a)*d,y=(cy+.5)*T+Math.sin(a)*d;if(at(Math.floor(x/T),Math.floor(y/T))!==0)continue;
+        if(brk){g.strokeStyle=k%2?'rgba(120,80,50,.55)':'rgba(140,100,60,.5)';g.lineWidth=1;g.beginPath();g.moveTo(x,y);g.lineTo(x+3,y-3);g.stroke();}
+        else{g.fillStyle=['rgba(120,90,140,.55)','rgba(90,70,110,.55)','rgba(70,80,64,.5)'][k%3];g.beginPath();g.arc(x,y,1.3+R(),0,7);g.fill();}}}
+    // black peat hags and pale grey stones half sunk in the turf
+    for(let i=0;i<W*H/40;i++){const cx=1+Math.floor(R()*(W-2)),cy=1+Math.floor(R()*(H-2));if(at(cx,cy)!==0)continue;const x=(cx+R())*T,y=(cy+R())*T,rx=6+R()*12,ry=rx*.45;
+      g.fillStyle='rgba(20,18,22,.5)';g.beginPath();g.ellipse(x,y,rx,ry,0,0,7);g.fill();g.strokeStyle='rgba(120,130,110,.4)';g.lineWidth=.8;g.beginPath();g.ellipse(x,y-1,rx,ry,0,Math.PI,0);g.stroke();}
+    for(let i=0;i<W*H/14;i++){const x=R()*W*T,y=R()*H*T;if(at(Math.floor(x/T),Math.floor(y/T))!==0)continue;const s=1.6+R()*2.6;g.fillStyle='rgba(150,150,156,.6)';g.beginPath();g.ellipse(x,y,s,s*.6,0,0,7);g.fill();g.fillStyle='rgba(220,220,225,.35)';g.beginPath();g.ellipse(x-s*.3,y-s*.2,s*.45,s*.25,0,0,7);g.fill();}
+    // wiry grass and faint wisps
+    for(let i=0;i<W*H/2.5;i++){const x=R()*W*T,y=R()*H*T;if(at(Math.floor(x/T),Math.floor(y/T))!==0)continue;const k=R();
+      if(k<.4){g.strokeStyle=R()<.5?'rgba(110,116,100,.5)':'rgba(80,86,74,.5)';g.lineWidth=.8;g.beginPath();g.moveTo(x,y);g.lineTo(x+(R()-.5)*3,y-3-R()*3);g.stroke();}
+      else if(k<.44){mdGlowDot(g,x,y,3,'rgba(150,255,170,.4)');}}},
+  props:[['heather',5],['cottongrass',2],['oldgrave',2],['moorstone',1],['wisplantern',1]],density:.022,wet:['cottongrass'],
+  swap(o,r){if(o.kind==='dusktree'||o.kind==='tree')return r<.5?'moorthorn':r<.8?'deadbirch':'gallowtree';if(o.kind==='rock'||o.kind==='cactus'||o.kind==='crag')return 'moorstone';}};
+
+/* ---- Barrow Deeps: the tomb under the moor: carved burial stones, stacked slabs, tombstones, candles, bones and urns ---- */
+MD_PIC.barrowstone=[64,58,32,50,(g,ax,ay,R,v)=>{mdBoulder(g,ax,ay,23,24-v*3,['#4a4652','#423e4a','#524e5a'][v%3],R,{lichen:0,cracks:1});
+  // a spiral carved by the old barrow builders, and some pale grave moss
+  g.strokeStyle='rgba(20,18,24,.6)';g.lineWidth=1.2;g.beginPath();for(let a=0;a<12;a+=.3){const r=a*.7;g.lineTo(ax-4+Math.cos(a)*r,ay-14+Math.sin(a)*r*.8);}g.stroke();
+  g.strokeStyle='rgba(170,160,190,.25)';g.lineWidth=.6;g.beginPath();for(let a=0;a<12;a+=.3){const r=a*.7;g.lineTo(ax-4.6+Math.cos(a)*r,ay-14.6+Math.sin(a)*r*.8);}g.stroke();
+  for(let i=0;i<4;i++)mdE(g,ax+(R()-.5)*34,ay-3-R()*8,2.4,1.4,'#6a7a6a');for(let i=0;i<5;i++)mdE(g,ax+(R()-.5)*50,ay+(R()-.3)*3,1.6+R()*2,1+R(),'#2e2c34');}];
+MD_PIC.slabstack=[60,56,30,48,(g,ax,ay,R,v)=>{mdE(g,ax,ay,24,6,'rgba(0,0,0,.4)');
+  let y=ay-1;for(let i=0;i<4+v%2;i++){const w=22-i*2.6+(R()-.5)*3,h=6+R()*2,x=ax+(R()-.5)*4;mdPoly(g,[[x-w,y],[x-w+2,y-h],[x+w-1,y-h-1],[x+w,y]],'#3a3640');mdPoly(g,[[x-w+2,y-h],[x+w-1,y-h-1],[x+w-4,y-h-4],[x-w+5,y-h-3]],'#5a5462');
+    g.strokeStyle='rgba(0,0,0,.4)';g.lineWidth=.6;g.beginPath();g.moveTo(x-w*.3,y-h);g.lineTo(x-w*.2,y-2);g.stroke();y-=h+1;}
+  mdC(g,ax+8,y+2,2.6,'#d8d0c0');mdC(g,ax+7,y+1.6,.8,'#1a1820');mdC(g,ax+9.4,y+1.6,.8,'#1a1820');}];
+MD_PIC.tombstone=[50,72,25,64,(g,ax,ay,R,v)=>{mdE(g,ax,ay,16,5,'rgba(0,0,0,.4)');
+  // a tall slab of the barrow wall, a carved warrior's face worn smooth, and dripping candle wax at its foot
+  mdPoly(g,[[ax-12,ay],[ax-13,ay-50],[ax-6,ay-56],[ax+6,ay-56],[ax+12,ay-48],[ax+12,ay]],'#34303c');mdPoly(g,[[ax-12,ay],[ax-13,ay-50],[ax-6,ay-56],[ax+1,ay-56],[ax,ay]],'#4c4656');
+  g.strokeStyle='rgba(16,14,20,.7)';g.lineWidth=1.2;g.beginPath();g.ellipse(ax-1,ay-36,5,7,0,0,7);g.moveTo(ax-4,ay-38);g.lineTo(ax-2,ay-38);g.moveTo(ax+1,ay-38);g.lineTo(ax+3,ay-38);g.moveTo(ax-1,ay-34);g.lineTo(ax-1,ay-31);g.stroke();
+  for(let i=0;i<3;i++){g.beginPath();g.moveTo(ax-8,ay-22+i*5);g.lineTo(ax+8,ay-22+i*5);g.stroke();}
+  if(v!==1){const cx=ax+9,cy=ay-2;mdGlowDot(g,cx,cy-10,16,'rgba(255,190,90,.35)');g.fillStyle='#e8dcc0';g.fillRect(cx-1.6,cy-8,3.2,8);mdE(g,cx,cy,3,1.2,'#e8dcc0');mdE(g,cx,cy-11,1.2,2.4,'#ffd060');}}];
+MD_PIC.candles=[44,36,22,30,(g,ax,ay,R,v)=>{mdGlowDot(g,ax,ay-12,24,'rgba(255,180,80,.35)');mdE(g,ax,ay,14,3.4,'#d8ccb0');
+  for(let i=0;i<5;i++){const x=ax-10+i*5+(R()-.5)*2,h=5+R()*12;g.fillStyle=i%2?'#e8dcc0':'#d8c8a8';g.fillRect(x-1.6,ay-h,3.2,h);mdE(g,x,ay-h,1.6,.8,'#f4ead0');
+    g.fillStyle='#d8ccb0';g.fillRect(x+1,ay-h+1,1,3+R()*3);mdE(g,x,ay-h-3,1.2,2.4,'#ffcc50');mdE(g,x,ay-h-2.6,.6,1.2,'#fff4c0');}}];
+MD_PIC.bonepile=[52,30,26,26,(g,ax,ay,R,v)=>{mdE(g,ax,ay,20,4,'rgba(0,0,0,.35)');
+  for(let i=0;i<7;i++){const x=ax+(R()-.5)*30,y=ay-2-R()*5,a=(R()-.5)*2.4,l=6+R()*6;g.save();g.translate(x,y);g.rotate(a);g.fillStyle='#cfc6b2';g.fillRect(-l,-1,l*2,2);mdC(g,-l,-.6,1.6,'#d8d0bc');mdC(g,-l,.8,1.6,'#d8d0bc');mdC(g,l,-.6,1.6,'#d8d0bc');mdC(g,l,.8,1.6,'#d8d0bc');g.restore();}
+  const sx=ax+3,sy=ay-8;mdE(g,sx,sy,5,4.4,'#e0d8c4');mdE(g,sx,sy+3,3,2,'#d0c8b4');mdC(g,sx-1.8,sy,1.2,'#1a1820');mdC(g,sx+1.8,sy,1.2,'#1a1820');}];
+MD_PIC.burialurn=[40,40,20,34,(g,ax,ay,R,v)=>{mdE(g,ax,ay,12,3.4,'rgba(0,0,0,.35)');const col=['#7a5a40','#6a4e3a','#80644a'][v%3];
+  g.fillStyle=mdShade(col,.7);g.beginPath();g.moveTo(ax-5,ay);g.quadraticCurveTo(ax-13,ay-12,ax-6,ay-22);g.lineTo(ax+6,ay-22);g.quadraticCurveTo(ax+13,ay-12,ax+5,ay);g.closePath();g.fill();
+  g.fillStyle=col;g.beginPath();g.moveTo(ax-5,ay);g.quadraticCurveTo(ax-13,ay-12,ax-6,ay-22);g.lineTo(ax-1,ay-22);g.quadraticCurveTo(ax-5,ay-12,ax-1,ay);g.closePath();g.fill();
+  mdE(g,ax,ay-22,6.4,2,'#3a2a20');g.strokeStyle='rgba(30,20,14,.6)';g.lineWidth=.8;g.beginPath();g.moveTo(ax-9,ay-12);g.lineTo(ax+9,ay-12);g.moveTo(ax-8,ay-9);g.lineTo(ax+8,ay-9);g.stroke();
+  if(v===2){mdPoly(g,[[ax+12,ay],[ax+16,ay-6],[ax+20,ay-1]],col);}}];
+MD_PIC.barrowweb=[56,46,28,40,(g,ax,ay,R,v)=>{const cx=ax,cy=ay-20;g.strokeStyle='rgba(220,220,235,.45)';g.lineWidth=.6;
+  for(let i=0;i<9;i++){const a=i/9*6.283;g.beginPath();g.moveTo(cx,cy);g.lineTo(cx+Math.cos(a)*22,cy+Math.sin(a)*16);g.stroke();}
+  for(let r=4;r<22;r+=4){g.beginPath();for(let i=0;i<=9;i++){const a=i/9*6.283;g.lineTo(cx+Math.cos(a)*r,cy+Math.sin(a)*r*.72);}g.stroke();}
+  mdC(g,cx+3,cy+2,2.2,'#1a1418');mdC(g,cx+2.4,cy+1.4,.5,'#ff5050');mdC(g,cx+3.6,cy+1.4,.5,'#ff5050');}];
+MD_LOOK.barrow={
+  ground(g,z,f){const {W,H,T,R,at}=f;
+    for(let i=0;i<W*H/20;i++){const x=R()*W*T,y=R()*H*T,r=40+R()*90,k=R(),gr=g.createRadialGradient(x,y,0,x,y,r);gr.addColorStop(0,k<.65?'rgba(6,4,10,.28)':'rgba(140,120,160,.1)');gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.fillRect(x-r,y-r,r*2,r*2);}
+    // broken old flagstones of the barrow floor
+    for(let i=0;i<W*H/10;i++){const cx=1+Math.floor(R()*(W-2)),cy=1+Math.floor(R()*(H-2));if(at(cx,cy)!==0&&at(cx,cy)!==1)continue;const x=(cx+R())*T,y=(cy+R())*T,w=8+R()*10,h=5+R()*6;
+      g.fillStyle='rgba(80,74,90,.4)';g.fillRect(x,y,w,h);g.fillStyle='rgba(130,122,140,.25)';g.fillRect(x,y,w,1.2);g.fillStyle='rgba(0,0,0,.35)';g.fillRect(x,y+h,w,1);}
+    // scattered bones, dust, dried roots poking from the walls
+    for(let i=0;i<W*H/2.5;i++){const x=R()*W*T,y=R()*H*T;if(at(Math.floor(x/T),Math.floor(y/T))!==0)continue;const k=R();
+      if(k<.06){g.save();g.translate(x,y);g.rotate(R()*3);g.fillStyle='rgba(210,200,180,.75)';g.fillRect(-3,-.6,6,1.2);mdC(g,-3,0,1,'rgba(220,210,190,.8)');mdC(g,3,0,1,'rgba(220,210,190,.8)');g.restore();}
+      else if(k<.09){g.fillStyle='rgba(220,210,190,.7)';g.beginPath();g.arc(x,y,1.6,0,7);g.fill();g.fillStyle='#1a1820';g.fillRect(x-.8,y-.4,.6,.6);g.fillRect(x+.3,y-.4,.6,.6);}
+      else if(k<.2){g.strokeStyle='rgba(60,46,40,.55)';g.lineWidth=.9;g.beginPath();g.moveTo(x,y);g.quadraticCurveTo(x+3,y+2,x+6+R()*4,y+(R()-.5)*4);g.stroke();}
+      else if(k<.45){g.fillStyle=R()<.5?'rgba(20,18,24,.5)':'rgba(100,94,110,.45)';g.beginPath();g.ellipse(x,y,1+R()*1.6,.7+R(),0,0,7);g.fill();}
+      else if(k<.47){mdGlowDot(g,x,y,3,'rgba(150,255,180,.35)');}}},
+  props:[['candles',3],['bonepile',3],['burialurn',2],['barrowweb',2],['tombstone',1]],density:.02,
+  swap(o,r){if(o.kind==='rock'||o.kind==='crag'||o.kind==='pillar')return r<.5?'barrowstone':r<.8?'slabstack':'tombstone';}};
+
 /* ---- putting it on a region ---- */
 function mdDecorate(z){const L=z&&z.D&&MD_LOOK[z.D.theme];if(!L||!z.t)return;
   const W=z.w,H=z.h,t=z.t,T=TILE,at=(x,y)=>x<0||y<0||x>=W||y>=H?-1:t[y*W+x];
