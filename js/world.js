@@ -45,29 +45,37 @@ function getZone(id){
     const fill=(x0,y0,x1,y1,v)=>{for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++)set(x,y,v);};
     for(let y=1;y<H-1;y++)for(let x=1;x<W-1;x++){if(x===1||y===1){if(r()<.7)set(x,y,2);}else if(x===W-2||y===H-2){}else set(x,y,r()<.05?7:0);}
     for(let y=24;y<=38;y++)for(let x=3;x<=24;x++)if(r()<.14)set(x,y,7);          // Noble Gardens: a royal garden, no buildings (v1.35.1)
-    for(let y=3;y<=H-4;y++)for(let x=3;x<=W-4;x++)if(Math.hypot(x+.5-15,(y+.5-35)*1.2)<3.4)set(x,y,3); // the garden pond (south of the Hall and the Forge, v1.38.5)
+    for(let y=3;y<=H-4;y++)for(let x=3;x<=W-4;x++)if(Math.hypot(x+.5-8,(y+.5-35)*1.2)<3.4)set(x,y,3); // the garden pond (v2.3.440: in Noble Gardens below the Dye & Wardrobe)
     for(let k=3;k<=W-4;k++){if(k<23||k>32){set(k,18,7);set(k,23,7);}}for(let k=3;k<=H-4;k++)if(k<16||k>25){set(25,k,7);set(30,k,7);} // hedges
     fill(D.links.west?0:2,19,W-1,22,6);fill(26,2,29,H-3,6);                                     // the two avenues (the east one runs out of the gate)
-    fill(18,30,25,31,6);                                                          // a walk in from the plaza
+    fill(14,34,25,35,6);                                                          // a walk from the bandstand to the avenue (v2.3.440)
     for(let y=12;y<=30;y++)for(let x=19;x<=37;x++)if(Math.hypot(x+.5-28,y+.5-21)<7.2)set(x,y,6); // the royal plaza
+    // v2.3.440 (user request: rebuild the capital round what a hero comes for, like Hearthvale):
+    //   Artisans' Row (north-west): every way to make gear stronger side by side: the Forge Royal (refining past +7),
+    //       the Sigil Forge and the Hall of Awakening
+    //   Market Gate (north-east), by the road in from Hearthvale: the Aurel Market to restock and the Royal Stables to ride out
+    //   Scholars' Quarter (south-east): the Grand Library, the Alchemist and Seer Valen (rebirth)
+    //   Noble Gardens (south-west): the Dye & Wardrobe, a bandstand and the pond
     const B=[{x:23,y:2,w:10,h:7,name:'Royal Palace',roof:'#2a4a8a',npc:{name:'Herald Cassian',role:'palace',col:'#2a4a8a',hair:'#e8d8b0'}}, // v1.37.0 at the head of the avenue
-             {x:5,y:5,w:8,h:5,name:'Aurel Market',roof:'#a8452e',npc:{name:'Merchant Tavi',role:'shop',col:'#c86a3a',hair:'#3a2a1a'}},
-             {x:15,y:5,w:7,h:5,name:'Dye & Wardrobe',roof:'#5a3a8a',npc:{name:'Dyer Celestine',role:'gemcut',col:'#c86ab0',hair:'#f0c8e8'}},
-             {x:37,y:4,w:10,h:6,name:'Grand Library',roof:'#2e4f6e',npc:{name:'Librarian Oren',role:'library',col:'#3b5a7a',hair:'#c8c8c8'}},
-             {x:48,y:5,w:6,h:5,name:"Alchemist's Laboratory",roof:'#4a7a4a',npc:{name:'Alchemist Verena',role:'alchemy',col:'#3a6a4a',hair:'#e8a040'}}, // v1.40.1 Scholars' Quarter
-             {x:12,y:24,w:6,h:5,name:'Sigil Forge',roof:'#2e6e6a',npc:{name:'Sigilwright Dorn',role:'fuse',col:'#4a5a6a',hair:'#e8e8e8'}}, // v1.38.5 beside the Hall of Awakening in Noble Gardens
-             {x:4,y:24,w:7,h:5,name:'Hall of Awakening',roof:'#6a4aa8',npc:{name:'Awakener Liora',role:'awaken',col:'#e8e0f4',hair:'#c8b0ff'}}, // v1.37.4 in Noble Gardens
-             {x:46,y:27,w:7,h:5,name:'Royal Stables',roof:'#2a4a8a',npc:{name:'Stablemaster Rowan',role:'stables',col:'#6a4a2a',hair:'#c86a2a'}}, // v1.37.2
-             {x:38,y:26,w:7,h:5,name:'Forge Royal',roof:'#5a4a42',npc:{name:'Smith Garrow',role:'smith',col:'#6a5040',hair:'#8a5a2b'}}];
+             {x:3,y:4,w:7,h:5,name:'Forge Royal',roof:'#5a4a42',npc:{name:'Smith Garrow',role:'smith',col:'#6a5040',hair:'#8a5a2b'}},
+             {x:11,y:4,w:6,h:5,name:'Sigil Forge',roof:'#2e6e6a',npc:{name:'Sigilwright Dorn',role:'fuse',col:'#4a5a6a',hair:'#e8e8e8'}},
+             {x:15,y:11,w:7,h:5,name:'Hall of Awakening',roof:'#6a4aa8',npc:{name:'Awakener Liora',role:'awaken',col:'#e8e0f4',hair:'#c8b0ff'}},
+             {x:34,y:4,w:8,h:5,name:'Aurel Market',roof:'#a8452e',npc:{name:'Merchant Tavi',role:'shop',col:'#c86a3a',hair:'#3a2a1a'}},
+             {x:45,y:4,w:7,h:5,name:'Royal Stables',roof:'#2a4a8a',npc:{name:'Stablemaster Rowan',role:'stables',col:'#6a4a2a',hair:'#c86a2a'}},
+             {x:33,y:25,w:10,h:6,name:'Grand Library',roof:'#2e4f6e',npc:{name:'Librarian Oren',role:'library',col:'#3b5a7a',hair:'#c8c8c8'}},
+             {x:45,y:26,w:6,h:5,name:"Alchemist's Laboratory",roof:'#4a7a4a',npc:{name:'Alchemist Verena',role:'alchemy',col:'#3a6a4a',hair:'#e8a040'}},
+             {x:5,y:25,w:7,h:5,name:'Dye & Wardrobe',roof:'#5a3a8a',npc:{name:'Dyer Celestine',role:'gemcut',col:'#c86ab0',hair:'#f0c8e8'}}];
     for(const b of B){const fy=b.y+b.h,cx=Math.floor(b.x+b.w/2);
       fill(b.x,fy,b.x+b.w-1,fy+1,6);                                             // a paved forecourt along the front
       if(fy<19)fill(cx-1,fy,cx,18,6);else fill(cx-1,23,cx,b.y-1,6);              // and a walk to the avenue
       fill(b.x,b.y,b.x+b.w-1,fy-1,5);zone.buildings.push(b);
       zone.npcs.push({...b.npc,x:(b.x+b.w/2+NPC_BESIDE)*TILE,y:(b.y+b.h)*TILE+20});}
+    // (v2.3.440) a bandstand in Noble Gardens, where the Travelling Bard plays (drawn by js/aurelmark2.js)
+    {const g={x:15,y:29,w:5,h:5,name:'',roof:'#f4efe2',kind:'bandstand'};fill(g.x,g.y,g.x+g.w-1,g.y+g.h-1,5);zone.buildings.push(g);}
     // the great fountain stands in the middle of the plaza (drawn by capbldg.js; a building so it blocks and sorts right)
     {const f={x:26,y:19,w:4,h:4,name:'',roof:'#cfc6b4',kind:'fountain'};fill(f.x,f.y,f.x+f.w-1,f.y+f.h-1,5);zone.buildings.push(f);}
-    zone.signs=[{x:23.4,y:16.4,name:'Market Row'},{x:32.6,y:16.4,name:"Scholars' Quarter"},{x:23.4,y:25.6,name:'Noble Gardens'},{x:32.6,y:25.6,name:'Grand Gate'}];
-    zone.npcs.push({name:'Seer Valen',role:'rebirth',col:'#e8c25a',hair:'#f4efe2',x:33.5*TILE,y:14.2*TILE});
+    zone.signs=[{x:23.4,y:16.4,name:"Artisans' Row"},{x:32.6,y:16.4,name:'Market Gate'},{x:23.4,y:25.6,name:'Noble Gardens'},{x:32.6,y:25.6,name:"Scholars' Quarter"}];
+    zone.npcs.push({name:'Seer Valen',role:'rebirth',col:'#e8c25a',hair:'#f4efe2',x:43.6*TILE,y:33.4*TILE}); // (v2.3.440) beside the Library
     // v1.37.1 the city wall instead of the ring of trees: a tall crenellated wall with watchtowers on the far (north and
     // west) sides, a low parapet on the near (south and east) sides so it never hides anyone, and the east gate's two
     // towers either side of the road to Hearthvale. Drawn in sections by capbldg.js (only those on screen).

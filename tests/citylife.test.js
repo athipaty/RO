@@ -23,7 +23,7 @@ module.exports = async t => { const g = await player('Walker', newRoom(), { serv
       const f = folk[0]; openNpc(f); const said = f.bubble && f.bubble.txt; const pan = typeof panel !== 'undefined' && panel && !panel.hidden && panel.dataset.kind;
       const mark = npcMark(f); P.x = 3 * TILE; P.y = 21 * TILE; await new Promise(r => setTimeout(r, 900)); const zn2 = document.getElementById('zName').textContent;
       return { zn, zn2, bt, n: folk.length, moved, wet, said, pan, mark }; });
-    t.ok(/Aurelmark · Market Row/.test(cap.zn) && !/Market Row/.test(cap.bt), 'the district is added to the region name, not a big title in the middle: ' + cap.zn);
+    t.ok(/Aurelmark · Artisans' Row/.test(cap.zn) && !/Artisans' Row/.test(cap.bt), /* (v2.3.440) the new district names */ 'the district is added to the region name, not a big title in the middle: ' + cap.zn);
     t.ok(cap.zn2 === 'Aurelmark', 'between districts the name is just the city: ' + cap.zn2);
     t.ok(cap.n >= 6 && cap.moved >= 3 && cap.wet === 0, 'townsfolk stroll around Aurelmark, never into the pond: ' + cap.n + ' folk, ' + cap.moved + ' moved, ' + cap.wet + ' in water');
     t.ok(cap.said && !cap.pan && cap.mark === null, 'tapping one: they say something, no shop opens, no marker over their head: ' + cap.said);

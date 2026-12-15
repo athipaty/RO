@@ -132,4 +132,4 @@ cv.addEventListener('pointerdown',ev=>{try{if(!P||P.dead||!running||LP_WASOPEN)r
 
 // (v2.3.107, user request) the capital billboard hid Librarian Oren: he stands a few steps west, by the library's door
 {const _gzLP=getZone;getZone=function(id){const z=_gzLP.apply(this,arguments);try{if(id==='capital'&&z&&!z.lpOren){z.lpOren=true;
-  const o=z.npcs.find(n=>n.role==='library');if(o){o.x=39*TILE;if(o.homeX!==undefined)o.homeX=o.x;}}}catch(e){}return z;};}
+  const o=z.npcs.find(n=>n.role==='library'),lib=z.buildings.find(b=>b.npc&&b.npc.role==='library');if(o&&lib&&lib.y<12){o.x=39*TILE; /* (v2.3.440) only where the Library stood by the billboard */if(o.homeX!==undefined)o.homeX=o.x;}}}catch(e){}return z;};}
