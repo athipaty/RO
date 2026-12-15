@@ -1,0 +1,104 @@
+"use strict";
+/* ================= townsfolk dress for their trade (v2.3.419) =================
+   The service NPCs all wore the same plain tunic: only its colour, the hair and the face told them apart. Each one now
+   gets the clothes and the tool of their trade, drawn over the shared body (drawHuman): an apron, a veil, a mantle, a
+   hat, something in hand. Drawn once into each NPC's cached picture (render.js npcBody), so it costs nothing per frame.
+   Geometry of the shared body (js/hero2.js) for a figure facing right: torso x±8 from by-15 (shoulders) to by+2,
+   hands at x±9.6, by-3; head centre hy, radius about 12.5. Seen from behind only what shows from the back is drawn. */
+const NG_OL='#2a1c14';
+const ngFs=()=>{ctx.fill();ctx.stroke();};
+function ngLine(col,w){ctx.strokeStyle=col;ctx.lineWidth=w;}
+// ---- clothes ----
+// a bib apron hanging from a neck strap, with a pocket
+function ngApron(x,by,col,pocket){const c=ctx;ngLine(shade(col,-45),1.2);c.beginPath();c.moveTo(x-4.5,by-12);c.lineTo(x-6.5,by-16);c.moveTo(x+4.5,by-12);c.lineTo(x+6.5,by-16);c.stroke();
+  c.fillStyle=col;ngLine(NG_OL,1.2);c.beginPath();c.moveTo(x-5,by-12.5);c.lineTo(x+5,by-12.5);c.lineTo(x+6.6,by+5);c.quadraticCurveTo(x,by+6.5,x-6.6,by+5);c.closePath();ngFs();
+  c.fillStyle='rgba(255,255,255,.18)';c.fillRect(x-4,by-11.5,2,15);
+  if(pocket){c.fillStyle=shade(col,-18);ngLine(shade(col,-50),.9);c.beginPath();c.roundRect(x-3.5,by-3,7,4.5,1);ngFs();}
+  ngLine(shade(col,-45),1.4);c.beginPath();c.moveTo(x-7.6,by-2);c.lineTo(x+7.6,by-2);c.stroke();}
+// a short shoulder mantle closed with a clasp
+function ngMantle(x,by,col,trim,bk){const c=ctx;c.fillStyle=col;ngLine(NG_OL,1.3);c.beginPath();c.moveTo(x-6,by-16.5);c.quadraticCurveTo(x-12.5,by-15,x-12,by-6);
+  c.quadraticCurveTo(x,by-2.5,x+12,by-6);c.quadraticCurveTo(x+12.5,by-15,x+6,by-16.5);c.closePath();ngFs();
+  if(trim){ngLine(trim,1.4);c.beginPath();c.moveTo(x-11.6,by-6.6);c.quadraticCurveTo(x,by-3.2,x+11.6,by-6.6);c.stroke();}
+  if(!bk&&trim){c.fillStyle=trim;ngLine(NG_OL,.8);c.beginPath();c.arc(x,by-14.5,1.9,0,7);ngFs();}}
+// a long travelling cloak falling from the shoulders behind the arms
+function ngCloak(x,by,y,col){const c=ctx;c.fillStyle=col;ngLine(NG_OL,1.3);c.beginPath();c.moveTo(x-7,by-16);c.lineTo(x-12.5,y-3);c.quadraticCurveTo(x-10,y-1,x-8.5,y-4);
+  c.lineTo(x-7.6,by-8);c.lineTo(x+7.6,by-8);c.lineTo(x+8.5,y-4);c.quadraticCurveTo(x+10,y-1,x+12.5,y-3);c.lineTo(x+7,by-16);c.closePath();ngFs();
+  c.fillStyle=shade(col,25);c.beginPath();c.ellipse(x,by-15.5,8.5,2.6,0,0,7);ngFs();}
+// a sash across the chest
+function ngSash(x,by,col){const c=ctx;c.fillStyle=col;ngLine(NG_OL,1);c.beginPath();c.moveTo(x-7.5,by-14.5);c.lineTo(x-4.5,by-15.5);c.lineTo(x+7.8,by-1.5);c.lineTo(x+4.6,by-.5);c.closePath();ngFs();}
+// a belt with a ring of keys hanging on it
+function ngKeys(x,by){const c=ctx,p={x:x+5.5,y:by+1};ngLine('#c8a050',1.3);c.beginPath();c.arc(p.x,p.y+2,2.4,0,7);c.stroke();
+  for(const [dx,a] of [[-1.5,.3],[0,0],[1.5,-.3]]){c.save();c.translate(p.x+dx,p.y+4);c.rotate(a);c.fillStyle='#d8b860';ngLine('#7a5a1a',.7);c.beginPath();c.rect(-.7,0,1.4,5);ngFs();c.fillRect(-.7,4,2.4,1.1);c.restore();}}
+// ---- headwear ----
+// a cloth headscarf tied at the back
+function ngScarf(x,hy,col,bk){const c=ctx;c.fillStyle=col;ngLine(NG_OL,1.3);c.beginPath();c.ellipse(x,hy-3,13.8,12.6,0,Math.PI*1.02,Math.PI*1.98);
+  c.quadraticCurveTo(x+6,hy-5,x,hy-6.4);c.quadraticCurveTo(x-6,hy-5,x-13.7,hy-4);c.closePath();ngFs();
+  c.fillStyle='rgba(255,255,255,.35)';for(const [dx,dy] of [[-6,-10],[0,-12.5],[6,-10],[-3,-7.5],[3,-7.5]]){c.beginPath();c.arc(x+dx,hy+dy,1.1,0,7);c.fill();}
+  c.fillStyle=col;ngLine(NG_OL,1.1);const k=bk?0:-1;c.beginPath();c.ellipse(x+k*12.5,hy-2,3,2.2,.5,0,7);ngFs();c.beginPath();c.moveTo(x+k*12.5,hy-1);c.lineTo(x+k*15,hy+5);c.lineTo(x+k*12,hy+4);c.closePath();ngFs();}
+// a sweat band round the brow
+function ngBand(x,hy,col){const c=ctx;ngLine(NG_OL,4.2);c.beginPath();c.ellipse(x,hy+1,13.2,12.5,0,Math.PI*1.08,Math.PI*1.92);c.stroke();
+  ngLine(col,2.6);c.beginPath();c.ellipse(x,hy+1,13.2,12.5,0,Math.PI*1.08,Math.PI*1.92);c.stroke();
+  c.fillStyle=col;ngLine(NG_OL,1);c.beginPath();c.moveTo(x-12.4,hy-3);c.lineTo(x-16,hy+2);c.lineTo(x-13,hy+3);c.closePath();ngFs();}
+// a nun's veil: a band over the brow and cloth down over the hair to the shoulders
+function ngVeil(x,hy,by,col,band,bk){const c=ctx;c.fillStyle=col;ngLine(NG_OL,1.4);
+  if(bk){c.beginPath();c.ellipse(x,hy-1,15,14.5,0,Math.PI,0);c.lineTo(x+14,by-12);c.quadraticCurveTo(x,by-9,x-14,by-12);c.closePath();ngFs();return;}
+  c.beginPath();c.moveTo(x-12,hy+3);c.ellipse(x,hy-1,15,14.5,0,Math.PI*.94,Math.PI*2.06);c.lineTo(x+12,hy+3);c.lineTo(x+14.5,by-12);c.quadraticCurveTo(x+11,by-10,x+10.4,hy+8);
+  c.ellipse(x,hy-1,12.4,12.2,0,Math.PI*.15,Math.PI*.85,true);c.quadraticCurveTo(x-11,by-10,x-14.5,by-12);c.closePath();ngFs();
+  c.fillStyle=band;ngLine(NG_OL,1.1);c.beginPath();c.ellipse(x,hy-1,13.4,12.8,0,Math.PI*1.06,Math.PI*1.94);c.ellipse(x,hy-1,11.4,9.4,0,Math.PI*1.9,Math.PI*1.1,true);c.closePath();ngFs();}
+// a wide-brimmed travelling hat with a band and a feather
+function ngBrim(x,hy,col,bandCol,feather){const c=ctx;c.fillStyle=col;ngLine(NG_OL,1.4);c.beginPath();c.ellipse(x,hy-8,20,5.2,-.05,0,7);ngFs();
+  c.beginPath();c.moveTo(x-9.5,hy-9);c.quadraticCurveTo(x-10,hy-22,x,hy-22.5);c.quadraticCurveTo(x+10,hy-22,x+9.5,hy-9);c.closePath();ngFs();
+  c.fillStyle=bandCol;c.fillRect(x-9.6,hy-13,19.2,3.4);ngLine(NG_OL,1);c.strokeRect(x-9.6,hy-13,19.2,3.4);
+  if(feather){c.fillStyle=feather;ngLine(shade(feather,-50),1);c.beginPath();c.moveTo(x+7,hy-12);c.quadraticCurveTo(x+17,hy-22,x+13,hy-30);c.quadraticCurveTo(x+11,hy-20,x+5,hy-12.5);c.closePath();ngFs();}
+  c.fillStyle='rgba(255,255,255,.2)';c.beginPath();c.ellipse(x-4,hy-18,3,1.4,-.3,0,7);c.fill();}
+// a flat cap with a short peak
+function ngCap(x,hy,col){const c=ctx;c.fillStyle=col;ngLine(NG_OL,1.4);c.beginPath();c.ellipse(x+.5,hy-10,14.2,6.4,-.06,Math.PI,0);c.quadraticCurveTo(x+15,hy-7,x+10,hy-6.4);c.lineTo(x-12,hy-6.8);c.closePath();ngFs();
+  c.fillStyle=shade(col,-25);c.beginPath();c.moveTo(x+4,hy-7);c.quadraticCurveTo(x+16,hy-8,x+19,hy-5);c.quadraticCurveTo(x+12,hy-4,x+4,hy-5.4);c.closePath();ngFs();
+  c.fillStyle=shade(col,25);c.beginPath();c.arc(x,hy-16,1.6,0,7);c.fill();}
+// a moustache under the nose
+function ngTache(x,hy,col){const c=ctx;c.fillStyle=col;ngLine(NG_OL,.9);const ex=x+2.6;c.beginPath();c.moveTo(ex,hy+5.4);c.quadraticCurveTo(ex-4,hy+4,ex-6.5,hy+7);c.quadraticCurveTo(ex-3,hy+6.4,ex,hy+6.6);
+  c.quadraticCurveTo(ex+3,hy+6.4,ex+6.5,hy+7);c.quadraticCurveTo(ex+4,hy+4,ex,hy+5.4);c.closePath();ngFs();}
+// ---- in hand (the near hand, x+9.6, by-3) ----
+function ngHand(x,y,skin){ctx.fillStyle=skin;ngLine(NG_OL,1.4);ctx.beginPath();ctx.arc(x,y,2.6,0,7);ngFs();}
+function ngHammer(hx,hy){const c=ctx;c.save();c.translate(hx+1,hy);c.rotate(Math.PI-.3);c.fillStyle='#7a5232';ngLine(NG_OL,1.1);c.beginPath();c.roundRect(-1.3,-15,2.6,19,1);ngFs();
+  c.fillStyle='#8a8e98';c.beginPath();c.roundRect(-6,-19,12,6,1.2);ngFs();c.fillStyle='#c8ccd4';c.fillRect(-5,-18.2,10,1.4);c.restore();}
+function ngBasket(hx,hy){const c=ctx;c.fillStyle='#b8864a';ngLine(NG_OL,1.1);c.beginPath();c.moveTo(hx-7,hy-1);c.lineTo(hx+7,hy-1);c.lineTo(hx+5.5,hy+7);c.lineTo(hx-5.5,hy+7);c.closePath();ngFs();
+  ngLine('#7a5228',.8);for(const d of [2,4.5])c.beginPath(),c.moveTo(hx-6.6,hy-1+d),c.lineTo(hx+6.6,hy-1+d),c.stroke();
+  for(const [dx,col] of [[-3.5,'#d8402a'],[0,'#e8c040'],[3.5,'#d8402a'],[-1.6,'#6ab040'],[1.8,'#d8402a']]){c.fillStyle=col;c.beginPath();c.arc(hx+dx,hy-2-(Math.abs(dx)<2?1.4:0),2.1,0,7);c.fill();}
+  ngLine(NG_OL,1.2);c.beginPath();c.ellipse(hx,hy-1,6.6,6,0,Math.PI,0);c.stroke();}
+function ngScroll(hx,hy){const c=ctx;c.save();c.translate(hx+2,hy+4);c.rotate(.55);c.fillStyle='#f0e4c4';ngLine(NG_OL,1);c.beginPath();c.roundRect(-2.2,-11,4.4,14,1.2);ngFs();
+  c.fillStyle='#e0d0a8';for(const yy of [-12,2]){c.beginPath();c.ellipse(0,yy+.5,3.4,1.6,0,0,7);ngFs();}c.fillStyle='#b8283a';c.fillRect(-2.3,-5,4.6,1.8);c.restore();}
+function ngBook(hx,hy,col){const c=ctx;c.save();c.translate(hx,hy-2);c.rotate(-.12);c.fillStyle=col;ngLine(NG_OL,1.1);c.beginPath();c.roundRect(-5,-7,10,13,1.2);ngFs();
+  c.fillStyle='#f4ecd8';c.fillRect(3.4,-6,1.4,11);c.fillStyle='#e8c25a';c.fillRect(-3,-4,5,1.2);c.beginPath();c.arc(-.5,1,1.6,0,7);c.fill();c.restore();}
+function ngStaff(hx,hy,top,lamp){const c=ctx,tx=hx+7,ty=hy-24;ngLine(NG_OL,3.6);c.beginPath();c.moveTo(hx,hy+12);c.lineTo(tx,ty);c.stroke();ngLine('#8a6038',2.2);c.beginPath();c.moveTo(hx,hy+12);c.lineTo(tx,ty);c.stroke();
+  if(top==='crook'){ngLine(NG_OL,3.6);c.beginPath();c.arc(tx+4,ty,4,Math.PI,0);c.stroke();ngLine('#8a6038',2.2);c.beginPath();c.arc(tx+4,ty,4,Math.PI,0);c.stroke();}
+  if(lamp){ngLine('#3a3632',1.6);c.beginPath();c.moveTo(tx-.5,ty+1);c.lineTo(tx+6,ty-1);c.stroke();const lx=tx+6,ly=ty+5;ngLine('#3a3632',1);c.beginPath();c.moveTo(lx,ly-6);c.lineTo(lx,ly-3);c.stroke();const g=c.createRadialGradient(lx,ly+1,1,lx,ly+1,9);g.addColorStop(0,'rgba(255,214,120,.55)');g.addColorStop(1,'rgba(255,214,120,0)');c.fillStyle=g;c.beginPath();c.arc(lx,ly+1,9,0,7);c.fill();
+    c.fillStyle='#3a3632';ngLine(NG_OL,1);c.beginPath();c.roundRect(lx-3,ly-3,6,8,1);ngFs();c.fillStyle='#ffd88a';c.fillRect(lx-1.8,ly-1.6,3.6,5);}}
+function ngClipboard(hx,hy){const c=ctx;c.save();c.translate(hx-1,hy-3);c.rotate(-.1);c.fillStyle='#8a5a32';ngLine(NG_OL,1.1);c.beginPath();c.roundRect(-5,-7,10,13,1);ngFs();
+  c.fillStyle='#f4ecd8';c.fillRect(-3.8,-5,7.6,10);ngLine('#8a8070',.7);for(const yy of [-2.6,-.4,1.8,4])c.beginPath(),c.moveTo(-2.8,yy),c.lineTo(2.8,yy),c.stroke();c.fillStyle='#a8adb8';c.fillRect(-2,-8,4,2.4);c.restore();}
+function ngLantern(hx,hy){const c=ctx,lx=hx,ly=hy+6;const g=c.createRadialGradient(lx,ly,1,lx,ly,11);g.addColorStop(0,'rgba(255,214,120,.5)');g.addColorStop(1,'rgba(255,214,120,0)');c.fillStyle=g;c.beginPath();c.arc(lx,ly,11,0,7);c.fill();
+  ngLine('#3a3632',1);c.beginPath();c.moveTo(lx,hy);c.lineTo(lx,ly-5);c.stroke();c.fillStyle='#c8a050';ngLine(NG_OL,1);c.beginPath();c.roundRect(lx-3.4,ly-4.5,6.8,9,1.4);ngFs();c.fillStyle='#fff0b0';c.fillRect(lx-2,ly-3,4,6);}
+/* ---- who wears what ----
+   each entry: body(x,by,y,f,bk) under the head, head(x,hy,by,bk) over it, hand(hx,hy) in the near hand (redrawn over the grip) */
+const NPC_GARB={
+  'Ilsa the Merchant':{body:(x,by)=>ngApron(x,by,'#4f8a4a',true),head:(x,hy,by,bk)=>ngScarf(x,hy,'#c8463a',bk),hand:ngBasket},
+  'Brannoc the Smith':{body:(x,by)=>ngApron(x,by,'#6a4426',true),head:(x,hy)=>ngBand(x,hy,'#b8473a'),hand:ngHammer},
+  'Guildmaster Corvin':{body:(x,by,y,f,bk)=>{ngSash(x,by,'#e8c25a');ngMantle(x,by,'#2e4f8e','#e8c25a',bk);},head:(x,hy,by,bk)=>{if(!bk)ngTache(x,hy,'#c8c8c8');},hand:ngScroll},
+  'Sister Maren':{body:(x,by,y,f,bk)=>{if(!bk){const c=ctx;c.fillStyle='#e8c25a';c.fillRect(x-.9,by-12,1.8,7);c.fillRect(x-2.8,by-10,5.6,1.8);}},head:(x,hy,by,bk)=>ngVeil(x,hy,by,'#3e4a6e','#f4efe4',bk),hand:(hx,hy)=>ngBook(hx,hy,'#7a2a2a')},
+  'Wenna the Keeper':{body:(x,by)=>{ngApron(x,by,'#8a7a62',false);ngKeys(x,by);},head:(x,hy)=>ngCap(x,hy,'#6a5a8a'),hand:ngClipboard},
+  'Tobin the Wayfarer':{body:(x,by,y,f,bk)=>{ngSash(x,by,'#8a5a32');ngMantle(x,by,'#5a6a3a','#c8a050',bk);},head:(x,hy)=>ngBrim(x,hy,'#7a5232','#3a2416','#c84a3a'),hand:(hx,hy)=>ngStaff(hx,hy,null,true)}};
+// draw the garb of the NPC being drawn (NG_CUR) over the body drawHuman just drew
+let NG_CUR=null;
+{const _dhG=drawHuman;drawHuman=function(x,y,body,hair,face,walk,opt){const G=NG_CUR&&NPC_GARB[NG_CUR];if(!G||walk)return _dhG.apply(this,arguments);
+  NG_CUR=null; // the body itself is drawn plain; nested calls see no garb
+  const bk=!!(opt&&opt.back),L=(opt&&opt.look)||{},by=_dhG.apply(this,arguments),hy=typeof LAST_HY==='number'?LAST_HY:by-20;
+  try{ctx.save();ctx.lineJoin='round';ctx.lineCap='round';
+    // the big head overlaps the top of the torso: clothes stay out from over it (seen from behind they go over the hair)
+    if(G.body){ctx.save();if(!bk){ctx.beginPath();ctx.rect(x-60,hy-60,120,200);ctx.moveTo(x+12.9,hy);ctx.ellipse(x,hy,12.9,12.4,0,0,Math.PI*2);ctx.clip('evenodd');}G.body(x,by,y,face,bk);ctx.restore();}
+    if(G.head)G.head(x,hy,by,bk);
+    if(G.hand&&!bk){const hx=x+9.6,hy2=by-3;G.hand(hx,hy2);ngHand(hx,hy2,L.skin||'#f6d6b8');}}
+  catch(e){}finally{ctx.restore();}
+  return by;};}
+// npcBody (render.js and its wrappers) draws every standing townsperson: name them while it does
+{const _nbG=npcBody;npcBody=function(n){if(!n||n.folk||n.visitor||n.board||!NPC_GARB[n.name])return _nbG.apply(this,arguments);
+  const prev=NG_CUR;NG_CUR=n.name;try{return _nbG.apply(this,arguments);}finally{NG_CUR=prev;}};}
