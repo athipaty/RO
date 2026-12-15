@@ -498,7 +498,7 @@ function cbWallPennants(b){
 // the east gate: two square towers either side of the road, blue pyramid roofs, a long banner and a torch each
 function cbGateTower(b){const W=CB_WALL,P=TB_P,c=ctx,X0=b.x*TILE,Y0=b.y*TILE,X1=(b.x+b.w)*TILE,Y1=(b.y+b.h)*TILE,x0=X0+6,x1=X1-6,y0=Y0+6,y1=Y1-6,H=104;
   tbBox(x0,y0,x1,y1,0,H,W.stone,W.stoneR);const F=tbF(x0,y1),R=tbR(x1,y1),L=x1-x0,D=y1-y0;
-  for(const [S,l] of [[F,L],[R,D]]){c.globalAlpha=.28;for(let h=12;h<H;h+=12)tbSeg(S(0,h),S(l,h),'#8a8070',.8);c.globalAlpha=1;tbQuad(S,0,0,l,8,'#b8ae9a',null);tbQuad(S,0,H-8,l,H-4,W.gold,'#8a6a1a');}
+  for(const [S,l] of [[F,L],[R,D]]){tbTex(S,0,0,l,H,'stone',l*3+b.x+b.y);tbQuad(S,0,0,l,8,'#b8ae9a',null);tbQuad(S,0,H-8,l,H-4,W.gold,'#8a6a1a');}
   for(const hh of [40,72]){const p=F(L/2,hh);c.fillStyle='#22344a';c.beginPath();c.roundRect(p.x-3.5,p.y-14,7,14,[3.5,3.5,0,0]);c.fill();}
   // the side that faces the road carries a long crimson banner with the crown
   const S=b.up?F:F;{const u=L/2,top=H-12;poly([S(u-8,top),S(u+8,top),S(u+8,24),S(u,18),S(u-8,24)],'#a8283a','#5a1018');
@@ -526,15 +526,15 @@ function cbStables(b){const G=cbStbGeo(b),{X0,Y0,X1,Y1,bx0,bx1,by0,byF,W,D,H,RH,
     c.fillStyle='#a87a40';c.beginPath();c.ellipse(bw.x,bw.y-3,4,1.8,0,0,7);c.fill();}
   // the stable: stone below, timber above
   tbBox(bx0,by0,bx1,byF,0,H,wood,woodR);const F=tbF(bx0,byF),R=tbR(bx1,byF);
-  for(const [S,L,col,colR] of [[F,W,stone,'#7a7268'],[R,D,stoneR,'#6a6258']]){tbQuad(S,0,0,L,24,col);c.globalAlpha=.4;for(let h=8;h<24;h+=8)tbSeg(S(0,h),S(L,h),colR,.8);c.globalAlpha=1;
-    c.globalAlpha=.35;for(let u=8;u<L;u+=8)tbSeg(S(u,24),S(u,H),'#4a2e14',.8);c.globalAlpha=1;tbQuad(S,0,24,L,27,'#5a3a1c');}
+  for(const [S,L,col,colR] of [[F,W,stone,'#7a7268'],[R,D,stoneR,'#6a6258']]){tbQuad(S,0,0,L,24,col);tbTex(S,0,0,L,24,'stone',L+601);tbTex(S,0,24,L,H,'wood',L+602);tbQuad(S,0,24,L,27,'#5a3a1c');}
   // the stalls: half-doors (the lower half shut, the upper open and dark)
   for(const u of G.stall){tbQuad(F,u-13,0,u+13,44,'#2a1a10');tbQuad(F,u-13,0,u+13,22,'#7a4a26');tbSeg(F(u-13,0),F(u+13,22),'#4a2e14',1.4);tbSeg(F(u-13,22),F(u+13,0),'#4a2e14',1.4);
     tbQuad(F,u-15,44,u+15,48,'#5a3a1c');tbQuad(F,u-14,21,u+14,24,'#5a3a1c');}
   // hay in the third stall
   {const p=F(G.stall[2],24);c.fillStyle=hay;c.beginPath();c.ellipse(p.x,p.y-3,10,5,0,Math.PI,0);c.fill();c.strokeStyle='#a8883a';c.lineWidth=.8;for(let k=-8;k<=8;k+=3){c.beginPath();c.moveTo(p.x+k,p.y-1);c.lineTo(p.x+k*1.2,p.y-7);c.stroke();}}
   // a window on the side
-  tbQuad(R,D/2-8,32,D/2+8,46,'#2a1a10');tbSeg(R(D/2,32),R(D/2,46),'#5a3a1c',1.2);
+  tbQuad(R,D/2-8,32,D/2+8,46,'#2a1a10');tbSeg(R(D/2,32),R(D/2,46),'#5a3a1c',1.2);tbFlowerBox(R,D/2-10,D/2+10,31,603);
+  tbIvy(R,D-6,0,H-6,604,12);tbIvy(F,5,0,H-8,605,10);for(let i=0;i<G.stall.length-1;i++)tbLantern(F((G.stall[i]+G.stall[i+1])/2-3,36));
   tbGableX(bx0,by0,bx1,byF,H,RH,roof,woodR);
   // the hay loft door in the roof's gable side and a bale peeking out; the cupola with a gold ball
   {const yc=(by0+byF)/2,p0=P(bx1,yc+10,H+4),p1=P(bx1,yc-10,H+4);poly([p0,p1,P(bx1,yc-10,H+22),P(bx1,yc+10,H+22)],'#2a1a10',TB_OL);
@@ -647,7 +647,7 @@ function cbSigilForge(b){const G=cbSfGeo(b),{X0,Y0,X1,Y1,bx0,bx1,by0,byF,W,D,H,R
     poly([...cbRing(x,y,r+6,h+2,Math.PI*.4,Math.PI*.75,8),ap],shade(roof,25),null);c.fillStyle=gold;c.beginPath();for(let k=0;k<8;k++){const a=k*Math.PI/4-Math.PI/2,rr=k%2?2.5:6;c.lineTo(ap.x+Math.cos(a)*rr,ap.y-6+Math.sin(a)*rr);}c.closePath();c.fill();}
   // the workshop: dark stone, a glowing rune band
   tbBox(bx0,by0,bx1,byF,0,H,stone,stoneR);const F=tbF(bx0,byF),R=tbR(bx1,byF);
-  for(const [S,L] of [[F,W],[R,D]]){c.globalAlpha=.35;for(let h=10;h<H;h+=10){tbSeg(S(0,h),S(L,h),'#2a2638',.8);for(let u=((h/10)%2)*10+5;u<L;u+=20)tbSeg(S(u,h-10),S(u,h),'#2a2638',.8);}c.globalAlpha=1;
+  for(const [S,L] of [[F,W],[R,D]]){tbTex(S,0,0,L,H,'stone',L*3+611);
     tbQuad(S,0,0,L,7,'#4a4458');tbQuad(S,0,50,L,53,rune,null);tbQuad(S,0,H-6,L,H,trim);}
   // buttresses down the front
   for(const u of [0,W*.5-26,W*.5+22,W-4]){const x=bx0+u;tbBox(x-2,byF,x+6,byF+8,0,H-14,trim,stoneR,'#9a94b0');}
@@ -659,6 +659,7 @@ function cbSigilForge(b){const G=cbSfGeo(b),{X0,Y0,X1,Y1,bx0,bx1,by0,byF,W,D,H,R
     const p=F(u,44);cbSigil(p.x,p.y,5,'#e8c25a');}
   // racks of sigil moulds on the side wall
   for(const u0 of [10,D-36]){tbQuad(R,u0,16,u0+26,42,'#5a3a1c');for(const [du,h] of [[6,36],[19,36],[6,24],[19,24]]){const p=R(u0+du,h);cbSigil(p.x,p.y,3.6,CB_SIGC[(du+h)%3]);}}
+  tbIvy(R,D-6,0,H-8,612,12);tbIvy(R,6,0,30,613,8);for(const u of [W*.5-24,W*.5+18])tbLantern(F(u,38));
   tbGableX(bx0,by0,bx1,byF,H,RH,roof,stoneR);
   // the rune circle on the ground, the stepped dais, the three obelisk pedestals
   {const {x,y}=pot;poly(cbRing(x,y,40,0),'#3a3448','#1a1626');poly(cbRing(x,y,36,0),null,rune);poly(cbRing(x,y,28,0),null,'rgba(90,224,208,.5)');
@@ -709,16 +710,17 @@ function cbLab(b){const G=cbLabGeo(b),{X0,Y0,X1,Y1,bx0,bx1,by0,byF,W,D,H,RH,dome
   tbBox(ch.x-9,ch.y-9,ch.x+9,ch.y+9,0,H+RH+26,'#8a8070','#6e6656','#5a5246');
   // the workshop
   tbBox(bx0,by0,bx1,byF,0,H,stone,stoneR);const F=tbF(bx0,byF),R=tbR(bx1,byF);
-  for(const [S,L] of [[F,W],[R,D]]){c.globalAlpha=.3;for(let h=10;h<H;h+=10)tbSeg(S(0,h),S(L,h),'#8a8070',.8);c.globalAlpha=1;tbQuad(S,0,0,L,7,'#a89e88');tbQuad(S,0,H-5,L,H,copper,null);}
+  for(const [S,L] of [[F,W],[R,D]]){tbTex(S,0,0,L,H,'stone',L*3+621);tbQuad(S,0,0,L,7,'#a89e88');tbQuad(S,0,H-5,L,H,copper,null);}
   // windows full of bottles on shelves
   for(const [S,u] of [[F,22],[F,W-22],[R,D*.5]]){tbQuad(S,u-12,22,u+12,48,'#2a3a32');for(const h of [30,40]){tbSeg(S(u-11,h),S(u+11,h),'#6a4426',1.4);
     for(let k=0;k<5;k++){const p=S(u-9+k*4.5,h);c.fillStyle=CB_POT[(k+h)%6];c.fillRect(p.x-1.6,p.y-(k%2?6:5),3.2,k%2?6:5);c.fillStyle='rgba(255,255,255,.5)';c.fillRect(p.x-1,p.y-(k%2?5:4),.8,2.5);}}
-    tbQuad(S,u-13,20,u+13,22,copper,null);}
+    tbQuad(S,u-13,20,u+13,22,copper,null);tbFlowerBox(S,u-12,u+12,19,622+u|0);}
+  tbIvy(R,D-6,0,H-8,623,12);tbIvy(F,6,0,H-10,624,10);tbLantern(F(W*.5+14,28));
   // the door with a green flask sign over it
   {const u=W*.5;tbQuad(F,u-10,0,u+10,32,'#4a3020');cbArch(F,u-10,u+10,0,26,'#5a3a22');tbSeg(F(u,0),F(u,34),'#2a1a10',1.2);
     const p=F(u,46);c.fillStyle='#7ae07a';c.strokeStyle=TB_OL;c.lineWidth=1.2;c.beginPath();c.moveTo(p.x-2.5,p.y-8);c.lineTo(p.x+2.5,p.y-8);c.lineTo(p.x+2.5,p.y-4);c.lineTo(p.x+7,p.y+4);c.lineTo(p.x-7,p.y+4);c.lineTo(p.x-2.5,p.y-4);c.closePath();c.fill();c.stroke();}
   tbGableX(bx0,by0,bx1,byF,H,RH,roof,stoneR);
-  {const top=H+RH+26,F2=tbF(ch.x-9,ch.y+9),R2=tbR(ch.x+9,ch.y+9);tbQuad(F2,0,H+RH*.5,18,top,'#8a8070');tbQuad(R2,0,H+RH*.5,18,top,'#6e6656');tbBox(ch.x-11,ch.y-11,ch.x+11,ch.y+11,top,top+5,copper,shade(copper,-20),'#3a2a1a');}
+  {const top=H+RH+26,F2=tbF(ch.x-9,ch.y+9),R2=tbR(ch.x+9,ch.y+9);tbQuad(F2,0,H+RH*.5,18,top,'#8a8070');tbQuad(R2,0,H+RH*.5,18,top,'#6e6656');tbTex(F2,0,H+RH*.5,18,top,'stone',625);tbTex(R2,0,H+RH*.5,18,top,'stone',626);tbBox(ch.x-11,ch.y-11,ch.x+11,ch.y+11,top,top+5,copper,shade(copper,-20),'#3a2a1a');}
   // the greenhouse dome: a stone ring, glass panes on a copper frame, herbs inside
   {const {x,y,r}=dome;cbCyl(x,y,r+2,0,10,'#b4ab96','#d8d0bc');
     for(let k=0;k<7;k++){const a=k*.9,px=x+Math.cos(a)*r*.55,py=y+Math.sin(a)*r*.4,p=P(px,py,10);c.fillStyle=k%2?'#4a9a4a':'#6ac06a';c.beginPath();c.ellipse(p.x,p.y-5,5,7,0,0,7);c.fill();
