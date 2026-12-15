@@ -12,13 +12,18 @@ module.exports = async t => {
       const s = screenAt({ clientX: r.left + (p.x - camX) * r.width / VW, clientY: r.top + (p.y - camY) * r.height / VH });
       return { dx: Math.round(s.x - p.x), dy: Math.round(s.y - p.y) }; });
     t.ok(Math.abs(c.dx) <= 1 && Math.abs(c.dy) <= 1, 'clicking under the mouse finds the right spot in the world ' + JSON.stringify(c));
-    // Settings > Camera: Wide is the old view, Close is closer still
+    // Settings > Camera: Wide shows the most (but no longer unlimited), Close is closer still
     const cam = await g.ev(async () => { const s = ms => new Promise(r => setTimeout(r, ms)); openPanel('settings'); await s(150);
       const has = !!document.querySelector('[data-act="setcam"][data-arg="wide"]') && !!document.querySelector('[data-act="setfps60"]');
       document.querySelector('[data-act="setcam"][data-arg="wide"]').click(); await s(100); const wide = window.VZOOM, vwW = VW;
       document.querySelector('[data-act="setcam"][data-arg="close"]').click(); await s(100); const close = window.VZOOM;
       const saved = JSON.parse(localStorage.getItem(SET_KEY)).camera; closePanel(); return { has, wide, vwW, close, saved }; });
-    t.ok(cam.has && cam.wide === 1 && cam.vwW === 1536 && cam.close > z.zoom && cam.saved === 'close', 'Settings > Camera switches between Wide (the old view) and closer views, and remembers it ' + JSON.stringify(cam));
+    t.ok(cam.has && cam.wide > 1 && cam.wide < z.zoom && Math.abs(cam.vwW - 1000) < 2 && cam.close > z.zoom && cam.saved === 'close', 'Settings > Camera switches between Wide and closer views, and remembers it ' + JSON.stringify(cam));
+    // (v2.3.402) a very wide window does not see further: it comes closer instead
+    await g.ev(() => { SETS.camera = 'normal'; deskApplyZoom(); }); await g.page.setViewport({ width: 2560, height: 1080 }); await wait(400);
+    const ultra = await g.ev(() => ({ vw: VW, vh: VH, zoom: window.VZOOM }));
+    t.ok(ultra.vw <= 861 && ultra.vh <= 581, 'an ultrawide window shows no more of the world than the camera allows ' + JSON.stringify(ultra));
+    await g.page.setViewport({ width: 1536, height: 864 }); await wait(400);
     // a phone never zooms
     const phone = await g.ev(() => { document.body.classList.add('touchui'); deskApplyZoom(); const r = { zoom: window.VZOOM, vw: VW, cw: cv.clientWidth };
       document.body.classList.remove('touchui'); deskApplyZoom(); return r; });

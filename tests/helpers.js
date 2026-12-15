@@ -48,9 +48,9 @@ async function openGame(room, opts = {}) {
   page.on('pageerror', e => page.errors.push(e.message));
   await preparePage(page, opts);
   await page.goto(GAME + '?room=' + room + (opts.server ? '&server=' + encodeURIComponent(opts.server) : SERVER_Q));
-  // (v2.3.147) tests work out click spots from world positions without the desktop camera zoom: start them in the Wide
-  // camera (no zoom); tests/desktopui.test.js covers the zoom. opts.camera picks another.
-  await page.evaluate(c => { try { if (typeof SETS !== 'undefined') { SETS.camera = c; if (typeof deskApplyZoom === 'function') deskApplyZoom(); } } catch (e) {} }, opts.camera || 'wide').catch(() => {});
+  // (v2.3.147) tests work out click spots from world positions without the desktop camera zoom: start them with the zoom
+  // off (window.__deskNoZoom; v2.3.402: Wide zooms too now); tests/desktopui.test.js covers the zoom. opts.camera picks another.
+  await page.evaluate(c => { try { if (typeof SETS !== 'undefined') { window.__deskNoZoom = !c; SETS.camera = c || 'wide'; if (typeof deskApplyZoom === 'function') deskApplyZoom(); } } catch (e) {} }, opts.camera || '').catch(() => {});
   return { browser, page, ev: (f, ...a) => page.evaluate(f, ...a), close: () => browser.close() };
 }
 

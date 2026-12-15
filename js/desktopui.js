@@ -10,10 +10,13 @@
    window.VZOOM is read by resize() in js/render.js and bsApply() in js/battlesmooth.js. */
 const DESK={z:1};
 const deskOn=()=>!document.body.classList.contains('touchui');
-// how many world pixels of height the camera shows: Close 560, Normal 680, Wide = no zoom
-const DESK_CAM={close:560,normal:680};
-function deskZoom(){if(!deskOn())return 1;const m=SETS.camera||'normal',t=DESK_CAM[m];if(!t)return 1;
-  return Math.max(1,Math.min(2.2,(window.innerHeight||800)/t));}
+// how much of the world the camera shows at most, in world pixels [wide, high]. (v2.3.402, user request: a wide
+// computer screen showed far more of the map than a phone, which is an unfair head start; now the width is held too,
+// so a 1920x1080 or ultrawide window comes closer instead of seeing further. Wide is no longer unlimited.)
+const DESK_CAM={close:[720,480],normal:[860,580],wide:[1000,680]};
+function deskZoom(){if(!deskOn()||window.__deskNoZoom)return 1; // __deskNoZoom: only the automated tests set it
+  const t=DESK_CAM[SETS.camera||'normal']||DESK_CAM.normal;
+  return Math.max(1,Math.min(3,Math.max((window.innerWidth||1280)/t[0],(window.innerHeight||800)/t[1])));}
 function deskApplyZoom(){const z=+deskZoom().toFixed(3);if(Math.abs((window.VZOOM||1)-z)<.005)return;window.VZOOM=z;DESK.z=z;
   try{resize();if(typeof bsApply==='function')bsApply();if(typeof LABELS!=='undefined')LABELS.clear();if(typeof CV_RECT!=='undefined')CV_RECT.r=null;}catch(e){}}
 addEventListener('resize',()=>setTimeout(deskApplyZoom,0));
@@ -25,7 +28,7 @@ deskApplyZoom();setTimeout(deskApplyZoom,300);
     `<div class="setrow"><div class="grow"><div class="nm">Steady 60 frames</div><div class="ds">At most 60 frames a second, which keeps fast monitors smooth and the computer cool. Off: your screen's full speed</div></div>${toggle('setfps60',SETS.fps60!==false,'Steady 60 frames on or off')}</div>`;
   const at=h.indexOf('<div class="setrow"><div class="grow"><div class="nm">Weather and seasons');
   return at<0?h:h.slice(0,at)+rows+h.slice(at);};}
-PANEL_ACTS.setcam=v=>{SETS.camera=DESK_CAM[v]||v==='wide'?v:'normal';saveSets();deskApplyZoom();refreshPanel();};
+PANEL_ACTS.setcam=v=>{SETS.camera=DESK_CAM[v]?v:'normal';saveSets();deskApplyZoom();refreshPanel();};
 PANEL_ACTS.setfps60=()=>{SETS.fps60=SETS.fps60===false;saveSets();if(typeof PWR!=='undefined'){PWR.due=0;}refreshPanel();};
 if(typeof TH!=='undefined')Object.assign(TH,{'Camera':'มุมกล้อง','How close the camera is on a computer screen. Closer: bigger heroes and monsters, and smoother':'ระยะกล้องบนจอคอมพิวเตอร์ ใกล้ขึ้น: ตัวละครและมอนสเตอร์ใหญ่ขึ้น และลื่นขึ้น',
   'Close':'ใกล้','Normal':'ปกติ','Wide':'กว้าง','Steady 60 frames':'60 เฟรมคงที่',
