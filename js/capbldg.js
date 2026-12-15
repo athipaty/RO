@@ -69,6 +69,7 @@ function cbMarket(b){const G=cbMarketGeo(b),{X0,Y0,X1,Y1,bx0,bx1,by0,byF,xc,yc,H
   tbBox(bx0,by0,bx1,byF,0,H2,stone,stoneR);
   const F=tbF(bx0,byF),R=tbR(bx1,byF),W=bx1-bx0,D=byF-by0;
   // quoins and the cornice
+  tbTex(F,0,0,W,H2,'stone',301);tbTex(R,0,0,D,H2,'stone',302);
   for(const [S,L] of [[F,W],[R,D]]){for(let h=0;h<H2;h+=12){tbQuad(S,0,h,h%24?7:11,h+10,trim,'rgba(90,70,40,.35)');tbQuad(S,L-(h%24?7:11),h,L,h+10,trim,'rgba(90,70,40,.35)');}
     tbQuad(S,0,H1,L,H1+6,gold,'#8a6a1a');tbQuad(S,0,H2-5,L,H2,trim);}
   // the arcade: five arches; through each, a counter with goods
@@ -79,6 +80,8 @@ function cbMarket(b){const G=cbMarketGeo(b),{X0,Y0,X1,Y1,bx0,bx1,by0,byF,xc,yc,H
     for(let k=0;k<3;k++){const p=F(u0+8+(u1-u0-16)*k/2,26);c.fillStyle=gs[(k+1)%3];c.fillRect(p.x-2.5,p.y-5,5,5);}
     cbArch(F,u0,u1,0,30,null,'#8a7a5a');}
   // upper floor: round windows over every pier, a crimson banner with a gold crown between them
+  for(let i=1;i<n;i++)tbLantern(F(12+i*aw-3,34));
+  tbIvy(R,D-6,0,H2-10,305,14);tbIvy(R,8,0,H1-6,306,10);tbFlowerBox(R,D/2-12,D/2+12,H1+11,307);
   for(let i=0;i<=n;i++){const u=12+i*aw;if(i>0&&i<n){const p=F(u,H1+22);tbDisc(p.x,p.y,6,6,'#3a4a5a',TB_OL);tbDisc(p.x-1.5,p.y-1.5,2.5,2.5,'rgba(200,230,255,.5)');}}
   for(let i=0;i<n;i++){const u=12+i*aw+aw/2;if(i===2)continue;
     poly([F(u-7,H2-6),F(u+7,H2-6),F(u+7,H1+12),F(u,H1+7),F(u-7,H1+12)],crim,'#5a1018');
@@ -88,7 +91,9 @@ function cbMarket(b){const G=cbMarketGeo(b),{X0,Y0,X1,Y1,bx0,bx1,by0,byF,xc,yc,H
   // the hip roof, its ridge along the street
   {const e=10,hh=D/2,r1=P(bx0+hh,yc,H2+RH),r2=P(bx1-hh,yc,H2+RH),eT=P(bx0-e,by0-e,H2),eR=P(bx1+e,by0-e,H2),eB=P(bx1+e,byF+e,H2),eL=P(bx0-e,byF+e,H2);
     poly([eT,eR,r2,r1],shade(roof,-40));poly([eL,eT,r1],shade(roof,-25),shade(roof,-60));poly([eR,eB,r2],shade(roof,-15),shade(roof,-60));poly([eB,eL,r1,r2],roof,shade(roof,-60));
-    c.globalAlpha=.3;for(let k=1;k<6;k++){const t=k/6;tbSeg(P(bx0-e+(hh+e)*t,byF+e-(byF+e-yc)*t,H2+RH*t),P(bx1+e-(hh+e)*t,byF+e-(byF+e-yc)*t,H2+RH*t),shade(roof,-70),1);}c.globalAlpha=1;
+    const clipT=(pts,f)=>{c.save();c.beginPath();c.moveTo(pts[0].x,pts[0].y);for(const q of pts)c.lineTo(q.x,q.y);c.closePath();c.clip();f();c.restore();};
+    clipT([eL,eB,r2,r1],()=>tbTexQ(eL,eB,P(bx1+e,yc,H2+RH),P(bx0-e,yc,H2+RH),'tiles',303,W+2*e,Math.hypot(byF+e-yc,RH)));
+    clipT([eR,eB,r2],()=>tbTexQ(eB,eR,P(bx1-hh,by0-e,H2+RH),P(bx1-hh,byF+e,H2+RH),'tiles',304,D+2*e,Math.hypot(hh+e,RH)));
     tbSeg(r1,r2,gold,2.4);}
   // the clock cupola on the ridge: a square drum, a clock on the front, a gilded dome
   {const cx=xc,cy=yc,s=15,h0=H2+RH-8,h1=h0+30;tbBox(cx-s,cy-s,cx+s,cy+s,h0,h1,stone,stoneR,null);
@@ -153,9 +158,10 @@ function cbGemcut(b){const G=cbGemGeo(b),{X0,Y0,X1,Y1,bx0,bx1,by0,byF,H,RH,tw}=G
   // the house: two floors under a slate gable, the ridge along the street
   tbBox(bx0,by0,bx1,byF,0,H,stone,stoneR);
   const F=tbF(bx0,byF),R=tbR(bx1,byF),W=bx1-bx0,D=byF-by0;
-  for(const [S,L] of [[F,W],[R,D]]){c.globalAlpha=.3;for(let h=10;h<H;h+=10)tbSeg(S(0,h),S(L,h),'#7a7088',.8);c.globalAlpha=1;tbQuad(S,0,0,L,6,trim);}
+  for(const [S,L] of [[F,W],[R,D]]){tbTex(S,0,0,L,H,'stone',L*7+1);tbQuad(S,0,0,L,6,trim);}
   // upper windows with violet shutters
-  for(const u of [W*.24,W*.56,W*.84]){tbQuad(F,u-7,48,u+7,64,'#2a2238');tbQuad(F,u-12,48,u-7,64,'#6a4a9a');tbQuad(F,u+7,48,u+12,64,'#6a4a9a');tbQuad(F,u-8,46,u+8,48,trim);tbQuad(F,u-8,64,u+8,66,trim);}
+  for(const u of [W*.24,W*.56,W*.84]){tbQuad(F,u-7,48,u+7,64,'#2a2238');tbQuad(F,u-12,48,u-7,64,'#6a4a9a');tbQuad(F,u+7,48,u+12,64,'#6a4a9a');tbQuad(F,u-8,46,u+8,48,trim);tbQuad(F,u-8,64,u+8,66,trim);tbFlowerBox(F,u-9,u+9,47,310+u|0);}
+  tbIvy(R,D-6,0,H-6,311,12);tbIvy(F,4,0,38,312,8);
   tbQuad(F,0,40,W,43,trim);
   tbGableX(bx0,by0,bx1,byF,H,RH,roof,stoneR);
   // the bay window: it stands out from the wall; behind the glass, gems on dark velvet
@@ -166,7 +172,7 @@ function cbGemcut(b){const G=cbGemGeo(b),{X0,Y0,X1,Y1,bx0,bx1,by0,byF,H,RH,tw}=G
     tbBox(x0-2,byF,x1+2,y1+3,32,37,roof,shade(roof,-20),shade(roof,15));}
   // the door: a violet door with a gem-shaped light, a lamp beside it
   {const u=W-28;tbQuad(F,u-11,0,u+11,30,wood);tbQuad(F,u-12,30,u+12,34,trim);const p=F(u,20);cbGem(p.x,p.y,3.6,'#b8e0ff');
-    const k=F(u,2);c.fillStyle='#c8b070';c.beginPath();c.arc(k.x+7,k.y-14,1.4,0,7);c.fill();}
+    const k=F(u,2);c.fillStyle='#c8b070';c.beginPath();c.arc(k.x+7,k.y-14,1.4,0,7);c.fill();tbLantern(F(u+16,28));}
   // a split geode by the door, crystals inside
   {const {x,y}=G.geode,p=P(x,y);c.fillStyle='#7a7480';c.strokeStyle=TB_OL;c.lineWidth=1.2;c.beginPath();c.ellipse(p.x,p.y-8,15,11,0,0,7);c.fill();c.stroke();
     c.fillStyle='#3a2050';c.beginPath();c.ellipse(p.x,p.y-9,11,8,0,0,7);c.fill();
