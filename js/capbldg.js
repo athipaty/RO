@@ -385,7 +385,8 @@ const cbPalGeo=b=>{const X0=b.x*TILE,Y0=b.y*TILE,X1=(b.x+b.w)*TILE,Y1=(b.y+b.h)*
 function cbCren(S,L,h,step,col,colR){for(let u=0;u<L-2;u+=step*2){poly([S(u,h),S(u+step,h),S(u+step,h+7),S(u,h+7)],col,TB_OL);}}
 function cbConeTower(t,stone,stoneR,roof,gold){const {x,y,r,h}=t;cbCyl(x,y,r,0,h,stoneR,null);
   poly([...cbRing(x,y,r,h,Math.PI*.35,Math.PI*.75,10),...cbRing(x,y,r,0,Math.PI*.75,Math.PI*.35,10)],stone,null);
-  ctx.globalAlpha=.25;for(let k=14;k<h;k+=14)poly(cbRing(x,y,r,k,-Math.PI/4,Math.PI*.75,18),null,'#8a8070');ctx.globalAlpha=1;
+  ctx.globalAlpha=.5;for(let k=14;k<h;k+=14)poly(cbRing(x,y,r,k,-Math.PI/4,Math.PI*.75,18),null,'#8a8070');
+  for(let k=0;k<h;k+=14)for(let i=0;i<6;i++){const a=-Math.PI/4+(i+((k/14)%2)*.5+.25)*Math.PI/6.2;if(a>Math.PI*.75)continue;tbSeg(TB_P(x+Math.cos(a)*r,y+Math.sin(a)*r,k),TB_P(x+Math.cos(a)*r,y+Math.sin(a)*r,Math.min(h,k+14)),'#8a8070',.8);}ctx.globalAlpha=1;
   for(const hh of [40,82]){const a=Math.PI*.42,p=TB_P(x+Math.cos(a)*r,y+Math.sin(a)*r,hh);ctx.fillStyle='#22344a';ctx.beginPath();ctx.roundRect(p.x-3.5,p.y-14,7,14,[3.5,3.5,0,0]);ctx.fill();ctx.strokeStyle=gold;ctx.lineWidth=1.2;ctx.stroke();}
   cbCyl(x,y,r+3,h-5,h,gold,null,'#8a6a1a');
   const ap=TB_P(x,y,h+r*2.4),ring=cbRing(x,y,r+6,h,-Math.PI/4,Math.PI*.75,18);poly([...ring,ap],roof,shade(roof,-45));
@@ -396,7 +397,7 @@ function cbPalace(b){const G=cbPalGeo(b),{X0,Y0,X1,Y1,bx0,bx1,by0,byF,xc,yc,W,D,
   poly([P(bx0-20,Y1),P(X1+30,Y1),P(X1+30,Y0+30),P(bx1,Y0)],'rgba(0,0,0,.2)');
   // the keep, rising behind everything
   {const {x0,y0,x1,y1,h}=keep;tbBox(x0,y0,x1,y1,0,h,stone,stoneR);const F=tbF(x0,y1),R=tbR(x1,y1);
-    for(const [S,L] of [[F,x1-x0],[R,y1-y0]]){c.globalAlpha=.22;for(let k=14;k<h;k+=14)tbSeg(S(0,k),S(L,k),'#8a8070',.8);c.globalAlpha=1;tbQuad(S,0,h-8,L,h-4,gold,'#8a6a1a');}
+    for(const [S,L] of [[F,x1-x0],[R,y1-y0]]){tbTex(S,0,0,L,h,'stone',L*3+501);tbQuad(S,0,h-8,L,h-4,gold,'#8a6a1a');}
     for(const hh of [120,148]){cbArch(F,(x1-x0)/2-6,(x1-x0)/2+6,hh,hh+10,'#22344a');cbArch(R,(y1-y0)/2-5,(y1-y0)/2+5,hh,hh+9,'#22344a');}
     poly([P(x0,y0,h),P(x1,y0,h),P(x1,y1,h),P(x0,y1,h)],'#d8d0c0',TB_OL);cbCren(F,x1-x0,h,6,stone);cbCren(R,y1-y0,h,6,stoneR);
     tbSeg(P((x0+x1)/2,(y0+y1)/2,h),P((x0+x1)/2,(y0+y1)/2,h+46),'#5a4a2a',2);}
@@ -404,23 +405,27 @@ function cbPalace(b){const G=cbPalGeo(b),{X0,Y0,X1,Y1,bx0,bx1,by0,byF,xc,yc,W,D,
   cbConeTower(G.tw[2],stone,stoneR,roof,gold);
   // the main hall: two floors of tall arched windows with gold sills, a gold band between them, a blue hip roof
   tbBox(bx0,by0,bx1,byF,0,H,stone,stoneR);const F=tbF(bx0,byF),R=tbR(bx1,byF);
-  for(const [S,L] of [[F,W],[R,D]]){c.globalAlpha=.2;for(let k=12;k<H;k+=12)tbSeg(S(0,k),S(L,k),'#8a8070',.8);c.globalAlpha=1;
+  for(const [S,L] of [[F,W],[R,D]]){tbTex(S,0,0,L,H,'stone',L*3+502);
     tbQuad(S,0,0,L,8,trim);tbQuad(S,0,42,L,46,gold,'#8a6a1a');tbQuad(S,0,H-6,L,H,trim);}
   const win=(S,u)=>{for(const [h0,h1] of [[12,34],[52,74]]){cbArch(S,u-7,u+7,h0,h1-7,'#2a3e5a');tbSeg(S(u,h0),S(u,h1),gold,.8);tbQuad(S,u-9,h0-3,u+9,h0,gold,'#8a6a1a');}};
   for(const u of [24,50,W-50,W-24])win(F,u);for(const u of [D*.25,D*.5,D*.75])win(R,u);
+  for(const u of [24,50,W-50,W-24])tbFlowerBox(F,u-9,u+9,9,503+u|0);for(const u of [D*.25,D*.5,D*.75])tbFlowerBox(R,u-9,u+9,9,504+u|0);
+  tbIvy(R,D*.62,0,H-10,505,12);tbIvy(F,W*.36,0,40,506,10);tbIvy(F,W*.66,0,40,507,10);
   {const e=12,hh=D/2,r1=P(bx0+hh,yc,H+RH),r2=P(bx1-hh,yc,H+RH),eT=P(bx0-e,by0-e,H),eR=P(bx1+e,by0-e,H),eB=P(bx1+e,byF+e,H),eL=P(bx0-e,byF+e,H);
     poly([eT,eR,r2,r1],shade(roof,-40));poly([eL,eT,r1],shade(roof,-25),shade(roof,-60));poly([eR,eB,r2],shade(roof,-12),shade(roof,-60));poly([eB,eL,r1,r2],roof,shade(roof,-60));
-    c.globalAlpha=.3;for(let k=1;k<6;k++){const t=k/6;tbSeg(P(bx0-e+(hh+e)*t,byF+e-(byF+e-yc)*t,H+RH*t),P(bx1+e-(hh+e)*t,byF+e-(byF+e-yc)*t,H+RH*t),shade(roof,-70),1);}c.globalAlpha=1;
+    const clipT=(pts,f)=>{c.save();c.beginPath();c.moveTo(pts[0].x,pts[0].y);for(const q of pts)c.lineTo(q.x,q.y);c.closePath();c.clip();f();c.restore();};
+    clipT([eL,eB,r2,r1],()=>tbTexQ(eL,eB,P(bx1+e,yc,H+RH),P(bx0-e,yc,H+RH),'slate',508,W+2*e,Math.hypot(byF+e-yc,RH)));
+    clipT([eR,eB,r2],()=>tbTexQ(eB,eR,P(bx1-hh,by0-e,H+RH),P(bx1-hh,byF+e,H+RH),'slate',509,D+2*e,Math.hypot(hh+e,RH)));
     tbSeg(r1,r2,gold,2.6);for(const t of [.3,.7]){const p=P(bx0+hh+(W-2*hh)*t,yc,H+RH);c.fillStyle=gold;c.beginPath();c.arc(p.x,p.y-4,3,0,7);c.fill();tbSeg(p,{x:p.x,y:p.y-12},'#8a6a1a',1.4);}}
   // the front corner towers
   cbConeTower(G.tw[0],stone,stoneR,roof,gold);cbConeTower(G.tw[1],stone,stoneR,roof,gold);
   // the gatehouse: crenellated, with gold-studded doors, the crest and two banners
   {const {x0,x1,y0,y1,h}=gate,GF=tbF(x0,y1),GR=tbR(x1,y1),L=x1-x0;tbBox(x0,y0,x1,y1,0,h,stone,stoneR);
-    c.globalAlpha=.2;for(let k=12;k<h;k+=12)tbSeg(GF(0,k),GF(L,k),'#8a8070',.8);c.globalAlpha=1;
+    tbTex(GF,0,0,L,h,'stone',510);tbTex(GR,0,0,y1-y0,h,'stone',511);
     tbQuad(GF,0,0,L,8,trim);tbQuad(GF,0,h-10,L,h-6,gold,'#8a6a1a');poly([P(x0,y0,h),P(x1,y0,h),P(x1,y1,h),P(x0,y1,h)],'#e2dac8',TB_OL);cbCren(GF,L,h,7,stone);cbCren(GR,y1-y0,h,7,stoneR);
     cbArch(GF,L/2-20,L/2+20,0,38,'#3a2a1a');cbArch(GF,L/2-17,L/2+17,0,36,'#c8963a');tbSeg(GF(L/2,0),GF(L/2,52),'#7a5a1a',1.6);
     for(const u of [L/2-11,L/2+11])for(const hh of [10,22,34]){const p=GF(u,hh);c.fillStyle='#fff0b0';c.beginPath();c.arc(p.x,p.y,1.4,0,7);c.fill();}
-    cbArch(GF,L/2-23,L/2+23,0,38,null,'#b8a888');
+    cbArch(GF,L/2-23,L/2+23,0,38,null,'#b8a888');for(const u of [L/2-30,L/2+24])tbLantern(GF(u,40));
     // the crest: a blue shield with a gold crown
     {const p=GF(L/2,86);c.fillStyle='#2a4a8a';c.strokeStyle=gold;c.lineWidth=2;c.beginPath();c.moveTo(p.x-11,p.y-12);c.lineTo(p.x+11,p.y-12);c.lineTo(p.x+11,p.y+2);c.quadraticCurveTo(p.x+11,p.y+12,p.x,p.y+16);c.quadraticCurveTo(p.x-11,p.y+12,p.x-11,p.y+2);c.closePath();c.fill();c.stroke();
       c.fillStyle=gold;c.beginPath();c.moveTo(p.x-6,p.y+3);c.lineTo(p.x-7,p.y-5);c.lineTo(p.x-3,p.y-1);c.lineTo(p.x,p.y-7);c.lineTo(p.x+3,p.y-1);c.lineTo(p.x+7,p.y-5);c.lineTo(p.x+6,p.y+3);c.closePath();c.fill();}
@@ -465,11 +470,11 @@ function cbWall(b){const W=CB_WALL,P=TB_P,c=ctx,X0=b.x*TILE,Y0=b.y*TILE,X1=(b.x+
     const pt=(u,d,h)=>n?P(u,d,h):P(d,u,h); // u along the wall, d across it
     if(n)poly([pt(a0,f,0),pt(a1,f,0),pt(a1,f,H),pt(a0,f,H)],W.stone,TB_OL);else poly([pt(a0,f,0),pt(a1,f,0),pt(a1,f,H),pt(a0,f,H)],W.stoneR,TB_OL);
     poly([pt(a0,bk,H),pt(a1,bk,H),pt(a1,f,H),pt(a0,f,H)],W.top,TB_OL);
-    c.globalAlpha=.28;for(let h=12;h<H;h+=12)tbSeg(pt(a0,f,h),pt(a1,f,h),'#8a8070',.8);
-    for(let h=0;h<H;h+=12)for(let u=a0+((h/12)%2)*14+7;u<a1;u+=28)tbSeg(pt(u,f,h),pt(u,f,h+12),'#8a8070',.8);c.globalAlpha=1;
+    tbTexQ(pt(a0,f,0),pt(a1,f,0),pt(a1,f,H),pt(a0,f,H),'stone',b.x*31+b.y*17+5,a1-a0,H);
     poly([pt(a0,f,0),pt(a1,f,0),pt(a1,f,8),pt(a0,f,8)],'#b8ae9a',null);
     // arrow slits and a gold band under the walk
     for(let u=a0+18;u<a1-8;u+=40){const p=pt(u,f,40);c.fillStyle='#2a2620';c.fillRect(p.x-1.6,p.y-12,3.2,12);}
+    {const S=(u,h)=>pt(a0+u,f,h),R=seeded(b.x*13+b.y*7+3);for(let u=30;u<a1-a0-20;u+=90+R()*60)tbIvy(S,u,0,H*(.4+R()*.5),b.x+b.y+u|0,14);}
     poly([pt(a0,f,H-6),pt(a1,f,H-6),pt(a1,f,H-3),pt(a0,f,H-3)],W.gold,null);
     // merlons on the city side
     for(let u=a0;u<a1-4;u+=14){const m0=u,m1=u+8;if(n)tbBox(m0,f-6,m1,f,H,H+10,W.stone,W.stoneR,W.top);else tbBox(f-6,m0,f,m1,H,H+10,W.stone,W.stoneR,W.top);}
