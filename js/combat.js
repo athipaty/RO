@@ -384,7 +384,7 @@ function mobTargets(){const t=[];if(P&&!P.dead&&!Z.D.safe)t.push(P);
   if(NET.room&&!Z.D.safe)for(const o of NET.others.values())if(o.z===zoneId&&!o.dead&&o.id)t.push(o);return t;}
 function callMinions(m,fxOnly){if(!fxOnly)for(const o of mobs)if(o.lead===m.d.id&&o.dead){spawnMob(o.d.id,o);o.state='chase';o.aggroed=true;}
   fx.push({k:'ring',x:m.x,y:m.y,r:90,col:'#ffcf5a',t0:now,dur:.6});floatT(m.x,m.y-m.d.size-30,'Calls its pack!','#ffcf5a',14);
-  if(dist(m,P)<700)addLog(`The ${m.d.name} calls its pack to its side!`,'l-bad');sfx('rare');}
+  if(dist(m,P)<700)addLog(`${/^the /i.test(m.d.name)?m.d.name:"The "+m.d.name} calls its pack to its side!`,'l-bad');sfx('rare');}
 /* (v1.50.1) boss area strike: a circle is marked on the ground under a player and erupts 1.2 s later. Each game hurts
    its own hero if they are still inside (1.3x the boss's ATK, DEF counts), so step out of the glowing circle. */
 const BZONES=[];let bzTold=false;
