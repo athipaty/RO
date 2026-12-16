@@ -74,10 +74,11 @@ PANELS.festival=()=>{const fe=festNow();
   if(!fe){h+=`<div class="say">"No festival right now, friend. Come back when the town is dressed up! Here's when they are:"</div>`;}
   else{const F=FESTS[fe],n=tokCount(F.tok),pr=ITEMS[F.prize],tr=ITEMS[F.treat];
     h+=`<div class="say">"The ${F.name} is on! Bring me ${ITEMS[F.tok].name}s from the monsters you defeat and I'll make it worth your while."</div>`;
-    h+=`<div class="sub">You have:</div><div class="cms">${itemHaveChip(F.tok)}</div><div class="sub">Monsters drop them 1% of the time during the festival; bosses always drop 3.</div>`;
+    h+=`<div class="fhave"><div class="cms">${itemHaveChip(F.tok)}</div><div class="sub">Monsters drop them 1% of the time during the festival; bosses always drop 3.</div></div>`; // (v2.3.466) on one row
     h+=`<div class="row">${icon({id:F.prize})}<div class="grow"><div class="nm">${pr.name}</div><div class="ds">${pr.desc}</div><div class="cms">${itemChip(F.tok,PRIZE_COST)}</div></div><button class="btn small" data-act="festbuy" data-arg="prize" ${n>=PRIZE_COST?'':'disabled'}>Trade</button></div>`;
     h+=`<div class="row">${icon({id:F.treat})}<div class="grow"><div class="nm">${tr.name}</div><div class="ds">${tr.desc}</div><div class="cms">${itemChip(F.tok,TREAT_COST)}</div></div><button class="btn small" data-act="festbuy" data-arg="treat" ${n>=TREAT_COST?'':'disabled'}>Trade</button></div>`;}
-  h+=`<h3>Festival calendar</h3>`+FEST_ORDER.map(k=>`<div class="row">${icon({id:FESTS[k].prize})}<div class="grow"><div class="nm" style="color:${FESTS[k].col}">${FESTS[k].name}${k===fe?' · on now':''}</div><div class="ds">${FESTS[k].when}</div><div class="ds">Prize: ${ITEMS[FESTS[k].prize].name}</div></div></div>`).join('');
+  // (v2.3.466, user request: make it fit) the calendar is a grid of small cards, two to a row; the festival on now is ringed
+  h+=`<h3>Festival calendar</h3><div class="fcal">`+FEST_ORDER.map(k=>`<div class="fct${k===fe?' on':''}" title="Prize: ${esc(ITEMS[FESTS[k].prize].name)}">${icon({id:FESTS[k].prize})}<div class="grow"><div class="nm" style="color:${FESTS[k].col}">${FESTS[k].name}</div><div class="ds">${FESTS[k].when}</div><div class="ds fpz">🎁 ${ITEMS[FESTS[k].prize].name}</div></div></div>`).join('')+`</div>`;
   return h;};
 PANEL_ACTS.festbuy=k=>{const fe=festNow();if(!fe)return;const F=FESTS[fe],cost=k==='prize'?PRIZE_COST:TREAT_COST,id=k==='prize'?F.prize:F.treat;
   if(tokCount(F.tok)<cost)return;takeItem(F.tok,cost);giveItem(id,1,true);sfx('fanfare');addLog(`Pim hands you a ${ITEMS[id].name}. Happy ${F.name}!`,'l-rare');save();refreshPanel();};
@@ -101,3 +102,12 @@ drawSeason=function(){const s=festNow();if(s==='lanterns'||s==='snow'||!s)return
 let festTold=null;
 setInterval(()=>{try{if(!P||!running||P.lv<5)return;const fe=festNow(); /* (v1.66.0) told once the first steps are behind you */if(!fe||festTold===fe)return;festTold=fe;const F=FESTS[fe];
   addLog(`✿ ${F.name} is on! Monsters drop ${ITEMS[F.tok].name}s: trade them with Festival Keeper Pim at the Festival Tent in Travellers' Rest for a ${ITEMS[F.prize].name}.`,'l-rare');}catch(e){}},2000);
+
+{const st=document.createElement('style');st.textContent=`
+#panel .fhave{display:flex;align-items:center;gap:10px;margin:4px 0 6px}#panel .fhave .sub{margin:0;font-size:12px;line-height:1.45}
+#panel .fcal{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:4px 0}
+#panel .fct{display:flex;align-items:center;gap:7px;padding:6px;border-radius:10px;border:1px solid rgba(232,194,90,.25);background:rgba(0,0,0,.18)}
+#panel .fct.on{border-color:#ffd060;box-shadow:0 0 0 2px rgba(255,208,96,.5)}
+#panel .fct .ico,#panel .fct img.ico{width:36px!important;height:36px!important;flex:none}
+#panel .fct .nm{font-size:12.5px;line-height:1.45;font-weight:800}
+#panel .fct .ds{font-size:11px;line-height:1.45}#panel .fct .fpz{opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}`;document.head.appendChild(st);}
