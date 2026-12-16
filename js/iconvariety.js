@@ -30,6 +30,9 @@ const IV={};
    else if(kind==='swirl'){g.beginPath();g.arc(x,y,3.2,0,4.6);g.stroke();g.beginPath();g.arc(x+.6,y+.2,1.4,3,7);g.stroke();}
    else if(kind==='rock'){poly(g,[[x-3.8,y+2.8],[x-2.6,y-1.6],[x,y-3.6],[x+3.4,y-1],[x+3.8,y+2.8]]);g.fill();}
    else if(kind==='plus'){g.fillRect(x-1.2,y-3.8,2.4,7.6);g.fillRect(x-3.8,y-1.2,7.6,2.4);}
+   else if(kind==='drop'){g.beginPath();g.moveTo(x,y-4.4);g.quadraticCurveTo(x+3.8,y+.4,x+2.6,y+2.6);g.arc(x,y+1.6,2.8,.4,Math.PI-.4);g.quadraticCurveTo(x-3.8,y+.4,x,y-4.4);g.fill();}
+   else if(kind==='sun'){g.beginPath();g.arc(x,y,2.2,0,7);g.fill();for(let i=0;i<8;i++){const a=i*Math.PI/4;line(g,[[x+Math.cos(a)*3.2,y+Math.sin(a)*3.2],[x+Math.cos(a)*4.6,y+Math.sin(a)*4.6]],'#fff',1.2);}}
+   else if(kind==='moon'){g.beginPath();g.arc(x,y,4,0,7);g.fill();g.globalCompositeOperation='source-atop';g.beginPath();g.arc(x+2.2,y-1.4,3.4,0,7);g.fillStyle=col;g.fill();g.globalCompositeOperation='source-over';}
    g.restore();};
  IV.badge=badge;
  // draw an item as another picture would be drawn (the base look), then add to it
@@ -214,7 +217,9 @@ const IV={};
  // pairs told apart: the base look, recoloured, and a badge
  IV.pair={steelwand:['hue-rotate(80deg) saturate(1.3)','leaf','#3f8a3a'],sunmace:['hue-rotate(-25deg) saturate(1.5)','flame','#d8582a'],steeldagger:['saturate(0) brightness(1.2) contrast(1.1)','plus','#4a6a8a'],
   hollowblade:['hue-rotate(220deg) saturate(1.2) brightness(.9)','crown','#c8962a'],mirefang:['hue-rotate(90deg)','crown','#c8962a'],stormbowv:['hue-rotate(-140deg) saturate(1.6) brightness(1.1)','crown','#c8962a'],
-  phoenix:['hue-rotate(-12deg) saturate(1.4)','flame','#d8582a'],quickdraught:[null,'bolt','#2a9a8a'],focustonic:[null,'eye','#6a4ac8'],keenbrew:[null,'eye','#c8402a'],windoil:[null,'swirl','#2a9a8a'],earthoil:[null,'rock','#8a6a3a']};
+  phoenix:['hue-rotate(-12deg) saturate(1.4)','flame','#d8582a'],quickdraught:[null,'bolt','#2a9a8a'],focustonic:[null,'eye','#6a4ac8'],keenbrew:[null,'eye','#c8402a'],windoil:[null,'swirl','#2a9a8a'],earthoil:[null,'rock','#8a6a3a'],
+  // (v2.3.463, user request) every elemental oil carries its element's sign, not only wind and earth
+  fireoil:[null,'flame','#d8582a'],wateroil:[null,'drop','#2a6ad8'],holyoil:[null,'sun','#c8962a'],shadowoil:[null,'moon','#5a2a98']};
  IV.draw=(g,id)=>{const it=ITEMS[id];if(!it)return false;
    const a=IV.art[id];if(a){g.save();g.lineJoin='round';g.lineCap='round';try{a(g,it);}finally{g.restore();}return true;}
    if(/^rcprism_/.test(id)){g.save();g.lineJoin='round';g.lineCap='round';try{IV.prism(g,id,it);}finally{g.restore();}return true;}
