@@ -49,7 +49,7 @@ const bmDeep=c=>{if(!/^#[0-9a-f]{6}$/i.test(c||''))return c;const n=parseInt(c.s
   if(l<150)return c;const k=l>200?.78:.88,h=v=>Math.round(v*k).toString(16).padStart(2,'0');return '#'+h(r)+h(g)+h(b);};
 if(typeof drawMob==='function'){const _dmBM=drawMob;drawMob=function(m){const d=m&&m.d;if(!d||!(d.boss||d.world)||m.dead||BM.on)return _dmBM.apply(this,arguments);
   const k=BM_SCALE(d),[ec,cc]=bmEyeCol(d);BM.eye=ec;BM.core=cc;BM.f=m.face<0?-1:1;
-  try{bmAura(m,k);}catch(e){}
+  // (v2.3.457, user request) no dark aura or sigil on the ground any more: the bosses stand out enough as they are
   const col0=d.col;if(!d._bmCol)d._bmCol=(BM_EXTRA[d.id]&&BM_EXTRA[d.id].col)||bmDeep(col0);
   /* (v1.81.0) a boss is heavy: hits do not shove it or flash it white, and it does not slide at you when it swings.
      Instead it recoils (a short squash) when hit, and leans into its swing from the feet. */

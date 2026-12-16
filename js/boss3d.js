@@ -121,11 +121,7 @@ const B3_MENACE={
 
 // before the figure (back=true): the aura on the ground; after it: spikes, brows, fangs and the boss's own touches
 function b3Menace(M,A,back){const {add,pt,c,up,H,headD,topAt,OL}=A,hu=H.head[2];
-  if(back){// a dark aura curling round its feet, and a faint glow on the ground
-    add(-1e4,()=>{const g0=pt(0,0,0);c.save();B3.glow(c,g0,1,M.aura+'.45)');{const s=B3.gs.get(M.aura+'.45)');c.globalAlpha=B3.ga;c.drawImage(s,g0.x-34,g0.y-15,68,30);}
-      for(let i=0;i<10;i++){const t=(now*.45+i/10)%1,a=i/10*6.283+now*.3,o=pt(Math.cos(a)*22,Math.sin(a)*11,t*18);c.globalAlpha=B3.ga*(Math.sin(t*Math.PI)*.55);
-        c.fillStyle=M.aura+'1)';c.beginPath();c.arc(o.x,o.y,2.5+t*3.5,0,7);c.fill();}c.restore();});
-    return;}
+  if(back)return; // (v2.3.457, user request) no dark aura round its feet
   // hackles / spikes along the back
   if(M.spikes){const S=M.spikes;add(pt(0,0,up).d+.035,()=>{for(let i=0;i<S.n;i++){const a=S.from+(S.to-S.from)*i/(S.n-1),t=topAt(a)-.8,l=S.len*(1-Math.abs(i/(S.n-1)-.6)*.9);
       const q=[[a-2,0,t],[a-3.2,0,t+l],[a+2,0,t]].map(v=>pt(...v));c.beginPath();q.forEach((v,j)=>j?c.lineTo(v.x,v.y):c.moveTo(v.x,v.y));c.closePath();c.fillStyle=S.col;c.fill();c.strokeStyle=OL;c.lineWidth=1;c.stroke();
@@ -200,6 +196,10 @@ function b3AtkPose(m,x,y){const kind=B3_ATK[m.d.id],a=m._b3atk!=null?now-m._b3at
     ty=-air*50;tx=dx*air*16;syk=1-crouch*.2-land*.26*Math.sin(land*Math.PI*.9+.3)+air*.12;sxk=1+crouch*.14+land*.18-air*.06;}
   else if(kind==='bite'){const back=u<.16?sm(u/.16):u<.3?1-sm((u-.16)/.14):0,go=u<.16?0:u<.3?sm((u-.16)/.14):1-sm((u-.3)/.7);
     tx=dx*(go*50-back*14);ty=dy*(go*50-back*14)+go*6;rot=dx*(go*.22-back*.12);syk=1-go*.14+back*.08;sxk=1+go*.16;}
+  else if(kind==='dive'){const climb=u<.28?sm(u/.28):u<.42?1-sm((u-.28)/.14):0,go=u<.28?0:u<.42?sm((u-.28)/.14):1-sm((u-.42)/.58);
+    tx=dx*(go*48-climb*10);ty=dy*(go*48-climb*10)-climb*26+go*10;rot=dx*(go*.18-climb*.14);}
+  else if(kind==='storm'){const rear=u<.3?sm(u/.3):u<.45?1-sm((u-.3)/.15):0,go=u<.3?0:u<.45?sm((u-.3)/.15):1-sm((u-.45)/.55);
+    ty=-rear*16+go*4;tx=dx*(go*14-rear*6);rot=dx*(-rear*.12+go*.08);sxk=1+rear*.06;if(u>=.3&&!(m._b3fire>m._b3atk))m._b3fire=now;}
   else if(kind==='gore'){const rear=u<.36?sm(u/.36):u<.5?1-sm((u-.36)/.14):0,drive=u<.36?0:u<.5?sm((u-.36)/.14):1-sm((u-.5)/.5);
     rot=dx*(-rear*.72+drive*.24);pivot=-dx*20;tx=dx*drive*38;ty=dy*drive*24-rear*18;}
   else{const back=u<.22?sm(u/.22):u<.36?1-sm((u-.22)/.14):0,go=u<.22?0:u<.36?sm((u-.22)/.14):1-sm((u-.36)/.64);
@@ -208,6 +208,7 @@ function b3AtkPose(m,x,y){const kind=B3_ATK[m.d.id],a=m._b3atk!=null?now-m._b3at
   if(u>=B3_HIT[kind]&&!(m._b3hit>=m._b3atk)){m._b3hit=now;try{const k=B3_K(m.d),hx=kind==='leap'?m.x:m.x+(tg?((tg.x-m.x)*.6):0),hy=kind==='leap'?m.y:m.y+(tg?((tg.y-m.y)*.6):0);
     const col=B3_HITCOL[m.d.id]||{leap:'#d8c098',bite:'#ffffff',gore:'#c8ffe0',breath:'#ffa040'}[kind];fx.push({k:'ring',x:hx,y:hy,r:kind==='leap'?60*k/1.4:34,col,t0:now,dur:.4});
     for(let i=0;i<(kind==='leap'?3:1);i++)fx.push({k:'spark',x:hx+rnd(-10,10),y:hy-rnd(0,14),t0:now,dur:.25,r:rnd(0,6)});
+    if(kind==='storm'&&tg)fx.push({k:'chain',x:tg.x,y:tg.y,pts:[{x:tg.x+18,y:tg.y,h:240},{x:tg.x+6,y:tg.y,h:110},{x:tg.x,y:tg.y,h:4}],col:'#bfe8ff',t0:now,dur:.35});
     if(typeof shakeUntil!=='undefined')shakeUntil=Math.max(shakeUntil,now+(kind==='leap'||kind==='gore'?.18:.1));}catch(er){}}
   return {tx,ty,rot,sxk,syk,pivot,kind,u};}
 
@@ -241,7 +242,7 @@ function drawBoss3d(m,o){const B=BOSS3D[m.d.id];if(!B||typeof drawMount3d!=='fun
   B3.ga=1;ctx.save();
   if(A){ctx.translate(x+A.tx+A.pivot,y+A.ty);ctx.rotate(A.rot);ctx.scale(A.sxk,A.syk);ctx.translate(-x-A.pivot,-y);}
   ctx.translate(x,y);ctx.scale(k,k);ctx.translate(-x,-y);
-  try{drawMount3d(p,B.rig,{L:B.L,OL:B.OL,key:m._b3,k,smooth:true,...(B3_BUILD[m.d.id]||{}),deco:a=>{const M=B3_MENACE[m.d.id];if(M)try{b3Menace(M,a,true);}catch(e){}B.deco(a);if(M)try{b3Menace(M,a,false);}catch(e){}},noDust:false});}finally{ctx.restore();if(oc){ctx=main;main.save();main.setTransform(1,0,0,1,0,0);main.globalAlpha*=.45;main.drawImage(oc,0,0,oc._w,oc._h,ox,oy,oc._w,oc._h);main.restore();}}
+  try{if(B.bird)drawBird3d(p,B,{key:m._b3,k});else drawMount3d(p,B.rig,{L:B.L,OL:B.OL,key:m._b3,k,smooth:true,...(B3_BUILD[m.d.id]||{}),deco:a=>{const M=B3_MENACE[m.d.id];if(M)try{b3Menace(M,a,true);}catch(e){}B.deco(a);if(M)try{b3Menace(M,a,false);}catch(e){}},noDust:false});}finally{ctx.restore();if(oc){ctx=main;main.save();main.setTransform(1,0,0,1,0,0);main.globalAlpha*=.45;main.drawImage(oc,0,0,oc._w,oc._h,ox,oy,oc._w,oc._h);main.restore();}}
   return true;}
 
 // the attack moment, read before any other wrapper hides it
