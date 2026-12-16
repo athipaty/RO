@@ -28,7 +28,8 @@ function rclSetHtml(s,forge){const worn=rcWorn(s.id),zn=(()=>{const seen=new Set
 function rclSlots(it){const n=it.slots||1;return `<div class="rcslot">${'<i class="on"></i>'.repeat(n)}${'<i></i>'.repeat(Math.max(0,3-n))}<em>${esc(rcT(`${n} sigil slot · lucky forge: 2–3`,`${n} ช่องซิจิล · ตีโชคดีได้ 2–3`))}</em></div>`;}
 function rclForgeBtn(pid){const pc=RC_PIECE[pid];if(rcKnown(pid)){const ok=rcCanMake(pc.r)&&rcAtSmith();return `<button class="btn rcgo" data-act="rcmake" data-arg="${pid}" ${ok?'':'disabled'}>${rcT('Forge','ตีเหล็ก')}</button>`;}
   return `<div class="ds rcneed">📜 ${esc(rcT('Buy the recipe from Brannoc, or find its scroll on elites and bosses of this map.','ซื้อสูตรจากบรานน็อค หรือหาม้วนสูตรจากอีลีทและบอสในแผนที่นี้'))}</div><button class="btn rcgo" data-act="rcbuy" data-arg="${pid}" ${rcAtSmith()&&P.gold>=rcRecipePrice(pid)?'':'disabled'}>📜 ${rcT('Buy recipe','ซื้อสูตร')} · ${fmt(rcRecipePrice(pid))}g</button>`;}
-function rclForgeSet(s){let h=rclSetHtml(s,true);const own=rcOwned(s.id);if(!own.length)return h;
+function rclForgeSet(s){let h=rclSetHtml(s,true);const rd=rcReady(s).ready;
+  if(rd)h=h.replace('</b>',`</b><u class="rcrd">✅ ${rcT(rd>1?`${rd} pieces ready to forge`:'1 piece ready to forge',`พร้อมตี ${rd} ชิ้น`)}</u>`);const own=rcOwned(s.id);if(!own.length)return h;
   const pr=ITEMS[rcPrism(s)],have=typeof haveN==='function'?haveN(rcPrism(s)):0;
   const rows=own.map(({e,where})=>{const n=e.s.length,full=n>=RC_SLOTMAX;
     return `<div class="rcown2"><img src="${typeof itemIconURL==='function'?itemIconURL(e.id):''}" alt=""><div class="grow"><div class="nm">${esc(itemName(e))}</div><div class="ds"><span class="rcslot sm">${'<i class="on"></i>'.repeat(n)}${'<i></i>'.repeat(Math.max(0,RC_SLOTMAX-n))}</span> ${esc(where)} · ${esc(pr.name)} ${have}</div></div>`+
@@ -56,7 +57,7 @@ function rclForgeSet(s){let h=rclSetHtml(s,true);const own=rcOwned(s.id);if(!own
 #panel .rcdet{margin-top:6px;padding:7px 8px;border-radius:8px;background:rgba(255,255,255,.06)}
 #panel .rcdet .nm{font-weight:800}#panel .rcdet .ds{font-size:12.5px}
 #panel .rcdet .cms{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:5px}
-#panel .rcpc .rcmk{position:absolute;top:3px;left:4px;font-size:13px}
+#panel .rchead .rcrd{text-decoration:none;font-size:12px;font-weight:800;color:#9be08a}#panel .rcpc .rcmk{position:absolute;top:3px;left:4px;font-size:13px}
 #panel .rcdet .rcgo{display:block;width:100%;margin-top:7px}
 #panel .rcown2{display:flex;align-items:center;gap:8px;margin-top:6px;padding:5px 7px;border-radius:8px;background:rgba(255,226,122,.07)}
 #panel .rcown2 img{width:32px;height:32px}#panel .rcown2 .nm{font-weight:800;font-size:13px}#panel .rcown2 .ds{font-size:12px;display:flex;align-items:center;gap:5px}

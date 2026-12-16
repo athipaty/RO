@@ -8,7 +8,7 @@ module.exports = async t => {
       const sleep = ms => new Promise(r => setTimeout(r, ms)); P.tut = 'done'; await sleep(300); const out = {};
       P.inv = []; const pc = RC_PIECE.rc_glen_s; for (const [id, k] of Object.entries(pc.r[2])) giveItem(id, k); // all of Otterpelt Boots
       giveItem('pinecone', 3); // a little of Pinewatch
-      const sets = () => [...document.querySelectorAll('#panel h3.fsec')].map(h => h.textContent.split(' set')[0].split(' ชุด')[0].trim());
+      const sets = () => [...document.querySelectorAll('#panel .rchead b')].map(h => h.textContent.split(' set')[0].split(' ชุด')[0].trim());
       RCUI.sort = 'ready'; openPanel('craft'); PANEL_ACTS.crafttab('region'); await sleep(50);
       const a = sets(); out.first = a[0]; out.second = a[1]; out.n = a.length; out.readyTxt = /1 piece ready to forge/.test(document.getElementById('panel').textContent);
       PANEL_ACTS.rcsort('have'); await sleep(30); out.have = sets();

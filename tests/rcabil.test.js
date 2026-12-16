@@ -7,7 +7,7 @@ module.exports = async t => {
       const sleep = ms => new Promise(r => setTimeout(r, ms)), out = {}; P.tut = 'done';
       out.all = RC_SETS.every(s => RC_ABIL[s.id]); out.kinds = new Set(RC_SETS.map(rcAbil)).size;
       openPanel('craft'); PANEL_ACTS.crafttab('region'); await sleep(50); PANEL_ACTS.rcsort('abil'); await sleep(50);
-      const pan = document.getElementById('panel'), sets = () => pan.querySelectorAll('h3.fsec').length;
+      const pan = document.getElementById('panel'), sets = () => pan.querySelectorAll('.rchead').length;
       out.groups = pan.querySelectorAll('.rcgrp').length; out.n = sets(); out.chips = pan.querySelectorAll('[data-act="rcabil"]').length;
       PANEL_ACTS.rcabil('ctrl'); await sleep(50); out.ctrl = sets(); out.ctrlTxt = /Whispering|Snare|Mire|Glacial/.test(pan.textContent); out.oneGroup = pan.querySelectorAll('.rcgrp').length;
       out.saved = [localStorage.getItem('embervale.rcsort'), localStorage.getItem('embervale.rcabil')].join(',');
