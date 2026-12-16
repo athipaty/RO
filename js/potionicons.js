@@ -14,12 +14,13 @@ function potKind(it){const b=(it.brew&&it.brew.b)||{};
   if(b.atk)return 'atk';if(b.def&&!b.maxhp)return 'def';if(b.agi||b.flee)return 'agi';if(b.int||b.matk)return 'int';if(b.luk)return 'luk';if(b.vit||b.maxhp||b.regen)return 'vit';
   return null;}
 // the corner badge: a dark disc with a white symbol
-function potBadge(g,kind,x=24.5,y=24.5){const r=6.5,col={hp:'#d9483f',hp2:'#b8241c',sp:'#3a7fd9',cure:'#3f9a4c',atk:'#c8402a',def:'#6a7a8a',agi:'#2a9a8a',int:'#6a4ac8',luk:'#3f9a4c',vit:'#c84a6a'}[kind]||'#555';
+function potBadge(g,kind,x=24.5,y=24.5){const r=6.5,col={hp:'#d9483f',hp2:'#b8241c',sp:'#3a7fd9',sp2:'#1e52b8',cure:'#3f9a4c',atk:'#c8402a',def:'#6a7a8a',agi:'#2a9a8a',int:'#6a4ac8',luk:'#3f9a4c',vit:'#c84a6a'}[kind]||'#555';
   g.save();g.lineWidth=1.4;g.strokeStyle='#120c08';g.fillStyle=col;g.beginPath();g.arc(x,y,r,0,7);g.fill();g.stroke();g.fillStyle='#fff';g.strokeStyle='#fff';g.lineWidth=1.6;g.lineCap='round';g.lineJoin='round';
   const heart=(cx,cy,s)=>{g.beginPath();g.moveTo(cx,cy+s*1.1);g.bezierCurveTo(cx-s*1.9,cy-s*.2,cx-s*.9,cy-s*1.6,cx,cy-s*.5);g.bezierCurveTo(cx+s*.9,cy-s*1.6,cx+s*1.9,cy-s*.2,cx,cy+s*1.1);g.fill();};
   switch(kind){
     case 'hp':heart(x,y,2.7);break;
     case 'hp2':heart(x-2,y+.4,1.9);heart(x+2.1,y-.6,1.9);break;
+    case 'sp2':for(const [dx,dy,k] of [[-2.1,.6,.72],[2.1,-.6,.72]]){const X=x+dx,Y=y+dy;g.beginPath();g.moveTo(X,Y-4*k);g.quadraticCurveTo(X+4*k,Y+.5*k,X,Y+3.6*k);g.quadraticCurveTo(X-4*k,Y+.5*k,X,Y-4*k);g.fill();}break;
     case 'sp':g.beginPath();g.moveTo(x,y-4);g.quadraticCurveTo(x+4,y+.5,x,y+3.6);g.quadraticCurveTo(x-4,y+.5,x,y-4);g.fill();break;
     case 'cure':g.fillRect(x-1.2,y-4,2.4,8);g.fillRect(x-4,y-1.2,8,2.4);break;
     case 'atk':g.beginPath();g.moveTo(x-3.2,y+3.2);g.lineTo(x+3.4,y-3.4);g.stroke();g.beginPath();g.moveTo(x-3.6,y+.6);g.lineTo(x-.6,y+3.6);g.stroke();break;
@@ -39,6 +40,12 @@ function drawPotion(g,it,kind){const c=it.col||'#c84a4a';g.lineJoin='round';g.li
     if(big){cork(12,3,8,5);potGlass(g,()=>{g.moveTo(12.5,8);g.lineTo(19.5,8);g.lineTo(19.5,10.5);g.bezierCurveTo(30,13,30,29,16,29.5);g.bezierCurveTo(2,29,2,13,12.5,10.5);g.closePath();},c,14);shine(8.5,18,3.6);}
     else{cork(12.5,4,7,5);potGlass(g,()=>{g.moveTo(13,9);g.lineTo(19,9);g.lineTo(19,12);g.bezierCurveTo(27,14,26,29,16,29);g.bezierCurveTo(6,29,5,14,13,12);g.closePath();},c,17);shine(10,19,3);}
     potBadge(g,big?'hp2':'hp');return;}
+  // (v2.3.460, user request: Blue and Azure Tonic looked the same) the strong SP tonic: a wide round flask with a gold
+  // band at the neck, a glow in the liquid and two drops on its badge
+  if(kind==='sp'&&it.sp>=150){cork(12.5,2.5,7,5);potGlass(g,()=>{g.moveTo(13,7.5);g.lineTo(19,7.5);g.lineTo(19,10.5);g.bezierCurveTo(29.5,12.5,30,29.5,16,29.5);g.bezierCurveTo(2,29.5,2.5,12.5,13,10.5);g.closePath();},c,13.5);
+    g.fillStyle='#f2c447';g.strokeStyle=OL;g.lineWidth=1.1;g.beginPath();g.roundRect(12,8,8,2.6,1);g.fill();g.stroke();
+    const gl=g.createRadialGradient(15,21,0,15,21,8);gl.addColorStop(0,'rgba(190,235,255,.85)');gl.addColorStop(1,'rgba(190,235,255,0)');g.fillStyle=gl;g.beginPath();g.arc(15,21,8,0,7);g.fill();
+    for(const [x,y,r] of [[11,24,1.1],[19,19,.9],[14,16.5,.7]]){g.fillStyle='rgba(255,255,255,.75)';g.beginPath();g.arc(x,y,r,0,7);g.fill();}shine(8.5,18,3.6);potBadge(g,'sp2');return;}
   if(kind==='sp'){cork(12.5,2,7,4.5);potGlass(g,()=>{g.moveTo(13,6.5);g.lineTo(19,6.5);g.lineTo(19,9);g.quadraticCurveTo(21,10,21,13);g.lineTo(21,26);g.quadraticCurveTo(21,29.5,16,29.5);g.quadraticCurveTo(11,29.5,11,26);g.lineTo(11,13);g.quadraticCurveTo(11,10,13,9);g.closePath();},c,13);shine(13.6,18,4);potBadge(g,'sp');return;}
   if(kind==='cure'){cork(13,3,6,5);potGlass(g,()=>{g.moveTo(13.5,8);g.lineTo(18.5,8);g.lineTo(18.5,13);g.lineTo(27,27);g.quadraticCurveTo(28,29.5,25,29.5);g.lineTo(7,29.5);g.quadraticCurveTo(4,29.5,5,27);g.lineTo(13.5,13);g.closePath();},c,17);shine(12,21,3);potBadge(g,'cure');return;}
   // battle brews: a square bottle with a wax-sealed cork
