@@ -178,8 +178,8 @@ function b3Target(m){let best=null,bd=430;const see=(x,y,o)=>{const d=Math.hypot
 function drawBoss3d(m,o){const B=BOSS3D[m.d.id];if(!B||typeof drawMount3d!=='function')return false;
   if(!m._b3)m._b3='boss3d:'+(++B3.n);const k=B3_K(m.d),x=o.x,y=o.y;
   const tg=b3Target(m);m._b3tg=tg;
-  const p={x,y,face:m.face<0?-1:1,moving:!!m.moving,back:false,name:m._b3,lookAt:tg?{x:tg.x,y:tg.y}:null};B3.cur=m;
-  const A=b3AtkPose(m,x,y);
+  const p={x,y,face:m.face<0?-1:1,moving:!!m.moving,back:false,name:m._b3,lookAt:tg?{x:tg.x,y:tg.y}:null,turn:30}; // (v2.3.450) a boss snaps round to you (a mount eases round at 11)B3.cur=m;
+  const A=b3AtkPose(m,x,y);if(A&&tg){p.moving=false;p.turn=80;}
   ctx.save();if(A){ctx.translate(x+A.tx+A.pivot,y+A.ty);ctx.rotate(A.rot);ctx.scale(A.sxk,A.syk);ctx.translate(-x-A.pivot,-y);}
   ctx.translate(x,y);ctx.scale(k,k);ctx.translate(-x,-y);
   try{drawMount3d(p,B.rig,{L:B.L,OL:B.OL,key:m._b3,k,deco:a=>{const M=B3_MENACE[m.d.id];if(M)try{b3Menace(M,a,true);}catch(e){}B.deco(a);if(M)try{b3Menace(M,a,false);}catch(e){}},noDust:false});}finally{ctx.restore();}
