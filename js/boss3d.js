@@ -142,7 +142,7 @@ function b3Menace(M,A,back){const {add,pt,c,up,H,headD,topAt,OL}=A,hu=H.head[2];
   if(M.extra)M.extra(A);}
 
 // the figure's size against the monster's (the mounts are drawn about twice the hero; a boss is bigger still)
-const B3_K=d=>Math.max(1.45,(d.size||20)/12.5);
+const B3_K=d=>Math.max(1,(d.size||20)/19);
 
 /* ---- each boss's attack move (v2.3.447, user request: the hit should look real) ----
    leap   Hopper Chieftain: crouches, springs up and slams down on you; a shockwave and dust where it lands
