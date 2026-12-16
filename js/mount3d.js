@@ -16,7 +16,7 @@ const M3={ang:new Map(),t:new Map(),pend:null};
 // the heading on the map (an angle on the ground); standing still it follows the hero's own slant
 function m3Heading(key,p){const f=p.face<0?-1:1,b=!!p.back,def=b?(f>0?-Math.PI/2:Math.PI):(f>0?0:Math.PI/2);
   let want=p.lookAt?Math.atan2(p.lookAt.y-p.y,p.lookAt.x-p.x):def;const last=MART.lastPos.get(key); // (v2.3.449) lookAt: a boss turns to the one it fights
-  if(last&&p.moving){const dx=p.x-last.x,dy=p.y-last.y;if(Math.hypot(dx,dy)>.3)want=Math.atan2(dy,dx);else if(M3.ang.has(key))want=M3.ang.get(key);}
+  if(p.head!=null)want=p.head;else if(last&&p.moving){const dx=p.x-last.x,dy=p.y-last.y;if(Math.hypot(dx,dy)>.3)want=Math.atan2(dy,dx);else if(M3.ang.has(key))want=M3.ang.get(key);}
   let a=M3.ang.get(key);const t=performance.now(),dt=Math.min(.1,(t-(M3.t.get(key)||t))/1000);M3.t.set(key,t);
   if(a==null)a=want;else{let d=want-a;while(d>Math.PI)d-=2*Math.PI;while(d<-Math.PI)d+=2*Math.PI;a+=d*(1-Math.exp(-dt*(p.turn||11)));}
   M3.ang.set(key,a);return a;}

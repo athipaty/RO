@@ -179,6 +179,14 @@ function drawBoss3d(m,o){const B=BOSS3D[m.d.id];if(!B||typeof drawMount3d!=='fun
   if(!m._b3)m._b3='boss3d:'+(++B3.n);const k=B3_K(m.d),x=o.x,y=o.y;
   const tg=b3Target(m);m._b3tg=tg;
   const p={x,y,face:m.face<0?-1:1,moving:!!m.moving,back:false,name:m._b3,lookAt:tg?{x:tg.x,y:tg.y}:null,turn:30}; // (v2.3.450) a boss snaps round to you (a mount eases round at 11)B3.cur=m;
+  // (v2.3.452) heading from its smoothed walk, not frame to frame: online the server's updates make the drawn spot step
+  // back a little now and then (most when you run round it), and a quick-turning boss spun round and seemed to walk
+  // backwards. While it walks your way or round you it faces you; only a clear walk away turns it round.
+  {const t=performance.now()/1000,dt=Math.min(.1,t-(m._b3t||t));m._b3t=t;if(m._b3px!=null&&dt>0){const e=1-Math.exp(-dt*6);
+     m._b3vx=(m._b3vx||0)+((x-m._b3px)/dt-(m._b3vx||0))*e;m._b3vy=(m._b3vy||0)+((y-m._b3py)/dt-(m._b3vy||0))*e;}const ix=x-(m._b3px??x),iy=y-(m._b3py??y);m._b3px=x;m._b3py=y;
+   const vx=m._b3vx||0,vy=m._b3vy||0,sp=Math.hypot(vx,vy);
+   if(tg){const gx=tg.x-x,gy=tg.y-y,gd=Math.hypot(gx,gy)||1,isp=Math.hypot(ix,iy);
+     const away=sp>12&&(vx*gx+vy*gy)/(sp*gd)<-.1&&isp>.3&&(ix*gx+iy*gy)/(isp*gd)<-.1;if(!away)p.head=Math.atan2(gy,gx);}}
   const A=b3AtkPose(m,x,y);if(A&&tg){p.moving=false;p.turn=80;}
   // (v2.3.451) see-through where it covers your hero: when you stand behind it, it is drawn on its own layer and laid
   // over the scene faded, so you can still see yourself (fading each part alone would stack back up to solid)
