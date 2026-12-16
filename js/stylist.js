@@ -32,3 +32,13 @@ function styDraw(){const cv=document.getElementById('styCv');if(!cv||!STY.lk)ret
   // (v1.71.4) the preview wears the job's own extras too (falcon, aura, rune circle...), as in the game
   const jl=typeof JL!=='undefined'&&typeof JOB_LOOK!=='undefined'&&JOB_LOOK[P.cls];if(jl)JL.cur={look:JOB_LOOK[P.cls]};
   try{drawHuman(31,52,cl.col,STY.lk.hair,face,0,{look:{...lookFor(P.name),...STY.lk},outfit:baseOf(P.cls),cls:P.cls,back,hat:P.eq.head?P.eq.head.id:null,fc:P.eq.face?P.eq.face.id:null,mo:P.eq.mouth?P.eq.mouth.id:null,armor:P.eq.armor?P.eq.armor.id:null});}finally{ctx=main;if(jl)JL.cur=null;}}
+// (v2.3.465, user request: tidier) the arrows stay put whatever the name, the labels line up, and the buy button is big
+{const st=document.createElement('style'),K='#panel[data-kind="stylist"]';st.textContent=`
+${K} .t-step{display:inline-flex;align-items:center;gap:6px}
+${K} .t-step b{display:inline-block;min-width:7.5em;text-align:center}
+${K} .lkrow{display:grid!important;grid-template-columns:64px 1fr;align-items:center;gap:8px;margin:6px 0}
+${K} .lkrow>span{font-size:13px;line-height:1.45}
+${K} .tbtns{display:flex;flex-direction:column-reverse;gap:8px;align-items:stretch}
+${K} .tbtns .btn{width:100%;min-height:42px}
+${K} .tbtns [data-act="stybuy"]:not(:disabled){font-size:15px;background:linear-gradient(180deg,#ffe08a,#e8b030 60%,#b07a18);color:#3a2208;border-color:#fff0b8;box-shadow:0 3px 0 #5a3a08,0 0 12px rgba(255,200,80,.5)}`;document.head.appendChild(st);}
+if(typeof TH_PAT!=='undefined')TH_PAT.unshift([/^Change my look · (.+) gold$/,'เปลี่ยนลุค · $1 โกลด์'],[/^Needs (.+) gold$/,'ต้องใช้ $1 โกลด์']);
