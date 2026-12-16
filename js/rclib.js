@@ -12,7 +12,7 @@ function rclSlotBadge(type,label){const p=type==='shoes'?RCL_SHOE:(typeof TAB_IC
 PANEL_ACTS.rclopen=pid=>{RCL.open=RCL.open===pid?null:pid;sfx('click');refreshPanel();};
 function rclSetHtml(s){const worn=rcWorn(s.id),zn=[...new Set(s.zones.map(z=>(ZONES[z]&&ZONES[z].name||z).replace(/ B\d$/,'')))].join(', ');
   let h=`<div class="rcset" style="--rc:${s.mat[2]}"><div class="rchead"><b>${esc(s.mat[0].split(' ')[0])} ${rcT('set','ชุด')}</b><span>Lv ${s.lv}+ · ${esc(zn)}</span><i class="${worn?'on':''}">${worn}/3</i></div>`+
-    `<div class="rcpow"><div><b>2</b> ${esc(rcTwoTxt(s))}</div><div><b>3★</b> <em>${esc(rcT(s.pow[0],s.pow[1]))}</em> — ${esc(rcT(s.pow[2],s.pow[3]))}</div></div><div class="rcpcs">`;
+    `<div class="rcpow"><div><b>2</b> ${esc(rcTwoTxt(s))}</div><div><b>3</b> ${esc(rcT(s.pow[2],s.pow[3]))}</div></div><div class="rcpcs">`;
   let detail='';
   for(const p of s.pieces){const pid=rcPid(s,p),pc=RC_PIECE[pid],[out,,mats,gold]=pc.r,it=ITEMS[out],on=RCL.open===pid,pct=Math.round(rcPieceReady(pid)*100);
     const slot=(FORGE_TYPES.find(t=>t[0]===it.type)||[0,it.type])[1];
