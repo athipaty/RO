@@ -7,7 +7,7 @@
      Elder Antlerking  the Aurel Stag's body: an old forest stag with golden glowing antlers hung with vines, moss on its back
      Cinder Wyrm       the Emberdrake's body: a charred dragon with glowing lava cracks and embers rising off its back
    All original artwork, drawn in code. */
-const B3={n:0,glow:(c,o,r,col,a)=>{const g=c.createRadialGradient(o.x,o.y,0,o.x,o.y,r);g.addColorStop(0,col);g.addColorStop(1,'rgba(0,0,0,0)');c.globalAlpha=a==null?1:a;c.fillStyle=g;c.beginPath();c.arc(o.x,o.y,r,0,7);c.fill();c.globalAlpha=1;}};
+const B3={n:0,ga:1,glow:(c,o,r,col,a)=>{const g=c.createRadialGradient(o.x,o.y,0,o.x,o.y,r);g.addColorStop(0,col);g.addColorStop(1,'rgba(0,0,0,0)');c.globalAlpha=B3.ga*(a==null?1:a);c.fillStyle=g;c.beginPath();c.arc(o.x,o.y,r,0,7);c.fill();c.globalAlpha=B3.ga;}};
 // a little gold crown standing on a point (cx,cy,h) of the figure
 function b3Crown(c,pt,a,h,w,OL,gem,sc){sc=sc||1;const pts=[];const n=5;for(let i=0;i<=n*2;i++){const b=-w+i*w/n,up=(i%2===0?(i===n?5.2:3.6):1.2)*sc;pts.push([a,b,h+up]);}
   const base=[[a,w,h],[a,-w,h]];const o=[...pts,...base].map(q=>pt(...q));c.beginPath();o.forEach((q,i)=>i?c.lineTo(q.x,q.y):c.moveTo(q.x,q.y));c.closePath();
@@ -57,7 +57,7 @@ const BOSS3D={
         for(const tp of [[16,b*7,hu+22],[17,b*5,hu+28],[23.5,b*8.5,hu+19],[12,b*10,hu+23]])B3.glow(c,pt(...tp),4.2,'rgba(255,230,140,.9)',.55+Math.sin(now*3+tp[0])*.25);}
         for(const b of [3.4,-3.4]){const o=pt(25.5,b,hu+1.5);if(o.d>=headD-.8)B3.glow(c,o,4.5,'rgba(120,255,210,.8)');}});
       // a few spirit motes drift up around it
-      add(pt(0,0,up).d+40,()=>{for(let i=0;i<5;i++){const t=(now*.35+i/5)%1,o=pt(-14+i*7,Math.sin(i*2.3)*9,up+6+t*34);c.globalAlpha=Math.sin(t*Math.PI)*.8;c.fillStyle='#b8ffd8';c.beginPath();c.arc(o.x,o.y,1.2,0,7);c.fill();}c.globalAlpha=1;});}},
+      add(pt(0,0,up).d+40,()=>{for(let i=0;i<5;i++){const t=(now*.35+i/5)%1,o=pt(-14+i*7,Math.sin(i*2.3)*9,up+6+t*34);c.globalAlpha=B3.ga*(Math.sin(t*Math.PI)*.8);c.fillStyle='#b8ffd8';c.beginPath();c.arc(o.x,o.y,1.2,0,7);c.fill();}c.globalAlpha=B3.ga;});}},
   cinderwyrm:{rig:'emberdrake',L:{body:'#4a1c16',dark:'#2a0c08',light:'#8a3a26',belly:'#ff9a3a',mane:'#1a0806',eye:'#ffd040',horn:'#1e1410'},OL:'#160604',
     deco:({add,pt,c,up,H,headD,topAt,R,nearB})=>{
       // glowing lava veins over the back and down the near flank
@@ -69,8 +69,8 @@ const BOSS3D={
         c.restore();});
       // smoke and embers rise off its back
       add(pt(0,0,up).d+40,()=>{for(let i=0;i<7;i++){const t=(now*.5+i/7)%1,a=-16+i*4.6,o=pt(a,Math.sin(i*1.7)*6,topAt(a)+2+t*30);
-          c.globalAlpha=Math.sin(t*Math.PI)*.9;c.fillStyle=i%2?'#ffb040':'#ff6a20';c.beginPath();c.arc(o.x+Math.sin(now*2+i)*2,o.y,1.3-t*.6,0,7);c.fill();}
-        c.globalAlpha=1;});
+          c.globalAlpha=B3.ga*(Math.sin(t*Math.PI)*.9);c.fillStyle=i%2?'#ffb040':'#ff6a20';c.beginPath();c.arc(o.x+Math.sin(now*2+i)*2,o.y,1.3-t*.6,0,7);c.fill();}
+        c.globalAlpha=B3.ga;});
       // the eyes and the jaw glow
       add(headD+.2,()=>{for(const b of [3.6,-3.6]){const o=pt(28,b,H.head[2]+2);if(o.d>=headD-.8)B3.glow(c,o,5,'rgba(255,200,60,.8)');}
         B3.glow(c,pt(35,0,H.head[2]-3),6,'rgba(255,120,30,.5)',.6+Math.sin(now*4)*.3);});}}};
@@ -94,7 +94,7 @@ const B3_MENACE={
       // old scars on the near flank
       add(pt(0,0,up).d+.06,()=>{c.strokeStyle='#b8a8a8';c.lineWidth=1;for(const [a,h,l] of [[-8,up+6,5],[-3,up+8,4],[2,up+5,4.5]]){const p0=pt(a,nearB*8.5,h),p1=pt(a+l*.5,nearB*9,h-l);c.beginPath();c.moveTo(p0.x,p0.y);c.lineTo(p1.x,p1.y);c.stroke();}});
       // steaming breath
-      add(headD+.3,()=>{for(let i=0;i<3;i++){const t=(now*.8+i/3)%1,o=pt(35+t*8,Math.sin(i*2)*1.5,hu-2+t*5);c.globalAlpha=(1-t)*.35;c.fillStyle='#e8eef4';c.beginPath();c.arc(o.x,o.y,1.2+t*3,0,7);c.fill();}c.globalAlpha=1;});}},
+      add(headD+.3,()=>{for(let i=0;i<3;i++){const t=(now*.8+i/3)%1,o=pt(35+t*8,Math.sin(i*2)*1.5,hu-2+t*5);c.globalAlpha=B3.ga*((1-t)*.35);c.fillStyle='#e8eef4';c.beginPath();c.arc(o.x,o.y,1.2+t*3,0,7);c.fill();}c.globalAlpha=B3.ga;});}},
   antlerking:{aura:'rgba(20,70,50,',eyes:[[25.5,3.4,1.5]],mouth:[28.5,-3.5],fang:2.4,
     extra:({add,pt,c,H,headD,OL})=>{const hx=H.head[0],hu=H.head[2];
       // a bone mask over the face, the eyes burning through
@@ -111,16 +111,16 @@ const B3_MENACE={
         for(const [w,col] of [[5.5,OL],[3.6,'#3a2a20'],[1.2,'#6a5040']]){c.strokeStyle=col;c.lineWidth=w;c.beginPath();ch.forEach((q,i)=>i?c.lineTo(q.x,q.y):c.moveTo(q.x,q.y));c.stroke();}}});
       // fire licking from the jaws, now and then a short burst
       add(headD+.3,()=>{const fa=B3.cur&&B3.cur._b3fire?now-B3.cur._b3fire:9,burst=Math.max(Math.max(0,Math.sin(now*1.1))**3,fa<.55?1-fa/.55:0),lick=.25+burst*.75;const m=pt(37,0,hu-2.5);
-        for(let i=0;i<9;i++){const t=(now*2.2+i/9)%1,len=6+burst*(fa<.55?40:22),o=pt(37+t*len,Math.sin(i*2.1+now*6)*t*3*lick,hu-2.5+t*2*lick);
-          c.globalAlpha=(1-t)*.85*lick;c.fillStyle=t<.3?'#fff0a0':t<.6?'#ffa030':'#e0401a';c.beginPath();c.arc(o.x,o.y,(1.2+t*3.2)*(.6+lick*.6),0,7);c.fill();}
-        c.globalAlpha=1;B3.glow(c,m,6+burst*6,'rgba(255,150,40,.7)',.5+burst*.5);});}}};
+        for(let i=0;i<9;i++){const t=(now*2.2+i/9)%1,len=6+burst*(fa<.55?62:22),o=pt(37+t*len,Math.sin(i*2.1+now*6)*t*3*lick,hu-2.5+t*2*lick);
+          c.globalAlpha=B3.ga*((1-t)*.85*lick);c.fillStyle=t<.3?'#fff0a0':t<.6?'#ffa030':'#e0401a';c.beginPath();c.arc(o.x,o.y,(1.2+t*3.2)*(.6+lick*.6),0,7);c.fill();}
+        c.globalAlpha=B3.ga;B3.glow(c,m,6+burst*6,'rgba(255,150,40,.7)',.5+burst*.5);});}}};
 
 // before the figure (back=true): the aura on the ground; after it: spikes, brows, fangs and the boss's own touches
 function b3Menace(M,A,back){const {add,pt,c,up,H,headD,topAt,OL}=A,hu=H.head[2];
   if(back){// a dark aura curling round its feet, and a faint glow on the ground
     add(-1e4,()=>{const g0=pt(0,0,0);c.save();const g=c.createRadialGradient(g0.x,g0.y,2,g0.x,g0.y,34);g.addColorStop(0,M.aura+'.45)');g.addColorStop(1,M.aura+'0)');
       c.fillStyle=g;c.beginPath();c.ellipse(g0.x,g0.y,34,15,0,0,7);c.fill();
-      for(let i=0;i<10;i++){const t=(now*.45+i/10)%1,a=i/10*6.283+now*.3,o=pt(Math.cos(a)*22,Math.sin(a)*11,t*18);c.globalAlpha=Math.sin(t*Math.PI)*.55;
+      for(let i=0;i<10;i++){const t=(now*.45+i/10)%1,a=i/10*6.283+now*.3,o=pt(Math.cos(a)*22,Math.sin(a)*11,t*18);c.globalAlpha=B3.ga*(Math.sin(t*Math.PI)*.55);
         c.fillStyle=M.aura+'1)';c.beginPath();c.arc(o.x,o.y,2.5+t*3.5,0,7);c.fill();}c.restore();});
     return;}
   // hackles / spikes along the back
@@ -137,7 +137,7 @@ function b3Menace(M,A,back){const {add,pt,c,up,H,headD,topAt,OL}=A,hu=H.head[2];
     for(const [bb,sz] of list){const r=pt(mx-.5,bb,hu+mh),w=M.teeth==='buck'?1.1:.8,l=M.fang*sz;
       c.fillStyle='#f6f0e0';c.strokeStyle=OL;c.lineWidth=.8;c.beginPath();c.moveTo(r.x-w,r.y);c.lineTo(r.x,r.y+l);c.lineTo(r.x+w,r.y);c.closePath();c.fill();c.stroke();}});
   // the bite: a white flash of teeth at the jaws as it snaps
-  {const cm=B3.cur,ba=cm&&cm._b3hit&&B3_ATK[cm.d.id]==='bite'?now-cm._b3hit:9;if(ba<.22)add(headD+.35,()=>{const o=pt(M.mouth[0]+3,0,hu+M.mouth[1]);c.save();c.globalAlpha=1-ba/.22;c.strokeStyle='#ffffff';c.lineWidth=2.2;
+  {const cm=B3.cur,ba=cm&&cm._b3hit&&B3_ATK[cm.d.id]==='bite'?now-cm._b3hit:9;if(ba<.22)add(headD+.35,()=>{const o=pt(M.mouth[0]+3,0,hu+M.mouth[1]);c.save();c.globalAlpha=B3.ga*(1-ba/.22);c.strokeStyle='#ffffff';c.lineWidth=2.2;
     for(const s of [-1,1]){c.beginPath();c.arc(o.x,o.y+s*1.5,6+ba*20,s<0?Math.PI*1.1:Math.PI*.1,s<0?Math.PI*1.9:Math.PI*.9);c.stroke();}c.restore();});}
   if(M.extra)M.extra(A);}
 
@@ -150,22 +150,22 @@ const B3_K=d=>Math.max(1,(d.size||20)/19);
    gore   Elder Antlerking: rears up on its hind legs, then drives its antlers down into you; the ground cracks
    breath Cinder Wyrm: rears its head back, then snaps forward with a burst of fire from its jaws
    The blow lands when the move strikes; the game's own timing is unchanged (this only draws it). */
-const B3_ATK={hopperchief:'leap',lupealpha:'bite',antlerking:'gore',cinderwyrm:'breath'},B3_ATK_DUR=.62,B3_HIT={leap:.46,bite:.3,gore:.5,breath:.36};
+const B3_ATK={hopperchief:'leap',lupealpha:'bite',antlerking:'gore',cinderwyrm:'breath'},B3_ATK_DUR=.72,B3_HIT={leap:.46,bite:.3,gore:.5,breath:.36};
 function b3AtkPose(m,x,y){const kind=B3_ATK[m.d.id],a=m._b3atk!=null?now-m._b3atk:9,u=a/B3_ATK_DUR;if(!kind||u<0||u>=1)return null;
   // which way it strikes on screen: at the one it hits (you, mostly), else the way it faces
   let dx=m.face<0?-1:1,dy=.3;const tg=m._b3tg;if(tg&&Math.hypot(tg.x-m.x,tg.y-m.y)<400){const wx=tg.x-m.x,wy=tg.y-m.y,sx=(wx-wy)*ISO,sy=(wx+wy)*ISO/2,n=Math.hypot(sx,sy)||1;dx=sx/n;dy=sy/n;}
   const e=(t)=>t<0?0:t>1?1:t,sm=t=>{t=e(t);return t*t*(3-2*t);};let tx=0,ty=0,rot=0,sxk=1,syk=1,pivot=0;
   if(kind==='leap'){const crouch=u<.12?sm(u/.12):0,air=u>=.12&&u<.46?Math.sin((u-.12)/.34*Math.PI):0,land=u>=.46?Math.max(0,1-(u-.46)/.3):0;
-    ty=-air*30;tx=dx*air*10;syk=1-crouch*.14-land*.18*Math.sin(land*Math.PI*.9+.3)+air*.08;sxk=1+crouch*.1+land*.12-air*.04;}
+    ty=-air*50;tx=dx*air*16;syk=1-crouch*.2-land*.26*Math.sin(land*Math.PI*.9+.3)+air*.12;sxk=1+crouch*.14+land*.18-air*.06;}
   else if(kind==='bite'){const back=u<.16?sm(u/.16):u<.3?1-sm((u-.16)/.14):0,go=u<.16?0:u<.3?sm((u-.16)/.14):1-sm((u-.3)/.7);
-    tx=dx*(go*34-back*10);ty=dy*(go*34-back*10)+go*4;rot=dx*(go*.16-back*.08);syk=1-go*.1+back*.05;sxk=1+go*.12;}
+    tx=dx*(go*50-back*14);ty=dy*(go*50-back*14)+go*6;rot=dx*(go*.22-back*.12);syk=1-go*.14+back*.08;sxk=1+go*.16;}
   else if(kind==='gore'){const rear=u<.36?sm(u/.36):u<.5?1-sm((u-.36)/.14):0,drive=u<.36?0:u<.5?sm((u-.36)/.14):1-sm((u-.5)/.5);
-    rot=dx*(-rear*.55+drive*.18);pivot=-dx*18;tx=dx*drive*26;ty=dy*drive*16-rear*12;}
+    rot=dx*(-rear*.72+drive*.24);pivot=-dx*20;tx=dx*drive*38;ty=dy*drive*24-rear*18;}
   else{const back=u<.22?sm(u/.22):u<.36?1-sm((u-.22)/.14):0,go=u<.22?0:u<.36?sm((u-.22)/.14):1-sm((u-.36)/.64);
-    tx=dx*(go*14-back*8);ty=dy*(go*14-back*8);rot=dx*(go*.06-back*.1);if(u>=.3&&!(m._b3fire>m._b3atk))m._b3fire=now;}
+    tx=dx*(go*26-back*14);ty=dy*(go*26-back*14);rot=dx*(go*.1-back*.16);if(u>=.3&&!(m._b3fire>m._b3atk))m._b3fire=now;}
   // the moment it strikes: dust, a ring, a little shake
   if(u>=B3_HIT[kind]&&!(m._b3hit>=m._b3atk)){m._b3hit=now;try{const k=B3_K(m.d),hx=kind==='leap'?m.x:m.x+(tg?((tg.x-m.x)*.6):0),hy=kind==='leap'?m.y:m.y+(tg?((tg.y-m.y)*.6):0);
-    const col={leap:'#d8c098',bite:'#ffffff',gore:'#c8ffe0',breath:'#ffa040'}[kind];fx.push({k:'ring',x:hx,y:hy,r:kind==='leap'?44*k/1.8:26,col,t0:now,dur:.4});
+    const col={leap:'#d8c098',bite:'#ffffff',gore:'#c8ffe0',breath:'#ffa040'}[kind];fx.push({k:'ring',x:hx,y:hy,r:kind==='leap'?60*k/1.4:34,col,t0:now,dur:.4});
     for(let i=0;i<(kind==='leap'?3:1);i++)fx.push({k:'spark',x:hx+rnd(-10,10),y:hy-rnd(0,14),t0:now,dur:.25,r:rnd(0,6)});
     if(typeof shakeUntil!=='undefined')shakeUntil=Math.max(shakeUntil,now+(kind==='leap'||kind==='gore'?.18:.1));}catch(er){}}
   return {tx,ty,rot,sxk,syk,pivot,kind,u};}
@@ -180,9 +180,16 @@ function drawBoss3d(m,o){const B=BOSS3D[m.d.id];if(!B||typeof drawMount3d!=='fun
   const tg=b3Target(m);m._b3tg=tg;
   const p={x,y,face:m.face<0?-1:1,moving:!!m.moving,back:false,name:m._b3,lookAt:tg?{x:tg.x,y:tg.y}:null,turn:30}; // (v2.3.450) a boss snaps round to you (a mount eases round at 11)B3.cur=m;
   const A=b3AtkPose(m,x,y);if(A&&tg){p.moving=false;p.turn=80;}
-  ctx.save();if(A){ctx.translate(x+A.tx+A.pivot,y+A.ty);ctx.rotate(A.rot);ctx.scale(A.sxk,A.syk);ctx.translate(-x-A.pivot,-y);}
+  // (v2.3.451) see-through where it covers your hero: when you stand behind it, it is drawn on its own layer and laid
+  // over the scene faded, so you can still see yourself (fading each part alone would stack back up to solid)
+  let cover=false;try{if(P&&!P.dead&&P.x+P.y<m.x+m.y){const wx=P.x-m.x,wy=P.y-m.y,sx=(wx-wy)*ISO,sy=(wx+wy)*ISO/2,K=k*(typeof BM_SCALE==='function'?BM_SCALE(m.d):1.3);
+    cover=Math.abs(sx)<26*K&&sy>-58*K&&sy<6;}}catch(e){}
+  const main=ctx;let oc=null;if(cover){oc=B3.oc||(B3.oc=document.createElement('canvas'));if(oc.width!==main.canvas.width||oc.height!==main.canvas.height){oc.width=main.canvas.width;oc.height=main.canvas.height;}
+    const g=oc.getContext('2d');g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,oc.width,oc.height);g.setTransform(main.getTransform());ctx=g;}
+  B3.ga=1;ctx.save();
+  if(A){ctx.translate(x+A.tx+A.pivot,y+A.ty);ctx.rotate(A.rot);ctx.scale(A.sxk,A.syk);ctx.translate(-x-A.pivot,-y);}
   ctx.translate(x,y);ctx.scale(k,k);ctx.translate(-x,-y);
-  try{drawMount3d(p,B.rig,{L:B.L,OL:B.OL,key:m._b3,k,deco:a=>{const M=B3_MENACE[m.d.id];if(M)try{b3Menace(M,a,true);}catch(e){}B.deco(a);if(M)try{b3Menace(M,a,false);}catch(e){}},noDust:false});}finally{ctx.restore();}
+  try{drawMount3d(p,B.rig,{L:B.L,OL:B.OL,key:m._b3,k,deco:a=>{const M=B3_MENACE[m.d.id];if(M)try{b3Menace(M,a,true);}catch(e){}B.deco(a);if(M)try{b3Menace(M,a,false);}catch(e){}},noDust:false});}finally{ctx.restore();if(oc){ctx=main;main.save();main.setTransform(1,0,0,1,0,0);main.globalAlpha*=.45;main.drawImage(oc,0,0);main.restore();}}
   return true;}
 
 // the attack moment, read before any other wrapper hides it
