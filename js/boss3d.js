@@ -196,6 +196,8 @@ function b3AtkPose(m,x,y){const kind=B3_ATK[m.d.id],a=m._b3atk!=null?now-m._b3at
     ty=-air*50;tx=dx*air*16;syk=1-crouch*.2-land*.26*Math.sin(land*Math.PI*.9+.3)+air*.12;sxk=1+crouch*.14+land*.18-air*.06;}
   else if(kind==='bite'){const back=u<.16?sm(u/.16):u<.3?1-sm((u-.16)/.14):0,go=u<.16?0:u<.3?sm((u-.16)/.14):1-sm((u-.3)/.7);
     tx=dx*(go*50-back*14);ty=dy*(go*50-back*14)+go*6;rot=dx*(go*.22-back*.12);syk=1-go*.14+back*.08;sxk=1+go*.16;}
+  else if(kind==='smash'){const up_=u<.42?sm(u/.36):u<.55?1-sm((u-.42)/.13):0,go=u<.42?0:u<.55?sm((u-.42)/.13):1-sm((u-.55)/.45);
+    tx=dx*(go*20-up_*4);ty=dy*(go*20-up_*4)-up_*6;syk=1+up_*.06-go*.06;sxk=1+go*.05;}
   else if(kind==='dive'){const climb=u<.28?sm(u/.28):u<.42?1-sm((u-.28)/.14):0,go=u<.28?0:u<.42?sm((u-.28)/.14):1-sm((u-.42)/.58);
     tx=dx*(go*48-climb*10);ty=dy*(go*48-climb*10)-climb*26+go*10;rot=dx*(go*.18-climb*.14);}
   else if(kind==='storm'){const rear=u<.3?sm(u/.3):u<.45?1-sm((u-.3)/.15):0,go=u<.3?0:u<.45?sm((u-.3)/.15):1-sm((u-.45)/.55);
@@ -206,10 +208,10 @@ function b3AtkPose(m,x,y){const kind=B3_ATK[m.d.id],a=m._b3atk!=null?now-m._b3at
     tx=dx*(go*26-back*14);ty=dy*(go*26-back*14);rot=dx*(go*.1-back*.16);if(u>=.3&&!(m._b3fire>m._b3atk))m._b3fire=now;}
   // the moment it strikes: dust, a ring, a little shake
   if(u>=B3_HIT[kind]&&!(m._b3hit>=m._b3atk)){m._b3hit=now;try{const k=B3_K(m.d),hx=kind==='leap'?m.x:m.x+(tg?((tg.x-m.x)*.6):0),hy=kind==='leap'?m.y:m.y+(tg?((tg.y-m.y)*.6):0);
-    const col=B3_HITCOL[m.d.id]||{leap:'#d8c098',bite:'#ffffff',gore:'#c8ffe0',breath:'#ffa040'}[kind];fx.push({k:'ring',x:hx,y:hy,r:kind==='leap'?60*k/1.4:34,col,t0:now,dur:.4});
+    const col=B3_HITCOL[m.d.id]||{leap:'#d8c098',bite:'#ffffff',gore:'#c8ffe0',breath:'#ffa040'}[kind];fx.push({k:'ring',x:hx,y:hy,r:kind==='leap'||kind==='smash'?60*k/1.4:34,col,t0:now,dur:.4});
     for(let i=0;i<(kind==='leap'?3:1);i++)fx.push({k:'spark',x:hx+rnd(-10,10),y:hy-rnd(0,14),t0:now,dur:.25,r:rnd(0,6)});
     if(kind==='storm'&&tg)fx.push({k:'chain',x:tg.x,y:tg.y,pts:[{x:tg.x+18,y:tg.y,h:240},{x:tg.x+6,y:tg.y,h:110},{x:tg.x,y:tg.y,h:4}],col:'#bfe8ff',t0:now,dur:.35});
-    if(typeof shakeUntil!=='undefined')shakeUntil=Math.max(shakeUntil,now+(kind==='leap'||kind==='gore'?.18:.1));}catch(er){}}
+    if(typeof shakeUntil!=='undefined')shakeUntil=Math.max(shakeUntil,now+(kind==='leap'||kind==='gore'||kind==='smash'?.18:.1));}catch(er){}}
   return {tx,ty,rot,sxk,syk,pivot,kind,u};}
 
 // (v2.3.449) who it is facing: the nearest living player close enough to fight (you, or someone near it)
@@ -220,7 +222,7 @@ function b3Target(m){let best=null,bd=430;const see=(x,y,o)=>{const d=Math.hypot
 function drawBoss3d(m,o){const B=BOSS3D[m.d.id];if(!B||typeof drawMount3d!=='function')return false;
   if(!m._b3)m._b3='boss3d:'+(++B3.n);const k=B3_K(m.d),x=o.x,y=o.y;
   const tg=b3Target(m);m._b3tg=tg;
-  const p={x,y,face:m.face<0?-1:1,moving:!!m.moving,back:false,name:m._b3,lookAt:tg?{x:tg.x,y:tg.y}:null,turn:30}; // (v2.3.450) a boss snaps round to you (a mount eases round at 11)B3.cur=m;
+  const p={x,y,face:m.face<0?-1:1,moving:!!m.moving,back:false,name:m._b3,lookAt:tg?{x:tg.x,y:tg.y}:null,turn:30};B3.cur=m; // (v2.3.450) a boss snaps round to you (a mount eases round at 11). (v2.3.459) B3.cur was stuck inside this comment, so the jaws, breath and talons never saw the attack
   // (v2.3.452) heading from its smoothed walk, not frame to frame: online the server's updates make the drawn spot step
   // back a little now and then (most when you run round it), and a quick-turning boss spun round and seemed to walk
   // backwards. While it walks your way or round you it faces you; only a clear walk away turns it round.
@@ -242,7 +244,7 @@ function drawBoss3d(m,o){const B=BOSS3D[m.d.id];if(!B||typeof drawMount3d!=='fun
   B3.ga=1;ctx.save();
   if(A){ctx.translate(x+A.tx+A.pivot,y+A.ty);ctx.rotate(A.rot);ctx.scale(A.sxk,A.syk);ctx.translate(-x-A.pivot,-y);}
   ctx.translate(x,y);ctx.scale(k,k);ctx.translate(-x,-y);
-  try{if(B.bird)drawBird3d(p,B,{key:m._b3,k});else drawMount3d(p,B.rig,{L:B.L,OL:B.OL,key:m._b3,k,smooth:true,...(B3_BUILD[m.d.id]||{}),deco:a=>{const M=B3_MENACE[m.d.id];if(M)try{b3Menace(M,a,true);}catch(e){}B.deco(a);if(M)try{b3Menace(M,a,false);}catch(e){}},noDust:false});}finally{ctx.restore();if(oc){ctx=main;main.save();main.setTransform(1,0,0,1,0,0);main.globalAlpha*=.45;main.drawImage(oc,0,0,oc._w,oc._h,ox,oy,oc._w,oc._h);main.restore();}}
+  try{if(B.bird)drawBird3d(p,B,{key:m._b3,k});else if(B.yeti)drawYeti3d(p,B,{key:m._b3,k});else drawMount3d(p,B.rig,{L:B.L,OL:B.OL,key:m._b3,k,smooth:true,...(B3_BUILD[m.d.id]||{}),deco:a=>{const M=B3_MENACE[m.d.id];if(M)try{b3Menace(M,a,true);}catch(e){}B.deco(a);if(M)try{b3Menace(M,a,false);}catch(e){}},noDust:false});}finally{ctx.restore();if(oc){ctx=main;main.save();main.setTransform(1,0,0,1,0,0);main.globalAlpha*=.45;main.drawImage(oc,0,0,oc._w,oc._h,ox,oy,oc._w,oc._h);main.restore();}}
   return true;}
 
 // the attack moment, read before any other wrapper hides it
