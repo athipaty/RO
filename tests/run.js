@@ -26,7 +26,12 @@ if (process.argv[2] === '--one') {
   const f = process.argv[3], checks = [];
   // every browser this file opens is remembered and closed when it ends (even if the test forgot or crashed)
   const mine = [];
-  try { const pp = require('puppeteer-core'), launch = pp.launch.bind(pp); pp.launch = async (...a) => { const b = await launch(...a); mine.push(b); return b; }; } catch (e) {}
+  try { const pp = require('puppeteer-core'), launch = pp.launch.bind(pp); pp.launch = async (...a) => { const b = await launch(...a); mine.push(b);
+    // (v2.3.472) the game now starts in Thai for a new player; tests were written in English, so a page
+    // with no language chosen yet starts in English here (tests that want Thai set it themselves)
+    const en = o => { const np = o.newPage.bind(o); o.newPage = async (...x) => { const pg = await np(...x); try { await pg.evaluateOnNewDocument(() => { try { if (!localStorage.getItem('embervale.lang')) localStorage.setItem('embervale.lang', 'en'); } catch (e) {} }); } catch (e) {} return pg; }; return o; };
+    en(b); if (b.createBrowserContext) { const cc = b.createBrowserContext.bind(b); b.createBrowserContext = async (...x) => en(await cc(...x)); }
+    return b; }; } catch (e) {}
   const closeMine = async () => { for (const b of mine) { const pr = b.process && b.process(); try { await Promise.race([b.close(), new Promise(r => setTimeout(r, 3000))]); } catch (e) {} try { if (pr && pr.exitCode === null) pr.kill('SIGKILL'); } catch (e) {} } };
   const t = { ok: (cond, msg) => checks.push([!!cond, msg]) };
   const t0 = Date.now();

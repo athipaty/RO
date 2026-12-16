@@ -226,8 +226,10 @@ function rcSetHtml(s,ro){const worn=rcWorn(s.id),zn=[...new Set(s.zones.map(z=>(
   for(const p of s.pieces){const pid=rcPid(s,p),pc=RC_PIECE[pid],[out,n,mats,gold]=pc.r,it=ITEMS[out],known=rcKnown(pid),ok=known&&rcCanMake(pc.r)&&rcAtSmith();
     const need=Object.entries(mats).map(([id,k])=>{const have=haveN(id);const tip=ITEMS[id].name;return `<span class="cmi ${have>=k?'ok':''}" data-item="${id}" title="${esc(tip)}" aria-label="${esc(tip+': '+Math.min(have,k)+' of '+k)}" tabindex="0"><img src="${typeof itemIconURL==='function'?itemIconURL(id):''}" alt=""><b>${Math.min(have,k)}/${k}</b></span>`;}).join('')+`<span class="cm ${P.gold>=gold?'ok':''}">${fmt(gold)} gold</span>`;
     const stats=(typeof itemDesc==='function'?itemDesc({id:out,s:[null]}):'').split(' · '+rcT('Set','ชุด')+' (')[0];
+    // (v2.3.472, user request) the slots as boxes, like the shop: forged pieces get 1, a lucky forge 2 or 3
+    const slots=`<span class="rcslot" title="${esc(rcT('Sigil slots','ช่องซิจิล'))}">${'<i class="on"></i>'.repeat(it.slots||1)}${'<i></i>'.repeat(Math.max(0,RC_SLOTMAX-(it.slots||1)))}<em>${esc(rcT(`${it.slots||1} slot · lucky forge: 2–3`,`${it.slots||1} ช่อง · ตีโชคดีได้ 2–3`))}</em></span>`;
     h+=`<div class="row craftrow${known?'':' rclock'}">${icon({id:out})}<div class="grow"><div class="nm">${esc(it.name)} <span class="muted">· ${esc((FORGE_TYPES.find(t=>t[0]===it.type)||[0,it.type])[1])}</span></div>`+
-      `<div class="ds">${esc(stats)}</div><div class="cms">${need}</div>`+(known?'':ro?`<div class="ds muted">🔒 ${esc(rcT('Recipe not learned yet','ยังไม่ได้เรียนรู้สูตร'))}</div>`:
+      `<div class="ds">${esc(stats.split(' · ').filter(x=>!/^Slots: /.test(x)).join(' · '))}</div>${slots}<div class="cms">${need}</div>`+(known?'':ro?`<div class="ds muted">🔒 ${esc(rcT('Recipe not learned yet','ยังไม่ได้เรียนรู้สูตร'))}</div>`:
         `<div class="ds rcneed">📜 ${esc(rcT(`Buy the recipe from Brannoc, or find its scroll on elites and bosses in ${zn}.`,`ซื้อสูตรจากบรานน็อค หรือหาม้วนสูตรจากอีลีทและบอสใน ${zn}`))}</div>`)+
       `</div>${ro?'':known?`<button class="btn small" data-act="rcmake" data-arg="${pid}" ${ok?'':'disabled'}>${rcT('Forge','ตีเหล็ก')}</button>`:
         `<button class="btn small rcbuy" data-act="rcbuy" data-arg="${pid}" ${rcAtSmith()&&P.gold>=rcRecipePrice(pid)?'':'disabled'}>📜 ${rcT('Buy recipe','ซื้อสูตร')}<br>${fmt(rcRecipePrice(pid))}g</button>`}</div>`;}
@@ -251,6 +253,7 @@ function rcSetHtml(s,ro){const worn=rcWorn(s.id),zn=[...new Set(s.zones.map(z=>(
       out+=`<div class="rcgrp">${c[1]} ${rcT(c[2],c[3])} <span class="muted">· ${rcT(c[4],c[5])}</span></div>`+g.map(x=>rcSetHtml(x.s)).join('');}
     return h+out;}
   if(!list.length)return h+`<p class="muted">${rcT('Nothing in your bag fits a map set yet. Hunt monsters on a map for their drops, then look again.','ยังไม่มีของในกระเป๋าที่ใช้ทำชุดประจำแผนที่ได้ ไปล่ามอนสเตอร์ในแผนที่ก่อนแล้วกลับมาดูใหม่')}</p>`;
+  h+=`<div class="ds rcluck">✨ ${rcT('Lucky forge: 18% of pieces get 2 sigil slots, 5% get 3. A set\'s prism (rare boss drop) adds a slot. Tap a piece to forge it.','ตีโชคดี: 18% ได้ 2 ช่อง, 5% ได้ 3 ช่อง ปริซึมของชุด (ดรอปหายากจากบอส) เพิ่ม 1 ช่อง แตะชิ้นเพื่อตีเหล็ก')}</div>`;
   return h+list.map(x=>rcSetHtml(x.s)).join('');};}
 // how close each set is: for each piece, the share of its materials in your bag (gold left out); the set's best piece
 const RCUI={sort:'ready',abil:'all'};
@@ -821,7 +824,7 @@ PANEL_ACTS.rcprism=uid=>{uid=+uid;const e=P&&rcFindUid(uid),it=e&&ITEMS[e.id],s=
     return `<div class="row rcown">${icon({id:e.id})}<div class="grow"><div class="nm">${esc(itemName(e))}</div><div class="ds">${'◆'.repeat(n)}${'◇'.repeat(RC_SLOTMAX-n)} ${n} ${rcT(n>1?'slots':'slot',n>1?'ช่อง':'ช่อง')} · ${esc(where)}</div></div>`+
       `<button class="btn small" data-act="rcprism" data-arg="${e.uid}" ${full||!have?'disabled':''}>${full?rcT('Max','สูงสุด'):rcT('◆ Add slot','◆ เพิ่มช่อง')}</button></div>`;}).join('');
   return h.replace(/(<div class="rcbonus">[\s\S]*?<\/div><\/div>)/,'$1'+x);};}
-(()=>{const st=document.createElement('style');st.textContent=`#panel .rcluck{margin:4px 0 6px;color:#ffe9a8}#panel .rcown{background:rgba(255,226,122,.06);border-radius:10px}#panel .rcown .ds{letter-spacing:.5px}`;document.head.appendChild(st);})();
+(()=>{const st=document.createElement('style');st.textContent=`#panel .rcluck{margin:4px 0 6px;color:#ffe9a8}#panel .rcown{background:rgba(255,226,122,.06);border-radius:10px}#panel .rcown .ds{letter-spacing:.5px}#panel .rcslot{display:flex;align-items:center;gap:3px;margin:3px 0 2px;font-size:12px}#panel .rcslot i{width:11px;height:11px;border-radius:2px;border:1.5px solid #e8c98a;box-sizing:border-box}#panel .rcslot i.on{background:#ffcf4a;border-color:#ffe9a0}#panel .rcslot em{font-style:normal;margin-left:4px;color:#e8d6b0}`;document.head.appendChild(st);})();
 // a prism picture: a cut crystal in the set's colour with a rainbow glint
 {const _diP=drawItemIcon;drawItemIcon=function(g,id){const it=ITEMS[id];if(!it||!it.rcPrism)return _diP.apply(this,arguments);const s=RC_SETS.find(x=>x.id===it.rcPrism),c=s.mat[2];
   g.save();try{const gr=g.createRadialGradient(16,16,2,16,16,16);gr.addColorStop(0,c+'aa');gr.addColorStop(1,c+'00');g.fillStyle=gr;g.fillRect(0,0,32,32);

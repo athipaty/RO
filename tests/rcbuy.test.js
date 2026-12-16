@@ -17,8 +17,8 @@ module.exports = async t => {
       out.noBuy = !pan().querySelector('[data-act="rcbuy"]') && !/Buy recipe|recipe scroll/i.test(pan().textContent);
       for (const [id, k] of Object.entries(RC_PIECE.rc_woods_h.r[2])) giveItem(id, k);
       refreshPanel(); await sleep(50);
-      const fb = pan().querySelector('[data-act="rcmake"][data-arg="rc_woods_h"]'); out.forgeBtn = !!fb && !fb.disabled;
-      out.forgeAll = RC_SETS.every(s => pan().querySelector(`[data-act="rcmake"][data-arg="rc_${s.id}_h"]`));
+      RCL.open = 'rc_woods_h'; refreshPanel(); const fb = pan().querySelector('[data-act="rcmake"][data-arg="rc_woods_h"]'); out.forgeBtn = !!fb && !fb.disabled;
+      out.forgeAll = RC_SETS.every(s => pan().querySelector(`[data-act="rclopen"][data-arg="rc_${s.id}_h"]`)); // (v2.3.472) a tile; its Forge button shows when tapped
       PANEL_ACTS.rcmake('rc_woods_h'); await sleep(50); out.forged = P.inv.some(e => e.id === 'rc_woods_h');
       closePanel();
       // an old scroll in the bag is taken away and paid for

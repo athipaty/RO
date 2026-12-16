@@ -6,6 +6,7 @@
 //   node tools/bots.js                      4 bots for 3 hours on https://ro-six-bay.vercel.app/
 //   BOTS=Mira,Kade HOURS=1 node tools/bots.js
 //   GAME_URL=... LOG=bots.log node tools/bots.js
+//   END_AT=2026-12-17T09:00:00Z  pins the finish time; SIO_LOCAL=.../socket.io.min.js when the CDN is blocked
 // Needs Playwright with a Chromium (or set BROWSER to a Chrome/Chromium path).
 const { chromium } = require('playwright');
 const fs = require('fs');
@@ -57,6 +58,8 @@ async function runBot(browser, name, i) {
   const statePath = require('path').join(STATE_DIR, name.replace(/[^\w-]/g, '_') + '.json');
   const ctx = await browser.newContext({ viewport: { width: 640, height: 360 }, deviceScaleFactor: 1, ...(fs.existsSync(statePath) ? { storageState: statePath } : {}) });
   const keep = async () => { try { await ctx.storageState({ path: statePath }); } catch (e) {} };
+  // SIO_LOCAL=path/to/socket.io.min.js serves the socket.io client from disk (for machines that can't reach the CDN)
+  if (process.env.SIO_LOCAL) await ctx.route(/socket\.io(\.min)?\.js(\?.*)?$/, r => r.fulfill({ contentType: 'application/javascript', body: fs.readFileSync(process.env.SIO_LOCAL) }));
   const page = await ctx.newPage();
   page.on('pageerror', e => log(`${name}: page error ${e.message}`));
   const start = async () => {
@@ -87,7 +90,7 @@ async function runBot(browser, name, i) {
 
 (async () => {
   const browser = await chromium.launch(process.env.BROWSER ? { executablePath: process.env.BROWSER, args: ['--no-sandbox'] } : {});
-  log(`starting ${NAMES.length} bots for ${HOURS} h on ${URL}`);
+  log(`starting ${NAMES.length} bots until ${new Date(END).toISOString()} on ${URL}`);
   await Promise.all(NAMES.map((n, i) => wait(i * 8000).then(() => runBot(browser, n, i).catch(e => log(`${n}: stopped (${e.message})`)))));
   await browser.close(); log('all bots finished');
 })();

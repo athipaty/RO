@@ -105,6 +105,9 @@ function closePanel(){const k=panelKind;panelKind=null;panel.hidden=true;if(PANE
 function togglePanel(kind){if(panelKind===kind)closePanel();else openPanel(kind);}
 /* v2.0.24 weight line under an item (bag, storage, shop, cart): weight of one, and of the whole stack */
 function wtLine(e){const w=itemWeight(e.id),n=e.n||1;return `<div class="ds wtln">Weight ${fmt(w)}${n>1?` · ×${n} = ${fmt(w*n)}`:''}</div>`;}
+// (v2.3.472, user request) shop tiles show a piece's sigil slots: a gold box holds a sigil, an empty box is free
+function slotPips(sl){if(!sl||!sl.length)return '';const th=typeof LANG!=='undefined'&&LANG==='th',full=sl.filter(x=>x&&ITEMS[x]).length;
+  return `<b class="slp" title="${th?`ช่องซิจิล ${sl.length} (ใส่แล้ว ${full})`:`${sl.length} sigil slot${sl.length>1?'s':''}${full?`, ${full} filled`:''}`}">`+sl.map(x=>`<i class="${x&&ITEMS[x]?'on':''}"></i>`).join('')+`</b>`;}
 function icon(it){return `<span class="ico" style="background:${it.col}">${it.g}</span>`;}
 // the sigil slots of a piece of gear as pictures: a socketed sigil opens its item card when tapped, an empty slot is a dashed box
 function sigStripHtml(e){if(!e||!Array.isArray(e.s)||!e.s.length)return '';
@@ -268,7 +271,7 @@ function refreshPanel(){
       if(tabs.length>1)h+=`<div class="tabs itabs" role="tablist">`+tabs.map(([k,l])=>`<button class="btn small ${shopCat===k?'on':''}" role="tab" aria-selected="${shopCat===k}" data-act="shopcat" data-arg="${k}">${l} <span class="muted">${cnt[k]}</span></button>`).join('')+`</div>`;}
     if(shopTab==='buy'){const buyRow=id=>{const it=ITEMS[id];const why=it.type==='use'?null:canEquip(it),poor=P.gold<it.price;
       // (v2.3.458, user request) the shop shows its goods as tiles: the item's picture and its price; a tap opens the item's card to buy
-      return `<button class="stile${poor?' poor':''}${why?' nofit':''}" data-act="buy" data-arg="${id}" title="${esc(it.name)}" aria-label="${esc(it.name)}, ${fmt(it.price)} gold">${icon(it)}<span class="sp"><i class="coin"></i>${fmt(it.price)}</span></button>`;};
+      return `<button class="stile${poor?' poor':''}${why?' nofit':''}" data-act="buy" data-arg="${id}" title="${esc(it.name)}" aria-label="${esc(it.name)}, ${fmt(it.price)} gold">${icon(it)}${slotPips(it.slots?Array(it.slots).fill(null):null)}<span class="sp"><i class="coin"></i>${fmt(it.price)}</span></button>`;};
       const ids=shopStock().filter(id=>itemCat(id)===shopCat);
       // (v2.3.36, user request) the slot row comes first; the Job row shows only once Weapon is picked (most other gear fits every job)
       if(shopCat==='equip'){let jh='',list=ids;
@@ -279,7 +282,7 @@ function refreshPanel(){
       if(shopCat==='etc')h+=`<div class="row"><div class="grow">Sell all monster loot</div><span class="gold">${fmt(tot)}</span><button class="btn small" data-act="sellall" ${tot?'':'disabled'}>Sell all</button></div>`;
       if(!P.inv.length)h+=`<p class="muted">Nothing to sell.</p>`;
       // (v2.3.461, user request) the Sell tab shows your things as tiles too: picture, how many, gold each; a tap opens the item's card to sell
-      const sellRow=([e,i])=>{const it=ITEMS[e.id],each=typeof sellValueOf==='function'?sellValueOf(e):sellValue(e.id);return `<button class="stile sell" data-act="sellt" data-arg="${i}" title="${esc(itemName(e))}" aria-label="${esc(itemName(e))}${e.n>1?' ×'+e.n:''}, ${fmt(each)} gold">${icon(it)}${e.n>1?`<b class="cnt">${fmt(e.n)}</b>`:''}${e.r?`<b class="rf">+${e.r}</b>`:''}<span class="sp"><i class="coin"></i>${fmt(each)}</span></button>`;};
+      const sellRow=([e,i])=>{const it=ITEMS[e.id],each=typeof sellValueOf==='function'?sellValueOf(e):sellValue(e.id);return `<button class="stile sell" data-act="sellt" data-arg="${i}" title="${esc(itemName(e))}" aria-label="${esc(itemName(e))}${e.n>1?' ×'+e.n:''}, ${fmt(each)} gold">${icon(it)}${e.n>1?`<b class="cnt">${fmt(e.n)}</b>`:''}${e.r?`<b class="rf">+${e.r}</b>`:''}${slotPips(Array.isArray(e.s)?e.s:null)}<span class="sp"><i class="coin"></i>${fmt(each)}</span></button>`;};
       const mine=P.inv.map((e,i)=>[e,i]).filter(([e])=>itemCat(e.id)===shopCat);
       if(shopCat==='equip'){h+=gearTabsHtml(mine,([e])=>ITEMS[e.id].type,sellRow,null);} /* (v2.3.9, user request) selling needs no Job filter: every piece you carry shows */else if(mine.length)h+=`<div class="glist">${mine.map(sellRow).join('')}</div>`;}
   }

@@ -4,7 +4,7 @@
    what appears on screen: window text, buttons, tooltips and log messages (exact phrases, plus patterns for
    messages with numbers in them). Names of people, monsters, items and places stay as they are for now.
    The choice is remembered in this browser; switching reloads the page. */
-const LANG=(()=>{try{const q=new URLSearchParams(location.search).get('lang');if(q==='th'||q==='en')return q;return localStorage.getItem('embervale.lang')==='th'?'th':'en';}catch(e){return 'en';}})();
+const LANG=(()=>{try{const q=new URLSearchParams(location.search).get('lang');if(q==='th'||q==='en')return q;return localStorage.getItem('embervale.lang')==='en'?'en':'th';}catch(e){return 'th';}})(); // (v2.3.472) Thai unless English was chosen: most players are Thai
 document.documentElement.lang=LANG;
 const TH={
   // title screen and creator

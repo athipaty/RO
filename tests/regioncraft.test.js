@@ -22,7 +22,7 @@ module.exports = async t => {
       // forging at the smithy
       const rc = RC_PIECE.rc_meadow_h.r; for (const [id, k] of Object.entries(rc[2])) giveItem(id, k); P.gold = 1e6;
       enterZone('town'); await sleep(400); const sm = Z.npcs.find(n => n.role === 'smith'); P.x = sm.x + 40; P.y = sm.y + 40; openPanel('craft'); CRAFT.tab = 'region'; refreshPanel(); await sleep(30);
-      const b = document.getElementById('panel').querySelector('[data-act="rcmake"][data-arg="rc_meadow_h"]'); out.enabled = b && !b.disabled; PANEL_ACTS.rcmake('rc_meadow_h');
+      RCL.open = 'rc_meadow_h'; refreshPanel(); const b = document.getElementById('panel').querySelector('[data-act="rcmake"][data-arg="rc_meadow_h"]'); out.enabled = b && !b.disabled; PANEL_ACTS.rcmake('rc_meadow_h');
       out.made = P.inv.some(e => e.id === 'rc_meadow_h') && P.gold === 1e6 - rc[3]; out.dbg = [JSON.stringify(rc), Object.keys(rc[2]).map(id => id + '=' + haveN(id)).join(','), carryWeight(), maxWeight(), P.gold, [...document.querySelectorAll('#log div')].slice(-2).map(d=>d.textContent).join('|')].join(' ');
       PANEL_ACTS.rcmake('rc_meadow_s'); out.lockedNo = !P.inv.some(e => e.id === 'rc_meadow_s');
       // set bonuses
