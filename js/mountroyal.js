@@ -78,12 +78,27 @@ function drawMountTrail(){if(!MART.trail.length)return;MART.trail=MART.trail.fil
 if(typeof drawGround==='function'){const _dg=drawGround;drawGround=function(){_dg.apply(this,arguments);try{if(!MART.dust.length&&!MART.spark.length)drawMountTrail();}catch(e){}};}
 // Tobin keeps his two everyday mounts; the prestige ones are only at the Royal Stables
 {const _ps=PANELS.stables;PANELS.stables=function(){let h=_ps.apply(this,arguments);const own=owned();
-  let s=`<h3>Royal mounts</h3><div class="sub">Bred and trained here. Only the Royal Stables sell them.</div>`;
+  // (v2.3.463, user request: make it fit) the royal mounts side by side as tiles: picture, name, level and speed, price, one button
+  let s=`<h3>Royal mounts</h3><div class="sub">Bred and trained here. Only the Royal Stables sell them.</div><div class="stbtiles">`;
   for(const [k,M] of Object.entries(MOUNTS)){if(!M.royal)continue;const has=own.includes(k),lvOk=P.lv>=M.lv;
-    s+=`<div class="row stbrow"><img class="ico img stbmount" src="${mountIconURL(k)}" alt="" width="40" height="40"><div class="grow"><div class="nm">${esc(M.name)} <span class="muted">· Lv ${M.lv}+ · +${Math.round(M.speed*100)}% speed</span></div>`+
-      `<div class="ds">${k==='aurelstag'?'Golden antlers and a trail of gold sparkles.':'Wings that beat as it runs and a trail of embers.'}${has?' · Yours.':` · ${fmt(M.price)} gold`}</div></div>`+
-      (has?`<button class="btn small" data-act="ridepick" data-arg="${k}">${P.riding===k?'Hop off':'Ride'}</button>`:`<button class="btn small" data-act="mountbuy" data-arg="${k}" ${lvOk&&P.gold>=M.price?'':'disabled'}>Buy</button>`)+`</div>`;}
+    s+=`<div class="stbtile${has?' have':''}" title="${k==='aurelstag'?'Golden antlers and a trail of gold sparkles.':'Wings that beat as it runs and a trail of embers.'}"><img src="${mountIconURL(k)}" alt=""><div class="nm">${esc(M.name)}</div><div class="ds">Lv ${M.lv}+ · +${Math.round(M.speed*100)}%</div>`+
+      (has?`<button class="btn small" data-act="ridepick" data-arg="${k}">${P.riding===k?'Hop off':'Ride'}</button>`:`<button class="btn small stbbuy" data-act="mountbuy" data-arg="${k}" ${lvOk&&P.gold>=M.price?'':'disabled'}>${lvOk?`<i class="coin"></i>${fmt(M.price)}`:`🔒 Lv ${M.lv}`}</button>`)+`</div>`;}
+  s+=`</div>`;
   const i=h.indexOf('<h3>Companion bond</h3>');return i<0?h+s:h.slice(0,i)+s+h.slice(i);};}
 if(typeof TH!=='undefined'){for(const [k,v] of [['Royal mounts','พาหนะหลวง'],['Bred and trained here. Only the Royal Stables sell them.','เพาะและฝึกที่นี่ มีขายที่คอกม้าหลวงเท่านั้น'],['Aurel Stag','กวางออเรล'],['Emberdrake','มังกรถ่านเพลิง'],
   ['Hop off','ลงจากพาหนะ'],['Ride','ขี่']])if(!TH[k])TH[k]=v;
+  if(typeof TH_PAT!=='undefined')TH_PAT.unshift([/^Lv (\d+)\+ · \+(\d+)%$/,'Lv $1+ · ความเร็ว +$2%']);
   if(typeof TH_PAT!=='undefined')TH_PAT.unshift([/^(Golden antlers and a trail of gold sparkles\.|Wings that beat as it runs and a trail of embers\.)( · Yours\.| · ([\d,]+) gold)$/,(m,a,b,g)=>`${a.startsWith('Golden')?'เขาสีทองและประกายทองตามหลัง':'ปีกที่กระพือขณะวิ่งและสะเก็ดไฟตามหลัง'}${g?` · ${g} โกลด์`:' · เป็นของคุณ'}`]);}
+
+{const st=document.createElement('style');st.textContent=`
+#panel .stbtiles{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:6px 0 10px}
+#panel .stbtile{display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 6px;border-radius:10px;color:#3a2410;text-align:center;
+  background:radial-gradient(ellipse at 50% 35%,#fff6dc,#f1dfb2 55%,#dcc08a);border:2px solid #8a5a2a;box-shadow:inset 0 1px 0 #fffaf0,0 2px 0 #2a1708}
+#panel .stbtile img{width:64px;height:64px}
+#panel .stbtile .nm{font-weight:800;font-size:14px;line-height:1.4}
+#panel .stbtile .ds{font-size:12px;color:#6a4a24!important;font-weight:700}
+#panel .stbtile .btn{margin-top:2px;min-width:90%}
+#panel .stbtile .stbbuy{display:inline-flex;align-items:center;justify-content:center;gap:4px}
+#panel .stbtile .coin{display:inline-block;width:12px;height:12px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff2a8,#f0b030 60%,#b07010);box-shadow:0 0 0 1px #6a4010}
+#panel .stbtile.have{box-shadow:inset 0 1px 0 #fffaf0,0 0 0 2px #3a7a2a,0 2px 0 #2a1708}
+#panel[data-kind="stables"] h3{margin:10px 0 4px}#panel[data-kind="stables"] .stbrow{padding:6px 8px}`;document.head.appendChild(st);}
