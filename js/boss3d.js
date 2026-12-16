@@ -143,6 +143,15 @@ function b3Menace(M,A,back){const {add,pt,c,up,H,headD,topAt,OL}=A,hu=H.head[2];
 
 // the figure's size against the monster's (the mounts are drawn about twice the hero; a boss is bigger still)
 const B3_K=d=>Math.max(1,(d.size||20)/19);
+// (v2.3.453) the HP bar sits over a 3D boss's back, not across its middle
+const B3_TOP={hopperchief:44,lupealpha:52,antlerking:58,cinderwyrm:50};
+function b3BarY(m){if(window.B3_OFF||!m.d||!B3_TOP[m.d.id])return 0;return m.y-B3_TOP[m.d.id]*B3_K(m.d)*(typeof BM_SCALE==='function'?BM_SCALE(m.d):1.3)-6;}
+// (v2.3.453) a hunter's build on the mount bodies: one smooth body (no beads), heavier shoulders, thick legs, the head held low
+const B3_BUILD={
+  hopperchief:{drop:2,R:{thigh:[7.6,6],shin:5.6}},
+  lupealpha:{drop:6,R:{thigh:[8.8,7.6],shin:4.8,hw:6,spine:[[-15,8,-.5],[-8,9,0],[0,10.5,.6],[7,12.2,2],[13,12,2.6]]}},
+  antlerking:{drop:4,R:{thigh:[8,7],shin:4,hw:5.2,spine:[[-14,8.4,0],[-7,9.4,0],[0,10,.4],[6,11,1.6],[12,11,2.4]]}},
+  cinderwyrm:{drop:5,R:{thigh:[10.5,9.5],shin:6,hw:7.4,spine:[[-18,8.4,0],[-10,10.4,0],[-2,11.8,.4],[6,12.4,1],[13,11.6,1.4]]}}};
 
 /* ---- each boss's attack move (v2.3.447, user request: the hit should look real) ----
    leap   Hopper Chieftain: crouches, springs up and slams down on you; a shockwave and dust where it lands
@@ -197,7 +206,7 @@ function drawBoss3d(m,o){const B=BOSS3D[m.d.id];if(!B||typeof drawMount3d!=='fun
   B3.ga=1;ctx.save();
   if(A){ctx.translate(x+A.tx+A.pivot,y+A.ty);ctx.rotate(A.rot);ctx.scale(A.sxk,A.syk);ctx.translate(-x-A.pivot,-y);}
   ctx.translate(x,y);ctx.scale(k,k);ctx.translate(-x,-y);
-  try{drawMount3d(p,B.rig,{L:B.L,OL:B.OL,key:m._b3,k,deco:a=>{const M=B3_MENACE[m.d.id];if(M)try{b3Menace(M,a,true);}catch(e){}B.deco(a);if(M)try{b3Menace(M,a,false);}catch(e){}},noDust:false});}finally{ctx.restore();if(oc){ctx=main;main.save();main.setTransform(1,0,0,1,0,0);main.globalAlpha*=.45;main.drawImage(oc,0,0);main.restore();}}
+  try{drawMount3d(p,B.rig,{L:B.L,OL:B.OL,key:m._b3,k,smooth:true,...(B3_BUILD[m.d.id]||{}),deco:a=>{const M=B3_MENACE[m.d.id];if(M)try{b3Menace(M,a,true);}catch(e){}B.deco(a);if(M)try{b3Menace(M,a,false);}catch(e){}},noDust:false});}finally{ctx.restore();if(oc){ctx=main;main.save();main.setTransform(1,0,0,1,0,0);main.globalAlpha*=.45;main.drawImage(oc,0,0);main.restore();}}
   return true;}
 
 // the attack moment, read before any other wrapper hides it

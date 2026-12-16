@@ -253,7 +253,7 @@ function render(){
     const show=m===P.target||now-m.hitF<4||m.d.boss;
     // v2.3.443: a monster you only splashed shows its health bar; its name is for your target, bosses and the one under your finger
     if(m===P.target||m.d.boss||m===hoverMob){if(typeof monLabel==='function')label(monLabel(m.d),m.x,m.y+m.d.size+16,monCol(m.d),11);else label(`${m.d.name}  Lv${m.d.lv}`,m.x,m.y+m.d.size+16,m.d.boss?'#ffcf5a':m.d.aggro?'#ff9a8a':'#ffffff',11);}
-    if(show){const w=Math.max(30,m.d.size*2.4),y=m.y-m.d.size*2-10;ctx.fillStyle='#000';ctx.fillRect(m.x-w/2-1,y-1,w+2,6);ctx.fillStyle='#d9483f';ctx.fillRect(m.x-w/2,y,m.dying?0:w*m.hp/m.d.hp,4);}
+    if(show){const w=Math.max(30,m.d.size*2.4),y=typeof b3BarY==='function'&&b3BarY(m)||m.y-m.d.size*2-10;ctx.fillStyle='#000';ctx.fillRect(m.x-w/2-1,y-1,w+2,6);ctx.fillStyle='#d9483f';ctx.fillRect(m.x-w/2,y,m.dying?0:w*m.hp/m.d.hp,4);}
   });
   // NPC names show when you are near or point at them; from afar the role icon over their head says who they are
   for(const n of Z.npcs){if(n.folk)continue; /* townsfolk have no name tag (js/citylife.js) */const d=Math.hypot(n.x-P.x,n.y-P.y),a=n===hoverNpc?1:clamp((260-d)/80,0,1);if(a<=0)continue;

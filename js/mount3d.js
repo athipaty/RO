@@ -29,7 +29,7 @@ const M3_RIG={
 
 // (v2.3.446) O: a boss drawn on a mount's body (js/boss3d.js): its own look (L, OL), no saddle, its own key, a stride scaled
 // to its size (k), and decorations (deco) added in depth order with the rest
-function drawMount3d(p,k,O){const L=(O&&O.L)||MOUNT_LOOK[k],R=M3_RIG[k];if(!L||!R)return 0;
+function drawMount3d(p,k,O){const L=(O&&O.L)||MOUNT_LOOK[k],R=O&&O.R&&M3_RIG[k]?Object.assign({},M3_RIG[k],O.R):M3_RIG[k];if(!L||!R)return 0;
   const key=(O&&O.key)||(p===P?'me':(p.name||'?')),c=ctx,x=p.x,y=p.y,mv=!!p.moving,th=m3Heading(key,p);
   const ph0=mountPhase(key,p,k)/((O&&O.k)||1),ph=ph0*(M3_PER[k]||66)/(4*(R.stride||16.5)); // so the planted foot moves with the ground
   const cs=Math.cos(th),sn=Math.sin(th),OL=O&&O.OL?O.OL:k==='emberdrake'?'#2a0c08':k==='aurelstag'?'#3a2a1a':'#2a1c14';
@@ -46,9 +46,27 @@ function drawMount3d(p,k,O){const L=(O&&O.L)||MOUNT_LOOK[k],R=M3_RIG[k];if(!L||!
   const items=[];const add=(d,fn)=>items.push({d,fn});
   const ball=(o,r,col,dark,light)=>{const g=c.createRadialGradient(o.x-r*.35,o.y-r*.45,r*.1,o.x,o.y,r*1.05);g.addColorStop(0,light||L.light);g.addColorStop(.55,col||L.body);g.addColorStop(1,dark||L.dark);c.fillStyle=g;c.beginPath();c.arc(o.x,o.y,r,0,7);c.fill();};
   // a group of rounds with one outline around all of them
-  const group=(list)=>{const ps=list.map(s=>({s,o:pt(s[0],s[1],s[2])}));c.fillStyle=OL;for(const q of ps){c.beginPath();c.arc(q.o.x,q.o.y,q.s[3]*Z+1.5,0,7);c.fill();}
-    ps.sort((A,B)=>A.o.d-B.o.d);for(const q of ps)ball(q.o,q.s[3]*Z,q.s[4],q.s[5],q.s[6]);};
-  const limb=(pts,w,col)=>{const o=pts.map(q=>pt(q[0],q[1],q[2]));w*=Z;c.strokeStyle=OL;c.lineWidth=w+3;c.beginPath();o.forEach((q,i)=>i?c.lineTo(q.x,q.y):c.moveTo(q.x,q.y));c.stroke();
+  const group=(list)=>{const ps=list.map(s=>({s,o:pt(s[0],s[1],s[2])}));c.fillStyle=OL;const ow=O&&O.smooth?1.1:1.5;for(const q of ps){c.beginPath();c.arc(q.o.x,q.o.y,q.s[3]*Z+ow,0,7);c.fill();}
+    ps.sort((A,B)=>A.o.d-B.o.d);
+    // (v2.3.453) a boss's body is one smooth piece: the rounds share one light (lit back, dark belly) instead of each
+    // shining on its own like a string of beads; rounds with their own colours (a muzzle, a tail tuft) still shine alone
+    if(O&&O.smooth){const pl=ps.filter(q=>!q.s[4]);if(pl.length){let t=1e9,b=-1e9;for(const q of pl){const r=q.s[3]*Z;t=Math.min(t,q.o.y-r);b=Math.max(b,q.o.y+r);}
+        const g=c.createLinearGradient(0,t,0,b);g.addColorStop(0,L.light);g.addColorStop(.4,L.body);g.addColorStop(1,L.dark);c.fillStyle=g;c.beginPath();
+        for(const q of pl){c.moveTo(q.o.x+q.s[3]*Z,q.o.y);c.arc(q.o.x,q.o.y,q.s[3]*Z,0,7);}c.fill();}
+      for(const q of ps)if(q.s[4])ball(q.o,q.s[3]*Z,q.s[4],q.s[5],q.s[6]);return;}
+    for(const q of ps)ball(q.o,q.s[3]*Z,q.s[4],q.s[5],q.s[6]);};
+  // (v2.3.453) a boss's limb is drawn tapered and rounded (thick at the body, slim at the foot) with a soft light down
+  // its front, so the legs read as muscle and not as sticks
+  const limb=(pts,w,col)=>{const o=pts.map(q=>pt(q[0],q[1],q[2]));w*=Z;
+    if(O&&O.smooth&&o.length>1){const n=o.length-1,W=i=>w*(1.3-.6*i/n)/2,L2=[],R2=[];
+      for(let i=0;i<=n;i++){const a=o[Math.max(0,i-1)],b=o[Math.min(n,i+1)];let dx=b.x-a.x,dy=b.y-a.y;const l=Math.hypot(dx,dy)||1;dx/=l;dy/=l;const r=W(i);L2.push([o[i].x-dy*r,o[i].y+dx*r]);R2.push([o[i].x+dy*r,o[i].y-dx*r]);}
+      const path=()=>{c.beginPath();c.moveTo(L2[0][0],L2[0][1]);for(let i=1;i<=n;i++){const p0=L2[i-1],p1=L2[i];if(i<n){const m1=[(p1[0]+L2[i+1][0])/2,(p1[1]+L2[i+1][1])/2];c.quadraticCurveTo(p1[0],p1[1],m1[0],m1[1]);}else c.lineTo(p1[0],p1[1]);}
+        const e=o[n],ea=Math.atan2(L2[n][1]-e.y,L2[n][0]-e.x);c.arc(e.x,e.y,W(n),ea,ea+Math.PI,true);
+        for(let i=n-1;i>=0;i--){const p1=R2[i];if(i>0){const m1=[(p1[0]+R2[i-1][0])/2,(p1[1]+R2[i-1][1])/2];c.quadraticCurveTo(p1[0],p1[1],m1[0],m1[1]);}else c.lineTo(p1[0],p1[1]);}
+        const s0=o[0],sa=Math.atan2(R2[0][1]-s0.y,R2[0][0]-s0.x);c.arc(s0.x,s0.y,W(0),sa,sa+Math.PI,true);c.closePath();};
+      path();c.fillStyle=col;c.fill();c.strokeStyle=OL;c.lineWidth=1.2;c.stroke();
+      c.strokeStyle='rgba(255,255,255,.13)';c.lineWidth=Math.max(1,w*.22);c.beginPath();o.forEach((q,i)=>{const x=q.x-W(i)*.45,y=q.y-W(i)*.2;i?c.lineTo(x,y):c.moveTo(x,y);});c.stroke();
+      return o;}c.strokeStyle=OL;c.lineWidth=w+3;c.beginPath();o.forEach((q,i)=>i?c.lineTo(q.x,q.y):c.moveTo(q.x,q.y));c.stroke();
     c.strokeStyle=col;c.lineWidth=w;c.beginPath();o.forEach((q,i)=>i?c.lineTo(q.x,q.y):c.moveTo(q.x,q.y));c.stroke();return o;};
   const taper=(ch,w0,w1,col,hi)=>{const o=ch.map(q=>pt(q[0],q[1],q[2]+(hi?1.5:0))),n=o.length-1;
     for(const pass of hi?[1]:[0,1])for(let i=0;i<n;i++){const w=(w0+(w1-w0)*i/n)*Z;c.strokeStyle=pass?col:OL;c.lineWidth=pass?w:w+3;c.beginPath();c.moveTo(o[i].x,o[i].y);c.lineTo(o[i+1].x,o[i+1].y);c.stroke();}};
@@ -96,7 +114,8 @@ function drawMount3d(p,k,O){const L=(O&&O.L)||MOUNT_LOOK[k],R=M3_RIG[k];if(!L||!
   add(pt(0,0,up).d,()=>{const sp=[];R.spine.forEach((q,i)=>{sp.push([q[0],0,up+q[2],q[1]]);if(i>0&&i<R.spine.length-1||k==='hopper')for(const b of [-1,1])sp.push([q[0],b*q[1]*.42,up+q[2]-1.2,q[1]*.8]);});group(sp);
     if(k==='hopper')group([[-10,nearB*6,up-3,8.5]]); // the near haunch
     // a soft light along the back
-    c.fillStyle='rgba(255,255,255,.16)';for(const s of R.spine.slice(1,-1)){const o=pt(s[0],0,up+s[2]+s[1]*.55);c.beginPath();c.ellipse(o.x,o.y,s[1]*.45,s[1]*.22,0,0,7);c.fill();}
+    if(O&&O.smooth){const sp2=R.spine.slice(1,-1).map(s=>[s[0],0,up+s[2]+s[1]*.62]);c.strokeStyle='rgba(255,255,255,.13)';c.lineWidth=3.2*Z;c.beginPath();sp2.map(q=>pt(...q)).forEach((o,i)=>i?c.lineTo(o.x,o.y):c.moveTo(o.x,o.y));c.stroke();}
+    else{c.fillStyle='rgba(255,255,255,.16)';}if(!(O&&O.smooth))for(const s of R.spine.slice(1,-1)){const o=pt(s[0],0,up+s[2]+s[1]*.55);c.beginPath();c.ellipse(o.x,o.y,s[1]*.45,s[1]*.22,0,0,7);c.fill();}
     if(k==='emberdrake'){c.fillStyle=L.dark;c.strokeStyle=OL;c.lineWidth=1.1;for(let i=0;i<6;i++){const a=-16+i*5.2,t=topAt(a)-1;poly([[a-2.4,0,t],[a-.6,0,t+6.5-Math.abs(i-2.5)*.6],[a+2.4,0,t]],L.dark,OL,1.1);}}
     if(k==='aurelstag'){c.fillStyle='rgba(255,255,255,.6)';for(const [a,b] of [[-9,2],[-4,-2],[-12,-1]]){const o=pt(a,b,topAt(a)-1.5);c.beginPath();c.arc(o.x,o.y,1.4,0,7);c.fill();}}});
 
@@ -111,7 +130,7 @@ function drawMount3d(p,k,O){const L=(O&&O.L)||MOUNT_LOOK[k],R=M3_RIG[k];if(!L||!
     limb([[sa+1,nearB*8.8,top-4],[sa+1.5,nearB*9.2,top-15]],1,'#3a2a1a');const st=pt(sa+1.5,nearB*9.2,top-16.5);c.strokeStyle=L.trim;c.lineWidth=1.4;c.beginPath();c.arc(st.x,st.y,1.8,0,7);c.stroke();});
 
   // ---- neck and head ----
-  const H=m3Head(k,L,R,up,mv,ph,ph0,pt,sideD);
+  const H=m3Head(k,L,R,up-((O&&O.drop)||0),mv,ph,ph0,pt,sideD); // (v2.3.453) drop: a boss carries its head low, like a hunter
   const headD=pt(H.head[0],0,H.head[2]).d,front=headD>6;
   const drawHeadBack=()=>{H.back(c,group,limb,poly,OL);};
   const drawHeadFront=()=>{group(H.balls);H.face(c,OL,headD);};
