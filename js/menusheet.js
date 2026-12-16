@@ -9,14 +9,14 @@
    Loaded last, after every file that adds a menu button (Today, Ranks, Friends, Ride, Photo, Room, Admin). */
 const MS_TH=()=>typeof LANG!=='undefined'&&LANG==='th';
 const MS_GROUPS=[
-  {k:'char',en:'Character',th:'ตัวละคร',ids:['status','skills','equip','items']},
+  {k:'char',en:'Character',th:'ตัวละคร',ids:['status','skills','equip','items','mPet']},
   {k:'adv',en:'Adventure',th:'ผจญภัย',ids:['mToday','quests','worldmap','mRanks']},
   // (v2.3.291) Ride too: the round Ride button is always on screen
   // (v2.3.290) Emotes moved beside 💬 and Full screen to a card when you join (js/phonequick.js): Photo joins this
   // group, so every group is one row of four
   {k:'soc',en:'Friends & chat',th:'เพื่อนและแชท',ids:['mFriends','guild','mRoom','mShot','emote']},
   {k:'more',en:'More',th:'อื่น ๆ',ids:['mAch','mRide','mSound','settings','adminBtn','mExit','mFull']}];
-const MS_ICON={status:'📊',skills:'✨',equip:'🛡️',items:'🎒',mToday:'☀️',quests:'📜',worldmap:'🗺️',mRanks:'🏆',mFriends:'👥',guild:'🏰',mRoom:'💬',
+const MS_ICON={mPet:'🐾',status:'📊',skills:'✨',equip:'🛡️',items:'🎒',mToday:'☀️',quests:'📜',worldmap:'🗺️',mRanks:'🏆',mFriends:'👥',guild:'🏰',mRoom:'💬',
   emote:'😊',mAch:'🏅',mRide:'🐾',mShot:'📷',mSound:'🔊',mFull:'⛶',settings:'⚙️',adminBtn:'🛠️',mExit:'🚪'};
 // (v2.3.295, user request) Achievements & titles: a menu button instead of a button in the Stats window
 (()=>{const m=document.getElementById('menu');if(!m||document.getElementById('mAch')||typeof ACH==='undefined')return;const th=typeof LANG!=='undefined'&&LANG==='th';

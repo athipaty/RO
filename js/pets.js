@@ -59,7 +59,10 @@ function petStep(w,ox,oy,face,dt,moving){
   const tx=ox-face*30,ty=oy+16,d=Math.hypot(tx-w.x,ty-w.y);
   if(d>420){w.x=tx;w.y=ty;w.moving=false;return;}
   if(d>18){const sp=Math.min(d*3.2,Math.max(150,d*2.4))*dt;w.x+=(tx-w.x)/d*Math.min(sp,d);w.y+=(ty-w.y)/d*Math.min(sp,d);w.moving=true;w.face=tx>w.x?1:-1;}
-  else{w.moving=false;if(!moving&&Math.random()<dt*.15)w.face=-w.face;}}
+  // (v2.3.471, user: "the pet is not turning toward me") at rest it looks at you; only now and then does it glance away
+  else{w.moving=false;const look=Math.abs(ox-w.x)>4?(ox>w.x?1:-1):w.face;
+    if(w.glance&&now<w.glance)return;w.glance=0;
+    if(!moving&&Math.random()<dt*.04){w.face=-look;w.glance=now+.8+Math.random()*.6;}else w.face=look;}}
 function petBody(k,name,owner){const d=MOBS[k];return {x:0,y:0,face:1,ph:Math.random()*6,moving:false,hitF:-9,heart:0,name,owner,k,
   d:{...d,size:Math.max(8,Math.round(d.size*.7)),boss:false},ail:null};}
 const _netTickPet=netTick;
@@ -89,7 +92,7 @@ function drawPet(w){drawMob(w);const s=w.d.size,hop=w.moving?Math.abs(Math.sin(n
 /* ---- clicking my pet opens its window ---- */
 document.addEventListener('pointerdown',ev=>{if(ev.target!==cv||!PETW.me||!P||!running)return;
   if(ev.pointerType==='touch'&&!ev.__joyTap)return; // the joystick decides first; its tap comes back as __joyTap
-  const sc=screenAt(ev),w=PETW.me,p=proj(w.x,w.y);if(Math.hypot(p.x-sc.x,p.y-w.d.size-sc.y)>w.d.size+12)return;
+  const sc=screenAt(ev),w=PETW.me,p=proj(w.x,w.y);if(Math.hypot(p.x-sc.x,p.y-w.d.size-sc.y)>w.d.size+28)return; // (v2.3.471) a bigger spot: a hopping pet is hard to hit with a thumb
   ev.stopImmediatePropagation();sfx('click');openPanel('pet');},true);
 
 /* ---- the pet window ---- */
