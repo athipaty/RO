@@ -127,3 +127,5 @@ if(typeof TH_PAT!=='undefined')TH_PAT.unshift([/^Equipment with (.+)$/,'อุ�
 // (v2.3.167) Thai for the newer ability chips and the map-set piece types (the Thai buildings test found them)
 if(typeof TH!=='undefined')Object.assign(TH,{'Move speed %':'ความเร็วเคลื่อนที่ %','Ailment resist %':'ต้านสถานะผิดปกติ %','Fire damage taken −%':'ความเสียหายไฟที่ได้รับ −%',
   'EXP %':'EXP %','Gold %':'โกลด์ %','· Head':'· หัว','· Shoes':'· รองเท้า','· Accessory':'· เครื่องประดับ','Head':'หัว','Accessory':'เครื่องประดับ'});
+// (v2.3.464) a stat-only line such as "LUK +3 · FLEE +8 · Lv 15+" (its "Dropped by" sentence taken out) reads the level in Thai
+if(typeof TH_PAT!=='undefined')TH_PAT.unshift([/^((?:[A-Z]{2,4} [+−-]?\d+%? · )+)Lv (\d+)\+$/,'$1เลเวล $2+']);

@@ -73,7 +73,7 @@ function awPityHtml(){const n=Math.min(AW_PITY,P.awPity||0),due=n>=AW_PITY;
 function awOddsHtml(x){const e=x.e,pool=awPool(e),n=pool.length,can=awCan(e),cur=e.aw;
   let h=`<div class="awodds"><div class="awoh">${icon({id:e.id})}<div class="grow"><div class="nm">${esc(itemName(e))}</div>`+
     `<div class="ds">Now: ${cur?`<span style="color:${AW_Q[cur.q||0].col}">${esc(awText(cur))}</span>`:'not awakened'}</div></div></div>`;
-  h+=`<div class="awgo"><div class="cms">${awCostChips(e)}</div><button class="btn" data-act="awaken" data-arg="${e.uid}" ${can?'':'disabled'}>${cur?'Re-awaken':'Awaken'}</button></div>`;
+  h+=`<div class="awgo"><div class="cms">${awCostChips(e)}</div><button class="btn awbtn" data-act="awaken" data-arg="${e.uid}" ${can?'':'disabled'}>${cur?'Re-awaken':'Awaken'}</button></div>`;
   if(!can)h+=`<div class="ds awneed">You need ${esc(awCostText(e))}.</div>`;
   h+=`<div class="ds awlbl">Each try picks one of ${n} lines (${Math.round(100/n)}% each), then how strong it is:</div>`+awQualHtml();
   h+=`<div class="awtbl"><div class="awtr awth"><span>Line</span><span style="color:${AW_Q[0].col}">Faint</span><span style="color:${AW_Q[1].col}">Bright</span><span style="color:${AW_Q[2].col}">Radiant</span></div>`+
@@ -98,12 +98,15 @@ let SELA_TABS=[]; // v1.38.3 fusing moved to the Sigil Forge (Sigilwright Dorn);
         `<div class="awrow"><span class="muted">New</span><b style="color:${AW_Q[pd.roll.q].col}">${esc(awText(pd.roll))}</b></div>`+(pd.pity?`<div class="ds awpitygot">Bad-luck reward: Bright or better, as promised.</div>`:'')+
         `<div class="tbtns"><button class="btn small" data-act="awkeep" data-arg="new">Keep the new one</button><button class="btn small ghost" data-act="awkeep" data-arg="old">Keep ${pd.old?'the old one':'it asleep'}</button></div></div>`;return h;}
     const list=awList();if(!list.length)return h+`<div class="sub">You have no gear equipped. Put a piece on to awaken it.</div>`;
-    h+=`<div class="sub">${fmt(P.gold)} gold · lines: Faint, Bright, Radiant (rare, the top value)</div>`;h+=`<div class="ds">Only the gear you are wearing is shown. Put a piece on to awaken it.</div>`;
+    h+=`<div class="sub">${fmt(P.gold)} gold · lines: Faint, Bright, Radiant (rare, the top value)</div>`;h+=`<div class="ds">Only the gear you are wearing is shown. Tap a piece to see what it can become.</div>`;
     const pk=list.find(x=>String(x.e.uid)===String(AWK.peek));if(!pk)AWK.peek=null;
-    for(const {e,where} of list){const on=pk&&pk.e===e;h+=`<div class="row awpick${on?' on':''}">${icon({id:e.id})}<div class="grow"><div class="nm">${esc(itemName(e))}</div>`+
-      `<div class="ds">${where} · ${e.aw?`<span style="color:${AW_Q[e.aw.q||0].col}">${esc(awText(e.aw))}</span>`:'not awakened'}</div><div class="cms">${awCostChips(e)}</div></div>`+
-      `<button class="btn small${on?' on':''}" data-act="awpeek" data-arg="${e.uid}" aria-expanded="${!!on}">${e.aw?'Re-awaken':'Awaken'}</button></div>`;
-      if(on)h+=awOddsHtml(pk);}
+    // (v2.3.464, user request: make it fit) your worn gear as tiles (picture, +refine, name, a coloured star once awakened);
+    // a tap opens it underneath: its line now, the cost, every line it can roll with the odds, and Awaken
+    let det='';h+=`<div class="awgrid">`;
+    for(const {e,where} of list){const on=pk&&pk.e===e,q=e.aw?AW_Q[e.aw.q||0]:null;
+      h+=`<button class="awtile${on?' on':''}" data-act="awpeek" data-arg="${e.uid}" aria-expanded="${!!on}" title="${esc(itemName(e))}">${e.r?`<b class="rf">+${e.r}</b>`:''}${q?`<b class="aws" style="background:${q.col}">★</b>`:''}<img src="${typeof itemIconURL==='function'?itemIconURL(e.id):''}" alt=""><span class="nm">${esc(itemName(e).replace(/^\+\d+\s+/,'').replace(/\s*\[\d+\]$/,''))}</span></button>`;
+      if(on)det=awOddsHtml(pk);}
+    h+=`</div>`+det;
     if(!pk)h+=`<div class="awodds awhint"><div class="nm">What can your gear become?</div><div class="ds">Tap Awaken on a piece to see every line it can roll and the odds, before you spend anything.</div>`+awQualHtml()+awPityHtml()+`<div class="ds">Radiant is always the top value for its line.</div></div>`;
     return h;}
   // fuse
@@ -119,7 +122,7 @@ let SELA_TABS=[]; // v1.38.3 fusing moved to the Sigil Forge (Sigilwright Dorn);
       `<div class="fpr"><span>Possible sigils</span><b>${fp.pool.length}</b></div>`+
       `<div class="fpmobs">${fp.pool.slice().sort((a,b)=>a.lv-b.lv).map(m=>`<figure><img src="${typeof mobPicURL==='function'?mobPicURL(m.id):''}" alt="" loading="lazy"><figcaption>${esc(m.name)}<br><span class="muted">Lv ${m.lv}</span></figcaption></figure>`).join('')}</div></div>`;}
   else h+=`<div class="sub">Add ${3-AWK.tray.length} more sigil${3-AWK.tray.length>1?'s':''}. Three of the same kind always give that kind back.</div>`;
-  h+=`<div class="tbtns"><button class="btn small" data-act="fusego" ${AWK.tray.length===3&&P.gold>=FUSE_GOLD?'':'disabled'}>Fuse (${fmt(FUSE_GOLD)} gold)</button></div>`+fusePityHtml();
+  h+=`<div class="tbtns"><button class="btn awbtn" data-act="fusego" ${AWK.tray.length===3&&P.gold>=FUSE_GOLD?'':'disabled'}>Fuse (${fmt(FUSE_GOLD)} gold)</button></div>`+fusePityHtml();
   h+=`<div class="sub">Radiant chance 12%, +8% for each Radiant sigil you put in. The result is near the level of the three; three of the same kind give that kind.</div>`;
   if(!loose.length)h+=`<p class="muted">No loose sigils in your bag. Monsters drop them now and then.</p>`;
   // v1.36.6: show only one kind (weapon, armor, accessory) and sort by level, name or how many you hold
@@ -128,11 +131,14 @@ let SELA_TABS=[]; // v1.38.3 fusing moved to the Sigil Forge (Sigilwright Dorn);
     `<div class="chips" role="group" aria-label="Sort"><span class="muted">Sort</span>`+[['lv','Level'],['name','Name'],['most','Most']].map(([k,l])=>`<button class="btn small ${AWK.fs===k?'on':''}" data-act="fusesort" data-arg="${k}">${l}</button>`).join('')+`</div></div>`;}
   const sigLv=id=>(sigMob(id)||{}).lv||0,shown=loose.filter(e=>AWK.fk==='all'||ITEMS[e.id].kind===AWK.fk)
     .sort(AWK.fs==='name'?(a,b)=>ITEMS[a.id].name.localeCompare(ITEMS[b.id].name):AWK.fs==='most'?(a,b)=>b.n-a.n||sigLv(b.id)-sigLv(a.id):(a,b)=>sigLv(b.id)-sigLv(a.id)||(ITEMS[b.id].radiant?1:0)-(ITEMS[a.id].radiant?1:0));
-  for(const e of shown){const it=ITEMS[e.id],left=e.n-trayCount(e.id);h+=`<div class="row">${icon({id:e.id})}<div class="grow"><div class="nm" style="color:${rarityCol(e.id)}">${esc(it.name)} <span class="muted">×${left}</span></div><div class="ds">${SIG_KN[it.kind]||it.kind} · Lv ${sigLv(e.id)} · ${esc(it.txt||(sigMob(e.id)?sigMob(e.id).sig.txt:''))}</div></div>`+
-    `<button class="btn small" data-act="fusein" data-arg="${e.id}" ${left>0&&AWK.tray.length<3?'':'disabled'}>Add</button></div>`;}
+  // (v2.3.464, user request: make it fit) loose sigils as tiles: tap one to put it in the tray
+  h+=`<div class="fzgrid">`;
+  for(const e of shown){const it=ITEMS[e.id],left=e.n-trayCount(e.id),ok=left>0&&AWK.tray.length<3,txt=it.txt||(sigMob(e.id)?sigMob(e.id).sig.txt:'');
+    h+=`<button class="fztile" data-act="fusein" data-arg="${e.id}" ${ok?'':'disabled'} title="${esc(it.name)}"><b class="cnt">×${left}</b>${icon({id:e.id})}<span class="nm" style="color:${paperCol(e.id)}">${esc(it.name.replace(/ Sigil$/,''))}</span><span class="lv">${SIG_KN[it.kind]||it.kind} · Lv ${sigLv(e.id)}</span><span class="tx">${esc(txt)}</span></button>`;}
+  h+=`</div>`;
   return h;};
   PANELS.gemcut=function(){return awPage.call(this,'sela');};PANELS.awaken=function(){return awPage.call(this,'awaken');};PANELS.fuse=function(){return awPage.call(this,'fuse');};}
-const SIG_KN={weapon:'Weapon',armor:'Armor',head:'Head',accessory:'Accessory'};
+const SIG_KN={weapon:'Weapon',armor:'Armor',head:'Head',accessory:'Accessory',shoes:'Shoes'};
 PANEL_ACTS.fusekind=k=>{AWK.fk=k;sfx('click');refreshPanel();};
 PANEL_ACTS.fusesort=k=>{AWK.fs=k;sfx('click');refreshPanel();};
 PANEL_ACTS.gemtab=k=>{AWK.tab=k;AWK.pending=null;sfx('click');refreshPanel();};
@@ -164,7 +170,7 @@ if(typeof TH!=='undefined')for(const [k,v] of [['Hall of Awakening','หอป�
   ['"Every blade has a voice it hasn\'t used yet. Step into the circle and I will wake it. If you don\'t like what it says, I\'ll put it back to sleep and you keep the old one." — Awakener Liora','"อาวุธทุกเล่มมีเสียงที่ยังไม่เคยเปล่ง ก้าวเข้ามาในวงเวท แล้วข้าจะปลุกมัน ถ้าเจ้าไม่ชอบสิ่งที่มันบอก ข้าจะให้มันหลับต่อและเจ้าเก็บของเดิมไว้" — ผู้ปลุกพลังลิโอรา']])if(!TH[k])TH[k]=v;
 if(typeof TH!=='undefined')for(const [k,v] of [['Sigilwright Dorn','ช่างซิกิลดอร์น'],['Sigil Forge','โรงหลอมซิกิล']])if(!TH[k])TH[k]=v;
 if(typeof TH!=='undefined'&&!TH['The Hall of Awakening and the Sigil Forge'])TH['The Hall of Awakening and the Sigil Forge']='หอปลุกพลังและโรงหลอมซิกิล';
-if(typeof TH!=='undefined')Object.assign(TH,{'You have no gear equipped. Put a piece on to awaken it.':'คุณยังไม่ได้สวมอุปกรณ์ สวมชิ้นที่ต้องการก่อนแล้วจึงปลุกพลัง','Only the gear you are wearing is shown. Put a piece on to awaken it.':'แสดงเฉพาะอุปกรณ์ที่สวมอยู่ สวมชิ้นที่ต้องการก่อนแล้วจึงปลุกพลัง'});
+if(typeof TH!=='undefined')Object.assign(TH,{'Now: not awakened':'ตอนนี้: ยังไม่ปลุกพลัง','Now:':'ตอนนี้:','Only the gear you are wearing is shown. Tap a piece to see what it can become.':'แสดงเฉพาะอุปกรณ์ที่สวมอยู่ แตะชิ้นเพื่อดูว่าปลุกพลังได้อะไรบ้าง','You have no gear equipped. Put a piece on to awaken it.':'คุณยังไม่ได้สวมอุปกรณ์ สวมชิ้นที่ต้องการก่อนแล้วจึงปลุกพลัง','Only the gear you are wearing is shown. Put a piece on to awaken it.':'แสดงเฉพาะอุปกรณ์ที่สวมอยู่ สวมชิ้นที่ต้องการก่อนแล้วจึงปลุกพลัง'});
 // (v2.3.46) Thai for the awakening odds
 if(typeof TH!=='undefined'){Object.assign(TH,{'What can your gear become?':'อุปกรณ์ของคุณจะกลายเป็นอะไรได้บ้าง?',
   'Tap Awaken on a piece to see every line it can roll and the odds, before you spend anything.':'แตะ ปลุกพลัง ที่อุปกรณ์เพื่อดูทุกค่าที่สุ่มได้และโอกาส ก่อนจ่ายอะไร',
@@ -182,3 +188,35 @@ if(typeof TH!=='undefined'){Object.assign(TH,{'Bad-luck reward ready: your next 
     [/^After (\d+) fusions in a row without a Radiant sigil, the next one is Radiant\.$/,'ถ้าหลอม $1 ครั้งติดกันไม่ได้ Radiant ครั้งต่อไปได้ Radiant แน่นอน']);}
 // (v2.3.58) Thai for the quality names shown alone in the odds card (the test buildingsth found them in English)
 if(typeof TH!=='undefined')Object.assign(TH,{'Faint':'จาง','Bright':'สว่าง','Radiant':'เรเดียนต์'});
+
+{const st=document.createElement('style');st.textContent=`
+#panel .awgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:6px 0 8px}
+#panel .awtile{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;padding:7px 2px 5px;margin:0;font:inherit;cursor:pointer;color:#3a2410;
+  background:radial-gradient(ellipse at 50% 35%,#fff6dc,#f1dfb2 55%,#dcc08a);border:2px solid #8a5a2a;border-radius:9px;box-shadow:inset 0 1px 0 #fffaf0,0 2px 0 #2a1708}
+#panel .awtile.on{box-shadow:inset 0 1px 0 #fffaf0,0 0 0 3px #ffd060,0 2px 0 #2a1708}
+#panel .awtile img{width:40px;height:40px}
+#panel .awtile .nm{font-size:10.5px;font-weight:800;line-height:1.45;padding-top:1px;text-align:center;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#panel .awtile .rf{position:absolute;top:3px;right:3px;padding:0 4px;border-radius:8px;background:#2f6a2a;color:#fff;font:800 10.5px/15px var(--ui);box-shadow:0 0 0 1.5px #f6e2b4}
+#panel .awtile .aws{position:absolute;top:3px;left:3px;width:17px;height:17px;border-radius:50%;color:#fff;font:900 10px/17px var(--ui);box-shadow:0 0 0 1.5px #f6e2b4}
+#panel .fzgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:6px 0 8px}
+#panel .fztile{position:relative;display:flex;flex-direction:column;align-items:center;gap:1px;padding:7px 3px 6px;margin:0;font:inherit;cursor:pointer;color:#3a2410;
+  background:radial-gradient(ellipse at 50% 35%,#fff6dc,#f1dfb2 55%,#dcc08a);border:2px solid #8a5a2a;border-radius:9px;box-shadow:inset 0 1px 0 #fffaf0,0 2px 0 #2a1708}
+#panel .fztile:disabled{opacity:.5;filter:grayscale(.5)}
+#panel .fztile .icon,#panel .fztile>span:first-of-type~*{max-width:100%}
+#panel .fztile .nm{font-size:11px;font-weight:800;line-height:1.45;padding-top:1px;text-align:center;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#panel .fztile .lv{font-size:9.5px;font-weight:700;color:#7a5a30;line-height:1.45}
+#panel .fztile .tx{font-size:9.5px;color:#4a3420;line-height:1.45;text-align:center;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#panel .fztile .cnt{position:absolute;top:3px;right:3px;z-index:2;padding:0 5px;border-radius:8px;background:#5a2a98;color:#fff;font:800 10.5px/15px var(--ui);box-shadow:0 0 0 1.5px #f6e2b4}
+#panel .fusetray .fuseslot{min-height:52px}
+#panel .tbtns:has(.awbtn){display:flex;justify-content:center}
+#panel .btn.awbtn{position:relative;overflow:hidden;padding:8px 22px;font-size:15px;font-weight:900;letter-spacing:.3px;color:#fff8e6;text-shadow:0 1px 2px #2a0a4a,0 0 8px #e0b0ff;
+  background:linear-gradient(180deg,#b07af0,#7a3ad0 55%,#4a1a8a);border:2px solid #ffd76a;border-radius:12px;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 3px 0 #2a0a4a,0 0 14px rgba(190,120,255,.8);animation:awpulse 1.6s ease-in-out infinite}
+#panel .btn.awbtn::before{content:'';position:absolute;top:0;bottom:0;left:-60%;width:40%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.65),transparent);transform:skewX(-20deg);animation:awshine 2.4s ease-in-out infinite}
+#panel .btn.awbtn::after{content:'✦';position:absolute;top:0;right:5px;font-size:13px;color:#ffe9a0;animation:awtw 1.2s ease-in-out infinite}
+#panel .btn.awbtn:active{transform:translateY(2px);box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 1px 0 #2a0a4a,0 0 20px rgba(220,160,255,1)}
+#panel .btn.awbtn:disabled{animation:none;filter:grayscale(.7) brightness(.75);box-shadow:0 3px 0 #2a0a4a;border-color:#8a7a5a}
+#panel .btn.awbtn:disabled::before,#panel .btn.awbtn:disabled::after{display:none}
+@keyframes awpulse{50%{box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 3px 0 #2a0a4a,0 0 24px rgba(220,160,255,1),0 0 4px #ffd76a}}
+@keyframes awshine{0%,40%{left:-60%}80%,100%{left:130%}}
+@keyframes awtw{50%{opacity:.2;transform:scale(.6) rotate(45deg)}}`;document.head.appendChild(st);}

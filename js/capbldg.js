@@ -595,7 +595,7 @@ const cbStablesLights=b=>{const G=cbStbGeo(b);return tbLit([...G.stall.map(u=>[G
 /* ---------------- the Hall of Awakening (v1.37.4) ---------------- */
 // an open round temple on a stepped platform: white columns in a ring, a violet glass dome with gold ribs and a star;
 // inside, a rune circle turns on the floor, a column of light rises and a crystal floats and spins; violet braziers
-const cbAwGeo=b=>{const X0=b.x*TILE,Y0=b.y*TILE,X1=(b.x+b.w)*TILE,Y1=(b.y+b.h)*TILE;return{X0,Y0,X1,Y1,cx:(X0+X1)/2-6,cy:(Y0+Y1)/2-4,R:66,cr:52,ch:112,n:8,br:[{x:X0+18,y:Y1-12},{x:X1-30,y:Y1-12}]};};
+const cbAwGeo=b=>{const X0=b.x*TILE,Y0=b.y*TILE,X1=(b.x+b.w)*TILE,Y1=(b.y+b.h)*TILE;return{X0,Y0,X1,Y1,cx:(X0+X1)/2-6,cy:(Y0+Y1)/2-4,R:66,cr:52,ch:112,n:8,br:[{x:X0+18,y:Y1-12},{x:X1+12,y:Y1-12}]};};
 function cbAwCol(G,i,c){const a=i*Math.PI*2/G.n+Math.PI/8,x=G.cx+Math.cos(a)*G.cr,y=G.cy+Math.sin(a)*G.cr;
   cbCyl(x,y,5.5,12,G.ch,Math.sin(a+Math.PI/4)>0?'#f4efe4':'#ddd4c2',null,'#8a8070');cbCyl(x,y,7.5,G.ch-4,G.ch,'#e8c25a',null,'#8a6a1a');cbCyl(x,y,7.5,12,15,'#e2dac8',null,'#8a8070');}
 const cbAwFront=(G,i)=>Math.sin(i*Math.PI*2/G.n+Math.PI/8+Math.PI/4)>-.05;
