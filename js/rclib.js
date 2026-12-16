@@ -5,6 +5,10 @@
    stats, every material with have/need, and the gold. The lucky-forge note is said once at the top, not under every set.
    Forge → Map Sets (where you forge) keeps its full rows. */
 const RCL={open:null};
+// (v2.3.462, user request) the slot is a small sign in the tile's top-right corner instead of a word
+const RCL_SHOE='<path d="M7 3h5v9l7 3a2 2 0 0 1 1 2v2H4V3z"/><path d="M4 16h16"/>';
+function rclSlotBadge(type,label){const p=type==='shoes'?RCL_SHOE:(typeof TAB_ICON!=='undefined'&&TAB_ICON[type]);
+  return p?`<span class="slb" title="${esc(label)}" aria-label="${esc(label)}"><svg viewBox="0 0 24 24" aria-hidden="true">${p}</svg></span>`:`<span class="sl">${esc(label)}</span>`;}
 PANEL_ACTS.rclopen=pid=>{RCL.open=RCL.open===pid?null:pid;sfx('click');refreshPanel();};
 function rclSetHtml(s){const worn=rcWorn(s.id),zn=[...new Set(s.zones.map(z=>(ZONES[z]&&ZONES[z].name||z).replace(/ B\d$/,'')))].join(', ');
   let h=`<div class="rcset" style="--rc:${s.mat[2]}"><div class="rchead"><b>${esc(s.mat[0].split(' ')[0])} ${rcT('set','ชุด')}</b><span>Lv ${s.lv}+ · ${esc(zn)}</span><i class="${worn?'on':''}">${worn}/3</i></div>`+
@@ -12,7 +16,7 @@ function rclSetHtml(s){const worn=rcWorn(s.id),zn=[...new Set(s.zones.map(z=>(ZO
   let detail='';
   for(const p of s.pieces){const pid=rcPid(s,p),pc=RC_PIECE[pid],[out,,mats,gold]=pc.r,it=ITEMS[out],on=RCL.open===pid,pct=Math.round(rcPieceReady(pid)*100);
     const slot=(FORGE_TYPES.find(t=>t[0]===it.type)||[0,it.type])[1];
-    h+=`<button class="rcpc${on?' on':''}" data-act="rclopen" data-arg="${pid}" aria-expanded="${on}"><img src="${typeof itemIconURL==='function'?itemIconURL(out):''}" alt=""><span class="nm">${esc(it.name)}</span><span class="sl">${esc(slot)}</span><span class="pb"><i style="width:${pct}%"></i></span></button>`;
+    h+=`<button class="rcpc${on?' on':''}" data-act="rclopen" data-arg="${pid}" aria-expanded="${on}"><img src="${typeof itemIconURL==='function'?itemIconURL(out):''}" alt="">${rclSlotBadge(it.type,slot)}<span class="nm">${esc(it.name)}</span><span class="pb"><i style="width:${pct}%"></i></span></button>`;
     if(on){const need=Object.entries(mats).map(([id,k])=>{const have=haveN(id),tip=ITEMS[id].name;return `<span class="cmi ${have>=k?'ok':''}" data-item="${id}" title="${esc(tip)}" aria-label="${esc(tip+': '+Math.min(have,k)+' of '+k)}" tabindex="0"><img src="${typeof itemIconURL==='function'?itemIconURL(id):''}" alt=""><b>${Math.min(have,k)}/${k}</b></span>`;}).join('')+`<span class="cm ${P.gold>=gold?'ok':''}">${fmt(gold)} gold</span>`;
       const stats=(typeof itemDesc==='function'?itemDesc({id:out,s:[null]}):'').split(' · '+rcT('Set','ชุด')+' (')[0];
       detail=`<div class="rcdet"><div class="nm">${esc(it.name)} <span class="muted">· ${esc(slot)}</span></div><div class="ds">${esc(stats)}</div><div class="cms">${need}</div></div>`;}}
@@ -34,6 +38,7 @@ function rclSetHtml(s){const worn=rcWorn(s.id),zn=[...new Set(s.zones.map(z=>(ZO
 #panel .rcpc.on{box-shadow:inset 0 1px 0 #fffaf0,0 0 0 3px #ffd060,0 2px 0 #2a1708}
 #panel .rcpc img{width:40px;height:40px}
 #panel .rcpc .nm{font-size:11px;font-weight:800;line-height:1.15;text-align:center;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#panel .rcpc{position:relative}#panel .rcpc .slb{position:absolute;top:4px;right:4px;width:22px;height:22px;border-radius:50%;background:#5a3412;box-shadow:0 0 0 1.5px #f6e2b4;display:flex;align-items:center;justify-content:center}#panel .rcpc .slb svg{width:14px;height:14px;fill:none;stroke:#ffe9a8;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 #panel .rcpc .sl{font-size:10px;color:#7a5428;font-weight:700}
 #panel .rcpc .pb{width:80%;height:4px;border-radius:2px;background:rgba(90,52,18,.2);overflow:hidden}#panel .rcpc .pb i{display:block;height:100%;background:#2f8a3a}
 #panel .rcdet{margin-top:6px;padding:7px 8px;border-radius:8px;background:rgba(255,255,255,.06)}
