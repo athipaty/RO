@@ -190,6 +190,7 @@ const B3_BUILD={
    gore   Elder Antlerking: rears up on its hind legs, then drives its antlers down into you; the ground cracks
    breath Cinder Wyrm: rears its head back, then snaps forward with a burst of fire from its jaws
    The blow lands when the move strikes; the game's own timing is unchanged (this only draws it). */
+const B3_HITCOL={hornback:'#e8dcc0',woolhorn:'#ffe08a',hrimfang:'#bff4ff'};
 const B3_ATK={hopperchief:'leap',lupealpha:'bite',antlerking:'gore',cinderwyrm:'breath'},B3_ATK_DUR=.72,B3_HIT={leap:.46,bite:.3,gore:.5,breath:.36};
 function b3AtkPose(m,x,y){const kind=B3_ATK[m.d.id],a=m._b3atk!=null?now-m._b3atk:9,u=a/B3_ATK_DUR;if(!kind||u<0||u>=1)return null;
   // which way it strikes on screen: at the one it hits (you, mostly), else the way it faces
@@ -205,7 +206,7 @@ function b3AtkPose(m,x,y){const kind=B3_ATK[m.d.id],a=m._b3atk!=null?now-m._b3at
     tx=dx*(go*26-back*14);ty=dy*(go*26-back*14);rot=dx*(go*.1-back*.16);if(u>=.3&&!(m._b3fire>m._b3atk))m._b3fire=now;}
   // the moment it strikes: dust, a ring, a little shake
   if(u>=B3_HIT[kind]&&!(m._b3hit>=m._b3atk)){m._b3hit=now;try{const k=B3_K(m.d),hx=kind==='leap'?m.x:m.x+(tg?((tg.x-m.x)*.6):0),hy=kind==='leap'?m.y:m.y+(tg?((tg.y-m.y)*.6):0);
-    const col={leap:'#d8c098',bite:'#ffffff',gore:'#c8ffe0',breath:'#ffa040'}[kind];fx.push({k:'ring',x:hx,y:hy,r:kind==='leap'?60*k/1.4:34,col,t0:now,dur:.4});
+    const col=B3_HITCOL[m.d.id]||{leap:'#d8c098',bite:'#ffffff',gore:'#c8ffe0',breath:'#ffa040'}[kind];fx.push({k:'ring',x:hx,y:hy,r:kind==='leap'?60*k/1.4:34,col,t0:now,dur:.4});
     for(let i=0;i<(kind==='leap'?3:1);i++)fx.push({k:'spark',x:hx+rnd(-10,10),y:hy-rnd(0,14),t0:now,dur:.25,r:rnd(0,6)});
     if(typeof shakeUntil!=='undefined')shakeUntil=Math.max(shakeUntil,now+(kind==='leap'||kind==='gore'?.18:.1));}catch(er){}}
   return {tx,ty,rot,sxk,syk,pivot,kind,u};}
@@ -248,3 +249,84 @@ addEventListener('load',()=>{try{const _d=drawMob;drawMob=function(m){if(m&&m.d&
 // they take over the bosses' looks once every other look file has loaded (lighting wrappers leave them alone: _mr)
 addEventListener('load',()=>{try{if(typeof MOB_LOOKS==='undefined')return;
   for(const id in BOSS3D){const old=MOB_LOOKS[id];const fn=function(m,o){if(window.B3_OFF||!m||!m.d||!drawBoss3d(m,o))return old&&old.apply(this,arguments);};fn._mr=1;fn._b3=1;MOB_LOOKS[id]=fn;}}catch(e){}});
+
+/* ================= the second batch (v2.3.456, user request: "go next boss") =================
+     Old Hornback   the Aurel Stag's body made a ram: a heavy grey-white fleece, short dark legs, great curled horns
+                    (one broken), a scarred face and steaming breath
+     Old Woolhorn   the same ram's build in a thick golden fleece that glimmers, golden curled horns, a wool fog round it
+     Hrimfang       the Emberdrake's body as a glacier wyrm: pale blue hide with glowing frost cracks, ice crystals down
+                    its back, frosted wings, a jaw full of cold light and a breath of frost
+   All original artwork, drawn in code. */
+// the ram's head on the stag's neck: a short fleeced neck, a long dark face, droopy ears; the horns are drawn by b3RamHorns
+function b3RamHead(F){return (H,{pt,L,up,sideD,mv,ph})=>{const nod=mv?Math.sin(ph*2)*1.1:Math.sin(now*1.5)*.4,hu=up+10+nod;
+  H.neck=[15,up+7];H.head=[22,0,hu];H.mouth=[28,0,hu-3];
+  H.balls=[[12.5,0,up+6.5,7.6],[16.5,0,up+9,6.6],[21.5,0,hu,5.6,F.face,F.faceDk,F.faceLt],[25.5,0,hu-1.8,4.6,F.face,F.faceDk,F.faceLt],[28.6,0,hu-3,3.4,F.face,F.faceDk,F.faceLt]];
+  H.back=(c,group,limb,poly,OL)=>{for(const b of [-1,1])poly([[20.5,b*4,hu+1.5],[18.5,b*9,hu-1.5],[20.5,b*8.4,hu-3],[22,b*4.6,hu-.5]],sideD(b)<0?F.faceDk:F.face,OL,1.1);};
+  H.face=(c,OL,hd)=>{for(const b of [3.4,-3.4]){const o=pt(24.6,b,hu+1.2);if(o.d<hd-.8)continue;c.fillStyle=L.eye;c.beginPath();c.ellipse(o.x,o.y,1.8,1.4,0,0,7);c.fill();c.fillStyle='#120c06';c.fillRect(o.x-1.3,o.y-.35,2.6,.7);}
+    for(const b of [1,-1]){const n=pt(30.6,b*1.2,hu-3.2);if(n.d<hd-1.5)continue;c.fillStyle='#120c06';c.beginPath();c.ellipse(n.x,n.y,.8,.5,0,0,7);c.fill();}};};}
+// great curled horns: from the brow they sweep back over the ear, round and down, and curl forward under the eye
+function b3RamHorns({add,pt,c,H,headD,front,sideD,OL},F){const hu=H.head[2],hd=front?headD:pt(H.neck[0],0,H.neck[1]).d;
+  for(const b of [-1,1]){const near=sideD(b)>0;add(hd+(near?.012:-.012),()=>{const ch=[];const n=14;for(let i=0;i<=n;i++){const t=i/n,th=Math.PI*.38+t*Math.PI*1.75,R=6.4-t*3.6;
+      if(F.broken&&b<0&&t>.62)break;ch.push(pt(18.6+R*Math.cos(th),b*(3.4+t*4.4),hu+.8+R*Math.sin(th)));}
+    for(const pass of [0,1])for(let i=0;i<ch.length-1;i++){const w=(4.8-3*i/n);c.strokeStyle=pass?F.horn:OL;c.lineWidth=pass?w:w+2;c.beginPath();c.moveTo(ch[i].x,ch[i].y);c.lineTo(ch[i+1].x,ch[i+1].y);c.stroke();}
+    c.strokeStyle=F.hornDk;c.lineWidth=.8;for(let i=1;i<ch.length-1;i+=1){const q=ch[i],p=ch[i-1],dx=q.x-p.x,dy=q.y-p.y,l=Math.hypot(dx,dy)||1,w=(4.8-3*i/n)*.42;c.beginPath();c.moveTo(q.x-dy/l*w,q.y+dx/l*w);c.lineTo(q.x+dy/l*w,q.y-dx/l*w);c.stroke();}
+    if(F.broken&&b<0){const e=ch[ch.length-1];c.fillStyle='#f4ecd8';c.beginPath();c.arc(e.x,e.y,1.6,0,7);c.fill();}
+    if(F.glint){const e=ch[Math.min(ch.length-1,5)];B3.glow(c,e,4,F.glint,.5+Math.sin(now*3+b)*.3);}});}}
+// a thick fleece of curls over the back, the sides and the neck, back to front, each curl lit from above
+function b3Fleece({add,pt,c,up,R,OL,sideD},F){const bodyD=pt(0,0,up).d;add(bodyD+.02,()=>{const list=[];const sp=R.spine,rad=a=>{let i=0;while(i<sp.length-2&&sp[i+1][0]<a)i++;const s0=sp[i],s1=sp[i+1],t=Math.max(0,Math.min(1,(a-s0[0])/(s1[0]-s0[0])));return [s0[1]+(s1[1]-s0[1])*t,s0[2]+(s1[2]-s0[2])*t];};
+    for(let i=0;i<7;i++)for(let j=-3;j<=3;j++){const a=sp[0][0]+1+i*(sp[sp.length-1][0]-sp[0][0]-1)/6+(j%2?1.4:0),[r,dz]=rad(a),ph=j*.5;const q=[a,Math.sin(ph)*r*.92,up+dz+Math.cos(ph)*r*.92];
+      if(sideD(Math.sign(q[1])||1)<0&&Math.abs(j)>=2)continue;list.push({q,o:pt(...q),r:3.6+((i*7+j*3)%3)*.4});}
+    list.sort((A,B)=>A.o.d-B.o.d);c.fillStyle=OL;c.beginPath();for(const w of list){c.moveTo(w.o.x+w.r+.9,w.o.y);c.arc(w.o.x,w.o.y,w.r+.9,0,7);}c.fill();
+    // one soft mass of fleece (lit from above), then a little curl drawn in each tuft, not a ball each (they read as grapes)
+    let t=1e9,bt=-1e9;for(const w of list){t=Math.min(t,w.o.y-w.r);bt=Math.max(bt,w.o.y+w.r);}const g=c.createLinearGradient(0,t,0,bt);g.addColorStop(0,F.fleeceLt);g.addColorStop(.45,F.fleece);g.addColorStop(1,F.fleeceDk);
+    c.fillStyle=g;c.beginPath();for(const w of list){c.moveTo(w.o.x+w.r,w.o.y);c.arc(w.o.x,w.o.y,w.r,0,7);}c.fill();
+    c.strokeStyle=F.fleeceDk;c.lineWidth=.75;c.globalAlpha=B3.ga*.8;for(const w of list){const a0=((w.q[0]*1.7+w.q[1])%6.283);c.beginPath();c.arc(w.o.x+.3,w.o.y+.4,w.r*.45,a0,a0+3.8);c.stroke();}c.globalAlpha=B3.ga;});}
+const B3_RAM={hornback:{face:'#5a4e44',faceDk:'#3a322a',faceLt:'#7a6e62',horn:'#d8ccb0',hornDk:'#9a8c70',fleece:'#d4ccbc',fleeceDk:'#a89e8c',fleeceLt:'#f2eee4',broken:true},
+  woolhorn:{face:'#4a3a2a',faceDk:'#2e2418',faceLt:'#6a5440',horn:'#e8c060',hornDk:'#a8801e',fleece:'#f0c040',fleeceDk:'#c08e1a',fleeceLt:'#fff0a8',glint:'rgba(255,236,140,.9)'}};
+Object.assign(BOSS3D,{
+  hornback:{rig:'aurelstag',L:{body:'#c8c0b0',dark:'#8a8272',light:'#ece6da',belly:'#b0a898',mane:'#a89e8c',eye:'#ffcc40',horn:'#d8ccb0'},OL:'#2a241c',
+    deco:(A)=>{const F=B3_RAM.hornback,{add,pt,c,H,headD}=A,hu=H.head[2];b3Fleece(A,F);b3RamHorns(A,F);
+      // old scars across the face
+      add(headD+.2,()=>{for(const [a0,b0,h0,a1,b1,h1] of [[23,2.6,hu+3.4,26.4,4,hu-.8],[24.5,-1,hu+3,27,-3.6,hu]]){const p0=pt(a0,b0,h0),p1=pt(a1,b1,h1);if(p0.d<headD-1)continue;c.strokeStyle='#c8a890';c.lineWidth=1;c.beginPath();c.moveTo(p0.x,p0.y);c.lineTo(p1.x,p1.y);c.stroke();}});}},
+  woolhorn:{rig:'aurelstag',L:{body:'#e0b030',dark:'#a8781a',light:'#ffe080',belly:'#c89a28',mane:'#c08e1a',eye:'#ff5020',horn:'#e8c060'},OL:'#2a1c08',
+    deco:(A)=>{const F=B3_RAM.woolhorn,{add,pt,c,up,topAt}=A;b3Fleece(A,F);b3RamHorns(A,F);
+      // golden glints wander over the fleece
+      add(pt(0,0,up).d+.025,()=>{for(let i=0;i<5;i++){const t=(now*.3+i/5)%1,a=-12+i*5.5,o=pt(a,Math.sin(i*2.1)*5,topAt(a)+.5);B3.glow(c,o,3.6,'rgba(255,246,190,.95)',Math.sin(t*Math.PI));}});}},
+  hrimfang:{rig:'emberdrake',L:{body:'#5a8cb0',dark:'#2e5474',light:'#a8d4ee',belly:'#d8f4ff',mane:'#1e3a52',eye:'#d8ffff',horn:'#e8f6ff'},OL:'#0e2232',
+    deco:(A)=>{const {add,pt,c,up,H,headD,topAt,R,nearB}=A;b3IceJaw(A);
+      // glowing frost cracks over the back and down the near flank
+      add(pt(0,0,up).d+.03,()=>{const pulse=.65+Math.sin(now*2.4)*.25;c.lineCap='round';
+        for(const sp of R.spine.slice(0,4)){const a=sp[0],r=sp[1],h=up+sp[2];const v=[[a-2.5,nearB*r*.25,h+r*.85],[a-.6,nearB*r*.55,h+r*.5],[a+1.2,nearB*r*.72,h+r*.1],[a-.2,nearB*r*.82,h-r*.35]].map(q=>pt(...q));
+          c.beginPath();v.forEach((q,i)=>i?c.lineTo(q.x,q.y):c.moveTo(q.x,q.y));c.strokeStyle=`rgba(160,240,255,${.25*pulse})`;c.lineWidth=3.2;c.stroke();c.strokeStyle=`rgba(220,255,255,${.75+pulse*.25})`;c.lineWidth=1.1;c.stroke();}});
+      // ice crystals standing up along the spine
+      add(pt(0,0,up).d+.04,()=>{for(let i=0;i<7;i++){const a=-17+i*4.6,t=topAt(a)-1,l=5+Math.sin(i*1.7)*1.5+(i>1&&i<5?2.5:0);const q=[[a-1.8,0,t],[a-.6,0,t+l],[a+1.8,0,t]].map(v=>pt(...v));
+        c.beginPath();q.forEach((v,j)=>j?c.lineTo(v.x,v.y):c.moveTo(v.x,v.y));c.closePath();c.fillStyle='#c8f0ff';c.fill();c.strokeStyle='#0e2232';c.lineWidth=1;c.stroke();
+        c.strokeStyle='rgba(255,255,255,.85)';c.lineWidth=.7;c.beginPath();c.moveTo((q[0].x+q[1].x)/2,(q[0].y+q[1].y)/2);c.lineTo(q[1].x,q[1].y);c.stroke();}});
+      // snow drifting off its back
+      add(pt(0,0,up).d+40,()=>{for(let i=0;i<7;i++){const t=(now*.4+i/7)%1,a=-16+i*4.6,o=pt(a,Math.sin(i*1.7)*6,topAt(a)+2+t*26);c.globalAlpha=B3.ga*(Math.sin(t*Math.PI)*.9);c.fillStyle='#ffffff';c.beginPath();c.arc(o.x+Math.sin(now*1.5+i)*2.5,o.y,1.1,0,7);c.fill();}c.globalAlpha=B3.ga;});
+      // the eyes burn cold
+      add(headD+.2,()=>{for(const b of [3.6,-3.6]){const o=pt(28,b,H.head[2]+2);if(o.d>=headD-.8)B3.glow(c,o,5,'rgba(170,250,255,.85)');}});}}});
+const b3IceJaw=A=>b3Jaw(A,{x0:29,x1:37.5,u:3,mouth:'#bff4ff',glow:'rgba(180,250,255,.9)',col:'#2e5474',idle:2.3,wide:3.5,teeth:4,tl:1.8,
+  extra:cm=>{const fa=cm&&cm._b3fire?now-cm._b3fire:9;return Math.max(Math.max(0,Math.sin(now*1.1))**3*1.5,fa<.55?4*(1-fa/.55):0);}});
+Object.assign(B3_MENACE,{
+  hornback:{aura:'rgba(70,60,40,',eyes:[[24.6,3.4,1.2]],mouth:[28.5,-4],fang:2,
+    extra:({add,pt,c,H,headD})=>{const hu=H.head[2];add(headD+.3,()=>{for(let i=0;i<3;i++){const t=(now*.7+i/3)%1,o=pt(31+t*8,Math.sin(i*2)*1.6,hu-3+t*5);c.globalAlpha=B3.ga*((1-t)*.4);c.fillStyle='#eef2f6';c.beginPath();c.arc(o.x,o.y,1.2+t*3,0,7);c.fill();}c.globalAlpha=B3.ga;});}},
+  woolhorn:{aura:'rgba(150,110,20,',eyes:[[24.6,3.4,1.2]],mouth:[28.5,-4],fang:2,
+    extra:({add,pt,c,up})=>{add(-9e3,()=>{for(let i=0;i<6;i++){const a=i/6*6.283+now*.25,o=pt(Math.cos(a)*26,Math.sin(a)*14,4+Math.sin(now+i)*2);B3.glow(c,o,11,'rgba(255,240,200,.55)',.6);}});}},
+  hrimfang:{aura:'rgba(40,120,180,',eyes:[[28,3.6,2]],mouth:[33.5,-3.2],fang:2.8,spikes:null,
+    extra:({add,pt,c,H,headD,OL})=>{const hu=H.head[2];
+      // swept-back horns of ice
+      add(headD-.1,()=>{for(const b of [-1,1]){const ch=[[24,b*3.4,hu+4.5],[19,b*6,hu+9],[13,b*7.5,hu+11],[8,b*6.5,hu+10.5]].map(q=>pt(...q));
+        for(const [w,col] of [[5.5,OL],[3.6,'#a8dcf4'],[1.2,'#ffffff']]){c.strokeStyle=col;c.lineWidth=w;c.beginPath();ch.forEach((q,i)=>i?c.lineTo(q.x,q.y):c.moveTo(q.x,q.y));c.stroke();}}});
+      // frost breath: a cold mist at the jaws, a long white blast as it breathes
+      add(headD+.3,()=>{const fa=B3.cur&&B3.cur._b3fire?now-B3.cur._b3fire:9,burst=Math.max(Math.max(0,Math.sin(now*1.1))**3,fa<.55?1-fa/.55:0),lick=.25+burst*.75;const m=pt(38,0,hu-4.5);
+        for(let i=0;i<9;i++){const t=(now*2+i/9)%1,len=6+burst*(fa<.55?62:22),o=pt(38.5+t*len,Math.sin(i*2.1+now*5)*t*3*lick,hu-4.5+t*2*lick);
+          c.globalAlpha=B3.ga*((1-t)*.8*lick);c.fillStyle=t<.3?'#ffffff':t<.6?'#c8f4ff':'#7ad0f0';c.beginPath();c.arc(o.x,o.y,(1.2+t*3.4)*(.6+lick*.6),0,7);c.fill();}
+        c.globalAlpha=B3.ga;B3.glow(c,m,6+burst*6,'rgba(180,240,255,.7)',.5+burst*.5);});}}});
+Object.assign(B3_TOP,{hornback:40,woolhorn:41,hrimfang:56});
+const B3_RAMR={up:21,stride:9,lift:5,spine:[[-13,10,0],[-6,11.6,0],[0,12,.3],[6,11.4,.8],[11,9.6,1.2]],hips:[-9.5,8.5],hw:5.4,thigh:[6.8,6],shin:3.4};
+Object.assign(B3_BUILD,{
+  hornback:{headMod:b3RamHead(B3_RAM.hornback),legs:['#4a4038','#2e2620'],noTrail:true,R:B3_RAMR},
+  woolhorn:{headMod:b3RamHead(B3_RAM.woolhorn),legs:['#3e3020','#241a10'],noTrail:true,R:B3_RAMR},
+  hrimfang:{wings:true,drop:5,noTrail:true,tailHi:'rgba(200,245,255,.55)',wingCol:['#2a5070','#3e6e94','#5a9cc4','#a8e0f8'],R:B3_BUILD.cinderwyrm.R}});
+Object.assign(B3_ATK,{hornback:'gore',woolhorn:'gore',hrimfang:'breath'});
