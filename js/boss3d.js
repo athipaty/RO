@@ -62,7 +62,7 @@ const BOSS3D={
       // a few spirit motes drift up around it
       add(pt(0,0,up).d+40,()=>{for(let i=0;i<5;i++){const t=(now*.35+i/5)%1,o=pt(-14+i*7,Math.sin(i*2.3)*9,up+6+t*34);c.globalAlpha=B3.ga*(Math.sin(t*Math.PI)*.8);c.fillStyle='#b8ffd8';c.beginPath();c.arc(o.x,o.y,1.2,0,7);c.fill();}c.globalAlpha=B3.ga;});}},
   cinderwyrm:{rig:'emberdrake',L:{body:'#4a1c16',dark:'#2a0c08',light:'#8a3a26',belly:'#ff9a3a',mane:'#1a0806',eye:'#ffd040',horn:'#1e1410'},OL:'#160604',
-    deco:({add,pt,c,up,H,headD,topAt,R,nearB})=>{
+    deco:(A)=>{const {add,pt,c,up,H,headD,topAt,R,nearB}=A;
       // glowing lava veins over the back and down the near flank
       add(pt(0,0,up).d+.03,()=>{c.save();const pulse=.65+Math.sin(now*3)*.25;c.lineCap='round';
         const nb=nearB;for(const sp of R.spine.slice(0,4)){const a=sp[0],r=sp[1],h=up+sp[2];
@@ -74,6 +74,7 @@ const BOSS3D={
       add(pt(0,0,up).d+40,()=>{for(let i=0;i<7;i++){const t=(now*.5+i/7)%1,a=-16+i*4.6,o=pt(a,Math.sin(i*1.7)*6,topAt(a)+2+t*30);
           c.globalAlpha=B3.ga*(Math.sin(t*Math.PI)*.9);c.fillStyle=i%2?'#ffb040':'#ff6a20';c.beginPath();c.arc(o.x+Math.sin(now*2+i)*2,o.y,1.3-t*.6,0,7);c.fill();}
         c.globalAlpha=B3.ga;});
+      b3WyrmJaw(A);
       // the eyes and the jaw glow
       add(headD+.2,()=>{for(const b of [3.6,-3.6]){const o=pt(28,b,H.head[2]+2);if(o.d>=headD-.8)B3.glow(c,o,5,'rgba(255,200,60,.8)');}
         B3.glow(c,pt(35,0,H.head[2]-3),6,'rgba(255,120,30,.5)',.6+Math.sin(now*4)*.3);});}}};
@@ -113,8 +114,8 @@ const B3_MENACE={
       add(headD-.1,()=>{for(const b of [-1,1]){const ch=[[24,b*3.4,hu+4.5],[19,b*6,hu+9],[13,b*7.5,hu+11],[8,b*6.5,hu+10.5]].map(q=>pt(...q));
         for(const [w,col] of [[5.5,OL],[3.6,'#3a2a20'],[1.2,'#6a5040']]){c.strokeStyle=col;c.lineWidth=w;c.beginPath();ch.forEach((q,i)=>i?c.lineTo(q.x,q.y):c.moveTo(q.x,q.y));c.stroke();}}});
       // fire licking from the jaws, now and then a short burst
-      add(headD+.3,()=>{const fa=B3.cur&&B3.cur._b3fire?now-B3.cur._b3fire:9,burst=Math.max(Math.max(0,Math.sin(now*1.1))**3,fa<.55?1-fa/.55:0),lick=.25+burst*.75;const m=pt(37,0,hu-2.5);
-        for(let i=0;i<9;i++){const t=(now*2.2+i/9)%1,len=6+burst*(fa<.55?62:22),o=pt(37+t*len,Math.sin(i*2.1+now*6)*t*3*lick,hu-2.5+t*2*lick);
+      add(headD+.3,()=>{const fa=B3.cur&&B3.cur._b3fire?now-B3.cur._b3fire:9,burst=Math.max(Math.max(0,Math.sin(now*1.1))**3,fa<.55?1-fa/.55:0),lick=.25+burst*.75;const m=pt(38,0,hu-4.5);
+        for(let i=0;i<9;i++){const t=(now*2.2+i/9)%1,len=6+burst*(fa<.55?62:22),o=pt(38.5+t*len,Math.sin(i*2.1+now*6)*t*3*lick,hu-4.5+t*2*lick);
           c.globalAlpha=B3.ga*((1-t)*.85*lick);c.fillStyle=t<.3?'#fff0a0':t<.6?'#ffa030':'#e0401a';c.beginPath();c.arc(o.x,o.y,(1.2+t*3.2)*(.6+lick*.6),0,7);c.fill();}
         c.globalAlpha=B3.ga;B3.glow(c,m,6+burst*6,'rgba(255,150,40,.7)',.5+burst*.5);});}}};
 
@@ -150,13 +151,23 @@ function b3WolfHead(H,{pt,L}){const hu=H.head[2];H.balls=H.balls.filter(b=>b[0]<
   const f0=H.face;H.face=(c,OL,hd)=>{for(const b of [3.6,-3.6]){const o=pt(27.5,b,hu+2);if(o.d<hd-.8)continue;c.fillStyle=L.eye;c.beginPath();c.arc(o.x,o.y,1.7,0,7);c.fill();}
     const n=pt(39.4,0,hu-2.4);c.fillStyle='#141418';c.beginPath();c.ellipse(n.x,n.y,1.9,1.4,0,0,7);c.fill();c.fillStyle='rgba(255,255,255,.4)';c.beginPath();c.arc(n.x-.5,n.y-.5,.5,0,7);c.fill();};}
 // the Alpha's lower jaw, hanging open in a snarl (wider as it bites), with a red mouth and rows of teeth
-function b3WolfJaw({add,pt,c,H,headD,OL,L}){const hu=H.head[2],cm=B3.cur,ba=cm&&cm._b3atk?now-cm._b3atk:9,bite=ba<B3_ATK_DUR?Math.sin(Math.min(1,ba/B3_ATK_DUR)*Math.PI):0,op=1.6+Math.sin(now*2.2)*.5+bite*4.5;
-  add(headD+.26,()=>{const hinge=pt(28,0,hu-3.2);if(hinge.d<headD-3)return;const up_=[[28,0,hu-3.4],[38,0,hu-4.4]].map(q=>pt(...q)),lo=[[28,0,hu-3.6],[36.5,0,hu-4.8-op]].map(q=>pt(...q));
-    c.fillStyle='#6a1010';c.beginPath();c.moveTo(up_[0].x,up_[0].y);c.lineTo(up_[1].x,up_[1].y);c.lineTo(lo[1].x,lo[1].y);c.lineTo(lo[0].x,lo[0].y);c.closePath();c.fill();
-    c.fillStyle='#f4eee0';c.strokeStyle=OL;c.lineWidth=.6;for(let i=0;i<4;i++){const t=.25+i*.22,a=pt(28+t*10,0,hu-4-t*.6),z=pt(28+t*10,0,hu-4-t*.6-1.6);c.beginPath();c.moveTo(a.x-.7,a.y);c.lineTo(z.x,z.y);c.lineTo(a.x+.7,a.y);c.closePath();c.fill();}
-    const j=[[27,2.6,hu-3.2],[36.8,1.6,hu-4.8-op],[37.4,0,hu-5.6-op],[36.8,-1.6,hu-4.8-op],[27,-2.6,hu-3.2],[27,0,hu-6.2-op*.4]].map(q=>pt(...q));
-    c.beginPath();j.forEach((q,i)=>i?c.lineTo(q.x,q.y):c.moveTo(q.x,q.y));c.closePath();c.fillStyle=L.body;c.fill();c.strokeStyle=OL;c.lineWidth=1.1;c.stroke();
-    c.fillStyle='#f4eee0';for(let i=0;i<3;i++){const t=.35+i*.25,a=pt(28+t*9,0,hu-4.6-op*t),z=pt(28+t*9,0,hu-4.6-op*t+1.5);c.beginPath();c.moveTo(a.x-.7,a.y);c.lineTo(z.x,z.y);c.lineTo(a.x+.7,a.y);c.closePath();c.fill();}});}
+// an open lower jaw under the snout (the Alpha's snarl, the Wyrm's fire-filled maw): a dark or glowing mouth, rows of
+// teeth above and below, and the jaw itself, opening wider as it attacks. J: hinge and tip along the head, how far
+// below the head's centre the upper jaw runs, the mouth colour, and how wide it opens
+function b3Jaw({add,pt,c,H,headD,OL,L},J){const hu=H.head[2],cm=B3.cur,ba=cm&&cm._b3atk?now-cm._b3atk:9,atk=ba<B3_ATK_DUR?Math.sin(Math.min(1,ba/B3_ATK_DUR)*Math.PI):0,
+    op=J.idle+Math.sin(now*2.2)*J.idle*.3+atk*J.wide+(J.extra?J.extra(cm):0),h0=J.x0,h1=J.x1,u=J.u;
+  add(headD+.26,()=>{const hinge=pt(h0,0,hu-u);if(hinge.d<headD-3)return;const len=h1-h0;
+    const up_=[[h0,0,hu-u-.2],[h1+1.5,0,hu-u-1]].map(q=>pt(...q)),lo=[[h0,0,hu-u-.4],[h1,0,hu-u-1.4-op]].map(q=>pt(...q));
+    c.fillStyle=J.mouth;c.beginPath();c.moveTo(up_[0].x,up_[0].y);c.lineTo(up_[1].x,up_[1].y);c.lineTo(lo[1].x,lo[1].y);c.lineTo(lo[0].x,lo[0].y);c.closePath();c.fill();
+    if(J.glow)B3.glow(c,pt(h0+len*.7,0,hu-u-1.4-op*.5),4+op*1.2,J.glow,.7);
+    c.fillStyle='#f4eee0';c.strokeStyle=OL;c.lineWidth=.6;for(let i=0;i<J.teeth;i++){const t=.25+i*(.7/(J.teeth-1||1)),a=pt(h0+t*len,0,hu-u-.8-t*.6),z=pt(h0+t*len,0,hu-u-.8-t*.6-J.tl);c.beginPath();c.moveTo(a.x-.7,a.y);c.lineTo(z.x,z.y);c.lineTo(a.x+.7,a.y);c.closePath();c.fill();}
+    const j=[[h0-1,2.6,hu-u],[h1-.2,1.6,hu-u-1.4-op],[h1+.4,0,hu-u-2.2-op],[h1-.2,-1.6,hu-u-1.4-op],[h0-1,-2.6,hu-u],[h0-1,0,hu-u-3-op*.4]].map(q=>pt(...q));
+    c.beginPath();j.forEach((q,i)=>i?c.lineTo(q.x,q.y):c.moveTo(q.x,q.y));c.closePath();c.fillStyle=J.col||L.body;c.fill();c.strokeStyle=OL;c.lineWidth=1.1;c.stroke();
+    c.fillStyle='#f4eee0';for(let i=0;i<J.teeth-1;i++){const t=.35+i*(.55/(J.teeth-2||1)),a=pt(h0+t*len,0,hu-u-1.4-op*t),z=pt(h0+t*len,0,hu-u-1.4-op*t+J.tl*.9);c.beginPath();c.moveTo(a.x-.7,a.y);c.lineTo(z.x,z.y);c.lineTo(a.x+.7,a.y);c.closePath();c.fill();}});}
+const b3WolfJaw=A=>b3Jaw(A,{x0:28,x1:36.5,u:3.4,mouth:'#6a1010',idle:1.6,wide:4.5,teeth:4,tl:1.6});
+// the Wyrm's maw glows with the fire inside, and gapes as it breathes
+const b3WyrmJaw=A=>b3Jaw(A,{x0:29,x1:37.5,u:3,mouth:'#ff7a1a',glow:'rgba(255,170,60,.9)',col:'#3e1610',idle:2.3,wide:3.5,teeth:4,tl:1.8,
+  extra:cm=>{const fa=cm&&cm._b3fire?now-cm._b3fire:9;return Math.max(Math.max(0,Math.sin(now*1.1))**3*1.5,fa<.55?4*(1-fa/.55):0);}});
 // the Antlerking's shaggy mane: long dark fur hanging from the throat and down the front of the neck
 function b3StagMane({add,pt,c,H,up,OL,mv,ph}){add(pt(18,0,up+8).d+.05,()=>{const hu=H.head[2];
   for(let i=0;i<7;i++){const t=i/6,a=14.5+t*8,h=up+4+t*(hu-up-7),sw=mv?Math.sin(ph*2+i)*1.2:Math.sin(now*1.4+i)*.5,len=7+Math.sin(t*Math.PI)*6;for(const b of [-1.2,1.2]){
