@@ -37,7 +37,7 @@ function rclSetHtml(s){const worn=rcWorn(s.id),zn=[...new Set(s.zones.map(z=>(ZO
   background:radial-gradient(ellipse at 50% 35%,#fff6dc,#f1dfb2 55%,#dcc08a);border:2px solid #8a5a2a;border-radius:9px;box-shadow:inset 0 1px 0 #fffaf0,0 2px 0 #2a1708}
 #panel .rcpc.on{box-shadow:inset 0 1px 0 #fffaf0,0 0 0 3px #ffd060,0 2px 0 #2a1708}
 #panel .rcpc img{width:40px;height:40px}
-#panel .rcpc .nm{font-size:11px;font-weight:800;line-height:1.15;text-align:center;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#panel .rcpc .nm{font-size:11px;font-weight:800;line-height:1.45;padding-top:1px;text-align:center;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 #panel .rcpc{position:relative}#panel .rcpc .slb{position:absolute;top:4px;right:4px;width:22px;height:22px;border-radius:50%;background:#5a3412;box-shadow:0 0 0 1.5px #f6e2b4;display:flex;align-items:center;justify-content:center}#panel .rcpc .slb svg{width:14px;height:14px;fill:none;stroke:#ffe9a8;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 #panel .rcpc .sl{font-size:10px;color:#7a5428;font-weight:700}
 #panel .rcpc .pb{width:80%;height:4px;border-radius:2px;background:rgba(90,52,18,.2);overflow:hidden}#panel .rcpc .pb i{display:block;height:100%;background:#2f8a3a}

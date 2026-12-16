@@ -2243,7 +2243,7 @@ body.touchui #panel.npcsheet.wood::before{display:none}
 #qtyPick.wood .sellsig b{color:#7a3a9a}
 /* (v2.3.461, user request) the bag as tiles, and the item card that opens over it */
 .stile.bag{justify-content:flex-start;padding:7px 3px 5px}
-.stile.bag .tn{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;max-width:100%;font-size:10.5px;line-height:1.2;font-weight:700;text-align:center;word-break:break-word;color:#3a2410;text-shadow:none}
+.stile.bag .tn{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;max-width:100%;font-size:10.5px;line-height:1.45;padding-top:1px;font-weight:700;text-align:center;word-break:break-word;color:#3a2410;text-shadow:none}
 .stile.bag.on{box-shadow:inset 0 1px 0 #fffaf0,0 0 0 3px #ffd060,0 2px 0 #2a1708}
 .stile .gca{position:absolute;left:5px;top:5px;font:900 13px/1 var(--ui);font-style:normal;text-shadow:0 0 2px #fff,0 0 3px #fff}
 .stile .gca.up{color:#1e9a3c}.stile .gca.dn{color:#c0301e}.stile .gca.mx{color:#c08a10}

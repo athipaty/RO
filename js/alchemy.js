@@ -32,11 +32,21 @@ PANELS.alchemy=()=>{const list=LAB[LAB.tab]||LAB.elixir;
   h+=`<div class="tabs" role="tablist">`+[['tonic','SP tonics'],['elixir','Grand elixirs'],['oil','Elemental oils'],['trans','Transmutation']].map(([k,l])=>`<button class="btn small ${LAB.tab===k?'on':''}" role="tab" aria-selected="${LAB.tab===k}" data-act="labtab" data-arg="${k}">${l}</button>`).join('')+`</div>`;
   h+=`<div class="sub">${fmt(P.gold)} gold${LAB.tab==='oil'?' · one oil at a time; a new one replaces the last':''}</div>`;
   const oil=labOilNow();if(LAB.tab==='oil'&&oil)h+=`<div class="arbox">Your weapon is coated with ${LAB_OIL[oil.el][0]} Oil for ${Math.max(0,Math.ceil(oil.until-now))}s more.</div>`;
-  list.forEach(([out,n,mats,gold],i)=>{const it=ITEMS[out],ok=labCan([out,n,mats,gold]);
-    h+=`<div class="row craftrow">${icon({id:out})}<div class="grow"><div class="nm">${esc(it.name)}${n>1?` <span class="muted">×${n}</span>`:''}</div><div class="ds">${esc(it.desc||'')}</div>`+
+  // (v2.3.463, user request: "make it fit but understandable") the recipes are tiles (picture, how many it makes, name, a green
+  // check when you can make it now, else a bar of how much you have); a tap opens it underneath: what it does, what it needs, Make
+  const th=typeof LANG!=='undefined'&&LANG==='th';
+  if(LAB.tab==='oil')h+=`<div class="ds labnote">${th?'น้ำมันธาตุ (5 นาที): การโจมตีด้วยอาวุธและสกิลกายภาพที่ไม่มีธาตุของตัวเอง จะกลายเป็นธาตุของน้ำมัน':'Elemental oil (5 min): weapon attacks and physical skills without their own element hit with the oil\'s element.'}</div>`;
+  const open=LAB.open&&LAB.open[0]===LAB.tab?LAB.open[1]:-1;let det='';
+  h+=`<div class="labgrid">`;
+  list.forEach(([out,n,mats,gold],i)=>{const it=ITEMS[out],ok=labCan([out,n,mats,gold]);let have=0,need=0;for(const [id,k] of Object.entries(mats)){need+=k;have+=Math.min(labHave(id),k);}
+    const pct=need?Math.round(have/need*100):100;
+    h+=`<button class="ltile${ok?' ok':''}${open===i?' on':''}" data-act="labopen" data-arg="${LAB.tab}:${i}" title="${esc(it.name)}">${ok?'<b class="lok">✓</b>':''}${n>1?`<b class="cnt">×${n}</b>`:''}<img src="${typeof itemIconURL==='function'?itemIconURL(out):''}" alt=""><span class="nm">${esc(it.name)}</span><span class="pb"><i style="width:${pct}%"></i></span></button>`;
+    if(open===i)det=`<div class="row craftrow labdet">${icon({id:out})}<div class="grow"><div class="nm">${esc(it.name)}${n>1?` <span class="muted">×${n}</span>`:''}</div><div class="ds">${esc(it.desc||'')}</div>`+
       `<div class="cms">${Object.entries(mats).map(([id,k])=>itemChip(id,k)).join('')}${goldChip(gold)}</div></div>`+
       `<button class="btn small" data-act="labmake" data-arg="${LAB.tab}:${i}" ${ok?'':'disabled'}>${LAB.tab==='trans'?'Transmute':'Make'}</button></div>`;});
+  h+=`</div>`+(det||`<div class="ds labhint">${th?'แตะสูตรเพื่อดูว่าใช้อะไร แล้วกดทำ':'Tap a recipe to see what it needs, then Make.'}</div>`);
   return h;};
+PANEL_ACTS.labopen=a=>{const [t,i]=String(a).split(':');LAB.open=LAB.open&&LAB.open[0]===t&&LAB.open[1]===+i?null:[t,+i];sfx('click');refreshPanel();};
 PANEL_ACTS.labtab=k=>{if(LAB[k]){LAB.tab=k;sfx('click');refreshPanel();panel.scrollTop=0;}};
 PANEL_ACTS.labmake=arg=>{const [t,i]=String(arg).split(':'),r=LAB[t]&&LAB[t][+i];if(!r||!labHere()||!labCan(r))return;const [out,n,mats,gold]=r;
   for(const [id,k] of Object.entries(mats))takeItem(id,k);P.gold-=gold;giveItem(out,n);sfx('pop');
@@ -57,3 +67,16 @@ if(typeof TH!=='undefined'){for(const [k,v] of [["Alchemist's Laboratory",'ห�
 
 // (v2.3.211, user request) Blue Tonic and Azure Tonic are back in the shops (General Store and royal shop); Verena still makes them too
 if(typeof TH!=='undefined')Object.assign(TH,{'SP tonics':'ยาฟื้น SP'});
+
+{const st=document.createElement('style');st.textContent=`
+#panel .labgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:6px 0 8px}
+#panel .ltile{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;padding:7px 3px 6px;margin:0;font:inherit;cursor:pointer;color:#3a2410;
+  background:radial-gradient(ellipse at 50% 35%,#fff6dc,#f1dfb2 55%,#dcc08a);border:2px solid #8a5a2a;border-radius:9px;box-shadow:inset 0 1px 0 #fffaf0,0 2px 0 #2a1708}
+#panel .ltile.on{box-shadow:inset 0 1px 0 #fffaf0,0 0 0 3px #ffd060,0 2px 0 #2a1708}
+#panel .ltile img{width:44px;height:44px}
+#panel .ltile .nm{font-size:11.5px;font-weight:800;line-height:1.45;padding-top:1px;text-align:center;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#panel .ltile .pb{width:80%;height:4px;border-radius:2px;background:rgba(90,52,18,.2);overflow:hidden}#panel .ltile .pb i{display:block;height:100%;background:#2f8a3a}
+#panel .ltile.ok .pb{display:none}
+#panel .ltile .lok{position:absolute;top:3px;left:4px;width:20px;height:20px;border-radius:50%;background:#2f8a3a;color:#fff;font:900 12px/20px var(--ui);box-shadow:0 0 0 1.5px #f6e2b4}
+#panel .ltile .cnt{position:absolute;top:3px;right:4px;padding:0 5px;border-radius:8px;background:#5a3412;color:#fff4d8;font:800 11px/17px var(--ui);box-shadow:0 0 0 1.5px #f6e2b4}
+#panel .labnote{margin:2px 0 4px;color:#ffe9a8}#panel .labhint{opacity:.7;text-align:center;margin:4px 0}`;document.head.appendChild(st);}
