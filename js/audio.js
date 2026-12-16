@@ -102,6 +102,12 @@ function sfx(n){
     case 'rsWin':[523,659,784,1047].forEach((f,i)=>tone({type:'triangle',f,dur:1.6,vol:.12,t:t+i*.012,send:true}));
       [1568,2093].forEach((f,i)=>tone({f,dur:1.2,vol:.06,t:t+.08+i*.012,send:true}));noise({f:6000,dur:1.2,vol:.12,t});tone({f:98,f2:60,dur:.5,vol:.4,t});break;
     // (v2.3.181) the failure ending of style 2, which the owner liked better: a deep drop, a dull rush and a long sinking tone
+    // (v2.3.470) the held breath before the answer: a heartbeat, a riser, a big win and a crack
+    case 'rsBeat':tone({f:62,f2:40,dur:.16,vol:.5,t});tone({f:58,f2:38,dur:.14,vol:.32,t:t+.13});break;
+    case 'rsRise':noise({ft:'bandpass',f:400,f2:5000,dur:1.5,vol:.13,q:3,t});tone({type:'sawtooth',f:180,f2:720,dur:1.5,vol:.05,lp:2200,t});break;
+    case 'rsWinBig':[523,659,784,1047].forEach((f,i)=>tone({type:'triangle',f,dur:2,vol:.13,t:t+i*.012,send:true}));tone({f:65,f2:40,dur:.6,vol:.5,t});noise({f:5000,dur:1.6,vol:.14,t});
+      [1047,1319,1568,2093,2637,3136].forEach((f,i)=>tone({f,dur:.7,vol:.08,t:t+.18+i*.07,send:true}));[784,1047,1319].forEach((f,i)=>tone({type:'square',f,dur:.9,vol:.035,lp:3500,t:t+.62+i*.01,send:true}));break;
+    case 'rsCrack':noise({ft:'highpass',f:3000,dur:.12,vol:.35,t});for(let i=0;i<6;i++)tone({type:'square',f:3200-i*380,dur:.04,vol:.05,lp:6000,t:t+.03+i*.04});break;
     case 'rsLose':tone({f:70,f2:35,dur:.5,vol:.5,t});noise({ft:'bandpass',f:900,f2:200,dur:.7,vol:.3,q:2,t});
       tone({type:'sawtooth',f:330,f2:110,slide:1.1,dur:1.2,vol:.12,lp:900,t:t+.15});break;
     case 'refineOk':for(const d of [0,.16]){tone({type:'triangle',f:1760,f2:1500,dur:.18,vol:.13,t:t+d});tone({type:'square',f:3520,dur:.06,vol:.04,lp:6000,t:t+d});noise({f:3500,dur:.08,vol:.08,t:t+d});}

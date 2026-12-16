@@ -46,11 +46,12 @@ function rsRecv(o,rf,fresh){const ok=!!rf&&typeof rf==='object';
   if(scNear(x,y))sfx('rsRumble');}
 {const _upSF=update;update=function(dt){const r=_upSF.apply(this,arguments);try{
   for(const [o,s] of RSHOW.others){const t=now-s.t0;
-    if(t>=RS_END||o.z!==zoneId||!NET.others.has(o.peer)){RSHOW.others.delete(o);continue;}
+    if(t>=rsEnd(s)||o.z!==zoneId||!NET.others.has(o.peer)){RSHOW.others.delete(o);continue;}
     const [x,y]=scPos(o),near=scNear(x,y);
     while(s.struck<RS_STRIKES.length&&t>=RS_STRIKES[s.struck]){s.struck++;if(near)sfx('rsStrike'+s.struck);
       fx.push({k:'spark',x,y:y-104,r:Math.random()*3,col:'#ffe9a8',t0:now,dur:.35});}
-    if(!s.done&&t>=RS_REVEAL){s.done=true;if(near)sfx(s.ok?'rsWin':'rsLose');
+    rsHoldTick(s,t,near);
+    if(!s.done&&t>=rsRev(s)){s.done=true;if(near){sfx(s.ok?(s.big?'rsWinBig':'rsWin'):'rsLose');if(!s.ok)sfx('rsCrack');}
       if(s.ok){fx.push({k:'ring',x,y,r:52,col:'#ffcf5a',t0:now,dur:.6},{k:'ring',x,y,r:80,col:'#fff2b0',t0:now+.12,dur:.7});floatT(x,y-150,`+${s.next}!`,'#ffcf5a',24);}
       else{fx.push({k:'poof',x,y:y-104,col:'#9aa0aa',t0:now,dur:.7});floatT(x,y-150,'−1','#c8ccd6',22);}}}
 }catch(e){}return r;};}

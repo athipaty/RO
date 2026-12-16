@@ -21,7 +21,7 @@ module.exports = async t => {
       const skillShown = texts.filter(x => x === 'Cleave').length;
       ingest({ peer: 'p1', presence: pres({ sc: [{ i: 4, k: 'cleave', m: m.idx }], rf: { i: 3, ok: 1, id: 'club', n: 5 } }) });
       const showOn = RSHOW.others.size === 1;
-      await w(2400);
+      await w(4000); // (v2.3.470) a risky refine holds its breath before the answer
       const burst = texts.includes('+5!'), strikes = sounds.filter(n => /^rsStrike/.test(n)).length, win = sounds.includes('rsWin');
       // my own skills go out
       const sc0 = NET.sc.length; P.target = m; m.hp = 1e7; P.cls = 'warden'; P.skills = { cleave: 5 }; S = computeStats(); P.sp = S.maxsp; P.cd = {}; P.x = m.x - 30; P.y = m.y;
