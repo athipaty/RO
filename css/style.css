@@ -2153,24 +2153,24 @@ html body.touchui #minibox.pmap .zn::after,html body.touchui #minibox.sidemap.bi
 @keyframes tLogoIn{from{opacity:0;transform:scale(.86) translateY(-8px)}to{opacity:1;transform:none}}
 /* ===== (v2.3.458, user request) the shop in wood and parchment: a carved wood frame with gold trim, the goods on
    parchment tiles (picture and price), a gold coin by every price, and a parchment card to buy from ===== */
-#panel.shopwood{background:
+#panel.wood{background:
   repeating-linear-gradient(92deg,rgba(255,220,160,.035) 0 2px,rgba(0,0,0,0) 2px 9px,rgba(0,0,0,.05) 9px 11px,rgba(0,0,0,0) 11px 23px),
   linear-gradient(170deg,#5a3a20,#3e2614 55%,#2e1c0e)!important;
   border:3px solid #a87a3a;box-shadow:inset 0 0 0 2px #2a1708,inset 0 0 0 4px rgba(232,190,110,.35),inset 0 0 26px rgba(0,0,0,.55),0 10px 30px rgba(0,0,0,.6);border-radius:12px;color:#f4e6c8}
-#panel.shopwood h2{font-family:"Palatino Linotype",Georgia,serif;color:#ffd87a;text-shadow:0 2px 0 #2a1608,0 0 12px rgba(255,190,80,.25);letter-spacing:.01em}
-#panel.shopwood .say{background:linear-gradient(#f3e4bf,#e4cb93);color:#4a3018;border:2px solid #8a5a2a;border-radius:8px;padding:7px 10px;box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 2px 0 rgba(0,0,0,.35)}
-#panel.shopwood .btn{background:linear-gradient(#7a5230,#55361c);border:1px solid #b8884a;color:#f8e8c4;border-radius:7px;box-shadow:inset 0 1px 0 rgba(255,230,180,.25),0 1px 0 rgba(0,0,0,.4)}
-#panel.shopwood .btn.on,#panel.shopwood .cxchip.on{background:linear-gradient(#ffe08a,#e0a838 60%,#c8862a);border-color:#fff0b0;color:#3a2208;text-shadow:0 1px 0 rgba(255,255,255,.4)}
-#panel.shopwood .btn.on .muted,#panel.shopwood .cxchip.on span{color:#6a4418}
-#panel.shopwood .cxchip{background:linear-gradient(#6a4628,#4a2e16);border:1px solid #9a7040;color:#f0dcb0}
-#panel.shopwood .muted{color:#d2b88c}
-#panel.shopwood h3,#panel.shopwood h3.fsec{color:#ffd87a;font-family:"Palatino Linotype",Georgia,serif;border-bottom:1px solid rgba(232,190,110,.3);padding-bottom:3px}
-#panel.shopwood .gold{color:#ffd85a}
+#panel.wood h2{font-family:"Palatino Linotype",Georgia,serif;color:#ffd87a;text-shadow:0 2px 0 #2a1608,0 0 12px rgba(255,190,80,.25);letter-spacing:.01em}
+#panel.wood .say{background:linear-gradient(#f3e4bf,#e4cb93);color:#4a3018;border:2px solid #8a5a2a;border-radius:8px;padding:5px 10px;box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 2px 0 rgba(0,0,0,.35)}
+#panel.wood .btn{background:linear-gradient(#7a5230,#55361c);border:1px solid #b8884a;color:#f8e8c4;border-radius:7px;box-shadow:inset 0 1px 0 rgba(255,230,180,.25),0 1px 0 rgba(0,0,0,.4)}
+#panel.wood .btn.on,#panel.wood .cxchip.on{background:linear-gradient(#ffe08a,#e0a838 60%,#c8862a);border-color:#fff0b0;color:#3a2208;text-shadow:0 1px 0 rgba(255,255,255,.4)}
+#panel.wood .btn.on .muted,#panel.wood .cxchip.on span{color:#6a4418}
+#panel.wood .cxchip{background:linear-gradient(#6a4628,#4a2e16);border:1px solid #9a7040;color:#f0dcb0}
+#panel.wood .muted{color:#d2b88c}
+#panel.wood h3,#panel.wood h3.fsec{color:#ffd87a;font-family:"Palatino Linotype",Georgia,serif;border-bottom:1px solid rgba(232,190,110,.3);padding-bottom:3px}
+#panel.wood .gold{color:#ffd85a}
 #panel.shopwood .shopstat .gold{display:inline-flex;align-items:center;gap:5px;background:linear-gradient(#3a2210,#24140a);border:2px solid #c8963e;border-radius:999px;padding:1px 10px 1px 4px;color:#ffe9a8;font-weight:800;font-variant-numeric:tabular-nums}
 #panel.shopwood .shopstat .gold::before,.stile .coin{content:"";display:inline-block;width:14px;height:14px;border-radius:50%;flex:none;
   background:radial-gradient(circle at 35% 32%,#fff6c0 0 18%,#ffd340 30%,#d49412 72%,#8a5a08);box-shadow:0 0 0 1px #6a4206,inset 0 0 0 2px rgba(255,236,150,.5)}
-#panel.shopwood .row{border-bottom:1px solid rgba(232,190,110,.16)}
-#panel.shopwood .row .ds{color:#e0caa0}
+#panel.wood .row{border-bottom:1px solid rgba(232,190,110,.16)}
+#panel.wood .row .ds{color:#e0caa0}
 /* the tiles */
 #panel .glist:has(>.stile){display:grid;grid-template-columns:repeat(auto-fill,minmax(70px,1fr));gap:8px;margin:6px 0 10px}
 .stile{position:relative;display:inline-flex;flex-direction:column;align-items:center;justify-content:space-between;gap:3px;min-width:66px;padding:8px 3px 5px;margin:0;cursor:pointer;
@@ -2198,9 +2198,41 @@ html body.touchui #minibox.pmap .zn::after,html body.touchui #minibox.sidemap.bi
 #qtyPick.wood .btn[data-q=ok]{background:linear-gradient(#ffe48a,#f0b030 60%,#d08a1a);border:2px solid #7a4a10;color:#3a1e04;font-size:15px;padding:4px 18px;box-shadow:inset 0 1px 0 #fff6c8,0 2px 0 #5a3408}
 #qtyPick.wood .btn[data-q=ok]:disabled{filter:grayscale(.8);opacity:.6}
 #qtyPick.wood input[type=number]{background:#fffaf0;color:#3a2410;border:1px solid #8a5a2a}
-body.touchui #panel.npcfull.shopwood{background:
+body.touchui #panel.npcfull.wood{background:
   repeating-linear-gradient(92deg,rgba(255,220,160,.035) 0 2px,rgba(0,0,0,0) 2px 9px,rgba(0,0,0,.05) 9px 11px,rgba(0,0,0,0) 11px 23px),
   linear-gradient(170deg,#5a3a20,#3e2614 55%,#2e1c0e)!important;
   box-shadow:inset 0 0 0 3px #2a1708,inset 0 0 0 5px #c8963e,inset 0 0 0 6px #6a4020,inset 0 0 40px rgba(0,0,0,.5)!important}
-body.touchui #panel.npcfull.shopwood .x{background:radial-gradient(circle at 35% 30%,#7a5230,#3a2210 70%)!important}
+body.touchui #panel.npcfull.wood .x{background:radial-gradient(circle at 35% 30%,#7a5230,#3a2210 70%)!important}
 .stile .ico.img,#qtyPick.wood .qhead img{background:none!important;border:0!important;box-shadow:none!important}
+
+/* ===== (v2.3.460, user request) every window and card in the same wood and parchment: the conversation box at the
+   bottom, the item card, the amount box, the cards inside windows, and item pictures on parchment tiles ===== */
+body.touchui #panel.npcsheet.wood{background:
+  repeating-linear-gradient(92deg,rgba(255,220,160,.035) 0 2px,rgba(0,0,0,0) 2px 9px,rgba(0,0,0,.05) 9px 11px,rgba(0,0,0,0) 11px 23px),
+  linear-gradient(170deg,#5a3a20,#3e2614 55%,#2e1c0e)!important;border:3px solid #a87a3a!important;box-shadow:inset 0 0 0 2px #2a1708,inset 0 0 0 4px rgba(232,190,110,.35),0 -6px 24px rgba(0,0,0,.5)!important}
+body.touchui #panel.npcsheet.wood::before{display:none}
+#panel.wood .btn:disabled{opacity:.55;filter:grayscale(.4)}
+#panel.wood .btn.ghost{background:rgba(40,22,10,.45)}
+#panel.wood input:not([type=range]):not([type=checkbox]):not([type=radio]),#panel.wood select{background:#2a180c;color:#f4e6c8;border:1px solid #9a7040}
+/* item pictures sit on small parchment tiles */
+#panel.wood .ico.img,#itemCard .icpic,#panel.wood .cxmob img,#panel.wood .sigslot{background:radial-gradient(ellipse at 50% 38%,#fff6dc,#f1dfb2 60%,#d8bc84)!important;border:1.5px solid #8a5a2a!important;border-radius:8px;box-shadow:inset 0 1px 0 #fffaf0,0 1px 0 rgba(0,0,0,.4)}
+/* cards inside windows: a lighter plank with a gold edge */
+#panel.wood :is(.cxcard,.bxcard,.gxcard,.jcard,.craftrow,.choice .jcard),#itemCard .icmob{background:linear-gradient(180deg,rgba(255,214,150,.1),rgba(0,0,0,.14))!important;border:1px solid rgba(200,150,62,.5)!important;border-radius:10px;box-shadow:inset 0 1px 0 rgba(255,230,180,.12),0 2px 4px rgba(0,0,0,.3)}
+#panel.wood :is(.cxcard.have){border-color:rgba(255,210,100,.85)!important;box-shadow:0 0 0 1px rgba(255,210,100,.3),inset 0 1px 0 rgba(255,230,180,.12)}
+#panel.wood .row{border-bottom-color:rgba(232,190,110,.16)}
+/* the item card */
+#itemCard{background:
+  repeating-linear-gradient(92deg,rgba(255,220,160,.035) 0 2px,rgba(0,0,0,0) 2px 9px,rgba(0,0,0,.05) 9px 11px,rgba(0,0,0,0) 11px 23px),
+  linear-gradient(170deg,#5a3a20,#3e2614 55%,#2e1c0e)!important;border:3px solid #a87a3a!important;box-shadow:inset 0 0 0 2px #2a1708,inset 0 0 0 4px rgba(232,190,110,.35),0 18px 50px rgba(0,0,0,.6)!important;border-radius:12px!important;color:#f4e6c8}
+#itemCard h3{color:#ffd87a!important;border-bottom:1px solid rgba(232,190,110,.3);padding-bottom:3px}
+#itemCard .icing b{background:#3a2210;border:1px solid #c8963e;color:#ffe9a8}
+#itemCard .btn{background:linear-gradient(#7a5230,#55361c);border:1px solid #b8884a;color:#f8e8c4}
+/* the amount box everywhere (store, sell, warehouse, pushcart) on parchment */
+#qtyPick{background:linear-gradient(#f6e8c4,#e8d09c)!important;color:#3a2410;border:3px solid #6a4020!important;box-shadow:inset 0 0 0 2px #e8c070,inset 0 0 18px rgba(150,100,40,.25),0 12px 32px rgba(0,0,0,.6)!important;border-radius:12px!important}
+#qtyPick .nm{font-family:"Palatino Linotype",Georgia,serif;font-weight:700;font-size:17px;color:#3a2008}
+#qtyPick .ds,#qtyPick .qtotal{color:#4a3018}#qtyPick .qtotal{font-weight:800}
+#qtyPick .qhead img{background:radial-gradient(#fff6dc,#e0c690);border:2px solid #8a5a2a;border-radius:9px;padding:2px}
+#qtyPick .btn{background:linear-gradient(#fff2d0,#e6cc94);border:1px solid #8a5a2a;color:#3a2410}
+#qtyPick .btn[data-q=ok]{background:linear-gradient(#ffe48a,#f0b030 60%,#d08a1a);border:2px solid #7a4a10;color:#3a1e04;font-size:15px;padding:4px 18px;box-shadow:inset 0 1px 0 #fff6c8,0 2px 0 #5a3408}
+#qtyPick input[type=number]{background:#fffaf0;color:#3a2410;border:1px solid #8a5a2a}
+#panel.wood.pftwo .say{padding:2px 8px;border-width:1.5px}

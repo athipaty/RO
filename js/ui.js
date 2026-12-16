@@ -282,6 +282,7 @@ function refreshPanel(){
   if(PANELS[panelKind])h+=PANELS[panelKind]();
   if(typeof panelHtmlCut==="function")try{h=panelHtmlCut(h);}catch(e){}
   panel.classList.toggle("shopwood",panelKind==="shop"); // (v2.3.458) the shop in wood and parchment (css: #panel.shopwood)
+  panel.classList.add("wood"); // (v2.3.460, user request) and every other window too (css: #panel.wood)
   panel.innerHTML=h;if(typeof panelHtmlDone==="function")try{panelHtmlDone();}catch(e){} // (v2.3.29) long lists are cut before anything measures them (js/panelfold.js)
   if(panelKind==='equip')drawEquipDoll();
 }
