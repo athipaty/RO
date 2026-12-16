@@ -46,7 +46,7 @@ function drawMount3d(p,k,O){const L=(O&&O.L)||MOUNT_LOOK[k],R=O&&O.R&&M3_RIG[k]?
   const items=[];const add=(d,fn)=>items.push({d,fn});
   const ball=(o,r,col,dark,light)=>{const g=c.createRadialGradient(o.x-r*.35,o.y-r*.45,r*.1,o.x,o.y,r*1.05);g.addColorStop(0,light||L.light);g.addColorStop(.55,col||L.body);g.addColorStop(1,dark||L.dark);c.fillStyle=g;c.beginPath();c.arc(o.x,o.y,r,0,7);c.fill();};
   // a group of rounds with one outline around all of them
-  const group=(list)=>{const ps=list.map(s=>({s,o:pt(s[0],s[1],s[2])}));c.fillStyle=OL;const ow=O&&O.smooth?1.1:1.5;for(const q of ps){c.beginPath();c.arc(q.o.x,q.o.y,q.s[3]*Z+ow,0,7);c.fill();}
+  const group=(list)=>{const ps=list.map(s=>({s,o:pt(s[0],s[1],s[2])}));c.fillStyle=OL;const ow=O&&O.smooth?1.1:1.5;if(O&&O.smooth){c.beginPath();for(const q of ps){const r=q.s[3]*Z+ow;c.moveTo(q.o.x+r,q.o.y);c.arc(q.o.x,q.o.y,r,0,7);}c.fill();}else for(const q of ps){c.beginPath();c.arc(q.o.x,q.o.y,q.s[3]*Z+ow,0,7);c.fill();}
     ps.sort((A,B)=>A.o.d-B.o.d);
     // (v2.3.453) a boss's body is one smooth piece: the rounds share one light (lit back, dark belly) instead of each
     // shining on its own like a string of beads; rounds with their own colours (a muzzle, a tail tuft) still shine alone
@@ -106,6 +106,19 @@ function drawMount3d(p,k,O){const L=(O&&O.L)||MOUNT_LOOK[k],R=O&&O.R&&M3_RIG[k]?
   // ---- wings (Emberdrake): folded at the sides, they lift and beat as it runs ----
   if(k==='emberdrake'){const beat=mv?Math.sin(ph*1.5)*.5+.3:Math.sin(now*1.2)*.08;
     for(const b of [-1,1]){const dk=sideD(b)<0,W=b*1;
+      // (v2.3.454) a boss's wings: real bat-like wings, a bony arm and fingers with thin skin stretched between them,
+      // the free edge scalloped between the finger tips, and light glowing through the skin
+      if(O&&O.wings){add(pt(2,b*9,up).d+(dk?-.4:.4),()=>{const top=topAt(2),sh=[3,W*8,top-2],wr=[-3,W*(13+beat*4),top+17+beat*13],
+          tips=[[-12,W*(18+beat*6),top+14+beat*10],[-21,W*(17+beat*5),top+12+beat*9],[-28,W*(13+beat*3),top+4+beat*4]],root=[-12,W*7.5,top-3];
+          const P2=[sh,wr,...tips,root].map(q=>pt(...q)),[S,Wr,T1,T2,T3,Rt]=P2;
+          const sc=(a,z,k)=>({x:(a.x+z.x)/2+(Wr.x-(a.x+z.x)/2)*k,y:(a.y+z.y)/2+(Wr.y-(a.y+z.y)/2)*k});
+          c.beginPath();c.moveTo(S.x,S.y);c.lineTo(Wr.x,Wr.y);c.lineTo(T1.x,T1.y);let q=sc(T1,T2,.3);c.quadraticCurveTo(q.x,q.y,T2.x,T2.y);q=sc(T2,T3,.3);c.quadraticCurveTo(q.x,q.y,T3.x,T3.y);
+          q=sc(T3,Rt,.35);c.quadraticCurveTo(q.x,q.y,Rt.x,Rt.y);c.closePath();
+          const g=c.createLinearGradient(Wr.x,Wr.y,(T2.x+Rt.x)/2,(T2.y+Rt.y)/2);g.addColorStop(0,dk?'#5a140e':'#7a1e14');g.addColorStop(1,dk?'#8a2a14':'#c8461e');
+          c.fillStyle=g;c.globalAlpha=(c.globalAlpha||1)*.92;c.fill();c.globalAlpha/=.92;c.strokeStyle=OL;c.lineWidth=1.2;c.stroke();
+          for(const [T,w] of [[T1,1.5],[T2,1.3],[T3,1.2]]){c.strokeStyle=OL;c.lineWidth=w+1.6;c.beginPath();c.moveTo(Wr.x,Wr.y);c.lineTo(T.x,T.y);c.stroke();c.strokeStyle=L.dark;c.lineWidth=w;c.stroke();}
+          c.strokeStyle=OL;c.lineWidth=4.6;c.beginPath();c.moveTo(S.x,S.y);c.lineTo(Wr.x,Wr.y);c.stroke();c.strokeStyle=L.body;c.lineWidth=3;c.stroke();
+          const cl=pt(wr[0]+2.5,wr[1]*1.02,wr[2]+2.5);c.fillStyle='#f0e0c0';c.strokeStyle=OL;c.lineWidth=.8;c.beginPath();c.moveTo(Wr.x-1.2,Wr.y);c.lineTo(cl.x,cl.y);c.lineTo(Wr.x+1.2,Wr.y);c.closePath();c.fill();c.stroke();});continue;}
       add(pt(2,b*9,up).d+(dk?-.4:.4),()=>{const top=topAt(2),sh=[3,W*8,top-2];
         const tips=[[-5,W*(13+beat*4),top+16+beat*12],[-13,W*(15+beat*5),top+10+beat*8],[-20,W*(13+beat*4),top+13+beat*10],[-24,W*10,top+2]];
         poly([sh,...tips,[-8,W*8,top-3]],dk?'#6a1a12':'#8a2418',OL,1.4);c.strokeStyle='#4a1008';c.lineWidth=1;for(const t of tips.slice(0,3)){const a0=pt(...sh),a1=pt(...t);c.beginPath();c.moveTo(a0.x,a0.y);c.lineTo(a1.x,a1.y);c.stroke();}});}}
@@ -131,6 +144,7 @@ function drawMount3d(p,k,O){const L=(O&&O.L)||MOUNT_LOOK[k],R=O&&O.R&&M3_RIG[k]?
 
   // ---- neck and head ----
   const H=m3Head(k,L,R,up-((O&&O.drop)||0),mv,ph,ph0,pt,sideD); // (v2.3.453) drop: a boss carries its head low, like a hunter
+  if(O&&O.headMod)try{O.headMod(H,{pt,sideD,L,up,mv,ph});}catch(e){} // (v2.3.454) a boss's own head shape
   const headD=pt(H.head[0],0,H.head[2]).d,front=headD>6;
   const drawHeadBack=()=>{H.back(c,group,limb,poly,OL);};
   const drawHeadFront=()=>{group(H.balls);H.face(c,OL,headD);};
