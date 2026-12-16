@@ -12,7 +12,7 @@ const CG_MS=600;
 // (v2.3.146, user request: it still sold a second item on a phone) a slower double tap, with the list redrawing in
 // between, could take longer than 0.6 s. Buttons that make an item go away (sell, sell all, drop, bin) now hold that spot
 // for 1.3 s, and the button that slid into it is shown greyed out with a small timer bar until it is ready.
-const CG_LOSE=new Set(['sell','sellall','sellstack','dropinv','qdrop','tsdel','tsdelall']);
+const CG_LOSE=new Set(['sell','sellt','sellall','sellstack','dropinv','qdrop','tsdel','tsdelall']);
 const CG_LOSE_MS=1300;
 // (v2.3.209) buttons that only pick something to look at (a square on the world map) never slide into a spot by
 // themselves: quick taps on two squares must both count
@@ -23,7 +23,7 @@ const cgRow=b=>b.closest('.row, .stile, .cxcard, .bxcard, .fbn, .fbr, li, tr, .s
 const cgSlot=b=>{const r=cgRow(b),p=r.parentNode;return p?Array.prototype.indexOf.call(p.children,r):-1;};
 function cgSig(b){const row=cgRow(b);
   // the thing in that spot, without numbers (a stack count or an amount going down is still the same thing)
-  return (b.dataset.act||'')+'|'+String(row.textContent||'').replace(/[\d.,×x%]+/g,'').replace(/\s+/g,' ').trim().slice(0,120);}
+  return (b.dataset.act||'')+'|'+String((row.title||'')+' '+(row.textContent||'')) /* (v2.3.461) tiles show only a number: their title names the item */.replace(/[\d.,×x%]+/g,'').replace(/\s+/g,' ').trim().slice(0,120);}
 panel.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.closest('[data-act]');if(!b||b.disabled)return;
   const a=b.dataset.act;if(a==='close'||CG_FREE.has(a))return;
   const slot=cgSlot(b),sig=cgSig(b),t=performance.now();

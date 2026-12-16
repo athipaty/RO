@@ -14,11 +14,12 @@ module.exports = async t => {
       out.bought = (invFind('red') || {}).n === red0 + 7 && P.gold === 10000 - price * 7;
       // sell 3 of 10 Sap Drops
       P.inv = P.inv.filter(e => e.id !== 'sap'); giveItem('sap', 10); shopTab = 'sell'; shopCat = 'etc'; refreshPanel(); await sleep(50);
-      const g0 = P.gold, si = P.inv.findIndex(e => e.id === 'sap'); btn('sell', si).click(); pick(3); await sleep(500);
+      const g0 = P.gold, si = P.inv.findIndex(e => e.id === 'sap'); btn('sellt', si).click(); pick(3); await sleep(500);
       out.sold = invFind('sap').n === 7 && P.gold === g0 + sellValue('sap') * 3;
-      // one sword sells with one tap (no box)
-      giveItem('sword', 1); refreshPanel(); shopCat = 'equip'; refreshPanel(); const sw = P.inv.findIndex(e => e.id === 'sword'); const g1 = P.gold; btn('sell', sw).click();
-      out.gearOneTap = !document.querySelector('#qtyPick:not([hidden])') && P.gold > g1 && !P.inv.some(e => e.id === 'sword');
+      // one sword: its card shows no how-many controls, and Sell sells it
+      giveItem('sword', 1); if (typeof CG !== 'undefined') CG.t = 0; // the tap-guard is tested in clickguard.test.js
+      refreshPanel(); shopCat = 'equip'; shopGear = 'all'; refreshPanel(); const sw = P.inv.findIndex(e => e.id === 'sword'); const g1 = P.gold; btn('sellt', sw).click(); const card = document.querySelector('#qtyPick:not([hidden])'); const noQty = card && !card.querySelector('.qrow'); card && card.querySelector('[data-q="ok"]').click(); await sleep(500);
+      out.gearOneTap = noQty && P.gold > g1 && !P.inv.some(e => e.id === 'sword');
       closePanel();
       // store 4 of the 7 sap, then take 2 back
       openPanel('storage'); await sleep(50); btn('store', P.inv.findIndex(e => e.id === 'sap')).click(); pick(4); await sleep(500);
@@ -40,7 +41,7 @@ module.exports = async t => {
     t.ok(r.buyBox && /Total: [\d,]+ gold/.test(r.buyTotal), 'Buy asks how many and shows the total (' + r.buyTotal + ')');
     t.ok(r.bought, 'buying 7 gives 7 and takes 7 prices');
     t.ok(r.sold, 'selling 3 of a stack of 10 leaves 7 and pays for 3');
-    t.ok(r.gearOneTap, 'a single piece of gear still sells with one tap');
+    t.ok(r.gearOneTap, 'a single piece of gear opens its card with just Sell, and Sell sells it');
     t.ok(r.stored && r.taken, 'storage takes part of a stack and gives part back');
     t.ok(r.cartIn && r.cartOut, 'the pushcart has Keep one / Take one (one tap each) beside Keep all / Take all');
     t.ok(r.plus10, '+10 adds ten more on every press, up to what you have (1 → 11 → 21 → 25)');

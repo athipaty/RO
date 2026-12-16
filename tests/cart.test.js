@@ -57,7 +57,7 @@ module.exports = async t => {
       const r = {}; openPanel('items'); { const b = panel.querySelector('[data-arg="etc"]'); if (b) b.click(); } r.bag = w5();
       openPanel('storage'); { const b = panel.querySelector('[data-arg="etc"]'); if (b) b.click(); } r.storage = w5();
       openPanel('shop'); r.buy = /Weight \d/.test(panel.textContent);
-      panel.querySelector('[data-act="tab"][data-arg="sell"]').click(); r.sell = w5(); closePanel(); return r; });
+      panel.querySelector('[data-act="tab"][data-arg="sell"]').click(); shopCat = 'etc'; refreshPanel(); PANEL_ACTS.sellt(P.inv.findIndex(e => e.id === 'pelt' && e.n === 5)); r.sell = /Weight 2 · ×5 = 10/.test((document.getElementById('qtyPick') || {}).textContent || ''); qtyClose(); closePanel(); return r; });
     t.ok(wt.bag && wt.storage && wt.buy && wt.sell, 'the bag, storage and shop (buy and sell) show each item\'s weight too ' + JSON.stringify(wt));
     const lim = await g.ev(() => { P.cart = []; for (let i = 0; i < 100; i++) P.cart.push({ id: 'club', uid: 9000 + i, s: [] }); const ok = cartPut({ id: 'spiked', uid: 9999, s: [] }); const n = P.cart.length; P.cart = [];
       const heavy = cartPut({ id: 'pelt', n: 100000 }); return { full: !ok && n === 100, heavy: !heavy }; });

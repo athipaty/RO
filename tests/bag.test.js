@@ -23,14 +23,14 @@ module.exports = async t => {
     t.ok(pb.under && pb.under2, 'the party box sits right under the status box, also when that is collapsed');
     t.ok(pb.h2 < pb.h1 && /Party \(2\)/.test(pb.txt), `the party box folds to one line (${pb.h1}px → ${pb.h2}px)`);
     const shop = await g.ev(() => { openNpc({ name: 'Ilsa the Merchant', role: 'shop', x: P.x, y: P.y }); if (panelKind === 'talk') panel.querySelector('[data-act="tservice"]').click();
-      const names = () => [...panel.querySelectorAll('.row .nm')].map(n => n.textContent.trim());
+      const names = () => [...panel.querySelectorAll('.row .nm, .stile')].map(n => (n.title || n.textContent).trim());
       const tabs = [...panel.querySelectorAll('[data-act="shopcat"]')].map(b => b.dataset.arg); panel.querySelector('[data-act="shopcat"][data-arg="equip"]').click(); const eq = names();
       panel.querySelector('[data-act="tab"][data-arg="sell"]').click(); const sellTabs = [...panel.querySelectorAll('[data-act="shopcat"]')].map(b => b.dataset.arg); const etc = names();
       closePanel(); return { tabs, eq, sellTabs, etc }; });
     t.ok(shop.tabs.includes('use') && shop.tabs.includes('equip') && shop.eq.length && shop.eq.every(n => !/Tonic|Scroll|Draught|Leaf/.test(n)), 'the shop has type tabs when buying (Equip shows gear only)');
     t.ok(shop.sellTabs.includes('sigil') && shop.etc.some(n => /Lupe Pelt/.test(n)) && !shop.etc.some(n => /Sigil|Tonic/.test(n)), 'and when selling (Etc shows loot only, sigils have their own tab)');
     const sa = await g.ev(() => { giveItem('shell', 7); const g0 = P.gold; shopTab = 'sell'; shopCat = 'etc'; openPanel('shop');
-      const i = P.inv.findIndex(e => e.id === 'shell'); const b = panel.querySelector(`[data-act="sellstack"][data-arg="${i}"]`); b.click(); const yes = document.querySelector('#sellAsk:not([hidden]) [data-k="yes"]'); if (yes) yes.click();
+      const i = P.inv.findIndex(e => e.id === 'shell'); PANEL_ACTS.sellstack(i); const yes = document.querySelector('#sellAsk:not([hidden]) [data-k="yes"]'); if (yes) yes.click();
       return { gone: !invFind('shell'), gold: P.gold - g0, each: sellValue('shell') }; });
     t.ok(sa.gone && sa.gold === sa.each * 7, 'Sell all sells the whole stack at once (after the yes on the ask)');
     const lock = await g.ev(async () => { const w = ms => new Promise(r => setTimeout(r, ms)); const x0 = P.x, y0 = P.y;

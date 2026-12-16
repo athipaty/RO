@@ -27,10 +27,11 @@ function sbClose(){if(SB.el)SB.el.hidden=true;SB.cb=null;}
 const sbLine=(e,n,gold)=>`<div class="row">${icon(ITEMS[e.id])}<div class="grow"><div class="nm" style="color:${rarityCol(e.id)}">${itemName(e)}${n>1||e.n!==undefined?` <span class="muted">×${n}</span>`:''}</div></div><span class="gold">${fmt(gold)}</span></div>`;
 
 /* ---- selling ---- */
-PANEL_ACTS.sell=i=>{const e=P.inv[+i];if(!e)return;const each=sbEach(e);
+PANEL_ACTS.sell=(i,cnt)=>{const e=P.inv[+i];if(!e)return;const each=sbEach(e);
   const sellN=n=>{const k=P.inv.indexOf(e);if(k<0)return;n=e.n!==undefined?Math.min(n,e.n):1;P.gold+=each*n;sfx('coin');
     if(e.n!==undefined){e.n-=n;if(e.n<=0)P.inv.splice(k,1);}else P.inv.splice(k,1);
     addLog(sbTh()?`ขาย ${n>1?n+' ':''}${itemName(e)} ได้ ${fmt(each*n)} gold`:`Sold ${n>1?n+' ':''}${itemName(e)} for ${fmt(each*n)} gold.`,'l-loot');qtyDone();};
+  if(cnt>0){sellN(cnt);return;} // (v2.3.461) the tile's card already asked how many and showed what it is
   if(e.n!==undefined&&e.n>1){qtyAsk({id:e.id,max:e.n,def:e.n,verb:'Sell',unit:each,gain:true},sellN);return;}
   if(sbAsk()&&sbValuable(e))sbConfirm({title:sbTh()?`ขาย ${itemName(e)}?`:`Sell ${itemName(e)}?`,lines:[sbLine(e,1,each)],total:each,gain:true,yes:sbT('Sell')},()=>sellN(1));
   else sellN(1);};
@@ -38,6 +39,12 @@ PANEL_ACTS.sellstack=i=>{const e=P.inv[+i];if(!e||!(e.n>0))return;const each=sel
   const go=()=>{const k=P.inv.indexOf(e);if(k<0)return;const g=each*e.n;P.gold+=g;P.inv.splice(k,1);sfx('coin');
     addLog(sbTh()?`ขาย ${e.n} ${ITEMS[e.id].name} ได้ ${fmt(g)} gold`:`Sold ${e.n} ${ITEMS[e.id].name} for ${fmt(g)} gold.`,'l-loot');qtyDone();};
   if(sbAsk())sbConfirm({title:sbTh()?`ขาย ${ITEMS[e.id].name} ทั้งหมด?`:`Sell all ${ITEMS[e.id].name}?`,lines:[sbLine(e,e.n,each*e.n)],total:each*e.n,gain:true,yes:sbT('Sell')},go);else go();};
+/* (v2.3.461, user request) a Sell tile opens the item's card: what it is, its sigils, how many, the gold, and Sell */
+PANEL_ACTS.sellt=i=>{const e=P.inv[+i];if(!e)return;const it=ITEMS[e.id],each=sbEach(e),gear=it.type!=='use'&&it.type!=='etc'&&it.type!=='card';
+  const desc=(gear&&typeof itemDesc==='function'?itemDesc(e,true):(it.desc||''))+(typeof sellSigHtml==='function'?sellSigHtml(e):'')+(typeof wtLine==='function'?wtLine(e):'');
+  const warn=sbValuable(e)?(sbTh()?'ของมีค่า: ขายแล้วซื้อคืนไม่ได้':'Valuable: once sold it is gone'):'';
+  const max=e.n!==undefined?Math.max(1,e.n):1;
+  qtyAsk({id:e.id,name:itemName(e),max,def:max,verb:sbT('Sell'),unit:each,gain:true,card:{kind:typeof qtyKind==='function'?qtyKind(it):'',desc,warn}},n=>{const k=P.inv.indexOf(e);if(k>=0)PANEL_ACTS.sell(k,n);});};
 const sbLoot=()=>P.inv.filter(e=>ITEMS[e.id].type==='etc'&&!ITEMS[e.id].keep);
 PANEL_ACTS.sellall=()=>{const list=sbLoot();if(!list.length)return;const tot=list.reduce((a,e)=>a+sellValue(e.id)*e.n,0);
   const go=()=>{let g=0;P.inv=P.inv.filter(e=>{if(ITEMS[e.id].type==='etc'&&!ITEMS[e.id].keep){g+=sellValue(e.id)*e.n;return false;}return true;});

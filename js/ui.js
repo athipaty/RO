@@ -247,9 +247,10 @@ function refreshPanel(){
     else{const etc=P.inv.filter(e=>ITEMS[e.id].type==='etc'&&!ITEMS[e.id].keep);const tot=etc.reduce((a,e)=>a+sellValue(e.id)*e.n,0);
       if(shopCat==='etc')h+=`<div class="row"><div class="grow">Sell all monster loot</div><span class="gold">${fmt(tot)}</span><button class="btn small" data-act="sellall" ${tot?'':'disabled'}>Sell all</button></div>`;
       if(!P.inv.length)h+=`<p class="muted">Nothing to sell.</p>`;
-      const sellRow=([e,i])=>{const it=ITEMS[e.id];return `<div class="row">${icon(it)}<div class="grow"><div class="nm" style="color:${rarityCol(e.id)}">${itemName(e)}${e.n!==undefined?` <span class="muted">×${e.n}</span>`:''}</div>${typeof itemUsesHtml==='function'?itemUsesHtml(e.id):''}${sellSigHtml(e)}${wtLine(e)}</div><span class="gold">${fmt((typeof sellValueOf==='function'?sellValueOf(e):sellValue(e.id)))}</span><button class="btn small" data-act="sell" data-arg="${i}">Sell</button>${e.n>1?`<button class="btn small" data-act="sellstack" data-arg="${i}" title="Sell all ${e.n} for ${fmt((typeof sellValueOf==='function'?sellValueOf(e):sellValue(e.id))*e.n)} gold">Sell all</button>`:''}</div>`;};
+      // (v2.3.461, user request) the Sell tab shows your things as tiles too: picture, how many, gold each; a tap opens the item's card to sell
+      const sellRow=([e,i])=>{const it=ITEMS[e.id],each=typeof sellValueOf==='function'?sellValueOf(e):sellValue(e.id);return `<button class="stile sell" data-act="sellt" data-arg="${i}" title="${esc(itemName(e))}" aria-label="${esc(itemName(e))}${e.n>1?' ×'+e.n:''}, ${fmt(each)} gold">${icon(it)}${e.n>1?`<b class="cnt">${fmt(e.n)}</b>`:''}${e.r?`<b class="rf">+${e.r}</b>`:''}<span class="sp"><i class="coin"></i>${fmt(each)}</span></button>`;};
       const mine=P.inv.map((e,i)=>[e,i]).filter(([e])=>itemCat(e.id)===shopCat);
-      if(shopCat==='equip'){h+=gearTabsHtml(mine,([e])=>ITEMS[e.id].type,sellRow,null);} /* (v2.3.9, user request) selling needs no Job filter: every piece you carry shows */else h+=mine.map(sellRow).join('');}
+      if(shopCat==='equip'){h+=gearTabsHtml(mine,([e])=>ITEMS[e.id].type,sellRow,null);} /* (v2.3.9, user request) selling needs no Job filter: every piece you carry shows */else if(mine.length)h+=`<div class="glist">${mine.map(sellRow).join('')}</div>`;}
   }
   else if(panelKind==='job'){
     h+=`<h2>Guild Hall</h2>`;
