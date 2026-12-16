@@ -153,7 +153,7 @@ const B3_K=d=>Math.max(1,(d.size||20)/19);
 const B3_ATK={hopperchief:'leap',lupealpha:'bite',antlerking:'gore',cinderwyrm:'breath'},B3_ATK_DUR=.62,B3_HIT={leap:.46,bite:.3,gore:.5,breath:.36};
 function b3AtkPose(m,x,y){const kind=B3_ATK[m.d.id],a=m._b3atk!=null?now-m._b3atk:9,u=a/B3_ATK_DUR;if(!kind||u<0||u>=1)return null;
   // which way it strikes on screen: at the one it hits (you, mostly), else the way it faces
-  let dx=m.face<0?-1:1,dy=.3;const tg=m._b3tg||P;if(tg&&Math.hypot(tg.x-m.x,tg.y-m.y)<400){const wx=tg.x-m.x,wy=tg.y-m.y,sx=(wx-wy)*ISO,sy=(wx+wy)*ISO/2,n=Math.hypot(sx,sy)||1;dx=sx/n;dy=sy/n;}
+  let dx=m.face<0?-1:1,dy=.3;const tg=m._b3tg;if(tg&&Math.hypot(tg.x-m.x,tg.y-m.y)<400){const wx=tg.x-m.x,wy=tg.y-m.y,sx=(wx-wy)*ISO,sy=(wx+wy)*ISO/2,n=Math.hypot(sx,sy)||1;dx=sx/n;dy=sy/n;}
   const e=(t)=>t<0?0:t>1?1:t,sm=t=>{t=e(t);return t*t*(3-2*t);};let tx=0,ty=0,rot=0,sxk=1,syk=1,pivot=0;
   if(kind==='leap'){const crouch=u<.12?sm(u/.12):0,air=u>=.12&&u<.46?Math.sin((u-.12)/.34*Math.PI):0,land=u>=.46?Math.max(0,1-(u-.46)/.3):0;
     ty=-air*30;tx=dx*air*10;syk=1-crouch*.14-land*.18*Math.sin(land*Math.PI*.9+.3)+air*.08;sxk=1+crouch*.1+land*.12-air*.04;}
@@ -170,9 +170,15 @@ function b3AtkPose(m,x,y){const kind=B3_ATK[m.d.id],a=m._b3atk!=null?now-m._b3at
     if(typeof shakeUntil!=='undefined')shakeUntil=Math.max(shakeUntil,now+(kind==='leap'||kind==='gore'?.18:.1));}catch(er){}}
   return {tx,ty,rot,sxk,syk,pivot,kind,u};}
 
+// (v2.3.449) who it is facing: the nearest living player close enough to fight (you, or someone near it)
+function b3Target(m){let best=null,bd=430;const see=(x,y,o)=>{const d=Math.hypot(x-m.x,y-m.y);if(d<bd){bd=d;best={x,y};}};
+  if(P&&!P.dead)see(P.x,P.y);
+  try{if(typeof NET!=='undefined'&&NET.others)for(const [,o] of NET.others){if(o.z!==zoneId||o.dead)continue;const q=typeof netPos==='function'?netPos(o):{x:o.rx??o.x,y:o.ry??o.y};if(q)see(q.x,q.y);}}catch(e){}
+  return best;}
 function drawBoss3d(m,o){const B=BOSS3D[m.d.id];if(!B||typeof drawMount3d!=='function')return false;
   if(!m._b3)m._b3='boss3d:'+(++B3.n);const k=B3_K(m.d),x=o.x,y=o.y;
-  const p={x,y,face:m.face<0?-1:1,moving:!!m.moving,back:false,name:m._b3};B3.cur=m;
+  const tg=b3Target(m);m._b3tg=tg;
+  const p={x,y,face:m.face<0?-1:1,moving:!!m.moving,back:false,name:m._b3,lookAt:tg?{x:tg.x,y:tg.y}:null};B3.cur=m;
   const A=b3AtkPose(m,x,y);
   ctx.save();if(A){ctx.translate(x+A.tx+A.pivot,y+A.ty);ctx.rotate(A.rot);ctx.scale(A.sxk,A.syk);ctx.translate(-x-A.pivot,-y);}
   ctx.translate(x,y);ctx.scale(k,k);ctx.translate(-x,-y);
