@@ -58,7 +58,7 @@ function getZone(id){
     //   Noble Gardens (south-west): the Dye & Wardrobe, a bandstand and the pond
     const B=[{x:23,y:2,w:10,h:7,name:'Royal Palace',roof:'#2a4a8a',npc:{name:'Herald Cassian',role:'palace',col:'#2a4a8a',hair:'#e8d8b0'}}, // v1.37.0 at the head of the avenue
              {x:3,y:4,w:7,h:5,name:'Forge Royal',roof:'#5a4a42',npc:{name:'Smith Garrow',role:'smith',col:'#6a5040',hair:'#8a5a2b'}},
-             {x:11,y:4,w:6,h:5,name:'Sigil Forge',roof:'#2e6e6a',npc:{name:'Sigilwright Dorn',role:'fuse',col:'#4a5a6a',hair:'#e8e8e8'}},
+             {x:11,y:4,w:6,h:5,name:'Sigil Forge',roof:'#2e6e6a',npc:{name:'Sigilwright Dorn',role:'fuse',col:'#4a5a6a',hair:'#e8e8e8'},npcSide:-1.6},
              {x:15,y:11,w:7,h:5,name:'Hall of Awakening',roof:'#6a4aa8',npc:{name:'Awakener Liora',role:'awaken',col:'#e8e0f4',hair:'#c8b0ff'}},
              {x:34,y:4,w:8,h:5,name:'Aurel Market',roof:'#a8452e',npc:{name:'Merchant Tavi',role:'shop',col:'#c86a3a',hair:'#3a2a1a'}},
              {x:45,y:4,w:7,h:5,name:'Royal Stables',roof:'#2a4a8a',npc:{name:'Stablemaster Rowan',role:'stables',col:'#6a4a2a',hair:'#c86a2a'}},
@@ -69,7 +69,7 @@ function getZone(id){
       fill(b.x,fy,b.x+b.w-1,fy+1,6);                                             // a paved forecourt along the front
       if(fy<19)fill(cx-1,fy,cx,18,6);else fill(cx-1,23,cx,b.y-1,6);              // and a walk to the avenue
       fill(b.x,b.y,b.x+b.w-1,fy-1,5);zone.buildings.push(b);
-      zone.npcs.push({...b.npc,x:(b.x+b.w/2+NPC_BESIDE)*TILE,y:(b.y+b.h)*TILE+20});}
+      zone.npcs.push({...b.npc,x:(b.x+b.w/2+NPC_BESIDE*(b.npcSide||1))*TILE,y:(b.y+b.h)*TILE+20});}
     // (v2.3.440) a bandstand in Noble Gardens, where the Travelling Bard plays (drawn by js/aurelmark2.js)
     {const g={x:15,y:29,w:5,h:5,name:'',roof:'#f4efe2',kind:'bandstand'};fill(g.x,g.y,g.x+g.w-1,g.y+g.h-1,5);zone.buildings.push(g);}
     // the great fountain stands in the middle of the plaza (drawn by capbldg.js; a building so it blocks and sorts right)

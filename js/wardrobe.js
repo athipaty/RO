@@ -161,3 +161,15 @@ PANEL_CLOSE.gemcut=()=>{WARDUI.pick={};WARDUI.before=false;};
 .wlock{display:flex;gap:10px;align-items:center;padding:14px;margin:8px 0;border-radius:12px;background:rgba(255,255,255,.04);border:1px dashed rgba(232,168,255,.4)}.wlock b{font-size:24px}.wlook{display:flex;gap:3px;width:42px}.wlook i{width:12px;height:12px;border-radius:50%;display:block}
 @media (max-width:420px){.wardtop{flex-direction:column;align-items:center}.wtabs{grid-template-columns:repeat(5,1fr);width:100%}.wtab{flex-direction:column;gap:2px;padding:6px 2px;font-size:10.5px}}`;document.head.appendChild(st);}
 if(typeof TH!=='undefined')Object.assign(TH,{'Dye & Wardrobe':'ร้านย้อมและตู้เสื้อผ้า','Dyer Celestine':'ช่างย้อมเซเลสทีน'});
+// (v2.3.466, user request: tidier) prices say โกลด์ in Thai, the dye line is short, swatches are smaller (6 to a row)
+// and the bar at the bottom has a big gold Buy button
+{const _wg=PANELS.gemcut;PANELS.gemcut=function(){let h=_wg.apply(this,arguments);if(!wardTh())return h;
+  return h.replace('ลองเลือกดู แล้วดูตัวอย่างทางซ้าย','ลองเลือกดู แล้วดูตัวอย่างที่ตัวละคร').replace('ย้อมส่วนที่มีสีของชุดอาชีพ (โลหะ สีขาว สีดำ คงเดิม หิมะและเงาเปลี่ยนทั้งชุด)','ย้อมส่วนสีของชุดอาชีพ').replace(/(\d[\d,]*) gold/g,'$1 โกลด์');};}
+{const st=document.createElement('style'),K='#panel[data-kind="gemcut"]';st.textContent=`
+${K} .wsws{grid-template-columns:repeat(6,1fr);gap:5px}
+${K} .wsw{padding:5px 2px;font-size:10px;line-height:1.45;border-radius:9px;gap:2px}
+${K} .wsw i,${K} .wsw i.none{width:28px;height:28px}
+${K} .wsw span{text-align:center;word-break:break-word}
+${K} .wbar .btn{min-height:40px;padding:6px 14px}
+${K} .wbar [data-act="wardbuy"]:not(:disabled){font-size:15px;background:linear-gradient(180deg,#ffe08a,#e8b030 60%,#b07a18);color:#3a2208;border-color:#fff0b8;box-shadow:0 3px 0 #5a3a08,0 0 12px rgba(255,200,80,.5)}
+${K} .wbar .grow{font-size:12.5px;line-height:1.45}`;document.head.appendChild(st);}
