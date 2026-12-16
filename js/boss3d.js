@@ -16,7 +16,7 @@ function b3Crown(c,pt,a,h,w,OL,gem,sc){sc=sc||1;const pts=[];const n=5;for(let i
   const g=pt(a,0,h+2*sc);c.fillStyle=gem||'#e04a4a';c.beginPath();c.arc(g.x,g.y,1.3*sc,0,7);c.fill();c.fillStyle='#fff';c.beginPath();c.arc(g.x-.4,g.y-.4,.45,0,7);c.fill();}
 
 const BOSS3D={
-  hopperchief:{rig:'hopper',L:{body:'#9a7650',dark:'#664a30',light:'#c8a47a',belly:'#ead8b8',mane:'#5a4028',eye:'#ffb020'},
+  hopperchief:{rig:'hopper',L:{body:'#6e5034',dark:'#3e2816',light:'#9a7650',belly:'#c8b08a',mane:'#3a2818',eye:'#ff7a20'},
     deco:({add,pt,c,up,H,headD,topAt,OL,mv,ph0})=>{
       // the leaf war-mantle over the back and shoulders
       const bodyD=pt(0,0,up).d;add(bodyD+.03,()=>{const leaves=[[-9,0,1.5],[-6,4.5,.2],[-6,-4.5,.2],[-2,0,2],[2,4,.4],[2,-4,.4],[6,0,1.4],[-11,3,-.5],[-11,-3,-.5]];
@@ -29,7 +29,7 @@ const BOSS3D={
       add(bodyD+.05,()=>{const a=pt(-13,3,up+4),b=pt(-7,6,up-2);c.strokeStyle='#d8b8a0';c.lineWidth=1.2;c.beginPath();c.moveTo(a.x,a.y);c.lineTo(b.x,b.y);c.stroke();});
       // the crown between the ears
       add(headD+.2,()=>b3Crown(c,pt,H.head[0]-1,H.head[2]+8,6.2,OL,null,1.5));}},
-  lupealpha:{rig:'greylupe',L:{body:'#5c6270',dark:'#383c46',light:'#8e94a2',belly:'#a8acb6',mane:'#dfe4ec',eye:'#ff3a2a'},
+  lupealpha:{rig:'greylupe',L:{body:'#464b57',dark:'#24272f',light:'#6e7482',belly:'#8a8e98',mane:'#c8ccd4',eye:'#ff2a1a'},
     deco:({add,pt,c,up,H,headD,group,OL,mv,ph})=>{
       // the great silver mane over the neck and shoulders: rows of pointed fur tufts, back to front
       add(pt(15,0,up).d+.03,()=>{const tufts=[];for(let r=0;r<4;r++)for(let j=-2;j<=2;j++){const a=7+r*3.6,b=j*2.3*(1-r*.12);tufts.push([a,b,up+10.5+r*1.3-Math.abs(j)*.9]);}
@@ -45,7 +45,7 @@ const BOSS3D={
       // red eye glow and a scar over the eye
       add(headD+.2,()=>{for(const b of [3.6,-3.6]){const o=pt(27.5,b,H.head[2]+2);if(o.d<headD-.8)continue;B3.glow(c,o,5.5,'rgba(255,60,40,.75)');
         const s0=pt(26,b*1.05,H.head[2]+5.5),s1=pt(29.5,b*1.05,H.head[2]-1.5);c.strokeStyle='#e8c8c0';c.lineWidth=1;c.beginPath();c.moveTo(s0.x,s0.y);c.lineTo(s1.x,s1.y);c.stroke();}});}},
-  antlerking:{rig:'aurelstag',L:{body:'#7a5638',dark:'#4e3420',light:'#a8805a',belly:'#dcc4a0',mane:'#5a3e26',eye:'#7fffd0',horn:'#e6d6b0'},
+  antlerking:{rig:'aurelstag',L:{body:'#5a3d26',dark:'#341f10',light:'#84603e',belly:'#a88a68',mane:'#3a2614',eye:'#7fffd0',horn:'#d8c8a0'},
     deco:({add,pt,c,up,H,headD,topAt,OL,mv,ph})=>{const hu=H.head[2];
       // moss and little flowers on the back
       add(pt(0,0,up).d+.03,()=>{for(const [a,b,r] of [[-10,1,3.4],[-6,-2,3],[-2,2.5,2.6],[2,-1,3.2],[6,1.5,2.4]]){const o=pt(a,b,topAt(a)+.4);c.fillStyle='#3e6a2a';c.beginPath();c.ellipse(o.x,o.y,r*1.3,r*.7,0,0,7);c.fill();c.fillStyle='#5a8a3a';c.beginPath();c.ellipse(o.x-.6,o.y-.5,r*.9,r*.45,0,0,7);c.fill();}
@@ -74,16 +74,113 @@ const BOSS3D={
       // the eyes and the jaw glow
       add(headD+.2,()=>{for(const b of [3.6,-3.6]){const o=pt(28,b,H.head[2]+2);if(o.d>=headD-.8)B3.glow(c,o,5,'rgba(255,200,60,.8)');}
         B3.glow(c,pt(35,0,H.head[2]-3),6,'rgba(255,120,30,.5)',.6+Math.sin(now*4)*.3);});}}};
+
+/* ---- what makes them frightening (v2.3.447, user request: scarier and stronger than an ordinary boss) ----
+   every one: a dark aura curling round its feet, angry brows over glowing eyes, bared fangs, hackles or spikes down the back;
+   and each its own: the Chieftain's curled horns and red war paint, the Alpha's snarl, scars and steaming breath,
+   the Antlerking's bone face-mask and thorned antlers, the Wyrm's great horns and the fire licking from its jaws */
+const B3_MENACE={
+  hopperchief:{aura:'rgba(120,40,20,',eyes:[[20,5.2,3]],mouth:[22,-3.5],fang:3.2,teeth:'buck',
+    extra:({add,pt,c,H,headD,OL,up})=>{const hx=H.head[0],hu=H.head[2];
+      // curled horns, like a ram's, sweeping back from the brow
+      add(headD+.15,()=>{for(const b of [-1,1]){const ch=[[hx-1,b*4.5,hu+6.5],[hx-5,b*7.5,hu+10],[hx-9,b*8,hu+8],[hx-9.5,b*7,hu+4.5],[hx-7.5,b*6.5,hu+3]].map(q=>pt(...q));
+        for(const pass of [0,1]){c.strokeStyle=pass?'#e2d2b0':OL;c.lineWidth=pass?2.6:4.4;c.beginPath();ch.forEach((q,i)=>i?c.lineTo(q.x,q.y):c.moveTo(q.x,q.y));c.stroke();}
+        c.strokeStyle='#a89470';c.lineWidth=.8;for(let i=1;i<4;i++){const q=ch[i];c.beginPath();c.moveTo(q.x-1.4,q.y-1);c.lineTo(q.x+1.4,q.y+1);c.stroke();}}});
+      // red war paint on the cheeks and the haunch
+      add(headD+.22,()=>{c.strokeStyle='#c81e14';c.lineWidth=1.3;for(const b of [1,-1]){const e=pt(20,b*5.2,hu+3);if(e.d<headD-.8)continue;for(const k of [0,1.6]){const a=pt(21.5,b*5.6,hu+1.5-k),z=pt(18.5,b*6.2,hu-.5-k);c.beginPath();c.moveTo(a.x,a.y);c.lineTo(z.x,z.y);c.stroke();}}});
+      add(pt(0,0,up).d+.06,()=>{c.strokeStyle='#b01a10';c.lineWidth=1.5;for(const k of [0,2.6]){const a=pt(-12+k,6.5,up+5),z=pt(-9+k,7.5,up-1);c.beginPath();c.moveTo(a.x,a.y);c.lineTo(z.x,z.y);c.stroke();}});}},
+  lupealpha:{aura:'rgba(30,20,50,',eyes:[[27.5,3.6,2]],mouth:[31,-3],fang:3,snarl:true,spikes:{from:-15,to:6,n:8,len:6.5,col:'#2a2d36',tip:'#6e7482'},
+    extra:({add,pt,c,H,headD,up,nearB})=>{const hu=H.head[2];
+      // old scars on the near flank
+      add(pt(0,0,up).d+.06,()=>{c.strokeStyle='#b8a8a8';c.lineWidth=1;for(const [a,h,l] of [[-8,up+6,5],[-3,up+8,4],[2,up+5,4.5]]){const p0=pt(a,nearB*8.5,h),p1=pt(a+l*.5,nearB*9,h-l);c.beginPath();c.moveTo(p0.x,p0.y);c.lineTo(p1.x,p1.y);c.stroke();}});
+      // steaming breath
+      add(headD+.3,()=>{for(let i=0;i<3;i++){const t=(now*.8+i/3)%1,o=pt(35+t*8,Math.sin(i*2)*1.5,hu-2+t*5);c.globalAlpha=(1-t)*.35;c.fillStyle='#e8eef4';c.beginPath();c.arc(o.x,o.y,1.2+t*3,0,7);c.fill();}c.globalAlpha=1;});}},
+  antlerking:{aura:'rgba(20,70,50,',eyes:[[25.5,3.4,1.5]],mouth:[28.5,-3.5],fang:2.4,
+    extra:({add,pt,c,H,headD,OL})=>{const hx=H.head[0],hu=H.head[2];
+      // a bone mask over the face, the eyes burning through
+      add(headD+.12,()=>{const o=pt(hx+3.2,0,hu+.8);if(o.d<headD-1)return;const q=[[hx+1,0,hu+5.2],[hx+4,3.4,hu+3.5],[hx+6.5,2.2,hu-.5],[hx+7.5,0,hu-2.2],[hx+6.5,-2.2,hu-.5],[hx+4,-3.4,hu+3.5]].map(v=>pt(...v));
+        c.beginPath();q.forEach((v,i)=>i?c.lineTo(v.x,v.y):c.moveTo(v.x,v.y));c.closePath();c.fillStyle='#e8e0c8';c.fill();c.strokeStyle=OL;c.lineWidth=1.2;c.stroke();
+        c.strokeStyle='#a89a78';c.lineWidth=.7;const m0=pt(hx+5,0,hu+2),m1=pt(hx+7,0,hu-1.5);c.beginPath();c.moveTo(m0.x,m0.y);c.lineTo(m1.x,m1.y);c.stroke();
+        for(const b of [2.2,-2.2]){const e=pt(hx+4,b,hu+2);c.fillStyle='#120a04';c.beginPath();c.ellipse(e.x,e.y,1.6,1.2,0,0,7);c.fill();B3.glow(c,e,4,'rgba(120,255,210,.9)');c.fillStyle='#c8fff0';c.beginPath();c.arc(e.x,e.y,.7,0,7);c.fill();}});
+      // thorns along the antlers
+      add(headD+.16,()=>{c.fillStyle='#d8c8a0';c.strokeStyle=OL;c.lineWidth=.8;for(const b of [-1,1])for(const [a,bb,h] of [[20.5,3.7,hu+8.5],[19.5,5,hu+13],[17.8,6,hu+18],[21.5,6.8,hu+16],[14,8.5,hu+22.5]]){const o=pt(a,b*bb,h),t=pt(a+2,b*(bb+1.2),h+1.2);c.beginPath();c.moveTo(o.x-1,o.y);c.lineTo(t.x,t.y);c.lineTo(o.x+1,o.y);c.closePath();c.fill();c.stroke();}});}},
+  cinderwyrm:{aura:'rgba(140,30,0,',eyes:[[28,3.6,2]],mouth:[33.5,-3.2],fang:2.8,
+    extra:({add,pt,c,H,headD,OL})=>{const hu=H.head[2];
+      // great swept-back horns
+      add(headD-.1,()=>{for(const b of [-1,1]){const ch=[[24,b*3.4,hu+4.5],[19,b*6,hu+9],[13,b*7.5,hu+11],[8,b*6.5,hu+10.5]].map(q=>pt(...q));
+        for(const [w,col] of [[5.5,OL],[3.6,'#3a2a20'],[1.2,'#6a5040']]){c.strokeStyle=col;c.lineWidth=w;c.beginPath();ch.forEach((q,i)=>i?c.lineTo(q.x,q.y):c.moveTo(q.x,q.y));c.stroke();}}});
+      // fire licking from the jaws, now and then a short burst
+      add(headD+.3,()=>{const fa=B3.cur&&B3.cur._b3fire?now-B3.cur._b3fire:9,burst=Math.max(Math.max(0,Math.sin(now*1.1))**3,fa<.55?1-fa/.55:0),lick=.25+burst*.75;const m=pt(37,0,hu-2.5);
+        for(let i=0;i<9;i++){const t=(now*2.2+i/9)%1,len=6+burst*(fa<.55?40:22),o=pt(37+t*len,Math.sin(i*2.1+now*6)*t*3*lick,hu-2.5+t*2*lick);
+          c.globalAlpha=(1-t)*.85*lick;c.fillStyle=t<.3?'#fff0a0':t<.6?'#ffa030':'#e0401a';c.beginPath();c.arc(o.x,o.y,(1.2+t*3.2)*(.6+lick*.6),0,7);c.fill();}
+        c.globalAlpha=1;B3.glow(c,m,6+burst*6,'rgba(255,150,40,.7)',.5+burst*.5);});}}};
+
+// before the figure (back=true): the aura on the ground; after it: spikes, brows, fangs and the boss's own touches
+function b3Menace(M,A,back){const {add,pt,c,up,H,headD,topAt,OL}=A,hu=H.head[2];
+  if(back){// a dark aura curling round its feet, and a faint glow on the ground
+    add(-1e4,()=>{const g0=pt(0,0,0);c.save();const g=c.createRadialGradient(g0.x,g0.y,2,g0.x,g0.y,34);g.addColorStop(0,M.aura+'.45)');g.addColorStop(1,M.aura+'0)');
+      c.fillStyle=g;c.beginPath();c.ellipse(g0.x,g0.y,34,15,0,0,7);c.fill();
+      for(let i=0;i<10;i++){const t=(now*.45+i/10)%1,a=i/10*6.283+now*.3,o=pt(Math.cos(a)*22,Math.sin(a)*11,t*18);c.globalAlpha=Math.sin(t*Math.PI)*.55;
+        c.fillStyle=M.aura+'1)';c.beginPath();c.arc(o.x,o.y,2.5+t*3.5,0,7);c.fill();}c.restore();});
+    return;}
+  // hackles / spikes along the back
+  if(M.spikes){const S=M.spikes;add(pt(0,0,up).d+.035,()=>{for(let i=0;i<S.n;i++){const a=S.from+(S.to-S.from)*i/(S.n-1),t=topAt(a)-.8,l=S.len*(1-Math.abs(i/(S.n-1)-.6)*.9);
+      const q=[[a-2,0,t],[a-3.2,0,t+l],[a+2,0,t]].map(v=>pt(...v));c.beginPath();q.forEach((v,j)=>j?c.lineTo(v.x,v.y):c.moveTo(v.x,v.y));c.closePath();c.fillStyle=S.col;c.fill();c.strokeStyle=OL;c.lineWidth=1;c.stroke();
+      c.strokeStyle=S.tip;c.lineWidth=.8;c.beginPath();c.moveTo((q[0].x+q[2].x)/2,(q[0].y+q[2].y)/2);c.lineTo(q[1].x,q[1].y);c.stroke();}});}
+  // angry brows over the eyes, and the glow
+  add(headD+.25,()=>{for(const [ex,eb,eh] of M.eyes)for(const b of [1,-1]){const e=pt(ex,b*eb,hu+eh);if(e.d<headD-.8)continue;B3.glow(c,e,4.5,'rgba(255,255,255,.0)');
+      const i0=pt(ex+1.6,b*eb*.62,hu+eh+1.2),o0=pt(ex-1.8,b*eb*1.12,hu+eh+3.2);c.strokeStyle=OL;c.lineWidth=2.2;c.beginPath();c.moveTo(i0.x,i0.y);c.lineTo(o0.x,o0.y);c.stroke();}});
+  // bared fangs (and a snarl)
+  add(headD+.28,()=>{const [mx,mh]=M.mouth,mo=pt(mx,0,hu+mh);if(mo.d<headD-2.5)return;
+    if(M.snarl){const a=pt(mx-3,2,hu+mh+.6),b=pt(mx+1.5,0,hu+mh+.2),z=pt(mx-3,-2,hu+mh+.6);c.strokeStyle='#8a1a14';c.lineWidth=1.6;c.beginPath();c.moveTo(a.x,a.y);c.quadraticCurveTo(b.x,b.y+1.5,z.x,z.y);c.stroke();}
+    const list=M.teeth==='buck'?[[0,.9],[0,-.9]]:[[1.6,1],[-1.6,1],[.6,.55],[-.6,.55]];
+    for(const [bb,sz] of list){const r=pt(mx-.5,bb,hu+mh),w=M.teeth==='buck'?1.1:.8,l=M.fang*sz;
+      c.fillStyle='#f6f0e0';c.strokeStyle=OL;c.lineWidth=.8;c.beginPath();c.moveTo(r.x-w,r.y);c.lineTo(r.x,r.y+l);c.lineTo(r.x+w,r.y);c.closePath();c.fill();c.stroke();}});
+  // the bite: a white flash of teeth at the jaws as it snaps
+  {const cm=B3.cur,ba=cm&&cm._b3hit&&B3_ATK[cm.d.id]==='bite'?now-cm._b3hit:9;if(ba<.22)add(headD+.35,()=>{const o=pt(M.mouth[0]+3,0,hu+M.mouth[1]);c.save();c.globalAlpha=1-ba/.22;c.strokeStyle='#ffffff';c.lineWidth=2.2;
+    for(const s of [-1,1]){c.beginPath();c.arc(o.x,o.y+s*1.5,6+ba*20,s<0?Math.PI*1.1:Math.PI*.1,s<0?Math.PI*1.9:Math.PI*.9);c.stroke();}c.restore();});}
+  if(M.extra)M.extra(A);}
+
 // the figure's size against the monster's (the mounts are drawn about twice the hero; a boss is bigger still)
-const B3_K=d=>Math.max(1.3,(d.size||20)/14);
+const B3_K=d=>Math.max(1.45,(d.size||20)/12.5);
+
+/* ---- each boss's attack move (v2.3.447, user request: the hit should look real) ----
+   leap   Hopper Chieftain: crouches, springs up and slams down on you; a shockwave and dust where it lands
+   bite   Greymane Alpha: draws back, then lunges in jaws first and snaps; a flash of teeth
+   gore   Elder Antlerking: rears up on its hind legs, then drives its antlers down into you; the ground cracks
+   breath Cinder Wyrm: rears its head back, then snaps forward with a burst of fire from its jaws
+   The blow lands when the move strikes; the game's own timing is unchanged (this only draws it). */
+const B3_ATK={hopperchief:'leap',lupealpha:'bite',antlerking:'gore',cinderwyrm:'breath'},B3_ATK_DUR=.62,B3_HIT={leap:.46,bite:.3,gore:.5,breath:.36};
+function b3AtkPose(m,x,y){const kind=B3_ATK[m.d.id],a=m._b3atk!=null?now-m._b3atk:9,u=a/B3_ATK_DUR;if(!kind||u<0||u>=1)return null;
+  // which way it strikes on screen: at the one it hits (you, mostly), else the way it faces
+  let dx=m.face<0?-1:1,dy=.3;const tg=m._b3tg||P;if(tg&&Math.hypot(tg.x-m.x,tg.y-m.y)<400){const wx=tg.x-m.x,wy=tg.y-m.y,sx=(wx-wy)*ISO,sy=(wx+wy)*ISO/2,n=Math.hypot(sx,sy)||1;dx=sx/n;dy=sy/n;}
+  const e=(t)=>t<0?0:t>1?1:t,sm=t=>{t=e(t);return t*t*(3-2*t);};let tx=0,ty=0,rot=0,sxk=1,syk=1,pivot=0;
+  if(kind==='leap'){const crouch=u<.12?sm(u/.12):0,air=u>=.12&&u<.46?Math.sin((u-.12)/.34*Math.PI):0,land=u>=.46?Math.max(0,1-(u-.46)/.3):0;
+    ty=-air*30;tx=dx*air*10;syk=1-crouch*.14-land*.18*Math.sin(land*Math.PI*.9+.3)+air*.08;sxk=1+crouch*.1+land*.12-air*.04;}
+  else if(kind==='bite'){const back=u<.16?sm(u/.16):u<.3?1-sm((u-.16)/.14):0,go=u<.16?0:u<.3?sm((u-.16)/.14):1-sm((u-.3)/.7);
+    tx=dx*(go*34-back*10);ty=dy*(go*34-back*10)+go*4;rot=dx*(go*.16-back*.08);syk=1-go*.1+back*.05;sxk=1+go*.12;}
+  else if(kind==='gore'){const rear=u<.36?sm(u/.36):u<.5?1-sm((u-.36)/.14):0,drive=u<.36?0:u<.5?sm((u-.36)/.14):1-sm((u-.5)/.5);
+    rot=dx*(-rear*.55+drive*.18);pivot=-dx*18;tx=dx*drive*26;ty=dy*drive*16-rear*12;}
+  else{const back=u<.22?sm(u/.22):u<.36?1-sm((u-.22)/.14):0,go=u<.22?0:u<.36?sm((u-.22)/.14):1-sm((u-.36)/.64);
+    tx=dx*(go*14-back*8);ty=dy*(go*14-back*8);rot=dx*(go*.06-back*.1);if(u>=.3&&!(m._b3fire>m._b3atk))m._b3fire=now;}
+  // the moment it strikes: dust, a ring, a little shake
+  if(u>=B3_HIT[kind]&&!(m._b3hit>=m._b3atk)){m._b3hit=now;try{const k=B3_K(m.d),hx=kind==='leap'?m.x:m.x+(tg?((tg.x-m.x)*.6):0),hy=kind==='leap'?m.y:m.y+(tg?((tg.y-m.y)*.6):0);
+    const col={leap:'#d8c098',bite:'#ffffff',gore:'#c8ffe0',breath:'#ffa040'}[kind];fx.push({k:'ring',x:hx,y:hy,r:kind==='leap'?44*k/1.8:26,col,t0:now,dur:.4});
+    for(let i=0;i<(kind==='leap'?3:1);i++)fx.push({k:'spark',x:hx+rnd(-10,10),y:hy-rnd(0,14),t0:now,dur:.25,r:rnd(0,6)});
+    if(typeof shakeUntil!=='undefined')shakeUntil=Math.max(shakeUntil,now+(kind==='leap'||kind==='gore'?.18:.1));}catch(er){}}
+  return {tx,ty,rot,sxk,syk,pivot,kind,u};}
 
 function drawBoss3d(m,o){const B=BOSS3D[m.d.id];if(!B||typeof drawMount3d!=='function')return false;
   if(!m._b3)m._b3='boss3d:'+(++B3.n);const k=B3_K(m.d),x=o.x,y=o.y;
-  const p={x,y,face:m.face<0?-1:1,moving:!!m.moving,back:false,name:m._b3};
-  ctx.save();ctx.translate(x,y);ctx.scale(k,k);ctx.translate(-x,-y);
-  try{drawMount3d(p,B.rig,{L:B.L,OL:B.OL,key:m._b3,k,deco:B.deco,noDust:false});}finally{ctx.restore();}
+  const p={x,y,face:m.face<0?-1:1,moving:!!m.moving,back:false,name:m._b3};B3.cur=m;
+  const A=b3AtkPose(m,x,y);
+  ctx.save();if(A){ctx.translate(x+A.tx+A.pivot,y+A.ty);ctx.rotate(A.rot);ctx.scale(A.sxk,A.syk);ctx.translate(-x-A.pivot,-y);}
+  ctx.translate(x,y);ctx.scale(k,k);ctx.translate(-x,-y);
+  try{drawMount3d(p,B.rig,{L:B.L,OL:B.OL,key:m._b3,k,deco:a=>{const M=B3_MENACE[m.d.id];if(M)try{b3Menace(M,a,true);}catch(e){}B.deco(a);if(M)try{b3Menace(M,a,false);}catch(e){}},noDust:false});}finally{ctx.restore();}
   return true;}
 
+// the attack moment, read before any other wrapper hides it
+addEventListener('load',()=>{try{const _d=drawMob;drawMob=function(m){if(m&&m.d&&BOSS3D[m.d.id]&&m.lunge&&m.lunge!==m._b3l){m._b3l=m.lunge;m._b3atk=m.lunge;}return _d.apply(this,arguments);};}catch(e){}});
 // they take over the bosses' looks once every other look file has loaded (lighting wrappers leave them alone: _mr)
 addEventListener('load',()=>{try{if(typeof MOB_LOOKS==='undefined')return;
   for(const id in BOSS3D){const old=MOB_LOOKS[id];const fn=function(m,o){if(window.B3_OFF||!m||!m.d||!drawBoss3d(m,o))return old&&old.apply(this,arguments);};fn._mr=1;fn._b3=1;MOB_LOOKS[id]=fn;}}catch(e){}});
