@@ -27,10 +27,12 @@ const M3_RIG={
   emberdrake:{up:21,stride:9,lift:5,spine:[[-18,8,0],[-10,10,0],[-2,11,0],[6,11,.5],[13,10.5,1]],hips:[-12,10],hw:6.5,thigh:[8,7],shin:4.4,seat:-2},
   hopper:{up:20,stride:0,lift:0,spine:[[-9,12,0],[0,13,1],[8,11,2]],hips:[-8,9],hw:6,thigh:[6,4.6],shin:4.6,seat:-1}};
 
-function drawMount3d(p,k){const L=MOUNT_LOOK[k],R=M3_RIG[k];if(!L||!R)return 0;
-  const key=p===P?'me':(p.name||'?'),c=ctx,x=p.x,y=p.y,mv=!!p.moving,th=m3Heading(key,p);
-  const ph0=mountPhase(key,p,k),ph=ph0*(M3_PER[k]||66)/(4*(R.stride||16.5)); // so the planted foot moves with the ground
-  const cs=Math.cos(th),sn=Math.sin(th),OL=k==='emberdrake'?'#2a0c08':k==='aurelstag'?'#3a2a1a':'#2a1c14';
+// (v2.3.446) O: a boss drawn on a mount's body (js/boss3d.js): its own look (L, OL), no saddle, its own key, a stride scaled
+// to its size (k), and decorations (deco) added in depth order with the rest
+function drawMount3d(p,k,O){const L=(O&&O.L)||MOUNT_LOOK[k],R=M3_RIG[k];if(!L||!R)return 0;
+  const key=(O&&O.key)||(p===P?'me':(p.name||'?')),c=ctx,x=p.x,y=p.y,mv=!!p.moving,th=m3Heading(key,p);
+  const ph0=mountPhase(key,p,k)/((O&&O.k)||1),ph=ph0*(M3_PER[k]||66)/(4*(R.stride||16.5)); // so the planted foot moves with the ground
+  const cs=Math.cos(th),sn=Math.sin(th),OL=O&&O.OL?O.OL:k==='emberdrake'?'#2a0c08':k==='aurelstag'?'#3a2a1a':'#2a1c14';
   const Z=1.12,pt=(a,b,h)=>{a*=Z;b*=Z;h*=Z;const wx=a*cs-b*sn,wy=a*sn+b*cs;return{x:x+(wx-wy)/Math.SQRT2,y:y+(wx+wy)/(2*Math.SQRT2)-h,d:wx+wy};};
   const sideD=b=>pt(0,b,0).d-pt(0,0,0).d; // >0: that side faces the camera
   const nearB=sideD(1)>=0?1:-1;
@@ -100,7 +102,7 @@ function drawMount3d(p,k){const L=MOUNT_LOOK[k],R=M3_RIG[k];if(!L||!R)return 0;
 
   // ---- saddle: blanket over the back and down the near side, the seat, a stirrup ----
   const sa=R.seat,top=topAt(sa);
-  add(pt(0,0,up).d+.01,()=>{const ring=(rx,ry,h)=>{const q=[];for(let i=0;i<18;i++){const t=i/18*6.283;q.push([sa+Math.cos(t)*rx,Math.sin(t)*ry,h]);}return q;};
+  if(!O)add(pt(0,0,up).d+.01,()=>{const ring=(rx,ry,h)=>{const q=[];for(let i=0;i<18;i++){const t=i/18*6.283;q.push([sa+Math.cos(t)*rx,Math.sin(t)*ry,h]);}return q;};
     // the drape on the near side
     const nb=nearB*8.5;poly([[sa-10,nb,top-2.5],[sa+10,nb,top-2.5],[sa+8.5,nb*1.08,top-11],[sa-8.5,nb*1.08,top-11]],L.blanket,OL,1.2);
     limb([[sa-8.5,nb*1.09,top-10],[sa+8.5,nb*1.09,top-10]],1.6,L.trim);
@@ -115,15 +117,16 @@ function drawMount3d(p,k){const L=MOUNT_LOOK[k],R=M3_RIG[k];if(!L||!R)return 0;
   const drawHeadFront=()=>{group(H.balls);H.face(c,OL,headD);};
   add(pt(H.neck[0],0,H.neck[1]).d,()=>{drawHeadBack();if(!front)drawHeadFront();});
   // the reins, from the seat to the mouth
-  add(pt(0,0,up).d+.02,()=>{const m=H.mouth;c.strokeStyle='#5a3a22';c.lineWidth=1;for(const b of [-1,1]){const a0=pt(sa+5,b*3,top+1),a1=pt(m[0],b*2.5,m[2]);c.beginPath();c.moveTo(a0.x,a0.y);c.quadraticCurveTo((a0.x+a1.x)/2,(a0.y+a1.y)/2+5,a1.x,a1.y);c.stroke();}});
+  if(!O)add(pt(0,0,up).d+.02,()=>{const m=H.mouth;c.strokeStyle='#5a3a22';c.lineWidth=1;for(const b of [-1,1]){const a0=pt(sa+5,b*3,top+1),a1=pt(m[0],b*2.5,m[2]);c.beginPath();c.moveTo(a0.x,a0.y);c.quadraticCurveTo((a0.x+a1.x)/2,(a0.y+a1.y)/2+5,a1.x,a1.y);c.stroke();}});
 
+  if(O){if(front)add(headD,drawHeadFront);if(O.deco)try{O.deco({add,pt,c,up,H,headD,front,sideD,topAt,group,limb,poly,ball,taper,OL,L,R,mv,ph,ph0,nearB});}catch(e){}}
   items.sort((A,B)=>A.d-B.d);for(const it of items){try{it.fn();}catch(e){}}
   c.restore();
   // a head that faces you is drawn after the rider, in front of the rider's lap
-  if(front)M3.pend={p,fn:()=>{c.save();c.lineJoin='round';c.lineCap='round';try{drawHeadFront();}finally{c.restore();}}};
+  if(front&&!O)M3.pend={p,fn:()=>{c.save();c.lineJoin='round';c.lineCap='round';try{drawHeadFront();}finally{c.restore();}}};
 
   // dust, sparkles and embers kick up from the hind feet
-  if(mv){const h=pt(-16,0,0);if(Math.random()<.5)MART.dust.push({x:h.x+rnd(-3,3),y:h.y-1+rnd(-2,2),t0:now,r:rnd(3,6)});
+  if(mv&&!(O&&O.noDust)){const h=pt(-16,0,0);if(Math.random()<.5)MART.dust.push({x:h.x+rnd(-3,3),y:h.y-1+rnd(-2,2),t0:now,r:rnd(3,6)});
     if(MART.trail&&(k==='aurelstag'||k==='emberdrake')&&Math.random()<.7){const t=pt(-22,0,k==='aurelstag'?up+4:up),bk=pt(-40,0,up+10);MART.trail.push({x:t.x+rnd(-4,4),y:t.y+rnd(-3,3),t0:now,k,vx:(bk.x-t.x)*.8,vy:(bk.y-t.y)*.8-rnd(8,20)});}}
   return (top+1)*Z;}
 
