@@ -46,3 +46,32 @@ addEventListener('load',()=>{try{if(typeof LOGIN_GIFTS==='undefined')return;
   for(const [day,box] of [[1,'gearbox'],[4,'sigilbox']]){const G=LOGIN_GIFTS[day];if(!G||G._box)continue;G._box=1;const t0=G.t,g0=G.g;
     G.t=()=>`${typeof t0==='function'?t0():t0} + ${boxTh()?'':'a '}${ITEMS[box].name}`;G.g=function(){const r=g0.apply(this,arguments);giveItem(box,1);return r;};}}catch(e){}});
 }
+
+// (v2.3.444) the boxes get their own icons: a treasure chest (they used to borrow the tonic bottle).
+// Gear Box: an oak chest with gold bands and a gear on the lock; Sigil Box: a violet chest with a glowing rune.
+function drawBoxIcon(g,kind){const gear=kind==='gear',OLc='#2a1c14';
+  const wood=gear?'#a0602c':'#5b3c9e',woodD=gear?'#6e3c18':'#3a2468',band=gear?'#f2c447':'#d9ccff',bandD=gear?'#b8862a':'#9a88d8';
+  g.save();g.lineJoin='round';g.lineCap='round';g.lineWidth=1.5;g.strokeStyle=OLc;
+  if(!gear){g.save();g.shadowColor='#c49cff';g.shadowBlur=7;g.fillStyle='rgba(180,140,255,.35)';g.beginPath();g.ellipse(16,18,14,12,0,0,7);g.fill();g.restore();}
+  // body
+  g.beginPath();g.roundRect(4.5,15,23,13,2.5);g.fillStyle=wood;g.fill();g.stroke();
+  g.fillStyle=woodD;g.fillRect(5.5,24.5,21,2.5);
+  g.strokeStyle='rgba(0,0,0,.22)';g.lineWidth=.8;for(const y of [19,22.5]){g.beginPath();g.moveTo(6,y);g.lineTo(26,y);g.stroke();}
+  // lid
+  g.strokeStyle=OLc;g.lineWidth=1.5;g.beginPath();g.moveTo(4.5,15.5);g.lineTo(4.5,11);g.bezierCurveTo(5,4.5,27,4.5,27.5,11);g.lineTo(27.5,15.5);g.closePath();g.fillStyle=wood;g.fill();g.stroke();
+  g.fillStyle='rgba(255,255,255,.22)';g.beginPath();g.moveTo(7,10.5);g.bezierCurveTo(9,6.8,23,6.8,25,10.5);g.lineTo(25,11.6);g.bezierCurveTo(22,8.6,10,8.6,7,11.6);g.closePath();g.fill();
+  // metal bands
+  for(const x of [8,21.5]){g.beginPath();g.moveTo(x,8.2);g.bezierCurveTo(x,7,x+2.5,6.9,x+2.5,7.6);g.lineTo(x+2.5,28);g.lineTo(x,28);g.closePath();g.fillStyle=band;g.fill();g.lineWidth=1;g.stroke();
+    g.fillStyle=bandD;g.fillRect(x+1.6,9,.9,18.5);g.fillStyle='#fff8';g.fillRect(x+.5,9,.7,18);}
+  g.beginPath();g.rect(4.5,14.2,23,2.6);g.fillStyle=band;g.fill();g.lineWidth=1;g.stroke();
+  // lock plate
+  g.lineWidth=1.3;g.beginPath();g.roundRect(12.2,12.2,7.6,9.2,2);g.fillStyle=gear?'#ffe07a':'#efe6ff';g.fill();g.stroke();
+  if(gear){g.fillStyle='#8a5a18';g.save();g.translate(16,16.4);for(let i=0;i<8;i++){g.rotate(Math.PI/4);g.fillRect(-.7,-3.6,1.4,1.6);}g.beginPath();g.arc(0,0,2.5,0,7);g.fill();g.fillStyle='#ffe07a';g.beginPath();g.arc(0,0,1,0,7);g.fill();g.restore();}
+  else{g.save();g.shadowColor='#b48cff';g.shadowBlur=5;g.fillStyle='#8a4cff';g.beginPath();const cx=16,cy=16.6;for(let i=0;i<8;i++){const r=i%2?1.2:3.6,a=i*Math.PI/4-Math.PI/2;g.lineTo(cx+Math.cos(a)*r,cy+Math.sin(a)*r);}g.closePath();g.fill();g.restore();
+    g.fillStyle='#fff';for(const [x,y,r] of [[3.5,6,1.3],[28.5,5,1],[27,20.5,.9]]){g.beginPath();g.moveTo(x,y-r*2);g.lineTo(x+r*.6,y);g.lineTo(x,y+r*2);g.lineTo(x-r*.6,y);g.closePath();g.fill();g.beginPath();g.moveTo(x-r*2,y);g.lineTo(x,y+r*.6);g.lineTo(x+r*2,y);g.lineTo(x,y-r*.6);g.closePath();g.fill();}}
+  // sparkle on gold chest
+  if(gear){g.fillStyle='#fff';const x=26.5,y=7,r=1.2;g.beginPath();g.moveTo(x,y-r*2);g.lineTo(x+r*.6,y);g.lineTo(x,y+r*2);g.lineTo(x-r*.6,y);g.closePath();g.fill();g.beginPath();g.moveTo(x-r*2,y);g.lineTo(x,y+r*.6);g.lineTo(x+r*2,y);g.lineTo(x,y-r*.6);g.closePath();g.fill();}
+  g.restore();}
+addEventListener('load',()=>{try{if(typeof drawItemIcon!=='function')return;const _d=drawItemIcon;
+  drawItemIcon=function(g,id){const it=ITEMS[id];if(it&&it.box)return drawBoxIcon(g,it.box);return _d.apply(this,arguments);};
+  for(const id of ['gearbox','sigilbox']){if(typeof ICON_CANVAS!=='undefined')delete ICON_CANVAS[id];if(typeof ICON_CACHE!=='undefined')delete ICON_CACHE[id];}}catch(e){}});
