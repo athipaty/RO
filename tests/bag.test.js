@@ -5,7 +5,7 @@ module.exports = async t => {
   try {
     await wait(1000);
     const r = await g.ev(() => { for (const id of ['blue', 'pelt', 'hopper_sig']) giveItem(id, 2); P.inv.push({ id: 'rod', uid: uid++, s: [null] });
-      const names = () => [...panel.querySelectorAll('.row .nm')].map(n => n.textContent.replace(/×.*/, '').trim());
+      const names = () => [...panel.querySelectorAll('.row .nm, .stile.bag')].map(n => (n.title || n.textContent).replace(/×.*/, '').trim());
       openPanel('items'); const tab = k => { panel.querySelector(`[data-act="invtab"][data-arg="${k}"]`).click(); return names(); };
       const use = tab('use'), equip = tab('equip'), sig = tab('sigil'), etc = tab('etc'); const imgs = panel.querySelectorAll('img.ico').length; closePanel();
       return { use, equip, sig, etc, imgs, remembered: localStorage.getItem('embervale.invTab') }; });

@@ -57,10 +57,11 @@ function codexHtml0(){
   for(const s of list){const it=ITEMS[s.id],o=codexOwned(s.id),wh=typeof itemMobWhere==='function'?itemMobWhere(s.m):'',killed=kk[s.m.id]||0;
     const ownTxt=o.loose||o.sock?`<span class="cxown">${[o.loose?`${o.loose} in bag`:'',o.sock?`${o.sock} socketed`:''].filter(Boolean).join(' · ')}</span>`:'';
     const mp=typeof mobPicURL==='function'?mobPicURL(s.m.id):'';
-    h+=`<div class="cxcard${o.loose||o.sock?' have':''}">${icon(it).replace(/ data-item="[^"]*"/,'')}<div class="grow"><div class="cxtop"><span class="nm" style="color:${rarityCol(s.id)}">${esc(it.name)}</span>${ownTxt}<span class="cxslot">${esc((CODEX_SLOTS.find(x=>x[0]===s.kind)||[0,s.kind])[1])}</span></div>`+
+    // (v2.3.461, user request) one picture: the monster on the left (its sigil as a small badge); the right-hand picture is gone for room
+    const left=mp?`<figure class="cxmob cxleft"><img src="${mp}" alt="${esc(s.m.name)}" loading="lazy">${typeof itemIconURL==='function'?`<img class="cxsigb" src="${itemIconURL(s.id)}" alt="">`:''}</figure>`:icon(it).replace(/ data-item="[^"]*"/,'');
+    h+=`<div class="cxcard${o.loose||o.sock?' have':''}">${left}<div class="grow"><div class="cxtop"><span class="nm" style="color:${rarityCol(s.id)}">${esc(it.name)}</span>${ownTxt}<span class="cxslot">${esc((CODEX_SLOTS.find(x=>x[0]===s.kind)||[0,s.kind])[1])}</span></div>`+
       `<div class="cxb">${codexBonusHtml(s.b)}</div>`+(it.bc&&typeof bcLine==='function'?`<div class="cxpow" style="color:#ffd76a;font-weight:700;font-size:13px;margin-top:2px">${esc(bcLine(it.bc))}</div>`:'')+ /* (v2.3.90) a boss sigil's own power */
-      `<div class="ds">From ${esc(s.m.name)} · Lv ${s.m.lv}${s.m.boss?' · boss':''}${wh?' · '+esc(wh):''} · ${typeof pctTxt==='function'?pctTxt(s.ch):Math.round(s.ch*1000)/10+'%'} drop${killed?` · ${fmt(killed)} defeated`:''}</div></div>`+
-      (mp?`<figure class="cxmob"><img src="${mp}" alt="${esc(s.m.name)}" loading="lazy"><figcaption>Lv ${s.m.lv}</figcaption></figure>`:'')+`</div>`;}
+      `<div class="ds">From ${esc(s.m.name)} · Lv ${s.m.lv}${s.m.boss?' · boss':''}${wh?' · '+esc(wh):''} · ${typeof pctTxt==='function'?pctTxt(s.ch):Math.round(s.ch*1000)/10+'%'} drop${killed?` · ${fmt(killed)} defeated`:''}</div></div>`+`</div>`;}
   return h+`</div>`;}
 const codexTabs=()=>`<div class="tabs cxtabs" role="tablist"><button class="btn small ${CODEX.tab==='beast'?'on':''}" role="tab" aria-selected="${CODEX.tab==='beast'}" data-act="cxtab" data-arg="beast">Bestiary</button>`+
   `<button class="btn small ${CODEX.tab==='sig'?'on':''}" role="tab" aria-selected="${CODEX.tab==='sig'}" data-act="cxtab" data-arg="sig">Sigil Codex</button>`+

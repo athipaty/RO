@@ -13,7 +13,7 @@ module.exports = async t => {
       const slotText = box ? /Slots:/.test(box.textContent) : true;
       box.querySelector('.sigslot.full').click(); await sleep(150);
       const card = document.getElementById('itemCard'), cardOk = card && !card.hidden && card.textContent.includes(ITEMS.sproutling_sig.name);
-      hideItemCard(); invTab = 'equip'; openPanel('items'); await sleep(200);
+      hideItemCard(); invTab = 'equip'; openPanel('items'); PANEL_ACTS.invopen(P.inv.indexOf(spare)); await sleep(200);
       const bag = !!document.querySelector('#panel .sigslot.full[data-item="hopper_sig"]');
       return { full, empty, slotText, cardOk, bag };
     });

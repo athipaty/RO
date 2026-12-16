@@ -9,8 +9,8 @@ module.exports = async t => {
       openPanel('items'); PANEL_ACTS.invtab('equip'); PANEL_ACTS.invgear('all');
       const secs = [...panel.querySelectorAll('h3.fsec')].map(x => x.textContent.replace(/\s*\d+$/, '').trim());
       const chips = panel.querySelectorAll('[data-act=invgear]').length;
-      PANEL_ACTS.invgear('head'); const onlyHead = [...panel.querySelectorAll('[data-act=equip],[data-act=use]')].length >= 0 && !panel.querySelector('h3.fsec') && panel.querySelectorAll('.row').length >= 1 &&
-        [...panel.querySelectorAll('.row .nm')].every(n => { const it = Object.values(ITEMS).find(i => n.textContent.startsWith(i.name)); return !it || it.type === 'head'; });
+      PANEL_ACTS.invgear('head'); const onlyHead = [...panel.querySelectorAll('[data-act=equip],[data-act=use]')].length >= 0 && !panel.querySelector('h3.fsec') && panel.querySelectorAll('.stile.bag').length >= 1 &&
+        [...panel.querySelectorAll('.stile.bag')].every(n => { const it = Object.values(ITEMS).find(i => n.title.startsWith(i.name)); return !it || it.type === 'head'; });
       const shopKept = shopGear !== 'head' || localStorage.getItem('embervale.shopGear') === 'head'; PANEL_ACTS.invgear('all'); closePanel();
       return { secs, chips, onlyHead, shopKept }; });
     t.ok(r.secs.includes('Weapon') && r.secs.includes('Armour') && r.secs.includes('Head'), 'the Equip tab groups gear by type: ' + r.secs.join(', '));

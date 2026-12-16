@@ -82,7 +82,7 @@ function gearCodexHtml0(){
   for(const x of list){const it=x.it,own=gearOwned(x.id),slot=(GEAR_SLOTS.find(s=>s[0]===it.type)||[0,it.type])[1];
     let desc='';try{desc=itemDesc({id:x.id,s:[]});}catch(e){desc='';}
     // (v2.3.28, user request) no 'Dropped by ...' line: the monster card under it already says who drops it
-    desc=desc.replace(/(?:\s*·\s*)?(?:Boss relic: )?[Dd]ropped (?:only )?by [^.]*\.?/g,'').replace(/\s*·\s*$/,'').trim(); // slots get their own line below
+    desc=desc.replace(/(?:\s*·\s*)?(?:Boss relic: )?[Dd]ropped (?:only )?by [^.]*\.?/g,'').replace(/(?:\s*·\s*)?ดรอปจาก [^·]*?(?:เท่านั้น\s*)?(?=·|แข็งแกร่ง|$)/g,'').replace(/(ของล้ำค่าจากบอส:)\s*/,'$1 ').replace(/\s*·\s*$/,'').trim(); // slots get their own line below (v2.3.461: the Thai 'ดรอปจาก ...' too)
     if(sel.length)desc+=sel.map(k=>{const v=gearStat(it,k);return ` · <b class="cxon">${gearAbName(k)} ${v>0?'+':''}${v}</b>`;}).join('');
     const srcs=x.src.map(({m,ch})=>{const wh=typeof itemMobWhere==='function'?itemMobWhere(m):'',mp=typeof mobPicURL==='function'?mobPicURL(m.id):'';
       return `<div class="gxsrc">${mp?`<img src="${mp}" alt="" loading="lazy">`:''}<div class="grow"><b>${esc(m.name)}</b> <span class="muted">Lv ${m.lv}${m.boss?' · boss':''}</span>${wh?`<div class="ds">${wh.split(', ').map(z=>`<span>${esc(z)}</span>`).join(', ')}</div>`:''}</div><span class="gxpct">${pct(ch)}</span></div>`;}).join('');

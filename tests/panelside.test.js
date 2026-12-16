@@ -26,7 +26,7 @@ module.exports = async t => {
       openPanel('settings'); await sleep(200); o.settings = !panel.classList.contains('pftwo');
       openPanel('ach'); await sleep(200); o.ach = getComputedStyle(panel.querySelector('.achlist')).gridTemplateColumns.split(' ').length === 2;
       openPanel('album'); await sleep(200); o.album = !!panel.querySelector('.pfgrid2') && getComputedStyle(panel.querySelector('.pfgrid2')).gridTemplateColumns.split(' ').length === 2;
-      openPanel('items'); await sleep(200); const bi = panel.querySelector('.row .ico.img'); o.bag = !!bi && bi.offsetWidth === 42;
+      openPanel('items'); await sleep(200); const bi = panel.querySelector('.stile.bag .ico.img'); o.bag = !!bi && bi.offsetWidth >= 40 && bi.offsetWidth <= 48;
       closePanel(); return o; });
     t.ok(r.status, 'sideways Stats: the stat list is one full-width column on the left');
     t.ok(r.equip, 'sideways Equipment: the hero in the middle, 4 slots two by two on each side, picture in the top-left corner');
@@ -34,7 +34,7 @@ module.exports = async t => {
     t.ok(r.quests, 'sideways Quests: the daily quests on the smaller left side, the quest log and story on the right');
     t.ok(r.settings, 'sideways Settings: one column');
     t.ok(r.ach && r.album, 'sideways Achievements and Sigil album: two by two');
-    t.ok(r.bag, 'bag pictures are 42px');
+    t.ok(r.bag, 'bag pictures are about 42px (tiles: 46px)');
     t.ok(errs.length === 0, 'no script errors' + errs.map(e => ': ' + e).join(''));
   } finally { await b.close(); }
 };

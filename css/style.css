@@ -2241,3 +2241,38 @@ body.touchui #panel.npcsheet.wood::before{display:none}
 .stile .rf{position:absolute;top:3px;right:4px;padding:0 4px;border-radius:8px;background:#2f6a2a;color:#fff;font:800 11px/16px var(--ui);box-shadow:0 0 0 1.5px #f6e2b4}
 #qtyPick.wood .qdesc .wtln{margin-top:4px;opacity:.75}
 #qtyPick.wood .sellsig b{color:#7a3a9a}
+/* (v2.3.461, user request) the bag as tiles, and the item card that opens over it */
+.stile.bag{justify-content:flex-start;padding:7px 3px 5px}
+.stile.bag .tn{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;max-width:100%;font-size:10.5px;line-height:1.2;font-weight:700;text-align:center;word-break:break-word;color:#3a2410;text-shadow:none}
+.stile.bag.on{box-shadow:inset 0 1px 0 #fffaf0,0 0 0 3px #ffd060,0 2px 0 #2a1708}
+.stile .gca{position:absolute;left:5px;top:5px;font:900 13px/1 var(--ui);font-style:normal;text-shadow:0 0 2px #fff,0 0 3px #fff}
+.stile .gca.up{color:#1e9a3c}.stile .gca.dn{color:#c0301e}.stile .gca.mx{color:#c08a10}
+.stile.gcr-better,.stile.gcr-worse,.stile.gcr-mixed{box-shadow:inset 0 1px 0 #fffaf0,inset 0 -3px 0 rgba(150,100,40,.25),0 2px 0 #2a1708,0 3px 6px rgba(0,0,0,.35)}
+.stile.gcr-no .ico{opacity:.6}
+#panel .invback{position:fixed;inset:0;z-index:58;background:rgba(10,6,2,.45)}
+#panel .invcard{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:59;width:min(360px,calc(100vw - 28px));max-height:min(80vh,620px);overflow:auto;padding:14px;display:grid;gap:8px;
+  background:linear-gradient(#f6e8c4,#e8d09c);color:#3a2410;border:3px solid #6a4020;border-radius:12px;box-shadow:inset 0 0 0 2px #e8c070,inset 0 0 18px rgba(150,100,40,.25),0 12px 32px rgba(0,0,0,.6)}
+#panel .invcard .qhead{display:flex;gap:12px;align-items:center;padding-right:30px}
+#panel .invcard .qhead img{width:52px;height:52px;flex:none}
+#panel .invcard .nm{font-family:"Palatino Linotype",Georgia,serif;font-weight:700;font-size:18px}
+#panel .invcard .nm .muted{color:#6a4a24}
+#panel .invcard .qk{font-size:12px;color:#7a5428;font-weight:700}
+#panel .invcard .qdesc{font-size:13px;line-height:1.45;color:#4a3018;padding:6px 0;border-top:1px solid rgba(120,80,30,.35);border-bottom:1px solid rgba(120,80,30,.35)}
+#panel .invcard .ds{color:#5a3a1a}
+#panel .invcard .invgc .gcvs{color:#6a4a24}
+#panel .invcard .invgc .gcline{margin:2px 0}
+#panel .invcard .invacts{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+#panel .invcard .invacts .btn{min-height:40px;background:linear-gradient(#fff2d0,#e6cc94);border:1px solid #8a5a2a;color:#3a2410}
+#panel .invcard .invacts .btn:not(.dropbtn){background:linear-gradient(#ffe48a,#f0b030 60%,#d08a1a);border:2px solid #7a4a10;color:#3a1e04;font-size:15px;padding:4px 18px;box-shadow:inset 0 1px 0 #fff6c8,0 2px 0 #5a3408}
+#panel .invcard .invacts .dropbtn{margin-right:auto}
+#panel .invcard .dropbtn.armed{background:#c0301e;color:#fff;border-color:#7a1a0a}
+#panel .invcard .invx{position:absolute;top:8px;right:8px;width:32px;height:32px;border-radius:50%;border:2px solid #8a5a2a;background:#fff2d0;color:#5a3412;font-weight:900;cursor:pointer}
+#panel .invcard .gcchip.eq{background:rgba(120,80,30,.15);color:#6a4a24}
+/* (v2.3.461) Sigil Codex: the monster picture sits on the left, its sigil as a corner badge */
+#panel .cxcard .cxmob.cxleft{position:relative;width:56px;flex:none}
+#panel .cxcard .cxmob.cxleft>img:first-child{width:52px!important;height:52px!important}
+#panel .cxcard .cxmob.cxleft>img.cxsigb,body.touchui #panel[data-kind="library"] .cxcard figure.cxmob.cxleft>img.cxsigb{position:absolute;right:-3px;bottom:-3px;width:22px!important;height:22px!important;border-radius:5px;background:#1a1208!important;border:1.5px solid #e8c070!important;padding:0!important;box-shadow:0 1px 3px rgba(0,0,0,.5)}
+body.touchui #panel[data-kind="library"] .cxcard .cxmob.cxleft>img:first-child{width:48px!important;height:48px!important}
+/* (v2.3.461, user request) Bestiary pictures sit on the same parchment as every other picture */
+#panel.wood .bxcard .bxpic{background:radial-gradient(ellipse at 50% 38%,#fff6dc,#f1dfb2 60%,#d8bc84)!important;border:1.5px solid #8a5a2a!important;border-radius:8px;box-shadow:inset 0 1px 0 #fffaf0,0 1px 2px rgba(0,0,0,.35)}
+#panel.wood .bxcard.unseen .bxpic{background:none!important;border-color:transparent!important;box-shadow:none}

@@ -38,7 +38,7 @@ module.exports = async t => {
       out.forge = !!panel.querySelector('[data-act="gearjob"][data-arg="arcanist"].on') && fn.length > 0 && fn.every(it => it.type !== 'weapon' || CLASSES.arcanist.weapons.includes(it.wt));
       PANEL_ACTS.gearjob('all'); closePanel();
       // (v2.3.9) selling: no Job row, every piece shows
-      P.inv.push({ id: 'oakwand' in ITEMS ? 'oakwand' : Object.keys(ITEMS).find(k => ITEMS[k].type === 'weapon') }); gearJob = 'warden'; shopTab = 'sell'; shopCat = 'equip'; openPanel('shop'); out.sellNoJob = !panel.querySelector('.gjrow') && panel.querySelectorAll('.row').length > 0; gearJob = 'all'; closePanel(); shopTab = 'buy';
+      P.inv.push({ id: 'oakwand' in ITEMS ? 'oakwand' : Object.keys(ITEMS).find(k => ITEMS[k].type === 'weapon') }); gearJob = 'warden'; shopTab = 'sell'; shopCat = 'equip'; openPanel('shop'); out.sellNoJob = !panel.querySelector('.gjrow') && panel.querySelectorAll('.row, .stile').length > 0; gearJob = 'all'; closePanel(); shopTab = 'buy';
       // storage tabs
       P.storage = [{ id: Object.keys(ITEMS).find(id => ITEMS[id].type === 'use'), n: 2 }]; openPanel('storage'); PANEL_ACTS.stotab('equip');
       out.sto = !!panel.querySelector('.stotabs') && ![...panel.querySelectorAll('[data-act="take"]')].length && /Nothing of this kind/.test(panel.textContent);

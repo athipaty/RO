@@ -86,9 +86,16 @@ const PANELS={},PANEL_ACTS={},PANEL_CLOSE={};
 PANEL_ACTS.openach=()=>openPanel('ach');
 PANEL_ACTS.shopcat=k=>{shopCat=k;refreshPanel();};
 let invGear=(()=>{try{return localStorage.getItem('embervale.invGear')||'all';}catch(e){return 'all';}})();
-PANEL_ACTS.invgear=k=>{invGear=k;try{localStorage.setItem('embervale.invGear',k);}catch(e){}sfx('click');refreshPanel();};
+PANEL_ACTS.invgear=k=>{invGear=k;INVC.e=null;try{localStorage.setItem('embervale.invGear',k);}catch(e){}sfx('click');refreshPanel();};
 PANEL_ACTS.shopgear=k=>{shopGear=k;try{localStorage.setItem('embervale.shopGear',k);}catch(e){}sfx('click');refreshPanel();};
-PANEL_ACTS.invtab=k=>{invTab=k;try{localStorage.setItem('embervale.invTab',k);}catch(e){}refreshPanel();};
+/* (v2.3.461) the bag's open item card */
+const INVC={e:null};
+// rarity colours that read on parchment (the bright ones are made for the dark windows)
+const paperCol=id=>['#3a2410','#1f7a32','#1f5fb8','#7a3aaa','#b0580a'][rarityOf(id)]||'#3a2410';
+const tileName=e=>itemName(e).replace(/\s*\[\d+\]$/,'').replace(/^\+\d+\s+/,'');
+PANEL_ACTS.invopen=i=>{const e=P.inv[+i];if(!e)return;INVC.e=INVC.e===e?null:e;sfx('click');refreshPanel();};
+PANEL_ACTS.invclose=()=>{INVC.e=null;refreshPanel();};
+PANEL_ACTS.invtab=k=>{invTab=k;INVC.e=null;try{localStorage.setItem('embervale.invTab',k);}catch(e){}refreshPanel();};
 const NPC_PANELS=['talk','shop','smith','storage','job','heal','warp'];
 const npcBusy=()=>!!P&&NPC_PANELS.includes(panelKind)&&!panel.hidden;
 let busyHintT=0;function busyHint(){if(now<busyHintT)return;busyHintT=now+3;floatT(P.x,P.y-50,'Close the window to walk','#ffe7a0',12);}
@@ -140,26 +147,38 @@ function refreshPanel(){
     // (v2.3.295, user request) no Equipment list here any more: the Equip window has it
   }
   else if(panelKind==='items'){
-    h+=`<h2>Items</h2><div class="sub">${fmt(P.gold)} gold · tap an item to use, equip or socket it</div><div class="tbtns" style="justify-content:flex-start;margin:0 0 6px"><button class="btn small" data-act="vendsetup">Open a shop</button></div>`;
+    h+=`<h2>Items</h2><div class="sub">${typeof LANG!=='undefined'&&LANG==='th'?`${fmt(P.gold)} โกลด์ · แตะไอเทมเพื่อดู ใช้ สวมใส่ หรือใส่ซิกิล`:`${fmt(P.gold)} gold · tap an item to see it, use, equip or socket it`}</div><div class="tbtns" style="justify-content:flex-start;margin:0 0 6px"><button class="btn small" data-act="vendsetup">Open a shop</button></div>`;
     const cat=e=>itemCat(e.id);
     const cnt={use:0,equip:0,sigil:0,etc:0};for(const e of P.inv)cnt[cat(e)]++;
     h+=`<div class="tabs itabs" role="tablist">`+[['use','Use'],['equip','Equip'],['sigil','Sigils'],['etc','Etc']].map(([k,l])=>`<button class="btn small ${invTab===k?'on':''}" role="tab" aria-selected="${invTab===k}" data-act="invtab" data-arg="${k}">${l} <span class="muted">${cnt[k]}</span></button>`).join('')+`</div>`;
     if(!P.inv.length)h+=`<p class="muted">Your bag is empty.</p>`;
     else if(!cnt[invTab])h+=`<p class="muted">${{use:'No potions or scrolls. Ilsa sells them at the General Store.',equip:'No spare gear. What you wear is in the Equip window.',sigil:'No sigils yet. Every monster has a small chance to drop its sigil; socket it into gear with a free slot.',etc:'No monster loot yet.'}[invTab]}</p>`;
-    const rowOf=(e,i)=>{const it=ITEMS[e.id];const verb=it.type==='use'?'Use':it.type==='sigil'?'Socket':it.type==='etc'?'':'Equip';
-      const gc=invTab==='equip'&&typeof gearCompare==='function'?gearCompare(e):null; // (v1.89.0) ▲ BETTER / ▼ WORSE vs what you wear, js/gearcompare.js
-      h+=`<div class="row${gc?' gcr-'+gc.verdict:''}">${icon(it)}<div class="grow">${gc?'<div class="gchead">':''}<div class="nm" style="color:${rarityCol(e.id)}">${itemName(e)}${e.n!==undefined?` <span class="muted">×${e.n}</span>`:''}</div>${gc?gc.badge+'</div>':''}<div class="ds">${itemDesc(e,e.s&&e.s.length)}</div>${wtLine(e)}${sigStripHtml(e)}${gc?gc.html:''}</div>${it.type==='accessory'&&P.eq.accessory&&P.eq.acc2?`<div class="tbtns" style="flex-direction:column;gap:4px;margin:0"><button class="btn small" data-act="equipacc" data-arg="${i}:accessory" title="Swap for ${esc(ITEMS[P.eq.accessory.id].name)}">Equip I</button><button class="btn small" data-act="equipacc" data-arg="${i}:acc2" title="Swap for ${esc(ITEMS[P.eq.acc2.id].name)}">Equip II</button></div>`:verb?`<button class="btn small" data-act="use" data-arg="${i}">${verb}</button>`:''}</div>`;};
+    // (v2.3.461, user request: "it looks very messy") the bag shows tiles: picture, how many, +refine, and a green ▲ / red ▼ when it
+    // beats or loses to what you wear. A tap opens the item's card with everything else (stats, slots, the compare) and its buttons.
+    const th=typeof LANG!=='undefined'&&LANG==='th';
+    const rowOf=(e,i)=>{const it=ITEMS[e.id];const gc=invTab==='equip'&&typeof gearCompare==='function'?gearCompare(e):null,on=INVC.e===e;
+      const arr=gc&&gc.verdict==='better'?'<b class="gca up">▲</b>':gc&&gc.verdict==='worse'?'<b class="gca dn">▼</b>':gc&&gc.verdict==='mixed'?'<b class="gca mx">◆</b>':'';
+      h+=`<button class="stile bag${gc?' gcr-'+gc.verdict:''}${on?' on':''}" data-act="invopen" data-arg="${i}" title="${esc(itemName(e))}" aria-label="${esc(itemName(e))}${e.n>1?' ×'+e.n:''}">${icon(it)}${e.n>1?`<b class="cnt">${fmt(e.n)}</b>`:''}${e.r?`<b class="rf">+${e.r}</b>`:''}${arr}<span class="tn" style="color:${paperCol(e.id)}">${esc(tileName(e))}</span></button>`;};
+    const cardOf=(e,i)=>{const it=ITEMS[e.id];const verb=it.type==='use'?'Use':it.type==='sigil'?'Socket':it.type==='etc'?'':'Equip';
+      const gc=itemCat(e.id)==='equip'&&typeof gearCompare==='function'?gearCompare(e):null;
+      const acts=it.type==='accessory'&&P.eq.accessory&&P.eq.acc2?`<button class="btn small" data-act="equipacc" data-arg="${i}:accessory" title="Swap for ${esc(ITEMS[P.eq.accessory.id].name)}">Equip I</button><button class="btn small" data-act="equipacc" data-arg="${i}:acc2" title="Swap for ${esc(ITEMS[P.eq.acc2.id].name)}">Equip II</button>`:verb?`<button class="btn small" data-act="use" data-arg="${i}">${verb}</button>`:'';
+      const armed=typeof DROPUI!=='undefined'&&DROPUI.arm===`${i}:${e.id}`&&now<DROPUI.t;
+      const drop=`<button class="btn small ghost dropbtn${armed?' armed':''}" data-act="dropinv" data-arg="${i}:${e.id}" title="${th?'ทิ้งลงพื้น':'Drop on the ground'}">${armed?(e.n>1?(th?`ทิ้ง ×${e.n}?`:`Drop ×${e.n}?`):(th?'ทิ้ง?':'Drop?')):'🗑 '+(th?'ทิ้ง':'Drop')}</button>`;
+      return `<div class="invback" data-act="invclose"></div><div class="invcard" role="dialog" aria-label="${esc(itemName(e))}"><button class="invx" data-act="invclose" aria-label="Close">✕</button>`+
+        `<div class="qhead">${typeof itemIconURL==='function'?`<img src="${itemIconURL(e.id)}" alt="">`:icon(it)}<div><div class="nm" style="color:${paperCol(e.id)}">${itemName(e)}${e.n!==undefined?` <span class="muted">×${e.n}</span>`:''}</div>${typeof qtyKind==='function'?`<div class="qk">${qtyKind(it)}</div>`:''}${gc?gc.badge:''}</div></div>`+
+        `<div class="qdesc"><div class="ds">${itemDesc(e,e.s&&e.s.length)}</div>${sigStripHtml(e)}${wtLine(e)}</div>${gc?`<div class="invgc">${gc.html}</div>`:''}<div class="invacts">${drop}${acts}</div></div>`;};
     // (v1.93.0) the Sigils tab is split by the gear each sigil goes into
-    if(invTab==='sigil'){const th=typeof LANG!=='undefined'&&LANG==='th',KN={weapon:['Weapon','อาวุธ'],armor:['Armour','ชุดเกราะ'],head:['Head','หมวก'],shoes:['Shoes','รองเท้า'],accessory:['Accessory','เครื่องประดับ']};
+    if(invTab==='sigil'){const KN={weapon:['Weapon','อาวุธ'],armor:['Armour','ชุดเกราะ'],head:['Head','หมวก'],shoes:['Shoes','รองเท้า'],accessory:['Accessory','เครื่องประดับ']};
       const order=['weapon','armor','head','shoes','accessory'],kindOf=e=>{const k=ITEMS[e.id].kind;return order.includes(k)?k:'other';};
       for(const k of [...order,'other']){const list=P.inv.map((e,i)=>[e,i]).filter(([e])=>cat(e)==='sigil'&&kindOf(e)===k);if(!list.length)continue;
-        h+=`<h4 class="sgk sgk-${k}">${KN[k]?KN[k][th?1:0]:(th?'อื่น ๆ':'Other')} <i>${list.reduce((a,[e])=>a+(e.n||1),0)}</i></h4>`;for(const [e,i] of list)rowOf(e,i);}}
+        h+=`<h4 class="sgk sgk-${k}">${KN[k]?KN[k][th?1:0]:(th?'อื่น ๆ':'Other')} <i>${list.reduce((a,[e])=>a+(e.n||1),0)}</i></h4><div class="glist">`;for(const [e,i] of list)rowOf(e,i);h+='</div>';}}
     /* v2.0.30 (user request) the Equip tab is grouped by gear type (Weapon, Armour, Head ...) with chips to show one type,
        like the shop; the choice is kept apart from the shop's */
     else if(invTab==='equip'){const list=P.inv.map((e,i)=>[e,i]).filter(([e])=>cat(e)==='equip'),row=([e,i])=>{const keep=h;h='';rowOf(e,i);const r=h;h=keep;return r;};
       const shopKeep=shopGear;shopGear=invGear;let g='';try{g=gearTabsHtml(list,([e])=>ITEMS[e.id].type,row,null);}finally{invGear=shopGear;shopGear=shopKeep;}
       h+=g.replace(/data-act="shopgear"/g,'data-act="invgear"');}
-    else P.inv.forEach((e,i)=>{if(cat(e)===invTab)rowOf(e,i);});
+    else{let g='';P.inv.forEach((e,i)=>{if(cat(e)===invTab){const keep=h;h='';rowOf(e,i);g+=h;h=keep;}});if(g)h+=`<div class="glist">${g}</div>`;}
+    {const ci=INVC.e?P.inv.indexOf(INVC.e):-1;if(ci>=0&&cat(INVC.e)===invTab)h+=cardOf(INVC.e,ci);else INVC.e=null;}
   }
   else if(panelKind==='skills'){
     h+=skillTreeHtml();

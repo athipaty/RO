@@ -5,6 +5,7 @@ module.exports = async t => {
   try {
     await wait(800);
     const r = await g.ev(() => {
+      const cardRows = () => [...panel.querySelectorAll('.stile.bag')].map(b => [b.dataset.arg, b.className]).map(([i, cls]) => { PANEL_ACTS.invopen(i); const c = panel.querySelector('.invcard'); const txt = c ? c.textContent : ''; PANEL_ACTS.invclose(); return { cls, txt }; }); // (v2.3.461) the bag shows tiles; each one's card holds the compare
       const wid = P.eq.weapon && P.eq.weapon.id, wt = wid && ITEMS[wid].wt;
       const strong = 'tmpcmp'; ITEMS.tmpcmp = { ...ITEMS[wid], name: 'Test Bigclub', atk: (ITEMS[wid].atk || 0) + 40, lv: 1, price: 1 }; const ids = [wid];
       S = computeStats();
@@ -12,7 +13,7 @@ module.exports = async t => {
       P.inv.push({ id: strong, uid: uid++, s: [] });
       P.inv.push({ id: ids[ids.length - 1], uid: uid++, s: [] });
       invTab = 'equip'; openPanel('items');
-      const rows = [...panel.querySelectorAll('.row')].map(x => ({ cls: x.className, txt: x.textContent }));
+      const rows = cardRows();
       const out = { rows, atkSame: S.atk === atk0 && computeStats().atk === atk0, eqSame: JSON.stringify(P.eq) === eq0, strong: ITEMS[strong].name };
       invTab = 'use'; openPanel('items'); out.useTab = panel.querySelectorAll('.gcbadge').length; closePanel(); P.inv = P.inv.filter(e => e.id !== 'tmpcmp'); delete ITEMS.tmpcmp; return out; });
     const better = r.rows.find(x => x.txt.includes(r.strong));
@@ -21,13 +22,14 @@ module.exports = async t => {
     t.ok(r.atkSame && r.eqSame, 'comparing leaves your gear and stats as they were');
     t.ok(r.useTab === 0, 'other tabs show no badges');
     // (v1.90.0) slots and sigils: an empty slot more, a sigil ability (life steal) and the worn piece's sigils are named
-    const r2 = await g.ev(() => { const wid = P.eq.weapon.id;
+    const r2 = await g.ev(() => { const cardRows = () => [...panel.querySelectorAll('.stile.bag')].map(b => [b.dataset.arg, b.className]).map(([i, cls]) => { PANEL_ACTS.invopen(i); const c = panel.querySelector('.invcard'); const txt = c ? c.textContent : ''; PANEL_ACTS.invclose(); return { cls, txt }; }); // (v2.3.461) the bag shows tiles; each one's card holds the compare
+      const wid = P.eq.weapon.id;
       ITEMS.tmpleech_sig = { name: 'Test Leech Sigil', type: 'sigil', b: { leech: 3 }, price: 1 };
       P.inv.push({ id: wid, uid: uid++, s: [null] }); P.inv.push({ id: wid, uid: uid++, s: ['tmpleech_sig'] });
-      invTab = 'equip'; openPanel('items'); const rows = [...panel.querySelectorAll('.row')].map(x => x.textContent);
+      invTab = 'equip'; openPanel('items'); const rows = cardRows().map(x => x.txt);
       const slot = rows.find(x => /Empty slot \+1/.test(x)), leech = rows.find(x => /Life steal \+3%/.test(x));
       const old = P.eq.weapon; P.eq.weapon = { id: wid, uid: uid++, s: ['tmpleech_sig'] }; gcKey = ''; openPanel('items');
-      const withSig = [...panel.querySelectorAll('.row')].map(x => x.textContent).some(x => /with 1 sigil/.test(x) && /Life steal −3%/.test(x));
+      const withSig = cardRows().map(x => x.txt).some(x => /with 1 sigil/.test(x) && /Life steal −3%/.test(x));
       P.eq.weapon = old; P.inv = P.inv.filter(e => e.id !== wid || !e.s.length); delete ITEMS.tmpleech_sig; S = computeStats(); closePanel();
       return { slot: slot && /BETTER/.test(slot), leech: leech && /BETTER/.test(leech), withSig }; });
     t.ok(r2.slot, 'a piece with an empty sigil slot more counts as ▲ BETTER (◇ Empty slot +1)');

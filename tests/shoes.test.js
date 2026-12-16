@@ -12,7 +12,7 @@ module.exports = async t => {
       giveItem('ring', 2); giveItem('charm', 1);
       useInv(P.inv.findIndex(e => e.id === 'ring')); useInv(P.inv.findIndex(e => e.id === 'charm'));
       o.acc = [P.eq.accessory && P.eq.accessory.id, P.eq.acc2 && P.eq.acc2.id];
-      openPanel('items'); invTab = 'equip'; refreshPanel(); o.pick = [...document.querySelectorAll('#panel [data-act="equipacc"]')].map(b => b.textContent); closePanel();
+      openPanel('items'); invTab = 'equip'; refreshPanel(); PANEL_ACTS.invopen(P.inv.findIndex(e => e.id === 'ring')); o.pick = [...document.querySelectorAll('#panel [data-act="equipacc"]')].map(b => b.textContent); closePanel();
       useInv(P.inv.findIndex(e => e.id === 'ring'), 'acc2');
       o.twice = P.eq.accessory && P.eq.accessory.id === 'ring' && P.eq.acc2 && P.eq.acc2.id === 'ring' && P.inv.some(e => e.id === 'charm');
       useInv(P.inv.findIndex(e => e.id === 'charm'), 'accessory');
