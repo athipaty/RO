@@ -41,7 +41,20 @@ function mkLowest(id){const b=MK.board;if(!b)return null;let each=0,count=0;
     const u=Math.max(1,Math.round(l.price/(l.e.n||1)));if(!count||u<each)each=u;count++;}
   return count?{each,count}:null;}
 const mkRow=(l,btn)=>`<div class="trrow mkrow">${mkPic(l.e.id)}<span class="trtx"><b style="color:${rarityCol(l.e.id)}">${esc(itemName(l.e))}${l.e.n!==undefined&&l.e.n>1?` <span class="trn">×${l.e.n}</span>`:''}</b><small>${itemDesc(l.e)}</small><small class="mkby">${esc(l.seller)}</small></span><span class="mkprice">${fmt(l.price)}<i class="coin"></i></span>${btn||''}</div>`;
-PANELS.market=()=>{const b=MK.board;let h=`<h2>Market Board</h2><div class="sub">Sell to players who are not online, and buy what they left. You have <span class="gold">${fmt(P.gold)}</span> gold.</div>`;
+// (v2.3.465, user request: make it fit) listings are tiles (picture, count, +refine, name, price); a tap opens a card
+// with everything about it (stats, seller) and Buy (tap twice to confirm) or Take back
+const mkTile=l=>`<button class="stile bag mkt${l.mine?' mine':''}${MK.peek===l.k?' on':''}" data-act="mkpeek" data-arg="${l.k}" title="${esc(itemName(l.e))}">${mkPic(l.e.id)}${l.e.n!==undefined&&l.e.n>1?`<b class="cnt">${fmt(l.e.n)}</b>`:''}${l.e.r?`<b class="rf">+${l.e.r}</b>`:''}`+
+  `<span class="tn" style="color:${paperCol(l.e.id)}">${esc(tileName(l.e))}</span><span class="sp"><i class="coin"></i>${fmt(l.price)}</span>${l.mine?'<span class="mkme">yours</span>':''}</button>`;
+function mkCard(l){if(!l)return '';const ask=MK.buyAsk===l.k,can=P.gold>=l.price;
+  const act=l.own?`<button class="btn" data-act="mkcancel" data-arg="${l.k}">Take back</button>`:l.mine?`<div class="muted">yours</div>`:
+    `<button class="btn awbtn mkbuyb${ask?' mkgo':''}" data-act="mkbuy" data-arg="${l.k}" ${can?'':'disabled'}>${ask?'Confirm':'Buy'}</button>`;
+  return `<div class="invback" data-act="mkpeek" data-arg=""></div><div class="invcard mkcard" role="dialog" aria-label="${esc(itemName(l.e))}"><button class="invx" data-act="mkpeek" data-arg="" aria-label="Close">✕</button>`+
+    `<div class="qhead">${mkPic(l.e.id)}<div><div class="nm" style="color:${paperCol(l.e.id)}">${esc(itemName(l.e))}${l.e.n!==undefined&&l.e.n>1?` <span class="muted">×${l.e.n}</span>`:''}</div><div class="qk">${typeof LANG!=='undefined'&&LANG==='th'?'ผู้ขาย':'Seller'}: ${esc(l.seller)}</div></div></div>`+
+    `<div class="qdesc">${itemDesc(l.e)}</div><div class="mkcp"><i class="coin"></i>${fmt(l.price)}${!l.own&&!l.mine&&!can?` <span class="muted">· ${typeof LANG!=='undefined'&&LANG==='th'?'โกลด์ไม่พอ':'not enough gold'}</span>`:''}</div><div class="invacts">${act}</div></div>`;}
+PANEL_ACTS.mkpeek=k=>{MK.peek=k||null;MK.buyAsk=null;sfx('click');refreshPanel();};
+PANELS.market=()=>{const b=MK.board;const th=typeof LANG!=='undefined'&&LANG==='th';
+  // (v2.3.465, user request: make it fit) a short line and your gold as a chip
+  let h=`<h2>Market Board</h2><div class="mktop"><span class="sub">${th?'ซื้อขายกับผู้เล่นอื่น แม้เขาไม่ได้ออนไลน์':'Buy and sell with players, even when they are offline.'}</span><span class="mkgold"><i class="coin"></i>${fmt(P.gold)}</span></div>`;
   const nMine=b?b.mine.length:0,purse=b&&b.purse?b.purse.gold:0;
   h+=`<div class="tabs">${[['browse','Browse'],['sell','Sell'],['mine',`My listings${nMine?' ('+nMine+')':''}${purse?' ●':''}`]].map(([k,l])=>`<button class="btn small ${MK.tab===k?'on':''}" data-act="mktab" data-arg="${k}">${esc(l)}</button>`).join('')}</div>`;
   if(!mkSock())return h+`<p class="muted">The market needs a connection to the game server. Try again in a moment.</p>`;
@@ -49,9 +62,8 @@ PANELS.market=()=>{const b=MK.board;let h=`<h2>Market Board</h2><div class="sub"
   if(MK.tab==='browse'){
     h+=`<div class="mksearch"><input id="mkQ" type="search" placeholder="Search items" value="${esc(MK.q)}" aria-label="Search items"></div>`;
     const q=MK.q.trim().toLowerCase(),list=b.items.filter(l=>!q||itemName(l.e).toLowerCase().includes(q));
-    h+=`<div class="mklist">`+(list.map(l=>{const ask=MK.buyAsk===l.k,can=P.gold>=l.price;
-      const btn=l.mine?`<span class="mktag">yours</span>`:`<button class="btn small${ask?' mkgo':''}" data-act="mkbuy" data-arg="${l.k}" ${can?'':'disabled'}>${ask?'Confirm':'Buy'}</button>`;
-      return mkRow(l,btn);}).join('')||`<p class="muted">${q?'Nothing matches.':'Nothing is for sale yet. Be the first: open Sell.'}</p>`)+`</div>`;}
+    h+=list.length?`<div class="glist mkgrid">`+list.map(mkTile).join('')+`</div>`:`<p class="muted">${q?'Nothing matches.':'Nothing is for sale yet. Be the first: open Sell.'}</p>`;
+    h+=mkCard(list.find(l=>l.k===MK.peek));}
   else if(MK.tab==='sell'){
     if(!b.account)return h+`<p class="muted">Selling on the market needs an account, so your items are kept safe while they wait for a buyer. Log in from the title screen.</p>`;
     if(nMine>=b.max)return h+`<p class="muted">You have ${nMine} items listed, the most at a time. Take one back or wait for a sale.</p>`;
@@ -68,21 +80,22 @@ PANELS.market=()=>{const b=MK.board;let h=`<h2>Market Board</h2><div class="sub"
       const inCat=e=>{const t=ITEMS[e.id].type;return cat==='all'||(cat==='equip'?GEAR_TYPES.includes(t):cat==='use'?t==='use':!GEAR_TYPES.includes(t)&&t!=='use');};
       h+=`<h3 class="trbagh">Your bag <span class="muted">· tap an item to sell (${nMine}/${b.max} listed)</span></h3>`+
         `<div class="trchips mkcats">${cats.map(([k,l])=>`<button class="btn small trq${cat===k?' on':''}" data-act="mkcat" data-arg="${k}">${l}</button>`).join('')}</div><div class="trbag">`+
-      (P.inv.map((e,i)=>inCat(e)?`<button class="trtile" data-act="mksel" data-arg="${i}" title="${esc(itemName(e))}">${mkPic(e.id)}${e.n!==undefined&&e.n>1?`<span class="trc">${e.n}</span>`:''}<span class="trnm" style="color:${rarityCol(e.id)}">${esc(itemName(e))}</span>${mkLowest(e.id)?'<span class="mkdot" title="Others are selling this"></span>':''}</button>`:'').join('')||'<p class="muted">Nothing here in your bag.</p>')+`</div>`;}}
+      (P.inv.map((e,i)=>inCat(e)?`<button class="stile bag" data-act="mksel" data-arg="${i}" title="${esc(itemName(e))}">${mkPic(e.id)}${e.n!==undefined&&e.n>1?`<b class="cnt">${fmt(e.n)}</b>`:''}${e.r?`<b class="rf">+${e.r}</b>`:''}<span class="tn" style="color:${paperCol(e.id)}">${esc(tileName(e))}</span>${mkLowest(e.id)?'<span class="mkdot" title="Others are selling this"></span>':''}</button>`:'').join('')||'<p class="muted">Nothing here in your bag.</p>')+`</div>`;}}
   else{
     if(!b.account)return h+`<p class="muted">Log in to sell on the market.</p>`;
     const p=b.purse||{gold:0,log:[]};
-    h+=`<div class="mkpurse"><span>Sales waiting: <b class="gold">${fmt(p.gold)}</b> gold</span><button class="btn small trmain go" data-act="mkclaim" ${p.gold?'':'disabled'}>Collect</button></div>`;
-    h+=`<h3>For sale (${nMine}/${b.max})</h3><div class="mklist">`+(b.mine.map(l=>mkRow(l,`<button class="btn small" data-act="mkcancel" data-arg="${l.k}">Take back</button>`)).join('')||'<p class="muted">Nothing listed. Open Sell to put something up.</p>')+`</div>`;
+    h+=`<div class="mkpurse"><span>${th?'ยอดขายรอรับ':'Sales waiting'} <b class="gold"><i class="coin"></i> ${fmt(p.gold)}</b></span><button class="btn small trmain go" data-act="mkclaim" ${p.gold?'':'disabled'}>Collect</button></div>`;
+    h+=`<h3>For sale (${nMine}/${b.max})</h3>`+(b.mine.length?`<div class="glist mkgrid">`+b.mine.map(l=>mkTile({...l,mine:true})).join('')+`</div>`:'<p class="muted">Nothing listed. Open Sell to put something up.</p>');
+    h+=mkCard(b.mine.map(l=>({...l,mine:true,own:true})).find(l=>l.k===MK.peek));
     if(p.log.length)h+=`<h3>Recent sales</h3>`+p.log.map(x=>`<div class="ds">${esc(x.buyer||'Someone')} bought ${esc(entryLabel(x.e))} for ${fmt(x.price)} gold</div>`).join('');}
   return h;};
-PANEL_ACTS.mktab=k=>{MK.tab=k;MK.buyAsk=null;MK.sel=null;MK.price=0;refreshPanel();if(mkSock()&&Date.now()-(MK.at||0)>4000)mkSend('mkBrowse');};
+PANEL_ACTS.mktab=k=>{MK.tab=k;MK.peek=null;MK.buyAsk=null;MK.sel=null;MK.price=0;refreshPanel();if(mkSock()&&Date.now()-(MK.at||0)>4000)mkSend('mkBrowse');};
 PANEL_ACTS.mkbuy=k=>{const l=MK.board&&MK.board.items.find(x=>x.k===k);if(!l||l.mine)return;
-  if(MK.buyAsk!==k){MK.buyAsk=k;refreshPanel();return;} // a second tap confirms
+  if(MK.buyAsk!==k){MK.buyAsk=k;MK.peek=k;refreshPanel();return;} // a second tap confirms
   MK.buyAsk=null;if(!(typeof ACC!=='undefined'&&ACC.token)){addLog('Buying on the market needs an account. Log in from the title screen.','l-bad');refreshPanel();return;}
   if(P.gold<l.price){addLog('Not enough gold.','l-bad');return;}
   if(carryWeight()+entryWeight(l.e)>maxWeight()){addLog(`You cannot carry ${itemName(l.e)}: too heavy.`,'l-bad');return;}
-  MK.busy=true;refreshPanel();mkAfterSave(()=>{mkSend('mkBuy',{k,price:l.price});});};
+  MK.busy=true;MK.peek=null;refreshPanel();mkAfterSave(()=>{mkSend('mkBuy',{k,price:l.price});});};
 PANEL_ACTS.mksel=i=>{const e=P.inv[+i];if(!e)return;MK.price=0;MK.n=0;
   if(e.n!==undefined&&e.n>1&&typeof qtyAsk==='function')qtyAsk({id:e.id,max:e.n,def:e.n,verb:'Sell'},v=>{MK.sel=+i;MK.n=v;refreshPanel();});
   else{MK.sel=+i;refreshPanel();}};
@@ -95,7 +108,7 @@ PANEL_ACTS.mkpost=()=>{const i=MK.sel,e0=P.inv[i];if(e0==null)return;const price
   if(!mkSock())return mkSend('mkPost');const e=bagTake(i,e0.n!==undefined?(MK.n||e0.n):0);if(!e)return;
   const ref='m'+(++MK.ref)+Date.now().toString(36);MK.pend[ref]=e;MK.sel=null;MK.price=0; // (v2.3.33) stay on Sell, ready for the next item
   S=computeStats();rebuildHotbar();refreshPanel();mkAfterSave(()=>mkSend('mkPost',{e:wireEntry(e),price,ref}));};
-PANEL_ACTS.mkcancel=k=>mkSend('mkCancel',{k});
+PANEL_ACTS.mkcancel=k=>{MK.peek=null;mkSend('mkCancel',{k});};
 PANEL_ACTS.mkclaim=()=>mkSend('mkClaim');
 // search as you type (keeps the cursor in the box)
 document.addEventListener('input',ev=>{if(ev.target&&ev.target.id==='mkQ'){MK.q=ev.target.value;const pos=ev.target.selectionStart;refreshPanel();const q=document.getElementById('mkQ');if(q){q.focus();try{q.setSelectionRange(pos,pos);}catch(e){}}}});
@@ -123,11 +136,24 @@ if(typeof chatCommand==='function'){const _ccM=chatCommand;chatCommand=function(
 .mkhint{font-size:12px}.mkpurse{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:8px 0;padding:10px;border:1px solid #e8c25a;border-radius:10px;background:#2a2412}
 .mkpurse .trmain{flex:none}
 .mkmkt{font-size:12.5px;margin:2px 0 4px;color:#c9d3e2}.mkpq{flex-wrap:wrap}.mkpq .trq{flex:1 1 auto;min-height:36px}.mkcats{margin:2px 0 8px;flex-wrap:wrap}.mkcats .trq{flex:0 0 auto;min-width:64px;min-height:32px}.mksell .trtx b{font-size:15px}.mkcats .trq.on{border-color:#f0b54a;background:rgba(240,181,74,.18);color:#ffe7a0}
-.trtile .mkdot{position:absolute;left:4px;top:4px;width:7px;height:7px;border-radius:50%;background:#62bf86;box-shadow:0 0 0 2px #10141b}`;document.head.appendChild(st);})();
+.trtile .mkdot{position:absolute;left:4px;top:4px;width:7px;height:7px;border-radius:50%;background:#62bf86;box-shadow:0 0 0 2px #10141b}
+#panel .mktop{display:flex;align-items:center;gap:8px;margin:-2px 0 6px}#panel .mktop .sub{flex:1;margin:0;font-size:12.5px;line-height:1.45}
+#panel .mkgold{flex:none;display:inline-flex;align-items:center;gap:4px;padding:2px 9px;border-radius:12px;border:1px solid rgba(232,194,90,.55);background:rgba(232,194,90,.12);color:#ffd76a;font-weight:800;font-size:13px}
+#panel .mkgold .coin,#panel .stile .coin,#panel .mkcp .coin,#panel .mkpurse .coin{display:inline-block;width:11px;height:11px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff0a0,#e8b030 60%,#a07010);flex:none}
+#panel .mkgrid{grid-template-columns:repeat(auto-fill,minmax(84px,1fr))!important}
+#panel .stile.mkt .sp{font-size:11.5px}
+#panel .stile.mkt.mine{box-shadow:inset 0 1px 0 #fffaf0,0 0 0 2px #62bf86,0 2px 0 #2a1708}
+#panel .stile .mkme{font-size:9.5px;font-weight:800;color:#2f6a2a;line-height:1.45}
+#panel .stile .mkdot{position:absolute;left:4px;bottom:4px;width:8px;height:8px;border-radius:50%;background:#2f9a4a;box-shadow:0 0 0 1.5px #f6e2b4}
+#panel .mkcard .mkcp{display:flex;align-items:center;gap:6px;font-size:20px;font-weight:900;color:#7a4a08}
+#panel .mkcard .mkcp .coin{width:16px;height:16px}
+#panel .mkcard .invacts .btn{flex:1;min-height:40px}
+#panel .mkpurse b{display:inline-flex;align-items:center;gap:4px}
+`;document.head.appendChild(st);})();
 
 if(typeof TH!=='undefined'){Object.assign(TH,{'Market Board':'กระดานตลาด','Browse':'เลือกซื้อ','Sell':'ขาย','Buy':'ซื้อ','Confirm':'ยืนยัน','yours':'ของคุณ','Search items':'ค้นหาไอเทม',
   'Nothing matches.':'ไม่พบไอเทม','No one else is selling this right now.':'ตอนนี้ยังไม่มีใครขายของชิ้นนี้','Nothing here in your bag.':'ไม่มีของประเภทนี้ในกระเป๋า','Others are selling this':'มีคนอื่นกำลังขายของชิ้นนี้','Equip':'สวมใส่','Use':'ใช้','Etc':'อื่นๆ','All':'ทั้งหมด','Nothing is for sale yet. Be the first: open Sell.':'ยังไม่มีของขาย ลงขายเป็นคนแรกได้ที่แท็บขาย','List for sale':'ลงขาย','Back':'กลับ','Price':'ราคา',
-  'Take back':'เอาคืน','Collect':'รับเงิน','Recent sales':'ขายล่าสุด','Market Board: buy and sell with players':'กระดานตลาด: ซื้อขายกับผู้เล่น',
+  'Take back':'เอาคืน','Seller':'ผู้ขาย','Buy and sell with players, even when they are offline.':'ซื้อขายกับผู้เล่นอื่น แม้เขาไม่ได้ออนไลน์','Collect':'รับเงิน','Recent sales':'ขายล่าสุด','Market Board: buy and sell with players':'กระดานตลาด: ซื้อขายกับผู้เล่น',
   'Loading the board…':'กำลังโหลดกระดาน…','Your bag':'กระเป๋าของคุณ','Not enough gold.':'โกลด์ไม่พอ','Log in to sell on the market.':'เข้าสู่ระบบเพื่อขายในตลาด',
   'Nothing listed. Open Sell to put something up.':'ยังไม่ได้ลงขาย ไปที่แท็บขายเพื่อลงขาย',
   'Selling on the market needs an account, so your items are kept safe while they wait for a buyer. Log in from the title screen.':'การขายในตลาดต้องมีบัญชี เพื่อเก็บไอเทมของคุณไว้อย่างปลอดภัยระหว่างรอผู้ซื้อ เข้าสู่ระบบจากหน้าแรก',
