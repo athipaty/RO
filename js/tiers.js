@@ -36,7 +36,7 @@ Object.assign(add,{
   steeldagger:{name:'Steel Dagger',type:'weapon',wt:'dagger',atk:40,price:1500,lv:12,slots:1,col:'#b8c4d4',g:'W'},
   steelbow:{name:'Ash Bow',type:'weapon',wt:'bow',atk:48,price:1600,lv:12,slots:1,col:'#a8845a',g:'W'},
   steelmace:{name:'Steel Mace',type:'weapon',wt:'mace',atk:44,matk:28,price:1600,lv:12,slots:1,col:'#b8c4d4',g:'W'},
-  steelwand:{name:'Oak Wand',type:'weapon',wt:'wand',atk:8,matk:52,price:1600,lv:12,slots:1,col:'#a8845a',g:'W'},
+  steelwand:{name:'Elder Oak Wand',type:'weapon',wt:'wand',atk:8,matk:52,price:1600,lv:12,slots:1,col:'#a8845a',g:'W'},
   steelgun:{name:'Steel Pistol',type:'weapon',wt:'gun',atk:46,rng:215,price:1800,lv:12,slots:1,col:'#b8c4d4',g:'W'}});
 Object.assign(ITEMS,add);
 // shops: Steel after the starters in Hearthvale, the late tiers at the end of the Royal Stock
