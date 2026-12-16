@@ -36,6 +36,6 @@ function showItemCard(id){const it=ITEMS[id];if(!it)return;let c=document.getEle
 function hideItemCard(){const c=document.getElementById('itemCard');if(c)c.hidden=true;}
 // open it from any item picture in a window (not the hotbar: tapping there uses the item)
 document.addEventListener('click',ev=>{const t=ev.target.closest&&ev.target.closest('[data-item]');
-  if(t&&!t.closest('#hotbar,#actions,#itemCard,.cmi')){ev.stopPropagation();showItemCard(t.dataset.item);return;}
+  if(t&&!t.closest('#hotbar,#actions,#itemCard,.cmi,.stile')){ev.stopPropagation();showItemCard(t.dataset.item);return;}
   const c=document.getElementById('itemCard');if(c&&!c.hidden&&!c.contains(ev.target))hideItemCard();},true);
 addEventListener('keydown',e=>{if(e.key==='Escape')hideItemCard();});

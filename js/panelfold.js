@@ -14,7 +14,8 @@ const PF_MQ=matchMedia('(orientation: landscape) and (max-height: 520px)');
 const pfSide=()=>pfPhone()&&PF_MQ.matches;
 // (v2.3.30, user request) most townsfolk windows split too: who they are and what they say on the left, what you can do on the right.
 // The value says where the right side starts (the first part that matches).
-const PF_START={smith:k=>{const h=k.filter(e=>e.tagName==='H3');const r=h.find(e=>/refine|ตีบวก/i.test(e.textContent));return r||h[h.length-1];}, // (v2.3.35, user request) Materials and Re-smelt on the left, Refine on the right
+const PF_START={shop:'h3.fsec, .glist, .row, p.muted', // (v2.3.458) the shop's tiles
+  smith:k=>{const h=k.filter(e=>e.tagName==='H3');const r=h.find(e=>/refine|ตีบวก/i.test(e.textContent));return r||h[h.length-1];}, // (v2.3.35, user request) Materials and Re-smelt on the left, Refine on the right
   job:k=>k.find(e=>!e.matches('h2, .say, .sheetgrip, .x')),stables:'h3',palace:'.pallist, .row, .halllist, .cards',alchemy:'.row',awaken:'.row, .awbox, .awodds',fuse:'.sigsort, .row, p.muted',gemcut:'.wardtop ~ *',craft:'h3.fsec, .row, p.muted',status:k=>{const g=k.find(e=>e.classList.contains('stgrid'));const i=k.indexOf(g);return i>=0?k[i+1]:null;},quests:pfHalf,today:pfHalf,worldmap:'.wroad'}; // the Waystation and Stylist already lay out sideways on their own
 // (v2.3.38, user request) Status, Quests and Settings: split at the section heading nearest the middle, so both sides are about as tall
 function pfHalf(k){k=k.filter(e=>e.id!=='winTabs'&&!e.matches('.sheetgrip, .x'));const hs=k.map(e=>e.offsetHeight),tot=hs.reduce((a,b)=>a+b,0);let acc=0,best=null,bd=1e9;

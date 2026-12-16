@@ -18,7 +18,7 @@ const CG_LOSE_MS=1300;
 // themselves: quick taps on two squares must both count
 const CG_FREE=new Set(['wsmsel']);
 const cgMs=a=>CG_LOSE.has(a)?CG_LOSE_MS:CG_MS;
-const cgRow=b=>b.closest('.row, .cxcard, .bxcard, .fbn, .fbr, li, tr, .slot, .invcell, [data-item]')||b.parentElement||b;
+const cgRow=b=>b.closest('.row, .stile, .cxcard, .bxcard, .fbn, .fbr, li, tr, .slot, .invcell, [data-item]')||b.parentElement||b;
 // which place in its list the row is (the 3rd row stays the 3rd row when the list redraws)
 const cgSlot=b=>{const r=cgRow(b),p=r.parentNode;return p?Array.prototype.indexOf.call(p.children,r):-1;};
 function cgSig(b){const row=cgRow(b);

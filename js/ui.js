@@ -77,8 +77,8 @@ function gearTabsHtml(list,typeOf,rowOf,okOf){
   const types=GEAR_TABS.filter(([k])=>list.some(x=>typeOf(x)===k));if(shopGear!=='all'&&!types.some(([k])=>k===shopGear))shopGear='all';
   let h=`<div class="ftabs" role="tablist" aria-label="Gear type">`+[['all','All'],...types].map(([k,l])=>{const part=list.filter(x=>k==='all'||typeOf(x)===k),on=shopGear===k;
     return `<button class="cxchip${on?' on':''}" role="tab" aria-selected="${on}" data-act="shopgear" data-arg="${k}">${l} <span>${part.length}</span>${okOf&&part.some(okOf)?'<i class="fdot" title="Something here you can buy and wear now"></i>':''}</button>`;}).join('')+`</div>`;
-  if(shopGear==='all')for(const [k,l] of types){const part=list.filter(x=>typeOf(x)===k);h+=`<h3 class="fsec">${l} <span class="muted">${part.length}</span></h3>`+part.map(rowOf).join('');}
-  else h+=list.filter(x=>typeOf(x)===shopGear).map(rowOf).join('');
+  if(shopGear==='all')for(const [k,l] of types){const part=list.filter(x=>typeOf(x)===k);h+=`<h3 class="fsec">${l} <span class="muted">${part.length}</span></h3><div class="glist">`+part.map(rowOf).join('')+'</div>';}
+  else h+='<div class="glist">'+list.filter(x=>typeOf(x)===shopGear).map(rowOf).join('')+'</div>';
   return h;}
 let invTab=(()=>{try{return localStorage.getItem('embervale.invTab')||'use';}catch(e){return 'use';}})();
 // other files (trade.js) register extra windows here: render, button actions, and what to do on close
@@ -235,14 +235,15 @@ function refreshPanel(){
     {const ids=shopTab==='buy'?shopStock():P.inv.map(e=>e.id);const cnt={};for(const id of ids){const c=itemCat(id);cnt[c]=(cnt[c]||0)+1;}
       const tabs=CAT_TABS.filter(([k])=>cnt[k]);if(tabs.length&&!cnt[shopCat])shopCat=tabs[0][0];
       if(tabs.length>1)h+=`<div class="tabs itabs" role="tablist">`+tabs.map(([k,l])=>`<button class="btn small ${shopCat===k?'on':''}" role="tab" aria-selected="${shopCat===k}" data-act="shopcat" data-arg="${k}">${l} <span class="muted">${cnt[k]}</span></button>`).join('')+`</div>`;}
-    if(shopTab==='buy'){const buyRow=id=>{const it=ITEMS[id];const why=it.type==='use'?null:canEquip(it);
-      return `<div class="row">${icon(it)}<div class="grow"><div class="nm">${it.name}</div><div class="ds">${itemDesc({id,s:it.slots?Array(it.slots).fill(null):[]})}${why&&it.type!=='use'?` · <span style="color:#ef7a6f">${why.replace('Requires ','')}</span>`:''}</div>${wtLine({id})}</div><span class="gold" style="font-variant-numeric:tabular-nums">${fmt(it.price)}</span><button class="btn small" data-act="buy" data-arg="${id}" ${P.gold<it.price?'disabled':''}>Buy</button></div>`;};
+    if(shopTab==='buy'){const buyRow=id=>{const it=ITEMS[id];const why=it.type==='use'?null:canEquip(it),poor=P.gold<it.price;
+      // (v2.3.458, user request) the shop shows its goods as tiles: the item's picture and its price; a tap opens the item's card to buy
+      return `<button class="stile${poor?' poor':''}${why?' nofit':''}" data-act="buy" data-arg="${id}" title="${esc(it.name)}" aria-label="${esc(it.name)}, ${fmt(it.price)} gold">${icon(it)}<span class="sp"><i class="coin"></i>${fmt(it.price)}</span></button>`;};
       const ids=shopStock().filter(id=>itemCat(id)===shopCat);
       // (v2.3.36, user request) the slot row comes first; the Job row shows only once Weapon is picked (most other gear fits every job)
       if(shopCat==='equip'){let jh='',list=ids;
         if(shopGear==='weapon'&&typeof gearJobFilter==='function'){const w=ids.filter(id=>ITEMS[id].type==='weapon'),[a,b]=gearJobFilter(w,id=>id);jh=a;list=ids.filter(id=>ITEMS[id].type!=='weapon'||b.includes(id));}
         const g=gearTabsHtml(list,id=>ITEMS[id].type,buyRow,id=>P.gold>=ITEMS[id].price&&!canEquip(ITEMS[id])),cut=g.indexOf('</div>')+6;h+=g.slice(0,cut)+jh+g.slice(cut);}
-      else h+=ids.map(buyRow).join('');}
+      else h+=`<div class="glist">${ids.map(buyRow).join('')}</div>`;}
     else{const etc=P.inv.filter(e=>ITEMS[e.id].type==='etc'&&!ITEMS[e.id].keep);const tot=etc.reduce((a,e)=>a+sellValue(e.id)*e.n,0);
       if(shopCat==='etc')h+=`<div class="row"><div class="grow">Sell all monster loot</div><span class="gold">${fmt(tot)}</span><button class="btn small" data-act="sellall" ${tot?'':'disabled'}>Sell all</button></div>`;
       if(!P.inv.length)h+=`<p class="muted">Nothing to sell.</p>`;
@@ -280,6 +281,7 @@ function refreshPanel(){
   }
   if(PANELS[panelKind])h+=PANELS[panelKind]();
   if(typeof panelHtmlCut==="function")try{h=panelHtmlCut(h);}catch(e){}
+  panel.classList.toggle("shopwood",panelKind==="shop"); // (v2.3.458) the shop in wood and parchment (css: #panel.shopwood)
   panel.innerHTML=h;if(typeof panelHtmlDone==="function")try{panelHtmlDone();}catch(e){} // (v2.3.29) long lists are cut before anything measures them (js/panelfold.js)
   if(panelKind==='equip')drawEquipDoll();
 }

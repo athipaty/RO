@@ -21,10 +21,10 @@ module.exports = async t => {
       const lazy = first === PF_CHUNK && total > 100 && panel.querySelectorAll('.gxcard').length === total; PANEL_ACTS.gxsrc('drop'); await sleep(50);
       const slotRow = [...panel.querySelectorAll('.pfl > .cxrow')].find(e => /^slot$/i.test(e.querySelector('.cxlbl').textContent.trim())); const jobBar = !panel.querySelector('.pfjob') && !!slotRow && slotRow.getBoundingClientRect().height > 0 && /Weapon/.test(slotRow.textContent);
       // the shop keeps its list's place after a buy
-      enterZone('town'); await sleep(400); P.gold = 1e6; openNpc(Z.npcs.find(n => n.role === 'shop')); await sleep(300); const pr = panel.querySelector('.pfr'); pr.scrollTop = 120; const before = pr.scrollTop; refreshPanel(); const kept = Math.abs(panel.querySelector('.pfr').scrollTop - before) < 2 && before > 0;
+      enterZone('town'); await sleep(400); P.gold = 1e6; openNpc(Z.npcs.find(n => n.role === 'shop')); PANEL_ACTS.shopcat('equip'); PANEL_ACTS.shopgear('all'); await sleep(300); const pr = panel.querySelector('.pfr'); pr.scrollTop = 120; const before = pr.scrollTop; refreshPanel(); const kept = Math.abs(panel.querySelector('.pfr').scrollTop - before) < 2 && before > 0;
       [...panel.querySelectorAll('button')].find(b => /Equip/.test(b.textContent)).click(); await sleep(200);
       const eqTwo = !!panel.querySelector('.pfl') && !!panel.querySelector('.pfr h3.fsec') && !panel.querySelector('.pfl h3.fsec');
-      const head = [...panel.querySelectorAll('.pfl button')].find(b => /^Head/.test(b.textContent.trim())); head.click(); await sleep(200); const eqPick = !!panel.querySelector('.pfl') && [...panel.querySelectorAll('.pfr .row')].length > 0 && [...panel.querySelectorAll('.pfr .row')].length < 10;
+      const head = [...panel.querySelectorAll('.pfl button')].find(b => /^Head/.test(b.textContent.trim())); head.click(); await sleep(200); const eqPick = !!panel.querySelector('.pfl') && [...panel.querySelectorAll('.pfr .stile')].length > 0 && [...panel.querySelectorAll('.pfr .stile')].length < 10;
       closePanel(); await sleep(300); const closedGone = panel.hidden && getComputedStyle(panel).display === 'none';
       // ASPD
       S = computeStats(); const a = aspdOf(S.delay), top = aspdOf(.2), one = aspdOf(1); openPanel('status'); const shows = /ASPD/.test(panel.textContent) && !/Attacks\/sec/.test(panel.textContent); closePanel();

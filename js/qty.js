@@ -5,9 +5,12 @@
    Single pieces of gear still move with one tap, and "Sell all" stays one tap. Player trades and player shops already
    have their own number boxes (js/trade.js). */
 const QTY={el:null,cb:null};
+// the kind of thing it is, for the shop's item card: Weapon (Sword), Headgear, Consumable...
+function qtyKind(it){const T={weapon:'Weapon',armor:'Armor',accessory:'Accessory',head:'Headgear',face:'Face',mouth:'Mouth',shoes:'Shoes',use:'Consumable',etc:'Material',card:'Sigil'};
+  return T[it.type]||'';}
 function qtyClose(){if(QTY.el)QTY.el.hidden=true;QTY.cb=null;}
 // o: {id, max, def, verb, unit (gold each, optional), gain (true: you receive the gold)}
-function qtyAsk(o,cb){const max=Math.max(1,Math.floor(o.max));if(max<=1){cb(1);return;}
+function qtyAsk(o,cb){const max=Math.max(1,Math.floor(o.max));if(max<=1&&!o.card){cb(1);return;}
   let el=QTY.el;
   if(!el){el=QTY.el=document.createElement('div');el.id='qtyPick';el.className='frame';el.setAttribute('role','dialog');el.setAttribute('aria-label','How many');document.body.appendChild(el);
     el.addEventListener('click',ev=>{ev.stopPropagation();const b=ev.target.closest('[data-q]');if(!b)return;const k=b.dataset.q,inp=el.querySelector('input[type=number]');let n=+inp.value||1;const mx=+inp.max;
@@ -19,17 +22,18 @@ function qtyAsk(o,cb){const max=Math.max(1,Math.floor(o.max));if(max<=1){cb(1);r
     document.addEventListener('pointerdown',ev=>{if(QTY.el&&!QTY.el.hidden&&!QTY.el.contains(ev.target))qtyClose();},true);}
   const it=ITEMS[o.id],pic=typeof itemIconURL==='function'?`<img src="${itemIconURL(o.id)}" alt="">`:'',def=Math.max(1,Math.min(max,Math.floor(o.def||1)));
   QTY.o=o;QTY.cb=cb;
-  el.innerHTML=`<div class="qhead">${pic}<div><div class="nm">${esc(it?it.name:o.id)}</div><div class="ds">How many? (up to ${max})</div></div></div>`+
-    `<div class="qrow"><button class="btn small" data-q="-" aria-label="One less">−</button><input type="number" min="1" max="${max}" value="${def}" aria-label="How many"><button class="btn small" data-q="+" aria-label="One more">+</button></div>`+
+  el.classList.toggle('wood',!!o.card);
+  el.innerHTML=`<div class="qhead">${pic}<div><div class="nm">${esc(it?it.name:o.id)}</div>${o.card&&o.card.kind?`<div class="qk">${esc(o.card.kind)}</div>`:''}<div class="ds">${o.block?'':`How many? (up to ${max})`}</div></div></div>`+(o.card&&o.card.desc?`<div class="qdesc">${o.card.desc}</div>`:'')+(o.card&&o.card.warn?`<div class="qwarn">${esc(o.card.warn)}</div>`:'')+
+    (o.block?'':`<div class="qrow"><button class="btn small" data-q="-" aria-label="One less">−</button><input type="number" min="1" max="${max}" value="${def}" aria-label="How many"><button class="btn small" data-q="+" aria-label="One more">+</button></div>`+
     `<input type="range" min="1" max="${max}" value="${def}" aria-label="How many">`+
-    `<div class="qchips">${max>1?'<button class="btn small ghost" data-q="1">1</button>':''}${[10,100].filter(v=>v<max).map(v=>`<button class="btn small ghost" data-q="a${v}" aria-label="Add ${v}">+${v}</button>`).join('')}${max>=4?'<button class="btn small ghost" data-q="half">Half</button>':''}<button class="btn small ghost" data-q="all">All (${max})</button></div>`+
-    `<div class="qtotal"></div><div class="tbtns"><button class="btn small ghost" data-q="cancel">Cancel</button><button class="btn small" data-q="ok">${esc(o.verb||'OK')}</button></div>`;
+    `<div class="qchips">${max>1?'<button class="btn small ghost" data-q="1">1</button>':''}${[10,100].filter(v=>v<max).map(v=>`<button class="btn small ghost" data-q="a${v}" aria-label="Add ${v}">+${v}</button>`).join('')}${max>=4?'<button class="btn small ghost" data-q="half">Half</button>':''}<button class="btn small ghost" data-q="all">All (${max})</button></div>`)+
+    `<div class="qtotal"></div><div class="tbtns"><button class="btn small ghost" data-q="cancel">Cancel</button><button class="btn small" data-q="ok"${o.block?' disabled':''}>${esc(o.verb||'OK')}</button></div>`;
   el.hidden=false;qtySet(def);
   // desktop: type a number straight away; phones: no focus, so the keyboard does not pop up over the box
   if(!document.body.classList.contains('touchui')){const inp=el.querySelector('input[type=number]');try{inp.focus({preventScroll:true});inp.select();}catch(e){}}}
-function qtySet(n,src){const el=QTY.el,o=QTY.o;if(!el||!o)return;const num=el.querySelector('input[type=number]'),rng=el.querySelector('input[type=range]'),mx=+num.max;
+function qtySet(n,src){const el=QTY.el,o=QTY.o;if(!el||!o)return;if(o.block){const qt=el.querySelector('.qtotal');qt.classList.add('bad');qt.textContent=o.block;return;}const num=el.querySelector('input[type=number]'),rng=el.querySelector('input[type=range]'),mx=+num.max;
   n=Math.max(1,Math.min(mx,Math.floor(n)||1));if(src!==num)num.value=n;if(src!==rng)rng.value=n;
-  el.querySelector('.qtotal').textContent=o.unit?`${o.gain?'You get':'Total'}: ${fmt(o.unit*n)} gold`:`${n} of ${mx}`;}
+  const qt=el.querySelector('.qtotal');qt.classList.remove('bad');qt.textContent=o.unit?`${o.gain?'You get':'Total'}: ${fmt(o.unit*n)} gold`:`${n} of ${mx}`;}
 addEventListener('keydown',e=>{if(e.key==='Escape'&&QTY.el&&!QTY.el.hidden)qtyClose();},true);
 
 const isGear=id=>{const t=ITEMS[id]&&ITEMS[id].type;return ['weapon','armor','accessory','head','face','mouth','shoes'].includes(t);};
@@ -38,10 +42,12 @@ const qtyDone=()=>{rebuildHotbar();refreshPanel();if(typeof save==='function')sa
 
 /* ---- shops: buy ---- */
 PANEL_ACTS.buy=id=>{const it=ITEMS[id];if(!it)return;
-  if(carryWeight()+itemWeight(id)>maxWeight()){addLog(`You cannot carry ${it.name}: too heavy.`,'l-bad');return;}
-  if(P.gold<it.price){addLog(`You need ${fmt(it.price)} gold.`,'l-bad');return;}
-  const max=Math.min(isGear(id)?10:999,Math.floor(P.gold/Math.max(1,it.price)),roomFor(id));
-  qtyAsk({id,max,def:1,verb:'Buy',unit:it.price},n=>{const cost=it.price*n;if(P.gold<cost||roomFor(id)<n)return;
+  // (v2.3.458, user request) a tap on a shop tile opens the item's card: what it is and does, how many, the total, Buy
+  const why=it.type!=='use'&&typeof canEquip==='function'?canEquip(it):null,card={kind:qtyKind(it),desc:it.type==='use'?(it.desc||''):typeof itemDesc==='function'?itemDesc({id,s:it.slots?Array(it.slots).fill(null):[]}):'',warn:why||''};
+  const block=carryWeight()+itemWeight(id)>maxWeight()?`Too heavy to carry`:P.gold<it.price?`You need ${fmt(it.price)} gold`:'';
+  if(block&&!panel.querySelector('.stile')){addLog(block==='Too heavy to carry'?`You cannot carry ${it.name}: too heavy.`:`${block}.`,'l-bad');return;}
+  const max=block?1:Math.min(isGear(id)?10:999,Math.floor(P.gold/Math.max(1,it.price)),roomFor(id));
+  qtyAsk({id,max,def:1,verb:'Buy',unit:it.price,card,block},n=>{const cost=it.price*n;if(P.gold<cost||roomFor(id)<n)return;
     P.gold-=cost;giveItem(id,n);sfx('coin');addLog(`Bought ${n>1?n+' ':''}${it.name}${n>1?` for ${fmt(cost)} gold`:''}.`,'l-loot');qtyDone();});};
 
 /* ---- shops: sell (a stack asks how many; one piece sells straight away) ---- */
@@ -91,8 +97,8 @@ PANEL_ACTS.cartout1=i=>{const e=hasCart()&&P.cart[+i];if(!e)return;if(e.n===unde
   if(carryWeight()+itemWeight(e.id)>maxWeight()){addLog(`Too heavy to carry ${itemName(e)}.`,'l-bad');return;}
   e.n-=1;const bag=invFind(e.id);if(bag)bag.n+=1;else P.inv.push({...e,n:1});sfx('click');qtyDone();};
 
-if(typeof TH!=='undefined')Object.assign(TH,{'Half':'ครึ่งหนึ่ง','Cancel':'ยกเลิก','Put in':'ใส่','Sell':'ขาย','How many':'จำนวน','One less':'ลดหนึ่ง','One more':'เพิ่มหนึ่ง'});
-if(typeof TH_PAT!=='undefined')TH_PAT.unshift([/^How many\? \(up to (\d+)\)$/,'จำนวนเท่าไร? (สูงสุด $1)'],[/^All \((\d+)\)$/,'ทั้งหมด ($1)'],
+if(typeof TH!=='undefined')Object.assign(TH,{'Half':'ครึ่งหนึ่ง','Cancel':'ยกเลิก','Put in':'ใส่','Sell':'ขาย','How many':'จำนวน','One less':'ลดหนึ่ง','One more':'เพิ่มหนึ่ง','Too heavy to carry':'หนักเกินกว่าจะถือไหว','Weapon':'อาวุธ','Armor':'ชุดเกราะ','Accessory':'เครื่องประดับ','Headgear':'หมวก','Face':'ใบหน้า','Mouth':'ปาก','Shoes':'รองเท้า','Consumable':'ของใช้','Material':'วัตถุดิบ','Sigil':'ซิกิล'});
+if(typeof TH_PAT!=='undefined')TH_PAT.unshift([/^You need ([\d,]+) gold$/,'ต้องใช้ $1 โกลด์'],[/^How many\? \(up to (\d+)\)$/,'จำนวนเท่าไร? (สูงสุด $1)'],[/^All \((\d+)\)$/,'ทั้งหมด ($1)'],
   [/^Total: ([\d,]+) gold$/,'รวม: $1 โกลด์'],[/^You get: ([\d,]+) gold$/,'คุณได้รับ: $1 โกลด์'],[/^(\d+) of (\d+)$/,'$1 จาก $2'],
   [/^Bought (\d+) (.+) for ([\d,]+) gold\.$/,'ซื้อ $2 $1 ชิ้น ราคา $3 โกลด์'],[/^Bought (.+)\.$/,'ซื้อ $1 แล้ว'],[/^Sold (\d+) (.+) for ([\d,]+) gold\.$/,'ขาย $2 $1 ชิ้น ได้ $3 โกลด์'],
   [/^You need ([\d,]+) gold\.$/,'ต้องใช้ $1 โกลด์']);
