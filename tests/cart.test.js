@@ -55,7 +55,7 @@ module.exports = async t => {
       'storage groups gear by type and sigils by the gear they go into ' + JSON.stringify(sgrp));
     const wt = await g.ev(() => { P.inv.push({ id: 'pelt', n: 5 }); const w5 = () => /Weight 2 · ×5 = 10/.test(panel.textContent);
       const r = {}; openPanel('items'); { const b = panel.querySelector('[data-arg="etc"]'); if (b) b.click(); } PANEL_ACTS.invopen(P.inv.findIndex(e => e.id === 'pelt' && e.n === 5)); r.bag = w5(); PANEL_ACTS.invclose();
-      openPanel('storage'); { const b = panel.querySelector('[data-arg="etc"]'); if (b) b.click(); } r.storage = w5();
+      openPanel('storage'); { const b = panel.querySelector('[data-arg="etc"]'); if (b) b.click(); } PANEL_ACTS.store(P.inv.findIndex(e => e.id === 'pelt' && e.n === 5)); r.storage = /Weight 2 · ×5 = 10/.test((document.getElementById('qtyPick') || {}).textContent || ''); qtyClose(); CG.t = 0;
       openPanel('shop'); r.buy = /Weight \d/.test(panel.textContent);
       panel.querySelector('[data-act="tab"][data-arg="sell"]').click(); shopCat = 'etc'; refreshPanel(); PANEL_ACTS.sellt(P.inv.findIndex(e => e.id === 'pelt' && e.n === 5)); r.sell = /Weight 2 · ×5 = 10/.test((document.getElementById('qtyPick') || {}).textContent || ''); qtyClose(); closePanel(); return r; });
     t.ok(wt.bag && wt.storage && wt.buy && wt.sell, 'the bag, storage and shop (buy and sell) show each item\'s weight too ' + JSON.stringify(wt));

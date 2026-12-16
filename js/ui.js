@@ -61,6 +61,7 @@ function pressSlot(i){const s=hotSlots()[i];if(!s)return;if(s.skill){if(!P.skill
 
 /* ================= panels ================= */
 const panel=$('#panel');let panelKind=null,panelArg=null,shopTab='buy';
+const SMT={tab:'refine',peek:null}; // (v2.3.465) the smith's tab and the piece picked
 const itemCat=id=>{const t=ITEMS[id].type;return t==='use'?'use':t==='sigil'?'sigil':t==='etc'?'etc':'equip';};
 const CAT_TABS=[['use','Use'],['equip','Equip'],['sigil','Sigils'],['etc','Etc']];
 let shopCat='use';
@@ -185,24 +186,33 @@ function refreshPanel(){
   }
   else if(panelKind==='smith'){
     if(inCapital())h+=`<h2>Smith Garrow</h2><div class="say">"Royal forge, royal hand. I take a blade all the way to +10, and my strikes miss less than most. Past +4 a bad one knocks it back a level, but nothing breaks at my anvil."</div>`;
-    else h+=`<h2>Brannoc the Smith</h2><div class="say">"Bring me ore and gold and I'll make that blade sing. Up to +4 never fails. Past that, a bad strike knocks it back a level, but it never breaks."</div><div class="ds">Brannoc refines up to +${BRANNOC_MAX}. Past that, only Smith Garrow in Aurelmark has the skill.</div>`;
-    h+=`<h3>Materials</h3>`;
+    else h+=`<h2>Brannoc the Smith</h2><div class="say">"Bring me ore and gold and I'll make that blade sing. Up to +4 never fails. Past that, a bad strike knocks it back a level, but it never breaks."</div>`;
+    // (v2.3.465, user request: make it fit) two tabs: Refine (your worn gear as tiles, tap one for its odds, cost and the
+    // Refine button) and Ore (buy ore, smelt one into the other, forge links)
+    const smTh=typeof LANG!=='undefined'&&LANG==='th',stab=SMT.tab==='ore'?'ore':'refine';
+    h+=`<div class="tabs smtabs"><button class="btn small ${stab==='refine'?'on':''}" data-act="smtab" data-arg="refine">⚒ ${smTh?'ตีบวก':'Refine'}</button><button class="btn small ${stab==='ore'?'on':''}" data-act="smtab" data-arg="ore">⛏ ${smTh?'แร่และหลอม':'Ore & smelt'}</button><span class="mkgold"><i class="coin"></i>${fmt(P.gold)}</span></div>`;
+    if(stab==='ore'){
+      h+=`<h3>Materials</h3>`;
     // (v1.65.0) a small daily stock of ore per hero (js/orestock.js): drops, ore veins, smelting and trade are the real source
     if(typeof oreLeft==='function')h+=`<div class="arbox oreno">${typeof LANG!=='undefined'&&LANG==='th'?'เหมืองเหลือแร่น้อยแล้ว บรานน็อคขายให้ไม่กี่ก้อนต่อวันต่อบัญชี (ทุกตัวละครรวมกัน) หาเพิ่มได้จากมอนสเตอร์ และการหลอมเหล็ก':'The mines are running low: Brannoc sells each account a few ores a day, shared by all its heroes. Find more from monsters and smelting iron.'}</div>`;
     for(const id of ['emberore','glintstone']){const it=ITEMS[id],have=(invFind(id)||{}).n||0,left=typeof oreLeft==='function'?oreLeft(id):99;
       h+=`<div class="row">${icon(it)}<div class="grow"><div class="nm">${it.name} <span class="muted">×${have}</span></div><div class="ds">${it.desc}</div>${typeof oreLeft==='function'?`<div class="ds orel">${left} of ${ORE_DAILY} left today</div>`:''}</div><span class="gold">${it.price}</span><button class="btn small" data-act="buyore" data-arg="${id}" ${P.gold<it.price||left<=0?'disabled':''}>${left<=0?'Sold out':'Buy'}</button></div>`;}
     if(typeof resmeltHtml==='function')h+=resmeltHtml(); // (v1.65.1) swap one ore for the other at the anvil (js/orestock.js)
-    if(typeof FORGES!=='undefined')h+=`<div class="tbtns" style="justify-content:flex-start;margin:6px 0"><button class="btn small" data-act="openforge">⚒ Forge gear from monster materials</button></div>`;
-    h+=`<h3>Refine</h3><div class="sub">${fmt(P.gold)} gold</div>`;
-    // only the gear you are wearing can be refined (bag items are left out: equip a piece to refine it)
+    }else{
+    if(!inCapital())h+=`<div class="ds smcap">Brannoc refines up to +${BRANNOC_MAX}. Past that, only Smith Garrow in Aurelmark has the skill.</div>`;
     const gear=['weapon','armor','head','accessory','acc2','shoes'].filter(s=>P.eq[s]).map(s=>({e:P.eq[s],key:'eq:'+s,where:'equipped'}));
     if(!gear.length)h+=`<p class="muted">You have no gear equipped. Put a piece on to refine it.</p>`;
-    for(const {e,key,where} of gear){const r=e.r||0,next=r+1,mat=refineMat(e.id),has=!!invFind(mat),fee=refineFee(next);
-      const armed=refineArm===key,risk=refineOdds(next)<1,cap=refineCap();
-      h+=`<div class="row">${icon(ITEMS[e.id])}<div class="grow"><div class="nm" style="color:${rarityCol(e.id)}">${itemName(e)} <span class="muted">${where}</span></div>`+
+    const cap=refineCap();if(!gear.some(g=>g.key===SMT.peek))SMT.peek=(gear.find(g=>(g.e.r||0)<cap)||gear[0]||{}).key||null;
+    h+=`<div class="awgrid smgrid">`;let det='';
+    for(const {e,key} of gear){const r=e.r||0,next=r+1,mat=refineMat(e.id),has=!!invFind(mat),fee=refineFee(next),on=SMT.peek===key,armed=refineArm===key,risk=refineOdds(next)<1;
+      const ready=r<cap&&r<10&&has&&P.gold>=fee;
+      h+=`<button class="awtile${on?' on':''}" data-act="smpeek" data-arg="${key}" aria-pressed="${on}" title="${esc(itemName(e))}">${r?`<b class="rf">+${r}</b>`:''}${ready?'<b class="smok">✓</b>':''}<img src="${typeof itemIconURL==='function'?itemIconURL(e.id):''}" alt=""><span class="nm" style="color:${paperCol(e.id)}">${esc(tileName(e))}</span></button>`;
+      if(on)det=`<div class="row smdet">${icon(ITEMS[e.id])}<div class="grow"><div class="nm" style="color:${rarityCol(e.id)}">${itemName(e)}</div>`+
         (r>=10?`<div class="ds">Fully refined.</div></div>`:r>=cap?`<div class="ds">+${cap} is as far as Brannoc goes. Smith Garrow in Aurelmark can take it to +10.</div></div>`:
         `<div class="ds">To +${next}: ${Math.round(refineOdds(next)*100)}%${risk?' · <span style="color:var(--warn)">drops 1 level on failure</span>':''}</div><div class="cms">${itemChip(mat,1)}${goldChip(fee)}</div></div>`+
-        `<button class="btn small" data-act="refine" data-arg="${key}" ${!has||P.gold<fee?'disabled':''}>${armed?'Sure?':'Refine'}</button>`)+`</div>`;}
+        `<button class="btn awbtn smgo" data-act="refine" data-arg="${key}" ${!has||P.gold<fee?'disabled':''}>${armed?'Sure?':'Refine'}</button>`)+`</div>`;}
+    h+=`</div>`+det;}
+    if(typeof FORGES!=='undefined')h+=`<div class="tbtns" style="justify-content:flex-start;margin:10px 0 6px;flex-wrap:wrap;gap:6px"><button class="btn small" data-act="openforge">⚒ Forge gear from monster materials</button></div>`;
   }
   else if(panelKind==='storage'){
     h+=`<h2>Wenna the Keeper</h2><div class="say">"Leave it with me, love. It'll be right here when you come back."</div>`;
@@ -210,13 +220,15 @@ function refreshPanel(){
     if(CS.shared)h+=`<p class="muted">${CS.busy||CS.oldSt?'Saving…':'Shared by all your characters.'}</p>`;
     const show=typeof stoShow==='function'?stoShow:()=>true;if(typeof stoTabsHtml==='function')h+=stoTabsHtml(); // (v1.54.0) Use · Equip · Sigils · Etc
     // (v2.0.38, user request) wide screens (phones sideways): your bag on the left, storage on the right, like the pushcart
+    h+=`<div class="ds stohint">${typeof LANG!=='undefined'&&LANG==='th'?'แตะไอเทมในกระเป๋าเพื่อฝาก แตะไอเทมในคลังเพื่อเอาออก':'Tap an item in your bag to store it, or in storage to take it.'}</div>`;
     h+=`<div class="cartcols stocols"><div class="cartcol"><h3>Your bag</h3>`;if(P.inv.some(show))h+=`<div class="tbtns cartall"><button class="btn small" data-act="storeall" ${CS.busy||CS.oldSt?'disabled':''}>Store all</button></div>`;if(!P.inv.length)h+=`<p class="muted">Empty.</p>`;else if(!P.inv.some(show))h+=`<p class="muted">Nothing of this kind here.</p>`;
-    const stoRow=(act,l)=>([e,i])=>`<div class="row">${icon(ITEMS[e.id])}<div class="grow"><div class="nm" style="color:${rarityCol(e.id)}">${itemName(e)}${e.n!==undefined?` <span class="muted">×${e.n}</span>`:''}</div>${wtLine(e)}</div><button class="btn small" data-act="${act}" data-arg="${i}">${l}</button></div>`;
+    // (v2.3.465, user request: make it fit) tiles: tap one in your bag to store it, one in storage to take it (a stack asks how many)
+    const stoRow=(act,l)=>([e,i])=>`<button class="stile bag" data-act="${act}" data-arg="${i}" title="${esc(l+': '+itemName(e))}" aria-label="${esc(l+': '+itemName(e))}">${icon(ITEMS[e.id])}${e.n!==undefined&&e.n>1?`<b class="cnt">${fmt(e.n)}</b>`:''}${e.r?`<b class="rf">+${e.r}</b>`:''}<span class="tn" style="color:${paperCol(e.id)}">${esc(tileName(e))}</span></button>`;
     // (v2.0.37, user request) Equip tab grouped by gear type, Sigils tab by the gear the sigil goes into (like the bag and cart)
     const stoList=(arr,act,l)=>{const list=arr.map((e,i)=>[e,i]).filter(([e])=>show(e)),tab=typeof stoTab!=='undefined'?stoTab:'all';return typeof cartGroups==='function'&&(tab==='equip'||tab==='sigil')?cartGroups(list,stoRow(act,l),tab):list.map(stoRow(act,l)).join('');};
-    h+=stoList(P.inv,'store','Store');
+    h+=`<div class="stogrid">`+stoList(P.inv,'store','Store')+`</div>`;
     h+=`</div><div class="cartcol"><h3>In storage</h3>`;if(P.storage.some(show))h+=`<div class="tbtns cartall"><button class="btn small" data-act="takeall" ${CS.busy||CS.oldSt?'disabled':''}>Take all</button></div>`;if(!P.storage.length)h+=`<p class="muted">Nothing stored yet.</p>`;else if(!P.storage.some(show))h+=`<p class="muted">Nothing of this kind here.</p>`;
-    h+=stoList(P.storage,'take','Take');h+=`</div></div>`;
+    h+=`<div class="stogrid">`+stoList(P.storage,'take','Take')+`</div>`;h+=`</div></div>`;
   }
   else if(panelKind==='equip'){S=computeStats();
     const slotBox=s=>{const e=P.eq[s];return `<div class="eqslot" data-slot="${s}">${e?icon(ITEMS[e.id]):'<span class="ico" style="background:#2a3240"></span>'}<div class="grow"><div class="eqk">${SLOT_NAME[s]||s}</div>`+
@@ -763,3 +775,21 @@ function tabWarn(){if(tabWarned||!running)return;tabWarned=true;
 if(TABS){TABS.onmessage=ev=>{const m=ev.data||{};if(m.k==='hello'&&running){TABS.postMessage({k:'here'});tabWarn();}else if(m.k==='here')tabWarn();};
   setInterval(()=>{if(running&&!tabWarned)TABS.postMessage({k:'hello'});},3000);}
 if(typeof TH_PAT!=='undefined')TH_PAT.unshift([/^With sigils?: (.+) · sold with it$/,'มีซิกิล: $1 · ขายไปพร้อมกัน'],[/^With sigils?:$/,'มีซิกิล:'],[/^· sold with it$/,'· ขายไปพร้อมกัน']);
+PANEL_ACTS.smtab=k=>{SMT.tab=k==='ore'?'ore':'refine';sfx('click');refreshPanel();try{panel.scrollTop=0;}catch(e){}};
+PANEL_ACTS.smpeek=k=>{SMT.peek=k;refineArm=null;sfx('click');refreshPanel();};
+{const st=document.createElement('style');st.textContent=`
+#panel .smtabs{display:flex;align-items:center;gap:6px;flex-wrap:wrap}#panel .smtabs .mkgold{margin-left:auto}
+#panel .smcap{font-size:12px;line-height:1.45;margin:4px 0}
+#panel .smgrid{grid-template-columns:repeat(3,1fr)!important}
+#panel .awtile .smok{position:absolute;top:3px;left:3px;width:17px;height:17px;border-radius:50%;background:#2f9a4a;color:#fff;font:900 11px/17px var(--ui);box-shadow:0 0 0 1.5px #f6e2b4}
+#panel .smdet{border:1px solid rgba(232,194,90,.45);border-radius:10px;padding:8px!important;background:rgba(40,24,8,.35)}
+#panel .smdet .smgo{flex:none}
+#panel .mkgold{flex:none;display:inline-flex;align-items:center;gap:4px;padding:2px 9px;border-radius:12px;border:1px solid rgba(232,194,90,.55);background:rgba(232,194,90,.12);color:#ffd76a;font-weight:800;font-size:13px}
+#panel .mkgold .coin{display:inline-block;width:11px;height:11px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff0a0,#e8b030 60%,#a07010)}`;document.head.appendChild(st);}
+if(typeof TH!=='undefined')Object.assign(TH,{'Ore & smelt':'แร่และหลอม'});
+{const _drS=doRefine;doRefine=function(key){if(key)SMT.peek=key;return _drS.apply(this,arguments);};}
+{const st=document.createElement('style');st.textContent=`
+#panel .stogrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(70px,1fr));gap:7px;margin:4px 0 10px}
+#panel .stogrid>h4{grid-column:1/-1;margin:4px 0 0}
+#panel .stohint{font-size:12px;line-height:1.45;margin:2px 0 4px}
+#panel[data-kind="storage"] .cartcol>h3{display:inline-flex;margin-right:8px}#panel[data-kind="storage"] .cartall{display:inline-flex;margin:0;vertical-align:middle}`;document.head.appendChild(st);}

@@ -9,7 +9,7 @@ module.exports = async t => {
       for (let i = 0; i < 6; i++) PANEL_ACTS.buyore('emberore');
       out.bought = ((invFind('emberore') || {}).n || 0) - n0; out.left = oreLeft('emberore'); out.glintLeft = oreLeft('glintstone');
       // the smith's window says so and the button reads Sold out
-      const smith = Z.npcs.find(n => n.role === 'smith'); openPanel('smith', smith); await w(100);
+      const smith = Z.npcs.find(n => n.role === 'smith'); SMT.tab = 'ore'; openPanel('smith', smith); await w(100);
       const btn = panel.querySelector('[data-act="buyore"][data-arg="emberore"]'); out.sold = !!btn && btn.disabled && /Sold out/.test(btn.textContent);
       out.note = /running low/.test(panel.textContent); closePanel();
       // a new day: the stock is back
@@ -18,7 +18,7 @@ module.exports = async t => {
       out.saved = JSON.parse(localStorage.getItem('embervale.ore.v1')).emberore === 0 || oreLeft('emberore') === 3;
       // (v1.65.1) Re-smelt at the smithy: 3 Ember Ore into 2 Glintstone
       const e0 = (invFind('emberore') || {}).n || 0, g0 = (invFind('glintstone') || {}).n || 0, gold0 = P.gold; giveItem('emberore', 3);
-      openPanel('smith', smith); await w(100); out.resmeltRow = !!panel.querySelector('[data-act="resmelt"][data-arg="glintstone"]'); panel.querySelector('[data-act="resmelt"][data-arg="glintstone"]').click(); await w(100); closePanel();
+      SMT.tab = 'ore'; openPanel('smith', smith); await w(100); out.resmeltRow = !!panel.querySelector('[data-act="resmelt"][data-arg="glintstone"]'); panel.querySelector('[data-act="resmelt"][data-arg="glintstone"]').click(); await w(100); closePanel();
       out.resmelt = ((invFind('emberore') || {}).n || 0) === e0 && ((invFind('glintstone') || {}).n || 0) === g0 + 2 && P.gold === gold0 - 200;
       out.labKeeps = LAB.trans.some(r => r[0] === 'glintstone');
       return out; });

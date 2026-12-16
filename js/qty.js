@@ -64,7 +64,7 @@ PANEL_ACTS.store=i=>{const e=P.inv[+i];if(!e||CS.busy||CS.oldSt)return;
     const next=storageWith(P.storage,part);if(!next){addLog('Storage is full.','l-bad');return;}
     if(all)storageApply(next,()=>{const k=P.inv.indexOf(e);if(k>=0)P.inv.splice(k,1);},()=>{P.inv.push(e);});
     else storageApply(next,()=>{e.n-=n;},()=>{e.n+=n;});};
-  if(e.n!==undefined&&e.n>1)qtyAsk({id:e.id,max:e.n,def:e.n,verb:'Store'},go);else go(1);};
+  if(e.n!==undefined&&e.n>1)qtyAsk({id:e.id,name:itemName(e),max:e.n,def:e.n,verb:'Store',card:{desc:(typeof itemDesc==='function'?itemDesc(e):'')+(typeof wtLine==='function'?wtLine(e):'')}},go);else go(1);};
 /* (v2.0.40, user request) Store all: everything in your bag under the chosen tab goes into storage in one go */
 PANEL_ACTS.storeall=()=>{if(CS.busy||CS.oldSt)return;const show=typeof stoShow==='function'?stoShow:()=>true,list=P.inv.filter(show);if(!list.length)return;
   let next=P.storage.map(x=>({...x}));const moved=[];for(const e of list){const t=storageWith(next,e);if(!t)break;next=t;moved.push(e);}
@@ -88,7 +88,7 @@ PANEL_ACTS.take=i=>{const e=P.storage[+i];if(!e||CS.busy||CS.oldSt)return;
     const moved=all?e:{...e,n};let into=null;
     storageApply(next,()=>{into=moved.n!==undefined?invFind(moved.id):null;if(into)into.n+=moved.n;else P.inv.push(moved);},
       ()=>{if(into){into.n-=moved.n;if(into.n<=0){const j=P.inv.indexOf(into);if(j>=0)P.inv.splice(j,1);}}else{const j=P.inv.indexOf(moved);if(j>=0)P.inv.splice(j,1);}});};
-  if(e.n!==undefined&&e.n>1)qtyAsk({id:e.id,max:Math.min(e.n,Math.max(1,roomFor(e.id))),def:Math.min(e.n,Math.max(1,roomFor(e.id))),verb:'Take'},go);else go(1);};
+  if(e.n!==undefined&&e.n>1)qtyAsk({id:e.id,max:Math.min(e.n,Math.max(1,roomFor(e.id))),def:Math.min(e.n,Math.max(1,roomFor(e.id))),verb:'Take',name:itemName(e),card:{desc:(typeof itemDesc==='function'?itemDesc(e):'')+(typeof wtLine==='function'?wtLine(e):'')}},go);else go(1);};
 
 /* ---- pushcart (v2.0.25, like the shop's Sell / Sell all): a stack row has Keep one / Keep all and Take one / Take all,
    each one tap with no how-many box; a single piece has one Keep / Take button ---- */
