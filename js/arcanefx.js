@@ -64,12 +64,12 @@ function asFork(x0,y0,x1,y1,rnd2,depth){const pts=[[x0,y0]],n=9;for(let i=1;i<n;
 /* (v2.3.322, user request: no cloud, stronger lightning) each bolt drops straight out of the sky: a faint leader
    flickers down first, then the main bolt hits thick and white-hot with branches, flashes twice, lights up the whole
    screen for an instant, and leaves a glowing scorch with cracks; the last bolt is a big one in the middle */
-FXK.asStrike=(f,a)=>{const rnd2=seeded(f.seed||83),big=f.big?1.7:1,top=f.y-300;ctx.lineCap='round';ctx.lineJoin='round';
+FXK.asStrike=(f,a)=>{const rnd2=seeded(f.seed||83),big=f.big?1.3:1,top=f.y-300;ctx.lineCap='round';ctx.lineJoin='round';
   // the leader: a thin flicker feeling its way down before the hit
   if(a<.12){const k=a/.12,r3=seeded((f.seed||83)+1);ctx.strokeStyle=rgba('#d8c8ff',.55);ctx.lineWidth=1.2;asFork(f.x+(r3()-.5)*40,top,f.x,top+(f.y-top)*k,r3,0);return;}
   const b=(a-.12)/.88,re=b>.28&&b<.4?.45:1,al=(b<.45?1:(1-b)/.55)*re; // it flickers off and back on, as real lightning does
-  if(!window.LITE){ctx.shadowColor='#b89cff';ctx.shadowBlur=26*big;}
-  for(const [w,c,o] of [[16*big,'#6a50d0',.35],[8*big,'#a890ff',.6],[3.6*big,'#efe8ff',1],[1.6*big,'#ffffff',1]]){const r3=seeded(f.seed||83);ctx.strokeStyle=rgba(c,o*al);ctx.lineWidth=w;asFork(f.x+(r3()-.5)*40,top,f.x,f.y,r3,window.LITE?1:3);}
+  if(!window.LITE){ctx.shadowColor='#b89cff';ctx.shadowBlur=14*big;}
+  /* (v2.3.500, user request: thinner, more slender bolts) */for(const [w,c,o] of [[6.5*big,'#6a50d0',.3],[3.2*big,'#a890ff',.6],[1.5*big,'#efe8ff',1],[.7*big,'#ffffff',1]]){const r3=seeded(f.seed||83);ctx.strokeStyle=rgba(c,o*al);ctx.lineWidth=w;asFork(f.x+(r3()-.5)*40,top,f.x,f.y,r3,window.LITE?1:3);}
   ctx.shadowBlur=0;
   // the flash: the whole screen for an instant, and a white burst where it lands
   if(b<.18){const fl=1-b/.18;ctx.save();ctx.setTransform(typeof DPR!=='undefined'?DPR:1,0,0,typeof DPR!=='undefined'?DPR:1,0,0);ctx.fillStyle=rgba('#e8e0ff',(f.big?.32:.16)*fl);ctx.fillRect(0,0,typeof VW!=='undefined'?VW:innerWidth,typeof VH!=='undefined'?VH:innerHeight);ctx.restore();}
