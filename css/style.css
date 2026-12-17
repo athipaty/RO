@@ -2378,3 +2378,19 @@ body.touchui #panel[data-kind="library"] .cxcard .cxmob.cxleft>img:first-child{w
 #panel.shopwood .sjobs .gjrow .cxlbl{display:none!important}
 /* (v2.3.475, user request) no counts in the side list */
 #panel.shopwood .sside .btn .muted,#panel.shopwood .sjobs .cxchip>span{display:none!important}
+/* (v2.3.475, user request) a phone held sideways: the side list fills the left half as a grid of buttons, three to a row,
+   and the Job list opens across the whole width under Weapon's row */
+#panel.pftwo.shopwood .pfl>.sside{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-flow:row dense;gap:5px;width:auto;padding:5px;margin-top:6px}
+#panel.pftwo.shopwood .pfl>.sside>.btn{flex-direction:column;justify-content:center;gap:2px;min-height:48px;padding:5px 3px!important;text-align:center;white-space:normal;line-height:1.1;font-size:12px;
+  border:1px solid rgba(232,190,110,.22)!important;border-radius:8px!important;background:rgba(255,230,180,.04)!important}
+#panel.pftwo.shopwood .pfl>.sside>.btn.on{clip-path:none;padding-right:3px!important;background:linear-gradient(#fff3d0,#f0d49a)!important;box-shadow:0 0 0 2px #ffd060!important}
+#panel.pftwo.shopwood .pfl>.sside>.btn.on .fdot{right:6px}
+#panel.pftwo.shopwood .pfl>.sside>.btn.hasjob::after{position:absolute;bottom:5px;right:6px;margin:0}
+#panel.pftwo.shopwood .pfl>.sside>.sjobs{grid-column:1/-1;margin:0;padding:6px;border:1px solid rgba(240,212,154,.35);border-radius:8px;background:rgba(0,0,0,.18)}
+#panel.pftwo.shopwood .pfl>.sside>.sjobs .cxchips{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+#panel.pftwo.shopwood .pfl>.sside>.sjobs .cxchip{justify-content:center;text-align:center}
+#panel.pftwo.shopwood .pfl .shopstat .gold{white-space:nowrap}
+#panel.pftwo.shopwood .pfl .stabs{flex-wrap:nowrap;gap:4px}
+#panel.pftwo.shopwood .pfl .stabs>.btn{min-width:0;flex:0 1 72px;padding:7px 8px 8px!important}
+#panel.pftwo.shopwood .pfl .stabs>.shopstat{flex:0 1 auto;min-width:0}
+#panel.pftwo.shopwood .pfl .shopstat .gold{font-size:13.5px;padding-left:8px;padding-right:10px}
