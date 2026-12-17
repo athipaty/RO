@@ -2396,3 +2396,5 @@ body.touchui #panel[data-kind="library"] .cxcard .cxmob.cxleft>img:first-child{w
 #panel.pftwo.shopwood .pfl .stabs>.shopstat{order:-1!important;flex:1 0 100%!important;display:flex!important;flex-direction:row!important;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:2px 8px;margin:0 0 6px!important;min-width:0}
 #panel.pftwo.shopwood .pfl .stabs>.shopstat>*{margin:0!important}
 #panel.pftwo.shopwood .pfl .shopstat .gold{white-space:nowrap}
+/* (v2.3.475, user request) a bare picture on a tile (the Market Board) is sized like the rest: full size it was cut off */
+.stile>img:not(.ico){width:46px;height:46px;object-fit:contain;flex:none;filter:drop-shadow(0 2px 1px rgba(60,30,0,.35))}
