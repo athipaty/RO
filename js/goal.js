@@ -46,9 +46,10 @@ function goalPoint(w){if(!w||!w.zone||!Z)return null;
   if(w.mob){let best=null,bd=1e9;for(const m of mobs)if(!m.dead&&m.d.id===w.mob){const d=Math.hypot(m.x-P.x,m.y-P.y);if(d<bd){bd=d;best=m;}}return best?{x:best.x,y:best.y,m:best}:null;}
   return null;}
 // the chip (refreshed twice a second)
-function goalChip(timer){let el=GOAL.el;const w=goalOn()&&running?goalWhat():null;GOAL.t=w;
+function goalChip(timer){let el=GOAL.el;const boss=typeof bossNow==='function'&&running&&!!bossNow(); // (v2.3.484, user request) hidden in a boss fight so the boss bar sits higher and the boss is not covered
+  const w=goalOn()&&running&&!boss?goalWhat():null;GOAL.t=w;
   if(!el){el=GOAL.el=document.createElement('button');el.id='goalChip';el.type='button';el.addEventListener('click',()=>{if(typeof QS==='function')openPanel('quests');});document.body.appendChild(el);}
-  if(!w){if(!el.hidden)el.hidden=true;return;}
+  if(!w){if(!el.hidden){el.hidden=true;if(boss&&window.phoneLayout)setTimeout(window.phoneLayout,0);}return;}
   const pt=goalPoint(w);GOAL.pt=pt;const far=pt?Math.round(Math.hypot(pt.x-P.x,pt.y-P.y)/TILE):null;
   const where=w.zone&&w.zone!==zoneId?(pt&&pt.gate?` · via ${pt.gate}`:` · ${ZONES[w.zone]?ZONES[w.zone].name:''}`):far!=null&&far>3?` · ${far} m`:'';
   const html=`<span class="gi">➤</span><span class="gt">${esc(w.text)}</span><span class="gw">${esc(where)}</span>`;if(el._h!==html){el._h=html;el.innerHTML=html;}
