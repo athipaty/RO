@@ -2390,7 +2390,9 @@ body.touchui #panel[data-kind="library"] .cxcard .cxmob.cxleft>img:first-child{w
 #panel.pftwo.shopwood .pfl>.sside>.sjobs .cxchips{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
 #panel.pftwo.shopwood .pfl>.sside>.sjobs .cxchip{justify-content:center;text-align:center}
 #panel.pftwo.shopwood .pfl .shopstat .gold{white-space:nowrap}
-#panel.pftwo.shopwood .pfl .stabs{flex-wrap:nowrap;gap:4px}
-#panel.pftwo.shopwood .pfl .stabs>.btn{min-width:0;flex:0 1 72px;padding:7px 8px 8px!important}
-#panel.pftwo.shopwood .pfl .stabs>.shopstat{flex:0 1 auto;min-width:0}
-#panel.pftwo.shopwood .pfl .shopstat .gold{font-size:13.5px;padding-left:8px;padding-right:10px}
+/* sideways the gold gets its own line above the folder tabs (a big purse ran off the edge beside them) */
+#panel.pftwo.shopwood .pfl .stabs{flex-wrap:wrap!important;gap:4px}
+#panel.pftwo.shopwood .pfl .stabs>.btn{min-width:0;flex:0 1 84px}
+#panel.pftwo.shopwood .pfl .stabs>.shopstat{order:-1!important;flex:1 0 100%!important;display:flex!important;flex-direction:row!important;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:2px 8px;margin:0 0 6px!important;min-width:0}
+#panel.pftwo.shopwood .pfl .stabs>.shopstat>*{margin:0!important}
+#panel.pftwo.shopwood .pfl .shopstat .gold{white-space:nowrap}
