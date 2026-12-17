@@ -63,33 +63,37 @@ function craftMake(list,idx){const r=list[idx];if(!r)return;const [out,n,mats,go
   if(P.ach){P.ach.c=P.ach.c||{};P.ach.c.craft=(P.ach.c.craft||0)+1;}if(typeof achCheck==='function')achCheck();
   save();refreshPanel();}
 
+/* (v2.3.483, user request: like the General Store) Brewing, Forge and Map Sets are folder tabs over one framed board,
+   with the gold on the pill; the Forge lists its gear kinds down the left side and greys what you can't wear, like the shop */
+function craftHead(title,sub){if(panelKind==='smith')return ''; // inside the Smith window its own tabs are on top
+  const th=typeof LANG!=='undefined'&&LANG==='th',tabs=[['brew',th?'ปรุงยา':'Brewing'],['forge',th?'ตีเหล็ก':'Forge']];
+  if(typeof RC_SETS!=='undefined')tabs.push(['region',th?'ชุดประจำแผนที่':'Map Sets']);
+  return `<h2>${title}</h2><div class="sub">${sub}</div><div class="tabs stabs crtabs" role="tablist">`+tabs.map(([k,l])=>`<button class="btn small ${CRAFT.tab===k?'on':''}" role="tab" aria-selected="${CRAFT.tab===k}" data-act="crafttab" data-arg="${k}">${l}</button>`).join('')+
+    `<span class="shopstat"><span class="gold">${fmt(P.gold)} gold</span></span></div>`;}
 PANELS.craft=()=>{if(panelArg==='forge'){CRAFT.tab='forge';panelArg=null;}
   const forge=CRAFT.tab==='forge',list=forge?FORGES:BREWS;
-  let h=`<h2>${forge?'Forge':'Brewing'}</h2><div class="sub">${forge?'Brannoc turns monster materials into gear. Forging works at the Smithy in Hearthvale.':'Brew tonics and battle brews from monster materials, anywhere.'} You have ${fmt(P.gold)} gold.</div>`;
-  h+=`<div class="tabs" role="tablist">`+[['brew','Brewing'],['forge','Forge']].map(([k,l])=>`<button class="btn small ${CRAFT.tab===k?'on':''}" role="tab" aria-selected="${CRAFT.tab===k}" data-act="crafttab" data-arg="${k}">${l}</button>`).join('')+`</div>`;
-  if(forge&&!atSmithy())h+=`<div class="arbox">You can look at the recipes here, but forging needs Brannoc's anvil at the Smithy in Hearthvale.</div>`;
-  const row=(r,i)=>{const [out,n,mats,gold]=r,it=ITEMS[out],ok=canMake(r)&&(!forge||atSmithy());
+  let h=craftHead(forge?'Forge':'Brewing',forge?'Brannoc turns monster materials into gear. Forging works at the Smithy in Hearthvale.':'Brew tonics and battle brews from monster materials, anywhere.');
+  const row=(r,i)=>{const [out,n,mats,gold]=r,it=ITEMS[out],ok=canMake(r)&&(!forge||atSmithy()),why=forge&&typeof canEquip==='function'?canEquip(it):null,nolv=why&&P.lv<it.lv;
     const stats=it.type==='use'?it.desc:typeof itemDesc==='function'?itemDesc({id:out,s:Array(it.slots||0).fill(null)}):'';
     const need=Object.entries(mats).map(([id,k])=>{const have=haveN(id),from=dropFrom(id);const tip=ITEMS[id].name+(from.length?' · dropped by '+from.join(', '):'');return `<span class="cmi ${have>=k?'ok':''}" data-item="${id}" title="${esc(tip)}" aria-label="${esc(tip+': '+Math.min(have,k)+' of '+k)}" tabindex="0"><img src="${itemIconURL(id)}" alt=""><b>${Math.min(have,k)}/${k}</b></span>`;}).join('');
-    return `<div class="row craftrow">${icon({id:out})}<div class="grow"><div class="nm">${esc(it.name)}${n>1?` <span class="muted">×${n}</span>`:''}${it.lv>1?` <span class="muted">· Lv ${it.lv}+</span>`:''}</div><div class="ds">${esc(stats)}</div><div class="cms">${need}${gold?`<span class="cm ${P.gold>=gold?'ok':''}">${fmt(gold)} gold</span>`:''}</div></div>`+
+    return `<div class="row craftrow${why?' nofit':''}${ok?' can':''}"><span class="crpic">${icon({id:out})}${why?`<b class="nf${nolv?' lv':''}">${nolv?'<small>Lv</small>'+it.lv:'✕'}</b>`:''}</span><div class="grow"><div class="nm">${esc(it.name)}${n>1?` <span class="muted">×${n}</span>`:''}${it.lv>1?` <span class="muted">· Lv ${it.lv}+</span>`:''}</div><div class="ds">${esc(stats)}</div>${why?`<div class="ds crwhy">${esc(why)}</div>`:''}<div class="cms">${need}${gold?`<span class="cm ${P.gold>=gold?'ok':''}">${fmt(gold)} gold</span>`:''}</div></div>`+
       `<button class="btn small" data-act="craftmake" data-arg="${forge?'f':'b'}:${i}" ${ok?'':'disabled'}>${forge?'Forge':'Brew'}</button></div>`;};
-  if(!forge)return h+list.map(row).join('');
-  // forge: tabs by gear type (with a dot when something there can be forged now); "All" is split into sections
-  // (v1.54.0) Job chips first (js/jobfilter.js): only the weapons that job can use
-  let FL=FORGES;if(typeof gearJobFilter==='function'){const [jh,jl]=gearJobFilter(FORGES,r=>r[0]);h+=jh;FL=jl;}
-  const typeOf=r=>ITEMS[r[0]].type,types=FORGE_TYPES.filter(([k])=>FL.some(r=>typeOf(r)===k));
+  const note=forge&&!atSmithy()?`<div class="smnote">${typeof LANG!=='undefined'&&LANG==='th'?'ดูสูตรได้จากตรงนี้ แต่การตีเหล็กต้องทำที่ทั่งของบรานน็อคในโรงตีเหล็ก Hearthvale':"You can look at the recipes here, but forging needs Brannoc's anvil at the Smithy in Hearthvale."}</div>`:'';
+  if(!forge)return h+`<div class="sboard crboard"><div class="sgrid">${list.map(row).join('')}</div></div>`;
+  // forge: the gear kinds down the left side (with a dot when something there can be forged now)
+  const typeOf=r=>ITEMS[r[0]].type,types=FORGE_TYPES.filter(([k])=>FORGES.some(r=>typeOf(r)===k));
   if(CRAFT.ftype!=='all'&&!types.some(([k])=>k===CRAFT.ftype))CRAFT.ftype='all';
-  const ready=k=>FL.some(r=>(k==='all'||typeOf(r)===k)&&canMake(r));
-  h+=`<div class="ftabs" role="tablist" aria-label="Gear type">`+[['all','All'],...types].map(([k,l])=>{const n=k==='all'?FL.length:FL.filter(r=>typeOf(r)===k).length,on=CRAFT.ftype===k;
-    return `<button class="cxchip${on?' on':''}" role="tab" aria-selected="${on}" data-act="forgetype" data-arg="${k}">${l} <span>${n}</span>${ready(k)?'<i class="fdot" title="You can forge something here now"></i>':''}</button>`;}).join('')+`</div>`;
-  const idx=FORGES.map((r,i)=>[r,i]).filter(([r])=>FL.includes(r));
+  const ready=k=>FORGES.some(r=>(k==='all'||typeOf(r)===k)&&canMake(r));
+  h+=`<div class="sboard crboard"><div class="tabs itabs sside" role="tablist" aria-orientation="vertical">`+[['all','All'],...types].map(([k,l])=>{const on=CRAFT.ftype===k;
+    return `<button class="btn small${on?' on':''}" role="tab" aria-selected="${on}" data-act="forgetype" data-arg="${k}">${l}${ready(k)?'<i class="fdot" title="You can forge something here now"></i>':''}</button>`;}).join('')+`</div><div class="sgrid">`+note;
+  const idx=FORGES.map((r,i)=>[r,i]);
   if(CRAFT.ftype==='all')for(const [k,l] of types){const part=idx.filter(([r])=>typeOf(r)===k);h+=`<h3 class="fsec">${l} <span class="muted">${part.length}</span></h3>`+part.map(([r,i])=>row(r,i)).join('');}
   else h+=idx.filter(([r])=>typeOf(r)===CRAFT.ftype).map(([r,i])=>row(r,i)).join('');
-  return h;};
+  return h+`</div></div>`;};
 PANEL_ACTS.forgetype=k=>{CRAFT.ftype=k;try{localStorage.setItem('embervale.forgeType',k);}catch(e){}sfx('click');refreshPanel();};
 PANEL_ACTS.crafttab=k=>{CRAFT.tab=k==='forge'?'forge':'brew';refreshPanel();};
 PANEL_ACTS.craftmake=arg=>{const [k,i]=arg.split(':');craftMake(k==='f'?FORGES:BREWS,+i);};
-PANEL_ACTS.openforge=()=>openPanel('craft','forge');
+PANEL_ACTS.openforge=()=>{if(panelKind==='smith'&&!panel.hidden){SMT.tab='forge';refreshPanel();return;}openPanel('craft','forge');};
 // brews give a timed boost
 const _useItemCraft=useItem;
 useItem=function(id){const it=ITEMS[id];if(!it||!it.brew)return _useItemCraft(id);

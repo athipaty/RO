@@ -7,8 +7,8 @@ module.exports = async t => {
       const sleep = ms => new Promise(r => setTimeout(r, ms)); P.tut = 'done'; await sleep(800);
       const out = {}, pan = () => document.getElementById('panel');
       const smith = Z.npcs.find(n => n.role === 'smith'); P.x = smith.x + 40; P.y = smith.y + 40; openNpc(smith); await sleep(150);
-      const b = pan().querySelector('[data-act="rcopen"]'); out.btn = !!b; b && b.click(); await sleep(100);
-      out.opened = panelKind === 'craft' && CRAFT.tab === 'region' && /Greenmoss/.test(pan().textContent);
+      const b = pan().querySelector('[data-act="smtab"][data-arg="region"]'); out.btn = !!b; b && b.click(); await sleep(100);
+      out.opened = panelKind === 'smith' && SMT.tab === 'region' && CRAFT.tab === 'region' && /Greenmoss/.test(pan().textContent);
       // the tip shows once
       P.rcTip = 0; const n0 = document.querySelectorAll('#log div').length; giveItem('rcp_rc_woods_h', 1); giveItem('rcp_rc_woods_s', 1);
       const logs = [...document.querySelectorAll('#log div')].slice(n0).map(d => d.textContent).filter(x => /Map Set/.test(x)); out.tip = logs.length; out.tipT = logs[0];
@@ -19,7 +19,7 @@ module.exports = async t => {
       out.onlyOneOn = pan().querySelectorAll('.cxtabs .on').length === 1 && pan().querySelector('.cxtabs .on').dataset.arg === 'rcsets';
       PANEL_ACTS.cxtab('sig'); await sleep(50); out.back = /Sigil/.test(pan().textContent) && !!pan().querySelector('[data-arg="rcsets"]');
       return out; });
-    t.ok(r.btn && r.opened, 'Brannoc\'s window has a Map Sets button that opens the list');
+    t.ok(r.btn && r.opened, 'Brannoc\'s window has a Map Sets tab that opens the list');
     t.ok(r.tip === 1 && r.tipSaved, 'the first recipe scroll shows a one-time tip: ' + r.tipT);
     t.ok(r.libTab && r.lib && r.onlyOneOn, 'the Library has a Map Sets page (read only)');
     t.ok(r.back, 'the other Library tabs still work');

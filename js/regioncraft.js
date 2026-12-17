@@ -235,26 +235,27 @@ function rcSetHtml(s,ro){const worn=rcWorn(s.id),zn=[...new Set(s.zones.map(z=>(
         `<button class="btn small rcbuy" data-act="rcbuy" data-arg="${pid}" ${rcAtSmith()&&P.gold>=rcRecipePrice(pid)?'':'disabled'}>📜 ${rcT('Buy recipe','ซื้อสูตร')}<br>${fmt(rcRecipePrice(pid))}g</button>`}</div>`;}
   return h;}
 {const _pc=PANELS.craft;PANELS.craft=()=>{
-  if(CRAFT.tab!=='region'){let h=_pc();return h.replace(/(data-act="crafttab" data-arg="forge">[^<]*<\/button>)/,`$1<button class="btn small" role="tab" aria-selected="false" data-act="crafttab" data-arg="region">${rcT('Map Sets','ชุดประจำแผนที่')}</button>`);}
-  let h=`<h2>${rcT('Map Sets','ชุดประจำแผนที่')}</h2><div class="sub">${rcT('Gear from each map, made from what that map\'s monsters drop. No recipe needed: bring the items and Brannoc forges it. Wear the whole set for its special power.','อุปกรณ์จากแต่ละแผนที่ ทำจากของดรอปของมอนสเตอร์ในแผนที่นั้น ไม่ต้องใช้สูตร นำของมาให้บรานน็อคตีได้เลย สวมครบชุดเพื่อรับพลังพิเศษ')} ${rcT('You have','คุณมี')} ${fmt(P.gold)} gold.</div>`;
-  h+=`<div class="tabs" role="tablist">`+[['brew',rcT('Brewing','ปรุงยา')],['forge',rcT('Forge','ตีเหล็ก')],['region',rcT('Map Sets','ชุดประจำแผนที่')]].map(([k,l])=>`<button class="btn small ${CRAFT.tab===k?'on':''}" role="tab" aria-selected="${CRAFT.tab===k}" data-act="crafttab" data-arg="${k}">${l}</button>`).join('')+`</div>`;
-  if(!rcAtSmith())h+=`<div class="arbox">${rcT('You can look here, but forging needs Brannoc\'s anvil at the Smithy in Hearthvale.','ดูได้จากตรงนี้ แต่การตีเหล็กต้องทำที่ทั่งของบรานน็อคในโรงตีเหล็ก Hearthvale')}</div>`;
+  if(CRAFT.tab!=='region')return _pc(); // (v2.3.483) craftHead (js/craft.js) already has the Map Sets tab
+  let h=craftHead(rcT('Map Sets','ชุดประจำแผนที่'),`${rcT('Gear from each map, made from what that map\'s monsters drop. No recipe needed: bring the items and Brannoc forges it. Wear the whole set for its special power.','อุปกรณ์จากแต่ละแผนที่ ทำจากของดรอปของมอนสเตอร์ในแผนที่นั้น ไม่ต้องใช้สูตร นำของมาให้บรานน็อคตีได้เลย สวมครบชุดเพื่อรับพลังพิเศษ')} ${rcT('You have','คุณมี')} ${fmt(P.gold)} gold.`);
+  let note='';if(!rcAtSmith())note=`<div class="smnote">${rcT('You can look here, but forging needs Brannoc\'s anvil at the Smithy in Hearthvale.','ดูได้จากตรงนี้ แต่การตีเหล็กต้องทำที่ทั่งของบรานน็อคในโรงตีเหล็ก Hearthvale')}</div>`;
   // (v2.3.153, user request) the sets you are closest to forging come first, judged by what is in your bag
   const sorts=[['ready',rcT('Closest to forge','ใกล้ตีได้ที่สุด')],['have',rcT('Only with my items','เฉพาะที่มีของ')],['lv',rcT('By level','ตามเลเวล')],['abil',rcT('By ability','ตามความสามารถ')]];
-  h+=`<div class="tabs rcsort" role="group" aria-label="${rcT('Order','เรียง')}">`+sorts.map(([k,l])=>`<button class="btn small ${RCUI.sort===k?'on':''}" aria-pressed="${RCUI.sort===k}" data-act="rcsort" data-arg="${k}">${l}</button>`).join('')+`</div>`;
   let list=RC_SETS.map(s=>({s,r:rcReady(s)}));
   if(RCUI.sort==='have')list=list.filter(x=>x.r.best>0);
   if(RCUI.sort!=='lv')list.sort((a,b)=>b.r.ready-a.r.ready||b.r.best-a.r.best||a.s.lv-b.s.lv);
-  // (v2.3.170, user request) by ability: the sets grouped by what their full-set power does, with chips to show one kind
-  if(RCUI.sort==='abil'){const cnt=k=>RC_SETS.filter(s=>rcAbil(s)===k).length;
-    h+=`<div class="tabs rcabil" role="group" aria-label="${rcT('Ability','ความสามารถ')}">`+[['all','✦',rcT('All','ทั้งหมด')]].concat(RC_ABIL_CATS.map(c=>[c[0],c[1],rcT(c[2],c[3])])).map(([k,ic,l])=>
-      `<button class="btn small ${RCUI.abil===k?'on':''}" aria-pressed="${RCUI.abil===k}" data-act="rcabil" data-arg="${k}">${l}${k==='all'?'':` <span class="muted">${cnt(k)}</span>`}</button>`).join('')+`</div>`;
-    let out='';for(const c of RC_ABIL_CATS){if(RCUI.abil!=='all'&&RCUI.abil!==c[0])continue;const g=list.filter(x=>rcAbil(x.s)===c[0]);if(!g.length)continue;
+  /* (v2.3.483, user request) the orders run down the board's left side; By ability opens its kinds under it
+     (v2.3.170) by ability: the sets grouped by what their full-set power does */
+  const cnt=k=>RC_SETS.filter(s=>rcAbil(s)===k).length;
+  const abilH=`<div class="sjobs rcabil" role="group" aria-label="${rcT('Ability','ความสามารถ')}">`+[['all','✦',rcT('All','ทั้งหมด')]].concat(RC_ABIL_CATS.map(c=>[c[0],c[1],rcT(c[2],c[3])])).map(([k,ic,l])=>
+      `<button class="cxchip ${RCUI.abil===k?'on':''}" aria-pressed="${RCUI.abil===k}" data-act="rcabil" data-arg="${k}">${ic} ${l}${k==='all'?'':` <span class="muted">${cnt(k)}</span>`}</button>`).join('')+`</div>`;
+  h+=`<div class="sboard crboard rcboard"><div class="tabs itabs sside rcsort" role="group" aria-label="${rcT('Order','เรียง')}">`+sorts.map(([k,l])=>`<button class="btn small ${RCUI.sort===k?'on':''}" aria-pressed="${RCUI.sort===k}" data-act="rcsort" data-arg="${k}">${l}</button>`+(k==='abil'&&RCUI.sort==='abil'?abilH:'')).join('')+`</div><div class="sgrid">`+note;
+  const end=`</div></div>`;
+  if(RCUI.sort==='abil'){let out='';for(const c of RC_ABIL_CATS){if(RCUI.abil!=='all'&&RCUI.abil!==c[0])continue;const g=list.filter(x=>rcAbil(x.s)===c[0]);if(!g.length)continue;
       out+=`<div class="rcgrp">${c[1]} ${rcT(c[2],c[3])} <span class="muted">· ${rcT(c[4],c[5])}</span></div>`+g.map(x=>rcSetHtml(x.s)).join('');}
-    return h+out;}
-  if(!list.length)return h+`<p class="muted">${rcT('Nothing in your bag fits a map set yet. Hunt monsters on a map for their drops, then look again.','ยังไม่มีของในกระเป๋าที่ใช้ทำชุดประจำแผนที่ได้ ไปล่ามอนสเตอร์ในแผนที่ก่อนแล้วกลับมาดูใหม่')}</p>`;
+    return h+out+end;}
+  if(!list.length)return h+`<p class="muted">${rcT('Nothing in your bag fits a map set yet. Hunt monsters on a map for their drops, then look again.','ยังไม่มีของในกระเป๋าที่ใช้ทำชุดประจำแผนที่ได้ ไปล่ามอนสเตอร์ในแผนที่ก่อนแล้วกลับมาดูใหม่')}</p>`+end;
   h+=`<div class="ds rcluck">✨ ${rcT('Lucky forge: 18% of pieces get 2 sigil slots, 5% get 3. A set\'s prism (rare boss drop) adds a slot. Tap a piece to forge it.','ตีโชคดี: 18% ได้ 2 ช่อง, 5% ได้ 3 ช่อง ปริซึมของชุด (ดรอปหายากจากบอส) เพิ่ม 1 ช่อง แตะชิ้นเพื่อตีเหล็ก')}</div>`;
-  return h+list.map(x=>rcSetHtml(x.s)).join('');};}
+  return h+list.map(x=>rcSetHtml(x.s)).join('')+end;};}
 // how close each set is: for each piece, the share of its materials in your bag (gold left out); the set's best piece
 const RCUI={sort:'ready',abil:'all'};
 // (v2.3.170) what kind of power each set's full bonus is
@@ -430,7 +431,7 @@ setInterval(()=>{try{if(!P||P.dead||!S||!running||!rcHas('glen',3)||P.sp>=S.maxs
 if(RCT()&&typeof thItemDesc==='function')for(const id in ITEMS){const it=ITEMS[id];if(typeof it.desc==='string'&&it.desc&&!/[\u0E00-\u0E7F]/.test(it.desc)){it.descEn=it.desc;it.desc=thItemDesc(id,it.desc);}}
 
 /* ---- (v2.3.96, user request) easier to find ---- */
-PANEL_ACTS.rcopen=()=>{CRAFT.tab='region';openPanel('craft');};
+PANEL_ACTS.rcopen=()=>{if(panelKind==='smith'&&!panel.hidden){SMT.tab='region';refreshPanel();return;}CRAFT.tab='region';openPanel('craft');};
 // 1) a Map Sets button in Brannoc's window, next to "Forge gear"
 {const _rpRC=refreshPanel;refreshPanel=function(){const r=_rpRC.apply(this,arguments);
   try{const f=panel.querySelector('[data-act="openforge"]');if(f&&!panel.querySelector('[data-act="rcopen"]')){const b=document.createElement('button');b.className='btn small';b.dataset.act='rcopen';

@@ -34,4 +34,4 @@ const stoShow=e=>stoTab==='all'||typeof itemCat!=='function'||(itemCat(e.id)===s
 #panel .stotabs{margin:6px 0 4px}`;document.head.appendChild(st);})();
 if(typeof TH!=='undefined')Object.assign(TH,{'Job':'อาชีพ','Sigils':'ซิกิล','Nothing of this kind here.':'ไม่มีของประเภทนี้'});
 // (v2.3.480) the storage window always opens on Your bag
-{const _opSto=openPanel;openPanel=function(kind){if(kind==='storage'&&panelKind!=='storage')STO.side='bag';return _opSto.apply(this,arguments);};}
+{const _opSto=openPanel;openPanel=function(kind){if(kind==='storage'&&panelKind!=='storage')STO.side='bag';if(kind==='smith'&&panelKind!=='smith'&&typeof SMT!=='undefined'){SMT.tab='refine';SMT.peek=null;}return _opSto.apply(this,arguments);};}

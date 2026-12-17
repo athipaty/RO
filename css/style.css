@@ -2501,3 +2501,51 @@ body.touchui #panel[data-kind="library"] .cxcard .cxmob.cxleft>img:first-child{w
 #panel.smwood .smbuy{font-size:15px}
 #panel.smwood .smbuy .coin{width:14px;height:14px}
 #panel.pftwo.smwood .pfl .smtabs>.btn{flex:1 1 0}
+/* (v2.3.483, user request) Forge, Brewing and Map Sets like the General Store: the recipes as parchment cards */
+#panel.crwood .crtabs>.btn{white-space:nowrap;min-width:0;padding-left:10px!important;padding-right:10px!important}
+#panel.crwood .crtabs .shopstat .gold{white-space:nowrap}
+#panel.crwood>.sub{color:#cdb68a;font-size:12.5px;margin:-2px 0 8px}
+#panel.crwood .sgrid>.smnote,#panel.crwood .smnote{margin:0 0 8px;padding:6px 10px;border-radius:8px;background:rgba(0,0,0,.22);color:#e8d4a8;font-size:12px;line-height:1.45}
+#panel.crwood.crwood .craftrow.craftrow{position:relative;display:flex;align-items:center;gap:10px;margin:0 0 8px;padding:10px;border-radius:12px;color:#3a2410;
+  background:linear-gradient(#f6e8c4,#e8d09c)!important;border:2px solid #6a4020!important;box-shadow:inset 0 0 0 2px #e8c070,0 2px 6px rgba(0,0,0,.35)}
+#panel.crwood .craftrow .crpic,#panel.crwood .craftrow>.ico{position:relative;flex:none;display:grid;place-items:center;width:54px;height:54px;border-radius:10px;border:2px solid #8a5a2a;background:radial-gradient(#fff6dc,#e0c690)}
+#panel.crwood .craftrow .crpic .ico,#panel.crwood .craftrow .crpic img{width:42px!important;height:42px!important;background:none!important;border:0!important;box-shadow:none!important}
+#panel.crwood .craftrow .nm{color:#3a2410;font-weight:800;font-size:14px}
+#panel.crwood .craftrow .nm .muted,#panel.crwood .craftrow .ds{color:#6a4a24!important;font-size:12px}
+#panel.crwood .craftrow .crwhy{color:#a8321e!important;font-weight:700}
+#panel.crwood .craftrow .cms{display:flex;flex-wrap:wrap;gap:4px;margin-top:5px}
+#panel.crwood .craftrow .cmi,#panel.crwood .craftrow .cm{background:rgba(255,255,255,.55);border:1px solid rgba(138,90,42,.45);color:#7a3a1a;border-radius:8px}
+#panel.crwood .craftrow .cmi.ok,#panel.crwood .craftrow .cm.ok{background:#e4f4dc;border-color:#5aa86a;color:#1e6a2a}
+#panel.crwood .craftrow>.btn{flex:none;min-height:40px;min-width:64px;padding:4px 12px!important;font-weight:900;background:linear-gradient(#ffd86a,#e8a42a)!important;border:1px solid #8a5a1a!important;color:#3a2008!important;box-shadow:0 2px 0 #6a3a0a!important;border-radius:9px!important}
+#panel.crwood .craftrow>.btn:disabled{filter:grayscale(.9);opacity:.55;box-shadow:none!important}
+#panel.crwood .craftrow.can{box-shadow:inset 0 0 0 2px #e8c070,0 0 0 2px #5aa86a,0 2px 6px rgba(0,0,0,.35)}
+#panel.crwood.crwood .craftrow.craftrow.nofit{background:linear-gradient(#e6e1d8,#cfc8bc)!important;border-color:#8a8378!important}
+#panel.crwood .craftrow.nofit .nm{color:#3a3028}#panel.crwood .craftrow.nofit .ds,#panel.crwood .craftrow.nofit .nm .muted{color:#5a5248!important}
+#panel.crwood .craftrow.nofit .crpic{filter:grayscale(1);opacity:.7}
+#panel.crwood .craftrow .nf{position:absolute;top:-6px;left:-6px;min-width:18px;height:18px;padding:0 4px;box-sizing:border-box;border-radius:9px;display:flex;align-items:center;justify-content:center;background:#b8321e;color:#fff;font:800 11px/1 Inter,var(--ui);box-shadow:0 0 0 1.5px #fff3dc;z-index:2;filter:none}
+#panel.crwood .craftrow .nf.lv{background:linear-gradient(#7a3416,#4e1e08);padding:0 5px;white-space:nowrap}
+#panel.crwood .craftrow .nf.lv small{font-size:9px;margin-right:1px}
+#panel.crwood .sgrid>h3.fsec,#panel.crwood .sgrid h3.fsec{color:#f0dcb0;margin:10px 0 6px}
+#panel.crwood .sgrid>h3.fsec:first-child{margin-top:0}
+#panel.crwood .sside>.btn .fdot{position:absolute;top:4px;right:6px;width:8px;height:8px;border-radius:50%;background:#7fd38a;box-shadow:0 0 0 2px #2c1a0e}
+/* Map Sets inside the board */
+#panel.crwood .rcready{color:#e8d4a8}#panel.crwood .rcbonus{background:rgba(0,0,0,.22);border-radius:8px;padding:6px 10px;color:#f0dcb0;margin:4px 0 8px}
+#panel.crwood .rcluck{color:#e8d4a8;margin:0 0 8px}
+#panel.crwood .rcgrp{color:#ffe7a0;font-weight:800;margin:12px 0 4px}
+#panel.crwood .rcslot em{color:#6a4a24}
+#panel.crwood .rcsort .sjobs .cxchip{justify-content:flex-start}
+#panel.crwood .sside .rcabil{display:flex;flex-direction:column;gap:3px}
+@media (max-width:520px){
+  #panel.crwood .craftrow{flex-wrap:wrap}
+  #panel.crwood .craftrow>.grow{flex:1 1 calc(100% - 70px);min-width:0}
+  #panel.crwood .craftrow>.btn{flex:1 1 100%;min-height:38px}
+  #panel.crwood .sside .rcabil .cxchip{font-size:10.5px;padding:3px 4px;justify-content:center}}
+#panel.pftwo.crwood .pfl .crtabs>.btn{flex:1 1 0}
+/* (v2.3.483, user request) four tabs on the Smith: the gold and ore on their own line above them */
+#panel.smwood .smpurse{display:flex;align-items:center;justify-content:flex-end;gap:10px;margin:0 0 6px}
+#panel.smwood .smpurse .gold{display:inline-flex;align-items:center;gap:5px;background:linear-gradient(#3a2210,#24140a);border:2px solid #c8963e;border-radius:999px;padding:2px 12px 2px 4px;color:#ffe9a8;font-weight:800;font-size:15px;white-space:nowrap}
+#panel.smwood .smpurse .gold::before{content:"";width:16px;height:16px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff0a0,#e8b030 60%,#a07010)}
+#panel.smwood .smtabs4{display:flex;gap:4px;flex-wrap:nowrap}
+#panel.smwood .smtabs4>.btn{flex:1 1 0;min-width:0;white-space:nowrap;padding-left:4px!important;padding-right:4px!important;font-size:12.5px;overflow:hidden;text-overflow:ellipsis}
+#panel.pftwo.smwood .smtabs4{gap:3px}#panel.pftwo.smwood .smtabs4>.btn{padding-left:2px!important;padding-right:2px!important;font-size:11.5px!important;letter-spacing:-.2px}
+#panel.pftwo.smwood .pfl .smpurse{justify-content:flex-start}

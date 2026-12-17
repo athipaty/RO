@@ -35,7 +35,7 @@ module.exports = async t => {
       // forge: same choice, remembered
       openPanel('craft', 'forge'); CRAFT.tab = 'forge'; refreshPanel();
       const fn = [...panel.querySelectorAll('.craftrow .nm')].map(n => Object.values(ITEMS).find(it => n.textContent.startsWith(it.name))).filter(Boolean);
-      out.forge = !!panel.querySelector('[data-act="gearjob"][data-arg="arcanist"].on') && fn.length > 0 && fn.every(it => it.type !== 'weapon' || CLASSES.arcanist.weapons.includes(it.wt));
+      out.forge = !panel.querySelector('[data-act="gearjob"]') && fn.length > 0 && fn.length === [...panel.querySelectorAll('.craftrow')].length; // (v2.3.483) no Job list in the forge either: every recipe shows, the ones you cannot use are greyed
       PANEL_ACTS.gearjob('all'); closePanel();
       // (v2.3.9) selling: no Job row, every piece shows
       P.inv.push({ id: 'oakwand' in ITEMS ? 'oakwand' : Object.keys(ITEMS).find(k => ITEMS[k].type === 'weapon') }); gearJob = 'warden'; shopTab = 'sell'; shopCat = 'equip'; openPanel('shop'); out.sellNoJob = !panel.querySelector('.gjrow') && panel.querySelectorAll('.row, .stile').length > 0; gearJob = 'all'; closePanel(); shopTab = 'buy';
@@ -59,7 +59,7 @@ module.exports = async t => {
     t.ok(r.travel, 'Travel still takes you there');
     t.ok(r.store, 'the General Store: picking Weapon shows every weapon, with no Job list (the job choice still carries to the forge)');
     t.ok(r.sellNoJob, 'selling equipment shows no Job filter: every piece you carry is listed');
-    t.ok(r.forge, 'the Forge uses the same Job choice');
+    t.ok(r.forge, 'the Forge has no Job list either: every recipe shows');
     t.ok(r.sto, 'storage has Use / gear / Sigils / Etc in its side list');
     t.ok(r.shardMap && r.shardGo, 'the Waystone Shard shows the same map (dungeon floors under it), and Go takes you there');
     // sideways phone: the map and the details side by side, the whole map on screen

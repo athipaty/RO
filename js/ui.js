@@ -62,6 +62,13 @@ function pressSlot(i){const s=hotSlots()[i];if(!s)return;if(s.skill){if(!P.skill
 /* ================= panels ================= */
 const panel=$('#panel');let panelKind=null,panelArg=null,shopTab='buy';
 const SMT={tab:'refine',peek:null}; // (v2.3.465) the smith's tab and the piece picked
+// (v2.3.483, user request) the Smith's four folder tabs, no icons so they fit: Refine, Ore & smelt, Forge, Map Sets; the gold and ore above them
+function smithTabs(stab){const th=typeof LANG!=='undefined'&&LANG==='th',oreN=id=>(invFind(id)||{}).n||0,
+    oreChip=id=>`<span class="smore" title="${esc(ITEMS[id].name)}">${typeof itemIconURL==='function'?`<img src="${itemIconURL(id)}" alt="">`:''}×${fmt(oreN(id))}</span>`;
+  const tabs=[['refine',th?'ตีบวก':'Refine'],['ore',th?'แร่และหลอม':'Ore & smelt']];
+  if(typeof FORGES!=='undefined')tabs.push(['forge',th?'ตีเหล็ก':'Forge']);if(typeof RC_SETS!=='undefined')tabs.push(['region',th?'ชุดแผนที่':'Map Sets']);
+  return `<div class="smpurse"><span class="gold">${fmt(P.gold)} gold</span><span class="smores">${oreChip('emberore')}${oreChip('glintstone')}</span></div>`+
+    `<div class="tabs stabs smtabs smtabs4" role="tablist">`+tabs.map(([k,l])=>`<button class="btn small ${stab===k?'on':''}" role="tab" aria-selected="${stab===k}" data-act="smtab" data-arg="${k}">${l}</button>`).join('')+`</div>`;}
 const itemCat=id=>{const t=ITEMS[id].type;return t==='use'?'use':t==='sigil'?'sigil':t==='etc'?'etc':'equip';};
 const CAT_TABS=[['use','Use'],['equip','Equip'],['sigil','Sigils'],['etc','Etc']];
 let shopCat='use';
@@ -205,16 +212,16 @@ function refreshPanel(){
     /* (v2.3.482, user request: fit and nice like the General Store) folder tabs over one framed board; the gold and your ore
        on the pill; Refine shows your worn gear as tiles (the next level and its odds on the band) with the picked piece's
        card under them: the odds bar, what it needs and a big Refine button */
-    const smTh=typeof LANG!=='undefined'&&LANG==='th',stab=SMT.tab==='ore'?'ore':'refine';
-    const oreN=id=>(invFind(id)||{}).n||0,oreChip=id=>`<span class="smore" title="${esc(ITEMS[id].name)}">${typeof itemIconURL==='function'?`<img src="${itemIconURL(id)}" alt="">`:''}×${fmt(oreN(id))}</span>`;
-    h+=`<div class="tabs stabs smtabs"><button class="btn small ${stab==='refine'?'on':''}" data-act="smtab" data-arg="refine">⚒ ${smTh?'ตีบวก':'Refine'}</button><button class="btn small ${stab==='ore'?'on':''}" data-act="smtab" data-arg="ore">⛏ ${smTh?'แร่และหลอม':'Ore & smelt'}</button>`+
-      `<span class="shopstat"><span class="gold">${fmt(P.gold)} gold</span><span class="smores">${oreChip('emberore')}${oreChip('glintstone')}</span></span></div>`;
+    const smTh=typeof LANG!=='undefined'&&LANG==='th',stab=['ore','forge','region'].includes(SMT.tab)?SMT.tab:'refine';
+    h+=smithTabs(stab);
+    /* (v2.3.483, user request) Forge and Map Sets are tabs of the Smith too (their boards come from js/craft.js and js/regioncraft.js) */
+    if((stab==='forge'||(stab==='region'&&typeof RC_SETS!=='undefined'))&&PANELS.craft){CRAFT.tab=stab;h+=PANELS.craft();}else{
     h+=`<div class="sboard smboard">`;
     if(stab==='ore'){
     // (v1.65.0) a small daily stock of ore per hero (js/orestock.js): drops, ore veins, smelting and trade are the real source
     if(typeof oreLeft==='function')h+=`<div class="smnote">${smTh?'เหมืองเหลือแร่น้อยแล้ว บรานน็อคขายให้ไม่กี่ก้อนต่อวันต่อบัญชี (ทุกตัวละครรวมกัน) หาเพิ่มได้จากมอนสเตอร์ และการหลอมเหล็ก':'The mines are running low: Brannoc sells each account a few ores a day, shared by all its heroes. Find more from monsters and smelting iron.'}</div>`;
     h+=`<div class="smores2">`;
-    for(const id of ['emberore','glintstone']){const it=ITEMS[id],have=oreN(id),left=typeof oreLeft==='function'?oreLeft(id):99;
+    for(const id of ['emberore','glintstone']){const it=ITEMS[id],have=(invFind(id)||{}).n||0,left=typeof oreLeft==='function'?oreLeft(id):99;
       h+=`<div class="smorec">${typeof itemIconURL==='function'?`<img src="${itemIconURL(id)}" alt="">`:icon(it)}<div class="grow"><div class="nm">${it.name} <span class="muted">×${have}</span></div><div class="ds">${it.desc}</div>${typeof oreLeft==='function'?`<div class="ds orel">${left} of ${ORE_DAILY} left today</div>`:''}</div>`+
         `<button class="btn small smbuy" data-act="buyore" data-arg="${id}" ${P.gold<it.price||left<=0?'disabled':''}>${left<=0?'Sold out':`<i class="coin"></i>${fmt(it.price)}`}</button></div>`;}
     h+=`</div>`;
@@ -238,7 +245,7 @@ function refreshPanel(){
           `<div class="smfoot"><div class="cms">${itemChip(mat,1)}${goldChip(fee)}</div><button class="btn awbtn smgo" data-act="refine" data-arg="${key}" ${!has||P.gold<fee?'disabled':''}>${armed?'Sure?':'Refine'}</button></div>`)+`</div>`;}}
     h+=`</div>`+det;}
     h+=`</div>`; // .smboard
-    if(typeof FORGES!=='undefined')h+=`<div class="tbtns smforge"><button class="btn small" data-act="openforge">⚒ Forge gear from monster materials</button></div>`;
+    }
   }
   else if(panelKind==='storage'){
     h+=`<h2>Wenna the Keeper</h2><div class="say">"Leave it with me, love. It'll be right here when you come back."</div>`;
@@ -371,7 +378,7 @@ function refreshPanel(){
   }
   if(PANELS[panelKind])h+=PANELS[panelKind]();
   if(typeof panelHtmlCut==="function")try{h=panelHtmlCut(h);}catch(e){}
-  panel.classList.toggle("shopwood",panelKind==="shop"||panelKind==="items"||panelKind==="storage"||panelKind==="smith");panel.classList.toggle("stowood",panelKind==="storage");panel.classList.toggle("smwood",panelKind==="smith");panel.classList.toggle("bagwood",panelKind==="items"); // (v2.3.458) the shop in wood and parchment (css: #panel.shopwood)
+  panel.classList.toggle("shopwood",panelKind==="shop"||panelKind==="items"||panelKind==="storage"||panelKind==="smith"||panelKind==="craft");panel.classList.toggle("crwood",panelKind==="craft"||(panelKind==="smith"&&(SMT.tab==="forge"||SMT.tab==="region")));panel.classList.toggle("stowood",panelKind==="storage");panel.classList.toggle("smwood",panelKind==="smith");panel.classList.toggle("bagwood",panelKind==="items"); // (v2.3.458) the shop in wood and parchment (css: #panel.shopwood)
   panel.classList.add("wood"); // (v2.3.460, user request) and every other window too (css: #panel.wood)
   panel.innerHTML=h;if(typeof panelHtmlDone==="function")try{panelHtmlDone();}catch(e){} // (v2.3.29) long lists are cut before anything measures them (js/panelfold.js)
   if(panelKind==='equip')drawEquipDoll();
@@ -833,7 +840,7 @@ function tabWarn(){if(tabWarned||!running)return;tabWarned=true;
 if(TABS){TABS.onmessage=ev=>{const m=ev.data||{};if(m.k==='hello'&&running){TABS.postMessage({k:'here'});tabWarn();}else if(m.k==='here')tabWarn();};
   setInterval(()=>{if(running&&!tabWarned)TABS.postMessage({k:'hello'});},3000);}
 if(typeof TH_PAT!=='undefined')TH_PAT.unshift([/^With sigils?: (.+) · sold with it$/,'มีซิกิล: $1 · ขายไปพร้อมกัน'],[/^With sigils?:$/,'มีซิกิล:'],[/^· sold with it$/,'· ขายไปพร้อมกัน']);
-PANEL_ACTS.smtab=k=>{SMT.tab=k==='ore'?'ore':'refine';sfx('click');refreshPanel();try{panel.scrollTop=0;}catch(e){}};
+PANEL_ACTS.smtab=k=>{SMT.tab=['ore','forge','region'].includes(k)?k:'refine';sfx('click');refreshPanel();try{panel.scrollTop=0;}catch(e){}};
 PANEL_ACTS.smpeek=k=>{SMT.peek=k;refineArm=null;sfx('click');refreshPanel();};
 {const st=document.createElement('style');st.textContent=`
 #panel .smtabs{display:flex;align-items:center;gap:6px;flex-wrap:wrap}#panel .smtabs .mkgold{margin-left:auto}
