@@ -31,15 +31,16 @@ FXK.al2Slam=(f,a)=>{const r=seeded(f.seed||743),al=a<.65?1:(1-a)/.35,R=150;
   // glowing gold cracks running out from it
   const ends=[];ctx.lineCap='round';ctx.lineJoin='round';
   for(let i=0;i<11;i++){const an=i/11*6.283+r()*.4,L=R*(.6+r()*.5)*Math.min(1,a*5);const pts=[[f.x+Math.cos(an)*30,f.y+Math.sin(an)*13]];
-    for(let s=1;s<=5;s++){const d=30+(L-30)*s/5,b=an+(r()-.5)*.45;pts.push([f.x+Math.cos(b)*d,f.y+Math.sin(b)*d*.42]);}ends.push(pts[pts.length-1]);
-    crkPath(pts,5.4,al,'#ffd76a',1,.6+.4*Math.sin(now*12+i));} /* (v2.3.490) tapered crack, js/crackfx.js */
+    /* (v2.3.499) more, gentler bends so each crack curves instead of zig-zagging, and thinner */
+    let b=an;for(let s=1;s<=9;s++){const d=30+(L-30)*s/9;b+=(r()-.5)*.16;pts.push([f.x+Math.cos(b)*d,f.y+Math.sin(b)*d*.42]);}ends.push(pts[pts.length-1]);
+    crkPath(pts,4.2,al,'#ffd76a',1,.6+.4*Math.sin(now*12+i));} /* (v2.3.490) tapered crack, js/crackfx.js */
   // light bursting up out of the crack ends
   if(a>.04&&a<.65){const q=(a-.04)/.61,h=110*Math.sin(Math.min(1,q*2)*Math.PI*.5),bl=1-q;
     for(let i=0;i<ends.length;i+=2){const [x,y]=ends[i],w=7+(i%3)*2;const g=ctx.createLinearGradient(0,y,0,y-h);g.addColorStop(0,rgba('#fff6d0',.9*bl));g.addColorStop(1,rgba('#ffd76a',0));
-      ctx.fillStyle=g;ctx.beginPath();ctx.moveTo(x-w,y);ctx.lineTo(x-w*.3,y-h);ctx.lineTo(x+w*.3,y-h);ctx.lineTo(x+w,y);ctx.closePath();ctx.fill();al2Glow(x,y,18,.6*bl);}}
+      ctx.fillStyle=g;ctx.beginPath();ctx.moveTo(x-w*.6,y);ctx.quadraticCurveTo(x-w*.2,y-h*.55,x,y-h);ctx.quadraticCurveTo(x+w*.2,y-h*.55,x+w*.6,y);ctx.closePath();ctx.fill(); /* (v2.3.499) a slender pointed shaft of light, not a flat-topped block */al2Glow(x,y,18,.6*bl);}}
   // rocks thrown out
   for(let i=0;i<fxN(18);i++){const an=r()*6.283,v=90+r()*120,t=a*1.2,px=f.x+Math.cos(an)*v*t,py=f.y+Math.sin(an)*v*t*.42-(180+r()*120)*t+340*t*t;if(py>f.y+Math.sin(an)*v*t*.42+2)continue;
-    const s=3+r()*5;ctx.save();ctx.translate(px,py);ctx.rotate(a*8+i);ctx.fillStyle=rgba(i%4?'#8a7458':'#c8a46a',al);ctx.strokeStyle=rgba('#3a2a18',al);ctx.lineWidth=1;ctx.fillRect(-s/2,-s/2,s,s*.8);ctx.strokeRect(-s/2,-s/2,s,s*.8);ctx.restore();}
+    const s=3+r()*5;ctx.save();ctx.translate(px,py);ctx.rotate(a*8+i);ctx.fillStyle=rgba(i%4?'#8a7458':'#c8a46a',al);ctx.strokeStyle=rgba('#3a2a18',al);ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(-s*.6,-s*.1);ctx.lineTo(-s*.1,-s*.55);ctx.lineTo(s*.6,-s*.25);ctx.lineTo(s*.35,s*.4);ctx.lineTo(-s*.35,s*.35);ctx.closePath();ctx.fill();ctx.stroke();ctx.restore();} /* (v2.3.499) a jagged chip of rock, not a square */
   // three shockwaves: gold, white, then dust
   al2Ring(f.x,f.y,a/.45,230,'#ffd76a',10);al2Ring(f.x,f.y,(a-.08)/.45,200,'#fff6d0',6);al2Ring(f.x,f.y,(a-.16)/.6,260,'#b8a07a',8);
   for(let i=0;i<fxN(12);i++){const an=i/12*6.283,d=50+a*150,x=f.x+Math.cos(an)*d,y=f.y+Math.sin(an)*d*.42-a*14;ctx.fillStyle=rgba('#c8b088',.35*(1-a));ctx.beginPath();ctx.arc(x,y,12+a*18,0,7);ctx.fill();}

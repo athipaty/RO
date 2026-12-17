@@ -25,8 +25,10 @@ FXK.alSlam=(f,a)=>{const R=120,fall=.22,rnd2=seeded(f.seed||467);
   const n=fxN(14);for(let i=0;i<n;i++){const an=i/n*6.283,st=i/n*.25,q=Math.max(0,Math.min(1,(k-st)/.45));if(q<=0)continue;
     const d=R*.85,x=f.x+Math.cos(an)*d,y=f.y+Math.sin(an)*d*.42,up=Math.sin(Math.min(1,q*1.6)*Math.PI*.5)*(q>.6?1-(q-.6)/.4:1),h=(26+(i%3)*8)*up,w=10;
     ctx.save();ctx.translate(x,y);ctx.rotate(Math.cos(an)*.35);ctx.fillStyle=rgba('#8a7458',al);ctx.strokeStyle=rgba('#4a3a28',al);ctx.lineWidth=1.2;
-    ctx.beginPath();ctx.moveTo(-w,0);ctx.lineTo(-w+2,-h);ctx.lineTo(w-1,-h-3);ctx.lineTo(w,0);ctx.closePath();ctx.fill();ctx.stroke();ctx.fillStyle=rgba('#b8a07a',al);ctx.fillRect(-w+2,-h,w*2-3,3);ctx.restore();
-    if(q>.6){const c=(q-.6)/.4;for(let j=0;j<3;j++){ctx.fillStyle=rgba('#8a7458',1-c);ctx.fillRect(x+(rnd2()-.5)*16,y-h*.5-c*10+c*c*30*rnd2(),3,3);}}}
+    /* (v2.3.499, user request: no boxy slabs) a slender pointed shard of rock, leaning out, lit down one edge */
+    {const ww=w*.62,tx=Math.cos(an)*h*.22,lean=(i%2?.12:-.1)*h;ctx.beginPath();ctx.moveTo(-ww,0);ctx.quadraticCurveTo(-ww*.7+lean*.3,-h*.55,tx+lean*.2,-h-2);ctx.quadraticCurveTo(ww*.45+lean*.3,-h*.5,ww,0);ctx.quadraticCurveTo(0,ww*.35,-ww,0);ctx.closePath();ctx.fill();ctx.stroke();
+     ctx.strokeStyle=rgba('#d8c09a',al*.85);ctx.lineWidth=1.3;ctx.beginPath();ctx.moveTo(-ww*.55,-1);ctx.quadraticCurveTo(-ww*.45+lean*.3,-h*.5,tx+lean*.2,-h-1);ctx.stroke();}ctx.restore();
+    if(q>.6){const c=(q-.6)/.4;for(let j=0;j<3;j++){ctx.fillStyle=rgba('#8a7458',1-c);ctx.beginPath();ctx.arc(x+(rnd2()-.5)*16,y-h*.5-c*10+c*c*30*rnd2(),1.6,0,7);ctx.fill();}}}
   if(!window.LITE)for(let i=0;i<fxN(10);i++){const an=rnd2()*6.28,d=R*(.3+k*.9),x=f.x+Math.cos(an)*d,y=f.y+Math.sin(an)*d*.42-k*10;ctx.fillStyle=rgba('#c8b088',.3*(1-k));ctx.beginPath();ctx.arc(x,y,8+k*12,0,7);ctx.fill();}};
 function alTitanSlam(){if(!P)return false;fxF({k:'alSlam',x:P.x,y:P.y,o:P,dur:1.15});
   if(typeof shakeUntil!=='undefined')setTimeout(()=>{shakeUntil=Math.max(shakeUntil,now+.35);},250);
