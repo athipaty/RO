@@ -2549,3 +2549,9 @@ body.touchui #panel[data-kind="library"] .cxcard .cxmob.cxleft>img:first-child{w
 #panel.smwood .smtabs4>.btn{flex:1 1 0;min-width:0;white-space:nowrap;padding-left:4px!important;padding-right:4px!important;font-size:12.5px;overflow:hidden;text-overflow:ellipsis}
 #panel.pftwo.smwood .smtabs4{gap:3px}#panel.pftwo.smwood .smtabs4>.btn{padding-left:2px!important;padding-right:2px!important;font-size:11.5px!important;letter-spacing:-.2px}
 #panel.pftwo.smwood .pfl .smpurse{justify-content:flex-start}
+/* (v2.3.498, user report) Map Sets > By ability: the ability buttons under it stuck out of the narrow left column on a
+   phone and covered the sets; they now keep to the column's width and wrap a long name onto two lines */
+#panel.shopwood .sside>.rcabil{align-self:stretch;min-width:0;width:auto;max-width:100%;box-sizing:border-box;overflow:hidden}
+#panel.shopwood .sside>.rcabil .cxchip{display:flex;align-items:center;width:100%;max-width:100%;min-width:0;box-sizing:border-box;white-space:normal;line-height:1.15;word-break:break-word}
+@media (max-width:520px){#panel.shopwood .sside>.rcabil{margin-left:2px;padding-left:3px}
+  #panel.shopwood .sside>.rcabil .cxchip{flex-direction:column;justify-content:center;gap:1px;padding:4px 2px;font-size:11px;text-align:center}}
