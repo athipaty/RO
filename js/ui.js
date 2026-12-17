@@ -273,7 +273,8 @@ function refreshPanel(){
        then Sigils and Etc. Tapping Weapon while buying opens the Job list under it; tapping it again folds it. */
     const buyRow=id=>{const it=ITEMS[id];const why=it.type==='use'?null:canEquip(it),poor=P.gold<it.price;
       // (v2.3.458, user request) the shop shows its goods as tiles: the item's picture and its price; a tap opens the item's card to buy
-      return `<button class="stile${poor?' poor':''}${why?' nofit':''}" data-act="buy" data-arg="${id}" title="${esc(it.name)}" aria-label="${esc(it.name)}, ${fmt(it.price)} gold">${icon(it)}${slotPips(it.slots?Array(it.slots).fill(null):null)}<span class="sp"><i class="coin"></i>${fmt(it.price)}</span></button>`;};
+      const nolv=why&&P.lv<it.lv; // (v2.3.476, user request) gear this hero can't use is greyed, with why on a badge: a red ✕ (wrong job) or the level it needs
+      return `<button class="stile${poor?' poor':''}${why?' nofit':''}" data-act="buy" data-arg="${id}" title="${esc(it.name)}${why?' · '+esc(why):''}" aria-label="${esc(it.name)}, ${fmt(it.price)} gold">${icon(it)}${slotPips(it.slots?Array(it.slots).fill(null):null)}${why?`<b class="nf${nolv?' lv':''}" aria-hidden="true">${nolv?'Lv '+it.lv:'✕'}</b>`:''}<span class="sp"><i class="coin"></i>${fmt(it.price)}</span></button>`;};
     const sellRow=([e,i])=>{const it=ITEMS[e.id],each=typeof sellValueOf==='function'?sellValueOf(e):sellValue(e.id);return `<button class="stile sell" data-act="sellt" data-arg="${i}" title="${esc(itemName(e))}" aria-label="${esc(itemName(e))}${e.n>1?' ×'+e.n:''}, ${fmt(each)} gold">${icon(it)}${e.n>1?`<b class="cnt">${fmt(e.n)}</b>`:''}${e.r?`<b class="rf">+${e.r}</b>`:''}${slotPips(Array.isArray(e.s)?e.s:null)}<span class="sp"><i class="coin"></i>${fmt(each)}</span></button>`;};
     const buying=shopTab==='buy',ids=buying?shopStock():P.inv.map(e=>e.id);const cnt={};for(const id of ids){const c=itemCat(id);cnt[c]=(cnt[c]||0)+1;}
     const tabs=CAT_TABS.filter(([k])=>cnt[k]);if(tabs.length&&!cnt[shopCat])shopCat=tabs[0][0];
@@ -281,7 +282,7 @@ function refreshPanel(){
     if(shopCat==='equip'&&kinds.length&&!kinds.some(([k])=>k===shopGear))shopGear=kinds[0][0];
     if(!(buying&&shopCat==='equip'&&shopGear==='weapon'))shopJobOpen=false;
     let jobHtml='',weapons=gearIds.filter(id=>ITEMS[id].type==='weapon');
-    if(buying&&typeof gearJobFilter==='function'&&weapons.length){const [jh,keep]=gearJobFilter(weapons,id=>id);jobHtml=jh;weapons=keep;}
+    // (v2.3.476, user request) no Job list in the shop any more: every weapon shows, and the ones this hero can't use are greyed
     const fit=id=>P.gold>=ITEMS[id].price&&!canEquip(ITEMS[id]);
     let side='';
     for(const [k,l] of tabs){

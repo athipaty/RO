@@ -2398,3 +2398,12 @@ body.touchui #panel[data-kind="library"] .cxcard .cxmob.cxleft>img:first-child{w
 #panel.pftwo.shopwood .pfl .shopstat .gold{white-space:nowrap}
 /* (v2.3.475, user request) a bare picture on a tile (the Market Board) is sized like the rest: full size it was cut off */
 .stile>img:not(.ico){width:46px;height:46px;object-fit:contain;flex:none;filter:drop-shadow(0 2px 1px rgba(60,30,0,.35))}
+/* (v2.3.476, user request) gear this hero can't use: a cool grey tile, the picture faded, and a badge saying why */
+#panel .stile.nofit{background:linear-gradient(#d9d3c8,#bdb5a8)!important;border-color:#8a8378!important}
+#panel .stile.nofit .ico,#panel .stile.nofit img.ico{opacity:.5;filter:grayscale(1)!important}
+#panel .stile.nofit .sp{color:#6a6258;background:linear-gradient(rgba(60,50,40,.08),rgba(60,50,40,.2))}
+#panel .stile .nf{position:absolute;top:3px;left:3px;min-width:18px;height:18px;padding:0 4px;box-sizing:border-box;border-radius:9px;display:flex;align-items:center;justify-content:center;
+  background:#b8321e;color:#fff;font:800 11px/1 Inter,var(--ui);box-shadow:0 0 0 1.5px #fff3dc,0 1px 2px rgba(0,0,0,.35);z-index:2}
+#panel .stile .nf.lv{background:#5a4a3a;font-size:9.5px}
+#panel .stile.nofit.sel{box-shadow:inset 0 0 0 2px #ffe9a0,0 0 0 2px #ffb820,0 0 12px rgba(255,190,60,.5)}
+#panel .stile .nf.lv{white-space:nowrap;border-radius:7px}

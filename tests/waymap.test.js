@@ -30,7 +30,7 @@ module.exports = async t => {
       out.noJobOnAll = !panel.querySelector('.gjrow'); PANEL_ACTS.shopgear('weapon'); // (v2.3.36) the Job row shows only for weapons
       const allN = panel.querySelectorAll('.stile').length; PANEL_ACTS.gearjob('arcanist');
       const items = [...panel.querySelectorAll('.stile')].map(b => ITEMS[b.dataset.arg]).filter(Boolean);
-      out.store = out.noJobOnAll && !!panel.querySelector('.sside .sjobs .gjrow') && !!panel.querySelector('[data-act="gearjob"][data-arg="arcanist"].on') && items.length > 0 && items.length < allN && items.every(it => it.type !== 'weapon' || CLASSES.arcanist.weapons.includes(it.wt));
+      out.store = out.noJobOnAll && !panel.querySelector('[data-act="gearjob"]') && items.length === allN && items.every(it => it.type === 'weapon'); // (v2.3.476) no Job list in the shop: every weapon shows
       closePanel();
       // forge: same choice, remembered
       openPanel('craft', 'forge'); CRAFT.tab = 'forge'; refreshPanel();
@@ -57,7 +57,7 @@ module.exports = async t => {
     t.ok(r.gate, 'a locked place says which gate to walk through, with no Travel button');
     t.ok(r.hop, 'the place details have no "Roads to" buttons (the map shows the roads)');
     t.ok(r.travel, 'Travel still takes you there');
-    t.ok(r.store, 'the General Store\'s Equip tab: slots first; picking Weapon shows Job chips that keep only the weapons that job can use');
+    t.ok(r.store, 'the General Store: picking Weapon shows every weapon, with no Job list (the job choice still carries to the forge)');
     t.ok(r.sellNoJob, 'selling equipment shows no Job filter: every piece you carry is listed');
     t.ok(r.forge, 'the Forge uses the same Job choice');
     t.ok(r.sto, 'storage has Use / Equip / Sigils / Etc tabs');
