@@ -13,6 +13,7 @@ const TAB_ICON={
   accessory:'<circle cx="12" cy="14" r="5"/><path d="M9 4l3 5 3-5"/>',
   face:'<circle cx="8" cy="12" r="3"/><circle cx="16" cy="12" r="3"/><path d="M11 12h2M2 11h3M19 11h3"/>',
   mouth:'<path d="M4 12c3 4 13 4 16 0"/><path d="M4 12c3-2 13-2 16 0"/>',
+  shoes:'<path d="M4 8v9h16v-2c0-2-2-3-5-3.5L12 8z"/><path d="M4 17v2h16v-2"/>',
   all:'<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/>'};
 function tabIcons(){if(!panel||panel.hidden)return;
   for(const b of panel.querySelectorAll('[data-act="invtab"],[data-act="shopcat"],[data-act="shopgear"],[data-act="invgear"],[data-act="forgetype"]')){

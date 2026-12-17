@@ -88,7 +88,8 @@ PANEL_ACTS.openach=()=>openPanel('ach');
 PANEL_ACTS.shopcat=k=>{shopCat=k;refreshPanel();};
 let invGear=(()=>{try{return localStorage.getItem('embervale.invGear')||'all';}catch(e){return 'all';}})();
 PANEL_ACTS.invgear=k=>{invGear=k;INVC.e=null;try{localStorage.setItem('embervale.invGear',k);}catch(e){}sfx('click');refreshPanel();};
-PANEL_ACTS.shopgear=k=>{shopGear=k;try{localStorage.setItem('embervale.shopGear',k);}catch(e){}sfx('click');refreshPanel();};
+let shopJobOpen=false; // (v2.3.475) the Job list under Weapon in the shop's side list: tap Weapon to open it, again to fold it
+PANEL_ACTS.shopgear=k=>{if(panelKind==='shop'){const was=shopCat==='equip'&&shopGear===k;shopCat='equip';shopJobOpen=k==='weapon'&&(was?!shopJobOpen:true);}shopGear=k;try{localStorage.setItem('embervale.shopGear',k);}catch(e){}sfx('click');refreshPanel();};
 /* (v2.3.461) the bag's open item card */
 const INVC={e:null};
 // rarity colours that read on parchment (the bright ones are made for the dark windows)
@@ -268,27 +269,38 @@ function refreshPanel(){
     /* (v2.3.474, user request) the shop is one framed board: Buy / Sell are folder tabs on top of it, the kinds of goods
        run down its left side and the goods fill the rest (css: .sboard); a tapped item's card docks under it (js/qty.js) */
     h+=`<div class="sboard">`;
-    // type tabs under Buy / Sell: Use, Equip, Sigils, Etc (only the ones that have something)
-    {const ids=shopTab==='buy'?shopStock():P.inv.map(e=>e.id);const cnt={};for(const id of ids){const c=itemCat(id);cnt[c]=(cnt[c]||0)+1;}
-      const tabs=CAT_TABS.filter(([k])=>cnt[k]);if(tabs.length&&!cnt[shopCat])shopCat=tabs[0][0];
-      if(tabs.length>1)h+=`<div class="tabs itabs sside" role="tablist" aria-orientation="vertical">`+tabs.map(([k,l])=>`<button class="btn small ${shopCat===k?'on':''}" role="tab" aria-selected="${shopCat===k}" data-act="shopcat" data-arg="${k}">${l} <span class="muted">${cnt[k]}</span></button>`).join('')+`</div>`;}
-    h+=`<div class="sgrid">`;
-    if(shopTab==='buy'){const buyRow=id=>{const it=ITEMS[id];const why=it.type==='use'?null:canEquip(it),poor=P.gold<it.price;
+    /* (v2.3.475, user request) the side list: Use, then each kind of gear (Weapon, Armour, Head, ...) in place of one "Equip",
+       then Sigils and Etc. Tapping Weapon while buying opens the Job list under it; tapping it again folds it. */
+    const buyRow=id=>{const it=ITEMS[id];const why=it.type==='use'?null:canEquip(it),poor=P.gold<it.price;
       // (v2.3.458, user request) the shop shows its goods as tiles: the item's picture and its price; a tap opens the item's card to buy
       return `<button class="stile${poor?' poor':''}${why?' nofit':''}" data-act="buy" data-arg="${id}" title="${esc(it.name)}" aria-label="${esc(it.name)}, ${fmt(it.price)} gold">${icon(it)}${slotPips(it.slots?Array(it.slots).fill(null):null)}<span class="sp"><i class="coin"></i>${fmt(it.price)}</span></button>`;};
-      const ids=shopStock().filter(id=>itemCat(id)===shopCat);
-      // (v2.3.36, user request) the slot row comes first; the Job row shows only once Weapon is picked (most other gear fits every job)
-      if(shopCat==='equip'){let jh='',list=ids;
-        if(shopGear==='weapon'&&typeof gearJobFilter==='function'){const w=ids.filter(id=>ITEMS[id].type==='weapon'),[a,b]=gearJobFilter(w,id=>id);jh=a;list=ids.filter(id=>ITEMS[id].type!=='weapon'||b.includes(id));}
-        const g=gearTabsHtml(list,id=>ITEMS[id].type,buyRow,id=>P.gold>=ITEMS[id].price&&!canEquip(ITEMS[id])),cut=g.indexOf('</div>')+6;h+=g.slice(0,cut)+jh+g.slice(cut);}
-      else h+=`<div class="glist">${ids.map(buyRow).join('')}</div>`;}
+    const sellRow=([e,i])=>{const it=ITEMS[e.id],each=typeof sellValueOf==='function'?sellValueOf(e):sellValue(e.id);return `<button class="stile sell" data-act="sellt" data-arg="${i}" title="${esc(itemName(e))}" aria-label="${esc(itemName(e))}${e.n>1?' ×'+e.n:''}, ${fmt(each)} gold">${icon(it)}${e.n>1?`<b class="cnt">${fmt(e.n)}</b>`:''}${e.r?`<b class="rf">+${e.r}</b>`:''}${slotPips(Array.isArray(e.s)?e.s:null)}<span class="sp"><i class="coin"></i>${fmt(each)}</span></button>`;};
+    const buying=shopTab==='buy',ids=buying?shopStock():P.inv.map(e=>e.id);const cnt={};for(const id of ids){const c=itemCat(id);cnt[c]=(cnt[c]||0)+1;}
+    const tabs=CAT_TABS.filter(([k])=>cnt[k]);if(tabs.length&&!cnt[shopCat])shopCat=tabs[0][0];
+    const gearIds=ids.filter(id=>itemCat(id)==='equip'),kinds=GEAR_TABS.filter(([k])=>gearIds.some(id=>ITEMS[id].type===k));
+    if(shopCat==='equip'&&kinds.length&&!kinds.some(([k])=>k===shopGear))shopGear=kinds[0][0];
+    if(!(buying&&shopCat==='equip'&&shopGear==='weapon'))shopJobOpen=false;
+    let jobHtml='',weapons=gearIds.filter(id=>ITEMS[id].type==='weapon');
+    if(buying&&typeof gearJobFilter==='function'&&weapons.length){const [jh,keep]=gearJobFilter(weapons,id=>id);jobHtml=jh;weapons=keep;}
+    const fit=id=>P.gold>=ITEMS[id].price&&!canEquip(ITEMS[id]);
+    let side='';
+    for(const [k,l] of tabs){
+      if(k!=='equip'){side+=`<button class="btn small ${shopCat===k?'on':''}" role="tab" aria-selected="${shopCat===k}" data-act="shopcat" data-arg="${k}">${l} <span class="muted">${cnt[k]}</span></button>`;continue;}
+      for(const [g,gl] of kinds){const on=shopCat==='equip'&&shopGear===g,part=gearIds.filter(id=>ITEMS[id].type===g),job=g==='weapon'&&buying&&jobHtml;
+        const pick=job&&!shopJobOpen&&gearJob!=='all'&&CLASSES[gearJob]?`<small class="sjpick" translate="no">${esc(CLASSES[gearJob].name)}</small>`:'';
+        side+=`<button class="btn small sgear${on?' on':''}${job?' hasjob':''}${on&&shopJobOpen?' open':''}" role="tab" aria-selected="${on}"${job?` aria-expanded="${on&&shopJobOpen}"`:''} data-act="shopgear" data-arg="${g}">${gl}${pick} <span class="muted">${part.length}</span>${buying&&part.some(fit)?'<i class="fdot" title="Something here you can buy and wear now"></i>':''}</button>`;
+        if(job&&on&&shopJobOpen)side+=`<div class="sjobs">${jobHtml}</div>`;}}
+    h+=`<div class="tabs itabs sside" role="tablist" aria-orientation="vertical">${side}</div>`;
+    h+=`<div class="sgrid">`;
+    if(buying){
+      if(shopCat==='equip'){const list=shopGear==='weapon'?weapons:gearIds.filter(id=>ITEMS[id].type===shopGear);h+=`<div class="glist">${list.map(buyRow).join('')}</div>`;}
+      else h+=`<div class="glist">${ids.filter(id=>itemCat(id)===shopCat).map(buyRow).join('')}</div>`;}
     else{const etc=P.inv.filter(e=>ITEMS[e.id].type==='etc'&&!ITEMS[e.id].keep);const tot=etc.reduce((a,e)=>a+sellValue(e.id)*e.n,0);
       if(shopCat==='etc')h+=`<div class="row"><div class="grow">Sell all monster loot</div><span class="gold">${fmt(tot)}</span><button class="btn small" data-act="sellall" ${tot?'':'disabled'}>Sell all</button></div>`;
       if(!P.inv.length)h+=`<p class="muted">Nothing to sell.</p>`;
       // (v2.3.461, user request) the Sell tab shows your things as tiles too: picture, how many, gold each; a tap opens the item's card to sell
-      const sellRow=([e,i])=>{const it=ITEMS[e.id],each=typeof sellValueOf==='function'?sellValueOf(e):sellValue(e.id);return `<button class="stile sell" data-act="sellt" data-arg="${i}" title="${esc(itemName(e))}" aria-label="${esc(itemName(e))}${e.n>1?' ×'+e.n:''}, ${fmt(each)} gold">${icon(it)}${e.n>1?`<b class="cnt">${fmt(e.n)}</b>`:''}${e.r?`<b class="rf">+${e.r}</b>`:''}${slotPips(Array.isArray(e.s)?e.s:null)}<span class="sp"><i class="coin"></i>${fmt(each)}</span></button>`;};
       const mine=P.inv.map((e,i)=>[e,i]).filter(([e])=>itemCat(e.id)===shopCat);
-      if(shopCat==='equip'){h+=gearTabsHtml(mine,([e])=>ITEMS[e.id].type,sellRow,null);} /* (v2.3.9, user request) selling needs no Job filter: every piece you carry shows */else if(mine.length)h+=`<div class="glist">${mine.map(sellRow).join('')}</div>`;}
+      if(shopCat==='equip'){const g=mine.filter(([e])=>ITEMS[e.id].type===shopGear);if(g.length)h+=`<div class="glist">${g.map(sellRow).join('')}</div>`;} /* (v2.3.9, user request) selling needs no Job filter: every piece you carry shows */else if(mine.length)h+=`<div class="glist">${mine.map(sellRow).join('')}</div>`;}
     h+=`</div></div>`; // .sgrid, .sboard
   }
   else if(panelKind==='job'){

@@ -30,7 +30,7 @@ module.exports = async t => {
       out.noJobOnAll = !panel.querySelector('.gjrow'); PANEL_ACTS.shopgear('weapon'); // (v2.3.36) the Job row shows only for weapons
       const allN = panel.querySelectorAll('.stile').length; PANEL_ACTS.gearjob('arcanist');
       const items = [...panel.querySelectorAll('.stile')].map(b => ITEMS[b.dataset.arg]).filter(Boolean);
-      out.store = out.noJobOnAll && panel.querySelector('.ftabs').compareDocumentPosition(panel.querySelector('.gjrow')) === 4 && !!panel.querySelector('[data-act="gearjob"][data-arg="arcanist"].on') && items.length > 0 && items.length < allN && items.every(it => it.type !== 'weapon' || CLASSES.arcanist.weapons.includes(it.wt));
+      out.store = out.noJobOnAll && !!panel.querySelector('.sside .sjobs .gjrow') && !!panel.querySelector('[data-act="gearjob"][data-arg="arcanist"].on') && items.length > 0 && items.length < allN && items.every(it => it.type !== 'weapon' || CLASSES.arcanist.weapons.includes(it.wt));
       closePanel();
       // forge: same choice, remembered
       openPanel('craft', 'forge'); CRAFT.tab = 'forge'; refreshPanel();

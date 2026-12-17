@@ -3,14 +3,16 @@ const { player, newRoom } = require('./helpers');
 module.exports = async t => {
   const g = await player('Buyer', newRoom());
   try {
-    const r = await g.ev(() => { P.gold = 900; openNpc(Z.npcs.find(n => n.role === 'shop')); PANEL_ACTS.shopcat('equip'); PANEL_ACTS.shopgear('all');
-      const tabs = [...panel.querySelectorAll('.ftabs [data-act=shopgear]')].map(b => b.dataset.arg), secs = panel.querySelectorAll('.fsec').length;
-      const dotW = !!panel.querySelector('.ftabs [data-arg=weapon] .fdot'), dotH = !!panel.querySelector('.ftabs [data-arg=head] .fdot');
+    const r = await g.ev(() => { P.gold = 900; openNpc(Z.npcs.find(n => n.role === 'shop')); PANEL_ACTS.shopgear('weapon');
+      const side = panel.querySelector('.sside'), tabs = [...side.querySelectorAll('[data-act=shopgear]')].map(b => b.dataset.arg), secs = side.querySelectorAll('[data-act=shopcat][data-arg=equip]').length;
+      const dotW = !!side.querySelector('[data-arg=weapon] .fdot'), dotH = !!side.querySelector('[data-arg=head] .fdot');
+      const jobOpen = !!side.querySelector('.sjobs [data-act=gearjob]'); PANEL_ACTS.shopgear('weapon'); const jobFold = !side.isConnected && !panel.querySelector('.sjobs'); PANEL_ACTS.shopgear('weapon'); const jobAgain = !!panel.querySelector('.sjobs');
       PANEL_ACTS.shopgear('head'); const heads = [...panel.querySelectorAll('[data-act=buy]')], onlyHeads = heads.length > 0 && heads.every(b => ITEMS[b.dataset.arg].type === 'head');
       const keep = localStorage.getItem('embervale.shopGear') === 'head';
-      PANEL_ACTS.shopcat('use'); const useClean = !panel.querySelector('.ftabs') && panel.querySelectorAll('[data-act=buy]').length > 0;
-      PANEL_ACTS.shopcat('equip'); PANEL_ACTS.shopgear('all'); closePanel(); return { tabs, secs, dotW, dotH, onlyHeads, keep, useClean }; });
-    t.ok(r.tabs[0] === 'all' && ['weapon', 'armor', 'head', 'accessory'].every(k => r.tabs.includes(k)) && r.secs === r.tabs.length - 1, `Equip has gear-type tabs (${r.tabs.join(', ')}) and All is split into sections`);
+      PANEL_ACTS.shopcat('use'); const useClean = !panel.querySelector('.sjobs') && panel.querySelectorAll('[data-act=buy]').length > 0;
+      closePanel(); return { tabs, secs, dotW, dotH, onlyHeads, keep, useClean, jobOpen, jobFold, jobAgain }; });
+    t.ok(['weapon', 'armor', 'head', 'accessory'].every(k => r.tabs.includes(k)) && r.secs === 0, `the side list has each kind of gear (${r.tabs.join(', ')}) in place of one Equip tab`);
+    t.ok(r.jobOpen && r.jobFold && r.jobAgain, 'tapping Weapon opens the Job list under it, tapping again folds it, and again opens it');
     t.ok(r.onlyHeads && r.keep, 'the Head tab lists only headgear, and the choice is remembered');
     t.ok(!r.dotW && r.dotH, 'a dot marks tabs with something a Novice can afford and wear (headgear yes, weapons no)');
     t.ok(r.useClean, 'the Use tab is unchanged');

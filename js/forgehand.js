@@ -50,5 +50,6 @@ if(typeof HIT_FX!=='undefined')HIT_FX.forgehand=[.5,'ring','#ffb070',12,-6];
 if(typeof WALK_GAIT!=='undefined')WALK_GAIT.forgehand={rate:.95,leg:1.05,bob:1.1,arm:.8,roll:.06,lean:.02,lift:0};
 if(typeof SIT_POSE!=='undefined')SIT_POSE.forgehand={legs:'wide',hands:[[8,3],[-8,3]],hip:5,lean:.06};
 if(typeof CAST_COL!=='undefined')CAST_COL.forgehand='#ffb070';
-if(typeof TH!=='undefined')Object.assign(TH,{'Forgehand':'ฟอร์จแฮนด์','Hand Axe':'ขวานมือ','Forge Fire':'ไฟเตาหลอม',
+// (v2.3.475, user request) the job's name stays in English, like Warden, Arcanist and the rest
+if(typeof TH!=='undefined')Object.assign(TH,{'Hand Axe':'ขวานมือ','Forge Fire':'ไฟเตาหลอม',
   'An axe fighter who works the forge. Hard chops, a wide swing, an anvil dropped on a crowd, a blade tempered in forge fire.':'นักสู้ถือขวานผู้ทำงานกับเตาหลอม ฟันหนัก เหวี่ยงกว้าง ทุ่มทั่งใส่ฝูงศัตรู และคมขวานที่ชุบด้วยไฟเตาหลอม'});

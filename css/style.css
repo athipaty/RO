@@ -2356,3 +2356,25 @@ body.touchui #panel[data-kind="library"] .cxcard .cxmob.cxleft>img:first-child{w
 #qtyPick.wood.dock.side .qdesc{max-height:4.4em}
 #qtyPick.wood.dock.side .qtotal{text-align:left}
 #qtyPick.wood.dock.side .tbtns .btn[data-q=cancel]{top:4px;right:4px}
+/* (v2.3.475, user request) the gear kinds sit in the side list; Weapon folds a Job list open under it */
+#panel.shopwood .sside>.btn{position:relative}
+#panel.shopwood .sside>.btn .fdot{position:absolute;top:4px;right:6px;width:8px;height:8px;border-radius:50%;background:#7fd38a;box-shadow:0 0 0 2px #2c1a0e,0 0 6px rgba(127,211,138,.8)}
+#panel.shopwood .sside>.btn.on .fdot{right:14px;box-shadow:0 0 0 2px #f0d49a}
+#panel.shopwood .sside>.btn.hasjob::after{content:"";width:6px;height:6px;margin-left:4px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(-45deg);opacity:.7;transition:transform .15s}
+#panel.shopwood .sside>.btn.hasjob.open::after{transform:rotate(45deg)}
+#panel.shopwood .sside>.btn .sjpick{display:block;font-size:10.5px;font-weight:600;opacity:.8;margin-left:2px}
+#panel.shopwood .sjobs{margin:-1px 0 4px 8px;padding:4px 0 4px 6px;border-left:2px solid rgba(240,212,154,.45);animation:sjobsIn .16s ease-out}
+@keyframes sjobsIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+#panel.shopwood .sjobs .gjrow{display:block;margin:0;padding:0;background:none;border:0}
+#panel.shopwood .sjobs .cxlbl{display:none}
+#panel.shopwood .sjobs .cxchips{display:flex;flex-direction:column;gap:3px;flex-wrap:nowrap}
+#panel.shopwood .sjobs .cxchip{justify-content:flex-start;width:100%;min-height:30px;padding:3px 8px;font-size:12px;border-radius:7px;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media (max-width:520px){
+  #panel.shopwood .sside{width:78px}
+  #panel.shopwood .sside>.btn.hasjob::after{position:absolute;bottom:5px;right:5px;width:5px;height:5px}
+  #panel.shopwood .sside>.btn .sjpick{margin:0;font-size:9.5px;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+  #panel.shopwood .sjobs{margin-left:3px;padding-left:3px}
+  #panel.shopwood .sjobs .cxchip{justify-content:center;padding:3px 2px;font-size:10.5px;text-align:center}}
+#panel.shopwood .sjobs .gjrow .cxlbl{display:none!important}
+/* (v2.3.475, user request) no counts in the side list */
+#panel.shopwood .sside .btn .muted,#panel.shopwood .sjobs .cxchip>span{display:none!important}

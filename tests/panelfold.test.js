@@ -22,8 +22,8 @@ module.exports = async t => {
       const slotRow = [...panel.querySelectorAll('.pfl > .cxrow')].find(e => /^slot$/i.test(e.querySelector('.cxlbl').textContent.trim())); const jobBar = !panel.querySelector('.pfjob') && !!slotRow && slotRow.getBoundingClientRect().height > 0 && /Weapon/.test(slotRow.textContent);
       // the shop keeps its list's place after a buy
       enterZone('town'); await sleep(400); P.gold = 1e6; openNpc(Z.npcs.find(n => n.role === 'shop')); PANEL_ACTS.shopcat('equip'); PANEL_ACTS.shopgear('all'); await sleep(300); const pr = panel.querySelector('.pfr'); pr.scrollTop = 120; const before = pr.scrollTop; refreshPanel(); const kept = Math.abs(panel.querySelector('.pfr').scrollTop - before) < 2 && before > 0;
-      [...panel.querySelectorAll('button')].find(b => /Equip/.test(b.textContent)).click(); await sleep(200);
-      const eqTwo = !!panel.querySelector('.pfl') && !!panel.querySelector('.pfr h3.fsec') && !panel.querySelector('.pfl h3.fsec');
+      PANEL_ACTS.shopgear('weapon'); await sleep(200); // (v2.3.475) the gear kinds sit in the side list
+      const eqTwo = !!panel.querySelector('.pfl .sside [data-act="shopgear"][data-arg="weapon"].on') && !!panel.querySelector('.pfr .stile') && !panel.querySelector('.pfl .stile');
       const head = [...panel.querySelectorAll('.pfl button')].find(b => /^Head/.test(b.textContent.trim())); head.click(); await sleep(200); const eqPick = !!panel.querySelector('.pfl') && [...panel.querySelectorAll('.pfr .stile')].length > 0 && [...panel.querySelectorAll('.pfr .stile')].length < 10;
       closePanel(); await sleep(300); const closedGone = panel.hidden && getComputedStyle(panel).display === 'none';
       // ASPD
@@ -41,7 +41,7 @@ module.exports = async t => {
     t.ok(r.two, 'sideways: filters on the left, the list on the right at full height');
     t.ok(r.jobBar, 'sideways Library Equipment: the slots (Weapon, Armour...) are an open row on the left');
     t.ok(r.kept, 'sideways shop: the list keeps its place when the window redraws (after a buy)');
-    t.ok(r.eqTwo && r.eqPick, 'sideways shop Equip tab: two columns with headings on the right, and picking a slot filters the list');
+    t.ok(r.eqTwo && r.eqPick, 'sideways shop: the side list (gear kinds) on the left, the goods on the right, and picking a slot filters the list');
     t.ok(r.closedGone, 'sideways: closing the store takes it off the screen');
     t.ok(r.top === 190 && r.one === 150 && r.a > 0 && r.a < 190 && r.shows, 'attack speed reads as ASPD (1 a second = 150, the top = 190)');
     t.ok(errs.length === 0, 'no script errors' + errs.map(e => ': ' + e).join(''));

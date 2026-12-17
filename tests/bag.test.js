@@ -24,10 +24,10 @@ module.exports = async t => {
     t.ok(pb.h2 < pb.h1 && /Party \(2\)/.test(pb.txt), `the party box folds to one line (${pb.h1}px → ${pb.h2}px)`);
     const shop = await g.ev(() => { openNpc({ name: 'Ilsa the Merchant', role: 'shop', x: P.x, y: P.y }); if (panelKind === 'talk') panel.querySelector('[data-act="tservice"]').click();
       const names = () => [...panel.querySelectorAll('.row .nm, .stile')].map(n => (n.title || n.textContent).trim());
-      const tabs = [...panel.querySelectorAll('[data-act="shopcat"]')].map(b => b.dataset.arg); panel.querySelector('[data-act="shopcat"][data-arg="equip"]').click(); const eq = names();
+      const tabs = [...panel.querySelectorAll('[data-act="shopcat"]')].map(b => b.dataset.arg); const gear = [...panel.querySelectorAll('[data-act="shopgear"]')].map(b => b.dataset.arg); panel.querySelector('[data-act="shopgear"][data-arg="weapon"]').click(); const eq = names();
       panel.querySelector('[data-act="tab"][data-arg="sell"]').click(); const sellTabs = [...panel.querySelectorAll('[data-act="shopcat"]')].map(b => b.dataset.arg); const etc = names();
-      closePanel(); return { tabs, eq, sellTabs, etc }; });
-    t.ok(shop.tabs.includes('use') && shop.tabs.includes('equip') && shop.eq.length && shop.eq.every(n => !/Tonic|Scroll|Draught|Leaf/.test(n)), 'the shop has type tabs when buying (Equip shows gear only)');
+      closePanel(); return { tabs, gear, eq, sellTabs, etc }; });
+    t.ok(shop.tabs.includes('use') && !shop.tabs.includes('equip') && shop.gear.includes('weapon') && shop.gear.includes('armor') && shop.eq.length && shop.eq.every(n => !/Tonic|Scroll|Draught|Leaf/.test(n)), 'the shop has type tabs when buying, each kind of gear its own (Weapon shows gear only)');
     t.ok(shop.sellTabs.includes('sigil') && shop.etc.some(n => /Lupe Pelt/.test(n)) && !shop.etc.some(n => /Sigil|Tonic/.test(n)), 'and when selling (Etc shows loot only, sigils have their own tab)');
     const sa = await g.ev(() => { giveItem('shell', 7); const g0 = P.gold; shopTab = 'sell'; shopCat = 'etc'; openPanel('shop');
       const i = P.inv.findIndex(e => e.id === 'shell'); PANEL_ACTS.sellstack(i); const yes = document.querySelector('#sellAsk:not([hidden]) [data-k="yes"]'); if (yes) yes.click();
