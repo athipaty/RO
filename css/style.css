@@ -2417,3 +2417,21 @@ body.touchui #panel[data-kind="library"] .cxcard .cxmob.cxleft>img:first-child{w
 #panel.shopwood .sellbar .grow .gold{display:inline-flex;align-items:center;gap:5px;font-size:16px}
 #panel.shopwood .sellbar .grow .gold .coin{width:14px;height:14px}
 #panel.shopwood .sellbar .coin{display:inline-block;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff0a0,#e8b030 60%,#a07010);flex:none}
+/* (v2.3.478, user request) the bag like the new shop: the gold on top, the board with its side list, and the item card
+   at the foot of the window instead of over the middle */
+#panel.bagwood .ibar{display:flex;align-items:center;gap:8px;margin:0 0 8px}
+#panel.bagwood .ibar>.shopstat{margin-left:auto;display:flex;flex-direction:column;align-items:flex-end;gap:2px}
+#panel.bagwood .ibar .shopstat .gold{font-size:15px;padding:2px 12px 2px 4px}
+#panel.bagwood .sgrid>.glist:first-child,#panel.bagwood .sgrid>h4:first-child{margin-top:0}
+#panel.bagwood .sgrid>p.muted{margin:6px 4px;color:#e8d4a8!important;font-size:13px}
+#panel.bagwood .stile.bag.on{border-color:#ffd060;box-shadow:inset 0 0 0 2px #ffe9a0,0 0 0 2px #ffb820,0 0 16px rgba(255,190,60,.65),0 2px 0 #2a1708}
+#panel.bagwood .invback{display:none}
+#panel.bagwood .invcard{position:sticky;left:auto;top:auto;bottom:4px;transform:none;width:auto;max-height:none;margin:10px 0 0;z-index:5;padding:10px 12px 12px;animation:sdockIn .16s ease-out}
+#panel.bagwood .invcard .qdesc{max-height:7.5em;overflow-y:auto}
+#panel.bagwood .invcard .invx{top:-10px;right:-6px}
+/* a phone held sideways: the card stands at the right of the board instead of over it */
+@media (orientation:landscape) and (max-height:520px){
+  #panel.bagwood:has(>.invcard){display:grid;grid-template-columns:minmax(0,1fr) minmax(250px,40%);column-gap:12px;align-content:start;align-items:start}
+  #panel.bagwood:has(>.invcard)>*:not(.invcard):not(.x):not(.sheetgrip):not(.invback){grid-column:1;width:auto!important;max-width:none!important;justify-self:stretch!important;margin-left:0!important;margin-right:0!important;text-align:left}
+  #panel.bagwood>.invcard{grid-column:2;grid-row:1/span 6;position:sticky;top:50px;bottom:auto;margin:44px 0 0;max-height:calc(100dvh - 70px);overflow-y:auto}
+  #panel.bagwood>.invcard .invx{top:6px;right:6px}}

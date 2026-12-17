@@ -7,10 +7,11 @@ module.exports = async t => {
     const r = await g.ev(() => { for (const id of ['blue', 'pelt', 'hopper_sig']) giveItem(id, 2); P.inv.push({ id: 'rod', uid: uid++, s: [null] });
       const names = () => [...panel.querySelectorAll('.row .nm, .stile.bag')].map(n => (n.title || n.textContent).replace(/×.*/, '').trim());
       openPanel('items'); const tab = k => { panel.querySelector(`[data-act="invtab"][data-arg="${k}"]`).click(); return names(); };
-      const use = tab('use'), equip = tab('equip'), sig = tab('sigil'), etc = tab('etc'); const imgs = panel.querySelectorAll('img.ico').length; closePanel();
+      // (v2.3.478) the bag's side list has each kind of gear in place of one Equip tab
+      const use = tab('use'), equip = (panel.querySelector('[data-act="invgear"][data-arg="weapon"]').click(), names()), sig = tab('sigil'), etc = tab('etc'); const imgs = panel.querySelectorAll('img.ico').length; closePanel();
       return { use, equip, sig, etc, imgs, remembered: localStorage.getItem('embervale.invTab') }; });
     t.ok(r.use.includes('Blue Tonic') && !r.use.includes('Lupe Pelt') && !r.use.includes('Starfire Rod'), 'the Use tab holds potions and scrolls only');
-    t.ok(r.equip.includes('Starfire Rod') && !r.equip.includes('Blue Tonic'), 'the Equip tab holds gear');
+    t.ok(r.equip.includes('Starfire Rod') && !r.equip.includes('Blue Tonic'), 'the Weapon entry holds gear');
     t.ok(r.sig.length === 1 && /Sigil/.test(r.sig[0]) && !r.sig.includes('Lupe Pelt'), 'sigils have their own tab');
     t.ok(r.etc.includes('Lupe Pelt') && !r.etc.some(n => /Sigil/.test(n)), 'the Etc tab holds monster loot only');
     t.ok(r.imgs >= 1 && r.remembered === 'etc', 'items show pictures, and the last tab is remembered');

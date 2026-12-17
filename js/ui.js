@@ -87,7 +87,7 @@ const PANELS={},PANEL_ACTS={},PANEL_CLOSE={};
 PANEL_ACTS.openach=()=>openPanel('ach');
 PANEL_ACTS.shopcat=k=>{shopCat=k;refreshPanel();};
 let invGear=(()=>{try{return localStorage.getItem('embervale.invGear')||'all';}catch(e){return 'all';}})();
-PANEL_ACTS.invgear=k=>{invGear=k;INVC.e=null;try{localStorage.setItem('embervale.invGear',k);}catch(e){}sfx('click');refreshPanel();};
+PANEL_ACTS.invgear=k=>{invGear=k;invTab='equip';try{localStorage.setItem('embervale.invTab','equip');}catch(e){}INVC.e=null;try{localStorage.setItem('embervale.invGear',k);}catch(e){}sfx('click');refreshPanel();};
 let shopJobOpen=false; // (v2.3.475) the Job list under Weapon in the shop's side list: tap Weapon to open it, again to fold it
 PANEL_ACTS.shopgear=k=>{if(panelKind==='shop'){const was=shopCat==='equip'&&shopGear===k;shopCat='equip';shopJobOpen=k==='weapon'&&(was?!shopJobOpen:true);}shopGear=k;try{localStorage.setItem('embervale.shopGear',k);}catch(e){}sfx('click');refreshPanel();};
 /* (v2.3.461) the bag's open item card */
@@ -152,10 +152,20 @@ function refreshPanel(){
     // (v2.3.295, user request) no Equipment list here any more: the Equip window has it
   }
   else if(panelKind==='items'){
-    h+=`<h2>Items</h2><div class="sub">${typeof LANG!=='undefined'&&LANG==='th'?`${fmt(P.gold)} โกลด์ · แตะไอเทมเพื่อดู ใช้ สวมใส่ หรือใส่ซิกิล`:`${fmt(P.gold)} gold · tap an item to see it, use, equip or socket it`}</div><div class="tbtns" style="justify-content:flex-start;margin:0 0 6px"><button class="btn small" data-act="vendsetup">Open a shop</button></div>`;
+    /* (v2.3.478, user request: like the new shop) the bag is one framed board too: the gold and weight on top, the kinds
+       of things down the left side (Use, each kind of gear, Sigils, Etc) and the tiles beside them; a tapped item's card
+       sits at the foot of the window (css: #panel.bagwood) */
+    h+=`<h2>Items</h2><div class="ibar"><button class="btn small" data-act="vendsetup">Open a shop</button><span class="shopstat"><span class="gold">${fmt(P.gold)} gold</span>${typeof shopWeightHtml==='function'?shopWeightHtml():''}</span></div>`;
     const cat=e=>itemCat(e.id);
     const cnt={use:0,equip:0,sigil:0,etc:0};for(const e of P.inv)cnt[cat(e)]++;
-    h+=`<div class="tabs itabs" role="tablist">`+[['use','Use'],['equip','Equip'],['sigil','Sigils'],['etc','Etc']].map(([k,l])=>`<button class="btn small ${invTab===k?'on':''}" role="tab" aria-selected="${invTab===k}" data-act="invtab" data-arg="${k}">${l} <span class="muted">${cnt[k]}</span></button>`).join('')+`</div>`;
+    const bagKinds=GEAR_TABS.filter(([k])=>P.inv.some(e=>cat(e)==='equip'&&ITEMS[e.id].type===k));
+    if(invTab==='equip'&&!bagKinds.length)invTab='use';
+    if(invTab==='equip'&&!bagKinds.some(([k])=>k===invGear))invGear=bagKinds[0][0];
+    let side='';
+    for(const [k,l] of [['use','Use'],['equip',''],['sigil','Sigils'],['etc','Etc']]){
+      if(k!=='equip'){side+=`<button class="btn small ${invTab===k?'on':''}" role="tab" aria-selected="${invTab===k}" data-act="invtab" data-arg="${k}">${l} <span class="muted">${cnt[k]}</span></button>`;continue;}
+      for(const [g,gl] of bagKinds){const on=invTab==='equip'&&invGear===g;side+=`<button class="btn small ${on?'on':''}" role="tab" aria-selected="${on}" data-act="invgear" data-arg="${g}">${gl}</button>`;}}
+    h+=`<div class="sboard"><div class="tabs itabs sside" role="tablist" aria-orientation="vertical">${side}</div><div class="sgrid">`;
     if(!P.inv.length)h+=`<p class="muted">Your bag is empty.</p>`;
     else if(!cnt[invTab])h+=`<p class="muted">${{use:'No potions or scrolls. Ilsa sells them at the General Store.',equip:'No spare gear. What you wear is in the Equip window.',sigil:'No sigils yet. Every monster has a small chance to drop its sigil; socket it into gear with a free slot.',etc:'No monster loot yet.'}[invTab]}</p>`;
     // (v2.3.461, user request: "it looks very messy") the bag shows tiles: picture, how many, +refine, and a green ▲ / red ▼ when it
@@ -179,10 +189,9 @@ function refreshPanel(){
         h+=`<h4 class="sgk sgk-${k}">${KN[k]?KN[k][th?1:0]:(th?'อื่น ๆ':'Other')} <i>${list.reduce((a,[e])=>a+(e.n||1),0)}</i></h4><div class="glist">`;for(const [e,i] of list)rowOf(e,i);h+='</div>';}}
     /* v2.0.30 (user request) the Equip tab is grouped by gear type (Weapon, Armour, Head ...) with chips to show one type,
        like the shop; the choice is kept apart from the shop's */
-    else if(invTab==='equip'){const list=P.inv.map((e,i)=>[e,i]).filter(([e])=>cat(e)==='equip'),row=([e,i])=>{const keep=h;h='';rowOf(e,i);const r=h;h=keep;return r;};
-      const shopKeep=shopGear;shopGear=invGear;let g='';try{g=gearTabsHtml(list,([e])=>ITEMS[e.id].type,row,null);}finally{invGear=shopGear;shopGear=shopKeep;}
-      h+=g.replace(/data-act="shopgear"/g,'data-act="invgear"');}
+    else if(invTab==='equip'){h+='<div class="glist">';P.inv.forEach((e,i)=>{if(cat(e)==='equip'&&ITEMS[e.id].type===invGear)rowOf(e,i);});h+='</div>';}
     else{let g='';P.inv.forEach((e,i)=>{if(cat(e)===invTab){const keep=h;h='';rowOf(e,i);g+=h;h=keep;}});if(g)h+=`<div class="glist">${g}</div>`;}
+    h+='</div></div>'; // .sgrid, .sboard
     {const ci=INVC.e?P.inv.indexOf(INVC.e):-1;if(ci>=0&&cat(INVC.e)===invTab)h+=cardOf(INVC.e,ci);else INVC.e=null;}
   }
   else if(panelKind==='skills'){
@@ -338,7 +347,7 @@ function refreshPanel(){
   }
   if(PANELS[panelKind])h+=PANELS[panelKind]();
   if(typeof panelHtmlCut==="function")try{h=panelHtmlCut(h);}catch(e){}
-  panel.classList.toggle("shopwood",panelKind==="shop"); // (v2.3.458) the shop in wood and parchment (css: #panel.shopwood)
+  panel.classList.toggle("shopwood",panelKind==="shop"||panelKind==="items");panel.classList.toggle("bagwood",panelKind==="items"); // (v2.3.458) the shop in wood and parchment (css: #panel.shopwood)
   panel.classList.add("wood"); // (v2.3.460, user request) and every other window too (css: #panel.wood)
   panel.innerHTML=h;if(typeof panelHtmlDone==="function")try{panelHtmlDone();}catch(e){} // (v2.3.29) long lists are cut before anything measures them (js/panelfold.js)
   if(panelKind==='equip')drawEquipDoll();

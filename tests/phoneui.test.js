@@ -27,7 +27,7 @@ module.exports = async t => {
       enterZone('town'); { const n = Z.npcs.find(x => x.role === 'shop'); P.x = n.x; P.y = n.y + 40; } await sleep(700); P.lv = Math.max(P.lv, 6); /* (v2.3.374) coming from the Woods you arrive at its gate, away from the houses: stand by the shop; heroes up to level 5 always see daylight in town (js/firstlook.js) */ const gh = gameHour; gameHour = () => 23; out.night = nightLights().length; gameHour = () => 12; out.day = nightLights().length; gameHour = gh;
       return out; });
     t.ok(r.frame, 'an uncommon item gets a coloured frame');
-    t.ok(r.tabs === 4, 'the four bag tabs have icons');
+    t.ok(r.tabs === 3, 'the bag tabs (Use, Sigils, Etc) have icons'); // (v2.3.478) gear kinds took Equip's place
     t.ok(r.grip && r.swiped, 'windows have a grab handle and a swipe down closes them');
     t.ok(r.thumb && r.colAboveLog, 'upright, the quick buttons stand in a column on the left above the chat');
     t.ok(r.bars, 'HP and SP bars run along the top edge');
