@@ -38,7 +38,7 @@ module.exports = async t => {
   try {
     await wait(1200);
     const r = await g.ev(async (JOBS) => { const w = ms => new Promise(r => setTimeout(r, ms)); achCheck = () => {}; audioInit(); AU.sfx = true; const out = {};
-      let chime = 0, snd = 0; const _t = tone, _n = noise; tone = function (o) { snd++; if (o.f === 392 && o.type === 'triangle' && !o.t) chime++; return _t.apply(this, arguments); }; noise = function () { snd++; return _n.apply(this, arguments); };
+      let chime = 0, snd = 0; const _t = tone, _n = noise; const C = AU.ctx, _co = C && C.createOscillator, _cb = C && C.createBufferSource; if (C) { C.createOscillator = function () { snd++; return _co.apply(this, arguments); }; C.createBufferSource = function () { snd++; return _cb.apply(this, arguments); }; } tone = function (o) { snd++; if (o.f === 392 && o.type === 'triangle' && !o.t) chime++; return _t.apply(this, arguments); }; noise = function () { snd++; return _n.apply(this, arguments); };
       const M = mobs.find(x => !x.dead); const kinds = new Set(); const _ba = basicAttack; basicAttack = () => {}; // the hero's own swings would add their sparks to what a skill shows
       for (const [cls, skills] of JOBS) { P.cls = cls; P.lv = 99;
         for (const id in skills) { for (const k of skills[id][0]) kinds.add(k);
@@ -48,7 +48,7 @@ module.exports = async t => {
           const old = new Set(fx); chime = 0; snd = 0; lastSfx.skill = -9; P.cd = {}; P.casting = null; if (typeof CHI !== 'undefined') { CHI.n = CHI_MAX; CHI.t = now; } useSkill(id); if (typeof AIM !== 'undefined' && AIM && AIM.id === id) aimCast({ x: m.x, y: m.y });
           { const t0 = performance.now(); const seen = new Set(); while (!skills[id][0].every(k => seen.has(k)) && performance.now() - t0 < 1500) { for (const f of fx) if (!old.has(f)) seen.add(f.k); await w(20); }
           await w(40); for (const f of fx) if (!old.has(f)) seen.add(f.k); out[cls + '.' + id] = { kinds: [...seen], chime, snd }; } await w(1300); } }
-      tone = _t; noise = _n; basicAttack = _ba;
+      tone = _t; noise = _n; basicAttack = _ba; if (C) { C.createOscillator = _co; C.createBufferSource = _cb; }
       out.errs = []; for (const lite of [false, true]) { window.LITE = lite; for (const k of kinds) for (const a of [0, .1, .3, .5, .7, .9, 1]) {
         try { ctx.save(); FXK[k]({ x: 0, y: 0, x0: -40, y0: 10, h: 14, r: 80, w: 20, dir: -1, ang: .7, seed: 4 }, a); } catch (e) { out.errs.push(k + ': ' + e.message); } finally { ctx.restore(); } } }
       window.LITE = false; return out; }, JOBS);
