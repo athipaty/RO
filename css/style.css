@@ -2407,3 +2407,13 @@ body.touchui #panel[data-kind="library"] .cxcard .cxmob.cxleft>img:first-child{w
 #panel .stile .nf.lv{background:#5a4a3a;font-size:9.5px}
 #panel .stile.nofit.sel{box-shadow:inset 0 0 0 2px #ffe9a0,0 0 0 2px #ffb820,0 0 12px rgba(255,190,60,.5)}
 #panel .stile .nf.lv{white-space:nowrap;border-radius:7px}
+/* (v2.3.477, user request) the Sell all bar at the top of every Sell tab */
+#panel.shopwood .sellbar{display:flex;align-items:center;gap:8px;margin:0 0 8px;padding:7px 8px 7px 12px;border-radius:10px;background:linear-gradient(#4a2e16,#36210f);border:1px solid rgba(232,190,110,.45);box-shadow:inset 0 1px 0 rgba(255,230,170,.12)}
+#panel.shopwood .sellbar .grow{display:flex;flex-direction:column;min-width:0;color:#f6e2b4;font-weight:700;font-size:13px;line-height:1.25}
+#panel.shopwood .sellbar .grow small{font-size:10.5px;font-weight:600;color:#cdb68a!important}
+#panel.shopwood .sellbar .gold{flex:none;color:#ffd76a;font-weight:800;white-space:nowrap}
+#panel.shopwood .sellbar .btn{flex:none;min-height:34px;padding:4px 14px!important;background:linear-gradient(#ffd86a,#e8a42a)!important;border:1px solid #8a5a1a!important;color:#3a2008!important;font-weight:800;border-radius:8px!important;box-shadow:0 2px 0 #6a3a0a}
+#panel.shopwood .sellbar .btn:disabled{filter:grayscale(1);opacity:.55}
+#panel.shopwood .sellbar .grow .gold{display:inline-flex;align-items:center;gap:5px;font-size:16px}
+#panel.shopwood .sellbar .grow .gold .coin{width:14px;height:14px}
+#panel.shopwood .sellbar .coin{display:inline-block;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff0a0,#e8b030 60%,#a07010);flex:none}

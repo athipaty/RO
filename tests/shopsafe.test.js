@@ -38,6 +38,16 @@ module.exports = async t => {
     t.ok(r.plainNoAsk && r.refAsk && r.refKept && r.refBack, 'plain gear sells in one tap; refined gear asks, and Sell goes through');
     t.ok(r.buyAsk && r.bought, 'a buy that takes a big part of your gold asks first');
     t.ok(r.off && r.noAsk && r.row, 'the Settings switch turns the questions off');
+    // (v2.3.477) every Sell tab has Sell all: it asks, sells what the tab shows, and keeps valuable gear
+    const c = await g.ev(() => { const box = () => document.getElementById('sellAsk'); SETS.askSell = true; P.inv = []; P.gold = 0;
+      for (const id of ['sword', 'club']) giveItem(id, 1); P.inv.push({ id: 'sword', uid: 4711, r: 4 }); giveItem('shell', 3);
+      openPanel('shop'); shopTab = 'sell'; refreshPanel(); PANEL_ACTS.shopgear('weapon');
+      const bar = !!panel.querySelector('.sellbar [data-act="sellcat"]'); PANEL_ACTS.sellcat();
+      const asked = !!box() && !box().hidden; box().querySelector('[data-k="yes"]').click();
+      const left = P.inv.map(e => e.id + (e.r ? '+' + e.r : '')); PANEL_ACTS.shopcat('use'); const useBar = !panel.querySelector('[data-act="sellcat"]') || !!panel.querySelector('.sellbar');
+      closePanel(); return { bar, asked, left, gold: P.gold, useBar }; });
+    t.ok(c.bar && c.asked && c.left.includes('sword+4') && !c.left.includes('club') && !c.left.includes('sword') && c.left.includes('shell') && c.gold > 0,
+      'every Sell tab has Sell all: it asks, sells the plain weapons, keeps the refined one and leaves other tabs alone ' + JSON.stringify(c));
     t.ok(g.page.errors.length === 0, 'no script errors' + g.page.errors.map(e => ': ' + e).join(''));
   } finally { await g.close(); }
 };

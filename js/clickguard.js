@@ -12,7 +12,7 @@ const CG_MS=600;
 // (v2.3.146, user request: it still sold a second item on a phone) a slower double tap, with the list redrawing in
 // between, could take longer than 0.6 s. Buttons that make an item go away (sell, sell all, drop, bin) now hold that spot
 // for 1.3 s, and the button that slid into it is shown greyed out with a small timer bar until it is ready.
-const CG_LOSE=new Set(['sell','sellt','sellall','sellstack','dropinv','qdrop','tsdel','tsdelall']);
+const CG_LOSE=new Set(['sell','sellt','sellall','sellcat','sellstack','dropinv','qdrop','tsdel','tsdelall']);
 const CG_LOSE_MS=1300;
 // (v2.3.209) buttons that only pick something to look at (a square on the world map) never slide into a spot by
 // themselves: quick taps on two squares must both count

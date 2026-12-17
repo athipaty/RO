@@ -297,7 +297,11 @@ function refreshPanel(){
       if(shopCat==='equip'){const list=shopGear==='weapon'?weapons:gearIds.filter(id=>ITEMS[id].type===shopGear);h+=`<div class="glist">${list.map(buyRow).join('')}</div>`;}
       else h+=`<div class="glist">${ids.filter(id=>itemCat(id)===shopCat).map(buyRow).join('')}</div>`;}
     else{const etc=P.inv.filter(e=>ITEMS[e.id].type==='etc'&&!ITEMS[e.id].keep);const tot=etc.reduce((a,e)=>a+sellValue(e.id)*e.n,0);
-      if(shopCat==='etc')h+=`<div class="row"><div class="grow">Sell all monster loot</div><span class="gold">${fmt(tot)}</span><button class="btn small" data-act="sellall" ${tot?'':'disabled'}>Sell all</button></div>`;
+      /* (v2.3.477, user request) every Sell tab has a Sell all bar: Etc sells the monster loot (as before); the others sell
+         what the tab shows, minus anything kept and, for gear, the valuable pieces (js/shopsafe.js sbCatList) */
+      if(shopCat==='etc')h+=`<div class="row sellbar"><div class="grow"><span class="gold"><i class="coin"></i>${fmt(tot)}</span><small>Monster loot</small></div><button class="btn small" data-act="sellall" ${tot?'':'disabled'}>Sell all</button></div>`;
+      else if(typeof sbCatList==='function'){const l=sbCatList(),t=l.reduce((a,e)=>a+sbEach(e)*(e.n||1),0),kept=shopCat==='equip'&&P.inv.some(e=>ITEMS[e.id].type===shopGear&&sbValuable(e));
+        if(l.length||kept)h+=`<div class="row sellbar"><div class="grow"><span class="gold"><i class="coin"></i>${fmt(t)}</span>${kept?'<small>Valuable gear stays</small>':''}</div><button class="btn small" data-act="sellcat" ${l.length?'':'disabled'}>Sell all</button></div>`;}
       if(!P.inv.length)h+=`<p class="muted">Nothing to sell.</p>`;
       // (v2.3.461, user request) the Sell tab shows your things as tiles too: picture, how many, gold each; a tap opens the item's card to sell
       const mine=P.inv.map((e,i)=>[e,i]).filter(([e])=>itemCat(e.id)===shopCat);
