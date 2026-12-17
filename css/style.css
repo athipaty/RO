@@ -2281,3 +2281,78 @@ body.touchui #panel[data-kind="library"] .cxcard .cxmob.cxleft>img:first-child{w
 .stile .slp{position:absolute;bottom:24px;right:5px;display:flex;gap:2px;padding:2px;border-radius:5px;background:rgba(40,22,6,.78);box-shadow:0 0 0 1px #f6e2b4}
 .stile .slp i{width:10px;height:10px;border-radius:2px;border:1.5px solid #f6e2b4;box-sizing:border-box}
 .stile .slp i.on{background:#ffcf4a;border-color:#ffe9a0}
+
+/* ================= (v2.3.474, user request) the shop as one framed board =================
+   Buy / Sell are folder tabs sitting on the board with the gold purse on the right; the kinds of goods run down the
+   board's left side; the goods fill the rest; a tapped item's card docks along the bottom (js/qty.js, .dock). */
+#panel.shopwood .stabs{display:flex;align-items:flex-end;gap:4px;margin:4px 0 0;padding:0 6px;flex-wrap:nowrap;position:relative;z-index:1}
+#panel.shopwood .stabs>.btn{min-width:84px;padding:7px 18px 8px!important;border-radius:10px 10px 0 0!important;margin-bottom:-3px;font-weight:800;letter-spacing:.02em;
+  background:linear-gradient(#5e3e22,#43291a)!important;border:2px solid #9a7040!important;border-bottom:0!important;color:#e8d2a4!important;box-shadow:none!important}
+#panel.shopwood .stabs>.btn.on{background:linear-gradient(#fff3d0,#f0dba8)!important;border-color:#c8963e!important;color:#3a2008!important;padding-bottom:11px!important;
+  box-shadow:inset 0 1px 0 #fffaf0,0 -2px 8px rgba(255,200,90,.25)!important}
+#panel.shopwood .stabs .shopstat{margin-bottom:6px;display:flex;flex-direction:column;align-items:flex-end;gap:2px}
+#panel.shopwood .stabs .shopstat .gold{font-size:15px;padding:2px 12px 2px 4px}
+#panel.shopwood .sboard{position:relative;display:grid;grid-template-columns:minmax(0,1fr);gap:8px;padding:8px;border-radius:12px;
+  background:linear-gradient(170deg,#4e3220,#3a2414 60%,#2e1c10);border:3px solid #2a1708;
+  box-shadow:inset 0 0 0 2px #c8963e,inset 0 0 0 4px #5a3818,inset 0 0 24px rgba(0,0,0,.45),0 3px 10px rgba(0,0,0,.35)}
+#panel.shopwood .sboard:has(>.sside){grid-template-columns:auto minmax(0,1fr)}
+#panel.shopwood .sgrid{min-width:0}
+#panel.shopwood .sgrid>.glist:first-child,#panel.shopwood .sgrid>.ftabs:first-child{margin-top:0}
+/* the kinds of goods, down the left side */
+#panel.shopwood .sside{display:flex;flex-direction:column;gap:4px;margin:0;padding:6px 4px;align-self:start;min-width:0;width:118px;overflow:visible;
+  background:linear-gradient(#3a2414,#2c1a0e);border-radius:9px;box-shadow:inset 0 0 0 1px rgba(232,190,110,.25)}
+#panel.shopwood .sside>.btn{display:flex;align-items:center;justify-content:flex-start;gap:6px;width:100%;min-height:40px;padding:6px 8px!important;text-align:left;white-space:nowrap;
+  background:transparent!important;border:0!important;border-bottom:1px solid rgba(232,190,110,.16)!important;border-radius:6px!important;color:#f0dcb0!important;box-shadow:none!important;font-weight:700}
+#panel.shopwood .sside>.btn:last-child{border-bottom:0!important}
+#panel.shopwood .sside>.btn .muted{margin-left:auto;font-size:11px;opacity:.75}
+#panel.shopwood .sside>.btn.on{background:linear-gradient(90deg,#fff3d0,#f0d49a 80%,rgba(240,212,154,.85))!important;color:#3a2008!important;
+  clip-path:polygon(0 0,calc(100% - 9px) 0,100% 50%,calc(100% - 9px) 100%,0 100%);padding-right:14px!important;box-shadow:none!important}
+#panel.shopwood .sside>.btn.on .muted{color:#6a4418!important}
+/* a narrow phone: the side list is slimmer, the picture over the name */
+@media (max-width:520px){
+  #panel.shopwood .sside{width:66px;padding:4px 3px}
+  #panel.shopwood .sside>.btn{flex-direction:column;justify-content:center;gap:2px;min-height:54px;padding:6px 2px!important;text-align:center;font-size:12px;white-space:normal;line-height:1.1}
+  #panel.shopwood .sside>.btn .muted{margin:0;font-size:10px}
+  #panel.shopwood .sside>.btn.on{clip-path:none;padding-right:2px!important;box-shadow:0 0 0 2px #ffd060!important}
+  #panel.shopwood .stabs>.btn{min-width:68px;padding:7px 12px 8px!important}
+  #panel.shopwood .sboard .glist:has(>.stile){grid-template-columns:repeat(auto-fill,minmax(62px,1fr));gap:6px}}
+/* the tiles: the price on a band at the foot, the chosen one lit in gold */
+#panel.shopwood .stile{padding:7px 3px 0;overflow:hidden}
+#panel.shopwood .stile .sp{align-self:stretch;justify-content:center;margin:0 -3px;padding:2px 2px 3px;background:linear-gradient(rgba(150,100,40,.12),rgba(150,100,40,.28));border-top:1px solid rgba(138,90,42,.45)}
+#panel.shopwood .stile.sel{border-color:#ffd060;box-shadow:inset 0 0 0 2px #ffe9a0,0 0 0 2px #ffb820,0 0 16px rgba(255,190,60,.65),0 2px 0 #2a1708}
+/* the item's card, docked along the bottom of the shop */
+#qtyPick.wood.dock{top:auto;transform:none;max-width:none;z-index:60;padding:10px 12px 12px;border-radius:12px;
+  grid-template-columns:minmax(0,1fr) minmax(132px,auto);grid-template-areas:"head qty" "desc total" "warn btns";column-gap:12px;row-gap:4px;align-items:start;
+  animation:sdockIn .16s ease-out}
+@keyframes sdockIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+#qtyPick.wood.dock .qhead{grid-area:head}
+#qtyPick.wood.dock .qhead img{width:56px;height:56px;padding:4px;border:2px solid #8a5a2a!important;border-radius:10px;background:radial-gradient(#fff6dc,#e0c690)!important;box-shadow:inset 0 0 0 2px #fff2d0!important}
+#qtyPick.wood.dock .qhead .ds:empty{display:none}
+#qtyPick.wood.dock .qdesc{grid-area:desc;margin:2px 0 0;padding:6px 0 0;border-bottom:0;max-height:5.8em;overflow-y:auto;font-size:12.5px}
+#qtyPick.wood.dock .qwarn{grid-area:warn;margin:2px 0 0}
+#qtyPick.wood.dock .qrow{grid-area:qty;grid-template-columns:34px minmax(44px,1fr) 34px;gap:5px;align-self:end}
+#qtyPick.wood.dock .qrow .btn{min-height:34px;padding:0!important}
+#qtyPick.wood.dock input[type=number]{height:34px;font-size:16px}
+#qtyPick.wood.dock input[type=range],#qtyPick.wood.dock .qchips{display:none}
+#qtyPick.wood.dock .qtotal{grid-area:total;text-align:right;align-self:center}
+#qtyPick.wood.dock .tbtns{grid-area:btns;justify-content:stretch}
+#qtyPick.wood.dock .tbtns .btn[data-q=ok]{flex:1;min-height:42px;font-size:16px;letter-spacing:.03em}
+#qtyPick.wood.dock .tbtns .btn[data-q=cancel]{position:absolute;top:-12px;right:-8px;width:30px;height:30px;min-height:0;padding:0!important;border-radius:50%;font-size:0;
+  background:radial-gradient(circle at 35% 30%,#7a5230,#3a2210 70%)!important;border:2px solid #c8963e!important;box-shadow:0 2px 6px rgba(0,0,0,.45)}
+#qtyPick.wood.dock .tbtns .btn[data-q=cancel]::after{content:"×";font-size:19px;line-height:26px;color:#ffe9b0;font-weight:700}
+#qtyPick.wood.dock{box-sizing:border-box}
+#qtyPick.wood.dock .qhead .ds{display:none}
+#panel.shopwood .stabs>.btn{order:0!important}
+#panel.shopwood .stabs>.shopstat{order:9!important;margin-left:auto!important}
+/* the gear kinds over the goods: one row that slides sideways */
+#panel.shopwood .sgrid>.ftabs{flex-wrap:nowrap;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;padding:9px 2px 4px;margin:-4px 0 4px}
+#panel.shopwood .sgrid>.ftabs::-webkit-scrollbar{display:none}
+#panel.shopwood .sgrid>.ftabs>.cxchip{flex:none}
+#qtyPick.wood.dock input[type=number]{-moz-appearance:textfield;appearance:textfield}
+#qtyPick.wood.dock input[type=number]::-webkit-inner-spin-button,#qtyPick.wood.dock input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+/* short, wide screens (a phone held sideways): the details stand at the board's right side */
+#qtyPick.wood.dock.side{grid-template-columns:minmax(0,1fr);grid-template-areas:"head" "desc" "warn" "qty" "total" "btns";overflow-y:auto;align-content:start}
+#qtyPick.wood.dock.side .qhead img{width:44px;height:44px}
+#qtyPick.wood.dock.side .qdesc{max-height:4.4em}
+#qtyPick.wood.dock.side .qtotal{text-align:left}
+#qtyPick.wood.dock.side .tbtns .btn[data-q=cancel]{top:4px;right:4px}

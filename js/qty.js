@@ -5,10 +5,27 @@
    Single pieces of gear still move with one tap, and "Sell all" stays one tap. Player trades and player shops already
    have their own number boxes (js/trade.js). */
 const QTY={el:null,cb:null};
+// which shop tile was tapped (lit while its card is docked in the shop)
+document.addEventListener('click',ev=>{const t=ev.target.closest&&ev.target.closest('#panel .stile');if(t)QTY.tile=t;},true);
 // the kind of thing it is, for the shop's item card: Weapon (Sword), Headgear, Consumable...
 function qtyKind(it){const T={weapon:'Weapon',armor:'Armor',accessory:'Accessory',head:'Headgear',face:'Face',mouth:'Mouth',shoes:'Shoes',use:'Consumable',etc:'Material',card:'Sigil'};
   return T[it.type]||'';}
-function qtyClose(){if(QTY.el)QTY.el.hidden=true;QTY.cb=null;}
+function qtyClose(){if(QTY.el){QTY.el.hidden=true;QTY.el.classList.remove('dock','side');}QTY.cb=null;qtyUndock();}
+/* (v2.3.474, user request) in the shop the item's card docks along the bottom of the shop board instead of floating
+   in the middle: picture, name and kind, what it does, how many, the total and Buy, and the tapped tile stays lit.
+   Scrolling or tapping another tile keeps it open (another tile shows that item); anything else closes it. */
+function qtyDockable(o){return !!(o&&o.card)&&typeof panelKind!=='undefined'&&panelKind==='shop'&&typeof panel!=='undefined'&&!panel.hidden;}
+function qtyUndock(){if(typeof panel==='undefined')return;panel.style.paddingBottom=panel.style.paddingRight='';panel.querySelectorAll('.stile.sel').forEach(t=>t.classList.remove('sel'));document.body.classList.remove('sdock');}
+function qtyDock(el){const m=6,side=innerHeight<520&&innerWidth>innerHeight;el.classList.add('dock');el.classList.toggle('side',side);document.body.classList.add('sdock');
+  // (v2.3.474) pad the board first: the panel is centred, so it grows both ways; then read where it really sits
+  let r=panel.getBoundingClientRect();
+  const pl=panel.classList.contains('pftwo')&&panel.querySelector('.pfl');
+  if(side&&pl){const q=pl.getBoundingClientRect(),w=Math.max(200,q.width);el.style.width=w+'px';el.style.left=q.left+'px';el.style.top=(r.top+m)+'px';el.style.bottom='auto';el.style.maxHeight=Math.max(120,r.height-2*m)+'px';}
+  else if(side){const w=Math.min(330,Math.round(r.width*.42));el.style.width=w+'px';panel.style.paddingRight=(w+12)+'px';r=panel.getBoundingClientRect();
+    el.style.left=(r.right-w-m)+'px';el.style.top=(r.top+m)+'px';el.style.bottom='auto';el.style.maxHeight=Math.max(120,r.height-2*m)+'px';}
+  else{el.style.width=Math.max(0,r.width-2*m)+'px';el.style.top='auto';panel.style.paddingBottom=(el.offsetHeight+16)+'px';r=panel.getBoundingClientRect();
+    el.style.left=(r.left+m)+'px';el.style.bottom=Math.max(0,innerHeight-r.bottom+m)+'px';}
+  const t=QTY.tile;panel.querySelectorAll('.stile.sel').forEach(x=>x.classList.remove('sel'));if(t&&panel.contains(t)){t.classList.add('sel');}}
 // o: {id, max, def, verb, unit (gold each, optional), gain (true: you receive the gold)}
 function qtyAsk(o,cb){const max=Math.max(1,Math.floor(o.max));if(max<=1&&!o.card){cb(1);return;}
   let el=QTY.el;
@@ -19,7 +36,7 @@ function qtyAsk(o,cb){const max=Math.max(1,Math.floor(o.max));if(max<=1&&!o.card
       n=k==='-'?n-1:k==='+'?n+1:k==='half'?Math.max(1,Math.floor(mx/2)):k==='all'?mx:k[0]==='a'?n+(+k.slice(1)):+k;qtySet(n);}); // v1.45.4 +10 / +100 add to the number each press
     el.addEventListener('input',ev=>{if(ev.target.matches('input'))qtySet(+ev.target.value||1,ev.target);});
     el.addEventListener('keydown',ev=>{if(ev.key==='Enter'){ev.preventDefault();el.querySelector('[data-q="ok"]').click();}if(ev.key==='Escape'){ev.preventDefault();ev.stopPropagation();qtyClose();}});
-    document.addEventListener('pointerdown',ev=>{if(QTY.el&&!QTY.el.hidden&&!QTY.el.contains(ev.target))qtyClose();},true);}
+    document.addEventListener('pointerdown',ev=>{if(QTY.el&&!QTY.el.hidden&&!QTY.el.contains(ev.target)&&!(QTY.el.classList.contains('dock')&&ev.target.closest&&ev.target.closest('#panel .sgrid')&&!ev.target.closest('.cxchip,.ftabs,button:not(.stile)')))qtyClose();},true);}
   const it=ITEMS[o.id],pic=typeof itemIconURL==='function'?`<img src="${itemIconURL(o.id)}" alt="">`:'',def=Math.max(1,Math.min(max,Math.floor(o.def||1)));
   const one=!!o.card&&max<=1; // (v2.3.461) a card for one piece shows no how-many controls
   QTY.o=o;QTY.cb=cb;
@@ -29,7 +46,7 @@ function qtyAsk(o,cb){const max=Math.max(1,Math.floor(o.max));if(max<=1&&!o.card
     `<input type="range" min="1" max="${max}" value="${def}" aria-label="How many">`+
     `<div class="qchips">${max>1?'<button class="btn small ghost" data-q="1">1</button>':''}${[10,100].filter(v=>v<max).map(v=>`<button class="btn small ghost" data-q="a${v}" aria-label="Add ${v}">+${v}</button>`).join('')}${max>=4?'<button class="btn small ghost" data-q="half">Half</button>':''}<button class="btn small ghost" data-q="all">All (${max})</button></div>`)+
     `<div class="qtotal"></div><div class="tbtns"><button class="btn small ghost" data-q="cancel">Cancel</button><button class="btn small" data-q="ok"${o.block?' disabled':''}>${esc(o.verb||'OK')}</button></div>`;
-  el.hidden=false;qtySet(def);
+  el.hidden=false;el.classList.remove('dock','side');el.style.left=el.style.width=el.style.bottom=el.style.top=el.style.maxHeight='';if(qtyDockable(o))qtyDock(el);else qtyUndock();qtySet(def);
   // desktop: type a number straight away; phones: no focus, so the keyboard does not pop up over the box
   if(!document.body.classList.contains('touchui')){const inp=el.querySelector('input[type=number]');try{inp.focus({preventScroll:true});inp.select();}catch(e){}}}
 function qtySet(n,src){const el=QTY.el,o=QTY.o;if(!el||!o)return;if(o.block){const qt=el.querySelector('.qtotal');qt.classList.add('bad');qt.textContent=o.block;return;}const num=el.querySelector('input[type=number]'),rng=el.querySelector('input[type=range]'),mx=+num.max;

@@ -264,11 +264,15 @@ function refreshPanel(){
   else if(panelKind==='shop'){
     if(inCapital())h+=`<h2>Aurel Market</h2><div class="say">“Only the Royal Stock here: the city's own steel and finest tonics, made for those who have walked far. For the everyday things, Ilsa in Hearthvale has you covered.” — Tavi</div>`;
     else h+=`<h2>General Store</h2><div class="say">“Tonics, steel and sturdy cloth. And I'll buy whatever you dragged out of the wilds.” — Ilsa</div>`;
-    h+=`<div class="tabs"><button class="btn small ${shopTab==='buy'?'on':''}" data-act="tab" data-arg="buy">Buy</button><button class="btn small ${shopTab==='sell'?'on':''}" data-act="tab" data-arg="sell">Sell</button><span class="shopstat" style="margin-left:auto"><span class="gold">${fmt(P.gold)} gold</span>${shopWeightHtml()}</span></div>`;
+    h+=`<div class="tabs stabs"><button class="btn small ${shopTab==='buy'?'on':''}" data-act="tab" data-arg="buy">Buy</button><button class="btn small ${shopTab==='sell'?'on':''}" data-act="tab" data-arg="sell">Sell</button><span class="shopstat" style="margin-left:auto"><span class="gold">${fmt(P.gold)} gold</span>${shopWeightHtml()}</span></div>`;
+    /* (v2.3.474, user request) the shop is one framed board: Buy / Sell are folder tabs on top of it, the kinds of goods
+       run down its left side and the goods fill the rest (css: .sboard); a tapped item's card docks under it (js/qty.js) */
+    h+=`<div class="sboard">`;
     // type tabs under Buy / Sell: Use, Equip, Sigils, Etc (only the ones that have something)
     {const ids=shopTab==='buy'?shopStock():P.inv.map(e=>e.id);const cnt={};for(const id of ids){const c=itemCat(id);cnt[c]=(cnt[c]||0)+1;}
       const tabs=CAT_TABS.filter(([k])=>cnt[k]);if(tabs.length&&!cnt[shopCat])shopCat=tabs[0][0];
-      if(tabs.length>1)h+=`<div class="tabs itabs" role="tablist">`+tabs.map(([k,l])=>`<button class="btn small ${shopCat===k?'on':''}" role="tab" aria-selected="${shopCat===k}" data-act="shopcat" data-arg="${k}">${l} <span class="muted">${cnt[k]}</span></button>`).join('')+`</div>`;}
+      if(tabs.length>1)h+=`<div class="tabs itabs sside" role="tablist" aria-orientation="vertical">`+tabs.map(([k,l])=>`<button class="btn small ${shopCat===k?'on':''}" role="tab" aria-selected="${shopCat===k}" data-act="shopcat" data-arg="${k}">${l} <span class="muted">${cnt[k]}</span></button>`).join('')+`</div>`;}
+    h+=`<div class="sgrid">`;
     if(shopTab==='buy'){const buyRow=id=>{const it=ITEMS[id];const why=it.type==='use'?null:canEquip(it),poor=P.gold<it.price;
       // (v2.3.458, user request) the shop shows its goods as tiles: the item's picture and its price; a tap opens the item's card to buy
       return `<button class="stile${poor?' poor':''}${why?' nofit':''}" data-act="buy" data-arg="${id}" title="${esc(it.name)}" aria-label="${esc(it.name)}, ${fmt(it.price)} gold">${icon(it)}${slotPips(it.slots?Array(it.slots).fill(null):null)}<span class="sp"><i class="coin"></i>${fmt(it.price)}</span></button>`;};
@@ -285,6 +289,7 @@ function refreshPanel(){
       const sellRow=([e,i])=>{const it=ITEMS[e.id],each=typeof sellValueOf==='function'?sellValueOf(e):sellValue(e.id);return `<button class="stile sell" data-act="sellt" data-arg="${i}" title="${esc(itemName(e))}" aria-label="${esc(itemName(e))}${e.n>1?' ×'+e.n:''}, ${fmt(each)} gold">${icon(it)}${e.n>1?`<b class="cnt">${fmt(e.n)}</b>`:''}${e.r?`<b class="rf">+${e.r}</b>`:''}${slotPips(Array.isArray(e.s)?e.s:null)}<span class="sp"><i class="coin"></i>${fmt(each)}</span></button>`;};
       const mine=P.inv.map((e,i)=>[e,i]).filter(([e])=>itemCat(e.id)===shopCat);
       if(shopCat==='equip'){h+=gearTabsHtml(mine,([e])=>ITEMS[e.id].type,sellRow,null);} /* (v2.3.9, user request) selling needs no Job filter: every piece you carry shows */else if(mine.length)h+=`<div class="glist">${mine.map(sellRow).join('')}</div>`;}
+    h+=`</div></div>`; // .sgrid, .sboard
   }
   else if(panelKind==='job'){
     h+=`<h2>Guild Hall</h2>`;
