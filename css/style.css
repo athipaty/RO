@@ -2404,9 +2404,10 @@ body.touchui #panel[data-kind="library"] .cxcard .cxmob.cxleft>img:first-child{w
 #panel .stile.nofit .sp{color:#6a6258;background:linear-gradient(rgba(60,50,40,.08),rgba(60,50,40,.2))}
 #panel .stile .nf{position:absolute;top:3px;left:3px;min-width:18px;height:18px;padding:0 4px;box-sizing:border-box;border-radius:9px;display:flex;align-items:center;justify-content:center;
   background:#b8321e;color:#fff;font:800 11px/1 Inter,var(--ui);box-shadow:0 0 0 1.5px #fff3dc,0 1px 2px rgba(0,0,0,.35);z-index:2}
-#panel .stile .nf.lv{background:#5a4a3a;font-size:9.5px}
+/* the level a piece needs: a pill sized to its text (an older .nf rule fixed it at 15px and cut the number) */
+#panel .stile .nf.lv{width:auto!important;right:auto!important;height:19px;padding:0 6px 0 5px;border-radius:10px;white-space:nowrap;background:linear-gradient(#7a3416,#4e1e08);color:#fff3d6;font:800 11.5px/19px Inter,var(--ui);letter-spacing:.01em;box-shadow:0 0 0 1.5px #fff3dc,0 1px 3px rgba(0,0,0,.45)}
+#panel .stile .nf.lv small{font-size:9px;font-weight:700;opacity:.85;margin-right:2px}
 #panel .stile.nofit.sel{box-shadow:inset 0 0 0 2px #ffe9a0,0 0 0 2px #ffb820,0 0 12px rgba(255,190,60,.5)}
-#panel .stile .nf.lv{white-space:nowrap;border-radius:7px}
 /* (v2.3.477, user request) the Sell all bar at the top of every Sell tab */
 #panel.shopwood .sellbar{display:flex;align-items:center;gap:8px;margin:0 0 8px;padding:7px 8px 7px 12px;border-radius:10px;background:linear-gradient(#4a2e16,#36210f);border:1px solid rgba(232,190,110,.45);box-shadow:inset 0 1px 0 rgba(255,230,170,.12)}
 #panel.shopwood .sellbar .grow{display:flex;flex-direction:column;min-width:0;color:#f6e2b4;font-weight:700;font-size:13px;line-height:1.25}
@@ -2435,3 +2436,4 @@ body.touchui #panel[data-kind="library"] .cxcard .cxmob.cxleft>img:first-child{w
   #panel.bagwood:has(>.invcard)>*:not(.invcard):not(.x):not(.sheetgrip):not(.invback){grid-column:1;width:auto!important;max-width:none!important;justify-self:stretch!important;margin-left:0!important;margin-right:0!important;text-align:left}
   #panel.bagwood>.invcard{grid-column:2;grid-row:1/span 6;position:sticky;top:50px;bottom:auto;margin:44px 0 0;max-height:calc(100dvh - 70px);overflow-y:auto}
   #panel.bagwood>.invcard .invx{top:6px;right:6px}}
+#panel .stile .nf{right:auto}
