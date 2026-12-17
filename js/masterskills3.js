@@ -47,7 +47,7 @@ SKILLS.eventhorizon={name:'Event Horizon',max:10,col:'#9a4ae0',g:'✹',sp:l=>55+
     texts.push({x:P.x,y:P.y-64,txt:ms3Th()?'ขอบฟ้าเหตุการณ์!':'EVENT HORIZON!',col:'#e0a8ff',size:20,t0:now,dur:1});
     aoe(x,y,150,m=>{if(!zoneHost()&&!(m.d&&m.d.boss)){m.x+=(x-m.x)*.45;m.y+=(y-m.y)*.45;}dealMag(m,ehMult(l),'shadow');if(!m.dead)slowMob(m,4);});}};
 
-if(typeof CAST!=='undefined')Object.assign(CAST,{ruinbreaker:.5,eventhorizon:1.4});
+if(typeof CAST!=='undefined')Object.assign(CAST,{eventhorizon:1.4}); // (v2.3.492, owner request) Ruinbreaker is instant: the Warden family never casts
 if(typeof SKILL_REQ!=='undefined')Object.assign(SKILL_REQ,{aegisnova:{titanslam:3},ruinbreaker:{cataclysm:3},eventhorizon:{voidrift:3}});
 if(typeof SKILL_ELEM!=='undefined')Object.assign(SKILL_ELEM,{aegisnova:'holy',eventhorizon:'shadow'});
 ms3Add('aegislord','aegisnova');ms3Add('warbringer','ruinbreaker');ms3Add('voidcaller','eventhorizon');
