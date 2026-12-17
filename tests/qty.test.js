@@ -24,7 +24,7 @@ module.exports = async t => {
       // store 4 of the 7 sap, then take 2 back
       openPanel('storage'); await sleep(50); btn('store', P.inv.findIndex(e => e.id === 'sap')).click(); pick(4); await sleep(500);
       const st = P.storage.find(e => e.id === 'sap'); out.stored = st && st.n === 4 && invFind('sap').n === 3;
-      refreshPanel(); btn('take', P.storage.indexOf(st)).click(); pick(2); await sleep(500);
+      PANEL_ACTS.stoside('store'); btn('take', P.storage.indexOf(st)).click(); pick(2); await sleep(500); // (v2.3.480) storage has its own tab
       const st2 = P.storage.find(e => e.id === 'sap'); out.taken = st2 && st2.n === 2 && invFind('sap').n === 5;
       closePanel();
       // pushcart: Keep one twice and Take one, with no how-many box; Keep all / Take all move the whole stack

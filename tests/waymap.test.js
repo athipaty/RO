@@ -40,8 +40,8 @@ module.exports = async t => {
       // (v2.3.9) selling: no Job row, every piece shows
       P.inv.push({ id: 'oakwand' in ITEMS ? 'oakwand' : Object.keys(ITEMS).find(k => ITEMS[k].type === 'weapon') }); gearJob = 'warden'; shopTab = 'sell'; shopCat = 'equip'; openPanel('shop'); out.sellNoJob = !panel.querySelector('.gjrow') && panel.querySelectorAll('.row, .stile').length > 0; gearJob = 'all'; closePanel(); shopTab = 'buy';
       // storage tabs
-      P.storage = [{ id: Object.keys(ITEMS).find(id => ITEMS[id].type === 'use'), n: 2 }]; openPanel('storage'); PANEL_ACTS.stotab('equip');
-      out.sto = !!panel.querySelector('.stotabs') && ![...panel.querySelectorAll('[data-act="take"]')].length && /Nothing of this kind/.test(panel.textContent);
+      P.storage = [{ id: Object.keys(ITEMS).find(id => ITEMS[id].type === 'use'), n: 2 }]; openPanel('storage'); PANEL_ACTS.stoside('store'); PANEL_ACTS.stotab('equip');
+      out.sto = !!panel.querySelector('.sside [data-act="stotab"]') && ![...panel.querySelectorAll('[data-act="take"]')].length && /Nothing of this kind/.test(panel.textContent);
       PANEL_ACTS.stotab('use'); out.sto = out.sto && panel.querySelectorAll('[data-act="take"]').length === 1; PANEL_ACTS.stotab('all'); closePanel();
       // (v1.55.0) the Waystone Shard shows the same map; Go takes you there and uses the shard
       enterZone('town'); P.visited = ['town', 'meadow', 'woods', 'deep1']; giveItem('waystone', 2); openPanel('waystone');
@@ -60,7 +60,7 @@ module.exports = async t => {
     t.ok(r.store, 'the General Store: picking Weapon shows every weapon, with no Job list (the job choice still carries to the forge)');
     t.ok(r.sellNoJob, 'selling equipment shows no Job filter: every piece you carry is listed');
     t.ok(r.forge, 'the Forge uses the same Job choice');
-    t.ok(r.sto, 'storage has Use / Equip / Sigils / Etc tabs');
+    t.ok(r.sto, 'storage has Use / gear / Sigils / Etc in its side list');
     t.ok(r.shardMap && r.shardGo, 'the Waystone Shard shows the same map (dungeon floors under it), and Go takes you there');
     // sideways phone: the map and the details side by side, the whole map on screen
     await g.page.setViewport({ width: 844, height: 390, isMobile: true, hasTouch: true }); await wait(1500);

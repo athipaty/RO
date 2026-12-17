@@ -45,13 +45,16 @@ PANEL_ACTS.sellt=i=>{const e=P.inv[+i];if(!e)return;const it=ITEMS[e.id],each=sb
   const warn=sbValuable(e)?(sbTh()?'ของมีค่า: ขายแล้วซื้อคืนไม่ได้':'Valuable: once sold it is gone'):'';
   const max=e.n!==undefined?Math.max(1,e.n):1;
   qtyAsk({id:e.id,name:itemName(e),max,def:max,verb:sbT('Sell'),unit:each,gain:true,card:{kind:typeof qtyKind==='function'?qtyKind(it):'',desc,warn}},n=>{const k=P.inv.indexOf(e);if(k>=0)PANEL_ACTS.sell(k,n);});};
-const sbLoot=()=>P.inv.filter(e=>ITEMS[e.id].type==='etc'&&!ITEMS[e.id].keep);
+// (v2.3.480, user request) the smith's refining ores stay out of Sell all (one at a time they still sell)
+const SB_KEEP_ORE=new Set(['emberore','glintstone']);
+const sbLootOk=e=>ITEMS[e.id].type==='etc'&&!ITEMS[e.id].keep&&!SB_KEEP_ORE.has(e.id);
+const sbLoot=()=>P.inv.filter(sbLootOk);
 PANEL_ACTS.sellall=()=>{const list=sbLoot();if(!list.length)return;const tot=list.reduce((a,e)=>a+sellValue(e.id)*e.n,0);
-  const go=()=>{let g=0;P.inv=P.inv.filter(e=>{if(ITEMS[e.id].type==='etc'&&!ITEMS[e.id].keep){g+=sellValue(e.id)*e.n;return false;}return true;});
+  const go=()=>{let g=0;P.inv=P.inv.filter(e=>{if(sbLootOk(e)){g+=sellValue(e.id)*e.n;return false;}return true;});
     P.gold+=g;sfx('coin');addLog(sbTh()?`ขายของจากมอนสเตอร์ได้ ${fmt(g)} gold`:`Sold your loot for ${fmt(g)} gold.`,'l-loot');qtyDone();};
   if(!sbAsk()){go();return;}
   const lines=list.slice().sort((a,b)=>sellValue(b.id)*b.n-sellValue(a.id)*a.n).map(e=>sbLine(e,e.n,sellValue(e.id)*e.n));
-  sbConfirm({title:sbTh()?`ขายของจากมอนสเตอร์ ${list.length} อย่าง?`:`Sell ${list.length} kind${list.length===1?'':'s'} of monster loot?`,lines,total:tot,gain:true,yes:sbT('Sell all')},go);};
+  sbConfirm({title:sbTh()?`ขายของจากมอนสเตอร์ ${list.length} อย่าง?`:`Sell ${list.length} kind${list.length===1?'':'s'} of monster loot?`,lines,total:tot,gain:true,yes:sbT('Sell all'),note:P.inv.some(e=>SB_KEEP_ORE.has(e.id))?(sbTh()?'แร่สำหรับตีบวก (Ember Ore, Glintstone) ไม่ถูกขาย':'Refining ore (Ember Ore, Glintstone) is kept.'):''},go);};
 
 /* (v2.3.477, user request) Sell all on every Sell tab: what the tab shows, minus kept items and valuable gear */
 function sbCatList(){const gear=shopCat==='equip';return P.inv.filter(e=>itemCat(e.id)===shopCat&&(!gear||ITEMS[e.id].type===shopGear)&&!ITEMS[e.id].keep&&!(gear&&sbValuable(e)));}
@@ -95,4 +98,4 @@ PANEL_ACTS.setasksell=()=>{SETS.askSell=!sbAsk();saveSets();sfx('click');refresh
 #sellAsk .sab{display:flex;gap:8px}#sellAsk .sab .btn{flex:1;min-height:42px}#sellAsk .sab .btn.primary{background:linear-gradient(#ffe08a,#e0a83a);color:#2a1a05}`;document.head.appendChild(st);}
 
 if(typeof TH!=='undefined')Object.assign(TH,{'You get':'คุณได้','You pay':'คุณจ่าย','Shop':'ร้านค้า','Ask before selling':'ถามก่อนขาย',
-  'Monster loot':'ของจากมอนสเตอร์','Valuable gear stays':'ของมีค่าไม่ถูกขาย','Sell all, valuable gear and big buys ask first':'ขายทั้งหมด ของสวมใส่มีค่า และการซื้อราคาสูงจะถามก่อน'});
+  'Monster loot':'ของจากมอนสเตอร์','Monster loot · refining ore stays':'ของจากมอนสเตอร์ · แร่ตีบวกไม่ถูกขาย','Valuable gear stays':'ของมีค่าไม่ถูกขาย','Sell all, valuable gear and big buys ask first':'ขายทั้งหมด ของสวมใส่มีค่า และการซื้อราคาสูงจะถามก่อน'});

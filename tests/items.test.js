@@ -47,7 +47,7 @@ module.exports = async t => {
     t.ok(stor.stored, 'Store moves a stack from the bag into storage');
     await g.page.reload(); await wait(600);
     await g.ev(() => document.getElementById('contBtn').click()); await wait(500);
-    const back = await g.ev(n0 => { const kept = P.storage.some(e => e.id === 'red' && e.n === n0); openPanel('storage');
+    const back = await g.ev(n0 => { const kept = P.storage.some(e => e.id === 'red' && e.n === n0); openPanel('storage'); PANEL_ACTS.stoside('store');
       panel.querySelector('[data-act="take"][data-arg="0"]').click(); { const q = document.querySelector('#qtyPick:not([hidden]) [data-q="ok"]'); if (q) q.click(); } return { kept, taken: (invFind('red') || {}).n === n0 && !P.storage.some(e => e.id === 'red') }; }, stor.n0);
     t.ok(back.kept, 'storage is kept after reloading the game');
     t.ok(back.taken, 'Take moves it back into the bag');

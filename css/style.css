@@ -2437,3 +2437,17 @@ body.touchui #panel[data-kind="library"] .cxcard .cxmob.cxleft>img:first-child{w
   #panel.bagwood>.invcard{grid-column:2;grid-row:1/span 6;position:sticky;top:50px;bottom:auto;margin:44px 0 0;max-height:calc(100dvh - 70px);overflow-y:auto}
   #panel.bagwood>.invcard .invx{top:6px;right:6px}}
 #panel .stile .nf{right:auto}
+/* (v2.3.480, user request) storage like the new shop */
+#panel.stowood .stocap{font-size:14px}
+#panel.stowood .stocap::before{display:none}
+#panel.stowood .stoshared{margin:2px 2px 8px;font-size:12px}
+#panel.stowood .stobar .grow{flex-direction:row;align-items:baseline;gap:6px;flex-wrap:wrap}
+#panel.stowood .stobar .grow small{font-size:11.5px}
+#panel.stowood .stogrid h4,#panel.stowood .stogrid h3{margin:8px 0 6px;color:#f0dcb0}
+#panel.stowood .stabs>.btn .muted{font-size:11px;opacity:.75;margin-left:2px}
+#panel.stowood .stogrid{display:block!important}
+#panel.stowood .shopstat .stocap::before{display:none!important}
+#panel.stowood .shopstat .stocap{padding:2px 12px!important}
+#panel.pftwo.stowood .pfl .stabs>.btn{flex:1 1 0;white-space:nowrap;min-width:0;padding-left:6px!important;padding-right:6px!important}
+#panel.pftwo.stowood .pfl .stabs>.btn .muted{display:none}
+#panel.pftwo.stowood .pfr .stobar{margin-right:46px}

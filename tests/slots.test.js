@@ -31,7 +31,7 @@ module.exports = async t => {
     await start(1, 'Second');
     const s2 = await g.ev(() => ({ name: P.name, lv: P.lv, st: P.storage.map(e => e.id).join() }));
     t.ok(s2.name === 'Second' && s2.lv === 1 && /red/.test(s2.st) && /club/.test(s2.st), `a new character in slot 2 sees the shared storage (${s2.st})`);
-    await g.ev(() => { openPanel('storage'); const i = P.storage.findIndex(e => e.uid === 9999); document.querySelector(`[data-act="take"][data-arg="${i}"]`).click(); });
+    await g.ev(() => { openPanel('storage'); PANEL_ACTS.stoside('store'); const i = P.storage.findIndex(e => e.uid === 9999); document.querySelector(`[data-act="take"][data-arg="${i}"]`).click(); });
     await wait(200);
     t.ok(await g.ev(() => P.inv.some(e => e.uid === 9999) && !P.storage.some(e => e.uid === 9999)), 'the second character takes the item out');
     await toTitle();

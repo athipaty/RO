@@ -16,7 +16,7 @@ const TAB_ICON={
   shoes:'<path d="M4 8v9h16v-2c0-2-2-3-5-3.5L12 8z"/><path d="M4 17v2h16v-2"/>',
   all:'<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/>'};
 function tabIcons(){if(!panel||panel.hidden)return;
-  for(const b of panel.querySelectorAll('[data-act="invtab"],[data-act="shopcat"],[data-act="shopgear"],[data-act="invgear"],[data-act="forgetype"]')){
+  for(const b of panel.querySelectorAll('[data-act="invtab"],[data-act="shopcat"],[data-act="shopgear"],[data-act="invgear"],[data-act="forgetype"],[data-act="stotab"],[data-act="stogear"]')){
     if(b.querySelector('svg.tabi'))continue;const k=b.dataset.arg,p=TAB_ICON[k];if(!p)continue;
     b.insertAdjacentHTML('afterbegin',`<svg class="tabi" viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`);}}
 {const _rpT=refreshPanel;refreshPanel=function(){const r=_rpT.apply(this,arguments);try{tabIcons();}catch(e){}return r;};}

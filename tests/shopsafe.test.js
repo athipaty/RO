@@ -48,6 +48,10 @@ module.exports = async t => {
       closePanel(); return { bar, asked, left, gold: P.gold, useBar }; });
     t.ok(c.bar && c.asked && c.left.includes('sword+4') && !c.left.includes('club') && !c.left.includes('sword') && c.left.includes('shell') && c.gold > 0,
       'every Sell tab has Sell all: it asks, sells the plain weapons, keeps the refined one and leaves other tabs alone ' + JSON.stringify(c));
+    // (v2.3.480) Etc's Sell all keeps the smith's refining ores
+    const ore = await g.ev(() => { SETS.askSell = false; P.inv = []; giveItem('emberore', 3); giveItem('glintstone', 2); giveItem('shell', 4); PANEL_ACTS.sellall(); SETS.askSell = true;
+      return P.inv.map(e => e.id + 'x' + e.n).join(); });
+    t.ok(ore === 'emberorex3,glintstonex2', "Etc's Sell all keeps Ember Ore and Glintstone (" + ore + ')');
     t.ok(g.page.errors.length === 0, 'no script errors' + g.page.errors.map(e => ': ' + e).join(''));
   } finally { await g.close(); }
 };

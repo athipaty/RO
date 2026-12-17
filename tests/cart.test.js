@@ -39,14 +39,14 @@ module.exports = async t => {
     const sgrp = await g.ev(() => { const pick = (ty, k) => Object.keys(ITEMS).find(id => ITEMS[id].type === ty && (!k || ITEMS[id].kind === k)), keep = P.storage;
       P.storage = [{ id: pick('weapon'), uid: 5101, s: [] }, { id: pick('armor'), uid: 5102, s: [] }, { id: pick('weapon'), uid: 5103, s: [] }, { id: pick('sigil', 'armor'), n: 1 }, { id: pick('sigil', 'weapon'), n: 3 }];
       const heads = () => [...panel.querySelectorAll('h4.cartgk')].map(x => x.textContent.trim());
-      openPanel('storage'); PANEL_ACTS.stotab('equip'); const eq = heads(); const take = panel.querySelectorAll('[data-act="take"]').length;
+      openPanel('storage'); PANEL_ACTS.stoside('store'); PANEL_ACTS.stotab('equip'); const eq = heads(); const take = panel.querySelectorAll('[data-act="take"]').length;
       PANEL_ACTS.stotab('sigil'); const sg = heads(); PANEL_ACTS.stotab('all'); const all = heads().length; P.storage = keep; closePanel(); return { eq, sg, take, all }; });
     const sall = await g.ev(() => { const keep = P.storage, inv = P.inv; P.storage = []; P.inv = [{ id: 'red', n: 4 }, { id: 'pelt', n: 2 }, { id: 'club', uid: 5201, s: [] }];
       openPanel('storage'); PANEL_ACTS.stotab('etc'); panel.querySelector('[data-act="storeall"]').click(); const etc = P.inv.map(e => e.id).join() === 'red,club' && P.storage.some(e => e.id === 'pelt' && e.n === 2);
       PANEL_ACTS.stotab('all'); panel.querySelector('[data-act="storeall"]').click(); const all = P.inv.length === 0 && P.storage.length === 3 && !panel.querySelector('[data-act="storeall"]');
       P.storage = keep; P.inv = inv; closePanel(); return { etc, all }; });
     const tall = await g.ev(() => { const keep = P.storage, inv = P.inv; P.inv = [{ id: 'red', n: 1 }]; P.storage = [{ id: 'red', n: 4 }, { id: 'pelt', n: 2 }, { id: 'club', uid: 5301, s: [] }];
-      openPanel('storage'); PANEL_ACTS.stotab('use'); panel.querySelector('[data-act="takeall"]').click(); const use = invFind('red').n === 5 && P.storage.length === 2;
+      openPanel('storage'); PANEL_ACTS.stoside('store'); PANEL_ACTS.stotab('use'); panel.querySelector('[data-act="takeall"]').click(); const use = invFind('red').n === 5 && P.storage.length === 2;
       PANEL_ACTS.stotab('all'); panel.querySelector('[data-act="takeall"]').click(); const all = P.storage.length === 0 && P.inv.length === 3 && !panel.querySelector('[data-act="takeall"]');
       P.storage = keep; P.inv = inv; closePanel(); return { use, all }; });
     t.ok(tall.use && tall.all, 'Take all brings everything under the chosen tab back to the bag, adding to stacks ' + JSON.stringify(tall));

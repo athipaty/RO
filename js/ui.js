@@ -229,19 +229,30 @@ function refreshPanel(){
   }
   else if(panelKind==='storage'){
     h+=`<h2>Wenna the Keeper</h2><div class="say">"Leave it with me, love. It'll be right here when you come back."</div>`;
-    h+=`<div class="sub">Storage ${P.storage.length}/${STORAGE_MAX} · Weight ${fmt(carryWeight())}/${fmt(maxWeight())}</div>`;
-    if(CS.shared)h+=`<p class="muted">${CS.busy||CS.oldSt?'Saving…':'Shared by all your characters.'}</p>`;
-    const show=typeof stoShow==='function'?stoShow:()=>true;if(typeof stoTabsHtml==='function')h+=stoTabsHtml(); // (v1.54.0) Use · Equip · Sigils · Etc
-    // (v2.0.38, user request) wide screens (phones sideways): your bag on the left, storage on the right, like the pushcart
-    h+=`<div class="ds stohint">${typeof LANG!=='undefined'&&LANG==='th'?'แตะไอเทมในกระเป๋าเพื่อฝาก แตะไอเทมในคลังเพื่อเอาออก':'Tap an item in your bag to store it, or in storage to take it.'}</div>`;
-    h+=`<div class="cartcols stocols"><div class="cartcol"><h3>Your bag</h3>`;if(P.inv.some(show))h+=`<div class="tbtns cartall"><button class="btn small" data-act="storeall" ${CS.busy||CS.oldSt?'disabled':''}>Store all</button></div>`;if(!P.inv.length)h+=`<p class="muted">Empty.</p>`;else if(!P.inv.some(show))h+=`<p class="muted">Nothing of this kind here.</p>`;
+    /* (v2.3.480, user request: like the new shop) Your bag / In storage are folder tabs over one framed board; the kinds
+       run down its left side (All, Use, each kind of gear, Sigils, Etc); Store all / Take all sit on a bar over the tiles */
+    const stTh=typeof LANG!=='undefined'&&LANG==='th',side=STO.side==='store'?'store':'bag',busy=CS.busy||CS.oldSt;
+    h+=`<div class="tabs stabs"><button class="btn small ${side==='bag'?'on':''}" data-act="stoside" data-arg="bag">Your bag <span class="muted">${P.inv.length}</span></button><button class="btn small ${side==='store'?'on':''}" data-act="stoside" data-arg="store">In storage <span class="muted">${P.storage.length}</span></button>`+
+      `<span class="shopstat"><span class="gold stocap">${stTh?'คลัง':'Storage'} ${P.storage.length}/${STORAGE_MAX}</span>${typeof shopWeightHtml==='function'?shopWeightHtml():''}</span></div>`;
+    if(CS.shared)h+=`<p class="muted stoshared">${busy?'Saving…':'Shared by all your characters.'}</p>`;
+    const show=typeof stoShow==='function'?stoShow:()=>true,arr=side==='bag'?P.inv:P.storage,act=side==='bag'?'store':'take',lbl=side==='bag'?'Store':'Take';
+    const both=[...P.inv,...P.storage],cnt={all:both.length,use:0,equip:0,sigil:0,etc:0};for(const e of both){const c=itemCat(e.id);if(c in cnt)cnt[c]++;}
+    const kinds=GEAR_TABS.filter(([k])=>both.some(e=>itemCat(e.id)==='equip'&&ITEMS[e.id].type===k));
+    if(stoTab==='equip'&&STO.gear!=='all'&&!kinds.some(([k])=>k===STO.gear))STO.gear='all';
+    let sideH='';
+    for(const [k,l] of [['all','All'],['use','Use'],['equip',''],['sigil','Sigils'],['etc','Etc']]){
+      if(k!=='equip'){sideH+=`<button class="btn small ${stoTab===k?'on':''}" role="tab" aria-selected="${stoTab===k}" data-act="stotab" data-arg="${k}">${l} <span class="muted">${cnt[k]}</span></button>`;continue;}
+      for(const [g,gl] of kinds){const on=stoTab==='equip'&&STO.gear===g;sideH+=`<button class="btn small ${on?'on':''}" role="tab" aria-selected="${on}" data-act="stogear" data-arg="${g}">${gl}</button>`;}}
+    h+=`<div class="sboard"><div class="tabs itabs sside" role="tablist" aria-orientation="vertical">${sideH}</div><div class="sgrid">`;
+    const list=arr.map((e,i)=>[e,i]).filter(([e])=>show(e));
+    if(list.length)h+=`<div class="row sellbar stobar"><div class="grow"><span class="gold">${fmt(list.reduce((a,[e])=>a+(e.n||1),0))}</span><small>${side==='bag'?(stTh?'ชิ้น · แตะเพื่อฝาก':'items · tap one to store it'):(stTh?'ชิ้น · แตะเพื่อเอาออก':'items · tap one to take it')}</small></div>`+
+      `<button class="btn small" data-act="${side==='bag'?'storeall':'takeall'}" ${busy?'disabled':''}>${side==='bag'?'Store all':'Take all'}</button></div>`;
+    else h+=`<p class="muted">${!arr.length?(side==='bag'?'Empty.':'Nothing stored yet.'):'Nothing of this kind here.'}</p>`;
     // (v2.3.465, user request: make it fit) tiles: tap one in your bag to store it, one in storage to take it (a stack asks how many)
-    const stoRow=(act,l)=>([e,i])=>`<button class="stile bag" data-act="${act}" data-arg="${i}" title="${esc(l+': '+itemName(e))}" aria-label="${esc(l+': '+itemName(e))}">${icon(ITEMS[e.id])}${e.n!==undefined&&e.n>1?`<b class="cnt">${fmt(e.n)}</b>`:''}${e.r?`<b class="rf">+${e.r}</b>`:''}<span class="tn" style="color:${paperCol(e.id)}">${esc(tileName(e))}</span></button>`;
-    // (v2.0.37, user request) Equip tab grouped by gear type, Sigils tab by the gear the sigil goes into (like the bag and cart)
-    const stoList=(arr,act,l)=>{const list=arr.map((e,i)=>[e,i]).filter(([e])=>show(e)),tab=typeof stoTab!=='undefined'?stoTab:'all';return typeof cartGroups==='function'&&(tab==='equip'||tab==='sigil')?cartGroups(list,stoRow(act,l),tab):list.map(stoRow(act,l)).join('');};
-    h+=`<div class="stogrid">`+stoList(P.inv,'store','Store')+`</div>`;
-    h+=`</div><div class="cartcol"><h3>In storage</h3>`;if(P.storage.some(show))h+=`<div class="tbtns cartall"><button class="btn small" data-act="takeall" ${CS.busy||CS.oldSt?'disabled':''}>Take all</button></div>`;if(!P.storage.length)h+=`<p class="muted">Nothing stored yet.</p>`;else if(!P.storage.some(show))h+=`<p class="muted">Nothing of this kind here.</p>`;
-    h+=`<div class="stogrid">`+stoList(P.storage,'take','Take')+`</div>`;h+=`</div></div>`;
+    const stoRow=([e,i])=>`<button class="stile bag" data-act="${act}" data-arg="${i}" title="${esc(lbl+': '+itemName(e))}" aria-label="${esc(lbl+': '+itemName(e))}">${icon(ITEMS[e.id])}${e.n!==undefined&&e.n>1?`<b class="cnt">${fmt(e.n)}</b>`:''}${e.r?`<b class="rf">+${e.r}</b>`:''}<span class="tn" style="color:${paperCol(e.id)}">${esc(tileName(e))}</span></button>`;
+    // (v2.0.37) gear grouped by type, sigils by the gear they go into (like the bag and cart)
+    if(list.length)h+=`<div class="stogrid">`+(typeof cartGroups==='function'&&((stoTab==='equip'&&STO.gear==='all')||stoTab==='sigil')?cartGroups(list,stoRow,stoTab):`<div class="glist">${list.map(stoRow).join('')}</div>`)+`</div>`;
+    h+=`</div></div>`; // .sgrid, .sboard
   }
   else if(panelKind==='equip'){S=computeStats();
     const slotBox=s=>{const e=P.eq[s];return `<div class="eqslot" data-slot="${s}">${e?icon(ITEMS[e.id]):'<span class="ico" style="background:#2a3240"></span>'}<div class="grow"><div class="eqk">${SLOT_NAME[s]||s}</div>`+
@@ -305,10 +316,10 @@ function refreshPanel(){
     if(buying){
       if(shopCat==='equip'){const list=shopGear==='weapon'?weapons:gearIds.filter(id=>ITEMS[id].type===shopGear);h+=`<div class="glist">${list.map(buyRow).join('')}</div>`;}
       else h+=`<div class="glist">${ids.filter(id=>itemCat(id)===shopCat).map(buyRow).join('')}</div>`;}
-    else{const etc=P.inv.filter(e=>ITEMS[e.id].type==='etc'&&!ITEMS[e.id].keep);const tot=etc.reduce((a,e)=>a+sellValue(e.id)*e.n,0);
+    else{const etc=P.inv.filter(e=>typeof sbLootOk==='function'?sbLootOk(e):ITEMS[e.id].type==='etc'&&!ITEMS[e.id].keep);const tot=etc.reduce((a,e)=>a+sellValue(e.id)*e.n,0);
       /* (v2.3.477, user request) every Sell tab has a Sell all bar: Etc sells the monster loot (as before); the others sell
          what the tab shows, minus anything kept and, for gear, the valuable pieces (js/shopsafe.js sbCatList) */
-      if(shopCat==='etc')h+=`<div class="row sellbar"><div class="grow"><span class="gold"><i class="coin"></i>${fmt(tot)}</span><small>Monster loot</small></div><button class="btn small" data-act="sellall" ${tot?'':'disabled'}>Sell all</button></div>`;
+      if(shopCat==='etc')h+=`<div class="row sellbar"><div class="grow"><span class="gold"><i class="coin"></i>${fmt(tot)}</span><small>${P.inv.some(e=>e.id==='emberore'||e.id==='glintstone')?'Monster loot · refining ore stays':'Monster loot'}</small></div><button class="btn small" data-act="sellall" ${tot?'':'disabled'}>Sell all</button></div>`;
       else if(typeof sbCatList==='function'){const l=sbCatList(),t=l.reduce((a,e)=>a+sbEach(e)*(e.n||1),0),kept=shopCat==='equip'&&P.inv.some(e=>ITEMS[e.id].type===shopGear&&sbValuable(e));
         if(l.length||kept)h+=`<div class="row sellbar"><div class="grow"><span class="gold"><i class="coin"></i>${fmt(t)}</span>${kept?'<small>Valuable gear stays</small>':''}</div><button class="btn small" data-act="sellcat" ${l.length?'':'disabled'}>Sell all</button></div>`;}
       if(!P.inv.length)h+=`<p class="muted">Nothing to sell.</p>`;
@@ -347,7 +358,7 @@ function refreshPanel(){
   }
   if(PANELS[panelKind])h+=PANELS[panelKind]();
   if(typeof panelHtmlCut==="function")try{h=panelHtmlCut(h);}catch(e){}
-  panel.classList.toggle("shopwood",panelKind==="shop"||panelKind==="items");panel.classList.toggle("bagwood",panelKind==="items"); // (v2.3.458) the shop in wood and parchment (css: #panel.shopwood)
+  panel.classList.toggle("shopwood",panelKind==="shop"||panelKind==="items"||panelKind==="storage");panel.classList.toggle("stowood",panelKind==="storage");panel.classList.toggle("bagwood",panelKind==="items"); // (v2.3.458) the shop in wood and parchment (css: #panel.shopwood)
   panel.classList.add("wood"); // (v2.3.460, user request) and every other window too (css: #panel.wood)
   panel.innerHTML=h;if(typeof panelHtmlDone==="function")try{panelHtmlDone();}catch(e){} // (v2.3.29) long lists are cut before anything measures them (js/panelfold.js)
   if(panelKind==='equip')drawEquipDoll();
