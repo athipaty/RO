@@ -145,8 +145,7 @@ function getZone(id){
       zone.npcs.push({...b.npc,x:nx,y:ny});}
     // the fountain stands where the roads cross (drawn by capbldg.js; a building so it blocks and sorts right)
     {const f={x:18,y:13,w:4,h:4,name:'',roof:'#cfc6b4',kind:'fountain'};fill(f.x,f.y,f.x+f.w-1,f.y+f.h-1,5);zone.buildings.push(f);}
-    // training dummies in the yard (drawn by js/hearthvale2.js)
-    for(const [x,y] of [[25,9],[27,10],[37,9]])zone.buildings.push({x,y,w:1,h:1,name:'',roof:'#8a6a3a',kind:'tdummy'}),set(x,y,5);
+    // (v2.3.481, user request: they blocked the way) no training dummies in the yard any more
     zone.portals.push({x:(W-1.5)*TILE,y:15*TILE,to:'meadow',side:'east'});
     zone.portals.push({x:1.5*TILE,y:15*TILE,to:'capital',side:'west'});
     // the west side, toward the capital, is walled like Aurelmark, with gate towers either side of the road
