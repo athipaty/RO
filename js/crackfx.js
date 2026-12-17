@@ -7,7 +7,7 @@
    inside, flickering. Only the look: what a skill hits and for how much is not touched.
    All original artwork, drawn in code. */
 // one crack along screen points: w wide at the start, to a point at the end; frac = how much of it has opened
-function crkPath(pts,w,al,glow,frac){if(pts.length<2||al<=0)return;frac=frac==null?1:Math.max(0,Math.min(1,frac));
+function crkPath(pts,w,al,glow,frac,gk){gk=gk==null?1:gk;if(pts.length<2||al<=0)return;frac=frac==null?1:Math.max(0,Math.min(1,frac));
   const n=pts.length-1,end=frac*n,P=[];for(let i=0;i<=n&&i<=end+1;i++){if(i<=end)P.push(pts[i]);else{const t=end-(i-1),a=pts[i-1],b=pts[i];P.push([a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t]);}}
   if(P.length<2)return;const m=P.length-1,L=[],R=[];
   for(let i=0;i<=m;i++){const a=P[Math.max(0,i-1)],b=P[Math.min(m,i+1)],dx=b[0]-a[0],dy=b[1]-a[1],l=Math.hypot(dx,dy)||1,nx=-dy/l,ny=dx/l*.6,ww=w*Math.pow(1-i/m*.94,1.15)*(i%2?.82:1)/2;
@@ -16,9 +16,9 @@ function crkPath(pts,w,al,glow,frac){if(pts.length<2||al<=0)return;frac=frac==nu
   // the lit lip of broken ground just below the crack, then the dark gap
   shape(0,1.2);ctx.fillStyle=rgba('#f4e2c0',.3*al);ctx.fill();
   shape(0,0);ctx.fillStyle=rgba('#1c0f07',.88*al);ctx.fill();
-  if(glow){const op=ctx.globalCompositeOperation;ctx.globalCompositeOperation='lighter';ctx.strokeStyle=rgba(glow,al*.85);ctx.lineCap='round';ctx.lineJoin='round';
+  if(glow){const op=ctx.globalCompositeOperation;ctx.globalCompositeOperation='lighter';ctx.strokeStyle=rgba(glow,al*.85*gk);ctx.lineCap='round';ctx.lineJoin='round';
     for(let i=0;i<m;i++){ctx.lineWidth=Math.max(.5,w*.36*(1-i/m));ctx.beginPath();ctx.moveTo(P[i][0],P[i][1]);ctx.lineTo(P[i+1][0],P[i+1][1]);ctx.stroke();}
-    if(!window.LITE){ctx.strokeStyle=rgba(glow,al*.18);for(let i=0;i<m;i++){ctx.lineWidth=w*1.6*(1-i/m)+1;ctx.beginPath();ctx.moveTo(P[i][0],P[i][1]);ctx.lineTo(P[i+1][0],P[i+1][1]);ctx.stroke();}}
+    if(!window.LITE){ctx.strokeStyle=rgba(glow,al*.18*gk);for(let i=0;i<m;i++){ctx.lineWidth=w*1.6*(1-i/m)+1;ctx.beginPath();ctx.moveTo(P[i][0],P[i][1]);ctx.lineTo(P[i+1][0],P[i+1][1]);ctx.stroke();}}
     ctx.globalCompositeOperation=op;}}
 // a wandering crack from (x,y) heading an, len long, in steps; returns its points (squashed flat on the ground)
 function crkWalk(x,y,an,len,steps,r,sq){const pts=[[x,y]];let px=x,py=y,a=an;for(let s=0;s<steps;s++){a+=(r()-.5)*.7;const d=len/steps*(.75+r()*.5);px+=Math.cos(a)*d;py+=Math.sin(a)*d*(sq||.46);pts.push([px,py]);}return pts;}
@@ -88,3 +88,12 @@ FXK.chain=(f,a)=>{const pts=f.pts.map(p=>proj(p.x,p.y-(p.h||16))),path=[];
   // a couple of thin forks off the bolt
   for(let b=0;b<2;b++){const i=2+Math.floor(Math.random()*Math.max(1,path.length-4)),o=path[i];if(!o)continue;const fk=[o];let x=o.x,y=o.y;const an=Math.random()*6.283;for(let s=0;s<3;s++){x+=Math.cos(an)*9+(Math.random()-.5)*8;y+=Math.sin(an)*9+(Math.random()-.5)*8;fk.push({x,y});}
     fxTaper(fk,1.6,.4,rgba('#ffffff',.8*al));}};
+// (v2.3.490, owner request) ฟันหนัก (Cleave / Hew): its split along the swing is a fine tapered crack too, hot at first, then cooling
+if(FXK.hvSplit)FXK.hvSplit=(f,a)=>{const C=HVFX[f.kind]||HVFX.cleave,r=seeded(f.seed||9),L=(f.len||56),open=Math.min(1,a*5),ux=f.ux,uy=f.uy*.6,n=Math.hypot(ux,uy)||1,dx=ux/n,dy=uy/n;
+  const hot=1-Math.min(1,a*1.6),al=a<.7?1:(1-a)/.3,an=Math.atan2(dy,dx);
+  ctx.save();ctx.lineCap='round';ctx.lineJoin='round';
+  const fwd=crkWalk(f.x,f.y,an,L,6,r,1),back=crkWalk(f.x,f.y,an+Math.PI,L*.35,3,r,1);
+  crkPath(fwd,5.2,al,hot>0?C.glow:null,open,hot);crkPath(back,3.6,al,hot>0?C.glow:null,open,hot);
+  if(a>.08)for(const at of [2,4]){const p=fwd[at];crkPath(crkWalk(p[0],p[1],an+(r()<.5?-1:1)*(.6+r()*.4),L*.25,3,r),2.2,al,null,Math.min(1,(a-.08)*6));}
+  ctx.restore();};
+if(typeof sp2Fissures==='function')sp2Fissures=function(x,y,R,k,seed,al){crkStar(x,y,R,k,seed,al,'#ffd060',{n:7});};

@@ -40,7 +40,7 @@ FXK.tsStrike=(f,a)=>{const h=f.h||14,T=a*(f.dur||1.2),top=f.y-460,hit=f.y-h*.5,R
   // scorch with glowing cracks
   const sa=T<1?1:Math.max(0,(1.6-T)/.6);ctx.fillStyle=`rgba(25,20,30,${.5*sa})`;ctx.beginPath();ctx.ellipse(f.x,f.y,34,14,0,0,7);ctx.fill();
   ctx.strokeStyle=`rgba(200,180,255,${.9*sa*(.7+.3*Math.sin(now*20))})`;ctx.lineWidth=1.6;
-  for(let i=0;i<7;i++){const an=i/7*6.283+R()*.4;let x=f.x,y=f.y;ctx.beginPath();ctx.moveTo(x,y);for(let s=1;s<=3;s++){x=f.x+Math.cos(an+(R()-.5)*.5)*14*s;y=f.y+Math.sin(an+(R()-.5)*.5)*6*s;ctx.lineTo(x,y);}ctx.stroke();}
+  crkStar(f.x,f.y,44,1,(f.seed||7)+3,sa,'#c8b4ff',{n:7,noCrater:true,noPebbles:true,w:2.8}); /* (v2.3.490) tapered cracks, js/crackfx.js */
   // arcs racing out over the ground
   if(T<.8){const q=T/.8,r=seeded((f.seed||7)+Math.floor(T*25));ctx.strokeStyle=`rgba(210,200,255,${1-q})`;ctx.lineWidth=1.4;
     for(let i=0;i<fxN(8);i++){const an=r()*6.283,L=30+q*90;const p=sc2Path(f.x,f.y,f.x+Math.cos(an)*L,f.y+Math.sin(an)*L*.42,r,.3);sc2Stroke(p,1.4,`rgba(210,200,255,${1-q})`);}
@@ -74,8 +74,7 @@ FXK.tsMeteor=(f,a)=>{const D=f.dur||2.6,T=a*D,fallT=.78,R=150,r=seeded(f.seed||4
   // crater with lava cracks
   const ca=q<.7?1:(1-q)/.3;ctx.fillStyle=`rgba(25,10,5,${.7*ca})`;ctx.beginPath();ctx.ellipse(f.x,f.y,60,25,0,0,7);ctx.fill();
   ctx.strokeStyle=`rgba(255,${Math.round(180-80*q)},40,${ca})`;ctx.lineWidth=3;ctx.beginPath();ctx.ellipse(f.x,f.y,60,25,0,0,7);ctx.stroke();
-  ctx.lineWidth=2;for(let i=0;i<fxN(12);i++){const an=i*.524+r()*.3;let x=f.x+Math.cos(an)*55,y=f.y+Math.sin(an)*23;ctx.beginPath();ctx.moveTo(x,y);
-    for(let s=1;s<=3;s++){x=f.x+Math.cos(an+(r()-.5)*.4)*(55+s*28*Math.min(1,t*3));y=f.y+Math.sin(an+(r()-.5)*.4)*(23+s*12*Math.min(1,t*3));ctx.lineTo(x,y);}ctx.stroke();}
+  for(let i=0;i<fxN(12);i++){const an=i*.524+r()*.3;crkPath(crkWalk(f.x+Math.cos(an)*55,f.y+Math.sin(an)*23,an,84,4,r),4.6,ca,'#ffa040',Math.min(1,t*3));} /* (v2.3.490) tapered cracks */
   // two shockwaves
   for(const [d0,w] of [[0,7],[.15,4]]){const k=(t-d0)/.6;if(k<0||k>1)continue;const rr=40+k*210;ctx.strokeStyle=`rgba(255,200,120,${.9*(1-k)})`;ctx.lineWidth=w*(1-k)+1;ctx.beginPath();ctx.ellipse(f.x,f.y,rr,rr*.42,0,0,7);ctx.stroke();}
   // the fireball swelling, then the mushroom of smoke rising

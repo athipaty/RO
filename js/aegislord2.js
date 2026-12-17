@@ -32,7 +32,7 @@ FXK.al2Slam=(f,a)=>{const r=seeded(f.seed||743),al=a<.65?1:(1-a)/.35,R=150;
   const ends=[];ctx.lineCap='round';ctx.lineJoin='round';
   for(let i=0;i<11;i++){const an=i/11*6.283+r()*.4,L=R*(.6+r()*.5)*Math.min(1,a*5);const pts=[[f.x+Math.cos(an)*30,f.y+Math.sin(an)*13]];
     for(let s=1;s<=5;s++){const d=30+(L-30)*s/5,b=an+(r()-.5)*.45;pts.push([f.x+Math.cos(b)*d,f.y+Math.sin(b)*d*.42]);}ends.push(pts[pts.length-1]);
-    for(const [w,c] of [[5,rgba('#2a1a0a',.85*al)],[2.2,rgba('#ffd76a',al*(.6+.4*Math.sin(now*12+i)))]]){ctx.strokeStyle=c;ctx.lineWidth=w;ctx.beginPath();pts.forEach((p,j)=>j?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));ctx.stroke();}}
+    crkPath(pts,5.4,al,'#ffd76a',1,.6+.4*Math.sin(now*12+i));} /* (v2.3.490) tapered crack, js/crackfx.js */
   // light bursting up out of the crack ends
   if(a>.04&&a<.65){const q=(a-.04)/.61,h=110*Math.sin(Math.min(1,q*2)*Math.PI*.5),bl=1-q;
     for(let i=0;i<ends.length;i+=2){const [x,y]=ends[i],w=7+(i%3)*2;const g=ctx.createLinearGradient(0,y,0,y-h);g.addColorStop(0,rgba('#fff6d0',.9*bl));g.addColorStop(1,rgba('#ffd76a',0));

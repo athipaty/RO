@@ -1,0 +1,202 @@
+"use strict";
+/* ================= the last flat bosses in 3D: bugs, plants, sea beasts (v2.3.490, user request: "continue the boss") =================
+   Built from the same round parts as the robed ghosts and walking trees (js/robe3d.js): bodies turned on a wheel or
+   squashed into eggs, tubes for legs, tails and tentacles, flat petals and wings, all drawn back to front so they turn
+   as they move. The HP bar, see-through, attack timing and size are the other 3D bosses' (js/boss3d.js).
+     Scarab Queen      a jewelled blue beetle with a gold seam and horn, a little crown, glassy wings that buzz
+     Mire Matriarch    a green mantis standing tall, her folded blades raised and struck down at you
+     Dune Tyrant       a sand scorpion, pincers open, its tail curled over its back, a green-lit sting that strikes
+     Thornmother       a man-eating flower, pink petals round a snapping green head, thorny vines for arms
+     Orchidra          an orchid lady on stalk legs, a skirt of petals and a great orchid hat
+     Gloom King        a mushroom king: a pale stem with a stern face under a purple spotted cap, crown, cape and staff
+     Marsh Hag         a hunched hooded hag with a long nose, a toad on her hood and a lantern on her staff
+     Kraken Matron     a purple octopus in a pool, eight curling arms, the front two raised to slam
+     Leviathan         a sea serpent rising out of the water in coils, a coral crown, jaws that snap down
+     Reef Matriarch    a great glowing jellyfish with a coral crown and long trailing tentacles
+   All original artwork, drawn in code. */
+// an egg shape: centre, half-sizes along its length (a), across (b) and up (h)
+function r3Ell(G,cen,ax,ay,az,col,o){o=o||{};const rings=[],n=o.n||6;for(let k=0;k<=n;k++){const f=Math.PI*(1-k/n);rings.push({h:cen[2]+Math.cos(f)*az,r:Math.max(.02,Math.sin(f)),rx:ax,ry:ay,ox:cen[0],oy:cen[1]});}
+  return G.lathe(rings,{N:o.N||14,base:col,...o});}
+// a smooth bendy tube through points (a tail, a tentacle, a neck), w0 wide at the start and w1 at the end
+function r3Chain(G,pts,w0,w1,col,o){o=o||{};const {c,pt,Z}=G,n=pts.length-1,ch=o.chunk||n;
+  for(let s=0;s<n;s+=ch){const e=Math.min(n,s+ch),mid=pts[Math.floor((s+e)/2)];
+    G.add(pt(...mid).d+(o.dz||0),()=>{const P=pts.map(q=>pt(...q)),W=i=>(w0+(w1-w0)*i/n)*Z;c.save();c.globalAlpha=B3.ga*(o.alpha||1);c.lineCap='round';c.lineJoin='round';
+      for(const pass of [0,1,2])for(let i=s;i<e;i++){const a=P[i],b=P[i+1],w=W(i);c.lineWidth=pass===0?w+2.2:pass===1?w:Math.max(.6,w*.28);c.strokeStyle=pass===0?(o.olc||G.OL):pass===1?col:g3Tone(col,.3);c.beginPath();
+        if(pass===2){c.moveTo(a.x-w*.16,a.y-w*.24);c.lineTo(b.x-w*.16,b.y-w*.24);}else{c.moveTo(a.x,a.y);c.lineTo(b.x,b.y);}c.stroke();}
+      if(o.dots)for(let i=s;i<e;i+=2){const a=P[i],w=W(i);c.fillStyle=o.dots;c.beginPath();c.arc(a.x+w*.12,a.y+w*.25,Math.max(.6,w*.16),0,7);c.fill();}
+      c.restore();});}}
+// a flat shape in space (a petal, a wing, a leaf, a fin): fill and outline, shaded by which way it faces
+function r3Poly(G,pts,col,o){o=o||{};const {c,pt}=G,d=pts.reduce((s,q)=>s+pt(...q).d,0)/pts.length;
+  G.add(d+(o.dz||0),()=>{const P=pts.map(q=>pt(...q));let l=0;if(pts.length>2){const n=g3Cross(g3Sub(pts[1],pts[0]),g3Sub(pts[pts.length-1],pts[0]));l=Math.max(-.35,Math.min(.35,G.lum(G.vis(n)<0?g3Mul(n,-1):n)));}
+    c.save();c.globalAlpha=B3.ga*(o.alpha||1);c.beginPath();if(o.smooth){c.moveTo((P[0].x+P[1].x)/2,(P[0].y+P[1].y)/2);for(let i=1;i<=P.length;i++){const a=P[i%P.length],b=P[(i+1)%P.length];c.quadraticCurveTo(a.x,a.y,(a.x+b.x)/2,(a.y+b.y)/2);}}
+    else P.forEach((q,i)=>i?c.lineTo(q.x,q.y):c.moveTo(q.x,q.y));c.closePath();c.fillStyle=g3Tone(col,l+(o.lit||0));c.fill();if(o.ol!==false){c.strokeStyle=o.olc||G.OL;c.lineWidth=o.lw||1;c.stroke();}
+    if(o.vein){c.strokeStyle=o.vein;c.lineWidth=.7;c.beginPath();c.moveTo(P[0].x,P[0].y);const m=P[Math.floor(P.length/2)];c.lineTo(m.x,m.y);c.stroke();}c.restore();});}
+// a petal or leaf from base b along u (sideways v), L long and W wide
+function r3Petal(G,b,u,v,L,W,col,o){const at=(s,t)=>g3Add(b,g3Add(g3Mul(u,L*s),g3Mul(v,W*t)));r3Poly(G,[at(0,0),at(.25,.42),at(.65,.5),at(1,0),at(.65,-.5),at(.25,-.42)],col,{smooth:true,...o});}
+// a leg from the hip to the foot, the knee bent up and out
+function r3Leg(G,hip,foot,knee,w,col,o){G.tube(hip,knee,w,w*.82,col,o);G.tube(knee,foot,w*.82,w*.45,col,{...(o||{}),dz:((o&&o.dz)||0)+.1});}
+
+/* ---------------- bugs ---------------- */
+function drawBug3d(p,B,O){const G=r3Frame(p,B,O),{c,pt,add,mv,raise,slam,ph}=G,L=B.L,K=B.kind;
+  c.save();c.lineJoin='round';c.lineCap='round';
+  {const g=pt(0,0,0);c.fillStyle='rgba(0,0,0,.24)';c.beginPath();c.ellipse(g.x,g.y,(B.len||16)*G.Z*1.15,(B.len||16)*G.Z*.55,0,0,7);c.fill();}
+  const bob=mv?Math.abs(Math.sin(ph*2))*.5:Math.sin(now*1.6)*.2,R=Math.max(0,raise);
+  // walking legs: three (or four) pairs stepping in a ripple
+  (B.legs||[]).forEach(([lx,ly,hh,reach,fw,kh],i)=>{for(const b of [-1,1]){const off=(i+(b>0?0:1))%2?Math.PI:0,s=mv?Math.sin(ph*1.4+off):0,lift=mv?Math.max(0,Math.cos(ph*1.4+off))*1.8:0;
+    const hip=[lx,b*ly,hh+bob],foot=[lx+fw+s*2.6,b*(ly+reach),lift*.6],knee=[(lx+foot[0])/2+.5,b*(ly+reach*.55),kh+lift];
+    r3Leg(G,hip,foot,knee,B.legW||1.8,L.leg||L.body,{dz:G.vis([0,b,0])>0?.5:-2.5});}});
+  if(K==='beetle'){const lunge=slam*3-R*1.5,z=8+bob;
+    // glassy wings lifted off the back, buzzing
+    const buzz=(mv||R>.1||slam>.1)?Math.sin(now*60)*.15:0,open=.25+R*.5+(mv?.25:0);
+    for(const b of [-1,1]){const root=[1+lunge,b*2.2,z+5.4],u=g3Nrm([-1,b*(.35+open+buzz),.35+open*.3]),v=g3Nrm(g3Cross(u,[0,0,1]));r3Petal(G,root,u,v,17,7,'#d8ecff',{alpha:.45,olc:'rgba(60,90,120,.7)',lw:.8,dz:-1.5,vein:'rgba(90,120,160,.6)'});}
+    r3Ell(G,[-4+lunge,0,z],11.5,8.6,6.2,L.body,{N:16,col:(i,j)=>(j===0||j===8)&&i>=3?L.trim:null,noBottom:true});
+    r3Ell(G,[6.5+lunge,0,z-.3],5.4,6.8,4.8,L.dark||L.body,{N:14});
+    const hc=[11+lunge,0,z-1];r3Ell(G,hc,3.2,4.2,3,L.dark||L.body,{N:12,dz:.3});
+    // a horn and two eyes, a little crown
+    r3Chain(G,[[hc[0]+2,0,hc[2]+1],[hc[0]+5,0,hc[2]+3.4],[hc[0]+6,0,hc[2]+6.4],[hc[0]+5.2,0,hc[2]+8]],2.2,.6,L.trim,{dz:.6});
+    for(const b of [-1,1])G.on([hc[0]+2.2,b*3,hc[2]+.6],[.6,b,0],o=>{c.fillStyle='#ffe070';c.beginPath();c.arc(o.x,o.y,.9*G.Z,0,7);c.fill();B3.glow(c,o,3*G.Z,'rgba(255,220,100,.8)',.6);},.6);
+    G.crown([6.5+lunge,0,z+4.2],2.6,2.6,'#e8c040','#3a8aff');
+    if(B.motes)g3Motes(G,[0,0,z+6],6,B.motes,.7,16,14,.4);}
+  else if(K==='mantis'){const z=9+bob,lean=slam*2-R*1.2;
+    // folded leaf wings along her back, then the long body
+    for(const b of [-1,1])r3Petal(G,[1,b*1.2,z+3.6],g3Nrm([-1,b*.12,.08]),[0,b,0],15,5,'#9ad870',{alpha:.6,dz:-.8,olc:'rgba(40,80,30,.8)',lw:.8,vein:'rgba(60,110,40,.7)'});
+    r3Ell(G,[-6,0,z],9.5,4.2,3.6,L.body,{N:14,col:(i,j)=>i===3&&j%2?L.dark:null});
+    r3Chain(G,[[1,0,z+1],[3+lean*.4,0,z+5],[5+lean,0,z+11]],3.6,2.8,L.body,{dz:.2});
+    const hc=[6+lean*1.4,0,z+13.4];r3Ell(G,hc,2.4,3.4,2.2,L.body,{N:12,dz:.4});
+    for(const b of [-1,1]){G.ball([hc[0]+1,b*2.8,hc[2]+.6],1.35,'#e8e050',{dz:.8,lw:.8});
+      r3Chain(G,[[hc[0]+.6,b*1,hc[2]+2],[hc[0]+2,b*3,hc[2]+6],[hc[0]+5,b*5,hc[2]+8+Math.sin(now*2+b)*.6]],.6,.3,L.dark,{dz:.2});}
+    // the blades: folded in front of her chest, lifted high, then snapped down and out
+    for(const b of [-1,1]){const dz=G.vis([0,b,0])>0?1.2:-1,sh=[4+lean,b*1.8,z+8.5],el=[7+lean+R*.5+slam*5,b*3.4,z+12+R*6-slam*4],hd=[8+lean+R*1.5+slam*10,b*(2.8-slam),z+5+R*12-slam*3];
+      G.tube(sh,el,2.2,1.9,L.body,{dz});G.tube(el,hd,1.9,1.1,L.body,{dz:dz+.1});
+      const dir=g3Nrm(g3Sub(hd,el));for(let k=1;k<=3;k++){const a=g3Add(el,g3Mul(g3Sub(hd,el),k/4)),t=g3Add(a,g3Mul(g3Nrm(g3Cross(dir,[0,b,0])),1.6));G.tube(a,t,.6,.2,'#e0f0a0',{dz:dz+.2,lw:.6});}}
+    if(B.motes)g3Motes(G,[0,0,z],6,B.motes,.8,12,16,.3);}
+  else if(K==='scorpion'){const z=5.5+bob;
+    r3Ell(G,[-4,0,z],7.4,5.6,3,L.body,{N:14,col:(i,j)=>i===3&&(j%3===0)?L.dark:null});
+    r3Ell(G,[4,0,z+.3],6,6,3.4,L.dark||L.body,{N:14});
+    for(const b of [-1,1])G.on([8.8,b*1.4,z+2.6],[.4,b*.3,1],o=>{c.fillStyle='#1a0c04';c.beginPath();c.arc(o.x,o.y,.7*G.Z,0,7);c.fill();c.fillStyle='#ffe0a0';c.beginPath();c.arc(o.x-.3,o.y-.3,.25*G.Z,0,7);c.fill();},.6);
+    // pincers held out front, snapping open as it lifts them
+    const op=.4+R*.6+Math.max(0,Math.sin(now*3))*.15;for(const b of [-1,1]){const dz=G.vis([0,b,0])>0?1:-1,sh=[7.5,b*4,z],el=[11+slam*2,b*(9-R),z+1+R*3],cl=[16+slam*5,b*(7-R*1.5-slam*2),z+1.5+R*4];
+      G.tube(sh,el,2.4,2.2,L.body,{dz});G.tube(el,cl,2.2,2.6,L.body,{dz:dz+.1});
+      r3Ell(G,g3Add(cl,[2.2,0,0]),3.2,2,1.8,L.claw||L.body,{N:10,dz:dz+.2,n:4});
+      const tipA=g3Add(cl,[6,b*op*1.6,.6]),tipB=g3Add(cl,[5.6,-b*op*1.2,-.2]);G.tube(g3Add(cl,[3.5,b*.6,.2]),tipA,1.6,.4,L.claw||L.body,{dz:dz+.3,lw:.8});G.tube(g3Add(cl,[3.5,-b*.6,-.1]),tipB,1.2,.3,L.claw||L.body,{dz:dz+.3,lw:.8});}
+    // the tail: five segments curled up over the back, the sting thrust forward when it strikes
+    const T=[],sw=Math.sin(now*1.8)*.6,tr=8+R*1.5,tcx=-9.5+slam*5,tcz=z+tr-1,end=Math.PI*(1.22-R*.1+slam*.35);for(let i=0;i<=8;i++){const f=end*i/8;T.push([tcx-tr*Math.sin(f)*(1-slam*.2),sw*i/8,tcz-tr*Math.cos(f)]);}
+    r3Chain(G,T,3.4,2,L.body,{dz:-.5,chunk:3,dots:L.dark});
+    const tip=T[T.length-1],sd=g3Nrm(g3Sub(tip,T[T.length-2]));const st=g3Add(tip,g3Mul(sd,3.2));G.tube(tip,st,1.8,.3,L.sting||'#5aff6a',{dz:.2,lw:.8});
+    add(pt(...st).d+.3,()=>{const o=pt(...st);B3.glow(c,o,(5+slam*6)*G.Z,'rgba(120,255,110,.9)',.8);});
+    if(mv||slam>.2)g3Motes(G,[0,0,1],5,'rgba(220,190,130,.7)',2,8,12,.9);}
+  G.flush();c.restore();return 1;}
+
+/* ---------------- plants ---------------- */
+function drawThorn3d(p,B,O){const G=r3Frame(p,B,O),{c,pt,add,mv,raise,slam,angry}=G,L=B.L,R=Math.max(0,raise);
+  c.save();c.lineJoin='round';c.lineCap='round';
+  {const g=pt(0,0,0);c.fillStyle='rgba(0,0,0,.26)';c.beginPath();c.ellipse(g.x,g.y,16*G.Z,7.4*G.Z,0,0,7);c.fill();}
+  // a mound of earth and roots
+  r3Ell(G,[0,0,0],6,6,2.4,'#5a3e24',{N:12,n:3});for(let k=0;k<5;k++){const a=k*1.26+.3;G.tube([Math.cos(a)*4,Math.sin(a)*4,1.2],[Math.cos(a)*9,Math.sin(a)*9,.2],1.6,.5,'#6a4628',{dz:G.vis([Math.cos(a),Math.sin(a),0])>0?.3:-.5});}
+  // the stem bending, the head swaying and lunging down at you to bite
+  const sw=Math.sin(now*1.3)*1.2+(mv?1.4:0),lunge=slam*7-R*2,hz=22-slam*5+R*2,head=[2+sw*.5+lunge,Math.sin(now*.9)*.8,hz];
+  const stem=[[0,0,1.5],[.6,0,7],[1+sw*.4+lunge*.3,0,13],[head[0]-1.2,head[1],hz-3.6]];r3Chain(G,stem,3.2,2.6,L.stem,{chunk:1});
+  for(const [h,s] of [[6,1],[10,-1],[14,1]])G.tube([stem[1][0]+.5,0,h],[stem[1][0]+.5,s*2.4,h+1.4],.8,.2,'#c8d890',{dz:s>0?.5:-.5,lw:.6});
+  // big leaves low down, and two thorny vine arms that lash out
+  for(const [a,l] of [[.9,11],[2.3,10],[3.8,11],[5.2,10]]){const u=g3Nrm([Math.cos(a),Math.sin(a),.35]),v=g3Nrm(g3Cross(u,[0,0,1]));r3Petal(G,[Math.cos(a)*1.5,Math.sin(a)*1.5,3.5],u,v,l,5,L.leaf,{vein:'rgba(30,70,20,.7)',dz:-.2});}
+  for(const b of [-1,1]){const sh=[1,b*1.2,11],t=now*2+b,tip=[4+R*1+slam*12+Math.sin(t)*1.5,b*(10-R*2-slam*4),9+R*12-slam*6+Math.cos(t)*1.5],mid=[3+slam*4,b*7,13+R*5];
+    const pts=[];for(let i=0;i<=6;i++){const s=i/6,a=g3Add(g3Mul(sh,(1-s)*(1-s)),g3Add(g3Mul(mid,2*s*(1-s)),g3Mul(tip,s*s)));pts.push(a);}
+    r3Chain(G,pts,1.8,.7,L.stem,{dz:G.vis([0,b,0])>0?1:-1.5,chunk:2});for(let i=1;i<6;i++){const a=pts[i];G.tube(a,g3Add(a,[0,b*.6,1.4]),.5,.1,'#d8e0a0',{dz:.2,lw:.5});}}
+  // the flower: petals in a ring behind the head facing you, the head with its jaws
+  const fd=g3Nrm([1,0,.15-slam*.4]),fu=[0,0,1],fs=g3Nrm(g3Cross(fd,fu));const pet=10,open=1+R*.25;
+  for(let k=0;k<pet;k++){const a=k/pet*Math.PI*2+now*.15,u=g3Nrm(g3Add(g3Mul(fs,Math.cos(a)),g3Mul(g3Cross(fs,fd),Math.sin(a)))),uu=g3Nrm(g3Add(u,g3Mul(fd,-.25)));const v=g3Nrm(g3Cross(uu,fd));
+    r3Petal(G,g3Add(head,g3Mul(fd,-1.2)),uu,v,8.6*open,4.6,k%2?L.petal:L.petal2||L.petal,{dz:-2.2,vein:'rgba(255,240,250,.7)'});}
+  r3Ell(G,head,3.8,4.6,4.6,L.head,{N:14,dz:.2});
+  const mo=.35+slam*.9+(angry?.15+Math.max(0,Math.sin(now*6))*.2:0);G.on(g3Add(head,g3Mul(fd,3.9)),fd,(o,v)=>{const w=3.2*G.Z*Math.max(.45,v),h=1.6*G.Z*mo+.5;
+    c.fillStyle='#4a0a10';c.beginPath();c.ellipse(o.x,o.y+1.2*G.Z,w,h,0,0,7);c.fill();c.fillStyle='#fff4e0';for(let i=-2;i<=2;i++){const x=o.x+i*w*.36;c.beginPath();c.moveTo(x-.8,o.y+1.2*G.Z-h);c.lineTo(x,o.y+1.2*G.Z-h+1.8);c.lineTo(x+.8,o.y+1.2*G.Z-h);c.fill();c.beginPath();c.moveTo(x-.8,o.y+1.2*G.Z+h);c.lineTo(x,o.y+1.2*G.Z+h-1.6);c.lineTo(x+.8,o.y+1.2*G.Z+h);c.fill();}
+    for(const s of [-1,1]){const e={x:o.x+s*1.6*G.Z*v,y:o.y-1.6*G.Z};c.fillStyle='#ffe040';c.beginPath();c.ellipse(e.x,e.y,.9*G.Z,.6*G.Z,0,0,7);c.fill();c.fillStyle='#1a0a04';c.beginPath();c.arc(e.x,e.y,.32*G.Z,0,7);c.fill();
+      c.strokeStyle='#1a3a10';c.lineWidth=1.2;c.beginPath();c.moveTo(e.x-s*1.2*G.Z,e.y-1.2*G.Z);c.lineTo(e.x+s*.8*G.Z,e.y-.5*G.Z);c.stroke();}},.6);
+  g3Motes(G,[0,0,hz],5,'rgba(255,190,230,.8)',.7,14,14,.3);
+  G.flush();c.restore();return 1;}
+
+/* ---------------- sea beasts ---------------- */
+function r3Pool(G,r,col){const {c,pt}=G;G.add(-9e3,()=>{const g=pt(0,0,0);c.save();c.globalAlpha=B3.ga*.85;c.fillStyle=col||'#2a7ab0';c.beginPath();c.ellipse(g.x,g.y,r*G.Z*1.15,r*G.Z*.56,0,0,7);c.fill();
+  c.strokeStyle='rgba(220,245,255,.65)';c.lineWidth=1.2;for(let k=0;k<2;k++){const t=(now*.6+k*.5)%1;c.globalAlpha=B3.ga*(1-t)*.8;c.beginPath();c.ellipse(g.x,g.y,r*G.Z*(.55+t*.6),r*G.Z*(.27+t*.3),0,0,7);c.stroke();}c.restore();});}
+function drawSea3d(p,B,O){const G=r3Frame(p,B,O),{c,pt,add,mv,raise,slam,angry}=G,L=B.L,K=B.kind,R=Math.max(0,raise);
+  c.save();c.lineJoin='round';c.lineCap='round';
+  if(K==='kraken'){r3Pool(G,17,'#3a6a9a');const z=4+Math.sin(now*1.5)*.5+R*2-slam*1.5;
+    // eight arms out round it on the water, the tips curling; the front pair rise up and slam down
+    for(let k=0;k<8;k++){const a=k/8*Math.PI*2+.39,front=Math.cos(a)>.5,pts=[];for(let i=0;i<=8;i++){const t=i/8,w=Math.sin(now*2.2+k*1.3+t*4)*1.6*t,r=4+t*13,up=front?(R*16*t*t-slam*2*t):0,curl=t>.75?(t-.75)*4:0;
+        const aa=a+w*.08+(front?-Math.sign(Math.sin(a))*R*.2*t:0);pts.push([Math.cos(aa)*(r-curl*3)+(front?slam*6*t:0),Math.sin(aa)*(r-curl*3),z-2+Math.max(0,1-t*1.2)*2+up+curl*3.2+Math.abs(w)*.3]);}
+      r3Chain(G,pts,3.2,.8,k%2?L.body:L.arm||L.body,{chunk:2,dots:L.spot,dz:G.vis([Math.cos(a),Math.sin(a),0])>0?.5:-3});}
+    const hc=[-1+slam*2,0,z+9];r3Ell(G,hc,7.4,7.4,10,L.body,{N:16,n:7,col:(i,j)=>(i===4||i===5)&&(j*7)%5===0?L.spot:null});
+    for(const b of [-1,1])G.on([hc[0]+6.4,b*2.6,hc[2]-4],[1,b*.4,0],(o,v)=>{c.fillStyle='#ffe040';c.beginPath();c.ellipse(o.x,o.y,1.8*G.Z*Math.max(.4,v),1.5*G.Z,0,0,7);c.fill();c.strokeStyle=G.OL;c.lineWidth=.9;c.stroke();
+      c.fillStyle='#1a0a14';c.fillRect(o.x-1.1*G.Z*v,o.y-.25*G.Z,2.2*G.Z*v,.5*G.Z+(angry?0:.3));},.6);
+    for(let k=0;k<5;k++){const a=k/5*Math.PI*2;G.tube([hc[0]+Math.cos(a)*3,Math.sin(a)*3,hc[2]+8.6],[hc[0]+Math.cos(a)*3.6,Math.sin(a)*3.6,hc[2]+11],.9,.1,'#e8d0f0',{lw:.6});}}
+  else if(K==='serpent'){r3Pool(G,18,'#2a6aa0');const sw=Math.sin(now*1.4),dip=slam,lift=R;
+    // two coils out of the water behind, then the neck rising to the head
+    const coil=(x0,x1,hgt,y)=>{const pts=[];for(let i=0;i<=8;i++){const t=i/8;pts.push([x0+(x1-x0)*t,y+Math.sin(t*Math.PI*2+now)*.6,Math.sin(t*Math.PI)*hgt-1.2]);}return pts;};
+    r3Chain(G,coil(-19,-11,7+sw*.6,4),4.4,4.6,L.body,{dz:-1});r3Chain(G,coil(-10,-3,9-sw*.6,-3),4.8,5,L.body,{dz:-.5});
+    const neck=[];for(let i=0;i<=9;i++){const t=i/9;neck.push([-1+t*(5+dip*9-lift*2)+Math.sin(t*Math.PI)*-2,Math.sin(now*1.1+t*2)*1.2*t,-1+t*(26+lift*4-dip*14)+Math.sin(t*Math.PI)*dip*4]);}
+    r3Chain(G,neck,5.6,4,L.body,{dz:.3});
+    // a fin along its back
+    for(let i=1;i<9;i+=1){const a=neck[i],b=neck[i+1],d=g3Nrm(g3Sub(b,a)),back=g3Nrm(g3Cross(d,[0,1,0]));const s=g3Add(a,g3Mul(back,-2.2));G.tube(s,g3Add(s,g3Add(g3Mul(back,-2.4),g3Mul(d,-1))),1,.2,L.fin,{dz:-.4,lw:.6});}
+    const hd=neck[neck.length-1],dir=g3Nrm(g3Sub(hd,neck[neck.length-3])),fwd=g3Nrm([1+dip*.6,0,-.15-dip*.5]),hc=g3Add(hd,g3Mul(fwd,2.5));
+    r3Ell(G,hc,5,3.4,2.8,L.body,{N:12,dz:1});const jaw=.25+dip*1.2+(angry?Math.max(0,Math.sin(now*4))*.3:0);
+    r3Ell(G,g3Add(hc,[2.2,0,-2.2-jaw*1.6]),3.8,2.6,1.1,L.belly||L.body,{N:10,dz:.9,n:4});
+    for(const b of [-1,1])G.on(g3Add(hc,[2,b*2.6,1]),[.3,b,0],o=>{c.fillStyle='#fff060';c.beginPath();c.ellipse(o.x,o.y,1*G.Z,.6*G.Z,0,0,7);c.fill();c.fillStyle='#1a0a04';c.fillRect(o.x-.15*G.Z,o.y-.5*G.Z,.3*G.Z,1*G.Z);},.8);
+    G.on(g3Add(hc,[4.6,0,-1.2]),[1,0,0],o=>{c.fillStyle='#fff';for(let i=-2;i<=2;i++){c.beginPath();c.moveTo(o.x+i*1.2*G.Z-.6,o.y);c.lineTo(o.x+i*1.2*G.Z,o.y+1.4*G.Z);c.lineTo(o.x+i*1.2*G.Z+.6,o.y);c.fill();}},.95);
+    for(const [k,col] of [[-1.6,'#ff7aa0'],[0,'#ffd050'],[1.6,'#7ae0ff']]){const b0=g3Add(hc,[-1,k,2.2]);G.tube(b0,g3Add(b0,[-1.4,k*.6,3.6]),1,.6,col,{dz:1.3,lw:.7});G.tube(g3Add(b0,[-.7,k*.3,1.8]),g3Add(b0,[-.2,k*1.2,3.4]),.7,.3,col,{dz:1.3,lw:.6});}}
+  else if(K==='jelly'){const pulse=Math.sin(now*2.2),z=17+Math.sin(now*1.3)*1.4+R*3-slam*2,sq=1+pulse*.06+slam*.25,rr=8.4*(1+pulse*-.04+slam*.12);
+    {const g=pt(0,0,0);c.fillStyle='rgba(0,0,0,.18)';c.beginPath();c.ellipse(g.x,g.y,12*G.Z,5.4*G.Z,0,0,7);c.fill();}
+    // long tentacles drifting under the bell
+    add(pt(0,0,z).d-.5,()=>{c.save();c.lineCap='round';for(let k=0;k<12;k++){const a=k/12*Math.PI*2,r0=rr*.8;const P=[];for(let i=0;i<=8;i++){const t=i/8;P.push(pt(Math.cos(a)*r0*(1-t*.35)+Math.sin(now*1.6+k+t*5)*1.6*t+slam*5*t,Math.sin(a)*r0*(1-t*.35)+Math.cos(now*1.3+k+t*4)*1.2*t,z-1-t*(15+slam*-3)));}
+      c.globalAlpha=B3.ga*.75;c.strokeStyle=k%3?'#a8ecff':'#ffb8e8';c.lineWidth=1.4;c.beginPath();P.forEach((q,i)=>i?c.lineTo(q.x,q.y):c.moveTo(q.x,q.y));c.stroke();c.fillStyle='#ffffff';for(let i=2;i<=8;i+=3){c.beginPath();c.arc(P[i].x,P[i].y,.6,0,7);c.fill();}}c.restore();});
+    const core=[0,0,z+2.2];add(pt(...core).d,()=>{const o=pt(...core);B3.glow(c,o,(10+pulse*2)*G.Z,'rgba(255,150,220,.8)',.7);});
+    const rings=[];for(let k=0;k<=6;k++){const f=Math.PI/2*(1-k/6);rings.push({h:z+Math.sin(Math.PI/2-f)*6.4*sq,r:Math.max(.05,Math.cos(Math.PI/2-f))*rr});}rings[0].dh=(a,j)=>j%2?-1.2:0;
+    G.lathe(rings,{N:18,base:L.body,alpha:.78,lit:.05});
+    G.on([rr*.9,0,z+2.4],[1,0,.3],(o,v)=>{c.fillStyle='#2a5a7a';for(const s of [-1,1]){c.beginPath();c.ellipse(o.x+s*1.8*G.Z*v,o.y,.5*G.Z,.35*G.Z,0,0,7);c.fill();}c.strokeStyle='#2a5a7a';c.lineWidth=.8;c.beginPath();c.arc(o.x,o.y+.6*G.Z,.9*G.Z,.3,2.8);c.stroke();},1.4);
+    for(const [a,col,h] of [[-1.2,'#ff7aa0',5],[-.4,'#ffd050',6.4],[.4,'#ff9a50',6],[1.2,'#7ae0ff',5]]){const b0=[Math.cos(a)*2.6-1,Math.sin(a)*3.4,z+6.2*sq];G.tube(b0,g3Add(b0,[0,Math.sin(a)*1.4,h]),1.2,.7,col,{dz:2,lw:.7});G.tube(g3Add(b0,[0,Math.sin(a)*.6,h*.55]),g3Add(b0,[0,Math.sin(a)*2.6,h*.85]),.8,.4,col,{dz:2,lw:.6});}
+    g3Motes(G,[0,0,z-6],6,'rgba(200,245,255,.8)',.8,18,14,.3);}
+  G.flush();c.restore();return 1;}
+
+Object.assign(BOSS3D,{
+  scarabqueen:{yeti:true,bug:true,kind:'beetle',OL:'#0c1a24',len:17,legs:[[6,4.4,7.2,7,4,9],[1,5,7.2,8,0,9.4],[-5,5,7.2,7.5,-4,9]],legW:1.9,
+    L:{body:'#2a5a8a',dark:'#1e3e60',trim:'#e8c050',leg:'#1a2e44'},motes:'rgba(255,220,110,.8)'},
+  mirematriarch:{yeti:true,bug:true,kind:'mantis',OL:'#0e1a0a',len:16,legs:[[0,1.6,9,6,3,14],[-4,1.8,9,7,-5,13.5]],legW:1.2,
+    L:{body:'#5a9a3a',dark:'#3a6a24',leg:'#4a8a2e'},motes:'rgba(170,230,120,.7)'},
+  dunetyrant:{yeti:true,bug:true,kind:'scorpion',OL:'#2a1608',len:18,legs:[[5,4.4,5.5,6,4,8],[2,5,5.5,7,1.5,8.4],[-1.5,5,5.5,7,-1.5,8.4],[-5,4.6,5.5,6.4,-4.5,8]],legW:1.5,
+    L:{body:'#b88a4a',dark:'#8a6230',claw:'#c8964e',leg:'#9a7238',sting:'#5aff6a'}},
+  thornmother:{yeti:true,plant:true,OL:'#10200a',L:{stem:'#3f7a2a',leaf:'#4e9a34',head:'#2e6a24',petal:'#e86aa8',petal2:'#f48ac0'}},
+  krakenmatron:{yeti:true,sea:true,kind:'kraken',OL:'#1e0a24',L:{body:'#7a3a8a',arm:'#8a46a0',spot:'#c08ad8'}},
+  leviathan:{yeti:true,sea:true,kind:'serpent',OL:'#08182a',L:{body:'#2a6aa8',belly:'#8ac8e8',fin:'#5ab8e8'}},
+  reefmatriarch:{yeti:true,sea:true,kind:'jelly',OL:'#1a4a6a',L:{body:'#7ad4f0'}},
+  orchidra:{yeti:true,robe:true,OL:'#3a1440',float:9,rag:true,hr:2.8,bell:3.6,robe:[[0,7.6],[3,6],[7,3.6],[11,2.8],[14,3.4]],
+    L:{robe:'#d86ad8',skin:'#f4eaf8',sleeve:'#4e9a3a',hand:'#6ab84a'},eyes:{col:'#5a2a6a',r:.6},mouth:'#a06aa0',castGlow:'rgba(255,150,240,.9)',
+    deco:G=>{const {hc,base,lean,c}=G;
+      // stalk legs down to the ground
+      for(let k=0;k<4;k++){const a=k/4*Math.PI*2+.6,pts=[];for(let i=0;i<=5;i++){const t=i/5;pts.push([lean*.3+Math.cos(a)*(2+t*7),Math.sin(a)*(2+t*7),base+2-t*(base+1)+Math.sin(t*Math.PI)*3]);}r3Chain(G,pts,1.6,.7,'#3e8a2e',{chunk:2,dz:G.vis([Math.cos(a),Math.sin(a),0])>0?.5:-2});}
+      // the orchid hat: big petals fanned up behind the head, a lip petal in front
+      for(const [a,l,w,col] of [[-1.1,8,4.4,'#e88ae8'],[-.4,9.4,5,'#f0a8f0'],[.4,9.4,5,'#f0a8f0'],[1.1,8,4.4,'#e88ae8'],[0,7,4,'#d860d8']]){const u=g3Nrm([-.35,Math.sin(a),Math.cos(a)+.2]),v=g3Nrm(g3Cross(u,[1,0,0]));r3Petal(G,[hc[0]-1,0,hc[2]+1.6],u,v,l,w,col,{dz:-1.5,vein:'rgba(255,255,255,.6)'});}
+      r3Petal(G,[hc[0]+.8,0,hc[2]+2.2],g3Nrm([.5,0,.6]),[0,1,0],4.4,3.4,'#ffd0f8',{dz:2,vein:'rgba(200,90,200,.7)'});
+      g3Motes(G,[0,0,hc[2]],6,'rgba(255,190,250,.8)',.7,16,14,.3);}},
+  gloomking:{yeti:true,robe:true,noHead:true,OL:'#1a0e24',float:0,hr:3,bell:3.8,robe:[[0,7.4],[5,7],[10,6.6],[15,6.2]],
+    L:{robe:'#d8c8e0',sleeve:'#c8b8d8',hand:'#e0d4e8',cape:'#8a1a3a'},castGlow:'rgba(200,140,255,.95)',
+    staff:{hand:1,len:24,col:'#6a4a2a',orb:'rgba(190,120,255,.95)',orbCol:'#d8b0ff'},
+    deco:G=>{const {top,lean,c,base,angry}=G;
+      // the stern face on the stem
+      G.on([lean*.8+7.2,0,base+9],[1,0,0],(o,v)=>{c.strokeStyle='#4a3a5a';c.lineWidth=1.4;for(const s of [-1,1]){c.beginPath();c.moveTo(o.x+s*3.4*G.Z*v,o.y-2.6*G.Z);c.lineTo(o.x+s*.8*G.Z*v,o.y-(angry?1.6:2)*G.Z);c.stroke();c.fillStyle='#2a1a3a';c.beginPath();c.arc(o.x+s*2*G.Z*v,o.y-1.1*G.Z,.6*G.Z,0,7);c.fill();}
+        c.beginPath();c.moveTo(o.x-1.6*G.Z*v,o.y+1.8*G.Z);c.quadraticCurveTo(o.x,o.y+1.1*G.Z,o.x+1.6*G.Z*v,o.y+1.8*G.Z);c.stroke();},.8);
+      // the cap: a wide purple dome with pale spots, gills underneath
+      const cz=top+1.5,cr=13;G.lathe([{h:cz-.4,r:cr*.55,ox:lean},{h:cz,r:cr,ox:lean,col:'#3a1e52'},{h:cz+2.6,r:cr*.96,ox:lean},{h:cz+6,r:cr*.78,ox:lean},{h:cz+8.6,r:cr*.5,ox:lean},{h:cz+9.6,r:cr*.18,ox:lean}],{N:20,base:'#5a2e82',dz:2,
+        col:(i,j)=>i>=2&&((j*7+i*3)%9===0)?'#c8a8e8':null});
+      G.crown([lean,0,cz+9],3.4,3,'#e8c040','#e03a4a',{tall:true});
+      g3Motes(G,[0,0,cz+2],7,'rgba(200,150,255,.7)',1,16,18,.3);}},
+  marshhag:{yeti:true,robe:true,OL:'#0e140a',float:0,rag:true,hr:3,bell:4,robe:[[0,8.4],[6,7],[12,5.8],[17,5.6],[20,5.8]],
+    L:{robe:'#3e4a2a',hood:'#4a5632',sleeve:'#3a4426',hand:'#8a9a5a'},hood:{dark:'#141a0c'},
+    eyes:{col:'#e8ff80',glow:'rgba(200,255,90,.85)',r:.6},castGlow:'rgba(170,255,120,.9)',
+    staff:{hand:1,len:28,col:'#5a4024',lantern:'rgba(180,255,140,.9)'},
+    deco:G=>{const {hc,c}=G;
+      // a long crooked nose out of the hood, and a toad sitting on top of it
+      G.on([hc[0]+4.4,0,hc[2]-1],[1,0,0],(o,v)=>{c.fillStyle='#8a9a5a';c.strokeStyle=G.OL;c.lineWidth=.9;c.beginPath();c.moveTo(o.x-.8*G.Z,o.y-1.4*G.Z);c.quadraticCurveTo(o.x+2.4*G.Z*v,o.y,o.x+1.2*G.Z*v,o.y+1.6*G.Z);c.lineTo(o.x-.6*G.Z,o.y+.6*G.Z);c.closePath();c.fill();c.stroke();},2);
+      const td=[hc[0]-.6,0,hc[2]+5.2];r3Ell(G,td,2.6,2.2,1.6,'#6a9a3a',{N:10,n:4,dz:1});for(const b of [-1,1])G.ball(g3Add(td,[1.4,b*1.2,1.4]),.7,'#e8e060',{dz:1.3,lw:.6});
+      g3Motes(G,[0,0,G.base+1],6,'rgba(120,150,80,.5)',2,12,12,.25);}}});
+Object.assign(B3_TOP,{scarabqueen:30,mirematriarch:36,dunetyrant:34,thornmother:44,krakenmatron:36,leviathan:48,reefmatriarch:46,orchidra:44,gloomking:46,marshhag:42});
+Object.assign(B3_ATK,{scarabqueen:'gore',mirematriarch:'smash',dunetyrant:'smash',thornmother:'smash',krakenmatron:'smash',leviathan:'smash',reefmatriarch:'smash',orchidra:'smash',gloomking:'smash',marshhag:'smash'});
+Object.assign(B3_HITCOL,{scarabqueen:'#ffe080',mirematriarch:'#b8f090',dunetyrant:'#e0c080',thornmother:'#ff9ad0',krakenmatron:'#d0a0ff',leviathan:'#a8e4ff',reefmatriarch:'#c0f4ff',orchidra:'#ffb0f4',gloomking:'#d0a0ff',marshhag:'#c0ff90'});
+{const _dy=drawYeti3d;drawYeti3d=function(p,B,O){return B.bug?drawBug3d(p,B,O):B.plant?drawThorn3d(p,B,O):B.sea?drawSea3d(p,B,O):_dy.apply(this,arguments);};}

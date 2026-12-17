@@ -180,9 +180,7 @@ function actWhere(p,o){const f=p.face<0?-1:1,by=p.y-9-o.hop;return {f,hx:p.x+f*(
 function actGround(p){const k=actPhase(p);if(k<0)return;const a=p.act,M=ACT_M[a.m],c=a.col,x=p.x,y=p.y,f=p.face<0?-1:1,h=M.hit,e=k>=h?(k-h)/(1-h):0;
   ctx.save();ctx.lineCap='round';
   if(a.m==='slam'&&k>=h){ // cracks across the ground and a ring of dust
-    const cx=x+f*28,al=1-e;ctx.strokeStyle=`rgba(40,26,16,${.7*al})`;ctx.lineWidth=2;ctx.beginPath();
-    for(let i=0;i<7;i++){const an=a.seed+i*.9,L=(18+((i*37)%17))*(.6+.4*Math.min(1,e*4));let px=cx,py=y+2;ctx.moveTo(px,py);
-      for(let s=1;s<=3;s++){px=cx+Math.cos(an+s*.25*(i%2?1:-1))*L*s/3;py=y+2+Math.sin(an)*L*s/3*.45;ctx.lineTo(px,py);}}ctx.stroke();
+    const cx=x+f*28,al=1-e;if(typeof crkStar==='function')crkStar(cx,y+2,30,.6+e*3,Math.floor(Math.abs(a.seed||1)*997)+5,al*.9,null,{n:7,noPebbles:true}); /* (v2.3.490) tapered cracks */
     ctx.strokeStyle=actRGBA(c,.75*al);ctx.lineWidth=3*al+1;ctx.beginPath();ctx.ellipse(cx,y+2,10+e*44,4+e*16,0,0,7);ctx.stroke();
     for(let i=0;i<8;i++){const an=i/8*Math.PI*2+a.seed,d=8+e*34;ctx.fillStyle=`rgba(170,140,100,${.5*al})`;ctx.beginPath();ctx.arc(cx+Math.cos(an)*d,y+Math.sin(an)*d*.4-e*10,3+e*4,0,7);ctx.fill();}}
   else if(a.m==='skycall'||a.m==='plant'||a.m==='focus'){ // a turning circle of runes on the ground

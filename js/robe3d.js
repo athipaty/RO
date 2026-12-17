@@ -26,7 +26,7 @@ function r3Frame(p,B,O){const c=ctx,x=p.x,y=p.y,mv=!!p.moving,th=m3Heading(O.key
   // a body turned on a wheel: rings [{h,r,ox,oy,rx,ry,dh(a,j)}] from the bottom up
   G.lathe=(rings,o)=>{o=o||{};const N=o.N||16,P=[];
     for(const R of rings){const row=[];for(let j=0;j<N;j++){const a=(j-(o.rot?.5:0))/N*Math.PI*2,w=o.wob?o.wob(a,j,R):1;row.push([(R.ox||0)+Math.cos(a)*R.r*w*(R.rx||1),(R.oy||0)+Math.sin(a)*R.r*w*(R.ry||1),R.h+(R.dh?R.dh(a,j):0)]);}P.push(row);}
-    const r0=rings[0],rN=rings[rings.length-1],cen=[((r0.ox||0)+(rN.ox||0))/2,0,(r0.h+rN.h)/2];
+    const r0=rings[0],rN=rings[rings.length-1],cen=[((r0.ox||0)+(rN.ox||0))/2,((r0.oy||0)+(rN.oy||0))/2,(r0.h+rN.h)/2];
     add(pt(...cen).d+(o.dz||0),()=>{const S=P.map(r=>r.map(q=>pt(...q))),V=[],Q=[];
       for(let i=0;i<P.length-1;i++){V[i]=[];for(let j=0;j<N;j++){const j2=(j+1)%N,a=P[i][j],b=P[i][j2],cc=P[i+1][j2],d=P[i+1][j];
         if(o.skip&&o.skip(i,j)){V[i][j]=false;continue;}
@@ -85,14 +85,14 @@ function drawRobe3d(p,B,O){const G=r3Frame(p,B,O),{c,pt,add,mv,raise,slam,angry}
     const g=c.createLinearGradient(0,T[0].y,0,Bt[0].y);g.addColorStop(0,L.cape);g.addColorStop(1,g3Tone(L.cape,-.45));c.fillStyle=g;c.fill();c.strokeStyle=G.OL;c.lineWidth=1.1;c.stroke();c.restore();});}
   // the head (or a hood with only dark and two eyes inside)
   const hr=B.hr||3.4,hc=[lean+.6,0,top+hr*1.05];G.hc=hc;G.top=top;G.base=base;G.lean=lean;
-  if(B.hood){const H=B.hood;G.lathe([{h:top-1.4,r:6.2,ox:lean-.4},{h:top+1,r:5.4,ox:lean-.6},...r3Sphere(hc[0]-.9,hc[2]+.4,hr*1.4,6,{sh:1.12}).slice(1).map(q=>({...q,ox:q.ox+(q.h>hc[2]+hr?-.8:0)}))],{N:14,base:L.hood||L.robe,dz:.8,alpha:B.alpha,shade:(i,j)=>j%2?-.04:.02});
+  if(B.noHead){}else if(B.hood){const H=B.hood;G.lathe([{h:top-1.4,r:6.2,ox:lean-.4},{h:top+1,r:5.4,ox:lean-.6},...r3Sphere(hc[0]-.9,hc[2]+.4,hr*1.4,6,{sh:1.12}).slice(1).map(q=>({...q,ox:q.ox+(q.h>hc[2]+hr?-.8:0)}))],{N:14,base:L.hood||L.robe,dz:.8,alpha:B.alpha,shade:(i,j)=>j%2?-.04:.02});
     G.on([hc[0]+hr*1.15,0,hc[2]-.2],[1,0,.1],(o,v)=>{c.save();c.globalAlpha=B3.ga;c.fillStyle=H.dark||'#0a0612';c.beginPath();c.ellipse(o.x,o.y,hr*G.Z*.95*Math.max(.35,v),hr*G.Z*1.2,0,0,7);c.fill();c.restore();},1.4);}
   else{G.lathe(r3Sphere(hc[0],hc[2],hr,6),{N:12,base:L.skin,dz:.6,alpha:B.alpha});
     if(L.hair)G.lathe(r3Sphere(hc[0]-.7,hc[2]+.5,hr*1.08,6).slice(2),{N:12,base:L.hair,dz:.7,skip:(i,j)=>i<2&&(j<3||j>9),noBottom:true});}
   // the face: two eyes (and a mouth) set on the front of the head
-  const E=B.eyes||{};for(const b of [-1,1]){const a=.36*b,ex=hc[0]+Math.cos(a)*hr*(B.hood?1.2:.96),ey=Math.sin(a)*hr*(B.hood?1.1:.96),ez=hc[2]+(E.h||.2);
+  const E=B.eyes||{};if(!B.noHead)for(const b of [-1,1]){const a=.36*b,ex=hc[0]+Math.cos(a)*hr*(B.hood?1.2:.96),ey=Math.sin(a)*hr*(B.hood?1.1:.96),ez=hc[2]+(E.h||.2);
     G.on([ex,ey,ez],[Math.cos(a),Math.sin(a),0],(o,v)=>{if(E.glow)B3.glow(c,o,(angry?3.6:2.8)*G.Z,E.glow,.8);c.fillStyle=E.col||'#20140a';c.beginPath();c.ellipse(o.x,o.y,(E.r||.9)*G.Z*Math.max(.4,v),(E.ry||E.r||.9)*G.Z,0,0,7);c.fill();},B.hood?1.6:.9);}
-  if(B.mouth)G.on([hc[0]+hr*.92,0,hc[2]-hr*.42],[1,0,-.2],(o,v)=>{c.strokeStyle=B.mouth;c.lineWidth=.9;c.beginPath();c.moveTo(o.x-1.3*G.Z*v,o.y);c.quadraticCurveTo(o.x,o.y+.6*G.Z,o.x+1.3*G.Z*v,o.y);c.stroke();},.9);
+  if(B.mouth&&!B.noHead)G.on([hc[0]+hr*.92,0,hc[2]-hr*.42],[1,0,-.2],(o,v)=>{c.strokeStyle=B.mouth;c.lineWidth=.9;c.beginPath();c.moveTo(o.x-1.3*G.Z*v,o.y);c.quadraticCurveTo(o.x,o.y+.6*G.Z,o.x+1.3*G.Z*v,o.y);c.stroke();},.9);
   // the arms: wide sleeves, the hands held before it, raised for the attack and thrust out as it strikes
   const sl=L.sleeve||L.robe,hands={};
   for(const b of [-1,1]){const swing=mv?Math.sin(G.ph+(b>0?0:Math.PI))*1.5:Math.sin(now*1.2+b)*.4,Rr=Math.max(-.2,raise),st=B.staff&&b===(B.staff.hand||1);
@@ -106,6 +106,7 @@ function drawRobe3d(p,B,O){const G=r3Frame(p,B,O),{c,pt,add,mv,raise,slam,angry}
   if(B.staff){const S=B.staff,b=S.hand||1,hd=hands[b],Rr=Math.max(0,raise),dir=g3Nrm([.15+slam*1.4-Rr*.1,b*.05,1-slam*.6]),len=S.len||26,lo=g3Add(hd,g3Mul(dir,-len*.42)),hi=g3Add(hd,g3Mul(dir,len*.58)),dz=(G.vis([0,b,0])>0?2:-2)+.3;
     G.tube(lo,hi,1.2,1.4,S.col||'#5a4030',{dz,lw:.9});
     if(S.skull){G.ball(g3Add(hi,[0,0,1.6]),1.9,'#e8e2d0',{dz:dz+.2});G.on(g3Add(hi,[1.6,0,1.6]),[1,0,0],o=>{c.fillStyle='#1a1010';for(const s of [-1,1]){c.beginPath();c.arc(o.x+s*.8*G.Z,o.y,.45*G.Z,0,7);c.fill();}if(S.orb)B3.glow(c,o,6*G.Z,S.orb,.7);},dz+.4);}
+    else if(S.lantern){const lt=g3Add(hi,[.8,0,-2.2]);G.tube(hi,g3Add(lt,[0,0,1.8]),.5,.5,'#3a3020',{dz:dz+.1,lw:.6});G.add(G.pt(...lt).d+dz+.3,()=>{const o=G.pt(...lt),w=1.6*G.Z,h=2.4*G.Z;B3.glow(c,o,9*G.Z,S.lantern,.85);c.fillStyle='#fff4b0';c.fillRect(o.x-w*.6,o.y-h*.5,w*1.2,h);c.strokeStyle='#2a2010';c.lineWidth=1;c.strokeRect(o.x-w*.6,o.y-h*.5,w*1.2,h);c.beginPath();c.moveTo(o.x-w*.8,o.y-h*.5);c.lineTo(o.x,o.y-h*.85);c.lineTo(o.x+w*.8,o.y-h*.5);c.closePath();c.fillStyle='#3a3020';c.fill();});}
     else{const o0=g3Add(hi,[0,0,1.8]);if(S.prongs)for(const k of [-1,0,1])G.tube(g3Add(hi,[0,k*.8,-.4]),g3Add(hi,[k?-.2:0,k*1.7,k?2.4:3.6]),.7,.6,S.prongCol||'#c8d0e0',{dz:dz-.1,lw:.7});
       G.ball(o0,1.7,S.orbCol||'#b8a0ff',{dz:dz+.2,glow:S.orb||'rgba(180,150,255,.9)',ol:true});}}
   // wings: feathers fanned out behind the shoulders, slowly beating

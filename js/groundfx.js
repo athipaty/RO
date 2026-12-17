@@ -31,8 +31,7 @@ function gfThornSnare(x,y){fxF({k:'gfThorns',x,y,r:30,dur:1.1});
 
 // ---- Ember Wall ----
 FXK.gfEmbers=(f,a)=>{const ang=f.ang||0,ux=Math.cos(ang),uy=Math.sin(ang),L=62,rnd2=seeded(f.seed||911),crack=Math.min(1,a/.18),al=a<.75?1:(1-a)/.25;
-  ctx.strokeStyle=rgba('#ffd080',al);ctx.lineWidth=3;if(!window.LITE){ctx.shadowColor='#ff7a2a';ctx.shadowBlur=10;}ctx.beginPath();
-  for(let s=-6;s<=6;s++){const q=s/6*crack,x=f.x+ux*L*q+(s%2?3:-3)*uy,y=f.y+uy*L*q-(s%2?3:-3)*ux*.5;s===-6?ctx.moveTo(x,y):ctx.lineTo(x,y);}ctx.stroke();ctx.shadowBlur=0;
+  /* (v2.3.490) a tapered glowing crack each way from the middle, js/crackfx.js */for(const sd of [1,-1]){const pts=[];for(let s=0;s<=6;s++){const q=sd*s/6,j=s&&s<6?(s%2?2.6:-2.6):0;pts.push([f.x+ux*L*q+j*uy,f.y+uy*L*q-j*ux*.5]);}crkPath(pts,5.4,al,'#ffb060',crack);}
   if(a>.12){const k=(a-.12)/.88,hk=k<.25?k/.25:1;for(let i=0;i<fxN(11);i++){const q=(i/10-.5)*2,x=f.x+ux*L*q,y=f.y+uy*L*q,hh=(30+rnd2()*26)*hk*(1-Math.abs(q)*.35),fl=Math.sin(a*40+i*1.7)*4;
       const g=ctx.createLinearGradient(x,y,x,y-hh);g.addColorStop(0,rgba('#fff0b0',.95*al));g.addColorStop(.4,rgba('#ff9a3a',.85*al));g.addColorStop(1,rgba('#c0300a',0));ctx.fillStyle=g;
       ctx.beginPath();ctx.moveTo(x-8,y);ctx.quadraticCurveTo(x-6+fl,y-hh*.5,x+fl*1.5,y-hh);ctx.quadraticCurveTo(x+6+fl,y-hh*.5,x+8,y);ctx.closePath();ctx.fill();}}

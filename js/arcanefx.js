@@ -79,8 +79,7 @@ FXK.asStrike=(f,a)=>{const rnd2=seeded(f.seed||83),big=f.big?1.7:1,top=f.y-300;c
 // the scorch left behind: a dark burn with glowing cracks and a little crackle of left-over charge
 FXK.asScorch=(f,a)=>{const rnd2=seeded(f.seed||91),big=f.big?1.5:1,al=a<.7?1:(1-a)/.3;
   ctx.fillStyle=rgba('#1a1428',.45*al);ctx.beginPath();ctx.ellipse(f.x,f.y,16*big,7*big,0,0,7);ctx.fill();
-  ctx.strokeStyle=rgba('#c8b0ff',.9*al*(1-a*.6));ctx.lineWidth=1.3;ctx.beginPath();
-  for(let i=0;i<6;i++){const an=rnd2()*6.28,d=(14+rnd2()*12)*big;let x=f.x,y=f.y;ctx.moveTo(x,y);for(let k=1;k<=3;k++){x=f.x+Math.cos(an+(rnd2()-.5)*.5)*d*k/3;y=f.y+Math.sin(an+(rnd2()-.5)*.5)*d*k/3*.45;ctx.lineTo(x,y);}}ctx.stroke();
+  crkStar(f.x,f.y,26*big,1,(f.seed||91)+1,al,'#c8b0ff',{n:6,noCrater:true,noPebbles:true,w:2.4}); /* (v2.3.490) tapered cracks, js/crackfx.js */
   if(Math.sin(a*60+f.seed)>.5&&a<.8){const r3=seeded((f.seed||91)+Math.floor(a*20));ctx.strokeStyle=rgba('#ffffff',.8*al);ctx.lineWidth=1;ctx.beginPath();const an=r3()*6.28;ctx.moveTo(f.x,f.y);
     ctx.lineTo(f.x+Math.cos(an)*8,f.y-6-r3()*6);ctx.lineTo(f.x+Math.cos(an)*14,f.y-2-r3()*8);ctx.stroke();}};
 FXK.asArcs=(f,a)=>{const R=f.r||105,al=Math.sin(Math.PI*a),rnd2=seeded((f.seed||89)+Math.floor(a*14));ctx.strokeStyle=rgba('#d8c8ff',.85*al);ctx.lineWidth=1.6;
