@@ -202,30 +202,43 @@ function refreshPanel(){
     else h+=`<h2>Brannoc the Smith</h2><div class="say">"Bring me ore and gold and I'll make that blade sing. Up to +4 never fails. Past that, a bad strike knocks it back a level, but it never breaks."</div>`;
     // (v2.3.465, user request: make it fit) two tabs: Refine (your worn gear as tiles, tap one for its odds, cost and the
     // Refine button) and Ore (buy ore, smelt one into the other, forge links)
+    /* (v2.3.482, user request: fit and nice like the General Store) folder tabs over one framed board; the gold and your ore
+       on the pill; Refine shows your worn gear as tiles (the next level and its odds on the band) with the picked piece's
+       card under them: the odds bar, what it needs and a big Refine button */
     const smTh=typeof LANG!=='undefined'&&LANG==='th',stab=SMT.tab==='ore'?'ore':'refine';
-    h+=`<div class="tabs smtabs"><button class="btn small ${stab==='refine'?'on':''}" data-act="smtab" data-arg="refine">⚒ ${smTh?'ตีบวก':'Refine'}</button><button class="btn small ${stab==='ore'?'on':''}" data-act="smtab" data-arg="ore">⛏ ${smTh?'แร่และหลอม':'Ore & smelt'}</button><span class="mkgold"><i class="coin"></i>${fmt(P.gold)}</span></div>`;
+    const oreN=id=>(invFind(id)||{}).n||0,oreChip=id=>`<span class="smore" title="${esc(ITEMS[id].name)}">${typeof itemIconURL==='function'?`<img src="${itemIconURL(id)}" alt="">`:''}×${fmt(oreN(id))}</span>`;
+    h+=`<div class="tabs stabs smtabs"><button class="btn small ${stab==='refine'?'on':''}" data-act="smtab" data-arg="refine">⚒ ${smTh?'ตีบวก':'Refine'}</button><button class="btn small ${stab==='ore'?'on':''}" data-act="smtab" data-arg="ore">⛏ ${smTh?'แร่และหลอม':'Ore & smelt'}</button>`+
+      `<span class="shopstat"><span class="gold">${fmt(P.gold)} gold</span><span class="smores">${oreChip('emberore')}${oreChip('glintstone')}</span></span></div>`;
+    h+=`<div class="sboard smboard">`;
     if(stab==='ore'){
-      h+=`<h3>Materials</h3>`;
     // (v1.65.0) a small daily stock of ore per hero (js/orestock.js): drops, ore veins, smelting and trade are the real source
-    if(typeof oreLeft==='function')h+=`<div class="arbox oreno">${typeof LANG!=='undefined'&&LANG==='th'?'เหมืองเหลือแร่น้อยแล้ว บรานน็อคขายให้ไม่กี่ก้อนต่อวันต่อบัญชี (ทุกตัวละครรวมกัน) หาเพิ่มได้จากมอนสเตอร์ และการหลอมเหล็ก':'The mines are running low: Brannoc sells each account a few ores a day, shared by all its heroes. Find more from monsters and smelting iron.'}</div>`;
-    for(const id of ['emberore','glintstone']){const it=ITEMS[id],have=(invFind(id)||{}).n||0,left=typeof oreLeft==='function'?oreLeft(id):99;
-      h+=`<div class="row">${icon(it)}<div class="grow"><div class="nm">${it.name} <span class="muted">×${have}</span></div><div class="ds">${it.desc}</div>${typeof oreLeft==='function'?`<div class="ds orel">${left} of ${ORE_DAILY} left today</div>`:''}</div><span class="gold">${it.price}</span><button class="btn small" data-act="buyore" data-arg="${id}" ${P.gold<it.price||left<=0?'disabled':''}>${left<=0?'Sold out':'Buy'}</button></div>`;}
-    if(typeof resmeltHtml==='function')h+=resmeltHtml(); // (v1.65.1) swap one ore for the other at the anvil (js/orestock.js)
+    if(typeof oreLeft==='function')h+=`<div class="smnote">${smTh?'เหมืองเหลือแร่น้อยแล้ว บรานน็อคขายให้ไม่กี่ก้อนต่อวันต่อบัญชี (ทุกตัวละครรวมกัน) หาเพิ่มได้จากมอนสเตอร์ และการหลอมเหล็ก':'The mines are running low: Brannoc sells each account a few ores a day, shared by all its heroes. Find more from monsters and smelting iron.'}</div>`;
+    h+=`<div class="smores2">`;
+    for(const id of ['emberore','glintstone']){const it=ITEMS[id],have=oreN(id),left=typeof oreLeft==='function'?oreLeft(id):99;
+      h+=`<div class="smorec">${typeof itemIconURL==='function'?`<img src="${itemIconURL(id)}" alt="">`:icon(it)}<div class="grow"><div class="nm">${it.name} <span class="muted">×${have}</span></div><div class="ds">${it.desc}</div>${typeof oreLeft==='function'?`<div class="ds orel">${left} of ${ORE_DAILY} left today</div>`:''}</div>`+
+        `<button class="btn small smbuy" data-act="buyore" data-arg="${id}" ${P.gold<it.price||left<=0?'disabled':''}>${left<=0?'Sold out':`<i class="coin"></i>${fmt(it.price)}`}</button></div>`;}
+    h+=`</div>`;
+    if(typeof resmeltHtml==='function')h+=`<div class="smresm">${resmeltHtml()}</div>`; // (v1.65.1) swap one ore for the other at the anvil (js/orestock.js)
     }else{
-    if(!inCapital())h+=`<div class="ds smcap">Brannoc refines up to +${BRANNOC_MAX}. Past that, only Smith Garrow in Aurelmark has the skill.</div>`;
+    if(!inCapital())h+=`<div class="smnote">Brannoc refines up to +${BRANNOC_MAX}. Past that, only Smith Garrow in Aurelmark has the skill.</div>`;
     const gear=['weapon','armor','head','accessory','acc2','shoes'].filter(s=>P.eq[s]).map(s=>({e:P.eq[s],key:'eq:'+s,where:'equipped'}));
     if(!gear.length)h+=`<p class="muted">You have no gear equipped. Put a piece on to refine it.</p>`;
     const cap=refineCap();if(!gear.some(g=>g.key===SMT.peek))SMT.peek=(gear.find(g=>(g.e.r||0)<cap)||gear[0]||{}).key||null;
-    h+=`<div class="awgrid smgrid">`;let det='';
-    for(const {e,key} of gear){const r=e.r||0,next=r+1,mat=refineMat(e.id),has=!!invFind(mat),fee=refineFee(next),on=SMT.peek===key,armed=refineArm===key,risk=refineOdds(next)<1;
-      const ready=r<cap&&r<10&&has&&P.gold>=fee;
-      h+=`<button class="awtile${on?' on':''}" data-act="smpeek" data-arg="${key}" aria-pressed="${on}" title="${esc(itemName(e))}">${r?`<b class="rf">+${r}</b>`:''}${ready?'<b class="smok">✓</b>':''}<img src="${typeof itemIconURL==='function'?itemIconURL(e.id):''}" alt=""><span class="nm" style="color:${paperCol(e.id)}">${esc(tileName(e))}</span></button>`;
-      if(on)det=`<div class="row smdet">${icon(ITEMS[e.id])}<div class="grow"><div class="nm" style="color:${rarityCol(e.id)}">${itemName(e)}</div>`+
-        (r>=10?`<div class="ds">Fully refined.</div></div>`:r>=cap?`<div class="ds">+${cap} is as far as Brannoc goes. Smith Garrow in Aurelmark can take it to +10.</div></div>`:
-        `<div class="ds">To +${next}: ${Math.round(refineOdds(next)*100)}%${risk?' · <span style="color:var(--warn)">drops 1 level on failure</span>':''}</div><div class="cms">${itemChip(mat,1)}${goldChip(fee)}</div></div>`+
-        `<button class="btn awbtn smgo" data-act="refine" data-arg="${key}" ${!has||P.gold<fee?'disabled':''}>${armed?'Sure?':'Refine'}</button>`)+`</div>`;}
+    h+=`<div class="glist smgrid">`;let det='';
+    for(const {e,key} of gear){const r=e.r||0,next=r+1,mat=refineMat(e.id),has=!!invFind(mat),fee=refineFee(next),on=SMT.peek===key,armed=refineArm===key,odds=Math.round(refineOdds(next)*100),risk=odds<100,top=r>=10||r>=cap;
+      const ready=!top&&has&&P.gold>=fee;
+      h+=`<button class="stile smt${on?' sel':''}${top?' max':''}" data-act="smpeek" data-arg="${key}" aria-pressed="${on}" title="${esc(itemName(e))}">${r?`<b class="rf">+${r}</b>`:''}${ready?'<b class="smok">✓</b>':''}${icon(ITEMS[e.id])}`+
+        `<span class="sp">${top?'MAX':`+${next} · <b class="${odds>=100?'ok':odds>=50?'mid':'low'}">${odds}%</b>`}</span></button>`;
+      if(on){const oc=odds>=100?'ok':odds>=50?'mid':'low';
+        det=`<div class="smcard"><div class="smhead">${typeof itemIconURL==='function'?`<img src="${itemIconURL(e.id)}" alt="">`:icon(ITEMS[e.id])}<div class="grow"><div class="nm" style="color:${paperCol(e.id)}">${itemName(e)}</div>`+
+          (top?`<div class="ds">${r>=10?'Fully refined.':`+${cap} is as far as Brannoc goes. Smith Garrow in Aurelmark can take it to +10.`}</div></div></div>`:
+          `<div class="smstep"><b>+${r}</b><i>➜</i><b class="nx">+${next}</b></div></div></div>`+
+          `<div class="smodds"><span>${smTh?'โอกาสสำเร็จ':'Success'}</span><div class="smbar ${oc}"><i style="width:${odds}%"></i></div><b class="${oc}">${odds}%</b></div>`+
+          (risk?`<div class="smwarn">${smTh?'ถ้าพลาด จะลดลง 1 ขั้น (ของไม่พัง)':'If it fails it drops one level (it never breaks)'}</div>`:'')+
+          `<div class="smfoot"><div class="cms">${itemChip(mat,1)}${goldChip(fee)}</div><button class="btn awbtn smgo" data-act="refine" data-arg="${key}" ${!has||P.gold<fee?'disabled':''}>${armed?'Sure?':'Refine'}</button></div>`)+`</div>`;}}
     h+=`</div>`+det;}
-    if(typeof FORGES!=='undefined')h+=`<div class="tbtns" style="justify-content:flex-start;margin:10px 0 6px;flex-wrap:wrap;gap:6px"><button class="btn small" data-act="openforge">⚒ Forge gear from monster materials</button></div>`;
+    h+=`</div>`; // .smboard
+    if(typeof FORGES!=='undefined')h+=`<div class="tbtns smforge"><button class="btn small" data-act="openforge">⚒ Forge gear from monster materials</button></div>`;
   }
   else if(panelKind==='storage'){
     h+=`<h2>Wenna the Keeper</h2><div class="say">"Leave it with me, love. It'll be right here when you come back."</div>`;
@@ -358,7 +371,7 @@ function refreshPanel(){
   }
   if(PANELS[panelKind])h+=PANELS[panelKind]();
   if(typeof panelHtmlCut==="function")try{h=panelHtmlCut(h);}catch(e){}
-  panel.classList.toggle("shopwood",panelKind==="shop"||panelKind==="items"||panelKind==="storage");panel.classList.toggle("stowood",panelKind==="storage");panel.classList.toggle("bagwood",panelKind==="items"); // (v2.3.458) the shop in wood and parchment (css: #panel.shopwood)
+  panel.classList.toggle("shopwood",panelKind==="shop"||panelKind==="items"||panelKind==="storage"||panelKind==="smith");panel.classList.toggle("stowood",panelKind==="storage");panel.classList.toggle("smwood",panelKind==="smith");panel.classList.toggle("bagwood",panelKind==="items"); // (v2.3.458) the shop in wood and parchment (css: #panel.shopwood)
   panel.classList.add("wood"); // (v2.3.460, user request) and every other window too (css: #panel.wood)
   panel.innerHTML=h;if(typeof panelHtmlDone==="function")try{panelHtmlDone();}catch(e){} // (v2.3.29) long lists are cut before anything measures them (js/panelfold.js)
   if(panelKind==='equip')drawEquipDoll();

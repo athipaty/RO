@@ -2451,3 +2451,53 @@ body.touchui #panel[data-kind="library"] .cxcard .cxmob.cxleft>img:first-child{w
 #panel.pftwo.stowood .pfl .stabs>.btn{flex:1 1 0;white-space:nowrap;min-width:0;padding-left:6px!important;padding-right:6px!important}
 #panel.pftwo.stowood .pfl .stabs>.btn .muted{display:none}
 #panel.pftwo.stowood .pfr .stobar{margin-right:46px}
+/* (v2.3.482, user request) the Smith like the General Store */
+#panel.smwood .smores{display:flex;gap:6px;justify-content:flex-end}
+#panel.smwood .smore{display:inline-flex;align-items:center;gap:2px;font-size:12px;font-weight:800;color:#f0dcb0}
+#panel.smwood .smore img{width:18px;height:18px}
+#panel.smwood .smboard{display:block}
+#panel.smwood .smnote{margin:0 0 8px;padding:6px 10px;border-radius:8px;background:rgba(0,0,0,.22);color:#e8d4a8;font-size:12px;line-height:1.45}
+#panel.smwood .smgrid{grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:8px}
+#panel.smwood .stile.smt .sp{font-size:11.5px;gap:3px}
+#panel.smwood .stile.smt .sp b{font-weight:900}
+#panel.smwood .sp .ok,#panel.smwood .smodds .ok{color:#1e8a3a}#panel.smwood .sp .mid,#panel.smwood .smodds .mid{color:#b8700a}#panel.smwood .sp .low,#panel.smwood .smodds .low{color:#b8321e}
+#panel.smwood .stile.smt.max .sp{color:#8a6a3a;letter-spacing:.08em}
+#panel.smwood .stile .smok{position:absolute;top:3px;left:4px;width:17px;height:17px;border-radius:50%;background:#2f9a4a;color:#fff;font:900 11px/17px var(--ui);text-align:center;box-shadow:0 0 0 1.5px #f6e2b4}
+#panel.smwood .stile.smt.sel{border-color:#ffd060;box-shadow:inset 0 0 0 2px #ffe9a0,0 0 0 2px #ffb820,0 0 16px rgba(255,190,60,.65),0 2px 0 #2a1708}
+#panel.smwood .smcard{margin-top:10px;padding:12px;border-radius:12px;color:#3a2410;background:linear-gradient(#f6e8c4,#e8d09c);border:2px solid #6a4020;box-shadow:inset 0 0 0 2px #e8c070,0 4px 12px rgba(0,0,0,.4);display:grid;gap:8px;animation:sdockIn .16s ease-out}
+#panel.smwood .smhead{display:flex;align-items:center;gap:12px}
+#panel.smwood .smhead img{width:56px;height:56px;padding:4px;border:2px solid #8a5a2a;border-radius:10px;background:radial-gradient(#fff6dc,#e0c690);flex:none}
+#panel.smwood .smhead .nm{font-family:"Palatino Linotype",Georgia,serif;font-weight:700;font-size:17px}
+#panel.smwood .smhead .ds{color:#5a3a1a;font-size:12.5px}
+#panel.smwood .smstep{display:flex;align-items:center;gap:8px;margin-top:3px;font:900 20px/1 var(--ui)}
+#panel.smwood .smstep b{color:#6a4a24}#panel.smwood .smstep b.nx{color:#1e7a32;font-size:24px}#panel.smwood .smstep i{font-style:normal;color:#a07040;font-size:16px}
+#panel.smwood .smodds{display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:700;color:#5a3a1a}
+#panel.smwood .smodds>b{font-size:16px;font-weight:900;min-width:44px;text-align:right}
+#panel.smwood .smbar{flex:1;height:10px;border-radius:6px;background:rgba(90,58,26,.2);box-shadow:inset 0 1px 2px rgba(0,0,0,.3);overflow:hidden}
+#panel.smwood .smbar i{display:block;height:100%;border-radius:6px}
+#panel.smwood .smbar.ok i{background:linear-gradient(#5ad07a,#2a9a4a)}#panel.smwood .smbar.mid i{background:linear-gradient(#ffc860,#d88a18)}#panel.smwood .smbar.low i{background:linear-gradient(#ff8a6a,#c03a1e)}
+#panel.smwood .smwarn{font-size:12px;font-weight:700;color:#a8321e}
+#panel.smwood .smfoot{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+#panel.smwood .smfoot .cms{flex:1 1 auto;display:flex;gap:6px;flex-wrap:wrap}
+#panel.smwood .smcard .cm{background:rgba(255,255,255,.55);border-color:rgba(138,90,42,.5);color:#5a3a1a}
+#panel.smwood .smcard .cm.ok{background:#e4f4dc;border-color:#5aa86a;color:#1e6a2a}
+#panel.smwood .smgo{flex:0 1 160px;min-height:44px;font-size:16px;font-weight:900;background:linear-gradient(#ffd86a,#e8a42a)!important;border:1px solid #8a5a1a!important;color:#3a2008!important;box-shadow:0 2px 0 #6a3a0a!important;border-radius:10px!important}
+#panel.smwood .smgo:disabled{filter:grayscale(.9);opacity:.6}
+#panel.smwood .smores2{display:grid;gap:8px}
+#panel.smwood .smorec{display:flex;align-items:center;gap:10px;padding:10px;border-radius:10px;background:linear-gradient(#f6e8c4,#e8d09c);border:2px solid #6a4020;color:#3a2410}
+#panel.smwood .smorec img{width:44px;height:44px;flex:none}
+#panel.smwood .smorec .nm{font-weight:800;color:#3a2410}#panel.smwood .smorec .muted{color:#7a5428!important}
+#panel.smwood .smorec .ds{color:#5a3a1a;font-size:12px}#panel.smwood .smorec .orel{color:#8a5a1a;font-weight:700}
+#panel.smwood .smbuy{flex:none;display:inline-flex;align-items:center;gap:4px;min-height:36px;padding:4px 12px!important;background:linear-gradient(#ffd86a,#e8a42a)!important;border:1px solid #8a5a1a!important;color:#3a2008!important;font-weight:900;border-radius:8px!important}
+#panel.smwood .smbuy .coin{width:12px;height:12px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff0a0,#e8b030 60%,#a07010)}
+#panel.smwood .smbuy:disabled{filter:grayscale(.9);opacity:.6}
+#panel.smwood .smresm h3{margin:12px 0 2px;color:#f0dcb0}#panel.smwood .smresm .sub{color:#cdb68a;margin-bottom:6px}
+#panel.smwood .smresm .row{background:rgba(0,0,0,.2);border-radius:10px;border:1px solid rgba(232,190,110,.3);margin:6px 0}
+#panel.smwood .smforge{justify-content:flex-start;flex-wrap:wrap;gap:6px;margin:10px 0 4px}
+#panel.pftwo.smwood .pfl .smforge{flex-direction:column;align-items:stretch}
+#panel.pftwo.smwood .pfl .smforge .btn{white-space:normal;text-align:left}
+#panel.smwood .smtabs>.btn{white-space:nowrap;min-width:0;padding-left:10px!important;padding-right:10px!important}
+#panel.smwood .smtabs .shopstat .gold{white-space:nowrap}
+#panel.smwood .smbuy{font-size:15px}
+#panel.smwood .smbuy .coin{width:14px;height:14px}
+#panel.pftwo.smwood .pfl .smtabs>.btn{flex:1 1 0}
