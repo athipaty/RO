@@ -128,6 +128,13 @@ if(typeof TH_PAT!=='undefined')TH_PAT.unshift([/^ · via (.+)$/,' · ผ่า�
   if(!side||!mEl||!mEl.parentElement||mEl.parentElement.id!=='menuR'){el.classList.remove('gline');return _gpp.apply(this,arguments);}
   el.classList.remove('gcol');el.classList.add('gline');if(el.style.width)el.style.width='';if(el.style.right)el.style.right='';
   const T=12,H=34,mid=innerWidth/2;let L=8,R=innerWidth-8;
+  // (v2.3.485, user request: at the top it covered the buffs and pushed the boss bar down onto the boss) it now sits in
+  // the free space on the left, under the status box and its round buttons, as wide as the status box at most
+  {const hud=document.getElementById('hud');if(hud&&hud.getClientRects().length){const hr=hud.getBoundingClientRect();let b=hr.bottom;
+    for(const e of document.querySelectorAll('#onlineBadge,#partyBox,#vcHint,#quickL>button,#quickL .qk')){if(!e.getClientRects().length||e.hidden)continue;const r=e.getBoundingClientRect();if(r.height>2&&r.left<hr.right&&r.top<innerHeight*.6)b=Math.max(b,r.bottom);}
+    const top=Math.round(b+8),lg=document.getElementById('log'),lr=lg&&lg.getClientRects().length?lg.getBoundingClientRect():null;
+    if(!lr||lr.top>top+H+4){const room=Math.max(160,Math.round(hr.width));el.style.maxWidth=room+'px';el.style.width='';el.style.left=Math.round(hr.left)+'px';el.style.top=top+'px';
+      const w=Math.min(room,Math.ceil(el.getBoundingClientRect().width));el.style.width=w+'px';return;}}}
   for(const e of document.querySelectorAll(GOAL_OBST+',#menuR>*,#minibox')){if(!e.getClientRects().length||e.closest('#panel'))continue;const s=getComputedStyle(e);if(s.visibility==='hidden'||+s.opacity===0)continue;
     const r=e.getBoundingClientRect();if(r.width<3||r.height<3||r.top>=T+H||r.bottom<=T)continue;
     if(r.left+r.width/2<mid)L=Math.max(L,r.right+8);else R=Math.min(R,r.left-8);}
