@@ -59,13 +59,14 @@ function rsReveal(s){
   if(typeof refreshPanel==='function')refreshPanel();}
 
 // drawn over the hero: the piece in a ring of light, the hammer, then the burst or the crack
-function rsDraw(){if(P&&RSHOW.on)rsDrawAt(RSHOW.on,P.x,P.y);for(const [o,s] of RSHOW.others)if(o.z===zoneId)rsDrawAt(s,o.rx!==undefined?o.rx:o.x,o.ry!==undefined?o.ry:o.y);}
-function rsDrawAt(s,PX,PY){rsTiming(s);const t=now-s.t0,REV=s.reveal,END=s.end;if(t<0||t>END)return;
+function rsDraw(){if(P&&RSHOW.on)rsDrawAt(RSHOW.on,P.x,P.y);for(const [o,s] of RSHOW.others)if(o.z===zoneId)rsDrawAt(s,o.rx!==undefined?o.rx:o.x,o.ry!==undefined?o.ry:o.y,true);}
+function rsDrawAt(s,PX,PY,other){rsTiming(s);const t=now-s.t0,REV=s.reveal,END=s.end;if(t<0||t>END)return;
   at(PX,PY,()=>{const x=PX,y0=PY-104,c=ctx;c.save();
     const rise=Math.min(1,t/.3),pre=t<REV,post=t-REV,fade=post>0?Math.max(0,1-post/(END-REV)):1;
     const hold=s.hold&&pre&&t>=RS_HOLD0?Math.min(1,(t-RS_HOLD0)/Math.max(.1,REV-RS_HOLD0)):0;
     // the world darkens around the piece while you hold your breath (and lifts as the answer lands)
-    const dark=s.hold?(pre?.7*Math.min(1,Math.max(0,(t-RS_HOLD0+.2)/.4)):.7*Math.max(0,1-post/.35)):0;
+    // (v2.3.510, owner request) only your own refine darkens the screen: another hero's shows the piece and light alone
+    const dark=other?0:s.hold?(pre?.7*Math.min(1,Math.max(0,(t-RS_HOLD0+.2)/.4)):.7*Math.max(0,1-post/.35)):0;
     if(dark>0){const dg=c.createRadialGradient(x,y0,30,x,y0,230);dg.addColorStop(0,'rgba(0,0,0,0)');dg.addColorStop(1,`rgba(4,2,10,${dark*fade})`);c.fillStyle=dg;c.fillRect(x-900,y0-900,1800,1800);}
     let y=y0-8*rise-10*hold+(pre?0:(s.ok?-6*Math.min(1,post*3):10*Math.min(1,post*2)));
     c.globalAlpha=fade;
