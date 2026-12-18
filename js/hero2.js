@@ -215,7 +215,7 @@ function drawHuman2(x,y,body,hair,face,walk,opt={}){
     ctx.lineWidth=1.5;ctx.strokeStyle=OL;const pant=robe?top:(WV&&WV.pant)||(AK&&AK.pant)||D.pant,boot=(SHO?SHO.col:WV?WV.boot:AK&&AK.boot?AK.boot:D.boot);
     // (v2.3.513, user request) one leg down each side of the saddle, not both on the same side: the thighs spread
     // out over the mount's back, the shins hang down its flanks, the boots point the way the mount faces
-    if(typeof M3!=='undefined'&&M3.legs)M3.rc={x,y,f,pant,boot,m:ctx.getTransform()}; // a 3D mount puts them on after its saddle (js/mount3d.js)
+    if(typeof M3!=='undefined'&&M3.legs)M3.rc={pant,boot}; // a 3D mount puts them on after its saddle (js/mount3d.js)
     else h2RideLegs(x,y,f,pant,boot);}
   else{ctx.lineWidth=1.5;ctx.strokeStyle=OL;ctx.fillStyle=robe?top:D.pant;
     for(const k of [-1,1]){ctx.beginPath();ctx.ellipse(x+k*7,y-2.5,6.5,3.6,k*.18,0,7);fs();}
