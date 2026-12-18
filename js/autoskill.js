@@ -13,7 +13,10 @@ const AUTOSK={t:0,
   heal:{firstaid:1,mend:1,resurgence:1,secondwind:1,renew:1},
   // skills that hit everything around you, with how close a monster must be (px)
   nova:{whirl:95,frostnova:115,earthshatter:120,soulsiphon:115,judgment:115,rampage:110,frostrune:110,runeburst:110,timestop:150,chiburst:110,
-    titanslam:120,dawnbreaker:130,retribution:110,tempest:120},
+    titanslam:120,dawnbreaker:130,retribution:110,tempest:120,
+    // (v2.3.509, owner request) these hit around you but leave no buff, so auto-hunt took them for buffs and cast them
+    // over and over with nothing in reach, wasting SP: now only when a monster is inside the area
+    fanofblades:100,reapersharvest:120,blightnova:130,widechop:80,hammerquake:110,cartcrash:100},
   reserve:.3,
   /* heals cast as soon as the HP you are missing is at least what they heal (nothing wasted): First Aid heals 8+7*level,
      raised by your Healing bonus. Example: 250 max HP and a 50 HP First Aid -> cast once HP is 200 or less. */
