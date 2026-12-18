@@ -27,7 +27,7 @@ module.exports = async t => {
     const mid = await fill(.85);
     t.ok(mid.shown && !mid.chip && mid.cls === 'ow1' && /^8\d%/.test(mid.text), 'at 85% the weight line turns amber with the percent, no chip over the map: ' + mid.text);
     const hi = await fill(.93);
-    t.ok(hi.shown && !hi.chip && hi.cls === 'ow2' && /^9\d%/.test(hi.text) && /too heavy to fight/i.test(hi.text), 'at 93% the weight line turns red, too heavy to fight: ' + hi.text);
+    t.ok(hi.shown && !hi.chip && hi.cls === 'ow2' && /^9\d%/.test(hi.text) && /too heavy/i.test(hi.text), 'at 93% the weight line turns red, too heavy: ' + hi.text);
 
     const r = await page.evaluate(async () => {
       const sleep = ms => new Promise(r => setTimeout(r, ms)), out = {};

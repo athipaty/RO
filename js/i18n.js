@@ -104,7 +104,7 @@ const TH_PAT=[
   [/^Next skill: (.+) Lv (\d+)(.*)$/,(m,a,b,c)=>`สกิลถัดไป: ${a} Lv ${b}${c.replace(' · next stat: ',' · ค่าสถานะถัดไป: ')}`],[/^Awaken for: (.+)$/,'ปลุกพลังเพื่อ: $1'],
   [/^Continue as (.+) \(Lv (\d+)\)$/,'เล่นต่อเป็น $1 (Lv $2)'],[/^Lv (\d+) · (.+?)( ✦)?$/,(m,a,b,c)=>`Lv ${a} · ${thText(b)}${c||''}`],
   [/^Delete (.+) \(Lv (\d+)\)\? This cannot be undone\. Items in storage stay for your other characters\.$/,'ลบ $1 (Lv $2)? ย้อนกลับไม่ได้ ของในคลังยังอยู่สำหรับตัวละครอื่นของคุณ'],
-  [/^Lv (\d+)$/,'Lv $1'],[/^Job (\d+)$/,'อาชีพ $1'],[/^Job (max)$/,'อาชีพ สูงสุด'],[/^Weight ([\d,]+) \/ ([\d,]+)(.*)$/,(m,a,b,c)=>`น้ำหนัก ${a} / ${b}${c.replace(' · too heavy to fight',' · หนักเกินกว่าจะสู้').replace(' · no regen',' · ไม่ฟื้นพลัง')}`],
+  [/^Lv (\d+)$/,'Lv $1'],[/^Job (\d+)$/,'อาชีพ $1'],[/^Job (max)$/,'อาชีพ สูงสุด'],[/^Weight ([\d,]+) \/ ([\d,]+)(.*)$/,(m,a,b,c)=>`น้ำหนัก ${a} / ${b}${c.replace(' · too heavy to fight',' · หนักเกินกว่าจะสู้').replace(' · too heavy',' · หนักเกิน').replace(' · no regen',' · ไม่ฟื้นพลัง')}`],
   [/^([\d,.]+[kMB]?) gold(.*)$/,(m,a,b)=>`${a} โกลด์${b.replace(/ · (\d+) stat pts/,' · แต้มสถานะ $1').replace(/ · (\d+) skill pts/,' · แต้มสกิล $1')}`],
   [/^Base ([\d.]+)% · Job (.*)$/,(m,a,b)=>`ฐาน ${a}% · อาชีพ ${b.replace('max','สูงสุด')}`],
   [/^Base level (\d+)! You have (\d+) stat points to spend( \(C\))?\.(.*)$/,'เลเวลฐาน $1! คุณมีแต้มสถานะ $2 แต้มให้ใช้$3$4'],[/^Job level (\d+)! You have (\d+) skill points( \(K\))?\.$/,'เลเวลอาชีพ $1! คุณมีแต้มสกิล $2 แต้ม$3'],

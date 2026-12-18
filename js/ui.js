@@ -12,7 +12,7 @@ function updateHud(){
   setT('lvT',`Lv ${P.lv}`);{const bm=P.lv>=99;setT('exT',bm?'max':(P.exp/en*100).toFixed(1)+'%');setW('exI',bm?1:Math.min(1,P.exp/en));}
   setT('jlT',`Job ${P.jl}`);setT('jxT',jm?'max':(P.jexp/jn*100).toFixed(1)+'%');setW('jxI',jm?1:P.jexp/jn);
   setT('ailT',ailText());
-  {const wt=`Weight ${fmt(carryWeight())} / ${fmt(maxWeight())}`+(P.heavy===2?' · too heavy to fight':P.heavy?' · no regen':'');
+  {const wt=`Weight ${fmt(carryWeight())} / ${fmt(maxWeight())}`+(P.heavy===2?(document.body.classList.contains('touchui')?' · too heavy':' · too heavy to fight'):P.heavy?' · no regen':'');
     // phones hide the gold line to keep the box small, so the gold rides at the end of the weight line
     /* v1.47.1 asking whether the gold line shows makes the browser lay the page out (the HP/SP text was just written):
        on a slow phone that was most of the HUD's cost, ~16 times a second. Once a second is plenty. */
