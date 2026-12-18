@@ -23,7 +23,7 @@ function ts2Bolt(x0,y0,x1,y1,seed,big){const r=seeded(seed),path=sc2Path(x0,y0,x
     fork=sc2Path(st[0],st[1],st[0]+Math.cos(an)*L,st[1]+Math.sin(an)*L,r,.35);sc2Stroke(fork,big?4:3,'rgba(170,190,255,.55)');sc2Stroke(fork,1.2,'rgba(255,255,255,.9)');}}
 
 // ---------------- Thunder Lance ----------------
-function ts2LanceShot(s){const tx=s.to?s.to.x-s.x:1,ty=s.to?s.to.y-s.y:0,an=Math.atan2(ty,tx),tt=performance.now()/1000;ctx.rotate(an);
+function ts2LanceShot(s){const tx=s.to?s.to.x-s.x:1,ty=s.to?s.to.y-10-s.y:0,an=Math.atan2((tx+ty)/2,tx-ty),tt=performance.now()/1000;ctx.rotate(an);
   const g=ctx.createRadialGradient(0,0,2,0,0,26);g.addColorStop(0,'rgba(230,220,255,.6)');g.addColorStop(1,'rgba(150,130,255,0)');ctx.fillStyle=g;ctx.beginPath();ctx.ellipse(-4,0,30,14,0,0,7);ctx.fill();
   if(!window.LITE){ctx.shadowColor='#b8a8ff';ctx.shadowBlur=18;}ctx.fillStyle='#ffffff';ctx.beginPath();ctx.moveTo(26,0);ctx.lineTo(6,-5);ctx.lineTo(-28,-2);ctx.lineTo(-28,2);ctx.lineTo(6,5);ctx.closePath();ctx.fill();ctx.shadowBlur=0;
   ctx.strokeStyle='#c8b8ff';ctx.lineWidth=1.4;const r=seeded(Math.floor(tt*30));

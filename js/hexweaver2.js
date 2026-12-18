@@ -24,7 +24,7 @@ function hx2Arc(x0,y0,x1,y1,seed,al){if(typeof sc2Path!=='function')return;const
   sc2Stroke(p,6,`rgba(120,40,200,${.35*al})`);sc2Stroke(p,2.4,`rgba(190,120,255,${.85*al})`);sc2Stroke(p,1,`rgba(255,240,255,${al})`);}
 
 // ---------------- Shadow Lance ----------------
-function hx2Lance(s){const tx=s.to?s.to.x-s.x:1,ty=s.to?s.to.y-s.y:0,an=Math.atan2(ty,tx),tt=performance.now()/1000;ctx.rotate(an);
+function hx2Lance(s){const tx=s.to?s.to.x-s.x:1,ty=s.to?s.to.y-10-s.y:0,an=Math.atan2((tx+ty)/2,tx-ty),tt=performance.now()/1000;ctx.rotate(an);
   // black smoke trail
   for(let i=1;i<=10;i++){const d=12+i*7,w=Math.sin(tt*12+i*1.3)*4;ctx.fillStyle=i%2?`rgba(30,12,44,${.6-i*.05})`:`rgba(110,60,160,${.45-i*.04})`;ctx.beginPath();ctx.arc(-d,w,7-i*.5,0,7);ctx.fill();}
   // violet halo

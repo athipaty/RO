@@ -13,7 +13,7 @@
    Original drawings and sounds, made for Sigilheart. No canvas filters (they stall the frame). */
 
 // ---------------- Glacial Lance ----------------
-function sc2Lance(s){const tx=s.to?s.to.x-s.x:1,ty=s.to?s.to.y-s.y:0,an=Math.atan2(ty,tx),tt=performance.now()/1000;ctx.rotate(an);
+function sc2Lance(s){const tx=s.to?s.to.x-s.x:1,ty=s.to?s.to.y-10-s.y:0,an=Math.atan2((tx+ty)/2,tx-ty),tt=performance.now()/1000;ctx.rotate(an);
   // cold mist and ice dust behind
   for(let i=1;i<=9;i++){const d=10+i*7,w=Math.sin(tt*14+i*1.3)*2.5;ctx.fillStyle=`rgba(225,245,255,${.42-i*.04})`;ctx.beginPath();ctx.arc(-d,w,6-i*.45,0,7);ctx.fill();}
   for(let i=0;i<6;i++){const ph=(tt*3+i/6)%1,x=-10-ph*50,y=Math.sin(i*2.1+tt*9)*7*ph;ctx.fillStyle=`rgba(255,255,255,${1-ph})`;ctx.fillRect(x-1,y-1,2,2);}

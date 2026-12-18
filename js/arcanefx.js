@@ -12,7 +12,7 @@
 const arSnd=fn=>{if(typeof AU==='undefined'||!AU.ctx||!AU.sfx)return;try{fn(AU.ctx.currentTime);}catch(e){}};
 
 // ---------- Ember Bolt ----------
-function ebDraw(s){const tx=s.to?s.to.x-s.x:1,ty=s.to?s.to.y-s.y:0,n=Math.hypot(tx,ty)||1,ux=tx/n,uy=ty/n,tt=performance.now()/1000;
+function ebDraw(s){const tx=s.to?s.to.x-s.x:1,ty=s.to?s.to.y-10-s.y:0,qx=tx-ty,qy=(tx+ty)/2,n=Math.hypot(qx,qy)||1,ux=qx/n,uy=qy/n,tt=performance.now()/1000;
   // flame tail: a fading run of blobs behind the ball, wavering
   for(let i=8;i>=1;i--){const d=i*4.2,w=Math.sin(tt*30+i)*1.6,x=-ux*d-uy*w,y=-uy*d+ux*w,r=7-i*.6;ctx.fillStyle=rgba(i<3?'#ffd060':i<6?'#ff8a3a':'#c83a1a',.75-i*.07);ctx.beginPath();ctx.arc(x,y,Math.max(1,r),0,7);ctx.fill();}
   if(!window.LITE){ctx.shadowColor='#ff7a2a';ctx.shadowBlur=16;}

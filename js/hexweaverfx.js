@@ -13,7 +13,7 @@
    Sounds are built from plain tones and noise, composed for Sigilheart, and follow the Sound effects switch and volume. */
 
 // ---------- Shadow Lance ----------
-function hxLance(s){const tx=s.to?s.to.x-s.x:1,ty=s.to?s.to.y-s.y:0,an=Math.atan2(ty,tx),tt=performance.now()/1000;ctx.rotate(an);
+function hxLance(s){const tx=s.to?s.to.x-s.x:1,ty=s.to?s.to.y-10-s.y:0,an=Math.atan2((tx+ty)/2,tx-ty),tt=performance.now()/1000;ctx.rotate(an);
   for(let i=1;i<=7;i++){const d=10+i*6,w=Math.sin(tt*14+i*1.3)*3;ctx.fillStyle=rgba(i%2?'#3a2050':'#7a4aa0',.55-i*.07);ctx.beginPath();ctx.arc(-d,w,5-i*.5,0,7);ctx.fill();}
   if(!window.LITE){ctx.shadowColor='#b07ad0';ctx.shadowBlur=12;}ctx.fillStyle='#1e1028';ctx.strokeStyle='#c8a0f0';ctx.lineWidth=1.4;
   ctx.beginPath();ctx.moveTo(18,0);ctx.lineTo(6,-5);ctx.lineTo(4,-2);ctx.lineTo(-16,-2);ctx.lineTo(-20,0);ctx.lineTo(-16,2);ctx.lineTo(4,2);ctx.lineTo(6,5);ctx.closePath();ctx.fill();ctx.stroke();ctx.shadowBlur=0;}

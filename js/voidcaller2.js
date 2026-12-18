@@ -13,7 +13,7 @@ function vc2Shake(t){if(typeof shakeUntil!=='undefined')shakeUntil=Math.max(shak
 function vc2Flash(col,al){if(typeof ts2Flash==='function')ts2Flash(col,al);}
 
 // ---------------- Life Drain ----------------
-function vc2Orb(s){const tt=performance.now()/1000,tx=s.to?s.to.x-s.x:1,ty=s.to?s.to.y-s.y:0,back=Math.atan2(ty,tx)+Math.PI;
+function vc2Orb(s){const tt=performance.now()/1000,tx=s.to?s.to.x-s.x:1,ty=s.to?s.to.y-10-s.y:0,back=Math.atan2((tx+ty)/2,tx-ty)+Math.PI;
   // tendrils whipping behind
   ctx.lineCap='round';for(let j=0;j<4;j++){ctx.strokeStyle=j%2?'rgba(200,120,255,.75)':'rgba(120,30,90,.8)';ctx.lineWidth=2.4-j*.3;ctx.beginPath();ctx.moveTo(0,0);
     for(let i=1;i<=8;i++){const d=i*6,o=Math.sin(tt*14+i*.8+j*1.6)*(i*1.3);ctx.lineTo(Math.cos(back)*d-Math.sin(back)*o,Math.sin(back)*d+Math.cos(back)*o);}ctx.stroke();}

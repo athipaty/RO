@@ -14,7 +14,7 @@ function fxAt(f,x,y){const a=proj(x,y),b=proj(f.x,f.y);return {x:f.x+a.x-b.x,y:f
    Sounds are built from plain tones and noise, composed for Sigilheart, and follow the Sound effects switch and volume. */
 
 // ---------- Glacial Lance ----------
-function scLance(s){const tx=s.to?s.to.x-s.x:1,ty=s.to?s.to.y-s.y:0,an=Math.atan2(ty,tx),tt=performance.now()/1000;ctx.rotate(an);
+function scLance(s){const tx=s.to?s.to.x-s.x:1,ty=s.to?s.to.y-10-s.y:0,an=Math.atan2((tx+ty)/2,tx-ty),tt=performance.now()/1000;ctx.rotate(an);
   for(let i=1;i<=6;i++){const d=8+i*6,w=Math.sin(tt*20+i)*1.5;ctx.fillStyle=rgba('#e8f8ff',.5-i*.07);ctx.beginPath();ctx.arc(-d,w,3.5-i*.4,0,7);ctx.fill();}
   if(!window.LITE){ctx.shadowColor='#9fe0ff';ctx.shadowBlur=12;}ctx.fillStyle='#bfe8ff';ctx.strokeStyle='#ffffff';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(16,0);ctx.lineTo(2,-4);ctx.lineTo(-14,-2);ctx.lineTo(-18,0);ctx.lineTo(-14,2);ctx.lineTo(2,4);ctx.closePath();ctx.fill();ctx.stroke();
   ctx.shadowBlur=0;ctx.strokeStyle='rgba(255,255,255,.8)';ctx.beginPath();ctx.moveTo(14,0);ctx.lineTo(-14,0);ctx.stroke();}

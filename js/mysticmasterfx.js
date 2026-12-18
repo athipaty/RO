@@ -19,7 +19,7 @@ const msBolt=(x0,y0,x1,y1,seed,w,col,al)=>{const r=seeded(seed),n=8;ctx.strokeSt
   for(let i=1;i<n;i++){const k=i/n;ctx.lineTo(x0+(x1-x0)*k+(r()-.5)*18,y0+(y1-y0)*k);}ctx.lineTo(x1,y1);ctx.stroke();ctx.lineJoin='miter';};
 
 // ================= Tempest Sage =================
-function tsLanceShot(s){const tx=s.to?s.to.x-s.x:1,ty=s.to?s.to.y-s.y:0,an=Math.atan2(ty,tx),tt=performance.now()/1000;ctx.rotate(an);
+function tsLanceShot(s){const tx=s.to?s.to.x-s.x:1,ty=s.to?s.to.y-10-s.y:0,an=Math.atan2((tx+ty)/2,tx-ty),tt=performance.now()/1000;ctx.rotate(an);
   if(!window.LITE){ctx.shadowColor='#b8a8ff';ctx.shadowBlur=14;}ctx.fillStyle='#f4f0ff';ctx.beginPath();ctx.moveTo(18,0);ctx.lineTo(4,-3.5);ctx.lineTo(-20,-1.5);ctx.lineTo(-20,1.5);ctx.lineTo(4,3.5);ctx.closePath();ctx.fill();ctx.shadowBlur=0;
   ctx.strokeStyle='#c8b8ff';ctx.lineWidth=1.3;for(let j=0;j<2;j++){ctx.beginPath();ctx.moveTo(-22,0);for(let i=1;i<=6;i++)ctx.lineTo(-22+i*6,Math.sin(tt*50+i*2+j*3)*5);ctx.stroke();}}
 FXK.tsStrike=(f,a)=>{const h=f.h||14,top=f.y-260,al=a<.5?1:(1-a)/.5,fl=Math.floor(a*20);
@@ -78,7 +78,7 @@ function tsTimeStop(){if(!P)return false;fxF({k:'tsClock',x:P.x,y:P.y,o:P,r:150,
 
 // ================= Voidcaller =================
 function vcOrbShot(s){const tt=performance.now()/1000;if(!window.LITE){ctx.shadowColor='#c070ff';ctx.shadowBlur=14;}ctx.fillStyle='#1a0a28';ctx.beginPath();ctx.arc(0,0,8,0,7);ctx.fill();ctx.shadowBlur=0;
-  ctx.strokeStyle='#c070ff';ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(0,0,8,0,7);ctx.stroke();const tx=s.to?s.to.x-s.x:1,ty=s.to?s.to.y-s.y:0,an=Math.atan2(ty,tx)+Math.PI;
+  ctx.strokeStyle='#c070ff';ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(0,0,8,0,7);ctx.stroke();const tx=s.to?s.to.x-s.x:1,ty=s.to?s.to.y-10-s.y:0,an=Math.atan2((tx+ty)/2,tx-ty)+Math.PI;
   ctx.strokeStyle='rgba(192,112,255,.7)';for(let j=0;j<3;j++){ctx.beginPath();ctx.moveTo(0,0);for(let i=1;i<=6;i++){const d=i*5,o=Math.sin(tt*16+i*.9+j*2)*(i*.9);ctx.lineTo(Math.cos(an)*d-Math.sin(an)*o,Math.sin(an)*d+Math.cos(an)*o);}ctx.stroke();}}
 FXK.vcRibbon=(f,a)=>{const h=f.h||14,s=fxAt(f,f.tx,f.ty),sx=f.x,sy=f.y-h*.6,ex=s.x,ey=s.y-24,rnd2=seeded(f.seed||509);
   for(let i=0;i<fxN(18);i++){const st=i/18*.45,q=(a-st)/.5;if(q<=0||q>=1)continue;const e=q*q*(3-2*q),wob=Math.sin(q*Math.PI)*(14+rnd2()*16)*(i%2?1:-1),
