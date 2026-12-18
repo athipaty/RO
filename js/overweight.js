@@ -11,6 +11,13 @@ function owPct(){try{const m=maxWeight();return m>0?carryWeight()/m:0;}catch(e){
 function owChip(){
   const on=typeof P!=='undefined'&&P&&typeof running!=='undefined'&&running&&!P.dead;
   const pct=on?owPct():0,lvl=!on?0:pct>=.9?2:pct>=.8?1:0;
+  owWeightLine(lvl,pct);
+  // (v2.3.507, owner request) phones: the chip sat over the map in the top-right corner; the warning lives on the
+  // weight line in the status box instead (amber, or red and pulsing), and tapping that line opens the bag
+  if(lvl&&document.body.classList.contains('touchui')){if(OW.el&&!OW.el.hidden)OW.el.hidden=true;
+    if(lvl===2&&!OW.buzzed){OW.buzzed=true;try{if(navigator.vibrate)navigator.vibrate([60,60,60]);}catch(e){}
+      if(typeof addLog==='function')addLog('Too heavy to attack: you carry '+Math.floor(pct*100)+'% of your weight limit. Sell, store or drop items to fight again.','l-bad');}
+    if(lvl<2)OW.buzzed=false;OW.lvl=lvl;OW.pct=pct;return;}
   let el=OW.el;
   if(!lvl){if(el&&!el.hidden)el.hidden=true;OW.lvl=0;OW.buzzed=false;return;}
   if(!el){el=OW.el=document.createElement('button');el.id='owChip';el.type='button';document.body.appendChild(el);
@@ -26,6 +33,10 @@ function owChip(){
   if(lvl===2&&!OW.buzzed){OW.buzzed=true;try{if(navigator.vibrate)navigator.vibrate([60,60,60]);}catch(e){}
     if(typeof addLog==='function')addLog('Too heavy to attack: you carry '+p+'% of your weight limit. Sell, store or drop items to fight again.','l-bad');}
   if(lvl<2)OW.buzzed=false;OW.lvl=lvl;OW.pct=pct;}
+function owWeightLine(lvl,pct){const we=document.getElementById('weight');if(!we)return;
+  const c=lvl===2?'ow2':lvl===1?'ow1':'';if(we.dataset.ow!==c){we.dataset.ow=c;we.classList.toggle('ow1',lvl===1);we.classList.toggle('ow2',lvl===2);}
+  const t=lvl?Math.floor(pct*100)+'%':'';if(we.dataset.owp!==t)we.dataset.owp=t;
+  if(!we.dataset.owTap){we.dataset.owTap='1';we.addEventListener('click',ev=>{if(!we.dataset.ow)return;ev.stopPropagation();if(typeof openPanel==='function')openPanel('items');});}}
 setInterval(owChip,300);
 
 /* the weight sign over the hero's head (above any ailment icons) */

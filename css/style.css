@@ -2555,3 +2555,10 @@ body.touchui #panel[data-kind="library"] .cxcard .cxmob.cxleft>img:first-child{w
 #panel.shopwood .sside>.rcabil .cxchip{display:flex;align-items:center;width:100%;max-width:100%;min-width:0;box-sizing:border-box;white-space:normal;line-height:1.15;word-break:break-word}
 @media (max-width:520px){#panel.shopwood .sside>.rcabil{margin-left:2px;padding-left:3px}
   #panel.shopwood .sside>.rcabil .cxchip{flex-direction:column;justify-content:center;gap:1px;padding:4px 2px;font-size:11px;text-align:center}}
+
+/* (v2.3.507) phones: the weight warning on the status box's weight line (the top-right chip covered the map) */
+body.touchui #weight.ow1,body.touchui #weight.ow2{cursor:pointer;display:block;border-radius:6px;padding:1px 5px;margin-left:-5px;margin-right:-5px;pointer-events:auto}
+body.touchui #weight.ow1{color:#ffd27a;background:rgba(200,138,28,.28);box-shadow:inset 0 0 0 1px rgba(255,210,122,.45)}
+body.touchui #weight.ow2{color:#ffd8d0;background:rgba(200,40,30,.42);box-shadow:inset 0 0 0 1px rgba(255,120,100,.7);animation:owLine 1.2s ease-in-out infinite}
+body.touchui #weight.ow1::before,body.touchui #weight.ow2::before{content:attr(data-owp) " · ";font-weight:900}
+@keyframes owLine{0%,100%{background:rgba(200,40,30,.35)}50%{background:rgba(230,60,40,.6)}}
