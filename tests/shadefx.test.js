@@ -1,4 +1,4 @@
-// v2.3.224: the Shade's Twin Fang, Backstab, Smoke Step and Venom Edge each have their own look and sound (js/shadefx.js)
+// v2.3.224: the Shade's Twin Fang, Backstab, Smoke Step and Venom Edge each have their own look and sound (js/shadefx.js) (v2.3.511: or its new sound in js/shadesnd.js)
 const { player, newRoom, wait } = require('./helpers');
 module.exports = async t => {
   const g = await player('Shdfx', newRoom(), { zone: 'meadow', server: 'http://127.0.0.1:9' });
@@ -13,7 +13,7 @@ module.exports = async t => {
         const old = new Set(fx); chime = 0; snd = 0; lastSfx.skill = -9; P.cd = {}; P.casting = null; useSkill(id);
         // Backstab may leap behind the foe first
         { const t0 = performance.now(); while (!fx.some(f => !old.has(f) && f.k && f.k.startsWith('sh')) && performance.now() - t0 < 1500) await w(20); }
-        await w(30); out[id] = { kinds: [...new Set(fx.filter(f => !old.has(f)).map(f => f.k))], chime, snd }; await w(1600); }
+        await w(30); out[id] = { kinds: [...new Set(fx.filter(f => !old.has(f)).map(f => f.k))], chime, snd, own: typeof SH_SND !== 'undefined' && !!SH_SND[id] }; await w(1600); }
       tone = _t; noise = _n;
       out.errs = []; for (const lite of [false, true]) { window.LITE = lite; for (const k of ['shCut', 'shGhosts', 'shThrust', 'shSmoke', 'shWisps', 'shVenomCut', 'shBubbles', 'shCloud']) for (const a of [0, .1, .3, .5, .8, 1]) {
         try { ctx.save(); FXK[k]({ x: 0, y: 0, x0: -40, y0: 10, h: 14, ang: .7, seed: 4 }, a); } catch (e) { out.errs.push(k + ': ' + e.message); } finally { ctx.restore(); } } }
@@ -23,7 +23,7 @@ module.exports = async t => {
     t.ok(has('backstab', ['shGhosts', 'shThrust']) && !r.backstab.kinds.includes('streak'), 'Backstab leaves shadow afterimages and a dark thrust ' + r.backstab.kinds);
     t.ok(has('smokestep', ['shSmoke', 'shWisps']) && !r.smokestep.kinds.includes('motes'), 'Smoke Step billows smoke with shadow wisps ' + r.smokestep.kinds);
     t.ok(has('venomedge', ['shVenomCut', 'shCloud']) && !r.venomedge.kinds.includes('crescent'), 'Venom Edge drips venom with bubbles and a toxic cloud ' + r.venomedge.kinds);
-    for (const id of ['twinfang', 'backstab', 'smokestep', 'venomedge']) t.ok(r[id].chime === 0 && r[id].snd >= 4, id + ' plays its own sound ' + JSON.stringify({ chime: r[id].chime, snd: r[id].snd }));
+    for (const id of ['twinfang', 'backstab', 'smokestep', 'venomedge']) t.ok(r[id].chime === 0 && (r[id].snd >= 4 || r[id].own), id + ' plays its own sound ' + JSON.stringify({ chime: r[id].chime, snd: r[id].snd, own: r[id].own }));
     t.ok(r.errs.length === 0, 'every piece draws without errors, Lite mode too ' + r.errs.join('; '));
     t.ok(g.page.errors.length === 0, 'no script errors' + g.page.errors.map(e => ': ' + e).join(''));
   } finally { await g.close(); }
