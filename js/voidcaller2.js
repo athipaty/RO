@@ -46,7 +46,7 @@ vcOrbShot=vc2Orb;
 /* the hit, redone: the stream is anchored where the monster stands (the old one followed it with o.rx, which only
    other heroes carry, so the stream could fly off the wrong way) */
 vcDrainHit=function(t){if(!t||!P)return;const seed=(Math.random()*1e6)|0;fxF({k:'vc2Grip',x:t.x,y:t.y,h:fxSz(t),dur:1.1,seed});
-  fxF({k:'vcRibbon',x:t.x,y:t.y,h:fxSz(t),tx:P.x,ty:P.y,dur:1,seed:seed+1});vc2Shake(.12);
+  fxF({k:'vcRibbon',x:t.x,y:t.y,h:fxSz(t),tx:P.x,ty:P.y,hero:1,dur:1,seed:seed+1});vc2Shake(.12);
   fxSnd(t0=>{tone({f:120,f2:60,dur:.2,vol:.7,t:t0});noise({ft:'lowpass',f:200,f2:2200,dur:.6,vol:.8,t:t0+.05});tone({type:'sine',f:300,f2:600,dur:.55,vol:.2,t:t0+.05});
     tone({f:70,dur:.12,vol:.55,t:t0+.6});tone({f:66,dur:.14,vol:.45,t:t0+.78});tone({type:'triangle',f:1319,dur:.4,vol:.12,t:t0+.62,send:true});
     tone({f:50,f2:30,dur:.8,vol:.45,t:t0});noise({ft:'bandpass',f:250,f2:900,dur:.8,vol:.3,q:1,t:t0});for(let i=0;i<4;i++)noise({ft:'bandpass',f:600+i*200,dur:.1,vol:.18,q:3,t:t0+.05+i*.06});});};

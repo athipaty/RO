@@ -86,7 +86,7 @@ FXK.vcRibbon=(f,a)=>{const h=f.h||14,s=fxAt(f,f.tx,f.ty),sx=f.x,sy=f.y-h*.6,ex=s
   if(a>.5){const k=(a-.5)/.5;ctx.strokeStyle=rgba('#e070b0',.8*(1-k));ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(ex,s.y,12+k*20,(12+k*20)*.42,0,0,7);ctx.stroke();
     ctx.fillStyle=rgba('#ff90c0',.3*(1-k));ctx.beginPath();ctx.arc(ex,ey,14+k*6,0,7);ctx.fill();}};
 function vcDrainCast(){fxSnd(t0=>{noise({ft:'lowpass',f:300,f2:1200,dur:.3,vol:.35,t:t0});tone({type:'sine',f:180,f2:120,dur:.3,vol:.12,t:t0});});}
-function vcDrainHit(t){if(!t||!P)return;fxF({k:'vcRibbon',x:t.x,y:t.y,o:t,h:fxSz(t),tx:P.x,ty:P.y,dur:1});
+function vcDrainHit(t){if(!t||!P)return;fxF({k:'vcRibbon',x:t.x,y:t.y,o:t,h:fxSz(t),tx:P.x,ty:P.y,hero:1,dur:1});
   fxSnd(t0=>{tone({f:120,f2:60,dur:.2,vol:.7,t:t0});noise({ft:'lowpass',f:200,f2:2200,dur:.6,vol:.8,t:t0+.05});tone({type:'sine',f:300,f2:600,dur:.55,vol:.2,t:t0+.05});
     tone({f:70,dur:.12,vol:.55,t:t0+.6});tone({f:66,dur:.14,vol:.45,t:t0+.78});tone({type:'triangle',f:1319,dur:.4,vol:.12,t:t0+.62,send:true});});}
 

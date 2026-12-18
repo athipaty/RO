@@ -57,4 +57,6 @@ FXK.hxDrain=(f,a)=>{const q=fxAt(f,Number.isFinite(f.tx)?f.tx:f.x+60,Number.isFi
   // the hero glows as it arrives
   if(a>.5){const k=(a-.5)/.5;const g=ctx.createRadialGradient(ex,ey+8,2,ex,ey+8,40);g.addColorStop(0,`rgba(240,140,200,${.55*(1-k)})`);g.addColorStop(1,'rgba(200,80,160,0)');ctx.fillStyle=g;ctx.beginPath();ctx.ellipse(ex,ey+8,40,46,0,0,7);ctx.fill();
     ctx.strokeStyle=rgba(col,.7*(1-k));ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(hx,hy-12,12+k*18,(12+k*18)*.6,0,0,7);ctx.stroke();}};
+// (v2.3.505) Life Drain: the stream of life pours into the hero where they stand now, not where they stood when it hit
+{const _vr=FXK.vcRibbon;if(_vr)FXK.vcRibbon=(f,a)=>{if(f.hero&&P&&Number.isFinite(P.x)&&Number.isFinite(P.y)){f.tx=P.x;f.ty=P.y;}return _vr(f,a);};}
 })();
