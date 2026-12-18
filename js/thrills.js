@@ -21,7 +21,8 @@ function mobWindup(m){if(!P||P.dead||!m||m.dead||m.dying||!m.d||m.state!=='chase
   if(typeof zoneHost==='function'&&!zoneHost()){if(typeof m.atkT!=='number')return 0;left=m.atkT;}
   else{if(!m.meAtk||now-m.meAtk>4)return 0;const iv=d.boss?1.3:1.6;let next=m.meAtk+iv;while(next<now-.1)next+=iv;left=next-now;}
   return left<.4&&left>-.05?Math.min(1,1-left/.4):0;}
-function dgDir(){let best=null,bd=300;for(const m of mobs)if(!m.dead&&!m.dying&&m.state==='chase'){const d=Math.hypot(m.x-P.x,m.y-P.y);if(d<bd){bd=d;best=m;}}
+function dgDir(){if(typeof mvWalking==='function'&&mvWalking())return {x:MV.stick.x,y:MV.stick.y}; // (v2.3.514) a dodge while walking rolls the way you walk
+  let best=null,bd=300;for(const m of mobs)if(!m.dead&&!m.dying&&m.state==='chase'){const d=Math.hypot(m.x-P.x,m.y-P.y);if(d<bd){bd=d;best=m;}}
   if(best){const dx=P.x-best.x,dy=P.y-best.y,d=Math.hypot(dx,dy)||1;return {x:dx/d,y:dy/d};}
   return typeof MV!=='undefined'?MV.dir:{x:1,y:0};}
 function dodge(dir){if(!P||P.dead||!running||typeof mvJump!=='function')return false;if(MV.jump||now<DG.cd)return false;
