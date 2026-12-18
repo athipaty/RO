@@ -6,7 +6,7 @@
    - pick any job still in the game (31: two advanced jobs and two masters per family; retired ones are left out), then confirm: you become it at max Job Lv with every skill of that job
      at max level; SP and cooldowns work as normal (v2.3.326: the no-SP test mode is gone)
    - "Get a weapon": the strongest weapon this job can use at your level goes into your bag
-   - "Restore my hero": puts back the job, job level, skills, skill points and hotbar you had before the first switch */
+   - "Restore my hero": puts back the job, job level, skills, skill points, stats and hotbar you had before the first switch */
 const JT={ask:null};
 if(typeof SAVE_EXTRA!=="undefined"&&!SAVE_EXTRA.includes("jtBak"))SAVE_EXTRA.push("jtBak"); // the hero before the first test switch, kept with the save
 const JT_SPOT=[2.7,2.9]; // tiles: the hidden corner behind the shops
@@ -35,17 +35,32 @@ function jtArm(k){const id=jtBestWeapon(k);if(!id)return;const cur=P.eq.weapon;i
   if(!e){const it=ITEMS[id];e={id,uid:uid++,s:Array(it.slots||0).fill(null),jt:1};P.inv.push(e);}
   P.inv.splice(P.inv.indexOf(e),1);P.eq.weapon=e;if(cur&&!cur.jt)P.inv.push(cur);
   addLog(jtT(`Quill puts a ${ITEMS[id].name} in your hand.`,`ควิลมอบ ${ITEMS[id].name} ให้ถือ`),'l-good');}
+/* (v2.3.506, owner request) each test job gets stats that suit it: every stat point you own is taken back and spent
+   again in the ratio of a build for that job (js/buildguide.js), e.g. Elementalist INT 5 : DEX 3 : VIT 1. The stats
+   you had before the first switch are kept in P.jtBak and come back with "Restore my hero". */
+function jtBuildFor(k){if(typeof BUILDS==='undefined')return null;const mine=P.build&&BUILDS.find(b=>b.id===P.build);
+  if(mine&&mine.route.includes(k))return mine;return BUILDS.find(b=>b.route.includes(k))||null;}
+function jtStats(k){const b=jtBuildFor(k);if(!b||!P.st)return;
+  let pts=(P.statPts||0);for(const s in P.st){pts+=statSpent(P.st[s]);P.st[s]=1;}
+  const w=b.stats,keys=Object.keys(w).filter(s=>s in P.st);
+  for(let guard=0;guard<2000&&keys.length;guard++){let best=null,bv=1e9;
+    for(const s of keys){const v=P.st[s];if(v>=99||statCost(v)>pts)continue;const r=v/w[s];if(r<bv){bv=r;best=s;}}
+    if(!best)break;pts-=statCost(P.st[best]);P.st[best]++;}
+  P.statPts=pts;
+  addLog(jtT(`Quill sets your stats for a ${b.name} build: `,`ควิลจัดสเตตัสให้เหมาะกับสาย ${b.th||b.name}: `)+keys.map(s=>s.toUpperCase()+' '+P.st[s]).join(' · ')+(pts?jtT(` (${pts} left)`,` (เหลือ ${pts} แต้ม)`):''),'l-good');}
 function jtBecome(k){const c=CLASSES[k];if(!c||!P)return;
-  if(!P.jtBak)P.jtBak={cls:P.cls,jl:P.jl,jexp:P.jexp,skills:{...P.skills},skillPts:P.skillPts||0,hot:Array.isArray(P.hot)?P.hot.slice():null,trial:P.trial||null,trial3:P.trial3||null,wuid:P.eq&&P.eq.weapon?P.eq.weapon.uid:null};
+  if(P.jtBak&&!P.jtBak.st)P.jtBak.st={...P.st},P.jtBak.statPts=P.statPts||0;
+  if(!P.jtBak)P.jtBak={st:{...P.st},statPts:P.statPts||0,cls:P.cls,jl:P.jl,jexp:P.jexp,skills:{...P.skills},skillPts:P.skillPts||0,hot:Array.isArray(P.hot)?P.hot.slice():null,trial:P.trial||null,trial3:P.trial3||null,wuid:P.eq&&P.eq.weapon?P.eq.weapon.uid:null};
   P.cls=k;P.jl=typeof jobMax==='function'?jobMax(k):(k==='novice'?10:50);P.jexp=0;P.trial=null;P.trial3=null;
   const sk={};for(const s of c.skills||[])if(SKILLS[s])sk[s]=SKILLS[s].max||10;if(!sk.firstaid&&SKILLS.firstaid)sk.firstaid=P.skills.firstaid||1;
   P.skills=sk;P.skillPts=0;P.hot=null;P.casting=null;
   try{jtArm(k);}catch(e){}
+  try{jtStats(k);}catch(e){}
   S=computeStats();P.hp=S.maxhp;P.sp=S.maxsp;if(typeof rebuildHotbar==='function')rebuildHotbar();
   fx.push({k:'lvl',x:P.x,y:P.y,t0:now,dur:2,txt:c.name.toUpperCase(),col:c.acc||c.col});fx.push({k:'beam',x:P.x,y:P.y,t0:now,dur:1.4});sfx('fanfare');
   addLog(jtT(`Test: you are now a ${c.name} (Job Lv ${P.jl}, every skill at max). Open the skill window (K) to put skills on your hotbar.`,`ทดสอบ: ตอนนี้คุณเป็น ${c.name} (Job Lv ${P.jl} สกิลเต็มทุกตัว) เปิดหน้าต่างสกิล (K) เพื่อวางสกิลบนแถบลัด`),'l-rare');
   save(true);refreshPanel();}
-function jtRestore(){const b=P&&P.jtBak;if(!b)return;Object.assign(P,{cls:b.cls,jl:b.jl,jexp:b.jexp,skills:b.skills,skillPts:b.skillPts,hot:b.hot,trial:b.trial,trial3:b.trial3});delete P.jtBak;
+function jtRestore(){const b=P&&P.jtBak;if(!b)return;Object.assign(P,{cls:b.cls,jl:b.jl,jexp:b.jexp,skills:b.skills,skillPts:b.skillPts,hot:b.hot,trial:b.trial,trial3:b.trial3});if(b.st){P.st={...b.st};P.statPts=b.statPts||0;}delete P.jtBak;
   try{const own=b.wuid!=null?P.inv.find(x=>x.uid===b.wuid):null,cur=P.eq.weapon;if(own){P.inv.splice(P.inv.indexOf(own),1);P.eq.weapon=own;if(cur&&!cur.jt)P.inv.push(cur);}else if(cur&&cur.jt)P.eq.weapon=null;
     for(let i=P.inv.length-1;i>=0;i--)if(P.inv[i].jt)P.inv.splice(i,1);}catch(e){}
   P.casting=null;S=computeStats();P.hp=Math.min(P.hp,S.maxhp);P.sp=Math.min(P.sp,S.maxsp);if(typeof rebuildHotbar==='function')rebuildHotbar();
