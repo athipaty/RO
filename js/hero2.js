@@ -95,6 +95,13 @@ const WARDEN_LOOKS={
 // (v2.3.357) the step follows the way the hero really walks on screen (js/herowalk.js sets HW_CUR while a hero is drawn):
 // u is how far a foot or hand is forward; going right it moves right, going down the screen it moves down, going up it moves up
 let HW_CUR=null,HW_TURN=null; /* (v2.3.359) HW_TURN: while a hero turns round, the facing as a number between -1 and 1 (js/herowalk.js) */function hwStep(u){const h=HW_CUR;return h?[u*h.x,u*h.y*.85]:null;}
+// (v2.3.513, user request) the legs astride a mount, one down each side: the thighs spread out over the mount's back,
+// the shins hang down its flanks, the boots point the way it faces (the far one a shade darker)
+function h2RideLegs(x,y,f,pant,boot){const OL='#2a1c14',fs=()=>{ctx.fill();ctx.stroke();};ctx.lineWidth=1.5;ctx.strokeStyle=OL;
+  for(const k of [-f,f]){const far=k===-f,pc=far?shade(pant,-16):pant,bc=far?shade(boot,-16):boot;ctx.fillStyle=pc;
+    ctx.beginPath();ctx.ellipse(x+k*5.4,y-2.2,5.2,3.3,k*.55,0,7);fs();
+    ctx.save();ctx.translate(x+k*9,y-1.4);ctx.rotate(-k*.1);ctx.beginPath();ctx.roundRect(-2.5,0,5,10,2.4);fs();ctx.restore();
+    ctx.fillStyle=bc;ctx.beginPath();ctx.ellipse(x+k*10+f*1.3,y+9.4,3.5,2.3,0,0,7);fs();}}
 function drawHuman2(x,y,body,hair,face,walk,opt={}){
   const L=opt.look||{style:0,eye:'#5a3a22',skin:'#f6d6b8',seed:0};hair=L.hair||hair;
   const SHO=opt.shoes&&typeof ITEMS!=='undefined'&&ITEMS[opt.shoes]&&ITEMS[opt.shoes].type==='shoes'?ITEMS[opt.shoes]:null; // (v1.53.0) worn shoes colour the boots
@@ -204,10 +211,12 @@ function drawHuman2(x,y,body,hair,face,walk,opt={}){
       if(KN){ctx.fillStyle=STEEL;ctx.strokeStyle=OL;ctx.lineWidth=1.1;const kx=(x+k*3.6+fx)/2,ky=(hip-2+fy-2.5)/2;ctx.beginPath();ctx.roundRect(fx-2.6,fy-8.5,5.2,5,1.4);fs();
         ctx.beginPath();ctx.ellipse(kx,ky,2.7,2.2,0,0,7);fs();ctx.fillStyle=GOLD;ctx.beginPath();ctx.arc(kx,ky,.8,0,7);ctx.fill();}}}
   else if(opt.sitPose&&typeof drawSitLegs==='function')drawSitLegs(x,y,f,opt.sitPose,robe?top:(WV&&WV.pant)||(AK&&AK.pant)||D.pant,(SHO?SHO.col:WV?WV.boot:AK&&AK.boot?AK.boot:D.boot));
-  else if(opt.ride){ // v1.39.0 astride a mount: the near leg hangs down the mount's side to the stirrup, the far one tucked behind
+  else if(opt.ride){ // v1.39.0 astride a mount (v2.3.513: a leg down each side)
     ctx.lineWidth=1.5;ctx.strokeStyle=OL;const pant=robe?top:(WV&&WV.pant)||(AK&&AK.pant)||D.pant,boot=(SHO?SHO.col:WV?WV.boot:AK&&AK.boot?AK.boot:D.boot);
-    for(const [k,dx] of [[-1,-2.5],[1,2]]){const kx=x+f*dx;ctx.fillStyle=k<0?shade(pant,-18):pant;ctx.beginPath();ctx.ellipse(kx+f*2.5,y-2,5.5,3.4,f*.25,0,7);fs();
-      ctx.beginPath();ctx.roundRect(kx+f*3.5-2.6,y-1,5.2,9,2.4);fs();ctx.fillStyle=k<0?shade(boot,-18):boot;ctx.beginPath();ctx.ellipse(kx+f*4.6,y+8.6,3.6,2.3,0,0,7);fs();}}
+    // (v2.3.513, user request) one leg down each side of the saddle, not both on the same side: the thighs spread
+    // out over the mount's back, the shins hang down its flanks, the boots point the way the mount faces
+    if(typeof M3!=='undefined'&&M3.legs)M3.rc={x,y,f,pant,boot,m:ctx.getTransform()}; // a 3D mount puts them on after its saddle (js/mount3d.js)
+    else h2RideLegs(x,y,f,pant,boot);}
   else{ctx.lineWidth=1.5;ctx.strokeStyle=OL;ctx.fillStyle=robe?top:D.pant;
     for(const k of [-1,1]){ctx.beginPath();ctx.ellipse(x+k*7,y-2.5,6.5,3.6,k*.18,0,7);fs();}
     ctx.fillStyle=SHO?SHO.col:D.boot;for(const k of [-1,1]){ctx.beginPath();ctx.ellipse(x+k*2.5,y,3.4,2.4,0,0,7);fs();}}

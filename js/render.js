@@ -527,6 +527,10 @@ function drawPlayer(P,wid){
     if(lean||hop){const r=(()=>{ctx.save();ctx.translate(0,-hop);if(lean){ctx.translate(P.x,P.y);ctx.rotate(lean*(P.face||1));ctx.translate(-P.x,-P.y);}try{drawPlayerBody(P,wid);}finally{ctx.restore();}})();}
     else drawPlayerBody(P,wid);
     if(typeof drawSitFx==='function')drawSitFx(P,SP,hop);return;}
+  // (v2.3.513) riding: each calling's own seat (js/ridepose.js) leans forward or back
+  else if(P._rider&&!P.dead&&typeof ridePoseOf==='function'){const RP=ridePoseOf(P.cls);lean=RP.lean||0;hop=RP.hop||0;
+    if(lean||hop){ctx.save();ctx.translate(0,-hop);if(lean){ctx.translate(P.x,P.y);ctx.rotate(lean*(P.face||1));ctx.translate(-P.x,-P.y);}try{drawPlayerBody(P,wid);}finally{ctx.restore();}}
+    else drawPlayerBody(P,wid);if(typeof drawRideFx==='function')try{drawRideFx(P,RP);}catch(e){}return;}
   else if(P.moving&&!P.sitting&&!P.dead&&typeof walkGait==='function'){const G=walkGait(P.cls);if(G.roll||G.lean||G.lift){const ph=gaitWalk(P)*12;
     lean=G.lean+G.roll*Math.sin(ph)*(P.face||1);hop=G.lift+(G.lift?Math.sin(ph*.5)*.4:0);}}
   const lg=!body&&!hp&&P.lungeT&&now-P.lungeT<.2?Math.sin((now-P.lungeT)/.2*Math.PI)*7:0,hr=P.hurtT&&now-P.hurtT<.2?Math.sin((now-P.hurtT)/.2*Math.PI*3)*2.5:0;
@@ -651,9 +655,10 @@ function drawPlayerBody(P,wid){
         drawWeaponShape(w,isBow?0:a); /* the bow undoes the turn it is given, so it gets 0 to keep the lean */ctx.fillStyle=(lookOf(P.name,P.look)||{}).skin||'#f6d6b8';ctx.strokeStyle='#2a1c14';ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(0,0,2.6,0,7);ctx.fill();ctx.stroke();ctx.restore();};}
     if(W.behind)drawHeld(P.y-(typeof HERO2_ON!=='undefined'&&HERO2_ON?9:7)+(P.sitting?6:0));}
   const SP=P.sitting&&!P._rider&&typeof sitPoseOf==='function'?sitPoseOf(P.cls):null;
+  const RP=P._rider&&typeof ridePoseOf==='function'?ridePoseOf(P.cls):null;
   // (v1.69.0) shooting: the front hand on the grip, the back hand on the drawn string (hand offsets are x+face*dx, by+dy)
   let BOWH=null;if(w&&w.wt==='bow'&&W.bow>=0&&!SP&&!P._rider){const bY=P.y-9,g=bowShotGeo(P,bY,W.bow),f=P.face||1;BOWH=[[(g.grip[0]-P.x)*f-1,g.grip[1]-bY+2],[(g.str[0]-P.x)*f,g.str[1]-bY+2]];}
-  const by=drawHuman(P.x,P.y,c.col,c.hair,P.face,P.moving?gaitWalk(P):0,{gait:typeof walkGait==='function'?walkGait(P.cls):null,...(SP?{sitPose:SP,hands:SP.hands}:{}),sit:P.sitting,ride:!!P._rider,cast:(!!P.casting||!!(P._rel&&now-P._rel.t<.32))&&!BOWH,rel:P._rel&&!P.casting&&now-P._rel.t<.32?1-(now-P._rel.t)/.32:0,...(BOWH?{hands:BOWH}:{}),hat,fc,mo,shoes:P.shoes!==undefined?P.shoes:(P.eq&&P.eq.shoes?P.eq.shoes.id:null),look:lookOf(P.name,P.look),outfit:baseOf(P.cls),cls:P.cls,back:!!P.back,armor:P.armor!==undefined?P.armor:(P.eq&&P.eq.armor?P.eq.armor.id:null)});
+  const by=drawHuman(P.x,P.y,c.col,c.hair,P.face,P.moving?gaitWalk(P):0,{gait:typeof walkGait==='function'?walkGait(P.cls):null,...(SP?{sitPose:SP,hands:SP.hands}:{}),...(RP?{hands:RP.hands}:{}),sit:P.sitting,ride:!!P._rider,cast:(!!P.casting||!!(P._rel&&now-P._rel.t<.32))&&!BOWH,rel:P._rel&&!P.casting&&now-P._rel.t<.32?1-(now-P._rel.t)/.32:0,...(BOWH?{hands:BOWH}:{}),hat,fc,mo,shoes:P.shoes!==undefined?P.shoes:(P.eq&&P.eq.shoes?P.eq.shoes.id:null),look:lookOf(P.name,P.look),outfit:baseOf(P.cls),cls:P.cls,back:!!P.back,armor:P.armor!==undefined?P.armor:(P.eq&&P.eq.armor?P.eq.armor.id:null)});
   drawJobMantle(c,P.x,P.y+(P.sitting?6:0),P.face,!!P.back);
   // the hand shield: with the new Warden outfits (js/hero2.js WARDEN_V2) only the Bulwark carries one; the Warden is a plain swordsman
   if(baseOf(P.cls)==='warden'&&(typeof WARDEN_V2==='undefined'||!WARDEN_V2||P.cls==='bulwark')){ctx.fillStyle='#9aa0aa';ctx.strokeStyle='#2a1c14';ctx.lineWidth=1.5;ctx.beginPath();ctx.roundRect(P.x-P.face*13-5,by-14,10,14,3);ctx.fill();ctx.stroke();ctx.fillStyle='#e8c25a';ctx.beginPath();ctx.arc(P.x-P.face*13,by-7,2,0,7);ctx.fill();}
