@@ -2,14 +2,14 @@
 /* ================= Gear Box and Sigil Box (v2.3.436, user request) =================
    Gear Box   a random piece of gear from the whole game, any level and any class (one you cannot wear yet can be kept,
               traded or sold); about 1 in 10 is a rare piece that no shop sells (boss relics, rare drops), and some come
-              refined +1 to +3
+              (v2.3.512) not refined any more: instead most come with one or two extra sigil slots
    Sigil Box  a random monster sigil from the whole game; about 1 in 20 is a boss sigil
    Where they come from: the Relic Mimic, the one monster that looks like a box (8% / 5%), and the Relic Rat that hoards coins
    beside it (2% / 1%; since v2.3.437, before any
    monster had 0.4% / 0.25%), mini-bosses (15% / 10%), region
    bosses (30% / 20%), world bosses (50% / 35%), and the daily gift (day 2: a Gear Box, day 5: a Sigil Box).
    tools/export-world.js runs the top of this file too, so the game server drops them. */
-ITEMS.gearbox={name:'Gear Box',type:'use',price:600,col:'#e8b04a',g:'▣',box:'gear',desc:'Open it for a random piece of gear of any level. About 1 in 10 is rare, and some come refined.'};
+ITEMS.gearbox={name:'Gear Box',type:'use',price:600,col:'#e8b04a',g:'▣',box:'gear',desc:'Open it for a random piece of gear of any level. About 1 in 10 is rare, and most come with extra sigil slots.'};
 ITEMS.sigilbox={name:'Sigil Box',type:'use',price:800,col:'#b48cff',g:'✦',box:'sigil',desc:'Open it for a random monster sigil. About 1 in 20 is a boss sigil.'};
 const BOX_DROP={mimic:[.08,.05],rat:[.02,.01],mini:[.15,.10],boss:[.30,.20],world:[.50,.35]};
 // (v2.3.437, user request) of the ordinary monsters only the ones that look like a box drop them: the Relic Mimic
@@ -29,13 +29,16 @@ function boxPools(){const sold=new Set(typeof SHOP!=='undefined'?SHOP:[]),drop=n
   const common=[...sold].filter(ok),rare=[...drop].filter(id=>ok(id)&&!sold.has(id));return {common,rare};}
 const pick=a=>a[Math.floor(Math.random()*a.length)];
 function boxOpenGear(){const {common,rare}=boxPools(),isRare=rare.length&&Math.random()<.1,id=pick(isRare?rare:common);if(!id)return null;
-  const q=Math.random(),r=q<.02?3:q<.07?2:q<.2?1:0;giveItem(id,1);const e=P.inv.filter(o=>o.id===id&&o.uid!==undefined).pop();if(e&&r)e.r=r;
-  return {id,rare:!!isRare,r};}
+  // (v2.3.512, user request) plain, never refined; what players hope for is extra sigil slots, so a box piece never has
+  // fewer than usual and often has more: the usual count 35%, one more 45%, two more 20% (at most 4, as js/slotvar.js)
+  giveItem(id,1);const e=P.inv.filter(o=>o.id===id&&o.uid!==undefined).pop(),base=(ITEMS[id].slots|0),q=Math.random(),max=typeof MAX_SLOTS!=='undefined'?MAX_SLOTS:4,
+    n=Math.min(max,q<.35?base:q<.8?base+1:base+2);if(e){delete e.r;e.s=Array(n).fill(null);}
+  return {id,rare:!!isRare,slots:n,base};}
 function boxOpenSigil(){const all=Object.values(MOBS).filter(m=>m&&ITEMS[m.id+'_sig']&&!m.world),bosses=all.filter(m=>m.boss),plain=all.filter(m=>!m.boss);
   const isBoss=bosses.length&&Math.random()<.05,m=pick(isBoss?bosses:plain);if(!m)return null;giveItem(m.id+'_sig',1);return {id:m.id+'_sig',rare:!!isBoss};}
 function boxOpen(id){const it=ITEMS[id];if(!P||P.dead||!invFind(id))return;
   const got=it.box==='gear'?boxOpenGear():boxOpenSigil();if(!got)return;takeItem(id,1);
-  const g=ITEMS[got.id],th=boxTh(),nm=g.name+(got.r?` +${got.r}`:''),lvTxt=g.lv?` (Lv ${g.lv})`:'';
+  const g=ITEMS[got.id],th=boxTh(),nm=g.name+(got.slots!=null?` [${got.slots}]`:''),lvTxt=g.lv?` (Lv ${g.lv})`:'';
   fx.push({k:'ring',x:P.x,y:P.y,r:34,col:it.col,t0:now,dur:.6});floatT(P.x,P.y-50,nm,got.rare?'#ffcf5a':'#ffffff',got.rare?16:13);
   // (v2.3.512) the reveal popup with its own sound (js/boxpop.js); the old short sound only when it cannot show
   const pop=typeof boxPop==='function'&&boxPop(id,got);if(!pop)sfx(got.rare?'rare':'pickup');if(got.rare){fx.push({k:'lvpillar',x:P.x,y:P.y,t0:now,dur:1.2});}

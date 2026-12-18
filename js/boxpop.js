@@ -25,6 +25,14 @@ function bpStyle(){if(document.getElementById('bpCss'))return;const s=document.c
 #boxPop .bpInfo{margin-top:8px;opacity:0;transform:translateY(10px);transition:opacity .35s,transform .35s}
 #boxPop .bpName{font-size:20px;font-weight:800;color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.6),0 0 14px rgba(var(--bpc),.8);line-height:1.2}
 #boxPop .bpSub{margin-top:4px;font-size:13px;color:#d8d0e8}
+#boxPop .bpSlots{display:flex;gap:6px;justify-content:center;align-items:center;margin-top:8px;min-height:18px}
+#boxPop .bpSlots i{width:13px;height:13px;transform:rotate(45deg) scale(0);border-radius:3px;background:linear-gradient(135deg,#8a9ab8,#4a5470);border:1px solid rgba(255,255,255,.5)}
+#boxPop .bpSlots i.x{background:linear-gradient(135deg,#fff2b8,#ffb43a);box-shadow:0 0 10px #ffc850}
+#boxPop .bpSlots span{font-size:12px;color:#a89cc0}
+#boxPop .bpSlots b{margin-left:4px;font-size:13px;color:#ffd76a;text-shadow:0 0 8px rgba(255,200,80,.9);opacity:0}
+#boxPop.open .bpSlots i{animation:bpGem .35s cubic-bezier(.2,1.8,.4,1) forwards}
+#boxPop.open .bpSlots b{animation:bpIn .3s ease-out forwards,bpPulse 1s ease-in-out 1s infinite}
+@keyframes bpGem{to{transform:rotate(45deg) scale(1)}}
 #boxPop .bpRare{display:none;margin:0 auto 6px;padding:3px 14px;border-radius:12px;font-size:12px;font-weight:900;letter-spacing:2px;color:#3a2400;background:linear-gradient(90deg,#ffd76a,#fff2b8,#ffb43a);box-shadow:0 0 14px rgba(255,200,80,.8)}
 #boxPop.rare .bpRare{display:inline-block;animation:bpPulse 1s ease-in-out infinite}
 #boxPop .bpBtns{display:flex;gap:10px;justify-content:center;margin-top:16px;opacity:0;transition:opacity .3s .15s}
@@ -54,19 +62,30 @@ body.bpOpen :is(#tutCard,#tpHand,#tpRing){visibility:hidden!important}
 @keyframes bpPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
 @keyframes bpConf{0%{opacity:1;transform:translate(0,0) rotate(0)}100%{opacity:0;transform:translate(var(--dx),var(--dy)) rotate(var(--rot))}}
 `;document.head.appendChild(s);}
-// ---- the sound ----
-function bpSound(kind,rare){try{if(typeof AU==='undefined'||!AU.ctx||!AU.sfx||typeof ws2Thump!=='function')return;const t=AU.ctx.currentTime+.02;WS2K=1;
-  // the rattle: wooden knocks that come quicker and louder, with a dry shake of the contents
-  [[0,.32],[.3,.4],[.5,.48],[.64,.55],[.74,.6]].forEach(([d,v],i)=>{ws2Thump(t+d,260-i*14,120,.09,v*.55,'triangle');ws2Noise(t+d,.07,'bandpass',1800,900,v*.35,{q:1.4,pan:i%2?.3:-.3});});
-  ws2Noise(t+.1,.72,'bandpass',3200,5200,.1,{q:2,swell:.9});
-  const o=t+.86;// the latch, the lid and the light
-  ws2Ring(o,2600,.12,.07,0);ws2Noise(o,.05,'highpass',3000,null,.35);ws2Thump(o,180,60,.25,.5);
-  ws2Whoosh(o,.45,300,4200,.32,-.4,.4,1.2);
+// ---- the build-up: three bursts of rattling, each harder, with still pauses between, then the lid pops at BP_OPEN ----
+const BP_OPEN=1.5,BP_BURSTS=[[0,.32,.45],[.5,.86,.72],[.98,1.36,1]];
+function bpShakeAmp(t){for(const [a,b,k] of BP_BURSTS)if(t>=a&&t<b){const q=(t-a)/(b-a);return k*Math.min(1,q*5)*(q>.85?(1-q)/.15:1);}return 0;}
+// ---- the sound: suspense, then surprise ----
+function bpSound(kind,rare,extra,ns){try{if(typeof AU==='undefined'||!AU.ctx||!AU.sfx||typeof ws2Thump!=='function')return;const t=AU.ctx.currentTime+.02;WS2K=1;
+  // each burst of rattling: wooden knocks that come quicker and louder (the last one a roll), the contents shaking inside
+  BP_BURSTS.forEach(([a,b,k],bi)=>{const n=[3,5,10][bi];for(let i=0;i<n;i++){const d=a+(b-a)*(bi<2?i/n:Math.pow(i/n,.8)),v=k*(.35+.4*i/n);
+      ws2Thump(t+d,250+bi*30-i*6,110,.08,v*.5,'triangle');ws2Noise(t+d,.06,'bandpass',1700+bi*300,900,v*.32,{q:1.4,pan:i%2?.35:-.35});}
+    ws2Noise(t+a,b-a,'bandpass',3000+bi*600,5200,.05+bi*.035,{q:2,swell:.9});});
+  // a heartbeat in the pauses, and a riser that climbs under all of it and stops dead just before the lid pops
+  for(const d of [.36,.88])ws2Thump(t+d,70,45,.16,.38);
+  ws2Noise(t+.2,BP_OPEN-.32,'bandpass',400,4200,.12,{q:3,swell:.98});
+  if(typeof tone==='function'){tone({type:'sawtooth',f:110,f2:440,dur:BP_OPEN-.25,vol:.035,lp:1600,t:t+.15});tone({type:'sine',f:220,f2:880,dur:BP_OPEN-.25,vol:.04,t:t+.15});}
+  const o=t+BP_OPEN;// a breath of silence, then: the pop
+  ws2Ring(o,2600,.12,.08,0);ws2Noise(o,.05,'highpass',3000,null,.45);ws2Thump(o,160,45,.4,.75);ws2Noise(o,.7,'highpass',5000,9000,.14,{swell:.05});
+  ws2Whoosh(o,.5,300,5200,.36,-.5,.5,1.2);
   const ch=kind==='sigil'?[440,554,659,880]:[523,659,784,1047];
-  if(typeof ws2Pad==='function')ws2Pad(o+.05,ch.slice(0,3),rare?2.2:1.4,rare?.05:.04,.02,kind==='sigil'?'sine':'triangle');
-  ch.forEach((f,i)=>ws2Ring(o+.08+i*.07,f*2,.9,.05,(i-1.5)*.3));
-  if(typeof rg3Chimes==='function')rg3Chimes(o+.1,rare?14:7,rare?1.2:.6,.025,kind==='sigil'?1400:1800,kind==='sigil'?3000:4200);
-  if(rare){const r=o+.45;[784,988,1175,1568,1976].forEach((f,i)=>ws2Ring(r+i*.09,f,1.2,.07,(i-2)*.25));ws2Thump(r,90,40,.6,.6);
+  if(typeof ws2Pad==='function')ws2Pad(o+.04,ch.slice(0,3),rare?2.4:1.6,rare?.055:.045,.015,kind==='sigil'?'sine':'triangle');
+  ch.forEach((f,i)=>ws2Ring(o+.06+i*.06,f*2,1,.06,(i-1.5)*.3));
+  if(typeof rg3Chimes==='function')rg3Chimes(o+.08,rare?16:9,rare?1.2:.7,.028,kind==='sigil'?1400:1800,kind==='sigil'?3000:4400);
+  // the slot gems pop in one by one: a ting each, and a bright little jingle for every extra slot
+  for(let i=0;i<(ns|0);i++){const x=i>=ns-(extra|0);ws2Ring(o+.45+i*.16,(x?1568:1046)*Math.pow(1.122,i),x?.7:.35,x?.08:.045,(i-ns/2)*.2);}
+  if(extra){const j=o+.5+ns*.16;[1319,1661,1976,2637].slice(0,2+extra).forEach((f,i)=>ws2Ring(j+i*.07,f,.9,.07,(i-1)*.3));if(typeof rg3Chimes==='function')rg3Chimes(j,6*extra,.5,.03,2400,5000);}
+  if(rare){const r=o+.4;[784,988,1175,1568,1976].forEach((f,i)=>ws2Ring(r+i*.09,f,1.2,.07,(i-2)*.25));ws2Thump(r,90,40,.6,.6);
     if(typeof ws2Pad==='function')ws2Pad(r+.4,[392,494,587,784],1.8,.045,.05,'sawtooth');}
 }catch(e){}}
 // ---- the chest, drawn: it rattles with light leaking under the lid, the lid swings open, light pours out and the prize rises ----
@@ -77,13 +96,13 @@ function bpAnim(cv,kind,rare,src){if(!cv||!cv.getContext)return;const g=cv.getCo
   const frame=()=>{if(BOXPOP.el!==el)return;const now=performance.now(),t=(now-t0)/1000,op=BOXPOP.openAt?(now-BOXPOP.openAt)/1000:-1;
     g.setTransform(2,0,0,2,0,0);g.clearRect(0,0,260,240);const cx=130,base=200,W=120,BH=58,top=base-BH;
     // the shake before it opens: harder and harder, the lid lifting a little with light leaking out
-    const sh=op<0?Math.min(1,t/.9):0,wob=op<0?Math.sin(t*38)*sh*sh*.12:0,hop=op<0?Math.max(0,Math.sin(t*19))*sh*sh*6:0;
-    let lid=op<0?Math.max(0,Math.sin(t*19))*sh*.18:0;if(op>=0){const k=Math.min(1,op/.28);lid=k<1?k*k*(3-2*k)*2.05:2.05+Math.sin(Math.min(1,(op-.28)/.4)*Math.PI)*.12*(1-Math.min(1,(op-.28)/.4));}
+    const sh=op<0?bpShakeAmp(t):0,wob=op<0?Math.sin(t*40)*sh*.13:0,hop=op<0?Math.max(0,Math.sin(t*20))*sh*7:0;
+    let lid=op<0?Math.max(0,Math.sin(t*20))*sh*.2:0;if(op>=0){const k=Math.min(1,op/.28);lid=k<1?k*k*(3-2*k)*2.05:2.05+Math.sin(Math.min(1,(op-.28)/.4)*Math.PI)*.12*(1-Math.min(1,(op-.28)/.4));}
     // the light column and glow once open
     if(op>=0){const k=Math.min(1,op/.3),fade=1-Math.min(.45,op/4);const lg=g.createLinearGradient(0,top-170,0,top);lg.addColorStop(0,'rgba(255,255,255,0)');lg.addColorStop(1,C.glow);
       g.save();g.globalAlpha=.75*k*fade;g.fillStyle=lg;g.beginPath();g.moveTo(cx-W*.42,top);g.lineTo(cx-W*.7,top-170);g.lineTo(cx+W*.7,top-170);g.lineTo(cx+W*.42,top);g.closePath();g.fill();g.restore();}
     g.fillStyle='rgba(0,0,0,.35)';g.beginPath();g.ellipse(cx,base+6,W*.62,10,0,0,7);g.fill();
-    g.save();g.translate(cx,base);g.rotate(wob);g.translate(-cx,-base-hop);
+    const sq=op<0&&t>BP_OPEN-.16?Math.sin((t-(BP_OPEN-.16))/.16*Math.PI)*.08:0;g.save();g.translate(cx,base);g.rotate(wob);g.scale(1+sq,1-sq);g.translate(-cx,-base-hop);
     // the lid fallen open behind: its inside, standing up above the back edge
     const cL=Math.cos(Math.min(Math.PI*.98,lid*Math.PI/2)),LH=30;
     if(cL<0){g.save();g.translate(cx,top-2);g.scale(1,-cL);const li=g.createLinearGradient(0,-LH,0,0);li.addColorStop(0,C.wood2);li.addColorStop(1,C.dark);g.fillStyle=li;
@@ -126,10 +145,12 @@ function boxPop(boxId,got){try{if(typeof document==='undefined'||!got||!ITEMS[go
   const el=document.createElement('div');el.id='boxPop';if(rare)el.classList.add('rare');el.style.setProperty('--bpc',col);
   const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
   let conf='';if(rare)for(let i=0;i<26;i++){const an=Math.random()*6.283,d=110+Math.random()*120;conf+=`<i class="bpConf" style="--dx:${Math.round(Math.cos(an)*d)}px;--dy:${Math.round(Math.sin(an)*d+60)}px;--rot:${Math.round(Math.random()*720-360)}deg;background:${['#ffd76a','#ff7a9a','#8ad8ff','#b8ff7a','#fff'][i%5]};animation-delay:${(Math.random()*.15).toFixed(2)}s"></i>`;}
-  const sub=`${th?k[1]:k[0]}${g.lv?` · Lv ${g.lv}`:''}`;
+  const sub=`${th?k[1]:k[0]}${g.lv?` · Lv ${g.lv}`:''}`,ns=got.slots|0,extra=got.slots!=null?Math.max(0,ns-(got.base|0)):0;
+  // the sigil slots as gems: the usual ones plain, the extra ones gold and glowing, with "+N slots!"
+  const slotRow=got.slots==null?'':`<div class="bpSlots">${ns?Array.from({length:ns},(_,i)=>`<i class="${i>=ns-extra?'x':''}" style="animation-delay:${(.45+i*.16).toFixed(2)}s"></i>`).join(''):`<span>${th?'ไม่มีช่องซิจิล':'No sigil slots'}</span>`}${extra?`<b style="animation-delay:${(.5+ns*.16).toFixed(2)}s">${th?`+${extra} ช่อง!`:`+${extra} slot${extra>1?'s':''}!`}</b>`:''}</div>`;
   el.innerHTML=`<div class="bpFlash"></div><div class="bpWrap"><div class="bpStage"><div class="bpRays"></div><div class="bpGlow"></div>${conf}
     <canvas class="bpCv" width="520" height="480"></canvas></div>
-    <div class="bpInfo"><div class="bpRare">${th?'หายาก!':'RARE!'}</div><div class="bpName">${esc((got.r?`+${got.r} `:'')+g.name)}</div><div class="bpSub">${esc(sub)}</div></div>
+    <div class="bpInfo"><div class="bpRare">${th?'หายาก!':'RARE!'}</div><div class="bpName">${esc((got.r?`+${got.r} `:'')+g.name)}</div><div class="bpSub">${esc(sub)}</div>${slotRow}</div>
     <div class="bpBtns"><button class="bpOk">${th?'ตกลง':'OK'}</button>${left?`<button class="bpAgain">${th?`เปิดอีก (${left})`:`Open another (${left})`}</button>`:''}</div>
     <div class="bpHint">${th?'แตะเพื่อเปิด':'Tap to open'}</div></div>`;
   document.body.appendChild(el);document.body.classList.add('bpOpen');BOXPOP.el=el;BOXPOP.stage=1;BOXPOP.openAt=0;bpAnim(el.querySelector('.bpCv'),kind,rare,icon(got.id));
@@ -138,6 +159,6 @@ function boxPop(boxId,got){try{if(typeof document==='undefined'||!got||!ITEMS[go
     const b=e.target.closest&&e.target.closest('button');if(b&&b.classList.contains('bpAgain')){boxPopClose();setTimeout(()=>{try{useItem(boxId);}catch(er){}},30);return;}
     boxPopClose();});
   el.addEventListener('click',e=>e.stopPropagation());
-  BOXPOP.timer=setTimeout(()=>{boxPopReveal();if(hint)hint.textContent=th?'แตะที่ใดก็ได้เพื่อปิด':'Tap anywhere to close';},900);
-  bpSound(kind,rare);return true;}catch(e){return false;}}
+  BOXPOP.timer=setTimeout(()=>{boxPopReveal();if(hint)hint.textContent=th?'แตะที่ใดก็ได้เพื่อปิด':'Tap anywhere to close';},BP_OPEN*1000);
+  bpSound(kind,rare,extra,ns);return true;}catch(e){return false;}}
 addEventListener('keydown',e=>{if(!BOXPOP.el)return;if(e.key==='Escape'||e.key==='Enter'||e.key===' '){e.preventDefault();e.stopPropagation();if(BOXPOP.stage===1)boxPopReveal();else boxPopClose();}},true);
