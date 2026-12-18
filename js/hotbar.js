@@ -84,8 +84,11 @@ PANELS.hotbar=()=>{const b=getBar(),c=CLASSES[P.cls];
   {const gear=[...new Set([...Object.values(P.eq||{}).filter(Boolean).map(e=>e.id),...P.inv.map(e=>e.id)].filter(barGear))];
     h+=`<h3>Equipment</h3>`+(gear.length?`<div class="sub">Tap it on the bar to put it on, to swap gear for each monster.</div><div class="hbpick">`+gear.map(id=>`<button class="hbp${on('i:'+id)?' used':''}" draggable="true" data-bar="i:${id}" data-act="hbput" data-arg="i:${id}" title="${esc(ITEMS[id].name)}">${icon({i:id})}<span>${esc(ITEMS[id].name)}${barWorn(id)?' <i>✓ worn</i>':''}</span></button>`).join('')+`</div>`:`<div class="sub">No equipment in your bag.</div>`);}
   h+=`<div class="tbtns"><button class="btn small" data-act="hbreset">Reset to the usual layout</button><button class="btn small" data-act="close">Done</button></div>`;return h;};
-PANEL_ACTS.hbsel=i=>{barSel=clamp(+i||0,0,BAR_N-1);refreshPanel();};
-PANEL_ACTS.hbput=arg=>{const [k,id]=arg.split(':');barSet(barSel,k==='s'?{s:id}:{i:id});sfx('click');
+PANEL_ACTS.hbsel=i=>{hbPutLast.a='';barSel=clamp(+i||0,0,BAR_N-1);refreshPanel();};
+/* (v2.3.501, user report) a double tap on a phone put the same skill in twice: the first tap filled the slot and moved
+   on to the next empty one, the second moved it there. The same pick again within 0.7 s is ignored now. */
+let hbPutLast={a:'',t:0};
+PANEL_ACTS.hbput=arg=>{const t=performance.now();if(arg===hbPutLast.a&&t-hbPutLast.t<700)return;hbPutLast={a:arg,t};const [k,id]=arg.split(':');barSet(barSel,k==='s'?{s:id}:{i:id});sfx('click');
   const b=getBar(),next=b.findIndex((x,j)=>j>barSel&&!x);barSel=next>=0?next:barSel;refreshPanel();};
 PANEL_ACTS.hbclear=()=>{barSet(barSel,null);refreshPanel();};
 PANEL_ACTS.hbreset=()=>{P.bar=null;P.hot=null;getBar();rebuildHotbar();save();refreshPanel();};
