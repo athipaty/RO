@@ -37,7 +37,8 @@ function boxOpen(id){const it=ITEMS[id];if(!P||P.dead||!invFind(id))return;
   const got=it.box==='gear'?boxOpenGear():boxOpenSigil();if(!got)return;takeItem(id,1);
   const g=ITEMS[got.id],th=boxTh(),nm=g.name+(got.r?` +${got.r}`:''),lvTxt=g.lv?` (Lv ${g.lv})`:'';
   fx.push({k:'ring',x:P.x,y:P.y,r:34,col:it.col,t0:now,dur:.6});floatT(P.x,P.y-50,nm,got.rare?'#ffcf5a':'#ffffff',got.rare?16:13);
-  sfx(got.rare?'rare':'pickup');if(got.rare){fx.push({k:'lvpillar',x:P.x,y:P.y,t0:now,dur:1.2});}
+  // (v2.3.512) the reveal popup with its own sound (js/boxpop.js); the old short sound only when it cannot show
+  const pop=typeof boxPop==='function'&&boxPop(id,got);if(!pop)sfx(got.rare?'rare':'pickup');if(got.rare){fx.push({k:'lvpillar',x:P.x,y:P.y,t0:now,dur:1.2});}
   addLog(th?`เปิด ${it.name}: ได้ ${nm}${lvTxt}${got.rare?' (หายาก!)':''}`:`You open the ${it.name}: ${nm}${lvTxt}${got.rare?' (rare!)':''}.`,got.rare?'l-rare':'l-loot');
   refreshPanel();rebuildHotbar();if(typeof save==='function')save();}
 {const _uiBX=useItem;useItem=function(id){const it=ITEMS[id];if(it&&it.box){boxOpen(id);return;}return _uiBX.apply(this,arguments);};}
