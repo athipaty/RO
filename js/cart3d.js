@@ -96,7 +96,7 @@ function drawCart3d(p){const key=p===P?'me':(p.name||'?'),s=c3State(key,p),c=ctx
   items.sort((a,b)=>a.d-b.d);for(const it of items){try{it.fn();}catch(e){}}
   c.restore();
   // dust from the wheels, and the rumble of your own cart
-  if(mv){if(typeof MART!=='undefined'&&MART.dust&&Math.random()<.35){const b=Math.random()<.5?-1:1,w=pt(-2,b*(B+2.5),0);MART.dust.push({x:w.x+rnd(-2,2),y:w.y,t0:now,r:rnd(2,3.5)});}
+  if(mv){if(typeof MART!=='undefined'&&MART.dust&&Math.random()<.35){const b=Math.random()<.5?-1:1,w=pt(-2+rnd(-1.5,1.5),b*(B+2.5),0),sx=w.x-p.x,sy=w.y-p.y;/* pt gives screen px around the hero, the dust layer wants a world spot: turn it back so the puff sits under the wheel */MART.dust.push({x:p.x+(sx/I+2*sy/I)/2,y:p.y+(2*sy/I-sx/I)/2,t0:now,r:rnd(2,3.5)});}
     if(p===P)c3Rumble(s.v);}}
 
 // the cart in front of the hero when it is nearer the camera, behind otherwise (js/cart.js asks cartHeading which)
