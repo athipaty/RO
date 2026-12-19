@@ -56,13 +56,9 @@ module.exports = async t => {
       const asked = P.cart.length === 1 && !!document.querySelector('#qtyPick:not([hidden])'); __ok(); const moved = !P.cart.length && P.inv.some(e => e.uid === 6201);
       P.inv = P.inv.filter(e => e.uid !== 6201); closePanel(); return { asked, moved }; });
     t.ok(one.asked && one.moved, 'even a single piece asks before it moves (no accidental taps) ' + JSON.stringify(one));
-    const use = await g.ev(() => { P.cart = [{ id: 'red', n: 3 }, { id: 'club', uid: 6301, s: [] }]; P.inv = P.inv.filter(e => e.id !== 'red'); P.hp = 1; P.potCd = 0;
-      openPanel('cart'); PANEL_ACTS.cuside('cart'); PANEL_ACTS.carttab('all'); __q('[data-act="cupick"][data-arg="cart:0"]').click(); const b1 = document.querySelector('#qtyPick:not([hidden]) .cuuse'); const lbl = b1 && b1.textContent;
-      b1.click(); CG.t = 0; CG.block = 0; const used = P.cart[0].n === 2 && P.hp > 1;
-      refreshPanel(); const k = P.cart.findIndex(e => e.uid === 6301); __q(`[data-act="cupick"][data-arg="cart:${k}"]`).click(); const b2 = document.querySelector('#qtyPick:not([hidden]) .cuuse'); const lbl2 = b2 && b2.textContent;
-      b2.click(); CG.t = 0; CG.block = 0; const worn = P.eq.weapon && P.eq.weapon.uid === 6301 && !P.cart.some(e => e.uid === 6301);
-      P.cart = []; closePanel(); return { lbl, used, lbl2, worn }; });
-    t.ok(use.used && use.worn && use.lbl && use.lbl2, 'an item card in the cart window has Use / Equip: potions are used and gear is worn straight from the cart ' + JSON.stringify(use));
+    const nouse = await g.ev(() => { P.cart = [{ id: 'red', n: 3 }]; openPanel('cart'); PANEL_ACTS.cuside('cart'); PANEL_ACTS.carttab('all'); __q('[data-act="cupick"][data-arg="cart:0"]').click();
+      const r = !!document.querySelector('#qtyPick:not([hidden])') && !document.querySelector('#qtyPick .cuuse'); qtyClose(); CG.t = 0; CG.block = 0; P.cart = []; closePanel(); return r; });
+    t.ok(nouse, 'the cart window only moves things: no Use or Equip on its item cards (use them from the Items window)');
     const bk = await g.ev(() => { openPanel('cart'); const b = panel.querySelector('h2 .cuback'); if (!b) return false; b.click(); const ok = panelKind === 'items'; closePanel(); return ok; });
     t.ok(bk, 'the cart window has a back button beside its title that opens the Items window');
     const grp = await g.ev(() => { const pick = (ty, k) => Object.keys(ITEMS).find(id => ITEMS[id].type === ty && (!k || ITEMS[id].kind === k));
