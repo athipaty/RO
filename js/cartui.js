@@ -32,7 +32,7 @@ PANELS.cart=()=>{if(!hasCart())return `<h2>Pushcart</h2><p class="say">${T("You 
   if(side==='cart')list.sort((a,b)=>(b[0].lk?1:0)-(a[0].lk?1:0));
   if(list.length){const n=list.reduce((a,[e])=>a+(e.n||1),0),lockBtn=side==='cart'?`<button class="btn small culock${CU.lock?' on':''}" data-act="culock" aria-pressed="${CU.lock}">🔒 ${T('Lock','ล็อก')}</button>`:'';
     const tip=side==='bag'?T('tap one to put it in the cart','แตะเพื่อใส่รถเข็น'):CU.lock?T('tap one to lock or unlock it','แตะเพื่อล็อก/ปลดล็อก'):T('tap one to take it out','แตะเพื่อเอาออก');
-    h+=`<div class="row sellbar stobar"><div class="grow"><span class="gold">${fmt(n)}</span><small>${T('items','ชิ้น')} · ${tip}</small></div>${lockBtn}<button class="btn small" data-act="${side==='bag'?'cartinall':'cartoutall'}">${side==='bag'?T('Put all in','ใส่ทั้งหมด'):T('Take all out','เอาออกทั้งหมด')}</button></div>`;}
+    h+=`<div class="row sellbar stobar cubar" title="${esc(tip)}"><div class="grow"></div>${lockBtn}<button class="btn small" data-act="${side==='bag'?'cartinall':'cartoutall'}">${side==='bag'?T('Put all in','ใส่ทั้งหมด'):T('Take all out','เอาออกทั้งหมด')}</button></div>`;}
   else h+=`<p class="muted">${!arr.length?(side==='bag'?T('Your bag is empty.','กระเป๋าว่าง'):T('Nothing in the cart yet. Loot, potions and spare gear can ride here.','ยังไม่มีของในรถ ของดรอป ยา และอุปกรณ์สำรองใส่ไว้ที่นี่ได้')):T('Nothing of this kind here.','ไม่มีของประเภทนี้')}</p>`;
   const tile=([e,i])=>`<button class="stile bag cartrow${e.lk&&side==='cart'?' culk':''}${CU.lock&&side==='cart'?' cuarm':''}" data-nm="${esc(itemName(e).toLowerCase())}" data-act="cupick" data-arg="${side}:${i}" title="${esc(itemName(e))}" aria-label="${esc(itemName(e))}${e.n>1?' ×'+e.n:''}${e.lk?' 🔒':''}">${icon(ITEMS[e.id])}${e.n!==undefined&&e.n>1?`<b class="cnt">${fmt(e.n)}</b>`:''}${e.r?`<b class="rf">+${e.r}</b>`:''}${e.lk&&side==='cart'?'<b class="culki">🔒</b>':''}<span class="tn" style="color:${paperCol(e.id)}">${esc(tileName(e))}</span></button>`;
   if(list.length)h+=`<div class="stogrid">`+((CART_TAB==='equip'||CART_TAB==='sigil')&&typeof cartGroups==='function'?cartGroups(list,tile,CART_TAB):`<div class="glist">${list.map(tile).join('')}</div>`)+`</div>`;
@@ -84,5 +84,6 @@ const st=document.createElement('style');st.textContent=`
 #panel.cartwood .stile .culki{position:absolute;top:2px;right:3px;font-size:12px;font-style:normal;filter:drop-shadow(0 0 1px #fff)}
 #panel.cartwood .stile.cuarm{outline:2px dashed rgba(200,140,40,.7);outline-offset:-3px}
 #panel.cartwood .culock.on{background:linear-gradient(#ffe48a,#f0b030)!important;color:#3a1e04!important}
-#panel.cartwood .stobar .btn+.btn{margin-left:4px}`;document.head.appendChild(st);
+#panel.cartwood .stobar .btn+.btn{margin-left:4px}
+#panel.cartwood .cubar{padding:0 0 6px!important;min-height:0;gap:6px;background:none!important;border:0!important;box-shadow:none!important}#panel.cartwood .cubar .grow{display:none}#panel.cartwood .cubar .btn{flex:1 1 0}`;document.head.appendChild(st);
 })();
