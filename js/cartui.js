@@ -12,7 +12,8 @@ const CU={side:'bag',lock:false};
 const cuShow=e=>{const q=(typeof CART_Q==='string'?CART_Q:'').trim().toLowerCase();return (CART_TAB==='all'||itemCat(e.id)===CART_TAB)&&(!q||itemName(e).toLowerCase().includes(q));};
 window.cartToolsHtml=function(){const on=P.cartAuto!==false;
   return `<div class="carttools">`+
-    `<button class="btn small cartauto${on?' on':''}" data-act="cartauto" aria-pressed="${on}"><i class="cadot"></i>${T('Auto-loot into cart','เก็บเข้ารถอัตโนมัติ')}</button>`+
+    (CU.side==='cart'?`<button class="btn small cartauto${on?' on':''}" data-act="cartauto" aria-pressed="${on}"><i class="cadot"></i>${T('Auto-loot into cart','เก็บเข้ารถอัตโนมัติ')}</button>`:'')+ // (user request) the auto-loot switch only on the In the cart side
+    
     `<input id="cartQ" class="cartq" type="search" placeholder="${T('Search items','ค้นหาไอเทม')}" value="${esc(typeof CART_Q==='string'?CART_Q:'')}" autocomplete="off" enterkeyhint="search"></div>`;};
 PANELS.cart=()=>{if(!hasCart())return `<h2>Pushcart</h2><p class="say">${T("You don't have a pushcart yet. Brannoc the Smith in Hearthvale builds one from monster materials: open his Cart tab.",'คุณยังไม่มีรถเข็น ช่างตีเหล็กแบรนน็อคในฮาร์ธเวลสร้างให้ได้จากวัตถุดิบมอนสเตอร์ ดูที่แท็บรถเข็น')}</p>`;
   if(typeof cartSync==='function')cartSync();
