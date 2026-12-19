@@ -25,7 +25,7 @@ function bsApply(){const z=typeof viewZoom==='function'?viewZoom():1,base=bsDPR(
   if(Math.abs(DPR-want)>.01||cv.width!==Math.round(cv.clientWidth*base)){DPR=want;VW=cv.clientWidth/z;VH=cv.clientHeight/z;cv.width=Math.round(VW*DPR);cv.height=Math.round(VH*DPR);}
   // fewer weather and ambient specks from step 2 (sky.js and render.js read window.LITE every frame)
   const lite=!!(SETS&&SETS.lite)||BS.level>=2;if(window.LITE!==lite)window.LITE=lite;}
-function bsSet(level){level=Math.max(0,Math.min(3,level));if(level===BS.level)return;BS.level=level;BS.lastChange=performance.now();BS.deltas=[];bsApply();
+function bsSet(level){level=Math.max(0,Math.min(3,level));if(level===BS.level)return;BS.level=level;BS.lastChange=performance.now();BS.deltas=[];beforeDraw(bsApply);
 } // (v1.60.6) names, signs, buildings and land keep their pictures (made at full quality: picDPR in render.js)
 function bsTick(ts){
   // (v2.3.124) with the phone frame cap (battery.js) only the refreshes the game really drew count, and the slow 30 a

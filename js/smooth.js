@@ -15,7 +15,7 @@ function smoothFrame(ts){const gap=SMOOTH.lastTs?ts-SMOOTH.lastTs:16;SMOOTH.last
   if(gap<400){SMOOTH.samples.push(gap);if(SMOOTH.samples.length>240)SMOOTH.samples.shift();}
   if(running&&!window.LITE&&!SETS.liteUser&&SMOOTH.samples.length>=240&&!document.hidden){
     const avg=SMOOTH.samples.reduce((a,b)=>a+b,0)/SMOOTH.samples.length;
-    if(avg>33){SETS.lite=true;SETS.liteAuto=true;saveSets();applySets();SMOOTH.samples=[];
+    if(avg>33){SETS.lite=true;SETS.liteAuto=true;saveSets();beforeDraw(applySets);SMOOTH.samples=[];
       addLog('The game was running slowly, so Performance mode is now on for smoother play. You can change it in Settings.','l-sys');}}
   requestAnimationFrame(smoothFrame);}
 requestAnimationFrame(smoothFrame);

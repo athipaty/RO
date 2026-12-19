@@ -18,7 +18,7 @@ const pwrOn=()=>{if(window.__pwrForce==='off')return false;const S=typeof SETS!=
 const pwrIdleOk=()=>pwrPhone()||PWR.onBatt;
 // (v2.3.125) Settings > Battery saver: on by default on phones; off gives the screen's full frame rate and sharpness
 function pwrApply(){window.PWR_DPR=window.PWR_PHONE&&SETS.battery!==false?1.5:2;PWR.due=0;PWR.idle=false;
-  if(typeof bsApply==='function')bsApply();else if(typeof resize==='function')resize();}
+  beforeDraw(typeof bsApply==='function'?bsApply:resize);}
 function pwrIdle(ts){
   if(typeof running==='undefined'||!running)return ts-PWR.lastInput>3000;  // the title and hero screens
   if(typeof BS!=='undefined'&&BS.bossOn)return false;

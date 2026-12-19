@@ -30,6 +30,12 @@ module.exports = async t => {
       const look = () => { const tp = proj(P.x, P.y), off = Math.abs(camX - (tp.x - VW / 2)); n++;
         if (n >= 3 || performance.now() - t0 > 1000) return res(off < 3); requestAnimationFrame(look); }; requestAnimationFrame(look); }));
     t.ok(cam, 'the camera snaps straight to the hero after a long jump');
+    // (v2.3.551) a quality step from outside the drawing (a timer, another animation callback) no longer wipes the canvas
+    // there and then (a black frame on phones): the new size waits for the next drawing
+    const kept = await g.ev(() => new Promise(res => setTimeout(() => { window.__bsForce = BS.level ? 0 : 1; const w0 = cv.width; bsSet(window.__bsForce);
+      const c = document.createElement('canvas'); c.width = c.height = 1; const x = c.getContext('2d'); x.drawImage(cv, cv.width >> 1, cv.height >> 1, 1, 1, 0, 0, 1, 1);
+      const a = x.getImageData(0, 0, 1, 1).data[3], same = cv.width === w0; requestAnimationFrame(() => requestAnimationFrame(() => { const moved = cv.width !== w0; delete window.__bsForce; res({ a, same, moved }); })); }, 30)));
+    t.ok(kept.a > 0 && kept.same && kept.moved, 'a quality step keeps the picture on screen until the next drawing, then resizes ' + JSON.stringify(kept));
     t.ok(g.page.errors.length === 0, 'no script errors' + g.page.errors.map(e => ': ' + e).join(''));
   } finally { await g.close(); }
 };

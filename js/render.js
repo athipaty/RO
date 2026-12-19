@@ -180,7 +180,12 @@ let DARK_VG=null;
 function darkVignette(){const k=VW+'x'+VH;if(DARK_VG&&DARK_VG._k===k)return DARK_VG;const c=document.createElement('canvas'),w=Math.max(2,Math.ceil(VW/4)),h=Math.max(2,Math.ceil(VH/4));
   c.width=w;c.height=h;const g=c.getContext('2d');g.scale(w/VW,h/VH);const gr=g.createRadialGradient(VW/2,VH/2,Math.min(VW,VH)*.22,VW/2,VH/2,Math.max(VW,VH)*.7);
   gr.addColorStop(0,'rgba(0,0,0,0)');gr.addColorStop(1,'rgba(5,4,10,.62)');g.fillStyle=gr;g.fillRect(0,0,VW,VH);c._k=k;return DARK_VG=c;}
+// (v2.3.551) changing the canvas size wipes it. Done from a timer or another animation callback (live quality steps,
+// automatic Performance mode, the size check), the phone could show that wiped canvas for a frame: a black flash, again
+// and again where the quality stepped down and up (by the Chapel). Such changes now wait for the start of the next drawing.
+const PRE_DRAW=[];function beforeDraw(f){if(typeof running!=='undefined'&&running){if(!PRE_DRAW.includes(f))PRE_DRAW.push(f);}else f();}
 function render(){
+  while(PRE_DRAW.length){const f=PRE_DRAW.shift();try{f();}catch(e){}}
   // (v2.3.152) before you play there is nothing to draw: paint the dark once (and again if the size changes) instead of
   // every frame, so the phone can keep the frosted-glass blur of the menus above it instead of working it out again
   if(!Z||!P){const k=cv.width+'x'+cv.height+'x'+DPR;if(render.idle===k)return;render.idle=k;}else render.idle='';
