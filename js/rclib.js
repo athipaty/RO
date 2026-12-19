@@ -10,8 +10,11 @@ const RCL_SHOE='<path d="M7 3h5v9l7 3a2 2 0 0 1 1 2v2H4V3z"/><path d="M4 16h16"/
 function rclSlotBadge(type,label){const p=type==='shoes'?RCL_SHOE:(typeof TAB_ICON!=='undefined'&&TAB_ICON[type]);
   return p?`<span class="slb" title="${esc(label)}" aria-label="${esc(label)}"><svg viewBox="0 0 24 24" aria-hidden="true">${p}</svg></span>`:`<span class="sl">${esc(label)}</span>`;}
 PANEL_ACTS.rclopen=pid=>{RCL.open=RCL.open===pid?null:pid;sfx('click');refreshPanel();};
+/* (user request) each set shows its own Prism (picture + how many you carry) so the many prisms don't get mixed up */
+function rclPrismChip(s){if(typeof rcPrism!=='function')return '';const id=rcPrism(s),it=ITEMS[id];if(!it)return '';const n=typeof haveN==='function'?haveN(id):((invFind(id)||{}).n||0);
+  return `<em class="rcpz${n?' on':''}" title="${esc(it.name)}: ${n}" aria-label="${esc(it.name)}: ${n}"><img src="${typeof itemIconURL==='function'?itemIconURL(id):''}" alt="">${esc(it.name)} <b>×${n}</b></em>`;}
 function rclSetHtml(s,forge){const worn=rcWorn(s.id),zn=(()=>{const seen=new Set();return s.zones.map(z=>ZONES[z]&&ZONES[z].name||z).filter(n=>{const b=n.replace(/ B\d$/,'');if(seen.has(b))return false;seen.add(b);return true;});})();
-  let h=`<div class="rcset" style="--rc:${s.mat[2]}"><div class="rchead"><b>${esc(s.mat[0].split(' ')[0])} ${rcT('set','ชุด')}</b><span>Lv ${s.lv}+ · ${zn.map(n=>`<span>${esc(n)}</span>`).join(', ')}</span><i class="${worn?'on':''}">${worn}/3</i></div>`+
+  let h=`<div class="rcset" style="--rc:${s.mat[2]}"><div class="rchead"><b>${esc(s.mat[0].split(' ')[0])} ${rcT('set','ชุด')}</b><span>Lv ${s.lv}+ · ${zn.map(n=>`<span>${esc(n)}</span>`).join(', ')}</span><i class="${worn?'on':''}">${worn}/3</i></div>${rclPrismChip(s)}`+
     `<div class="rcpow"><div><b>2</b> ${esc(rcTwoTxt(s))}</div><div><b>3</b> ${esc(rcT(s.pow[2],s.pow[3]))}</div></div><div class="rcpcs">`;
   let detail='';
   for(const p of s.pieces){const pid=rcPid(s,p),pc=RC_PIECE[pid],[out,,mats,gold]=pc.r,it=ITEMS[out],on=RCL.open===pid,pct=Math.round(rcPieceReady(pid)*100);
@@ -37,6 +40,10 @@ function rclForgeSet(s){let h=rclSetHtml(s,true);const rd=rcReady(s).ready;
   return h.replace(/<\/div>$/,rows+'</div>');}
 {const _ll=rcLibList;rcLibList=function(){const note=`<div class="ds rcluck">✨ ${rcT('Lucky forge: 18% of pieces get 2 sigil slots, 5% get 3. A set\'s prism (rare boss drop) adds a slot. Tap a piece for what it needs.','ตีโชคดี: 18% ได้ 2 ช่อง, 5% ได้ 3 ช่อง ปริซึมของชุด (ดรอปหายากจากบอส) เพิ่ม 1 ช่อง แตะชิ้นเพื่อดูวัตถุดิบ')}</div>`;return note+_ll.apply(this,arguments);};}
 {const st=document.createElement('style');st.textContent=`
+#panel .rcset .rcpz{display:inline-flex;align-items:center;gap:4px;font-style:normal;font-size:12px;margin:4px 0 2px;padding:1px 9px 1px 2px;border-radius:11px;background:rgba(0,0,0,.25);border:1px solid var(--rc);opacity:.55;white-space:nowrap}
+#panel .rcset .rcpz.on{opacity:1}
+#panel .rcset .rcpz img{width:22px;height:22px}
+#panel .rcset .rcpz b{color:#ffe08a}
 #panel .rcset{margin:8px 0;padding:8px 9px;border-radius:10px;background:rgba(0,0,0,.18);border:1px solid rgba(232,192,112,.35);border-left:4px solid var(--rc)}
 #panel .rchead{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
 #panel .rchead b{font-size:16px;color:var(--rc);filter:brightness(1.2)}
