@@ -25,7 +25,7 @@ if(typeof QNPC!=='undefined')for(const k in QNPC){const q=QNPC[k],s=CITY_SPOTS[q
 // (v2.3.147) the ground picture is read in the background (js/pixcheck.js): reading it straight away froze region changes
 // for ~0.1 s. Until the answer comes (a frame or two) the edge is plain dark.
 function offMapLook(){if(Z._off)return Z._off;const o={col:'#0b0d12',pat:null};Z._off=o;
-  try{const g=typeof isoGround==='function'?isoGround(Z):null;if(!g||!g.width||!g.height)return o;const trees=(Z.objs||[]).some(t=>t.kind==='tree');
+  try{const g=typeof isoGround==='function'?isoGround(Z):null;if(!g||!g.width||!g.height)return o;const nT=(Z.objs||[]).filter(t=>t.kind==='tree').length,nP=(Z.objs||[]).filter(t=>t.kind==='pine').length,trees=nP>nT?'pine':nT>0?'tree':false;
     const W=120,H=Math.max(30,Math.round(120*g.height/g.width));
     pixRead([{src:g,x:0,y:0,w:g.width,h:g.height,ow:W,oh:H}]).then(px=>offMapPaint(o,px[0],W,H,trees)).catch(()=>{});}catch(e){}
   return o;}
@@ -33,16 +33,46 @@ function offMapPaint(o,d,W,H,trees){
     let r=0,gg=0,b=0,n=0;const A=(i,j)=>i<0||j<0||i>=W||j>=H?0:d[(j*W+i)*4+3];
     for(let j=0;j<H;j++)for(let i=0;i<W;i++){const k=(j*W+i)*4;if(d[k+3]<220)continue;if(A(i-2,j)>40&&A(i+2,j)>40&&A(i,j-2)>40&&A(i,j+2)>40)continue;r+=d[k];gg+=d[k+1];b+=d[k+2];n++;}
     if(!n)return;r/=n;gg/=n;b/=n;const sh=(f,a=1)=>`rgba(${Math.round(r*f)},${Math.round(gg*f)},${Math.round(b*f)},${a})`;
-    // a forest where the region has trees: rows of dark crowns
-    if(trees){const P2=document.createElement('canvas');P2.width=160;P2.height=96;const p=P2.getContext('2d');
-      p.fillStyle=sh(.55);p.fillRect(0,0,160,96);const rnd=seeded(11);
-      for(let row=0;row<3;row++)for(let k=0;k<4;k++){const cx=k*40+(row%2?20:0)+rnd()*8,cy=row*32+14+rnd()*6,rr=20+rnd()*6;
-        for(const [dx,dy,f,a] of [[3,5,.3,.55],[0,0,.48,1],[-5,-6,.62,.9]]){p.fillStyle=sh(f,a);p.beginPath();p.arc(cx+dx,cy+dy,rr*(dx<0?.55:1),0,7);p.fill();
-          p.beginPath();p.arc(cx+dx+(cx+dx>140?-160:cx+dx<20?160:0),cy+dy,rr*(dx<0?.55:1),0,7);p.fill();}}
-      o.pat=p.createPattern(P2,'repeat');}
+    // (v2.3.549, user request) a forest of real-looking trees where the region has trees (it was rows of flat dark
+    // circles): trunks, tree tops in the region's own leaf colours with light and shade, overlapping rows, pines where
+    // the region grows pines. One tile that repeats seamlessly and scrolls with the world, a little dimmer than the map.
+    if(trees)try{o.pat=offForestTile(sh,trees);}catch(e){}
     o.col=sh(.55);}
+// hex colour mixed toward another (k 0..1)
+function ofMix(a,b,k){const p=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)),x=p(a),y=p(b);return '#'+x.map((v,i)=>Math.round(v+(y[i]-v)*k).toString(16).padStart(2,'0')).join('');}
+function offForestTile(sh,trees){const W=240,H=168,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');
+  const th=THEMES[Z.theme]||THEMES.meadow,can=th.canopy||['#3f7d34','#4e9440'],pine=trees==='pine',rnd=seeded(17+(Z.theme||'').length*31);
+  g.fillStyle=sh(Z.theme==='frost'?.8:.5);g.fillRect(0,0,W,H); // (snow stays light between the pines)
+  // where the trees stand: staggered rows, a little jitter, sorted back to front
+  const spots=[];for(let row=0;row<6;row++)for(let k=0;k<5;k++)spots.push({x:k*48+(row%2?24:0)+(rnd()-.5)*14,y:row*28+8+(rnd()-.5)*8,s:.8+rnd()*.45,v:rnd()});
+  spots.sort((a,b)=>a.y-b.y);
+  // a tree drawn at x,y (its foot), drawn again across the tile's edges so the tile repeats without seams
+  // every copy is drawn in one back-to-front order (by its foot), so the copies over the tile's top and bottom edges overlap like the rest
+  const draws=[];for(const t of spots)for(const ox of [-W,0,W])for(const oy of [-H,0,H]){const X=t.x+ox,Y=t.y+oy;if(X>-50&&X<W+50&&Y>-20&&Y<H+80)draws.push({t,X,Y});}
+  draws.sort((a,b)=>a.Y-b.Y);
+  const leaf=pine?['#2b4a3c','#365a48','#456c58']:[ofMix(can[0],'#000000',.35),can[0],can[1],ofMix(can[1],'#fff6c8',.3)];
+  for(const {t,X,Y} of draws){const s=t.s;
+    ((x,y)=>{g.fillStyle='rgba(0,0,0,.22)';g.beginPath();g.ellipse(x+3*s,y+1,15*s,5*s,0,0,7);g.fill();
+      // trunk
+      g.fillStyle='#3e2a1a';g.fillRect(x-2.6*s,y-14*s,5.2*s,14*s);g.fillStyle='#55391f';g.fillRect(x-2.6*s,y-14*s,2*s,14*s);
+      if(pine){ // tiers of a fir, snow on top in frost regions
+        for(let k=0;k<4;k++){const w=(19-k*4)*s,ty=y-10*s-k*10*s;
+          g.fillStyle=leaf[k%2?1:0];g.beginPath();g.moveTo(x-w,ty);g.lineTo(x,ty-17*s);g.lineTo(x+w,ty);g.closePath();g.fill();
+          g.fillStyle=leaf[2];g.beginPath();g.moveTo(x-w*.15,ty-14*s);g.lineTo(x,ty-17*s);g.lineTo(x+w*.55,ty-3*s);g.lineTo(x+w*.2,ty-4*s);g.closePath();g.fill();
+          if(Z.theme==='frost'){g.fillStyle='rgba(240,246,252,.85)';g.beginPath();g.moveTo(x-w*.55,ty-7*s);g.lineTo(x,ty-17*s);g.lineTo(x+w*.5,ty-7*s);g.lineTo(x+w*.1,ty-9*s);g.closePath();g.fill();}}}
+      else{ // a round crown: dark under-side, the body, lit lumps up and left, a few leaf flecks
+        const cy=y-26*s,R=17*s;
+        g.fillStyle=leaf[0];for(const [dx,dy,r] of [[4,6,1],[-9,4,.7],[11,2,.65]]){g.beginPath();g.arc(x+dx*s,cy+dy*s,R*r,0,7);g.fill();}
+        g.fillStyle=leaf[1];for(const [dx,dy,r] of [[0,0,.95],[-10,-2,.62],[10,-3,.6],[-3,-11,.62]]){g.beginPath();g.arc(x+dx*s,cy+dy*s,R*r,0,7);g.fill();}
+        g.fillStyle=leaf[2];for(const [dx,dy,r] of [[-5,-7,.5],[-12,-3,.35],[4,-13,.35]]){g.beginPath();g.arc(x+dx*s,cy+dy*s,R*r,0,7);g.fill();}
+        g.fillStyle=leaf[3];for(const [dx,dy,r] of [[-7,-11,.2],[-14,-5,.13],[2,-16,.13]]){g.beginPath();g.arc(x+dx*s,cy+dy*s,R*r,0,7);g.fill();}
+        g.fillStyle='rgba(0,0,0,.16)';g.beginPath();g.arc(x+8*s,cy+5*s,R*.55,0,7);g.fill();
+        if(t.v>.72){g.fillStyle=t.v>.88?'#e8a0b8':'#f2d36a';for(let k=0;k<4;k++){g.beginPath();g.arc(x+(-9+k*6)*s,cy+(-6+(k%2)*8)*s,1.4*s,0,7);g.fill();}}}})(X,Y);}
+  // a little dimmer than the map, so it reads as forest beyond the edge
+  g.fillStyle='rgba(8,14,10,.26)';g.fillRect(0,0,W,H);
+  return {pat:g.createPattern(c,'repeat'),w:W,h:H};}
 function offMapFill(){if(!Z)return;const o=offMapLook();ctx.fillStyle=o.col;ctx.fillRect(0,0,VW,VH);
-  if(o.pat){try{o.pat.setTransform(new DOMMatrix([1,0,0,1,-(camX%160),-(camY%96)]));}catch(e){}ctx.fillStyle=o.pat;ctx.fillRect(0,0,VW,VH);}}
+  if(o.pat){const P2=o.pat.pat||o.pat,w=o.pat.w||160,h=o.pat.h||96;try{P2.setTransform(new DOMMatrix([1,0,0,1,-(camX%w),-(camY%h)]));}catch(e){}ctx.fillStyle=P2;ctx.fillRect(0,0,VW,VH);}}
 
 /* ---- 3. the district you are in: added to the region name, top right ("Aurelmark · Noble Gardens") ---- */
 function distTag(d){const zn=document.getElementById('zName');if(!zn||!Z||!Z.D)return;
