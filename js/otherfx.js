@@ -8,12 +8,15 @@
    Their damage numbers: crits now show as crits (gold and bigger); other players' numbers stay a little smaller and
    lighter than your own so yours still stand out.
    Settings > Other players' effects: Full (the real effects), Simple (the old name + ring) or Off (no effects or
-   numbers from others). With many heroes nearby, or when the battle smoother has stepped down, Full plays as Simple. */
+   numbers from others). With more than 8 heroes nearby, Full plays as Simple. */
 const OFX={cap:null,crit:false,bytes:3800};
 // effects that read your own hero directly when drawn (they would show on the watcher instead): never sent
 const OFX_SKIP=new Set(['lvl','bw2Aggro','hxDrain','vcRibbon','warn','critburst','killburst']); // (crits and kills are shown from the hits)
 const ofxMode=()=>{const m=(typeof SETS!=='undefined'&&SETS.ofx)||'full';if(m!=='full')return m;
-  const crowd=typeof PCROWD!=='undefined'&&PCROWD.near>8,slow=typeof BS!=='undefined'&&BS.level>=2;return crowd||slow?'simple':'full';};
+  // (only a big crowd plays Simple. It used to also drop to Simple while the battle smoother had stepped down, but a phone
+  //  that stalled once (a black flash) could stay there for a long while and lose everyone's effects; the effect cap in
+  //  js/battlesmooth.js already keeps a busy screen in check)
+  const crowd=typeof PCROWD!=='undefined'&&PCROWD.near>8;return crowd?'simple':'full';};
 
 /* ---- recording what a skill draws ---- */
 const r1=v=>Math.round(v*10)/10;
@@ -50,13 +53,17 @@ function ofxTrim(){let tot=0;for(let i=NET.sc.length-1;i>=0;i--){const e=NET.sc[
 // (not the sounds of what the hit caused: a kill, a crit, a rare drop, a coin, a hit; those come with the hits)
 const OFX_SND_SKIP=/^(kill|crit|rare|coin|click|loot|level|lvl|hit|zap|pick|drop|gold|quest|ding)/i;
 {const _sfxO=sfx;sfx=function(n){const s=OFX.cap;if(s&&typeof n==='string'&&!OFX_SND_SKIP.test(n)&&s.snd.length<6&&!s.snd.includes(n))s.snd.push(n);return _sfxO.apply(this,arguments);};}
+// leaping skills (Anvil Drop, Shadow Hop, Hammer Leap, Guardian Swap) draw their effect on landing: record that too
+if(typeof mvJump==='function'){const _mj=mvJump;mvJump=function(x,y,o){const ses=OFX.cap;
+  if(ses&&o&&typeof o.land==='function'){ses.jump=1;const land=o.land;o={...o,land:function(){return ofxLater(ses,()=>land.apply(this,arguments));}};}
+  return _mj.call(this,x,y,o);};}
 // every skill, outermost (after every other file has added its look): record its run and put the effects on its sc entry
 function ofxWrap(){for(const id of Object.keys(SKILLS)){const sk=SKILLS[id];if(!sk||typeof sk.run!=='function'||sk.__ofx)continue;const run=sk.run;
   sk.run=function(){if(!NET.room||OFX.cap)return run.apply(this,arguments);
     const ses={k:id,t0:now,items:[],snd:[]},i0=NET.scId;let r;
     try{r=ofxRun(ses,run,this,arguments);}
     finally{try{const e=NET.sc&&NET.sc.find(x=>x.i>i0&&x.k===id);
-        if(e&&(ses.items.length||ses.snd.length)){const j=NET.sc.indexOf(e);NET.sc[j]={...e,f:ses.items.slice(0,40),...(ses.snd.length?{sn:ses.snd}:{})};ofxTrim();NET.lastSent='';NET.sendT=0;}
+        if(e&&(ses.items.length||ses.snd.length||ses.jump)){const j=NET.sc.indexOf(e);NET.sc[j]={...e,f:ses.items.slice(0,40),...(ses.snd.length?{sn:ses.snd}:{})};ofxTrim();NET.lastSent='';NET.sendT=0;}
         ses.items=[];}catch(err){}}
     return r;};sk.__ofx=1;}}
 addEventListener('load',()=>{try{ofxWrap();}catch(e){}});

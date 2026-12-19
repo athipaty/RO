@@ -34,15 +34,24 @@ module.exports = async t => {
       const real = Array.isArray(last.f) && last.f.length > 0, kinds = real ? last.f.map(f => f.k).filter(Boolean) : [];
       fx.length = 0; ingest({ peer: 'p2', presence: pres({ sc: [] }) }); ingest({ peer: 'p2', presence: pres({ sc: [{ ...last, i: 1 }] }) });
       const replayed = kinds.length > 0 && kinds.every(k => fx.some(f => f.k === k));
-      SETS.ofx = 'off'; fx.length = 0; ingest({ peer: 'p2', presence: pres({ sc: [{ ...last, i: 2 }] }) }); const offQuiet = fx.length === 0;
-      SETS.ofx = 'simple'; fx.length = 0; ingest({ peer: 'p2', presence: pres({ sc: [{ ...last, i: 3 }] }) }); const simple = fx.length > 0 && !kinds.every(k => fx.some(f => f.k === k));
+      // (v2.3.544) a phone that stalled (black flash, lower quality, screen restored) keeps everyone's real effects
+      window.__bsForce = 3; await w(100); cv.dispatchEvent(new Event('contextlost')); cv.dispatchEvent(new Event('contextrestored'));
+      Object.defineProperty(document, 'hidden', { value: true, configurable: true }); document.dispatchEvent(new Event('visibilitychange'));
+      Object.defineProperty(document, 'hidden', { value: false, configurable: true }); document.dispatchEvent(new Event('visibilitychange')); await w(300);
+      fx.length = 0; ingest({ peer: 'p2', presence: pres({ sc: [{ ...last, i: 5 }] }) });
+      const afterStall = kinds.every(k => fx.some(f => f.k === k)); window.__bsForce = 0; delete document.hidden;
+      SETS.ofx = 'off'; fx.length = 0; ingest({ peer: 'p2', presence: pres({ sc: [{ ...last, i: 6 }] }) }); const offQuiet = fx.length === 0;
+      SETS.ofx = 'simple'; fx.length = 0; ingest({ peer: 'p2', presence: pres({ sc: [{ ...last, i: 7 }] }) }); const simple = fx.length > 0 && !kinds.every(k => fx.some(f => f.k === k));
       SETS.ofx = 'full'; texts.length = 0; const tc = []; const f1 = floatT; floatT = function (x, y, txt, col) { tc.push(col); return f1.apply(this, arguments); };
       otherDmgText(m, 50, true); otherDmgText(m, 50, false); floatT = f1;
       const critGold = tc[0] !== tc[1];
+      // (v2.3.544) a leaping skill (Hammer Leap, Anvil Drop, Shadow Hop, Guardian Swap) sends the effect it draws on landing
+      SKILLS.hammerleap.run(3, P.x + 60, P.y); await w(800);
+      const leap = NET.sc.some(e => e.k === 'hammerleap' && e.c === 1 && Array.isArray(e.f) && e.f.some(f => f.k === 'quake'));
       openPanel('settings'); await w(100); const setRow = /Other players|ผู้เล่นอื่น/.test(document.body.innerText); closePanel();
       delete SETS.ofx; delete window.__bsForce;
       floatT = f0; sfx = s0; NET.room = room0; NET.others.clear(); RSHOW.others.clear(); P.cls = 'novice'; P.skills = {}; S = computeStats();
-      return { oldShown, skillShown, nameShown, showOn, burst, strikes, win, sent, real, kinds, replayed, offQuiet, simple, critGold, setRow };
+      return { oldShown, skillShown, nameShown, showOn, burst, strikes, win, sent, real, kinds, replayed, offQuiet, simple, critGold, setRow, afterStall, leap };
     });
     t.ok(!r.oldShown, 'a skill or refine from before you met is not replayed');
     t.ok(r.skillShown > 0 && !r.nameShown, `a new skill use shows an effect, without its name (${r.skillShown} fx, name ${r.nameShown})`);
@@ -50,6 +59,8 @@ module.exports = async t => {
     t.ok(r.sent, 'my own skill use goes out with my presence (sc)');
     t.ok(r.real && r.replayed, `it carries the real effect and a watcher replays it (${r.kinds.join(',')})`);
     t.ok(r.offQuiet && r.simple, `Off shows nothing, Simple shows the plain stand-in (off ${r.offQuiet}, simple ${r.simple})`);
+    t.ok(r.afterStall, 'after a stall (lower quality, screen lost and restored, app hidden and back) the real effects still play');
+    t.ok(r.leap, 'a leaping skill sends its landing effect');
     t.ok(r.critGold, "another hero's crit number looks different from a normal hit");
     t.ok(r.setRow, "Settings has the Other players' effects row");
     t.ok(g.page.errors.length === 0, 'no script errors' + g.page.errors.map(e => ': ' + e).join(''));
