@@ -11,7 +11,7 @@
 if(typeof PANELS==='undefined'||!PANELS.cart)return;
 const th=()=>typeof LANG!=='undefined'&&LANG==='th';
 const T=(en,tt)=>th()?tt:en;
-const CART_AUTO_AT=.5; // (v2.3.526, user request) loot rides in the cart once your bag is half full
+const CART_AUTO_AT=.49; // (v2.3.527, user request) loot rides in the cart before your bag reaches half full: at 50% HP and SP stop coming back
 const cartAutoOn=()=>hasCart()&&P.cartAuto!==false;
 window.CART_Q='';
 let CART_SORT=(()=>{try{return localStorage.getItem('embervale.cartSort')||'none';}catch(e){return 'none';}})();
