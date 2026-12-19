@@ -48,10 +48,19 @@ module.exports = async t => {
       // (v2.3.544) a leaping skill (Hammer Leap, Anvil Drop, Shadow Hop, Guardian Swap) sends the effect it draws on landing
       SKILLS.hammerleap.run(3, P.x + 60, P.y); await w(800);
       const leap = NET.sc.some(e => e.k === 'hammerleap' && e.c === 1 && Array.isArray(e.f) && e.f.some(f => f.k === 'quake'));
+      // (v2.3.545) their skill's sound: the cast sound by name and each note it played; their hits sound like hits, crits like crits
+      const au0 = { ctx: AU.ctx, sfx: AU.sfx }, t0 = tone, n0 = noise, s1 = sfx, wd0 = WD_SND.cleave; let notes = 0, cast = 0; const heard = [];
+      AU.ctx = AU.ctx || { currentTime: 0 }; AU.sfx = true; tone = () => { notes++; }; noise = () => { notes++; }; WD_SND.cleave = () => { cast++; };
+      sfx = function (n) { heard.push(n); };
+      ingest({ peer: 'p2', presence: pres({ sc: [{ i: 8, k: 'cleave', m: m.idx, w: 1, s: [{ n: 0, d: 0, f: 300, dur: .2, vol: .3 }, { n: 1, d: .1, f: 900, dur: .1, vol: .2, ft: 'bandpass' }] }] }) });
+      const castSound = cast === 1 && notes === 2;
+      const p2 = NET.others.get('p2'); p2.wid = null; otherHitFx(p2, m, 5, false, true, false); otherHitFx(p2, m, 5, false, false, true); otherHitFx(p2, m, 5, false, false, false);
+      const hitSounds = heard.slice();
+      tone = t0; noise = n0; sfx = s1; WD_SND.cleave = wd0; AU.ctx = au0.ctx; AU.sfx = au0.sfx;
       openPanel('settings'); await w(100); const setRow = /Other players|ผู้เล่นอื่น/.test(document.body.innerText); closePanel();
       delete SETS.ofx; delete window.__bsForce;
       floatT = f0; sfx = s0; NET.room = room0; NET.others.clear(); RSHOW.others.clear(); P.cls = 'novice'; P.skills = {}; S = computeStats();
-      return { oldShown, skillShown, nameShown, showOn, burst, strikes, win, sent, real, kinds, replayed, offQuiet, simple, critGold, setRow, afterStall, leap };
+      return { oldShown, skillShown, nameShown, showOn, burst, strikes, win, sent, real, kinds, replayed, offQuiet, simple, critGold, setRow, afterStall, leap, castSound, hitSounds };
     });
     t.ok(!r.oldShown, 'a skill or refine from before you met is not replayed');
     t.ok(r.skillShown > 0 && !r.nameShown, `a new skill use shows an effect, without its name (${r.skillShown} fx, name ${r.nameShown})`);
@@ -61,6 +70,8 @@ module.exports = async t => {
     t.ok(r.offQuiet && r.simple, `Off shows nothing, Simple shows the plain stand-in (off ${r.offQuiet}, simple ${r.simple})`);
     t.ok(r.afterStall, 'after a stall (lower quality, screen lost and restored, app hidden and back) the real effects still play');
     t.ok(r.leap, 'a leaping skill sends its landing effect');
+    t.ok(r.castSound, "another hero's skill plays its cast sound and its notes");
+    t.ok(r.hitSounds.includes('crit') && r.hitSounds.includes('zap') && r.hitSounds.includes('hitBlunt'), `their hits sound like hits: crit, magic, weapon (${r.hitSounds.join(',')})`);
     t.ok(r.critGold, "another hero's crit number looks different from a normal hit");
     t.ok(r.setRow, "Settings has the Other players' effects row");
     t.ok(g.page.errors.length === 0, 'no script errors' + g.page.errors.map(e => ': ' + e).join(''));

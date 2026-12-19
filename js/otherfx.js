@@ -9,7 +9,7 @@
    lighter than your own so yours still stand out.
    Settings > Other players' effects: Full (the real effects), Simple (the old name + ring) or Off (no effects or
    numbers from others). With more than 8 heroes nearby, Full plays as Simple. */
-const OFX={cap:null,crit:false,bytes:3800};
+const OFX={cap:null,crit:false,bytes:4400,mute:0};
 // effects that read your own hero directly when drawn (they would show on the watcher instead): never sent
 const OFX_SKIP=new Set(['lvl','bw2Aggro','hxDrain','vcRibbon','warn','critburst','killburst']); // (crits and kills are shown from the hits)
 const ofxMode=()=>{const m=(typeof SETS!=='undefined'&&SETS.ofx)||'full';if(m!=='full')return m;
@@ -42,31 +42,42 @@ function ofxRun(ses,fn,self,args){const prev=OFX.cap,f0=fx,n0=fx.length,s0=shots
       for(const s of shots.slice(s0)){if(s.hostile)continue;const z=ofxShotSer(s);if(z)ses.items.push(z);
         const hit=s.onHit;if(typeof hit==='function')s.onHit=function(){return ofxLater(ses,()=>hit.apply(this,arguments));};}}catch(e){}}}
 // a part of the skill that runs later (a timer, an arrow landing): recorded and sent as its own small entry
-function ofxLater(ses,fn){if(OFX.cap||now-ses.t0>3)return fn();const before=ses.items.length;let r;try{r=ofxRun(ses,fn);}finally{try{ofxFlush(ses,before);}catch(e){}}return r;}
-function ofxFlush(ses,from){const items=ses.items.slice(from);if(!items.length||!NET.room)return;
-  ofxPush({i:++NET.scId,k:ses.k,c:1,f:items});}
+function ofxLater(ses,fn){if(OFX.cap||now-ses.t0>3)return fn();const before=ses.items.length,sb=ses.snd.length;let r;try{r=ofxRun(ses,fn);}finally{try{ofxFlush(ses,before,sb);}catch(e){}}return r;}
+function ofxFlush(ses,from,sb){const items=ses.items.slice(from),snd=ses.snd.slice(sb||0);if((!items.length&&!snd.length)||!NET.room)return;
+  ofxPush({i:++NET.scId,k:ses.k,c:1,f:items,...(snd.length?{s:snd}:{})});}
 // keep the skill list small: only the newest entries keep their effects, under a byte budget (the server takes 12 KB a player)
 function ofxPush(e){NET.sc=[...(NET.sc||[]),e].slice(-8);ofxTrim();NET.lastSent='';NET.sendT=0;}
-function ofxTrim(){let tot=0;for(let i=NET.sc.length-1;i>=0;i--){const e=NET.sc[i];if(!e.f)continue;const b=JSON.stringify(e.f).length;
-    if(tot+b>OFX.bytes){NET.sc[i]={...e};delete NET.sc[i].f;}else tot+=b;}}
-// sounds the skill plays while recording
-// (not the sounds of what the hit caused: a kill, a crit, a rare drop, a coin, a hit; those come with the hits)
-const OFX_SND_SKIP=/^(kill|crit|rare|coin|click|loot|level|lvl|hit|zap|pick|drop|gold|quest|ding)/i;
-{const _sfxO=sfx;sfx=function(n){const s=OFX.cap;if(s&&typeof n==='string'&&!OFX_SND_SKIP.test(n)&&s.snd.length<6&&!s.snd.includes(n))s.snd.push(n);return _sfxO.apply(this,arguments);};}
+function ofxTrim(){let tot=0;for(let i=NET.sc.length-1;i>=0;i--){const e=NET.sc[i];if(!e.f&&!e.s)continue;const b=JSON.stringify(e.f||0).length+JSON.stringify(e.s||0).length;
+    if(tot+b>OFX.bytes){NET.sc[i]={...e};delete NET.sc[i].f;delete NET.sc[i].s;}else tot+=b;}}
+// sounds the skill plays while recording: every note (tone/noise) it plays, with its timing, so the others hear exactly it.
+// Not the sounds of what the hit caused (a kill, a crit, a rare drop, a coin, a hit): those come with the hits.
+// The class's cast sound (sfx 'skill', js/wardensnd.js and friends, some built from their own audio nodes) travels as w:1 and is played by name.
+const OFX_SND_SKIP=/^(kill|crit|rare|coin|click|loot|level|lvl|hit|zap|pick|drop|gold|quest|ding|pop|ping)/i,OFX_NOTES=24;
+{const _sfxO=sfx;sfx=function(n){const s=OFX.cap;if(!s||typeof n!=='string')return _sfxO.apply(this,arguments);
+  const quiet=n==='skill'||OFX_SND_SKIP.test(n);if(n==='skill')s.w=1;if(quiet)OFX.mute++;try{return _sfxO.apply(this,arguments);}finally{if(quiet)OFX.mute--;}};}
+const r3=v=>typeof v==='number'?Math.round(v*1000)/1000:v;
+function ofxNote(kind,o){const s=OFX.cap;if(!s||OFX.mute||!o||o.dest||s.snd.length>=OFX_NOTES||typeof AU==='undefined'||!AU.ctx)return;
+  const c=AU.ctx.currentTime,n={n:kind,d:r3(Math.max(0,Math.min(3,(o.t??c)-c)))};
+  for(const k of ['type','f','f2','slide','dur','a','vol','lp','send','ft','q'])if(o[k]!==undefined&&(typeof o[k]!=='number'||Number.isFinite(o[k])))n[k]=r3(o[k]);s.snd.push(n);}
+{const _t=tone,_n=noise;tone=function(o){ofxNote(0,o);return _t.apply(this,arguments);};noise=function(o){ofxNote(1,o);return _n.apply(this,arguments);};}
 // leaping skills (Anvil Drop, Shadow Hop, Hammer Leap, Guardian Swap) draw their effect on landing: record that too
 if(typeof mvJump==='function'){const _mj=mvJump;mvJump=function(x,y,o){const ses=OFX.cap;
   if(ses&&o&&typeof o.land==='function'){ses.jump=1;const land=o.land;o={...o,land:function(){return ofxLater(ses,()=>land.apply(this,arguments));}};}
   return _mj.call(this,x,y,o);};}
-// every skill, outermost (after every other file has added its look): record its run and put the effects on its sc entry
+// record fn as skill id; put the effects and sounds on the sc entry it sent
+function ofxCapture(id,fn,self,args){if(!NET.room||OFX.cap)return fn.apply(self,args);
+  const ses={k:id,t0:now,items:[],snd:[]},i0=NET.scId;let r;
+  try{r=ofxRun(ses,fn,self,args);}
+  finally{try{const e=NET.sc&&NET.sc.find(x=>x.i>i0&&x.k===id&&!x.c);
+      if(e&&(ses.items.length||ses.snd.length||ses.jump||ses.w)){const j=NET.sc.indexOf(e);
+        NET.sc[j]={...e,f:ses.items.slice(0,40),...(ses.snd.length?{s:ses.snd.slice()}:{}),...(ses.w?{w:1}:{})};ofxTrim();NET.lastSent='';NET.sendT=0;}
+      ses.items=[];ses.snd=[];}catch(err){}}
+  return r;}
+// every skill, outermost (after every other file has added its look)
 function ofxWrap(){for(const id of Object.keys(SKILLS)){const sk=SKILLS[id];if(!sk||typeof sk.run!=='function'||sk.__ofx)continue;const run=sk.run;
-  sk.run=function(){if(!NET.room||OFX.cap)return run.apply(this,arguments);
-    const ses={k:id,t0:now,items:[],snd:[]},i0=NET.scId;let r;
-    try{r=ofxRun(ses,run,this,arguments);}
-    finally{try{const e=NET.sc&&NET.sc.find(x=>x.i>i0&&x.k===id);
-        if(e&&(ses.items.length||ses.snd.length||ses.jump)){const j=NET.sc.indexOf(e);NET.sc[j]={...e,f:ses.items.slice(0,40),...(ses.snd.length?{sn:ses.snd}:{})};ofxTrim();NET.lastSent='';NET.sendT=0;}
-        ses.items=[];}catch(err){}}
-    return r;};sk.__ofx=1;}}
-addEventListener('load',()=>{try{ofxWrap();}catch(e){}});
+  sk.run=function(){return ofxCapture(id,run,this,arguments);};sk.__ofx=1;}}
+addEventListener('load',()=>{try{ofxWrap();}catch(e){}
+  try{if(typeof castNow==='function'){const _cn=castNow;castNow=function(id){return ofxCapture(id,_cn,this,arguments);};}}catch(e){}});
 
 /* ---- playing another hero's recorded effects ---- */
 function ofxProxy(o){if(o.__px)return o.__px;const p={get x(){return o.rx!==undefined?o.rx:o.x;},get y(){return o.ry!==undefined?o.ry:o.y;},get face(){return o.face;},
@@ -80,16 +91,33 @@ function ofxPlay(o,list){for(const it of list||[]){try{if(!it||typeof it!=='obje
     for(const k in it){if(k==='T'){f.t0=now+(+it.T||0);continue;}if(k==='o'){const r=ofxDeref(it.o,o);if(r)f.o=r===ofxProxy(o)?o:r;continue;}
       const v=ofxDeref(it[k],o);if(v===null){bad=true;break;}f[k]=v;}
     if(bad||!Number.isFinite(f.dur)||f.dur>8)continue;if(!('t0' in f))f.t0=now;fx.push(f);}catch(e){}}}
+// their sounds, if they are near: the cast sound by name, then each note at its time (a touch softer than your own)
+function ofxSounds(e){if(typeof AU==='undefined'||!AU.ctx||!AU.sfx)return;const c=AU.ctx.currentTime;
+  if(e.w===1){try{if(typeof WD_SND!=='undefined'&&typeof WD_SND[e.k]==='function')WD_SND[e.k](c);else sfx('skill');}catch(err){}}
+  if(Array.isArray(e.s))for(const n of e.s.slice(0,OFX_NOTES)){try{if(!n||typeof n!=='object')continue;const o={t:c+Math.max(0,Math.min(3,+n.d||0))};
+      for(const k of ['type','f','f2','slide','dur','a','vol','lp','send','ft','q'])if(n[k]!==undefined)o[k]=n[k];
+      if(!(o.dur>0&&o.dur<4)||(o.f!==undefined&&!(o.f>0&&o.f<20000))||(o.f2!==undefined&&!(o.f2>0&&o.f2<20000)))continue;
+      if(o.type!==undefined&&!['sine','square','sawtooth','triangle'].includes(o.type))continue;if(o.ft!==undefined&&!['lowpass','highpass','bandpass','notch','lowshelf','highshelf','peaking','allpass'].includes(o.ft))continue;
+      o.vol=Math.min(.8,Math.max(0,+o.vol||.3))*.85;(n.n===1?noise:tone)(o);}catch(err){}}
+  if(Array.isArray(e.sn))for(const n of e.sn.slice(0,6))if(typeof n==='string')sfx(n);} // (older clients sent sound names)
 {const _scShowO=scShow;scShow=function(o,e,sk){const mode=ofxMode();if(mode==='off')return;
-  if(mode==='full'&&e&&Array.isArray(e.f)){const [x,y]=scPos(o);
-    ofxPlay(o,e.f);if(scNear(x,y)&&Array.isArray(e.sn))for(const n of e.sn.slice(0,6))if(typeof n==='string')sfx(n);return;}
+  const [x,y]=scPos(o),near=scNear(x,y),has=e&&(e.s||e.w||e.sn);
+  if(mode==='full'&&e&&(Array.isArray(e.f)||has)){
+    if(Array.isArray(e.f))ofxPlay(o,e.f);
+    else if(!e.c){OFX.quiet=1;try{_scShowO.apply(this,arguments);}finally{OFX.quiet=0;}}
+    if(near)ofxSounds(e);return;}
   if(e&&e.c)return; // a later part of a skill: nothing more to show in Simple
   return _scShowO.apply(this,arguments);};}
+// the stand-in look stays quiet when the real sound plays
+{const _sfxQ=sfx;sfx=function(n){if(OFX.quiet)return;return _sfxQ.apply(this,arguments);};}
 
 /* ---- damage numbers: crits travel with the hit; the others' numbers look like yours, a little smaller and lighter ---- */
-{const _hmO=hurtMob;hurtMob=function(m,dmg,crit){const was=OFX.crit;OFX.crit=!!crit;try{return _hmO.apply(this,arguments);}finally{OFX.crit=was;}};}
-{const _shO=sendHit;sendHit=function(m,d,sl,ex){return _shO.call(this,m,d,sl,OFX.crit&&d>0?{...(ex||{}),c:1}:ex);};}
-{const _vhO=showHit;showHit=function(m,d){const r=_vhO.apply(this,arguments);try{if(OFX.crit&&NET.vh&&NET.vh.length){const l=NET.vh[NET.vh.length-1];if(l&&l.m===m.idx&&l.d===d)l.c=1;}}catch(e){}return r;};}
+{const _hmO=hurtMob;hurtMob=function(m,dmg,crit,kind){const was=OFX.crit,wm=OFX.mag;OFX.crit=!!crit;OFX.mag=kind==='mag';try{return _hmO.apply(this,arguments);}finally{OFX.crit=was;OFX.mag=wm;}};}
+{const _shO=sendHit;sendHit=function(m,d,sl,ex){if(d>0&&(OFX.crit||OFX.mag))ex={...(ex||{}),...(OFX.crit?{c:1}:{}),...(OFX.mag?{g:1}:{})};return _shO.call(this,m,d,sl,ex);};}
+{const _vhO=showHit;showHit=function(m,d){const r=_vhO.apply(this,arguments);try{if(OFX.crit&&NET.vh&&NET.vh.length){const l=NET.vh[NET.vh.length-1];if(l&&l.m===m.idx&&l.d===d)l.c=1;}if(OFX.mag&&NET.vh&&NET.vh.length){const l=NET.vh[NET.vh.length-1];if(l&&l.m===m.idx&&l.d===d)l.g=1;}}catch(e){}return r;};}
+// the sound of another hero's hit, like your own: their weapon's hit, a zap for magic, the crit sound for a crit
+function otherHitSound(o,crit,mag){if(ofxMode()==='off')return;if(crit)return sfx('crit');if(mag)return sfx('zap');
+  const w=o&&o.wid&&ITEMS[o.wid],t=w&&w.wt;sfx(t==='sword'||t==='axe'?'hitBlade':t==='bow'?'hitArrow':'hitBlunt');}
 function otherDmgText(m,dmg,crit){const mode=ofxMode();if(mode==='off')return;const y=m.y-m.d.size;
   if(crit){texts.push({x:m.x,y:y-12,txt:fmt(dmg),col:'#ffe08a',size:21,t0:now,dur:.95,burst:1,vx:(Math.random()<.5?-1:1)*rnd(30,70),vy:rnd(90,140)});
     if(mode==='full')fx.push({k:'critburst',x:m.x,y,t0:now,dur:.3});return;}
