@@ -57,10 +57,15 @@ module.exports = async t => {
       const p2 = NET.others.get('p2'); p2.wid = null; otherHitFx(p2, m, 5, false, true, false); otherHitFx(p2, m, 5, false, false, true); otherHitFx(p2, m, 5, false, false, false);
       const hitSounds = heard.slice();
       tone = t0; noise = n0; sfx = s1; WD_SND.cleave = wd0; AU.ctx = au0.ctx; AU.sfx = au0.sfx;
+      // (v2.3.546) a fast many-hit skill keeps its first entry (with the cast sound) instead of pushing it out
+      NET.sc = []; P.sp = 9999; P.cd = {}; m.hp = 1e7; P.x = m.x - 30; P.y = m.y;
+      const out = []; const pr0 = NET.room.presence; NET.room.presence = function (st) { if (st && Array.isArray(st.sc)) out.push(...st.sc); return pr0.apply(this, arguments); };
+      castNow('hundredpalms', 10, 0, () => SKILLS.hundredpalms.run(10, m)); await w(1500); NET.room.presence = pr0;
+      const palms = [...out, ...NET.sc].some(e => e.k === 'hundredpalms' && !e.c && e.w === 1);
       openPanel('settings'); await w(100); const setRow = /Other players|ผู้เล่นอื่น/.test(document.body.innerText); closePanel();
       delete SETS.ofx; delete window.__bsForce;
       floatT = f0; sfx = s0; NET.room = room0; NET.others.clear(); RSHOW.others.clear(); P.cls = 'novice'; P.skills = {}; S = computeStats();
-      return { oldShown, skillShown, nameShown, showOn, burst, strikes, win, sent, real, kinds, replayed, offQuiet, simple, critGold, setRow, afterStall, leap, castSound, hitSounds };
+      return { oldShown, skillShown, nameShown, showOn, burst, strikes, win, sent, real, kinds, replayed, offQuiet, simple, critGold, setRow, afterStall, leap, castSound, hitSounds, palms };
     });
     t.ok(!r.oldShown, 'a skill or refine from before you met is not replayed');
     t.ok(r.skillShown > 0 && !r.nameShown, `a new skill use shows an effect, without its name (${r.skillShown} fx, name ${r.nameShown})`);
@@ -72,6 +77,7 @@ module.exports = async t => {
     t.ok(r.leap, 'a leaping skill sends its landing effect');
     t.ok(r.castSound, "another hero's skill plays its cast sound and its notes");
     t.ok(r.hitSounds.includes('crit') && r.hitSounds.includes('zap') && r.hitSounds.includes('hitBlunt'), `their hits sound like hits: crit, magic, weapon (${r.hitSounds.join(',')})`);
+    t.ok(r.palms, 'Hundred Palms sends its cast sound (its many hits do not push it out)');
     t.ok(r.critGold, "another hero's crit number looks different from a normal hit");
     t.ok(r.setRow, "Settings has the Other players' effects row");
     t.ok(g.page.errors.length === 0, 'no script errors' + g.page.errors.map(e => ': ' + e).join(''));

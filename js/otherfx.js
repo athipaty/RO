@@ -44,7 +44,14 @@ function ofxRun(ses,fn,self,args){const prev=OFX.cap,f0=fx,n0=fx.length,s0=shots
 // a part of the skill that runs later (a timer, an arrow landing): recorded and sent as its own small entry
 function ofxLater(ses,fn){if(OFX.cap||now-ses.t0>3)return fn();const before=ses.items.length,sb=ses.snd.length;let r;try{r=ofxRun(ses,fn);}finally{try{ofxFlush(ses,before,sb);}catch(e){}}return r;}
 function ofxFlush(ses,from,sb){const items=ses.items.slice(from),snd=ses.snd.slice(sb||0);if((!items.length&&!snd.length)||!NET.room)return;
-  ofxPush({i:++NET.scId,k:ses.k,c:1,f:items,...(snd.length?{s:snd}:{})});}
+  // (v2.3.546) a fast skill (Hundred Palms: many hits in a moment) used to send one entry per hit, and the newest 8
+  // pushed out the first one (with its cast sound) before it went out. While this skill's last entry has not been sent
+  // yet, the new part joins it instead
+  const L=ses.last,rn=performance.now()/1000;
+  if(L&&L.rt>(NET.sentRt||0)&&NET.sc.includes(L.e)){const dt=Math.round(Math.max(0,rn-L.rt)*100)/100; // (kept in time: later parts start later)
+    const m={...L.e,f:[...(L.e.f||[]),...items.map(f=>f.S?f:{...f,T:Math.min(3,(+f.T||0)+dt)})].slice(0,40)};
+    if(snd.length)m.s=[...(L.e.s||[]),...snd.map(n=>({...n,d:r3(Math.min(3,(+n.d||0)+dt))}))].slice(0,OFX_NOTES);NET.sc[NET.sc.indexOf(L.e)]=m;L.e=m;ofxTrim();NET.lastSent='';NET.sendT=0;return;}
+  const e={i:++NET.scId,k:ses.k,c:1,f:items,...(snd.length?{s:snd}:{})};ofxPush(e);ses.last={e,rt:rn};}
 // keep the skill list small: only the newest entries keep their effects, under a byte budget (the server takes 12 KB a player)
 function ofxPush(e){NET.sc=[...(NET.sc||[]),e].slice(-8);ofxTrim();NET.lastSent='';NET.sendT=0;}
 function ofxTrim(){let tot=0;for(let i=NET.sc.length-1;i>=0;i--){const e=NET.sc[i];if(!e.f&&!e.s)continue;const b=JSON.stringify(e.f||0).length+JSON.stringify(e.s||0).length;
@@ -70,7 +77,7 @@ function ofxCapture(id,fn,self,args){if(!NET.room||OFX.cap)return fn.apply(self,
   try{r=ofxRun(ses,fn,self,args);}
   finally{try{const e=NET.sc&&NET.sc.find(x=>x.i>i0&&x.k===id&&!x.c);
       if(e&&(ses.items.length||ses.snd.length||ses.jump||ses.w)){const j=NET.sc.indexOf(e);
-        NET.sc[j]={...e,f:ses.items.slice(0,40),...(ses.snd.length?{s:ses.snd.slice()}:{}),...(ses.w?{w:1}:{})};ofxTrim();NET.lastSent='';NET.sendT=0;}
+        NET.sc[j]={...e,f:ses.items.slice(0,40),...(ses.snd.length?{s:ses.snd.slice()}:{}),...(ses.w?{w:1}:{})};ses.last={e:NET.sc[j],rt:performance.now()/1000};ofxTrim();NET.lastSent='';NET.sendT=0;}
       ses.items=[];ses.snd=[];}catch(err){}}
   return r;}
 // every skill, outermost (after every other file has added its look)
