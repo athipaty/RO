@@ -18,7 +18,16 @@ function bgRedrawAll(why){const t=performance.now();if(t-BG.lastFix<1500)return;
   try{for(const z of (typeof zoneCache!=='undefined'?Object.values(zoneCache):[Z]))if(z){z._off=null;}}catch(e){}
   try{if(typeof DARK_VG!=='undefined')DARK_VG=null;}catch(e){}
   try{if(Z){Z._gkBad=true;if(typeof isoGround==='function')isoGround(Z);}}catch(e){}
-  bgCanary();BG.why=why;}
+  bgPicsClear();bgCanary();BG.why=why;}
+// (v2.3.547) the pictures of trees, rocks, bushes, city props, signs, buildings and the like are drawn once and kept.
+// A phone that wipes stored pictures (a black flash, then the game comes back) left them see-through, so trees and
+// rocks went missing while the ground came back. Throw them away too; each is drawn again the next time it is needed.
+function bgPicsClear(){const empty=o=>{try{if(!o)return;if(typeof o.clear==='function')o.clear();else for(const k of Object.keys(o))delete o[k];}catch(e){}};
+  empty(typeof SPR!=='undefined'&&SPR);empty(typeof FL_SPR!=='undefined'&&FL_SPR);empty(typeof CL_SPR!=='undefined'&&CL_SPR);empty(typeof LW_SPR!=='undefined'&&LW_SPR);
+  empty(typeof MR_TEX!=='undefined'&&MR_TEX);empty(typeof MARK_SPR!=='undefined'&&MARK_SPR);empty(typeof NPC_SPR!=='undefined'&&NPC_SPR);
+  empty(typeof DSIGN_CACHE!=='undefined'&&DSIGN_CACHE);empty(typeof GLYPHS!=='undefined'&&GLYPHS);empty(typeof FLOATS!=='undefined'&&FLOATS);
+  empty(typeof GLOW_DOTS!=='undefined'&&GLOW_DOTS);empty(typeof BEAMS!=='undefined'&&BEAMS);
+  try{if(typeof bldCacheClear==='function')bldCacheClear();}catch(e){}}
 function bgCheck(){if(!running||!Z||BG.busy||document.hidden)return;if(typeof pixRead!=='function')return;
   const c=BG.cv||bgCanary();BG.busy=true;
   // the canary: 4×4 red; wiped means see-through
