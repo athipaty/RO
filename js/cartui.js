@@ -59,8 +59,19 @@ PANEL_ACTS.cupick=arg=>{const [side,k]=String(arg).split(':'),e=side==='cart'?P.
   const card={desc:(typeof itemDesc==='function'?itemDesc(e,e.s&&e.s.length):'')+(typeof sigStripHtml==='function'?sigStripHtml(e):'')};
   // (v2.3.528, user request: no accidental taps) every move asks first: a stack asks how many, a single piece shows its card
   if(typeof qtyAsk==='function'){let max=e.n!==undefined?e.n:1;if(side==='cart'&&e.n!==undefined){const w=itemWeight(e.id)||0;if(w>0)max=Math.min(e.n,Math.max(1,Math.floor((maxWeight()-carryWeight())/w)));}
-    qtyAsk({id:e.id,max,def:max,verb:side==='cart'?T('Take out','เอาออก'):T('Put in cart','ใส่รถเข็น'),name:itemName(e),card},go);}
+    qtyAsk({id:e.id,max,def:max,verb:side==='cart'?T('Take out','เอาออก'):T('Put in cart','ใส่รถเข็น'),name:itemName(e),card},go);cuUseBtn(e,side);}
   else go(1);};
+/* (v2.3.528, user request) the card also has Use (potions, scrolls) or Equip (gear): from the cart it takes one out first */
+function cuUseBtn(e,side){const it=ITEMS[e.id],el=document.getElementById('qtyPick');if(!it||!el||el.hidden)return;
+  const gear=['weapon','armor','accessory','head','face','mouth','shoes'].includes(it.type);if(it.type!=='use'&&!gear)return;
+  const row=el.querySelector('.tbtns');if(!row)return;const b=document.createElement('button');b.className='btn small cuuse';b.dataset.cu='use';
+  b.textContent=gear?T('Equip','สวมใส่'):T('Use','ใช้');row.insertBefore(b,row.lastElementChild);
+  b.addEventListener('click',ev=>{ev.stopPropagation();qtyClose();let i=-1;
+    if(side==='cart'){const k=P.cart.indexOf(e);if(k<0)return;const n0=P.inv.length,had=e.n!==undefined?invFind(e.id):null,hadN=had?had.n:0;
+      if(e.n!==undefined&&e.n>1){cuOut(e,1);const bag=invFind(e.id);if(!bag||(had&&bag.n===hadN))return;i=P.inv.indexOf(bag);}
+      else{PANEL_ACTS.cartout(k);if(P.cart.includes(e))return;i=e.n!==undefined?P.inv.indexOf(invFind(e.id)):P.inv.indexOf(e);}}
+    else i=P.inv.indexOf(e);
+    if(i>=0){useInv(i);if(typeof rebuildHotbar==='function')rebuildHotbar();refreshPanel();if(typeof save==='function')save();}});}
 // Put all in / Take all out follow the chosen kind (All too) and the search
 function cuInAll(){if(!hasCart())return;let moved=0;for(const e of P.inv.filter(cuShow)){if(!cartPut(e))break;P.inv.splice(P.inv.indexOf(e),1);moved++;}
   if(moved){sfx('click');addLog(`Put ${moved} item${moved>1?'s':''} in your cart.`,'l-sys');if(typeof rebuildHotbar==='function')rebuildHotbar();save();}refreshPanel();}
@@ -91,5 +102,6 @@ const st=document.createElement('style');st.textContent=`
 #panel.cartwood .stile.cuarm{outline:2px dashed rgba(200,140,40,.7);outline-offset:-3px}
 #panel.cartwood .culock.on{background:linear-gradient(#ffe48a,#f0b030)!important;color:#3a1e04!important}
 #panel.cartwood .stobar .btn+.btn{margin-left:4px}
+#qtyPick .cuuse{background:linear-gradient(#e8f6d8,#b8dca0)!important;border-color:#4a7a3a!important;color:#1e3a14!important}
 #panel.cartwood .cubar{padding:0 0 6px!important;min-height:0;gap:6px;background:none!important;border:0!important;box-shadow:none!important}#panel.cartwood .cubar .grow{display:none}#panel.cartwood .cubar .btn{flex:1 1 0}`;document.head.appendChild(st);
 })();
