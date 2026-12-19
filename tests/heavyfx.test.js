@@ -17,7 +17,7 @@ module.exports = async t => {
         try { ctx.save(); FXK[k]({ x: 0, y: 0, ux: -1, uy: .2, h: 14, r: 50, len: 60, kind: 'hew', col: '#fff', seed: 4 }, a); } catch (e) { out.errs.push(k + ': ' + e.message); } finally { ctx.restore(); } } }
       window.LITE = false; return out; });
     const want = ['hvGlint', 'hvSwath', 'hvSplit', 'hvChunks', 'hvDust'];
-    t.ok(want.every(k => r.cleave.kinds.includes(k)) && r.cleave.kind === 'cleave', 'Cleave plays the heavy strike in its own colours ' + JSON.stringify(r.cleave));
+    t.ok(r.cleave.kinds.includes('spCleave') && r.cleave.kinds.includes('hvDust') && !r.cleave.kinds.includes('hvChunks'), 'Cleave draws its own clean crescent slash ' + JSON.stringify(r.cleave));
     t.ok(want.every(k => r.hew.kinds.includes(k)) && r.hew.kind === 'hew', 'Hew plays it too, in forge orange ' + JSON.stringify(r.hew));
     t.ok(!r.cleave.kinds.includes('crescent') && !r.hew.kinds.includes('claws'), 'the old plain swipes are gone');
     t.ok(r.errs.length === 0, 'every piece draws without errors, facing either way and in Lite mode ' + r.errs.join('; '));
