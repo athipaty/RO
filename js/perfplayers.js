@@ -17,7 +17,7 @@ function pcrowdOn(){if(PCROWD.frame===now)return PCROWD.on;PCROWD.frame=now;
 const pcrowdMin=()=>typeof HERO2_ON!=='undefined'&&HERO2_ON?3:6;
 {const _doPC=drawOther;drawOther=function(o){
   if(!o||!o.peer||!pcrowdOn())return _doPC.apply(this,arguments);
-  let e=PCROWD.pics.get(o.peer);const dp=DPR,tick=Math.floor(now*15+(e?e.ph:0)),sz=o.rd||o.ct?'b':'s',[W,H,OX,OY]=PC_SZ[sz];
+  let e=PCROWD.pics.get(o.peer);const dp=DPR,tick=Math.floor(now*pcHz()+(e?e.ph:0)),sz=o.rd||o.ct?'b':'s',[W,H,OX,OY]=PC_SZ[sz];
   if(!e||e.dp!==dp||e.sz!==sz){if(e)freePic(e.c);const c=document.createElement('canvas');c.width=Math.ceil(W*dp);c.height=Math.ceil(H*dp);e={c,dp,sz,tick:-1,ph:e?e.ph:(PCROWD.pics.size*.37)%1};PCROWD.pics.set(o.peer,e);}
   if(e.tick!==tick){const g=e.c.getContext('2d');g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,e.c.width,e.c.height);g.setTransform(dp,0,0,dp,0,0);
     const rx=o.rx,ry=o.ry,main=ctx;o.rx=OX;o.ry=OY;ctx=g;
@@ -33,12 +33,16 @@ if(typeof gkClearCaches==='function'){const _gkcP=gkClearCaches;gkClearCaches=fu
    phone their walk and swing animate a little less often while their movement stays smooth. A player never drawn yet
    is always drawn. */
 const PC_BUDGET={left:0,allow:null};
+/* (user request: "other players don't walk smoothly") the pictures were redrawn 15 times a second, so a walking hero
+   slid smoothly but their legs and bob stepped at 15. With a few players nearby (8 or fewer) and the game keeping up
+   (battle smoother not stepped down), they redraw 30 times a second; big crowds and struggling phones stay at 15. */
+function pcHz(){return PCROWD.near<=8&&!(typeof BS!=='undefined'&&BS.level>=1)?30:15;}
 {const _rPB=render;render=function(){try{PC_BUDGET.allow=null;if(PCROWD.on&&PCROWD.pics.size){const due=[];
-      for(const [k,e] of PCROWD.pics)if(now-e.seen<1&&e.tick!==Math.floor(now*15+e.ph))due.push([k,e.drawnAt||0]);
-      const K=Math.max(2,Math.ceil(PCROWD.near/4));if(due.length>K){due.sort((a,b)=>a[1]-b[1]);PC_BUDGET.allow=new Set(due.slice(0,K).map(d=>d[0]));}}}catch(e){PC_BUDGET.allow=null;}
+      for(const [k,e] of PCROWD.pics)if(now-e.seen<1&&e.tick!==Math.floor(now*pcHz()+e.ph))due.push([k,e.drawnAt||0]);
+      const K=Math.max(2,Math.ceil(PCROWD.near*pcHz()/60));if(due.length>K){due.sort((a,b)=>a[1]-b[1]);PC_BUDGET.allow=new Set(due.slice(0,K).map(d=>d[0]));}}}catch(e){PC_BUDGET.allow=null;}
     return _rPB.apply(this,arguments);};}
 {const _doPB=drawOther;drawOther=function(o){const e=o&&o.peer&&PCROWD.pics.get(o.peer);
     // over budget this frame: keep its picture (pretend it is up to date) unless it is one of the oldest
-    if(e&&PC_BUDGET.allow&&!PC_BUDGET.allow.has(o.peer)&&e.tick>=0&&typeof pcrowdOn==='function'&&pcrowdOn()){const t=e.tick;e.tick=Math.floor(now*15+e.ph);
-      const r=_doPB.apply(this,arguments);if(e.tick===Math.floor(now*15+e.ph)&&PCROWD.pics.get(o.peer)===e)e.tick=t;return r;}
+    if(e&&PC_BUDGET.allow&&!PC_BUDGET.allow.has(o.peer)&&e.tick>=0&&typeof pcrowdOn==='function'&&pcrowdOn()){const t=e.tick;e.tick=Math.floor(now*pcHz()+e.ph);
+      const r=_doPB.apply(this,arguments);if(e.tick===Math.floor(now*pcHz()+e.ph)&&PCROWD.pics.get(o.peer)===e)e.tick=t;return r;}
     const d0=PCROWD.draws,r=_doPB.apply(this,arguments);const e2=o&&o.peer&&PCROWD.pics.get(o.peer);if(e2&&PCROWD.draws>d0)e2.drawnAt=now;return r;};}
