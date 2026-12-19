@@ -234,12 +234,12 @@ function refreshPanel(){
     h+=`<div class="glist smgrid">`;let det='';
     for(const {e,key} of gear){const r=e.r||0,next=r+1,mat=refineMat(e.id),has=!!invFind(mat),fee=refineFee(next),on=SMT.peek===key,armed=refineArm===key,odds=Math.round(refineOdds(next)*100),risk=odds<100,top=r>=10||r>=cap;
       const ready=!top&&has&&P.gold>=fee;
-      h+=`<button class="stile smt${on?' sel':''}${top?' max':''}" data-act="smpeek" data-arg="${key}" aria-pressed="${on}" title="${esc(itemName(e))}">${r?`<b class="rf">+${r}</b>`:''}${ready?'<b class="smok">✓</b>':''}${icon(ITEMS[e.id])}`+
+      h+=`<button class="stile smt${on?' sel':''}${top?' max':''}" data-act="smpeek" data-arg="${key}" aria-pressed="${on}" title="${esc(itemName(e))}">${r?`<b class="rf">+${r}</b>`:''}${ready?'<b class="smok">✓</b>':''}${icon(ITEMS[e.id])}${smSlotDots(e)}`+
         `<span class="sp">${top?'MAX':`+${next} · <b class="${odds>=100?'ok':odds>=50?'mid':'low'}">${odds}%</b>`}</span></button>`;
       if(on){const oc=odds>=100?'ok':odds>=50?'mid':'low';
         det=`<div class="smcard"><div class="smhead">${typeof itemIconURL==='function'?`<img src="${itemIconURL(e.id)}" alt="">`:icon(ITEMS[e.id])}<div class="grow"><div class="nm" style="color:${paperCol(e.id)}">${itemName(e)}</div>`+
-          (top?`<div class="ds">${r>=10?'Fully refined.':`+${cap} is as far as Brannoc goes. Smith Garrow in Aurelmark can take it to +10.`}</div></div></div>`:
-          `<div class="smstep"><b>+${r}</b><i>➜</i><b class="nx">+${next}</b></div></div></div>`+
+          (top?`<div class="ds">${r>=10?'Fully refined.':`+${cap} is as far as Brannoc goes. Smith Garrow in Aurelmark can take it to +10.`}</div></div></div>`+smSlotRow(e,smTh):
+          `<div class="smstep"><b>+${r}</b><i>➜</i><b class="nx">+${next}</b></div></div></div>`+smSlotRow(e,smTh)+
           `<div class="smodds"><span>${smTh?'โอกาสสำเร็จ':'Success'}</span><div class="smbar ${oc}"><i style="width:${odds}%"></i></div><b class="${oc}">${odds}%</b></div>`+
           (risk?`<div class="smwarn">${smTh?'ถ้าพลาด จะลดลง 1 ขั้น (ของไม่พัง)':'If it fails it drops one level (it never breaks)'}</div>`:'')+
           `<div class="smfoot"><div class="cms">${itemChip(mat,1)}${goldChip(fee)}</div><button class="btn awbtn smgo" data-act="refine" data-arg="${key}" ${!has||P.gold<fee?'disabled':''}>${armed?'Sure?':'Refine'}</button></div>`)+`</div>`;}}
@@ -858,3 +858,12 @@ if(typeof TH!=='undefined')Object.assign(TH,{'Ore & smelt':'แร่และ�
 #panel .stogrid>h4{grid-column:1/-1;margin:4px 0 0}
 #panel .stohint{font-size:12px;line-height:1.45;margin:2px 0 4px}
 #panel[data-kind="storage"] .cartcol>h3{display:inline-flex;margin-right:8px}#panel[data-kind="storage"] .cartall{display:inline-flex;margin:0;vertical-align:middle}`;document.head.appendChild(st);}
+
+/* (v2.3.521, user request) the Smith's refine board shows each piece's card slots: dots on the tiles (filled when a card
+   is in), and on the chosen piece a row of sockets with the cards' names */
+function smSlotDots(e){const n=Array.isArray(e.s)?e.s.length:0;if(!n)return '';
+  return `<span class="smsl" title="${n} slot${n>1?'s':''}">${e.s.map(c=>`<i class="${c?'on':''}"></i>`).join('')}</span>`;}
+function smSlotRow(e,th){const n=Array.isArray(e.s)?e.s.length:0;
+  if(!n)return `<div class="smslots none">${th?'ไม่มีช่องซิกิล':'No sigil slots'}</div>`;
+  return `<div class="smslots"><span class="lb">${th?`ช่องซิกิล ${n}`:`Sigil slots ${n}`}</span>`+e.s.map(c=>{const it=c&&ITEMS[c];
+    return it?`<span class="sk on" title="${esc(it.name)}">${icon(it)}<em>${esc(it.name)}</em></span>`:`<span class="sk"><em>${th?'ว่าง':'Empty'}</em></span>`;}).join('')+`</div>`;}

@@ -2563,3 +2563,16 @@ body.touchui #weight.ow2{color:#ffd8d0;background:rgba(200,40,30,.42);box-shadow
 body.touchui #weight.ow1::before,body.touchui #weight.ow2::before{content:attr(data-owp) " · ";font-weight:900}
 @keyframes owLine{0%,100%{background:rgba(200,40,30,.35)}50%{background:rgba(230,60,40,.6)}}
 @media (orientation:portrait){body.touchui #hud #weight.ow1,body.touchui #hud #weight.ow2{font-size:9.5px}}
+
+/* (v2.3.521) card slots on the Smith's refine board */
+#panel.smwood .smt .smsl{position:absolute;left:50%;transform:translateX(-50%);bottom:30px;display:flex;gap:3px;padding:2px 4px;border-radius:8px;background:rgba(60,36,14,.78)}
+#panel.smwood .smt .smsl i{width:7px;height:7px;border-radius:50%;border:1.5px solid #e8c88a;background:transparent;box-sizing:border-box}
+#panel.smwood .smt .smsl i.on{background:#ffd36a;border-color:#fff1c8;box-shadow:0 0 4px #ffcf5a}
+#panel.smwood .smslots{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:8px 0 2px}
+#panel.smwood .smslots .lb{font:800 13px/1 var(--ui);color:#6a4a24;margin-right:2px}
+#panel.smwood .smslots.none{font:700 13px/1 var(--ui);color:#9a7a54}
+#panel.smwood .smslots .sk{display:inline-flex;align-items:center;gap:4px;min-width:54px;height:28px;padding:0 8px 0 4px;border-radius:14px;border:2px dashed #c8a46c;background:rgba(255,248,230,.6)}
+#panel.smwood .smslots .sk em{font:700 12px/1 var(--ui);font-style:normal;color:#9a7a54;white-space:nowrap;max-width:110px;overflow:hidden;text-overflow:ellipsis}
+#panel.smwood .smslots .sk.on{border:2px solid #d8a640;background:#fff3cf}
+#panel.smwood .smslots .sk.on em{color:#5a3a14}
+#panel.smwood .smslots .sk .ico,#panel.smwood .smslots .sk canvas,#panel.smwood .smslots .sk img{width:20px;height:20px}
