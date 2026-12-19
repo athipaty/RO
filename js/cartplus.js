@@ -3,7 +3,7 @@
    1. Auto-loot into the cart: when a pickup would push your bag over 89% of your weight limit (90% is "too heavy to
       attack"), the item rides in the cart instead, if it fits there. Quest items stay in the bag. On by default,
       switched in the cart window.
-   2. Sell from the cart at any shop: the Sell tabs get a "From your cart" bar that sells the same kind of things
+   2. Sell from the cart at any shop: the Sell tab's Cart side has a Sell all bar for the same kind of things
       Sell all would (monster loot on Etc; on the other tabs what that tab shows, never kept or valuable gear).
    3. Lock, search and sort in the cart window: a locked stack stays put when you take all out or sell from the cart;
       a search box filters both lists; the cart list can be sorted by name, weight or amount. */
@@ -75,7 +75,7 @@ function cartSellList(cat){if(!hasCart())return [];const val=typeof sbValuable==
   const gear=cat==='equip';return P.cart.filter(e=>!e.lk&&itemCat(e.id)===cat&&(!gear||typeof shopGear==='undefined'||ITEMS[e.id].type===shopGear)&&!ITEMS[e.id].keep&&!(gear&&val(e)));}
 const each=e=>typeof sbEach==='function'?sbEach(e):sellValue(e.id),cartVal=e=>typeof sellFor==='function'?sellFor(e,e.n||1):each(e)*(e.n||1);
 window.cartSellBar=function(cat){const l=cartSellList(cat);if(!l.length)return '';const t=l.reduce((a,e)=>a+cartVal(e),0);
-  return `<div class="row sellbar cartsell"><div class="grow"><span class="gold"><i class="coin"></i>${fmt(t)}</span><small>🛒 ${T('From your cart','จากรถเข็น')} · ${l.length} ${T(l.length===1?'kind':'kinds','อย่าง')}</small></div><button class="btn small" data-act="cartsellall" data-arg="${cat}">${T('Sell from cart','ขายจากรถเข็น')}</button></div>`;};
+  return `<div class="row sellbar cartsell"><div class="grow"><span class="gold"><i class="coin"></i>${fmt(t)}</span><small>${l.length} ${T(l.length===1?'kind':'kinds','อย่าง')}</small></div><button class="btn small" data-act="cartsellall" data-arg="${cat}">${T('Sell all','ขายทั้งหมด')}</button></div>`;};
 PANEL_ACTS.cartsellall=cat=>{const l=cartSellList(cat);if(!l.length)return;const val=cartVal,tot=l.reduce((a,e)=>a+val(e),0);
   const go=()=>{const set=new Set(l);let g=0;P.cart=P.cart.filter(e=>{if(set.has(e)){g+=val(e);if(typeof sellRecord==='function')sellRecord(e,e.n||1);return false;}return true;});P.gold+=g;sfx('coin');
     addLog(T(`Sold ${l.length} kind${l.length===1?'':'s'} from your cart for ${fmt(g)} gold.`,`ขายของจากรถเข็น ${l.length} อย่าง ได้ ${fmt(g)} gold`),'l-loot');
@@ -110,7 +110,6 @@ const st=document.createElement('style');st.textContent=`
 .carttools .cartsort{display:flex;gap:4px;flex-wrap:wrap}
 .carttools .cartnote{flex-basis:100%;font-size:12px;opacity:.75}
 .cartrow .cartlk{min-width:34px;opacity:.55}.cartrow .cartlk.on{opacity:1;background:#6a4a1a!important;border-color:#e0b060!important}
-.sellbar.cartsell{border-top:1px dashed rgba(200,160,96,.5)}
 #panel .shopsrc{display:flex;gap:6px;margin:0 0 8px}#panel .shopsrc .btn{flex:1 1 0}
 #panel .stile.sell.culk{opacity:.6}#panel .stile.sell .culki{position:absolute;top:2px;right:3px;font-size:12px;font-style:normal}`;
 document.head.appendChild(st);
