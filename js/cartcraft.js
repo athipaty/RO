@@ -92,9 +92,13 @@ function ccDrawPic(cv){const t=+cv.dataset.tier,g=cv.getContext('2d');if(!g)retu
     const gr=g.createRadialGradient(66,14,0,66,14,11);gr.addColorStop(0,'rgba(255,210,110,.9)');gr.addColorStop(1,'rgba(255,210,110,0)');g.fillStyle=gr;g.beginPath();g.arc(66,14,11,0,7);g.fill();
     g.fillStyle='#ffd070';g.strokeStyle=OL;g.lineWidth=1;g.beginPath();g.rect(63.5,11,5,6);g.fill();g.stroke();}
   else if(t>=1){g.fillStyle='#c8b080';g.strokeStyle=OL;g.lineWidth=1;g.beginPath();g.arc(36,27,6,0,7);g.fill();g.stroke();if(t===2){g.fillStyle='#c8985a';g.beginPath();g.rect(46,20,12,10);g.fill();g.stroke();}}
-  // wheel
-  g.strokeStyle=OL;g.lineWidth=4.5;g.beginPath();g.arc(42,52,11,0,7);g.stroke();g.strokeStyle=t===1?'#6a4422':'#4a4a52';g.lineWidth=2.6;g.stroke();
-  g.strokeStyle=t===1?'#c8985a':'#a8743c';g.lineWidth=1.5;for(let k=0;k<6;k++){const a=k*Math.PI/3;g.beginPath();g.moveTo(42,52);g.lineTo(42+Math.cos(a)*8.5,52+Math.sin(a)*8.5);g.stroke();}
+  // wheel: solid planks on the Basic Cart, six spokes on the Sturdy, eight red ones on the Grand
+  const wr=t===1?9:t===3?12:11;
+  if(t===1){g.fillStyle='#a8783e';g.strokeStyle=OL;g.lineWidth=2;g.beginPath();g.arc(42,52,wr,0,7);g.fill();g.stroke();g.strokeStyle='rgba(60,34,14,.6)';g.lineWidth=1;for(const x of [39,45]){g.beginPath();g.moveTo(x,44);g.lineTo(x,60);g.stroke();}}
+  else{g.strokeStyle=OL;g.lineWidth=4.5;g.beginPath();g.arc(42,52,wr,0,7);g.stroke();g.strokeStyle='#4a4a52';g.lineWidth=2.6;g.stroke();
+    const n=t===3?8:6;g.strokeStyle=t===3?'#c84a38':'#a8743c';g.lineWidth=1.5;for(let k=0;k<n;k++){const a=k*2*Math.PI/n;g.beginPath();g.moveTo(42,52);g.lineTo(42+Math.cos(a)*(wr-2.5),52+Math.sin(a)*(wr-2.5));g.stroke();}}
+  if(t===2){g.strokeStyle='#3a3a40';g.lineWidth=1;g.beginPath();g.moveTo(18,32);g.lineTo(14,36);g.stroke();g.fillStyle='#8a929c';g.strokeStyle=OL;g.beginPath();g.moveTo(10,36);g.lineTo(18,36);g.lineTo(17,44);g.lineTo(11,44);g.closePath();g.fill();g.stroke();}
+  if(t===3){g.strokeStyle=OL;g.lineWidth=1.3;g.beginPath();g.moveTo(22,14);g.lineTo(22,3);g.stroke();g.fillStyle='#d83a2c';g.beginPath();g.moveTo(22,3);g.lineTo(13,6);g.lineTo(22,8);g.closePath();g.fill();g.stroke();}
   g.fillStyle=t===3?'#e0b850':'#5a5a64';g.beginPath();g.arc(42,52,2.4,0,7);g.fill();}
 {const _rpCC=refreshPanel;refreshPanel=function(){const r=_rpCC.apply(this,arguments);try{if(panel)panel.querySelectorAll('canvas.ccpic').forEach(ccDrawPic);}catch(e){}return r;};}
 // other players see your cart's tier

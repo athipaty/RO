@@ -13,7 +13,7 @@
    - it is drawn behind you, or in front of you when it is nearer the camera.
    Only the look changes. Original artwork, drawn in code. */
 const C3={st:new Map(),snd:0};
-const C3_L=40,C3_WR=8.5,C3_K=1.38; // tow length (map units), wheel radius and the cart's size // tow length (map units) and wheel radius
+const C3_L=31,C3_WR=8.5,C3_K=1.38; // tow length (map units), wheel radius and the cart's size // tow length (map units) and wheel radius
 function c3State(key,p){let s=C3.st.get(key);
   if(!s){const d=typeof heroDir4==='function'?heroDir4(p):(p.back?(p.face<0?5:7):(p.face<0?3:1)),a=d*Math.PI/4;
     s={x:p.x-Math.cos(a)*C3_L,y:p.y-Math.sin(a)*C3_L,rot:0,th:a,w:0,t:now,lx:p.x,ly:p.y};if(C3.st.size>200)C3.st.clear();C3.st.set(key,s);}
@@ -47,7 +47,8 @@ function drawCart3d(p){const key=p===P?'me':(p.name||'?'),s=c3State(key,p),c=ctx
   const line=(a,b,col,w)=>{const A=pt(...a),B=pt(...b);c.strokeStyle=col;c.lineWidth=w;c.beginPath();c.moveTo(A.x,A.y);c.lineTo(B.x,B.y);c.stroke();};
   const ball=(o,r,col,dark,light)=>{const g=c.createRadialGradient(o.x-r*.35,o.y-r*.45,r*.1,o.x,o.y,r*1.05);g.addColorStop(0,light);g.addColorStop(.55,col);g.addColorStop(1,dark);c.fillStyle=g;c.beginPath();c.arc(o.x,o.y,r,0,7);c.fill();c.strokeStyle=OL;c.lineWidth=1;c.stroke();};
   // ---- box ----
-  const A0=-13,A1=9,B=9,Z0=7,Z1=17;
+  /* (v2.3.525) each tier has its own size too: the Basic Cart is a small low barrow, the Grand Cart long and tall */
+  const DIM=TR===1?[-11,7,7.5,6,13.5]:TR===3?[-15,10,9.5,7.5,18]:[-13,9,9,7,17],[A0,A1,B,Z0,Z1]=DIM,WR=TR===1?7:TR===3?9.5:C3_WR,SPK=TR===3?8:6;
   const faces=[
     {q:[[A0,-B,Z0],[A1,-B,Z0],[A1,-B,Z1],[A0,-B,Z1]],n:[0,-1],col:WS},
     {q:[[A0,B,Z0],[A1,B,Z0],[A1,B,Z1],[A0,B,Z1]],n:[0,1],col:WS},
@@ -64,7 +65,9 @@ function drawCart3d(p){const key=p===P?'me':(p.name||'?'),s=c3State(key,p),c=ctx
         if(TR>=2)for(const k of [.12,.88]){const a=pt(...f.q[0].map((v,i)=>v+(f.q[1][i]-f.q[0][i])*k)),b=pt(...f.q[3].map((v,i)=>v+(f.q[2][i]-f.q[3][i])*k));c.strokeStyle=TR===3?'#b08a30':'#3a3a40';c.lineWidth=1.8;c.beginPath();c.moveTo(a.x,a.y);c.lineTo(b.x,b.y);c.stroke();
           c.fillStyle='#9a9aa4';for(const t of [.25,.75]){c.beginPath();c.arc(a.x+(b.x-a.x)*t,a.y+(b.y-a.y)*t,.8,0,7);c.fill();}}}});}
   // the rim along the top edges
-  add(pt(0,0,Z1).d+20,()=>{for(const [a,b] of [[[A0,-B,Z1],[A1,-B,Z1]],[[A0,B,Z1],[A1,B,Z1]],[[A0,-B,Z1],[A0,B,Z1]],[[A1,-B,Z1],[A1,B,Z1]]]){line(a,b,OL,3.2);line(a,b,RIM,1.8);}});
+  add(pt(0,0,Z1).d+20,()=>{for(const [a,b] of [[[A0,-B,Z1],[A1,-B,Z1]],[[A0,B,Z1],[A1,B,Z1]],[[A0,-B,Z1],[A0,B,Z1]],[[A1,-B,Z1],[A1,B,Z1]]]){line(a,b,OL,3.2);line(a,b,RIM,1.8);if(TR===1){const A=pt(...a),B2=pt(...b);c.strokeStyle='rgba(90,60,30,.8)';c.lineWidth=.8;c.setLineDash([1.4,1.6]);c.beginPath();c.moveTo(A.x,A.y);c.lineTo(B2.x,B2.y);c.stroke();c.setLineDash([]);}}
+    // Sturdy and Grand: metal caps on the four top corners
+    if(TR>=2)for(const q of [[A0,-B],[A1,-B],[A0,B],[A1,B]]){const o=pt(q[0],q[1],Z1);c.fillStyle=TR===3?'#e0b850':'#6a6a74';c.strokeStyle=OL;c.lineWidth=.9;c.beginPath();c.arc(o.x,o.y,1.7,0,7);c.fill();c.stroke();}});
   // ---- the load ----
   const ld=c3Load(p);
   if(ld>0)add(pt(0,0,Z1).d+21,()=>{
@@ -77,6 +80,14 @@ function drawCart3d(p){const key=p===P?'me':(p.name||'?'),s=c3State(key,p),c=ctx
     const sorted=sacks.map(q=>({q,o:pt(q[0],q[1],q[2])})).sort((a,b)=>a.o.d-b.o.d);
     for(const {q,o} of sorted){ball(o,q[3],'#c8b080','#8a7448','#f0e4c0');const t=pt(q[0],q[1],q[2]+q[3]*.85);c.fillStyle='#8a7448';c.beginPath();c.ellipse(t.x,t.y,1.8,1,0,0,7);c.fill();}
     if(ld>=3){c.strokeStyle='#6a4a22';c.lineWidth=1.4;for(const b of [-4,4]){const a0=pt(A0+2,b,Z1),m=pt(-2,b*.6,Z1+19),a1=pt(A1-2,b,Z1);c.beginPath();c.moveTo(a0.x,a0.y);c.quadraticCurveTo(m.x,m.y,a1.x,a1.y);c.stroke();}}});
+  // ---- the Sturdy Cart: a tin bucket hanging off the back and a coil of rope on one side ----
+  if(TR===2){const bk=[A0-2.2,0,Z1-2],up=pt(A0+5,0,0).d>pt(A0-5,0,0).d;
+    add(pt(bk[0],bk[1],0).d+(up?-8:8),()=>{const sw=mv?Math.sin(s.rot*2.6)*.9:0,top=pt(bk[0],bk[1]+sw,bk[2]),hk=pt(A0,0,Z1);
+      c.strokeStyle='#3a3a40';c.lineWidth=.9;c.beginPath();c.moveTo(hk.x,hk.y);c.lineTo(top.x,top.y);c.stroke();
+      c.fillStyle='#8a929c';c.strokeStyle=OL;c.lineWidth=1;c.beginPath();c.moveTo(top.x-3.4,top.y+1);c.lineTo(top.x+3.4,top.y+1);c.lineTo(top.x+2.5,top.y+7);c.lineTo(top.x-2.5,top.y+7);c.closePath();c.fill();c.stroke();
+      c.fillStyle='rgba(255,255,255,.35)';c.fillRect(top.x-2.6,top.y+1.6,1.2,4.6);c.strokeStyle='#5a5a64';c.beginPath();c.ellipse(top.x,top.y+1,3.4,1.1,0,0,7);c.stroke();});
+    for(const b of [-1,1]){if(sideD(b)<=0)continue;const ctr=[A1-2.4,b*(B+.4),Z0+6.5];add(pt(...ctr).d+12,()=>{const o=pt(...ctr);c.strokeStyle=OL;c.lineWidth=2.6;c.beginPath();c.ellipse(o.x,o.y,3.4,3,0,0,7);c.stroke();
+      c.strokeStyle='#c8a868';c.lineWidth=1.4;for(const r of [3.4,2.2]){c.beginPath();c.ellipse(o.x,o.y,r,r*.88,0,0,7);c.stroke();}});}}
   // ---- the Grand Cart: a canvas hood over the back half and a lantern on a post at the front ----
   if(TR===3){const HA0=A0+1,HA1=A0+13,HR=B+.5,arch=(a,fl)=>{const o=[];for(let i=0;i<=10;i++){const t=Math.PI*i/10,u=Math.sin(t);o.push([a+(fl||0)*u*u,-Math.cos(t)*HR,Z1+u*9]);}return o;};
     add(pt((HA0+HA1)/2,0,Z1).d+23,()=>{const r0=arch(HA0,-2.5),r1=arch(HA1,2.5);
@@ -93,20 +104,32 @@ function drawCart3d(p){const key=p===P?'me':(p.name||'?'),s=c3State(key,p),c=ctx
       const sw=mv?Math.sin(s.rot*3)*1.2:0,L={x:b.x+sw,y:b.y+4},fl=.85+.15*Math.sin(now*11)+.05*Math.sin(now*23);
       c.save();c.globalCompositeOperation='lighter';const g=c.createRadialGradient(L.x,L.y,0,L.x,L.y,13*fl);g.addColorStop(0,'rgba(255,200,100,.55)');g.addColorStop(1,'rgba(255,200,100,0)');c.fillStyle=g;c.beginPath();c.arc(L.x,L.y,13*fl,0,7);c.fill();c.restore();
       c.strokeStyle=OL;c.lineWidth=1;c.beginPath();c.moveTo(b.x,b.y);c.lineTo(L.x,L.y-3);c.stroke();
-      c.fillStyle='#ffd88a';c.beginPath();c.rect(L.x-2.2,L.y-3,4.4,5.5);c.fill();c.strokeStyle='#3a2a10';c.lineWidth=1;c.stroke();c.fillStyle='#fff6d0';c.beginPath();c.arc(L.x,L.y,1.1*fl,0,7);c.fill();});}
+      c.fillStyle='#ffd88a';c.beginPath();c.rect(L.x-2.2,L.y-3,4.4,5.5);c.fill();c.strokeStyle='#3a2a10';c.lineWidth=1;c.stroke();c.fillStyle='#fff6d0';c.beginPath();c.arc(L.x,L.y,1.1*fl,0,7);c.fill();});
+    // a little pennant on the back of the hood that flutters as you roll
+    add(pt(A0+1,0,Z1+9).d+26,()=>{const a=pt(A0+1,0,Z1+8),b=pt(A0+1,0,Z1+17),w=Math.sin(now*(mv?9:3))*(mv?1.6:.7),back=pt(A0-6,0,Z1+16),dx=back.x-b.x,dy=back.y-b.y,dl=Math.hypot(dx,dy)||1,ux=dx/dl*8,uy=dy/dl*8;
+      c.strokeStyle=OL;c.lineWidth=1.3;c.beginPath();c.moveTo(a.x,a.y);c.lineTo(b.x,b.y);c.stroke();
+      c.fillStyle='#d83a2c';c.strokeStyle=OL;c.lineWidth=.8;c.beginPath();c.moveTo(b.x,b.y);c.quadraticCurveTo(b.x+ux*.5,b.y+uy*.5+w,b.x+ux,b.y+uy+1.5+w);c.lineTo(b.x,b.y+3.6);c.closePath();c.fill();c.stroke();
+      c.fillStyle='#e0b850';c.beginPath();c.arc(b.x,b.y-.6,1,0,7);c.fill();});}
   // ---- wheels: one on each side, spokes turning with the ground ----
   for(const b of [-1,1]){const wb=b*(B+2.5),facing=sideD(b)>0;
-    add(pt(-2,wb,0).d+(facing?40:-40),()=>{const R=C3_WR,ax=-2,az=R,rim=[],inn=[];for(let i=0;i<18;i++){const t=i/18*6.283;rim.push(pt(ax+Math.cos(t)*R,wb,az+Math.sin(t)*R));inn.push(pt(ax+Math.cos(t)*R*.78,wb,az+Math.sin(t)*R*.78));}
+    add(pt(-2,wb,0).d+(facing?40:-40),()=>{const R=WR,ax=-2,az=R,rim=[],inn=[];for(let i=0;i<18;i++){const t=i/18*6.283;rim.push(pt(ax+Math.cos(t)*R,wb,az+Math.sin(t)*R));inn.push(pt(ax+Math.cos(t)*R*.78,wb,az+Math.sin(t)*R*.78));}
       const ring=(o)=>{c.beginPath();o.forEach((v,i)=>i?c.lineTo(v.x,v.y):c.moveTo(v.x,v.y));c.closePath();};
       // the tyre (iron), the wooden felloe
       ring(rim);c.strokeStyle=OL;c.lineWidth=4.6;c.stroke();c.strokeStyle=TR===1?(facing?'#6a4422':'#3a2410'):(facing?'#4a4a52':'#2a2a30');c.lineWidth=2.6;c.stroke();
-      ring(inn);c.strokeStyle=facing?'#8a5a2c':'#4a2c12';c.lineWidth=2;c.stroke();
-      // spokes
-      c.strokeStyle=facing?'#a8743c':'#5a3818';c.lineWidth=1.5;for(let k=0;k<6;k++){const t=-s.rot+k*Math.PI/3,e=pt(ax+Math.cos(t)*R*.78,wb,az+Math.sin(t)*R*.78),h=pt(ax,wb,az);c.beginPath();c.moveTo(h.x,h.y);c.lineTo(e.x,e.y);c.stroke();}
-      const h=pt(ax,wb,az);c.fillStyle=TR===3?(facing?'#e0b850':'#6a5420'):facing?'#5a5a64':'#2a2a30';c.strokeStyle=OL;c.lineWidth=1;c.beginPath();c.arc(h.x,h.y,2.2,0,7);c.fill();c.stroke();
+      const spin=-s.rot*C3_WR/R;
+      if(TR===1){// the Basic Cart rolls on solid plank wheels: a wooden disc with three boards and a peg
+        ring(rim);c.fillStyle=facing?'#a8783e':'#5a3818';c.fill();
+        c.strokeStyle=facing?'rgba(60,34,14,.6)':'rgba(20,10,4,.6)';c.lineWidth=1;for(const k of [-.36,.36]){const a0=[ax+Math.cos(spin+1.571)*R*.95+Math.cos(spin)*R*k,0,az+Math.sin(spin+1.571)*R*.95+Math.sin(spin)*R*k],a1=[ax-Math.cos(spin+1.571)*R*.95+Math.cos(spin)*R*k,0,az-Math.sin(spin+1.571)*R*.95+Math.sin(spin)*R*k];
+          const A=pt(a0[0],wb,a0[2]),B2=pt(a1[0],wb,a1[2]);c.beginPath();c.moveTo(A.x,A.y);c.lineTo(B2.x,B2.y);c.stroke();}
+        const pg=pt(ax+Math.cos(spin)*R*.62,wb,az+Math.sin(spin)*R*.62);c.fillStyle=facing?'#5a3818':'#2a1608';c.beginPath();c.arc(pg.x,pg.y,1,0,7);c.fill();}
+      else{
+      ring(inn);c.strokeStyle=TR===3?(facing?'#a83a2c':'#4a1810'):facing?'#8a5a2c':'#4a2c12';c.lineWidth=2;c.stroke();
+      // spokes (six on the Sturdy Cart, eight painted ones on the Grand Cart)
+      c.strokeStyle=TR===3?(facing?'#c84a38':'#5a2018'):facing?'#a8743c':'#5a3818';c.lineWidth=TR===3?1.3:1.5;for(let k=0;k<SPK;k++){const t=spin+k*2*Math.PI/SPK,e=pt(ax+Math.cos(t)*R*.78,wb,az+Math.sin(t)*R*.78),h=pt(ax,wb,az);c.beginPath();c.moveTo(h.x,h.y);c.lineTo(e.x,e.y);c.stroke();}}
+      const h=pt(ax,wb,az);c.fillStyle=TR===3?(facing?'#e0b850':'#6a5420'):TR===1?(facing?'#7a4c22':'#3a2410'):facing?'#5a5a64':'#2a2a30';c.strokeStyle=OL;c.lineWidth=1;c.beginPath();c.arc(h.x,h.y,TR===1?1.8:TR===3?2.6:2.2,0,7);c.fill();c.stroke();
       if(facing){c.fillStyle='rgba(255,255,255,.35)';c.beginPath();c.arc(h.x-.6,h.y-.6,.8,0,7);c.fill();}});}
   // the axle under the box
-  add(pt(-2,0,0).d-35,()=>{line([-2,-(B+2.5),C3_WR],[-2,B+2.5,C3_WR],OL,3);line([-2,-(B+2.5),C3_WR],[-2,B+2.5,C3_WR],'#4a4a52',1.6);});
+  add(pt(-2,0,0).d-35,()=>{line([-2,-(B+2.5),WR],[-2,B+2.5,WR],OL,3);line([-2,-(B+2.5),WR],[-2,B+2.5,WR],TR===1?'#7a4c22':'#4a4a52',1.6);});
   // ---- shafts to the hero's hands, with a cross bar ----
   const handY=p.y-15,hand=(b)=>({x:p.x+(pt(0,b,0).x-pt(0,0,0).x)*.35,y:handY});
   add(pt(A1,0,Z1).d+(pt(A1+10,0,0).d>pt(0,0,0).d?25:-25),()=>{const ends=[];for(const b of [-6,6]){const a0=pt(A1,b,Z1-3),e=hand(b);ends.push(e);
