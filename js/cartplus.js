@@ -33,7 +33,7 @@ let CP_MSG=0;
   for(const e of P.inv.slice()){
     if(!before.has(e)){if(cartPut(e)){P.inv.splice(P.inv.indexOf(e),1);moved++;}}
     else if(cnt.has(e)&&e.n>cnt.get(e)){const k=e.n-cnt.get(e);if(cartPut({id:e.id,n:k})){e.n-=k;if(e.n<=0)P.inv.splice(P.inv.indexOf(e),1);moved++;}}}
-  if(moved){if(typeof floatT==='function')floatT(P.x,P.y-56,T('→ Cart','→ รถเข็น'),'#e0b878',12);
+  if(moved){ // (v2.3.543) no '→ Cart' float
     if(now>CP_MSG){CP_MSG=now+20;addLog(T('Your bag is half full, so loot now rides in your cart. (Cart window: Auto-loot)','กระเป๋าหนักเกินครึ่งแล้ว ของที่เก็บได้จะไปอยู่ในรถเข็นแทน (ปิดได้ในหน้ารถเข็น: เก็บเข้ารถอัตโนมัติ)'),'l-sys');}
     if(typeof rebuildHotbar==='function')rebuildHotbar();if(typeof panelKind!=='undefined'&&panelKind==='cart')refreshPanel();if(typeof save==='function')save();}
   return r;};}

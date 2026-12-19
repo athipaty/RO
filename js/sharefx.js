@@ -25,7 +25,7 @@ function scRecv(o,list,fresh){const ok=Array.isArray(list);
   for(const e of list.slice(-6)){if(!e||fin(e.i)<=o.scSeen)continue;o.scSeen=fin(e.i);
     const sk=SKILLS[e.k];if(sk&&o.z===zoneId)try{scShow(o,e,sk);}catch(err){}}}
 function scShow(o,e,sk){const [x,y]=scPos(o),col=sk.col||'#ffffff',near=scNear(x,y);
-  floatT(x,y-82,typeof thText==='function'?thText(sk.name):sk.name,col,14);
+  // (v2.3.543) no skill-name float over other heroes
   const m=Number.isInteger(e.m)&&e.m>=0?mobs[e.m]:null;
   if(sk.kind==='target'&&m&&!m.dead){
     if((sk.range||0)>100){shoot({x,y},m,'orb',col,()=>fx.push({k:'ring',x:m.x,y:m.y,r:30,col,t0:now,dur:.35}),true);if(near)sfx('cast');}

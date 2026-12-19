@@ -1,5 +1,5 @@
 // (v2.3.312, owner request) js/sharefx.js: other heroes' skills and refines are seen (and heard) by everyone nearby.
-// A skill use goes out as sc (numbered), a refine as rf; the others draw the skill's name and effect over that hero,
+// A skill use goes out as sc (numbered), a refine as rf; the others draw the effect over that hero (v2.3.543: the real effect, no name),
 // and play the anvil show. What a hero did before you met them is skipped.
 const { player, newRoom, wait } = require('./helpers');
 module.exports = async t => {
@@ -15,10 +15,12 @@ module.exports = async t => {
       const sounds = []; const s0 = sfx; sfx = function (n) { sounds.push(n); return s0.apply(this, arguments); };
       // first sight: an old skill and an old refine are not replayed
       ingest({ peer: 'p1', presence: pres({ sc: [{ i: 3, k: 'cleave', m: m.idx }], rf: { i: 2, ok: 1, id: 'club', n: 4 } }) });
-      const oldShown = texts.includes('Cleave') || RSHOW.others.size > 0;
+      window.__bsForce = 0; SETS.ofx = 'full';
+      const oldShown = fx.length > 0 && fx.some(f => f.k === 'slash') || RSHOW.others.size > 0;
       // a new skill use, then a new refine
+      const fx0 = fx.length;
       ingest({ peer: 'p1', presence: pres({ sc: [{ i: 3, k: 'cleave', m: m.idx }, { i: 4, k: 'cleave', m: m.idx }], rf: { i: 2, ok: 1, id: 'club', n: 4 } }) });
-      const skillShown = texts.filter(x => x === 'Cleave').length;
+      const skillShown = fx.length - fx0, nameShown = texts.includes('Cleave');
       ingest({ peer: 'p1', presence: pres({ sc: [{ i: 4, k: 'cleave', m: m.idx }], rf: { i: 3, ok: 1, id: 'club', n: 5 } }) });
       const showOn = RSHOW.others.size === 1;
       await w(4000); // (v2.3.470) a risky refine holds its breath before the answer
@@ -26,14 +28,30 @@ module.exports = async t => {
       // my own skills go out
       const sc0 = NET.sc.length; P.target = m; m.hp = 1e7; P.cls = 'warden'; P.skills = { cleave: 5 }; S = computeStats(); P.sp = S.maxsp; P.cd = {}; P.x = m.x - 30; P.y = m.y;
       useSkill('cleave'); await w(300);
-      const sent = NET.sc.length > sc0 && NET.sc[NET.sc.length - 1].k === 'cleave' && NET.sc[NET.sc.length - 1].m === m.idx;
+      const last = NET.sc[NET.sc.length - 1];
+      const sent = NET.sc.length > sc0 && last.k === 'cleave' && last.m === m.idx;
+      // (v2.3.543 js/otherfx.js) it carries the real effect, and a watcher replays exactly that
+      const real = Array.isArray(last.f) && last.f.length > 0, kinds = real ? last.f.map(f => f.k).filter(Boolean) : [];
+      fx.length = 0; ingest({ peer: 'p2', presence: pres({ sc: [] }) }); ingest({ peer: 'p2', presence: pres({ sc: [{ ...last, i: 1 }] }) });
+      const replayed = kinds.length > 0 && kinds.every(k => fx.some(f => f.k === k));
+      SETS.ofx = 'off'; fx.length = 0; ingest({ peer: 'p2', presence: pres({ sc: [{ ...last, i: 2 }] }) }); const offQuiet = fx.length === 0;
+      SETS.ofx = 'simple'; fx.length = 0; ingest({ peer: 'p2', presence: pres({ sc: [{ ...last, i: 3 }] }) }); const simple = fx.length > 0 && !kinds.every(k => fx.some(f => f.k === k));
+      SETS.ofx = 'full'; texts.length = 0; const tc = []; const f1 = floatT; floatT = function (x, y, txt, col) { tc.push(col); return f1.apply(this, arguments); };
+      otherDmgText(m, 50, true); otherDmgText(m, 50, false); floatT = f1;
+      const critGold = tc[0] !== tc[1];
+      openPanel('settings'); await w(100); const setRow = /Other players|ผู้เล่นอื่น/.test(document.body.innerText); closePanel();
+      delete SETS.ofx; delete window.__bsForce;
       floatT = f0; sfx = s0; NET.room = room0; NET.others.clear(); RSHOW.others.clear(); P.cls = 'novice'; P.skills = {}; S = computeStats();
-      return { oldShown, skillShown, showOn, burst, strikes, win, sent };
+      return { oldShown, skillShown, nameShown, showOn, burst, strikes, win, sent, real, kinds, replayed, offQuiet, simple, critGold, setRow };
     });
     t.ok(!r.oldShown, 'a skill or refine from before you met is not replayed');
-    t.ok(r.skillShown === 1, `a new skill use shows its name over that hero, once (${r.skillShown})`);
+    t.ok(r.skillShown > 0 && !r.nameShown, `a new skill use shows an effect, without its name (${r.skillShown} fx, name ${r.nameShown})`);
     t.ok(r.showOn && r.burst && r.strikes === 3 && r.win, `another hero's refine plays nearby: three strikes, the chime and +5! (show ${r.showOn}, strikes ${r.strikes}, chime ${r.win}, burst ${r.burst})`);
     t.ok(r.sent, 'my own skill use goes out with my presence (sc)');
+    t.ok(r.real && r.replayed, `it carries the real effect and a watcher replays it (${r.kinds.join(',')})`);
+    t.ok(r.offQuiet && r.simple, `Off shows nothing, Simple shows the plain stand-in (off ${r.offQuiet}, simple ${r.simple})`);
+    t.ok(r.critGold, "another hero's crit number looks different from a normal hit");
+    t.ok(r.setRow, "Settings has the Other players' effects row");
     t.ok(g.page.errors.length === 0, 'no script errors' + g.page.errors.map(e => ': ' + e).join(''));
   } finally { await g.close(); }
 };

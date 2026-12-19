@@ -473,19 +473,19 @@ function applyHits(apply){
     if(o.z!==zoneId){for(const h of hx)o.hxSeen=Math.max(o.hxSeen,fin(h&&h.i));for(const h of o.hv||[])o.hvSeen=Math.max(o.hvSeen||0,fin(h&&h.i));continue;}
     for(const h of hx){if(!h||fin(h.i)<=o.hxSeen)continue;o.hxSeen=fin(h.i);const m=mobs[fin(h.m)|0];if(!m||m.dead)continue;
       const dmg=clamp(Math.round(fin(h.d)),0,99999);
-      if(dmg>0)otherHitFx(o,m,dmg,apply);
+      if(dmg>0)otherHitFx(o,m,dmg,apply,!!h.c);
       if(!apply)continue;
       provoke(m);if(h.sl)m.slowUntil=now+clamp(fin(h.sl),0,6);if(h.sk==='freeze'||h.sk==='stun'){m.ail=h.sk;m.ailUntil=now+clamp(fin(h.st),0,5);}
       if(dmg>0){m.hp-=dmg;m.hitF=now;knock(m,o);if(m.hp<=0)killMob(m);}}
     // hits the region's host already applied: just show them
     const hv=o.hv||[];if(o.hvSeen===undefined)o.hvSeen=Math.max(0,...hv.map(h=>fin(h&&h.i)));
-    for(const h of hv){if(!h||fin(h.i)<=o.hvSeen)continue;o.hvSeen=fin(h.i);const m=mobs[fin(h.m)|0],dmg=clamp(Math.round(fin(h.d)),0,99999);if(m&&!m.dead&&dmg>0)otherHitFx(o,m,dmg,false);}}}
+    for(const h of hv){if(!h||fin(h.i)<=o.hvSeen)continue;o.hvSeen=fin(h.i);const m=mobs[fin(h.m)|0],dmg=clamp(Math.round(fin(h.d)),0,99999);if(m&&!m.dead&&dmg>0)otherHitFx(o,m,dmg,false,!!h.c);}}}
 // show another player attacking: they swing (or shoot), then the monster flashes with the damage number
-function otherHitFx(o,m,dmg,applied){
+function otherHitFx(o,m,dmg,applied,crit){
   const ox=o.rx!==undefined?o.rx:o.x,oy=o.ry!==undefined?o.ry:o.y,dx=m.x-ox,dy=m.y-oy,far=Math.hypot(dx,dy)>m.d.size+PR+60;
   o.swingT=now;o.swingDur=.22;o.atkFace=sface(dx,dy);o.atkFaceT=now;
   const near=dist(m,P)<520;
-  const land=()=>{if(m.dead&&!applied)return;m.hitF=now;floatT(m.x,m.y-m.d.size-8,fmt(dmg),'#cfe0ff',13);if(near)sfx('hit');};
+  const land=()=>{if(m.dead&&!applied)return;m.hitF=now;if(typeof otherDmgText==='function')otherDmgText(m,dmg,crit);else floatT(m.x,m.y-m.d.size-8,fmt(dmg),'#cfe0ff',13);if(near)sfx('hit');};
   if(far){const b=baseOf(o.cls),mag=CLASSES[b]&&CLASSES[b].magic;shoot({x:ox,y:oy},m,mag?'orb':'arrow',mag?'#b8a0ff':'#e8dcb0',land,true);if(near)sfx(mag?'cast':'bow');}
   else{const sx=(dx-dy)*ISO,sy=(dx+dy)*ISO/2,n=Math.hypot(sx,sy)||1;o.lgX=sx/n;o.lgY=sy/n;o.lungeT=now;fx.push({k:'slash',x:m.x,y:m.y,t0:now,dur:.2});land();}}
 function syncMobs(host,dt){
