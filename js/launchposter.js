@@ -122,7 +122,8 @@ function lpArchAd(b){const P=TB_P,c=ctx,T=TILE,x1=(b.x+b.w)*T-10,yN=(b.y-4)*T-4,
   c.restore();
   const pts=[P(x1,yS+ext,hb-140+140),P(x1,yS-L-ext,hb),P(x1,yS+ext,ht+10),P(x1,yS-L-ext,ht+10),P(x1,yS,84),P(x1,yN,84)];
   LP_HIT.push({x0:Math.min(...pts.map(p=>p.x)),x1:Math.max(...pts.map(p=>p.x)),y0:Math.min(...pts.map(p=>p.y)),y1:Math.max(...pts.map(p=>p.y)),t:now});}
-{const _ga=gnArch;gnArch=function(b){const r=_ga.apply(this,arguments);try{lpArchAd(b);}catch(e){}return r;};}
+// (user request: it took up too much room) the billboard is no longer drawn on the gate arch; the launch news stays in Gate News
+// {const _ga=gnArch;gnArch=function(b){const r=_ga.apply(this,arguments);try{lpArchAd(b);}catch(e){}return r;};}
 // tap on the arch billboard: open the news, nothing else happens
 // (a window open when the tap began is closed by that tap: js/npcfull.js closes it first, so look before anyone else does)
 let LP_WASOPEN=false;window.addEventListener('pointerdown',()=>{LP_WASOPEN=typeof panel!=='undefined'&&!panel.hidden;},true);
