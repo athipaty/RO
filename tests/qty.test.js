@@ -32,8 +32,8 @@ module.exports = async t => {
       P.cart = []; openPanel('cart'); PANEL_ACTS.cuside('bag'); PANEL_ACTS.carttab(itemCat('sap')); await sleep(50); CG.t = 0; CG.block = 0; cp('bag', P.inv.findIndex(e => e.id === 'sap')).click(); pick(2); await sleep(400);
       out.cartIn = P.cart.find(e => e.id === 'sap').n === 2 && invFind('sap').n === 3;
       PANEL_ACTS.cuside('cart'); CG.t = 0; CG.block = 0; cp('cart', 0).click(); pick(1); await sleep(400); out.cartOut = P.cart.find(e => e.id === 'sap').n === 1 && invFind('sap').n === 4;
-      PANEL_ACTS.cuside('bag'); PANEL_ACTS.cartinall(); const allIn = P.cart.find(e => e.id === 'sap').n === 5 && !invFind('sap');
-      PANEL_ACTS.cuside('cart'); PANEL_ACTS.cartoutall(); out.cancel = allIn && !P.cart.length && invFind('sap').n === 5;
+      PANEL_ACTS.cuside('bag'); PANEL_ACTS.cartinall(); document.querySelector('#sellAsk [data-k="yes"]').click(); const allIn = P.cart.find(e => e.id === 'sap').n === 5 && !invFind('sap');
+      PANEL_ACTS.cuside('cart'); PANEL_ACTS.cartoutall(); document.querySelector('#sellAsk [data-k="yes"]').click(); out.cancel = allIn && !P.cart.length && invFind('sap').n === 5;
       // +10 adds ten each press (and never goes past what you have)
       { const q = document.getElementById('qtyPick'); P.inv.push({ id: 'pelt', n: 25 }); qtyAsk({ id: 'pelt', max: 25, def: 1 }, () => {}); const num = () => +q.querySelector('input[type=number]').value;
         q.querySelector('[data-q="1"]').click(); q.querySelector('[data-q="a10"]').click(); const a1 = num(); q.querySelector('[data-q="a10"]').click(); const a2 = num(); q.querySelector('[data-q="a10"]').click(); const a3 = num();

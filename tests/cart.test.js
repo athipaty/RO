@@ -18,7 +18,7 @@ module.exports = async t => {
       const old = P.cartTier; delete P.cartTier; const legacy = cartTier(); P.cartTier = 2; cartSync(); return { ...r, legacy, snap: snapshot().p.cartTier }; });
     t.ok(up.tier === 3 && up.max === 130 && up.w === 10000 && up.gold === 9000 && up.done, 'Two upgrades make the Grand Cart: 130 stacks and 10,000 weight ' + JSON.stringify(up));
     t.ok(up.legacy === 2 && up.snap === 2, 'a cart rented before counts as a Sturdy Cart, and the tier is saved');
-    const OK = 'const ok=()=>{const q=document.querySelector("#qtyPick:not([hidden]) [data-q=\\"ok\\"]");if(q)q.click();CG.t=0;CG.block=0;};window.__ok=ok;';
+    const OK = 'const ok=()=>{const q=document.querySelector("#qtyPick:not([hidden]) [data-q=\\"ok\\"]");if(q)q.click();CG.t=0;CG.block=0;};window.__ok=ok;window.__yes=()=>{const y=document.querySelector("#sellAsk [data-k=yes]");const had=!!y;if(y)y.click();CG.t=0;CG.block=0;return had;};';
     await g.page.evaluate(OK);
     const mv = await g.ev(() => { P.inv.push({ id: 'pelt', n: 40 }); const w0 = carryWeight(); openPanel('items'); const cbn = panel.querySelector('.cartbtn[data-act="opencart"]'), btn = !!cbn && cbn.parentElement === panel.querySelector('[data-act="vendsetup"]').parentElement;
       openPanel('cart'); PANEL_ACTS.cuside('bag'); PANEL_ACTS.carttab('use'); const tabs = panel.querySelectorAll('[data-act="carttab"]').length === 5 && !panel.querySelector('[data-act="cupick"][data-arg="bag:' + P.inv.findIndex(e => e.id === 'pelt') + '"]');
@@ -33,13 +33,13 @@ module.exports = async t => {
     t.ok(mv.inCart && mv.lighter && mv.stacked, 'tapping a tile puts it in the cart (a stack asks how many); it leaves your bag weight, and stacks merge');
     t.ok(mv.back, 'and tapping it in the cart brings it back out into the bag');
     const all = await g.ev(() => { P.cart = []; P.inv = P.inv.filter(e => itemCat(e.id) !== 'etc'); P.inv.push({ id: 'pelt', n: 7 }, { id: 'sap', n: 3 }); openPanel('cart'); PANEL_ACTS.cuside('bag'); PANEL_ACTS.carttab('etc');
-      __q('[data-act="cartinall"]').click(); CG.t = 0; CG.block = 0; const inAll = !P.inv.some(e => itemCat(e.id) === 'etc') && P.cart.length === 2 && !document.querySelector('#qtyPick:not([hidden])');
-      PANEL_ACTS.cuside('cart'); __q('[data-act="cartoutall"]').click(); CG.t = 0; CG.block = 0; const outAll = !P.cart.length && (invFind('pelt') || {}).n === 7 && (invFind('sap') || {}).n === 3; closePanel();
-      return { inAll, outAll }; });
-    t.ok(all.inAll && all.outAll, 'Put all in / Take all out move every stack of the open tab in one tap');
+      __q('[data-act="cartinall"]').click(); const askIn = !!document.querySelector('#sellAsk:not([hidden]) .sat') && P.cart.length === 0; __yes(); const inAll = !P.inv.some(e => itemCat(e.id) === 'etc') && P.cart.length === 2 && !document.querySelector('#qtyPick:not([hidden])');
+      PANEL_ACTS.cuside('cart'); __q('[data-act="cartoutall"]').click(); __yes(); const outAll = !P.cart.length && (invFind('pelt') || {}).n === 7 && (invFind('sap') || {}).n === 3; closePanel();
+      return { askIn, inAll, outAll }; });
+    t.ok(all.askIn && all.inAll && all.outAll, 'Put all in / Take all out ask first, then move every stack of the open tab ' + JSON.stringify(all));
     const lk = await g.ev(() => { P.cart = [{ id: 'pelt', n: 4 }, { id: 'sap', n: 2 }]; openPanel('cart'); PANEL_ACTS.cuside('cart'); PANEL_ACTS.carttab('all'); PANEL_ACTS.culock();
       __q('[data-act="cupick"][data-arg="cart:1"]').click(); CG.t = 0; CG.block = 0; const locked = P.cart[1].lk === 1 && !!panel.querySelector('.stile.culk .culki') && !document.querySelector('#qtyPick:not([hidden])');
-      PANEL_ACTS.culock(); __q('[data-act="cartoutall"]').click(); CG.t = 0; CG.block = 0; const kept = P.cart.length === 1 && P.cart[0].id === 'sap'; P.cart = []; closePanel(); return { locked, kept }; });
+      PANEL_ACTS.culock(); __q('[data-act="cartoutall"]').click(); __yes(); const kept = P.cart.length === 1 && P.cart[0].id === 'sap'; P.cart = []; closePanel(); return { locked, kept }; });
     t.ok(lk.locked && lk.kept, 'the 🔒 Lock button makes a tap lock a stack, and Take all out leaves it in the cart ' + JSON.stringify(lk));
     const hide = await g.ev(() => { P.cart = []; openPanel('cart'); PANEL_ACTS.cuside('bag'); const notOnBag = !panel.querySelector('[data-act="cartshow"]') && !panel.querySelector('[data-act="cartauto"]');
       PANEL_ACTS.cuside('cart'); const shown = cartPresence(); __q('[data-act="cartshow"]').click(); CG.t = 0; CG.block = 0; const hidden = !cartPresence() && P.cartHide === true && snapshot().p.cartHide === true && panel.querySelector('[data-act="cartshow"]').getAttribute('aria-checked') === 'false';
@@ -52,6 +52,10 @@ module.exports = async t => {
       const w1 = carryWeight() / maxWeight(), pelt = !!P.cart.find(e => e.id === 'pelt'), redStay = !P.cart.some(e => e.id === 'red'), on = P.cartAuto === true;
       const r = { w0: +w0.toFixed(2), w1: +w1.toFixed(3), pelt, redStay, on }; P.inv = keep; P.cart = []; closePanel(); return r; });
     t.ok(rel.w0 > .5 && rel.w1 <= .49 && rel.pelt && rel.redStay && rel.on, 'turning Auto-loot on with a heavy bag moves monster loot into the cart first until the bag is under half weight ' + JSON.stringify(rel));
+    const one = await g.ev(() => { P.cart = [{ id: 'club', uid: 6201, s: [] }]; openPanel('cart'); PANEL_ACTS.cuside('cart'); __q('[data-act="cupick"][data-arg="cart:0"]').click();
+      const asked = P.cart.length === 1 && !!document.querySelector('#qtyPick:not([hidden])'); __ok(); const moved = !P.cart.length && P.inv.some(e => e.uid === 6201);
+      P.inv = P.inv.filter(e => e.uid !== 6201); closePanel(); return { asked, moved }; });
+    t.ok(one.asked && one.moved, 'even a single piece asks before it moves (no accidental taps) ' + JSON.stringify(one));
     const grp = await g.ev(() => { const pick = (ty, k) => Object.keys(ITEMS).find(id => ITEMS[id].type === ty && (!k || ITEMS[id].kind === k));
       P.cart = [{ id: pick('weapon'), uid: 5001, s: [] }, { id: pick('armor'), uid: 5002, s: [] }, { id: pick('sigil', 'weapon'), n: 1 }, { id: pick('sigil', 'armor'), n: 2 }]; openPanel('cart'); PANEL_ACTS.cuside('cart');
       const heads = () => [...panel.querySelectorAll('h4.cartgk')].map(x => x.textContent.replace(/\s*\d+$/, '').trim()), grid = () => panel.querySelectorAll('h4.cartgk + .glist .stile').length;

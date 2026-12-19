@@ -57,16 +57,22 @@ PANEL_ACTS.cupick=arg=>{const [side,k]=String(arg).split(':'),e=side==='cart'?P.
   if(side==='cart'&&CU.lock){PANEL_ACTS.cartlock(+k);return;}
   const go=n=>side==='cart'?cuOut(e,n):cuIn(e,n);
   const card={desc:(typeof itemDesc==='function'?itemDesc(e,e.s&&e.s.length):'')+(typeof sigStripHtml==='function'?sigStripHtml(e):'')};
-  if(e.n!==undefined&&e.n>1&&typeof qtyAsk==='function'){let max=e.n;if(side==='cart'){const w=itemWeight(e.id)||0;if(w>0)max=Math.min(e.n,Math.max(1,Math.floor((maxWeight()-carryWeight())/w)));}
-    qtyAsk({id:e.id,max,def:max,verb:side==='cart'?T('Take','เอาออก'):T('Put in','ใส่'),name:itemName(e),card},go);}
+  // (v2.3.528, user request: no accidental taps) every move asks first: a stack asks how many, a single piece shows its card
+  if(typeof qtyAsk==='function'){let max=e.n!==undefined?e.n:1;if(side==='cart'&&e.n!==undefined){const w=itemWeight(e.id)||0;if(w>0)max=Math.min(e.n,Math.max(1,Math.floor((maxWeight()-carryWeight())/w)));}
+    qtyAsk({id:e.id,max,def:max,verb:side==='cart'?T('Take out','เอาออก'):T('Put in cart','ใส่รถเข็น'),name:itemName(e),card},go);}
   else go(1);};
 // Put all in / Take all out follow the chosen kind (All too) and the search
-PANEL_ACTS.cartinall=()=>{if(!hasCart())return;let moved=0;for(const e of P.inv.filter(cuShow)){if(!cartPut(e))break;P.inv.splice(P.inv.indexOf(e),1);moved++;}
-  if(moved){sfx('click');addLog(`Put ${moved} item${moved>1?'s':''} in your cart.`,'l-sys');if(typeof rebuildHotbar==='function')rebuildHotbar();save();}refreshPanel();};
-PANEL_ACTS.cartoutall=()=>{if(!hasCart())return;let moved=0;for(const e of P.cart.filter(e=>cuShow(e)&&!e.lk)){
+function cuInAll(){if(!hasCart())return;let moved=0;for(const e of P.inv.filter(cuShow)){if(!cartPut(e))break;P.inv.splice(P.inv.indexOf(e),1);moved++;}
+  if(moved){sfx('click');addLog(`Put ${moved} item${moved>1?'s':''} in your cart.`,'l-sys');if(typeof rebuildHotbar==='function')rebuildHotbar();save();}refreshPanel();}
+function cuOutAll(){if(!hasCart())return;let moved=0;for(const e of P.cart.filter(e=>cuShow(e)&&!e.lk)){
     if(carryWeight()+itemWeight(e.id)*(e.n||1)>maxWeight()){addLog(`Too heavy to carry ${itemName(e)}.`,'l-bad');break;}
     P.cart.splice(P.cart.indexOf(e),1);const bag=e.n!==undefined?invFind(e.id):null;if(bag)bag.n+=e.n;else P.inv.push(e);moved++;}
-  if(moved){sfx('click');addLog(`Took ${moved} item${moved>1?'s':''} out of your cart.`,'l-sys');if(typeof rebuildHotbar==='function')rebuildHotbar();save();}refreshPanel();};
+  if(moved){sfx('click');addLog(`Took ${moved} item${moved>1?'s':''} out of your cart.`,'l-sys');if(typeof rebuildHotbar==='function')rebuildHotbar();save();}refreshPanel();}
+const cuLine=e=>`<div class="row">${icon(ITEMS[e.id])}<div class="grow"><div class="nm" style="color:${rarityCol(e.id)}">${esc(itemName(e))}${e.n!==undefined?` <span class="muted">×${fmt(e.n)}</span>`:''}</div></div></div>`;
+function cuAsk(list,title,yes,note,go){if(!list.length)return;if(typeof sbConfirm!=='function'){go();return;}sbConfirm({title,lines:list.map(cuLine),yes,note},go);}
+PANEL_ACTS.cartinall=()=>{if(!hasCart())return;const l=P.inv.filter(cuShow);cuAsk(l,T(`Put ${l.length} kind${l.length===1?'':'s'} in the cart?`,`ใส่ของ ${l.length} อย่างลงรถเข็น?`),T('Put all in','ใส่ทั้งหมด'),'',cuInAll);};
+PANEL_ACTS.cartoutall=()=>{if(!hasCart())return;const l=P.cart.filter(e=>cuShow(e)&&!e.lk);cuAsk(l,T(`Take ${l.length} kind${l.length===1?'':'s'} out of the cart?`,`เอาของ ${l.length} อย่างออกจากรถเข็น?`),T('Take all out','เอาออกทั้งหมด'),P.cart.some(e=>e.lk)?T('Locked (🔒) stacks stay in the cart.','ของที่ล็อก (🔒) อยู่ในรถต่อ'):'',cuOutAll);};
+window.cuInAll=cuInAll;window.cuOutAll=cuOutAll;
 // the same wood-and-parchment look as Storage
 {const _rp=refreshPanel;refreshPanel=function(){const r=_rp.apply(this,arguments);try{const on=panelKind==='cart'&&hasCart();panel.classList.toggle('cartwood',on);if(on)panel.classList.add('shopwood','stowood');}catch(e){}return r;};}
 const st=document.createElement('style');st.textContent=`
