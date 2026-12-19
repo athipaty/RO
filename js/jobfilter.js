@@ -25,7 +25,7 @@ function stoTabsHtml(){if(typeof itemCat!=='function')return '';const cnt={all:0
     `<button class="btn small ${stoTab===k?'on':''}" role="tab" aria-selected="${stoTab===k}" data-act="stotab" data-arg="${k}">${l} <span class="muted">${cnt[k]}</span></button>`).join('')+`</div>`;}
 // (v2.3.480) the storage board: which side shows (your bag or the storage) and, under gear, which kind
 const STO={side:'bag',gear:'all'};
-PANEL_ACTS.stoside=k=>{STO.side=k==='store'?'store':'bag';sfx('click');refreshPanel();};
+PANEL_ACTS.stoside=k=>{STO.side=k==='store'?'store':k==='cart'?'cart':'bag';sfx('click');refreshPanel();};
 PANEL_ACTS.stogear=k=>{stoTab='equip';STO.gear=k;try{localStorage.setItem('embervale.stoTab','equip');}catch(e){}sfx('click');refreshPanel();};
 const stoShow=e=>stoTab==='all'||typeof itemCat!=='function'||(itemCat(e.id)===stoTab&&(stoTab!=='equip'||STO.gear==='all'||ITEMS[e.id].type===STO.gear));
 

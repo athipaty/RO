@@ -10,7 +10,7 @@ module.exports = async t => {
       openPanel('smith'); PANEL_ACTS.smtab('cart'); const tab = !!panel.querySelector('.ccboard'), off = panel.querySelector('[data-act="cartbuild"]').disabled;
       for (const [id, n] of Object.entries(ccNeed(1))) giveItem(id, n); refreshPanel(); panel.querySelector('[data-act="cartbuild"]').click();
       const built = Array.isArray(P.cart) && P.cartTier === 1 && P.gold === 4200 && !invFind('shell') && CART_MAX === 60, next = /Sturdy/.test(panel.textContent); closePanel();
-      openPanel('storage'); const after = !!panel.querySelector('[data-act="opencart"]'); closePanel(); return { noRent, tab, off, built, next, after }; });
+      openPanel('storage'); const after = !panel.querySelector('[data-act="opencart"]') && !!panel.querySelector('[data-act="stoside"][data-arg="cart"]'); closePanel(); return { noRent, tab, off, built, next, after }; });
     t.ok(rent.noRent && rent.tab && rent.off, 'Wenna no longer rents carts: the Smith has a Cart tab, Build is off until you have the parts ' + JSON.stringify(rent));
     t.ok(rent.built && rent.next && rent.after, 'Building the Basic Cart uses the parts and 800 gold, and the next tier shows ' + JSON.stringify(rent));
     const up = await g.ev(() => { P.gold = 20000; for (const t of [2, 3]) { for (const [id, n] of Object.entries(ccNeed(t))) giveItem(id, n); openPanel('smith'); PANEL_ACTS.smtab('cart'); PANEL_ACTS.cartbuild(); }

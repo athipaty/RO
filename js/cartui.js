@@ -77,7 +77,7 @@ const cuLine=e=>`<div class="row">${icon(ITEMS[e.id])}<div class="grow"><div cla
 function cuAsk(list,title,yes,note,go){if(!list.length)return;if(typeof sbConfirm!=='function'){go();return;}sbConfirm({title,lines:list.map(cuLine),yes,note},go);}
 PANEL_ACTS.cartinall=()=>{if(!hasCart())return;const l=P.inv.filter(cuShow);cuAsk(l,T(`Put ${l.length} kind${l.length===1?'':'s'} in the cart?`,`ใส่ของ ${l.length} อย่างลงรถเข็น?`),T('Put all in','ใส่ทั้งหมด'),'',cuInAll);};
 PANEL_ACTS.cartoutall=()=>{if(!hasCart())return;const l=P.cart.filter(e=>cuShow(e)&&!e.lk);cuAsk(l,T(`Take ${l.length} kind${l.length===1?'':'s'} out of the cart?`,`เอาของ ${l.length} อย่างออกจากรถเข็น?`),T('Take all out','เอาออกทั้งหมด'),[T('Takes as much as your bag can carry; the rest stays in the cart.','เอาออกเท่าที่กระเป๋ายังรับน้ำหนักไหว ที่เหลืออยู่ในรถ')].concat(P.cart.some(e=>e.lk)?[T('Locked (🔒) stacks stay in the cart.','ของที่ล็อก (🔒) อยู่ในรถต่อ')]:[]).join(' '),cuOutAll);};
-window.cuInAll=cuInAll;window.cuOutAll=cuOutAll;
+window.cuInAll=cuInAll;window.cuOutAll=cuOutAll;window.cuAsk=cuAsk;
 // the same wood-and-parchment look as Storage
 {const _rp=refreshPanel;refreshPanel=function(){const r=_rp.apply(this,arguments);try{const on=panelKind==='cart'&&hasCart();panel.classList.toggle('cartwood',on);if(on)panel.classList.add('shopwood','stowood');
     // (user request) a way back to the Items window, beside the title
@@ -103,4 +103,22 @@ const st=document.createElement('style');st.textContent=`
 #panel.cartwood h2 .cuback{display:inline-flex;align-items:center;gap:2px;vertical-align:middle;height:36px;padding:0 10px 0 6px;margin-right:8px;border-radius:18px;border:1.5px solid rgba(200,160,96,.55);background:rgba(20,12,6,.38);color:#f0dcb0;font:700 18px var(--ui);cursor:pointer}
 #panel.cartwood h2 .cuback span{font-size:24px;line-height:1;margin-top:-3px}
 #panel.cartwood .cubar{padding:0 0 6px!important;min-height:0;gap:6px;background:none!important;border:0!important;box-shadow:none!important}#panel.cartwood .cubar .grow{display:none}#panel.cartwood .cubar .btn{flex:1 1 0}`;document.head.appendChild(st);
+/* (user request: move things more easily) Wenna's storage has a third folder tab, the cart: tap a cart tile to store it
+   (it asks how many first), Store all puts the cart's things of the chosen kind into storage (locked 🔒 stay in the cart) */
+PANEL_ACTS.stoc=i=>{const e=hasCart()&&P.cart[+i];if(!e||e.lk||CS.busy||CS.oldSt)return;
+  const go=n=>{if(P.cart.indexOf(e)<0||CS.busy||CS.oldSt)return;n=e.n===undefined?1:Math.min(n,e.n);const all=e.n===undefined||n>=e.n,part=all?e:{...e,n};
+    const next=storageWith(P.storage,part);if(!next){addLog(T('Storage is full.','คลังเต็มแล้ว'),'l-bad');return;}
+    if(all)storageApply(next,()=>{const k=P.cart.indexOf(e);if(k>=0)P.cart.splice(k,1);},()=>{P.cart.push(e);});
+    else storageApply(next,()=>{e.n-=n;},()=>{e.n+=n;});};
+  const card={desc:(typeof itemDesc==='function'?itemDesc(e,e.s&&e.s.length):'')+(typeof sigStripHtml==='function'?sigStripHtml(e):'')};
+  if(typeof qtyAsk==='function')qtyAsk({id:e.id,name:'🛒 '+itemName(e),max:e.n!==undefined?Math.max(1,e.n):1,def:e.n!==undefined?Math.max(1,e.n):1,verb:T('Store','ฝาก'),card},go);else go(1);};
+function stoCartAll(){if(!hasCart()||CS.busy||CS.oldSt)return;const show=typeof stoShow==='function'?stoShow:()=>true,list=P.cart.filter(e=>show(e)&&!e.lk);if(!list.length)return;
+  let next=P.storage.map(x=>({...x}));const moved=[];for(const e of list){const t=storageWith(next,e);if(!t)break;next=t;moved.push(e);}
+  if(!moved.length){addLog(T('Storage is full.','คลังเต็มแล้ว'),'l-bad');return;}
+  if(moved.length<list.length)addLog(T('Storage is full: the rest stays in the cart.','คลังเต็มแล้ว ของที่เหลืออยู่ในรถเข็น'),'l-bad');
+  storageApply(next,()=>{P.cart=P.cart.filter(e=>!moved.includes(e));},()=>{P.cart.push(...moved);});
+  addLog(T(`Stored ${moved.length} item${moved.length>1?'s':''} from your cart.`,`ฝากของจากรถเข็น ${moved.length} อย่าง`),'l-sys');}
+PANEL_ACTS.stocall=()=>{if(!hasCart())return;const show=typeof stoShow==='function'?stoShow:()=>true,l=P.cart.filter(e=>show(e)&&!e.lk);
+  cuAsk(l,T(`Store ${l.length} kind${l.length===1?'':'s'} from the cart?`,`ฝากของจากรถเข็น ${l.length} อย่าง?`),T('Store all','ฝากทั้งหมด'),P.cart.some(e=>e.lk)?T('Locked (🔒) stacks stay in the cart.','ของที่ล็อก (🔒) อยู่ในรถต่อ'):'',stoCartAll);};
+{const st=document.createElement('style');st.textContent=`.stogrid .stile .slp{bottom:auto;top:36px;right:auto;left:50%;transform:translateX(-50%)}`;document.head.appendChild(st);}
 })();

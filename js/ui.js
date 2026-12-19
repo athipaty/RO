@@ -251,12 +251,12 @@ function refreshPanel(){
     h+=`<h2>Wenna the Keeper</h2><div class="say">"Leave it with me, love. It'll be right here when you come back."</div>`;
     /* (v2.3.480, user request: like the new shop) Your bag / In storage are folder tabs over one framed board; the kinds
        run down its left side (All, Use, each kind of gear, Sigils, Etc); Store all / Take all sit on a bar over the tiles */
-    const stTh=typeof LANG!=='undefined'&&LANG==='th',side=STO.side==='store'?'store':'bag',busy=CS.busy||CS.oldSt;
-    h+=`<div class="tabs stabs"><button class="btn small ${side==='bag'?'on':''}" data-act="stoside" data-arg="bag">Your bag <span class="muted">${P.inv.length}</span></button><button class="btn small ${side==='store'?'on':''}" data-act="stoside" data-arg="store">In storage <span class="muted">${P.storage.length}</span></button>`+
+    const stTh=typeof LANG!=='undefined'&&LANG==='th',side=STO.side==='store'?'store':STO.side==='cart'&&typeof hasCart==='function'&&hasCart()?'cart':'bag',busy=CS.busy||CS.oldSt,stoCt=typeof hasCart==='function'&&hasCart();
+    h+=`<div class="tabs stabs"><button class="btn small ${side==='bag'?'on':''}" data-act="stoside" data-arg="bag">${stoCt?(stTh?'กระเป๋า':'Bag'):'Your bag'} <span class="muted">${P.inv.length}</span></button><button class="btn small ${side==='store'?'on':''}" data-act="stoside" data-arg="store">${stoCt?(stTh?'คลัง':'Storage'):'In storage'} <span class="muted">${P.storage.length}</span></button>`+(typeof hasCart==='function'&&hasCart()?`<button class="btn small ${side==='cart'?'on':''}" data-act="stoside" data-arg="cart">🛒 ${stTh?'รถเข็น':'Cart'} <span class="muted">${P.cart.length}</span></button>`:'')+
       `<span class="shopstat"><span class="gold stocap">${stTh?'คลัง':'Storage'} ${P.storage.length}/${STORAGE_MAX}</span>${typeof shopWeightHtml==='function'?shopWeightHtml():''}</span></div>`;
     if(CS.shared)h+=`<p class="muted stoshared">${busy?'Saving…':'Shared by all your characters.'}</p>`;
-    const show=typeof stoShow==='function'?stoShow:()=>true,arr=side==='bag'?P.inv:P.storage,act=side==='bag'?'store':'take',lbl=side==='bag'?'Store':'Take';
-    const both=[...P.inv,...P.storage],cnt={all:both.length,use:0,equip:0,sigil:0,etc:0};for(const e of both){const c=itemCat(e.id);if(c in cnt)cnt[c]++;}
+    const show=typeof stoShow==='function'?stoShow:()=>true,arr=side==='bag'?P.inv:side==='cart'?P.cart:P.storage,act=side==='bag'?'store':side==='cart'?'stoc':'take',lbl=side==='store'?'Take':'Store';
+    const both=[...P.inv,...P.storage,...(side==='cart'?P.cart:[])],cnt={all:both.length,use:0,equip:0,sigil:0,etc:0};for(const e of both){const c=itemCat(e.id);if(c in cnt)cnt[c]++;}
     const kinds=GEAR_TABS.filter(([k])=>both.some(e=>itemCat(e.id)==='equip'&&ITEMS[e.id].type===k));
     if(stoTab==='equip'&&STO.gear!=='all'&&!kinds.some(([k])=>k===STO.gear))STO.gear='all';
     let sideH='';
@@ -265,11 +265,11 @@ function refreshPanel(){
       for(const [g,gl] of kinds){const on=stoTab==='equip'&&STO.gear===g;sideH+=`<button class="btn small ${on?'on':''}" role="tab" aria-selected="${on}" data-act="stogear" data-arg="${g}">${gl}</button>`;}}
     h+=`<div class="sboard"><div class="tabs itabs sside" role="tablist" aria-orientation="vertical">${sideH}</div><div class="sgrid">`;
     const list=arr.map((e,i)=>[e,i]).filter(([e])=>show(e));
-    if(list.length)h+=`<div class="row sellbar stobar"><div class="grow"><span class="gold">${fmt(list.reduce((a,[e])=>a+(e.n||1),0))}</span><small>${side==='bag'?(stTh?'ชิ้น · แตะเพื่อฝาก':'items · tap one to store it'):(stTh?'ชิ้น · แตะเพื่อเอาออก':'items · tap one to take it')}</small></div>`+
-      `<button class="btn small" data-act="${side==='bag'?'storeall':'takeall'}" ${busy?'disabled':''}>${side==='bag'?'Store all':'Take all'}</button></div>`;
-    else h+=`<p class="muted">${!arr.length?(side==='bag'?'Empty.':'Nothing stored yet.'):'Nothing of this kind here.'}</p>`;
+    if(list.length)h+=`<div class="row sellbar stobar"><div class="grow"><span class="gold">${fmt(list.reduce((a,[e])=>a+(e.n||1),0))}</span><small>${side!=='store'?(stTh?'ชิ้น · แตะเพื่อฝาก':'items · tap one to store it'):(stTh?'ชิ้น · แตะเพื่อเอาออก':'items · tap one to take it')}</small></div>`+
+      `<button class="btn small" data-act="${side==='bag'?'storeall':side==='cart'?'stocall':'takeall'}" ${busy?'disabled':''}>${side==='store'?'Take all':'Store all'}</button></div>`;
+    else h+=`<p class="muted">${!arr.length?(side==='bag'?'Empty.':side==='cart'?(stTh?'รถเข็นว่าง':'Your cart is empty.'):'Nothing stored yet.'):'Nothing of this kind here.'}</p>`;
     // (v2.3.465, user request: make it fit) tiles: tap one in your bag to store it, one in storage to take it (a stack asks how many)
-    const stoRow=([e,i])=>`<button class="stile bag" data-act="${act}" data-arg="${i}" title="${esc(lbl+': '+itemName(e))}" aria-label="${esc(lbl+': '+itemName(e))}">${icon(ITEMS[e.id])}${e.n!==undefined&&e.n>1?`<b class="cnt">${fmt(e.n)}</b>`:''}${e.r?`<b class="rf">+${e.r}</b>`:''}<span class="tn" style="color:${paperCol(e.id)}">${esc(tileName(e))}</span></button>`;
+    const stoRow=([e,i])=>{const lk=side==='cart'&&e.lk;return `<button class="stile bag${lk?' culk':''}" data-act="${act}" data-arg="${i}" title="${esc(lbl+': '+itemName(e))}" aria-label="${esc(lbl+': '+itemName(e))}${lk?' 🔒':''}"${lk?' disabled':''}>${icon(ITEMS[e.id])}${typeof slotPips==='function'&&Array.isArray(e.s)?slotPips(e.s):''}${lk?'<b class="culki">🔒</b>':''}${e.n!==undefined&&e.n>1?`<b class="cnt">${fmt(e.n)}</b>`:''}${e.r?`<b class="rf">+${e.r}</b>`:''}<span class="tn" style="color:${paperCol(e.id)}">${esc(tileName(e))}</span></button>`;};
     // (v2.0.37) gear grouped by type, sigils by the gear they go into (like the bag and cart)
     if(list.length)h+=`<div class="stogrid">`+(typeof cartGroups==='function'&&((stoTab==='equip'&&STO.gear==='all')||stoTab==='sigil')?cartGroups(list,stoRow,stoTab):`<div class="glist">${list.map(stoRow).join('')}</div>`)+`</div>`;
     h+=`</div></div>`; // .sgrid, .sboard
