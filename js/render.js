@@ -6,7 +6,11 @@ const cv=$('#cv');let ctx=cv.getContext('2d');let VW=0,VH=0,DPR=1,camX=0,camY=0,
 // all away and redrew them at once, mid-fight: a freeze of up to seconds that made the next frames slower still.
 // (v1.60.7) worked out once per change of resolution or screen size: it is asked for every building, sign and name each
 // frame, and bsBase() reads the canvas's size from the page (in v1.60.6 that was a tenth of a town frame)
-function picDPR(){const k=DPR+'|'+VW+'|'+VH+'|'+(typeof SETS!=='undefined'&&SETS&&SETS.lite?1:0);if(picDPR.k!==k){picDPR.k=k;picDPR.v=typeof bsBase==='function'?Math.max(DPR,bsBase(true)):DPR;}return picDPR.v;}
+function picDPR(){const k=DPR+'|'+VW+'|'+VH+'|'+(typeof SETS!=='undefined'&&SETS&&SETS.lite?1:0);if(picDPR.k!==k){picDPR.k=k;picDPR.v=typeof bsBase==='function'?(PIC_TOUCH?Math.max(1,Math.min(bsBase(true),1.5)):Math.max(DPR,bsBase(true))):DPR;}return picDPR.v;}
+// (v2.3.550) phones and tablets: pictures at 1.5x (the world itself is drawn at about that), and the same at every
+// fight-quality step so nothing is redrawn when it steps. At 2x the town's and the
+// capital's pictures went over the browser's picture budget and every frame took ~10x longer (a black flash followed)
+const PIC_TOUCH=typeof matchMedia==='function'&&matchMedia('(pointer: coarse)').matches;
 // (v2.3.147) desktop camera zoom (js/desktopui.js sets window.VZOOM; phones keep 1): the world is drawn bigger, so VW/VH (the
 // part of the world on screen, in world pixels) shrink and DPR (canvas pixels per world pixel) grows by the same factor
 const viewZoom=()=>window.VZOOM>1?window.VZOOM:1;

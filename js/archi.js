@@ -136,6 +136,8 @@ function drawSign(b,h){if(!b.name)return;const p=proj((b.x+b.w/2)*TILE,(b.y+b.h)
 /* ---- building pictures: each building's body drawn once and reused (it was the costliest part of a town frame) ---- */
 const BLD_CACHE={zone:null,dpr:0,map:new Map()};
 function bldCacheBlit(b,draw){if(window.__bldLive||typeof DPR!=='number'||!DPR)return false;
+  // (v2.3.550) on phones the pictures are 1.5x, not 2x, and cut to their painted part (bldTrimSoon below)
+  // (phones and tablets: 1.5x, see picDPR in render.js)
   const PD=picDPR();if(BLD_CACHE.zone!==zoneId||BLD_CACHE.dpr!==PD){BLD_CACHE.zone=zoneId;BLD_CACHE.dpr=PD;BLD_CACHE.map.clear();}
   const key=b.x+','+b.y+','+b.name;let e=BLD_CACHE.map.get(key);
   if(!e){const X0=b.x*TILE,Y0=b.y*TILE,X1=(b.x+b.w)*TILE+30,Y1=(b.y+b.h)*TILE+30;
@@ -147,10 +149,31 @@ function bldCacheBlit(b,draw){if(window.__bldLive||typeof DPR!=='number'||!DPR)r
     // a spot to check later that the picture was not wiped by the browser. (v2.3.147) the check spot is a marker pixel in the top-left corner (outside the building, 3% black: invisible), so it is
     // always painted; probing for a painted spot on the wall read the picture back up to 57 times and froze region changes
     g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.globalCompositeOperation='source-over';g.fillStyle='rgba(0,0,0,.03)';g.fillRect(0,0,1,1);
-    e={c,x:minX,y:minY,w:c.width/PD,h:c.height/PD,cx:0,cy:0};BLD_CACHE.map.set(key,e);}
+    e={c,x:minX,y:minY,w:c.width/PD,h:c.height/PD,cx:0,cy:0};BLD_CACHE.map.set(key,e);bldTrimSoon(key,e,PD);}
   // a building that hides your hero is drawn see-through (the caller sets globalAlpha), so your hero shows through it
   ctx.drawImage(e.c,e.x,e.y,e.w,e.h);return true;}
 
+/* (v2.3.550) about 70% of each building picture was empty room left around it (towers can be tall, so 260 px above
+   every building). With all of the town's or the capital's buildings on screen that was 26-33 MB of pictures, over the
+   browser's picture budget on phones: every frame took ~10x longer, then Performance mode switched on with a black
+   flash. A moment after a picture is made, its painted part is found (a small shrunk copy read in the background, so
+   the game does not wait) and the picture is swapped for one cut to that part: 8-10 MB. It looks exactly the same. */
+// the trims wait in a queue and run one at a time, 2 s after the last new picture (in the background, after entering a
+// region), so they never hold up the ground and wipe checks that share the background reader
+const BLD_TRIM={q:[],t:0,busy:false};
+function bldTrimSoon(key,e,PD){if(typeof pixRead!=='function')return;BLD_TRIM.q.push([key,e,PD]);clearTimeout(BLD_TRIM.t);BLD_TRIM.t=setTimeout(bldTrimPump,2000);}
+function bldTrimPump(){if(BLD_TRIM.busy)return;const j=BLD_TRIM.q.shift();if(!j)return;BLD_TRIM.busy=true;
+  const done=()=>{BLD_TRIM.busy=false;BLD_TRIM.t=setTimeout(bldTrimPump,60);};bldTrimOne(j[0],j[1],j[2]).then(done,done);}
+function bldTrimOne(key,e,PD){const c=e.c,S=4,gen=BLD_CACHE.gen;if(!c.width||BLD_CACHE.map.get(key)!==e)return Promise.resolve();
+  const ow=Math.ceil(c.width/S),oh=Math.ceil(c.height/S);
+  return pixRead([{src:c,x:0,y:0,w:c.width,h:c.height,ow,oh}]).then(px=>{const d=px&&px[0];if(!d||BLD_CACHE.gen!==gen||BLD_CACHE.map.get(key)!==e)return;
+    let x0=ow,y0=oh,x1=-1,y1=-1;for(let y=0;y<oh;y++)for(let x=0;x<ow;x++)if(d[(y*ow+x)*4+3]>2){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;}
+    if(x1<0)return; // nothing painted (or a wiped picture): leave it to the wipe check
+    const X0=Math.max(0,(x0-1)*S),Y0=Math.max(0,(y0-1)*S),X1=Math.min(c.width,(x1+2)*S),Y1=Math.min(c.height,(y1+2)*S),W=X1-X0,H=Y1-Y0;
+    if(W*H>c.width*c.height*.85)return; // little to gain
+    const t=document.createElement('canvas');t.width=W;t.height=H;const g=t.getContext('2d');if(!g)return;g.drawImage(c,X0,Y0,W,H,0,0,W,H);
+    g.fillStyle='rgba(0,0,0,.03)';g.fillRect(0,0,1,1); // the wipe-check marker, in the new corner
+    BLD_CACHE.map.set(key,{c:t,x:e.x+X0/PD,y:e.y+Y0/PD,w:W/PD,h:H/PD,cx:0,cy:0});c.width=c.height=0;}).catch(()=>{});}
 /* ---- keep the building pictures alive (phones can wipe pictures while the game is in the background) ---- */
 function bldCacheClear(){BLD_CACHE.map.clear();BLD_CACHE.zone=null;BLD_CACHE.gen=(BLD_CACHE.gen||0)+1;if(typeof SIGN_CACHE!=='undefined')SIGN_CACHE.clear();}
 // a wiped picture reads as transparent at its marker pixel. (v2.3.147) read in the background (js/pixcheck.js), so the game
