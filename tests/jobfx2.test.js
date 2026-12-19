@@ -26,7 +26,7 @@ const JOBS = [
   ['deadeye', { headshot: [['deSight', 'dePin'], ['reticle', 'streak', 'critburst']], arrowstorm: [['deRain'], ['meteor', 'rune', 'arrowfall']], horizonshot: [['deSun', 'deFlare'], ['reticle', 'streak', 'critburst']] }],
   ['arcanist', { stoneward: [['swRise'], ['icicles', 'gfStones']], emberwall: [['gfEmbers'], ['flare', 'motes', 'ring']] }],
   ['ranger', { thornsnare: [['gfThorns'], ['icicles', 'ring']] }],
-  ['cleric', { haven: [['gfHaven'], ['rune', 'motes', 'ring']], purify: [['gfWash'], ['motes', 'ring', 'heal']] }],
+  ['cleric', { haven: [['hvBloom'], ['rune', 'motes', 'ring']] /* v2.3.515: js/havenfx.js */, purify: [['gfWash'], ['motes', 'ring', 'heal']] }],
   ['forgemaster', { moltencore: [['fmCore'], ['quake', 'icicles', 'halo']], meteorhammer: [['fmHammer'], ['streak', 'flare', 'quake']], worldrune: [['fmRune'], ['rune', 'quake']] }],
   ['goldlord', { goldrain: [['glRain'], ['motes', 'rune', 'crescent']], royalhaul: [['glChest'], ['icicles', 'vortex', 'crescent']], fortuneblade: [['glBlade'], ['claws', 'reticle', 'halo']] }],
   ['dawnknight', { dawnbreaker: [['dkDawn'], ['beam', 'quake', 'ring', 'pillar']], solarjudgment: [['dkSolar'], ['beam', 'rune', 'pillar']], lastbreath: [['dkBreath'], ['halo', 'beam', 'quake', 'pillar', 'ring']] }],

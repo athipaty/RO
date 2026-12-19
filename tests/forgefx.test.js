@@ -1,4 +1,4 @@
-// v2.3.223: the Forgehand's Wide Chop, Anvil Drop and Forge Fire each have their own look and sound (js/forgefx.js)
+// v2.3.223: the Forgehand's Wide Chop, Anvil Drop and Forge Fire each have their own look and sound (js/forgefx.js) (v2.3.516: or its new sound in js/forgesnd.js)
 const { player, newRoom, wait } = require('./helpers');
 module.exports = async t => {
   const g = await player('Frgfx', newRoom(), { zone: 'meadow', server: 'http://127.0.0.1:9' });
@@ -13,7 +13,7 @@ module.exports = async t => {
         const old = new Set(fx); chime = 0; snd = 0; lastSfx.skill = -9; P.cd = {}; P.casting = null; useSkill(id);
         // Anvil Drop may leap first and drop on landing
         { const t0 = performance.now(); while (!fx.some(f => !old.has(f) && f.k && f.k.startsWith('fg')) && performance.now() - t0 < 1500) await w(20); }
-        await w(30); out[id] = { kinds: [...new Set(fx.filter(f => !old.has(f)).map(f => f.k))], chime, snd }; await w(1600); }
+        await w(30); out[id] = { kinds: [...new Set(fx.filter(f => !old.has(f)).map(f => f.k))], chime, snd, own: typeof FG_SND !== 'undefined' && !!FG_SND[id] }; await w(1600); }
       tone = _t; noise = _n;
       out.errs = []; for (const lite of [false, true]) { window.LITE = lite; for (const k of ['fgSweep', 'fgCut', 'fgDrop', 'fgSparks', 'fgDust', 'fgStars', 'fgCoals', 'fgFlames', 'fgStrike']) for (const a of [0, .1, .3, .5, .8, 1]) {
         try { ctx.save(); FXK[k]({ x: 0, y: 0, h: 14, r: 80, dir: -1, seed: 4 }, a); } catch (e) { out.errs.push(k + ': ' + e.message); } finally { ctx.restore(); } } }
@@ -22,7 +22,7 @@ module.exports = async t => {
     t.ok(has('widechop', ['fgSweep', 'fgCut']) && !r.widechop.kinds.includes('crescent'), 'Wide Chop sweeps a copper axe arc with flying chips ' + r.widechop.kinds);
     t.ok(has('anvildrop', ['fgDrop', 'fgSparks', 'fgDust', 'fgStars']) && !r.anvildrop.kinds.includes('streak'), 'Anvil Drop drops a real anvil with sparks, dust and stars ' + r.anvildrop.kinds);
     t.ok(has('forgefire', ['fgCoals', 'fgFlames', 'fgStrike']) && !r.forgefire.kinds.includes('vortex'), 'Forge Fire lights coals, flames and hammer sparks ' + r.forgefire.kinds);
-    for (const id of ['widechop', 'anvildrop', 'forgefire']) t.ok(r[id].chime === 0 && r[id].snd >= 4, id + ' plays its own sound ' + JSON.stringify({ chime: r[id].chime, snd: r[id].snd }));
+    for (const id of ['widechop', 'anvildrop', 'forgefire']) t.ok(r[id].chime === 0 && (r[id].snd >= 4 || r[id].own), id + ' plays its own sound ' + JSON.stringify({ chime: r[id].chime, snd: r[id].snd, own: r[id].own }));
     t.ok(r.errs.length === 0, 'every piece draws without errors, Lite mode too ' + r.errs.join('; '));
     t.ok(g.page.errors.length === 0, 'no script errors' + g.page.errors.map(e => ': ' + e).join(''));
   } finally { await g.close(); }
