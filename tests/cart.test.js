@@ -41,6 +41,10 @@ module.exports = async t => {
       __q('[data-act="cupick"][data-arg="cart:1"]').click(); CG.t = 0; CG.block = 0; const locked = P.cart[1].lk === 1 && !!panel.querySelector('.stile.culk .culki') && !document.querySelector('#qtyPick:not([hidden])');
       PANEL_ACTS.culock(); __q('[data-act="cartoutall"]').click(); CG.t = 0; CG.block = 0; const kept = P.cart.length === 1 && P.cart[0].id === 'sap'; P.cart = []; closePanel(); return { locked, kept }; });
     t.ok(lk.locked && lk.kept, 'the 🔒 Lock button makes a tap lock a stack, and Take all out leaves it in the cart ' + JSON.stringify(lk));
+    const hide = await g.ev(() => { P.cart = []; openPanel('cart'); PANEL_ACTS.cuside('bag'); const notOnBag = !panel.querySelector('[data-act="cartshow"]') && !panel.querySelector('[data-act="cartauto"]');
+      PANEL_ACTS.cuside('cart'); const shown = cartPresence(); __q('[data-act="cartshow"]').click(); CG.t = 0; CG.block = 0; const hidden = !cartPresence() && P.cartHide === true && snapshot().p.cartHide === true && /🙈/.test(panel.textContent);
+      __q('[data-act="cartshow"]').click(); CG.t = 0; CG.block = 0; const back = cartPresence() && !P.cartHide; closePanel(); return { notOnBag, shown, hidden, back }; });
+    t.ok(hide.notOnBag && hide.shown && hide.hidden && hide.back, 'in the cart tab a button hides or shows the cart behind you (saved), and the bag tab has neither switch ' + JSON.stringify(hide));
     const grp = await g.ev(() => { const pick = (ty, k) => Object.keys(ITEMS).find(id => ITEMS[id].type === ty && (!k || ITEMS[id].kind === k));
       P.cart = [{ id: pick('weapon'), uid: 5001, s: [] }, { id: pick('armor'), uid: 5002, s: [] }, { id: pick('sigil', 'weapon'), n: 1 }, { id: pick('sigil', 'armor'), n: 2 }]; openPanel('cart'); PANEL_ACTS.cuside('cart');
       const heads = () => [...panel.querySelectorAll('h4.cartgk')].map(x => x.textContent.replace(/\s*\d+$/, '').trim()), grid = () => panel.querySelectorAll('h4.cartgk + .glist .stile').length;

@@ -12,6 +12,7 @@ const CU={side:'bag',lock:false};
 const cuShow=e=>{const q=(typeof CART_Q==='string'?CART_Q:'').trim().toLowerCase();return (CART_TAB==='all'||itemCat(e.id)===CART_TAB)&&(!q||itemName(e).toLowerCase().includes(q));};
 window.cartToolsHtml=function(){const on=P.cartAuto!==false;
   return `<div class="carttools">`+
+    (CU.side==='cart'?`<button class="btn small cartshow${P.cartHide?'':' on'}" data-act="cartshow" aria-pressed="${!P.cartHide}" title="${T('Show or hide the cart behind you (it still carries your things)','แสดงหรือซ่อนรถเข็นที่ตามหลัง (ของยังอยู่ในรถ)')}">${P.cartHide?'🙈 '+T('Cart hidden','ซ่อนรถอยู่'):'👁 '+T('Cart shown','แสดงรถ')}</button>`:'')+
     (CU.side==='cart'?`<button class="btn small cartauto${on?' on':''}" data-act="cartauto" aria-pressed="${on}" title="${T('Once your bag is half full, loot goes into the cart','เมื่อกระเป๋าหนักเกินครึ่ง ของที่เก็บได้จะเข้ารถเข็น')}"><i class="cadot"></i>${T('Auto-loot into cart','เก็บเข้ารถอัตโนมัติ')}</button>`:'')+ // (user request) the auto-loot switch only on the In the cart side
     
     `<input id="cartQ" class="cartq" type="search" placeholder="${T('Search items','ค้นหาไอเทม')}" value="${esc(typeof CART_Q==='string'?CART_Q:'')}" autocomplete="off" enterkeyhint="search"></div>`;};
@@ -38,6 +39,10 @@ PANELS.cart=()=>{if(!hasCart())return `<h2>Pushcart</h2><p class="say">${T("You 
 // cartGroups gives tiles under headings; wrap each group's tiles in a grid
 {const _cg=cartGroups;cartGroups=function(list,rowFn,tab){const out=_cg(list,rowFn,tab);if(panelKind!=='cart')return out;
   return out.replace(/(<\/h4>)([\s\S]*?)(?=<h4|$)/g,(m,a,b)=>a+`<div class="glist">${b}</div>`);};}
+// (user request) show or hide the cart behind you; hidden, it is not drawn for you or for others, but still works
+PANEL_ACTS.cartshow=()=>{P.cartHide=!P.cartHide;sfx('click');addLog(P.cartHide?T('Your cart is hidden. It still carries your things.','ซ่อนรถเข็นแล้ว ของยังอยู่ในรถ'):T('Your cart rolls behind you again.','รถเข็นกลับมาตามหลังแล้ว'),'l-sys');refreshPanel();if(typeof save==='function')save();};
+if(typeof cartPresence==='function'){const _cpr=cartPresence;cartPresence=function(){return !(P&&P.cartHide)&&_cpr.apply(this,arguments);};}
+if(typeof SAVE_EXTRA!=='undefined'&&!SAVE_EXTRA.includes('cartHide'))SAVE_EXTRA.push('cartHide');
 PANEL_ACTS.cuside=k=>{CU.side=k==='cart'?'cart':'bag';CU.lock=false;sfx('click');refreshPanel();};
 PANEL_ACTS.culock=()=>{CU.lock=!CU.lock;sfx('click');refreshPanel();};
 PANEL_ACTS.carttab=k=>{CART_TAB=k;try{localStorage.setItem('embervale.cartTab',k);}catch(e){}sfx('click');refreshPanel();};
@@ -65,6 +70,7 @@ PANEL_ACTS.cartoutall=()=>{if(!hasCart())return;let moved=0;for(const e of P.car
 {const _rp=refreshPanel;refreshPanel=function(){const r=_rp.apply(this,arguments);try{const on=panelKind==='cart'&&hasCart();panel.classList.toggle('cartwood',on);if(on)panel.classList.add('shopwood','stowood');}catch(e){}return r;};}
 const st=document.createElement('style');st.textContent=`
 #panel.cartwood .carttools{margin:4px 0 6px}
+#panel.cartwood .cartshow{opacity:.8}#panel.cartwood .cartshow.on{opacity:1}
 #panel.cartwood .cuwt{font-size:12px;opacity:.85;margin-left:6px}
 #panel.cartwood .stile.culk{box-shadow:inset 0 1px 0 #fffaf0,0 0 0 2.5px #c89030,0 2px 0 #2a1708}
 #panel.cartwood .stile .culki{position:absolute;top:2px;right:3px;font-size:12px;font-style:normal;filter:drop-shadow(0 0 1px #fff)}
