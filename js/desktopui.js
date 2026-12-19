@@ -26,10 +26,15 @@ const TAB_AREA=360000,TAB_MIN=450000;
 function tabArea(){if(window.__tabArea)return window.__tabArea;const s=window.screen||{},a=(s.width||0)*(s.height||0)*.9,w=window.innerWidth||0,h=window.innerHeight||0;
   return a>0&&w*h>a*.6&&w*h<=a/.8?a:w*h;} // split screen (the page well under the screen), or a screen size that cannot be right: the page's own
 function tabZoom(){const a=tabArea();if(window.__deskNoZoom||a<TAB_MIN)return 1;return Math.max(1,Math.min(3,Math.sqrt(a/TAB_AREA)));}
-function deskZoom(){if(!deskOn())return tabZoom();if(window.__deskNoZoom)return 1; // __deskNoZoom: only the automated tests set it
+// (v2.3.553) a phone never zooms, whatever the page says: a touch screen whose short side is under 600 px (every phone,
+// upright or sideways). The camera zoom was the only thing that could draw the world bigger while the buttons stayed the
+// same (a player's Android phone by the Chapel)
+const deskPhone=()=>{try{return matchMedia('(pointer: coarse)').matches&&Math.min(innerWidth||0,innerHeight||0)<600;}catch(e){return false;}};
+function deskZoom(){if(window.__deskPhone!==undefined?window.__deskPhone:deskPhone())return 1;if(!deskOn())return tabZoom();if(window.__deskNoZoom)return 1; // __deskNoZoom: only the automated tests set it
   const t=DESK_CAM[SETS.camera||'normal']||DESK_CAM.normal;
   return Math.max(1,Math.min(3,Math.max((window.innerWidth||1280)/t[0],(window.innerHeight||800)/t[1])));}
 function deskApplyZoom(){const z=+deskZoom().toFixed(3);if(Math.abs((window.VZOOM||1)-z)<.005)return;window.VZOOM=z;DESK.z=z;
+  try{(DESK.log=DESK.log||[]).push(z+'@'+(innerWidth|0)+'x'+(innerHeight|0)+(document.body.classList.contains('touchui')?'t':'d'));if(DESK.log.length>4)DESK.log.shift();}catch(e){}
   // (v2.3.552) the canvas is resized at the start of the next drawing (render.js beforeDraw): no wiped frame on screen
   if(typeof beforeDraw==='function')beforeDraw(deskZoomNow);else deskZoomNow();}
 function deskZoomNow(){

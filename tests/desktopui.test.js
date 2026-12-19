@@ -33,6 +33,13 @@ module.exports = async t => {
     const small = await g.ev(() => { document.body.classList.add('touchui'); deskApplyZoom(); render(); const r = { zoom: window.VZOOM, vw: VW, cw: cv.clientWidth };
       document.body.classList.remove('touchui'); deskApplyZoom(); render(); return r; });
     t.ok(small.zoom === 1 && small.vw === small.cw, 'a phone keeps its own camera ' + JSON.stringify(small));
+    // (v2.3.553) a phone never zooms, even when the page looks like a computer's (no touch layout yet, a wide page)
+    const ph = await g.ev(() => { window.__deskPhone = true; document.body.classList.remove('touchui'); deskApplyZoom(); render(); const r = { zoom: window.VZOOM || 1, vw: VW, cw: cv.clientWidth };
+      delete window.__deskPhone; deskApplyZoom(); render(); return r; });
+    t.ok(ph.zoom === 1 && ph.vw === ph.cw, 'a phone never zooms the world, even with a desktop-sized page ' + JSON.stringify(ph));
+    const dl = await g.ev(() => { const b = document.getElementById('onlineBadge'); for (let i = 0; i < 5; i++) b.click(); const e = document.getElementById('diagLine'), txt = e && !e.hidden ? e.textContent : '';
+      if (e) e.click(); const l = document.getElementById('whoList'); if (l) l.hidden = true; return { txt, hid: !e || e.hidden }; });
+    t.ok(/ z[\d.]+ dpr/.test(dl.txt) && dl.hid, 'five taps on the online badge show the screen readout, a tap hides it: ' + dl.txt);
     // (v2.3.552) a tablet's zoom follows the screen, not the page: the address bar sliding away (the page getting taller) leaves it
     await g.page.setViewport({ width: 1024, height: 1290 }); await wait(400);
     const bar = await g.ev(() => { window.__tabArea = 1024 * 1366 * .9; document.body.classList.add('touchui'); deskApplyZoom(); render(); return window.VZOOM; });
