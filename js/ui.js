@@ -342,6 +342,7 @@ function refreshPanel(){
       if(shopCat==='etc')h+=`<div class="row sellbar"><div class="grow"><span class="gold"><i class="coin"></i>${fmt(tot)}</span><small>${P.inv.some(e=>e.id==='emberore'||e.id==='glintstone')?'Monster loot · refining ore stays':'Monster loot'}</small></div><button class="btn small" data-act="sellall" ${tot?'':'disabled'}>Sell all</button></div>`;
       else if(typeof sbCatList==='function'){const l=sbCatList(),t=l.reduce((a,e)=>a+sbEach(e)*(e.n||1),0),kept=shopCat==='equip'&&P.inv.some(e=>ITEMS[e.id].type===shopGear&&sbValuable(e));
         if(l.length||kept)h+=`<div class="row sellbar"><div class="grow"><span class="gold"><i class="coin"></i>${fmt(t)}</span>${kept?'<small>Valuable gear stays</small>':''}</div><button class="btn small" data-act="sellcat" ${l.length?'':'disabled'}>Sell all</button></div>`;}
+      if(typeof cartSellBar==='function')h+=cartSellBar(shopCat); // (v2.3.523) sell the same kind of things straight from the pushcart (js/cartplus.js)
       if(!P.inv.length)h+=`<p class="muted">Nothing to sell.</p>`;
       // (v2.3.461, user request) the Sell tab shows your things as tiles too: picture, how many, gold each; a tap opens the item's card to sell
       const mine=P.inv.map((e,i)=>[e,i]).filter(([e])=>itemCat(e.id)===shopCat);

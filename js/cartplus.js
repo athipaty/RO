@@ -1,0 +1,87 @@
+"use strict";
+/* ================= the pushcart, more useful (v2.3.523, user request) =================
+   1. Auto-loot into the cart: when a pickup would push your bag over 89% of your weight limit (90% is "too heavy to
+      attack"), the item rides in the cart instead, if it fits there. Quest items stay in the bag. On by default,
+      switched in the cart window.
+   2. Sell from the cart at any shop: the Sell tabs get a "From your cart" bar that sells the same kind of things
+      Sell all would (monster loot on Etc; on the other tabs what that tab shows, never kept or valuable gear).
+   3. Lock, search and sort in the cart window: a locked stack stays put when you take all out or sell from the cart;
+      a search box filters both lists; the cart list can be sorted by name, weight or amount. */
+(function(){
+if(typeof PANELS==='undefined'||!PANELS.cart)return;
+const th=()=>typeof LANG!=='undefined'&&LANG==='th';
+const T=(en,tt)=>th()?tt:en;
+const CART_AUTO_AT=.89;
+const cartAutoOn=()=>hasCart()&&P.cartAuto!==false;
+window.CART_Q='';
+let CART_SORT=(()=>{try{return localStorage.getItem('embervale.cartSort')||'none';}catch(e){return 'none';}})();
+
+/* ---- 1. auto-loot into the cart ---- */
+function questNeeds(id){try{const a=QS().active;for(const q in a){const Q=QUESTS[q];if(Q&&Array.isArray(Q.obj)&&Q.obj.some(o=>o.item===id))return true;}}catch(e){}return false;}
+function cartFits(id,n){const w=itemWeight(id)*n;if(cartWeight()+w>CART_WEIGHT)return false;
+  const st=ITEMS[id]&&!isGearId(id)&&P.cart.some(x=>x.id===id&&x.n!==undefined);return st||P.cart.length<CART_MAX;}
+const isGearId=id=>{const t=ITEMS[id]&&ITEMS[id].type;return ['weapon','armor','accessory','head','face','mouth','shoes'].includes(t);};
+let CP_MSG=0;
+{const _pu=pickUp;pickUp=function(l){
+  if(!l||l.gold||!l.id||!ITEMS[l.id]||!cartAutoOn()||loot.indexOf(l)<0)return _pu.apply(this,arguments);
+  const n=l.n||1,w=itemWeight(l.id)*n;
+  if(carryWeight()+w<=maxWeight()*CART_AUTO_AT||questNeeds(l.id)||!cartFits(l.id,n))return _pu.apply(this,arguments);
+  // pick it up the normal way (so every pickup effect still happens), then move what arrived into the cart
+  const before=new Set(P.inv),cnt=new Map(P.inv.filter(e=>e.n!==undefined).map(e=>[e,e.n])),_mw=maxWeight;
+  maxWeight=()=>1e12;let r;try{r=_pu.apply(this,arguments);}finally{maxWeight=_mw;}
+  let moved=0;
+  for(const e of P.inv.slice()){
+    if(!before.has(e)){if(cartPut(e)){P.inv.splice(P.inv.indexOf(e),1);moved++;}}
+    else if(cnt.has(e)&&e.n>cnt.get(e)){const k=e.n-cnt.get(e);if(cartPut({id:e.id,n:k})){e.n-=k;if(e.n<=0)P.inv.splice(P.inv.indexOf(e),1);moved++;}}}
+  if(moved){if(typeof floatT==='function')floatT(P.x,P.y-56,T('→ Cart','→ รถเข็น'),'#e0b878',12);
+    if(now>CP_MSG){CP_MSG=now+20;addLog(T('Your bag is heavy, so loot now rides in your cart. (Cart window: Auto-loot)','กระเป๋าหนักแล้ว ของที่เก็บได้จะไปอยู่ในรถเข็นแทน (ปิดได้ในหน้ารถเข็น: เก็บเข้ารถอัตโนมัติ)'),'l-sys');}
+    if(typeof rebuildHotbar==='function')rebuildHotbar();if(typeof panelKind!=='undefined'&&panelKind==='cart')refreshPanel();if(typeof save==='function')save();}
+  return r;};}
+PANEL_ACTS.cartauto=()=>{P.cartAuto=P.cartAuto===false;sfx('click');addLog(P.cartAuto?T('Auto-loot into the cart is on: when your bag is heavy, loot rides in the cart.','เปิดเก็บเข้ารถอัตโนมัติ: เมื่อกระเป๋าหนัก ของจะไปอยู่ในรถเข็น'):T('Auto-loot into the cart is off.','ปิดเก็บเข้ารถอัตโนมัติแล้ว'),'l-sys');refreshPanel();if(typeof save==='function')save();};
+
+/* ---- 3. lock, search, sort ---- */
+PANEL_ACTS.cartlock=i=>{const e=hasCart()&&P.cart[+i];if(!e)return;if(e.lk)delete e.lk;else e.lk=1;sfx('click');refreshPanel();if(typeof save==='function')save();};
+PANEL_ACTS.cartsort=k=>{CART_SORT=k;try{localStorage.setItem('embervale.cartSort',k);}catch(e){}sfx('click');refreshPanel();};
+window.cartSorted=function(list){const nm=e=>itemName(e).toLowerCase(),wt=e=>itemWeight(e.id)*(e.n||1),am=e=>e.n||1;
+  const f={name:(a,b)=>nm(a[0]).localeCompare(nm(b[0])),weight:(a,b)=>wt(b[0])-wt(a[0]),amount:(a,b)=>am(b[0])-am(a[0])}[CART_SORT];
+  if(f)list.sort((a,b)=>(b[0].lk?1:0)-(a[0].lk?1:0)||f(a,b));else list.sort((a,b)=>(b[0].lk?1:0)-(a[0].lk?1:0));return list;};
+window.cartToolsHtml=function(){const on=P.cartAuto!==false,sorts=[['none',T('Added','ล่าสุด')],['name',T('A–Z','ชื่อ')],['weight',T('Heaviest','หนักสุด')],['amount',T('Most','มากสุด')]];
+  return `<div class="carttools">`+
+    `<button class="btn small cartauto${on?' on':''}" data-act="cartauto" aria-pressed="${on}"><i class="cadot"></i>${T('Auto-loot into cart','เก็บเข้ารถอัตโนมัติ')}</button>`+
+    `<input id="cartQ" class="cartq" type="search" placeholder="${T('Search items','ค้นหาไอเทม')}" value="${esc(CART_Q)}" autocomplete="off" enterkeyhint="search">`+
+    `<div class="cartsort" role="group" aria-label="${T('Sort the cart','เรียงของในรถ')}">`+sorts.map(([k,l])=>`<button class="btn small${CART_SORT===k?' on':''}" data-act="cartsort" data-arg="${k}" aria-pressed="${CART_SORT===k}">${l}</button>`).join('')+`</div>`+
+    `<div class="cartnote">${T(on?'When your bag is nearly too heavy, loot goes into the cart. 🔒 keeps a stack in the cart.':'Auto-loot is off: loot only goes into your bag. 🔒 keeps a stack in the cart.',on?'เมื่อกระเป๋าใกล้หนักเกิน ของที่เก็บได้จะเข้ารถเข็น · 🔒 ล็อกไว้ในรถ':'ปิดเก็บเข้ารถอัตโนมัติ: ของเข้ากระเป๋าอย่างเดียว · 🔒 ล็อกไว้ในรถ')}</div></div>`;};
+// typing filters the rows right away (no re-draw, so the keyboard stays up); the words are kept for the next draw
+document.addEventListener('input',ev=>{const el=ev.target;if(!el||el.id!=='cartQ')return;CART_Q=el.value;const q=CART_Q.trim().toLowerCase();
+  const pan=el.closest('#panel')||document;for(const r of pan.querySelectorAll('.cartrow'))r.hidden=!!q&&!(r.dataset.nm||'').includes(q);});
+
+/* ---- 2. sell from the cart at a shop ---- */
+function cartSellList(cat){if(!hasCart())return [];const val=typeof sbValuable==='function'?sbValuable:()=>false;
+  if(cat==='etc')return P.cart.filter(e=>!e.lk&&(typeof sbLootOk==='function'?sbLootOk(e):ITEMS[e.id].type==='etc'&&!ITEMS[e.id].keep));
+  const gear=cat==='equip';return P.cart.filter(e=>!e.lk&&itemCat(e.id)===cat&&(!gear||typeof shopGear==='undefined'||ITEMS[e.id].type===shopGear)&&!ITEMS[e.id].keep&&!(gear&&val(e)));}
+const each=e=>typeof sbEach==='function'?sbEach(e):sellValue(e.id);
+window.cartSellBar=function(cat){const l=cartSellList(cat);if(!l.length)return '';const t=l.reduce((a,e)=>a+each(e)*(e.n||1),0);
+  return `<div class="row sellbar cartsell"><div class="grow"><span class="gold"><i class="coin"></i>${fmt(t)}</span><small>🛒 ${T('From your cart','จากรถเข็น')} · ${l.length} ${T(l.length===1?'kind':'kinds','อย่าง')}</small></div><button class="btn small" data-act="cartsellall" data-arg="${cat}">${T('Sell from cart','ขายจากรถเข็น')}</button></div>`;};
+PANEL_ACTS.cartsellall=cat=>{const l=cartSellList(cat);if(!l.length)return;const val=e=>each(e)*(e.n||1),tot=l.reduce((a,e)=>a+val(e),0);
+  const go=()=>{const set=new Set(l);let g=0;P.cart=P.cart.filter(e=>{if(set.has(e)){g+=val(e);return false;}return true;});P.gold+=g;sfx('coin');
+    addLog(T(`Sold ${l.length} kind${l.length===1?'':'s'} from your cart for ${fmt(g)} gold.`,`ขายของจากรถเข็น ${l.length} อย่าง ได้ ${fmt(g)} gold`),'l-loot');
+    if(typeof qtyDone==='function')qtyDone();else refreshPanel();if(typeof save==='function')save();};
+  if(typeof sbConfirm!=='function'||(typeof sbAsk==='function'&&!sbAsk())){go();return;}
+  const lines=l.slice().sort((a,b)=>val(b)-val(a)).map(e=>sbLine(e,e.n||1,val(e)));
+  sbConfirm({title:T(`Sell ${l.length} kind${l.length===1?'':'s'} from your cart?`,`ขายของจากรถเข็น ${l.length} อย่าง?`),lines,total:tot,gain:true,yes:T('Sell','ขาย'),
+    note:T('Locked (🔒) stacks and valuable gear stay in the cart.','ของที่ล็อก (🔒) และอุปกรณ์มีค่าจะอยู่ในรถต่อ')},go);};
+if(typeof CG_LOSE!=='undefined'&&CG_LOSE.add)CG_LOSE.add('cartsellall');
+
+if(typeof TH!=='undefined')Object.assign(TH,{'Lock: keep it in the cart':'ล็อก: เก็บไว้ในรถเข็น','Locked: stays in the cart when you take all out or sell':'ล็อกแล้ว: อยู่ในรถเข็นต่อเมื่อเอาออกทั้งหมดหรือขาย'});
+const st=document.createElement('style');st.textContent=`
+.carttools{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:6px 0 8px}
+.carttools .cartauto{display:inline-flex;align-items:center;gap:6px}
+.carttools .cartauto .cadot{width:10px;height:10px;border-radius:50%;background:#7a6a58;box-shadow:inset 0 0 0 1.5px rgba(0,0,0,.35)}
+.carttools .cartauto.on .cadot{background:#5fd07a;box-shadow:0 0 6px #5fd07a}
+.carttools .cartq{flex:1 1 140px;min-width:120px;height:30px;padding:0 10px;border-radius:15px;border:1.5px solid rgba(200,160,96,.6);background:rgba(20,12,6,.35);color:inherit;font:inherit;font-size:14px}
+.carttools .cartsort{display:flex;gap:4px;flex-wrap:wrap}
+.carttools .cartnote{flex-basis:100%;font-size:12px;opacity:.75}
+.cartrow .cartlk{min-width:34px;opacity:.55}.cartrow .cartlk.on{opacity:1;background:#6a4a1a!important;border-color:#e0b060!important}
+.sellbar.cartsell{border-top:1px dashed rgba(200,160,96,.5)}`;
+document.head.appendChild(st);
+})();
