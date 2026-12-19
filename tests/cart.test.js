@@ -45,6 +45,13 @@ module.exports = async t => {
       PANEL_ACTS.cuside('cart'); const shown = cartPresence(); __q('[data-act="cartshow"]').click(); CG.t = 0; CG.block = 0; const hidden = !cartPresence() && P.cartHide === true && snapshot().p.cartHide === true && panel.querySelector('[data-act="cartshow"]').getAttribute('aria-checked') === 'false';
       __q('[data-act="cartshow"]').click(); CG.t = 0; CG.block = 0; const back = cartPresence() && !P.cartHide; closePanel(); return { notOnBag, shown, hidden, back }; });
     t.ok(hide.notOnBag && hide.shown && hide.hidden && hide.back, 'in the cart tab a button hides or shows the cart behind you (saved), and the bag tab has neither switch ' + JSON.stringify(hide));
+    const rel = await g.ev(() => { P.cart = []; const keep = P.inv; const sig = Object.keys(ITEMS).find(id => ITEMS[id].type === 'sigil');
+      const half = maxWeight() * .5, wp = itemWeight('pelt'), wr = itemWeight('red');
+      P.inv = [{ id: 'red', n: Math.ceil(half * .3 / wr) }, { id: sig, n: 2 }, { id: 'club', uid: 6101, s: [] }, { id: 'pelt', n: Math.ceil(half * .5 / wp) }];
+      const w0 = carryWeight() / maxWeight(); P.cartAuto = false; openPanel('cart'); PANEL_ACTS.cuside('cart'); __q('[data-act="cartauto"]').click(); CG.t = 0; CG.block = 0;
+      const w1 = carryWeight() / maxWeight(), pelt = !!P.cart.find(e => e.id === 'pelt'), redStay = !P.cart.some(e => e.id === 'red'), on = P.cartAuto === true;
+      const r = { w0: +w0.toFixed(2), w1: +w1.toFixed(3), pelt, redStay, on }; P.inv = keep; P.cart = []; closePanel(); return r; });
+    t.ok(rel.w0 > .5 && rel.w1 <= .49 && rel.pelt && rel.redStay && rel.on, 'turning Auto-loot on with a heavy bag moves monster loot into the cart first until the bag is under half weight ' + JSON.stringify(rel));
     const grp = await g.ev(() => { const pick = (ty, k) => Object.keys(ITEMS).find(id => ITEMS[id].type === ty && (!k || ITEMS[id].kind === k));
       P.cart = [{ id: pick('weapon'), uid: 5001, s: [] }, { id: pick('armor'), uid: 5002, s: [] }, { id: pick('sigil', 'weapon'), n: 1 }, { id: pick('sigil', 'armor'), n: 2 }]; openPanel('cart'); PANEL_ACTS.cuside('cart');
       const heads = () => [...panel.querySelectorAll('h4.cartgk')].map(x => x.textContent.replace(/\s*\d+$/, '').trim()), grid = () => panel.querySelectorAll('h4.cartgk + .glist .stile').length;

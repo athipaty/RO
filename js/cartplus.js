@@ -37,7 +37,21 @@ let CP_MSG=0;
     if(now>CP_MSG){CP_MSG=now+20;addLog(T('Your bag is half full, so loot now rides in your cart. (Cart window: Auto-loot)','กระเป๋าหนักเกินครึ่งแล้ว ของที่เก็บได้จะไปอยู่ในรถเข็นแทน (ปิดได้ในหน้ารถเข็น: เก็บเข้ารถอัตโนมัติ)'),'l-sys');}
     if(typeof rebuildHotbar==='function')rebuildHotbar();if(typeof panelKind!=='undefined'&&panelKind==='cart')refreshPanel();if(typeof save==='function')save();}
   return r;};}
-PANEL_ACTS.cartauto=()=>{P.cartAuto=P.cartAuto===false;sfx('click');addLog(P.cartAuto?T('Auto-loot into the cart is on: once your bag is half full, loot rides in the cart.','เปิดเก็บเข้ารถอัตโนมัติ: เมื่อกระเป๋าหนักเกินครึ่ง ของจะไปอยู่ในรถเข็น'):T('Auto-loot into the cart is off.','ปิดเก็บเข้ารถอัตโนมัติแล้ว'),'l-sys');refreshPanel();if(typeof save==='function')save();};
+/* (v2.3.527, user request) turning Auto-loot on while the bag is already at half weight or more moves things into the
+   cart until the bag is under it again: monster loot (Etc) first, then sigils, then spare gear, then potions and scrolls
+   last; heaviest first in each kind, only as many of a stack as it takes; quest items stay in the bag */
+function cartRelieve(){if(!hasCart())return 0;const lim=maxWeight()*CART_AUTO_AT;if(carryWeight()<=lim)return 0;
+  const ord={etc:0,sigil:1,equip:2,use:3},list=P.inv.filter(e=>itemCat(e.id) in ord&&!questNeeds(e.id)&&itemWeight(e.id)>0)
+    .sort((a,b)=>ord[itemCat(a.id)]-ord[itemCat(b.id)]||itemWeight(b.id)*(b.n||1)-itemWeight(a.id)*(a.n||1));
+  let moved=0;for(const e of list){const over=carryWeight()-lim;if(over<=0)break;const w=itemWeight(e.id);
+    if(e.n!==undefined&&e.n>1){let k=Math.min(e.n,Math.ceil(over/w));while(k>0&&!cartFits(e.id,k))k--;if(!k)continue;
+      if(k>=e.n){if(!cartPut(e))continue;P.inv.splice(P.inv.indexOf(e),1);}else{if(!cartPut({...e,n:k}))continue;e.n-=k;}moved+=k;}
+    else{if(!cartFits(e.id,1)||!cartPut(e))continue;P.inv.splice(P.inv.indexOf(e),1);moved++;}}
+  if(moved){if(typeof rebuildHotbar==='function')rebuildHotbar();addLog(T(`Moved ${moved} item${moved===1?'':'s'} into your cart, so your bag is under half weight.`,`ย้ายของ ${moved} ชิ้นเข้ารถเข็นแล้ว กระเป๋าหนักไม่ถึงครึ่ง`),'l-sys');}
+  if(carryWeight()>lim)addLog(T('Your cart is too full to take more. Your bag is still heavy.','รถเข็นเต็มแล้ว กระเป๋ายังหนักอยู่'),'l-bad');
+  return moved;}
+window.cartRelieve=cartRelieve;
+PANEL_ACTS.cartauto=()=>{P.cartAuto=P.cartAuto===false;sfx('click');addLog(P.cartAuto?T('Auto-loot into the cart is on: once your bag is half full, loot rides in the cart.','เปิดเก็บเข้ารถอัตโนมัติ: เมื่อกระเป๋าหนักเกินครึ่ง ของจะไปอยู่ในรถเข็น'):T('Auto-loot into the cart is off.','ปิดเก็บเข้ารถอัตโนมัติแล้ว'),'l-sys');if(P.cartAuto!==false)cartRelieve();refreshPanel();if(typeof save==='function')save();};
 
 /* ---- 3. lock, search, sort ---- */
 PANEL_ACTS.cartlock=i=>{const e=hasCart()&&P.cart[+i];if(!e)return;if(e.lk)delete e.lk;else e.lk=1;sfx('click');refreshPanel();if(typeof save==='function')save();};
