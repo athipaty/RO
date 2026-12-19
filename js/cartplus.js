@@ -73,11 +73,11 @@ document.addEventListener('input',ev=>{const el=ev.target;if(!el||el.id!=='cartQ
 function cartSellList(cat){if(!hasCart())return [];const val=typeof sbValuable==='function'?sbValuable:()=>false;
   if(cat==='etc')return P.cart.filter(e=>!e.lk&&(typeof sbLootOk==='function'?sbLootOk(e):ITEMS[e.id].type==='etc'&&!ITEMS[e.id].keep));
   const gear=cat==='equip';return P.cart.filter(e=>!e.lk&&itemCat(e.id)===cat&&(!gear||typeof shopGear==='undefined'||ITEMS[e.id].type===shopGear)&&!ITEMS[e.id].keep&&!(gear&&val(e)));}
-const each=e=>typeof sbEach==='function'?sbEach(e):sellValue(e.id);
-window.cartSellBar=function(cat){const l=cartSellList(cat);if(!l.length)return '';const t=l.reduce((a,e)=>a+each(e)*(e.n||1),0);
+const each=e=>typeof sbEach==='function'?sbEach(e):sellValue(e.id),cartVal=e=>typeof sellFor==='function'?sellFor(e,e.n||1):each(e)*(e.n||1);
+window.cartSellBar=function(cat){const l=cartSellList(cat);if(!l.length)return '';const t=l.reduce((a,e)=>a+cartVal(e),0);
   return `<div class="row sellbar cartsell"><div class="grow"><span class="gold"><i class="coin"></i>${fmt(t)}</span><small>🛒 ${T('From your cart','จากรถเข็น')} · ${l.length} ${T(l.length===1?'kind':'kinds','อย่าง')}</small></div><button class="btn small" data-act="cartsellall" data-arg="${cat}">${T('Sell from cart','ขายจากรถเข็น')}</button></div>`;};
-PANEL_ACTS.cartsellall=cat=>{const l=cartSellList(cat);if(!l.length)return;const val=e=>each(e)*(e.n||1),tot=l.reduce((a,e)=>a+val(e),0);
-  const go=()=>{const set=new Set(l);let g=0;P.cart=P.cart.filter(e=>{if(set.has(e)){g+=val(e);return false;}return true;});P.gold+=g;sfx('coin');
+PANEL_ACTS.cartsellall=cat=>{const l=cartSellList(cat);if(!l.length)return;const val=cartVal,tot=l.reduce((a,e)=>a+val(e),0);
+  const go=()=>{const set=new Set(l);let g=0;P.cart=P.cart.filter(e=>{if(set.has(e)){g+=val(e);if(typeof sellRecord==='function')sellRecord(e,e.n||1);return false;}return true;});P.gold+=g;sfx('coin');
     addLog(T(`Sold ${l.length} kind${l.length===1?'':'s'} from your cart for ${fmt(g)} gold.`,`ขายของจากรถเข็น ${l.length} อย่าง ได้ ${fmt(g)} gold`),'l-loot');
     if(typeof qtyDone==='function')qtyDone();else refreshPanel();if(typeof save==='function')save();};
   if(typeof sbConfirm!=='function'||(typeof sbAsk==='function'&&!sbAsk())){go();return;}

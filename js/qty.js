@@ -51,7 +51,7 @@ function qtyAsk(o,cb){const max=Math.max(1,Math.floor(o.max));if(max<=1&&!o.card
   if(!document.body.classList.contains('touchui')){const inp=el.querySelector('input[type=number]');try{inp.focus({preventScroll:true});inp.select();}catch(e){}}}
 function qtySet(n,src){const el=QTY.el,o=QTY.o;if(!el||!o)return;if(o.block){const qt=el.querySelector('.qtotal');qt.classList.add('bad');qt.textContent=o.block;return;}const num=el.querySelector('input[type=number]'),rng=el.querySelector('input[type=range]'),mx=+num.max;
   n=Math.max(1,Math.min(mx,Math.floor(n)||1));if(src!==num)num.value=n;if(src!==rng)rng.value=n;
-  const qt=el.querySelector('.qtotal');qt.classList.remove('bad');qt.textContent=o.unit?`${o.gain?'You get':'Total'}: ${fmt(o.unit*n)} gold`:`${n} of ${mx}`;}
+  const qt=el.querySelector('.qtotal');qt.classList.remove('bad');qt.textContent=o.unit?`${o.gain?'You get':'Total'}: ${fmt(o.priceFn?o.priceFn(n):o.unit*n)} gold`:`${n} of ${mx}`;}
 addEventListener('keydown',e=>{if(e.key==='Escape'&&QTY.el&&!QTY.el.hidden)qtyClose();},true);
 
 const isGear=id=>{const t=ITEMS[id]&&ITEMS[id].type;return ['weapon','armor','accessory','head','face','mouth','shoes'].includes(t);};

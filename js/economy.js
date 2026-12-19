@@ -11,7 +11,7 @@
      4. Quest gold follows the curve: dailies, bounties and the weekly goals pay x1.3 gold up to Lv 30 (a new hero is the
         one who is short of gold), x1 at Lv 40 and x0.85 from Lv 50 (EXP unchanged), so late on a day of quests is a bonus
         on top of hunting instead of the whole income. */
-// ---- 1. loot sell price (v2.3.197): one rule for every monster material, x2 its price (was x2.5; the Lv 60+
+// ---- 1. loot sell price (v2.3.197): one rule for every monster material, x2 its price (v2.3.529: x1.5, and js/shopsafe.js pays less past 200 of one kind a day) (was x2.5; the Lv 60+
 // boost and the v2.3.193 level taper are gone), so the same rate holds at every level (js/combat.js sellValue).
 // ---- 2. the Grand Tonic ----
 // (v2.3.205) 1000 -> 1300 HP: late healing was eating the loot of heroes with little HP

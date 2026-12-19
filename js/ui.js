@@ -315,7 +315,7 @@ function refreshPanel(){
       // (v2.3.458, user request) the shop shows its goods as tiles: the item's picture and its price; a tap opens the item's card to buy
       const nolv=why&&P.lv<it.lv; // (v2.3.476, user request) gear this hero can't use is greyed, with why on a badge: a red ✕ (wrong job) or the level it needs
       return `<button class="stile${poor?' poor':''}${why?' nofit':''}" data-act="buy" data-arg="${id}" title="${esc(it.name)}${why?' · '+esc(why):''}" aria-label="${esc(it.name)}, ${fmt(it.price)} gold">${icon(it)}${slotPips(it.slots?Array(it.slots).fill(null):null)}${why?`<b class="nf${nolv?' lv':''}" aria-hidden="true">${nolv?'<small>Lv</small>'+it.lv:'✕'}</b>`:''}<span class="sp"><i class="coin"></i>${fmt(it.price)}</span></button>`;};
-    const sellRow=([e,i])=>{const it=ITEMS[e.id],each=typeof sellValueOf==='function'?sellValueOf(e):sellValue(e.id);return `<button class="stile sell" data-act="sellt" data-arg="${i}" title="${esc(itemName(e))}" aria-label="${esc(itemName(e))}${e.n>1?' ×'+e.n:''}, ${fmt(each)} gold">${icon(it)}${e.n>1?`<b class="cnt">${fmt(e.n)}</b>`:''}${e.r?`<b class="rf">+${e.r}</b>`:''}${slotPips(Array.isArray(e.s)?e.s:null)}<span class="sp"><i class="coin"></i>${fmt(each)}</span></button>`;};
+    const sellRow=([e,i])=>{const it=ITEMS[e.id],rate=typeof sellRate==='function'&&it.type==='etc'?sellRate(e.id):1,each=Math.max(1,Math.round((typeof sellValueOf==='function'?sellValueOf(e):sellValue(e.id))*rate));return `<button class="stile sell" data-act="sellt" data-arg="${i}" title="${esc(itemName(e))}" aria-label="${esc(itemName(e))}${e.n>1?' ×'+e.n:''}, ${fmt(each)} gold">${icon(it)}${e.n>1?`<b class="cnt">${fmt(e.n)}</b>`:''}${e.r?`<b class="rf">+${e.r}</b>`:''}${slotPips(Array.isArray(e.s)?e.s:null)}<span class="sp${rate<1?' low':''}"><i class="coin"></i>${fmt(each)}${rate<1?`<small>${Math.round(rate*100)}%</small>`:''}</span></button>`;};
     const buying=shopTab==='buy',ids=buying?shopStock():P.inv.map(e=>e.id);const cnt={};for(const id of ids){const c=itemCat(id);cnt[c]=(cnt[c]||0)+1;}
     const tabs=CAT_TABS.filter(([k])=>cnt[k]);if(tabs.length&&!cnt[shopCat])shopCat=tabs[0][0];
     const gearIds=ids.filter(id=>itemCat(id)==='equip'),kinds=GEAR_TABS.filter(([k])=>gearIds.some(id=>ITEMS[id].type===k));
@@ -336,11 +336,11 @@ function refreshPanel(){
     if(buying){
       if(shopCat==='equip'){const list=shopGear==='weapon'?weapons:gearIds.filter(id=>ITEMS[id].type===shopGear);h+=`<div class="glist">${list.map(buyRow).join('')}</div>`;}
       else h+=`<div class="glist">${ids.filter(id=>itemCat(id)===shopCat).map(buyRow).join('')}</div>`;}
-    else{const etc=P.inv.filter(e=>typeof sbLootOk==='function'?sbLootOk(e):ITEMS[e.id].type==='etc'&&!ITEMS[e.id].keep);const tot=etc.reduce((a,e)=>a+sellValue(e.id)*e.n,0);
+    else{const etc=P.inv.filter(e=>typeof sbLootOk==='function'?sbLootOk(e):ITEMS[e.id].type==='etc'&&!ITEMS[e.id].keep);const tot=etc.reduce((a,e)=>a+(typeof sellFor==='function'?sellFor(e,e.n):sellValue(e.id)*e.n),0);
       /* (v2.3.477, user request) every Sell tab has a Sell all bar: Etc sells the monster loot (as before); the others sell
          what the tab shows, minus anything kept and, for gear, the valuable pieces (js/shopsafe.js sbCatList) */
       if(shopCat==='etc')h+=`<div class="row sellbar"><div class="grow"><span class="gold"><i class="coin"></i>${fmt(tot)}</span><small>${P.inv.some(e=>e.id==='emberore'||e.id==='glintstone')?'Monster loot · refining ore stays':'Monster loot'}</small></div><button class="btn small" data-act="sellall" ${tot?'':'disabled'}>Sell all</button></div>`;
-      else if(typeof sbCatList==='function'){const l=sbCatList(),t=l.reduce((a,e)=>a+sbEach(e)*(e.n||1),0),kept=shopCat==='equip'&&P.inv.some(e=>ITEMS[e.id].type===shopGear&&sbValuable(e));
+      else if(typeof sbCatList==='function'){const l=sbCatList(),t=l.reduce((a,e)=>a+(typeof sellFor==='function'?sellFor(e,e.n||1):sbEach(e)*(e.n||1)),0),kept=shopCat==='equip'&&P.inv.some(e=>ITEMS[e.id].type===shopGear&&sbValuable(e));
         if(l.length||kept)h+=`<div class="row sellbar"><div class="grow"><span class="gold"><i class="coin"></i>${fmt(t)}</span>${kept?'<small>Valuable gear stays</small>':''}</div><button class="btn small" data-act="sellcat" ${l.length?'':'disabled'}>Sell all</button></div>`;}
       if(typeof cartSellBar==='function')h+=cartSellBar(shopCat); // (v2.3.523) sell the same kind of things straight from the pushcart (js/cartplus.js)
       if(!P.inv.length)h+=`<p class="muted">Nothing to sell.</p>`;
@@ -844,6 +844,7 @@ if(typeof TH_PAT!=='undefined')TH_PAT.unshift([/^With sigils?: (.+) · sold with
 PANEL_ACTS.smtab=k=>{SMT.tab=['ore','forge','region','cart'].includes(k)?k:'refine';sfx('click');refreshPanel();try{panel.scrollTop=0;}catch(e){}};
 PANEL_ACTS.smpeek=k=>{SMT.peek=k;refineArm=null;sfx('click');refreshPanel();};
 {const st=document.createElement('style');st.textContent=`
+#panel .stile.sell .sp.low{color:#b0501e}#panel .stile.sell .sp small{font-size:9px;margin-left:2px;opacity:.85}
 #panel .smtabs{display:flex;align-items:center;gap:6px;flex-wrap:wrap}#panel .smtabs .mkgold{margin-left:auto}
 #panel .smcap{font-size:12px;line-height:1.45;margin:4px 0}
 #panel .smgrid{grid-template-columns:repeat(3,1fr)!important}

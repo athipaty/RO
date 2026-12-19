@@ -13,7 +13,7 @@ module.exports = async t => {
       P.lv = 70; const dq = (() => { dqEnsure(); const q = P.qs.dq; const id = Object.keys(q.list)[0]; const x = q.list[id]; return { lv: MOBS[x.mob].lv, gold: QUESTS[id].reward.gold }; })();
       return { early: [early, sellValue(early), ITEMS[early].price], late: [late, sellValue(late), ITEMS[late].price], perHp: [g.price / g.heal, c.price / c.heal, ph.price / ph.heal], royal: ROYAL_SHOP.includes('grandtonic'),
         storm: ITEMS.stormaxe.price, sun: ITEMS.sunplate.price, star: ITEMS.staraxe.price, drank, dq, k: [ECON_QK(30), ECON_QK(45), ECON_QK(70)] }; });
-    t.ok(r.early[1] === r.early[2] * 2 && r.late[1] === r.late[2] * 2, `every monster material sells for x2 its price, early (${r.early[0]} ${r.early[1]}) and late (${r.late[0]} ${r.late[1]}) alike`);
+    t.ok(r.early[1] === Math.round(r.early[2] * 1.5) && r.late[1] === Math.round(r.late[2] * 1.5), `every monster material sells for x1.5 its price, early (${r.early[0]} ${r.early[1]}) and late (${r.late[0]} ${r.late[1]}) alike`);
     t.ok(r.royal && r.perHp[0] < r.perHp[1] && r.perHp[0] < r.perHp[2], 'the Grand Tonic in the royal shop is the cheapest healing per HP');
     t.ok(r.drank === 2, 'auto-hunt drinks it when it covers what is missing');
     t.ok(r.storm === 44200 && r.sun === 110900 && r.star === 90000, 'the Lv 60 Storm and Lv 90 Sun gear cost 15% less; the Star gear stays');

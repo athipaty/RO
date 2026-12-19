@@ -10,6 +10,25 @@ const sbAsk=()=>SETS.askSell!==false;
 const sbTh=()=>typeof LANG!=='undefined'&&LANG==='th';
 const sbT=s=>sbTh()&&typeof TH!=='undefined'&&TH[s]?TH[s]:s;
 const sbEach=e=>typeof sellValueOf==='function'?sellValueOf(e):sellValue(e.id);
+/* ---- (v2.3.529, user request) the shops get full of one kind of monster loot ----
+   Each day a hero sells monster loot (Etc) at full price for the first 200 of each kind; the next 300 of that kind pay 60%,
+   and past 500 they pay 30%. The count is per hero and per day (it starts again at midnight) and covers every shop and
+   selling from the cart. Gear, potions and scrolls are not affected. */
+const SELL_TIERS=[[200,1],[500,.6],[Infinity,.3]];
+const sellDay=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();};
+function sellSold(id){const s=P.soldDay;return s&&s.d===sellDay()&&s.c?(s.c[id]||0):0;}
+const sellCapped=e=>ITEMS[e.id]&&ITEMS[e.id].type==='etc';
+// gold for selling n of e right now
+function sellFor(e,n){const each=sbEach(e);if(!sellCapped(e))return each*n;let done=sellSold(e.id),left=n,g=0;
+  for(const [upTo,k] of SELL_TIERS){if(left<=0)break;const room=Math.max(0,upTo-done),m=Math.min(left,room);if(m>0){g+=Math.max(m>0?1:0,Math.round(each*k*m));left-=m;done+=m;}}return g;}
+function sellRecord(e,n){if(!sellCapped(e)||!(n>0))return;const d=sellDay();if(!P.soldDay||P.soldDay.d!==d)P.soldDay={d,c:{}};P.soldDay.c[e.id]=(P.soldDay.c[e.id]||0)+n;}
+// how much the shops pay for the next one, as a share: 1, .6 or .3
+function sellRate(id){const done=sellSold(id);for(const [upTo,k] of SELL_TIERS)if(done<upTo)return k;return .3;}
+function sellRateNote(e){if(!sellCapped(e))return '';const k=sellRate(e.id),left=200-sellSold(e.id);
+  if(k<1)return sbTh()?`วันนี้ร้านมี ${ITEMS[e.id].name} เยอะแล้ว: รับซื้อ ${Math.round(k*100)}%`:`The shops have plenty of ${ITEMS[e.id].name} today: they pay ${Math.round(k*100)}%`;
+  return e.n>left?(sbTh()?`ราคาเต็มอีก ${left} ชิ้นวันนี้ ที่เหลือราคาลดลง`:`Full price for ${left} more today, then less`):'';}
+window.sellFor=sellFor;window.sellRecord=sellRecord;window.sellRate=sellRate;window.sellRateNote=sellRateNote;
+if(typeof SAVE_EXTRA!=='undefined'&&!SAVE_EXTRA.includes('soldDay'))SAVE_EXTRA.push('soldDay');
 const sbValuable=e=>!!e&&e.n===undefined&&((e.r||0)>0||(Array.isArray(e.s)&&e.s.some(Boolean))||rarityOf(e.id)>=2);
 
 /* ---- the confirm box ---- */
@@ -28,38 +47,38 @@ const sbLine=(e,n,gold)=>`<div class="row">${icon(ITEMS[e.id])}<div class="grow"
 
 /* ---- selling ---- */
 PANEL_ACTS.sell=(i,cnt)=>{const e=P.inv[+i];if(!e)return;const each=sbEach(e);
-  const sellN=n=>{const k=P.inv.indexOf(e);if(k<0)return;n=e.n!==undefined?Math.min(n,e.n):1;P.gold+=each*n;sfx('coin');
+  const sellN=n=>{const k=P.inv.indexOf(e);if(k<0)return;n=e.n!==undefined?Math.min(n,e.n):1;const got=sellFor(e,n);sellRecord(e,n);P.gold+=got;sfx('coin');
     if(e.n!==undefined){e.n-=n;if(e.n<=0)P.inv.splice(k,1);}else P.inv.splice(k,1);
-    addLog(sbTh()?`ขาย ${n>1?n+' ':''}${itemName(e)} ได้ ${fmt(each*n)} gold`:`Sold ${n>1?n+' ':''}${itemName(e)} for ${fmt(each*n)} gold.`,'l-loot');qtyDone();};
+    addLog(sbTh()?`ขาย ${n>1?n+' ':''}${itemName(e)} ได้ ${fmt(got)} gold`:`Sold ${n>1?n+' ':''}${itemName(e)} for ${fmt(got)} gold.`,'l-loot');qtyDone();};
   if(cnt>0){sellN(cnt);return;} // (v2.3.461) the tile's card already asked how many and showed what it is
-  if(e.n!==undefined&&e.n>1){qtyAsk({id:e.id,max:e.n,def:e.n,verb:'Sell',unit:each,gain:true},sellN);return;}
+  if(e.n!==undefined&&e.n>1){qtyAsk({id:e.id,max:e.n,def:e.n,verb:'Sell',unit:each,gain:true,priceFn:n=>sellFor(e,n)},sellN);return;}
   if(sbAsk()&&sbValuable(e))sbConfirm({title:sbTh()?`ขาย ${itemName(e)}?`:`Sell ${itemName(e)}?`,lines:[sbLine(e,1,each)],total:each,gain:true,yes:sbT('Sell')},()=>sellN(1));
   else sellN(1);};
 PANEL_ACTS.sellstack=i=>{const e=P.inv[+i];if(!e||!(e.n>0))return;const each=sellValue(e.id);
-  const go=()=>{const k=P.inv.indexOf(e);if(k<0)return;const g=each*e.n;P.gold+=g;P.inv.splice(k,1);sfx('coin');
+  const go=()=>{const k=P.inv.indexOf(e);if(k<0)return;const g=sellFor(e,e.n);sellRecord(e,e.n);P.gold+=g;P.inv.splice(k,1);sfx('coin');
     addLog(sbTh()?`ขาย ${e.n} ${ITEMS[e.id].name} ได้ ${fmt(g)} gold`:`Sold ${e.n} ${ITEMS[e.id].name} for ${fmt(g)} gold.`,'l-loot');qtyDone();};
-  if(sbAsk())sbConfirm({title:sbTh()?`ขาย ${ITEMS[e.id].name} ทั้งหมด?`:`Sell all ${ITEMS[e.id].name}?`,lines:[sbLine(e,e.n,each*e.n)],total:each*e.n,gain:true,yes:sbT('Sell')},go);else go();};
+  if(sbAsk())sbConfirm({title:sbTh()?`ขาย ${ITEMS[e.id].name} ทั้งหมด?`:`Sell all ${ITEMS[e.id].name}?`,lines:[sbLine(e,e.n,sellFor(e,e.n))],total:sellFor(e,e.n),gain:true,yes:sbT('Sell'),note:sellRateNote(e)},go);else go();};
 /* (v2.3.461, user request) a Sell tile opens the item's card: what it is, its sigils, how many, the gold, and Sell */
 PANEL_ACTS.sellt=i=>{const e=P.inv[+i];if(!e)return;const it=ITEMS[e.id],each=sbEach(e),gear=it.type!=='use'&&it.type!=='etc'&&it.type!=='card';
   const desc=(gear&&typeof itemDesc==='function'?itemDesc(e,true):(it.desc||''))+(typeof sellSigHtml==='function'?sellSigHtml(e):'')+(typeof wtLine==='function'?wtLine(e):'');
-  const warn=sbValuable(e)?(sbTh()?'ของมีค่า: ขายแล้วซื้อคืนไม่ได้':'Valuable: once sold it is gone'):'';
+  const warn=sbValuable(e)?(sbTh()?'ของมีค่า: ขายแล้วซื้อคืนไม่ได้':'Valuable: once sold it is gone'):sellRateNote(e);
   const max=e.n!==undefined?Math.max(1,e.n):1;
-  qtyAsk({id:e.id,name:itemName(e),max,def:max,verb:sbT('Sell'),unit:each,gain:true,card:{kind:typeof qtyKind==='function'?qtyKind(it):'',desc,warn}},n=>{const k=P.inv.indexOf(e);if(k>=0)PANEL_ACTS.sell(k,n);});};
+  qtyAsk({id:e.id,name:itemName(e),max,def:max,verb:sbT('Sell'),unit:each,gain:true,priceFn:n=>sellFor(e,n),card:{kind:typeof qtyKind==='function'?qtyKind(it):'',desc,warn}},n=>{const k=P.inv.indexOf(e);if(k>=0)PANEL_ACTS.sell(k,n);});};
 // (v2.3.480, user request) the smith's refining ores stay out of Sell all (one at a time they still sell)
 const SB_KEEP_ORE=new Set(['emberore','glintstone']);
 const sbLootOk=e=>ITEMS[e.id].type==='etc'&&!ITEMS[e.id].keep&&!SB_KEEP_ORE.has(e.id);
 const sbLoot=()=>P.inv.filter(sbLootOk);
-PANEL_ACTS.sellall=()=>{const list=sbLoot();if(!list.length)return;const tot=list.reduce((a,e)=>a+sellValue(e.id)*e.n,0);
-  const go=()=>{let g=0;P.inv=P.inv.filter(e=>{if(sbLootOk(e)){g+=sellValue(e.id)*e.n;return false;}return true;});
+PANEL_ACTS.sellall=()=>{const list=sbLoot();if(!list.length)return;const tot=list.reduce((a,e)=>a+sellFor(e,e.n),0);
+  const go=()=>{let g=0;P.inv=P.inv.filter(e=>{if(sbLootOk(e)){g+=sellFor(e,e.n);sellRecord(e,e.n);return false;}return true;});
     P.gold+=g;sfx('coin');addLog(sbTh()?`ขายของจากมอนสเตอร์ได้ ${fmt(g)} gold`:`Sold your loot for ${fmt(g)} gold.`,'l-loot');qtyDone();};
   if(!sbAsk()){go();return;}
-  const lines=list.slice().sort((a,b)=>sellValue(b.id)*b.n-sellValue(a.id)*a.n).map(e=>sbLine(e,e.n,sellValue(e.id)*e.n));
+  const lines=list.slice().sort((a,b)=>sellFor(b,b.n)-sellFor(a,a.n)).map(e=>sbLine(e,e.n,sellFor(e,e.n)));
   sbConfirm({title:sbTh()?`ขายของจากมอนสเตอร์ ${list.length} อย่าง?`:`Sell ${list.length} kind${list.length===1?'':'s'} of monster loot?`,lines,total:tot,gain:true,yes:sbT('Sell all'),note:P.inv.some(e=>SB_KEEP_ORE.has(e.id))?(sbTh()?'แร่สำหรับตีบวก (Ember Ore, Glintstone) ไม่ถูกขาย':'Refining ore (Ember Ore, Glintstone) is kept.'):''},go);};
 
 /* (v2.3.477, user request) Sell all on every Sell tab: what the tab shows, minus kept items and valuable gear */
 function sbCatList(){const gear=shopCat==='equip';return P.inv.filter(e=>itemCat(e.id)===shopCat&&(!gear||ITEMS[e.id].type===shopGear)&&!ITEMS[e.id].keep&&!(gear&&sbValuable(e)));}
-PANEL_ACTS.sellcat=()=>{const list=sbCatList();if(!list.length)return;const val=e=>sbEach(e)*(e.n||1),tot=list.reduce((a,e)=>a+val(e),0);
-  const go=()=>{const set=new Set(list);let g=0;P.inv=P.inv.filter(e=>{if(set.has(e)){g+=val(e);return false;}return true;});
+PANEL_ACTS.sellcat=()=>{const list=sbCatList();if(!list.length)return;const val=e=>sellFor(e,e.n||1),tot=list.reduce((a,e)=>a+val(e),0);
+  const go=()=>{const set=new Set(list);let g=0;P.inv=P.inv.filter(e=>{if(set.has(e)){g+=val(e);sellRecord(e,e.n||1);return false;}return true;});
     P.gold+=g;sfx('coin');addLog(sbTh()?`ขาย ${list.length} อย่าง ได้ ${fmt(g)} gold`:`Sold ${list.length} item${list.length===1?'':'s'} for ${fmt(g)} gold.`,'l-loot');qtyDone();};
   if(!sbAsk()){go();return;}
   const lines=list.slice().sort((a,b)=>val(b)-val(a)).map(e=>sbLine(e,e.n||1,val(e)));
