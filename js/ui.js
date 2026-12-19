@@ -390,7 +390,8 @@ function refreshPanel(){
   if(panelKind==='equip')drawEquipDoll();
 }
 const emThumbs={};function emoteThumb(k){if(!emThumbs[k]){const c=document.createElement('canvas');c.width=c.height=64;drawEmoteIcon(c.getContext('2d',{willReadFrequently:true}),k,32,32,52);emThumbs[k]=c.toDataURL();}return emThumbs[k];}
-const STORAGE_MAX=120;let refineArm=null;
+const STORAGE_MAX=300; // (user request) was 120; the server allows 400 entries (routes/embervale/index.js STORAGE_MAX_ENTRIES)
+let refineArm=null;
 function findGear(key){const[w,v]=key.split(':');if(w==='eq')return P.eq[v]?{e:P.eq[v],slot:v}:null;const i=P.inv.findIndex(e=>String(e.uid)===v);return i<0?null:{e:P.inv[i],idx:i};}
 function doRefine(key){const g=findGear(key);if(!g){refineArm=null;refreshPanel();return;}const e=g.e,next=(e.r||0)+1;if(next>refineCap())return;
   const mat=refineMat(e.id),fee=refineFee(next),chance=refineOdds(next);
