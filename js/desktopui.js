@@ -20,11 +20,19 @@ const DESK_CAM={close:[720,480],normal:[800,450],wide:[1000,680]};
 // phone's view, with heroes half the size) comes closer until it shows about a phone's worth of map (TAB_AREA);
 // phones are never zoomed
 const TAB_AREA=360000,TAB_MIN=450000;
-function tabZoom(){const w=window.innerWidth||0,h=window.innerHeight||0;if(window.__deskNoZoom||w*h<TAB_MIN)return 1;return Math.max(1,Math.min(3,Math.sqrt(w*h/TAB_AREA)));}
+// (v2.3.552) worked out from the screen's own size (less ~10% for the browser's bars), not the page's height: the address bar
+// sliding in and out while walking changed the page's height, so the zoom kept changing (the hero grew and shrank,
+// with a black flash from the resize). __tabArea: tests only.
+function tabArea(){if(window.__tabArea)return window.__tabArea;const s=window.screen||{},a=(s.width||0)*(s.height||0)*.9,w=window.innerWidth||0,h=window.innerHeight||0;
+  return a>0&&w*h>a*.6&&w*h<=a/.8?a:w*h;} // split screen (the page well under the screen), or a screen size that cannot be right: the page's own
+function tabZoom(){const a=tabArea();if(window.__deskNoZoom||a<TAB_MIN)return 1;return Math.max(1,Math.min(3,Math.sqrt(a/TAB_AREA)));}
 function deskZoom(){if(!deskOn())return tabZoom();if(window.__deskNoZoom)return 1; // __deskNoZoom: only the automated tests set it
   const t=DESK_CAM[SETS.camera||'normal']||DESK_CAM.normal;
   return Math.max(1,Math.min(3,Math.max((window.innerWidth||1280)/t[0],(window.innerHeight||800)/t[1])));}
 function deskApplyZoom(){const z=+deskZoom().toFixed(3);if(Math.abs((window.VZOOM||1)-z)<.005)return;window.VZOOM=z;DESK.z=z;
+  // (v2.3.552) the canvas is resized at the start of the next drawing (render.js beforeDraw): no wiped frame on screen
+  if(typeof beforeDraw==='function')beforeDraw(deskZoomNow);else deskZoomNow();}
+function deskZoomNow(){
   try{resize();if(typeof bsApply==='function')bsApply();if(typeof LABELS!=='undefined')LABELS.clear();if(typeof CV_RECT!=='undefined')CV_RECT.r=null;}catch(e){}}
 addEventListener('resize',()=>setTimeout(deskApplyZoom,0));
 deskApplyZoom();setTimeout(deskApplyZoom,300);
