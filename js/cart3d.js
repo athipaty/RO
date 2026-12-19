@@ -83,7 +83,7 @@ function drawCart3d(p){const key=p===P?'me':(p.name||'?'),s=c3State(key,p),c=ctx
       ring(rim);c.strokeStyle=OL;c.lineWidth=4.6;c.stroke();c.strokeStyle=facing?'#4a4a52':'#2a2a30';c.lineWidth=2.6;c.stroke();
       ring(inn);c.strokeStyle=facing?'#8a5a2c':'#4a2c12';c.lineWidth=2;c.stroke();
       // spokes
-      c.strokeStyle=facing?'#a8743c':'#5a3818';c.lineWidth=1.5;for(let k=0;k<6;k++){const t=s.rot*(b>0?1:1)+k*Math.PI/3,e=pt(ax+Math.cos(t)*R*.78,wb,az+Math.sin(t)*R*.78),h=pt(ax,wb,az);c.beginPath();c.moveTo(h.x,h.y);c.lineTo(e.x,e.y);c.stroke();}
+      c.strokeStyle=facing?'#a8743c':'#5a3818';c.lineWidth=1.5;for(let k=0;k<6;k++){const t=-s.rot+k*Math.PI/3,e=pt(ax+Math.cos(t)*R*.78,wb,az+Math.sin(t)*R*.78),h=pt(ax,wb,az);c.beginPath();c.moveTo(h.x,h.y);c.lineTo(e.x,e.y);c.stroke();}
       const h=pt(ax,wb,az);c.fillStyle=facing?'#5a5a64':'#2a2a30';c.strokeStyle=OL;c.lineWidth=1;c.beginPath();c.arc(h.x,h.y,2.2,0,7);c.fill();c.stroke();
       if(facing){c.fillStyle='rgba(255,255,255,.35)';c.beginPath();c.arc(h.x-.6,h.y-.6,.8,0,7);c.fill();}});}
   // the axle under the box
