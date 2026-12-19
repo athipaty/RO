@@ -11,7 +11,7 @@
 if(typeof PANELS==='undefined'||!PANELS.cart)return;
 const th=()=>typeof LANG!=='undefined'&&LANG==='th';
 const T=(en,tt)=>th()?tt:en;
-const CART_AUTO_AT=.89;
+const CART_AUTO_AT=.5; // (v2.3.526, user request) loot rides in the cart once your bag is half full
 const cartAutoOn=()=>hasCart()&&P.cartAuto!==false;
 window.CART_Q='';
 let CART_SORT=(()=>{try{return localStorage.getItem('embervale.cartSort')||'none';}catch(e){return 'none';}})();
@@ -34,10 +34,10 @@ let CP_MSG=0;
     if(!before.has(e)){if(cartPut(e)){P.inv.splice(P.inv.indexOf(e),1);moved++;}}
     else if(cnt.has(e)&&e.n>cnt.get(e)){const k=e.n-cnt.get(e);if(cartPut({id:e.id,n:k})){e.n-=k;if(e.n<=0)P.inv.splice(P.inv.indexOf(e),1);moved++;}}}
   if(moved){if(typeof floatT==='function')floatT(P.x,P.y-56,T('→ Cart','→ รถเข็น'),'#e0b878',12);
-    if(now>CP_MSG){CP_MSG=now+20;addLog(T('Your bag is heavy, so loot now rides in your cart. (Cart window: Auto-loot)','กระเป๋าหนักแล้ว ของที่เก็บได้จะไปอยู่ในรถเข็นแทน (ปิดได้ในหน้ารถเข็น: เก็บเข้ารถอัตโนมัติ)'),'l-sys');}
+    if(now>CP_MSG){CP_MSG=now+20;addLog(T('Your bag is half full, so loot now rides in your cart. (Cart window: Auto-loot)','กระเป๋าหนักเกินครึ่งแล้ว ของที่เก็บได้จะไปอยู่ในรถเข็นแทน (ปิดได้ในหน้ารถเข็น: เก็บเข้ารถอัตโนมัติ)'),'l-sys');}
     if(typeof rebuildHotbar==='function')rebuildHotbar();if(typeof panelKind!=='undefined'&&panelKind==='cart')refreshPanel();if(typeof save==='function')save();}
   return r;};}
-PANEL_ACTS.cartauto=()=>{P.cartAuto=P.cartAuto===false;sfx('click');addLog(P.cartAuto?T('Auto-loot into the cart is on: when your bag is heavy, loot rides in the cart.','เปิดเก็บเข้ารถอัตโนมัติ: เมื่อกระเป๋าหนัก ของจะไปอยู่ในรถเข็น'):T('Auto-loot into the cart is off.','ปิดเก็บเข้ารถอัตโนมัติแล้ว'),'l-sys');refreshPanel();if(typeof save==='function')save();};
+PANEL_ACTS.cartauto=()=>{P.cartAuto=P.cartAuto===false;sfx('click');addLog(P.cartAuto?T('Auto-loot into the cart is on: once your bag is half full, loot rides in the cart.','เปิดเก็บเข้ารถอัตโนมัติ: เมื่อกระเป๋าหนักเกินครึ่ง ของจะไปอยู่ในรถเข็น'):T('Auto-loot into the cart is off.','ปิดเก็บเข้ารถอัตโนมัติแล้ว'),'l-sys');refreshPanel();if(typeof save==='function')save();};
 
 /* ---- 3. lock, search, sort ---- */
 PANEL_ACTS.cartlock=i=>{const e=hasCart()&&P.cart[+i];if(!e)return;if(e.lk)delete e.lk;else e.lk=1;sfx('click');refreshPanel();if(typeof save==='function')save();};
