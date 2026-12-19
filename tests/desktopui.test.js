@@ -27,7 +27,13 @@ module.exports = async t => {
     // a phone never zooms
     const phone = await g.ev(() => { document.body.classList.add('touchui'); deskApplyZoom(); const r = { zoom: window.VZOOM, vw: VW, cw: cv.clientWidth };
       document.body.classList.remove('touchui'); deskApplyZoom(); return r; });
-    t.ok(phone.zoom === 1 && phone.vw === phone.cw, 'a phone keeps its own camera ' + JSON.stringify(phone));
+    // (user request: desktop and phone feel the same) a touch screen this big is a tablet: it comes closer, to about a phone's view
+    t.ok(phone.zoom > 1.5 && phone.vw * (phone.vw * 864 / 1536) < 400000, 'a tablet-sized touch screen comes closer, to about a phone view ' + JSON.stringify(phone));
+    await g.page.setViewport({ width: 844, height: 390 }); await wait(400);
+    const small = await g.ev(() => { document.body.classList.add('touchui'); deskApplyZoom(); const r = { zoom: window.VZOOM, vw: VW, cw: cv.clientWidth };
+      document.body.classList.remove('touchui'); deskApplyZoom(); return r; });
+    t.ok(small.zoom === 1 && small.vw === small.cw, 'a phone keeps its own camera ' + JSON.stringify(small));
+    await g.page.setViewport({ width: 1536, height: 864 }); await wait(400);
     // at most 60 a second on a computer; idling at 30 only on battery; the setting turns the cap off
     const fr = await g.ev(() => { delete window.__pwrForce; const on = pwrOn(), plug = (PWR.onBatt = false, pwrIdleOk()), batt = (PWR.onBatt = true, pwrIdleOk()); PWR.onBatt = false;
       SETS.fps60 = false; const off = pwrOn(); delete SETS.fps60; return { on, plug, batt, off }; });

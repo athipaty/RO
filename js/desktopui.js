@@ -13,8 +13,15 @@ const deskOn=()=>!document.body.classList.contains('touchui');
 // how much of the world the camera shows at most, in world pixels [wide, high]. (v2.3.402, user request: a wide
 // computer screen showed far more of the map than a phone, which is an unfair head start; now the width is held too,
 // so a 1920x1080 or ultrawide window comes closer instead of seeing further. Wide is no longer unlimited.)
-const DESK_CAM={close:[720,480],normal:[860,580],wide:[1000,680]};
-function deskZoom(){if(!deskOn()||window.__deskNoZoom)return 1; // __deskNoZoom: only the automated tests set it
+// (user request: desktop and phone should feel the same) Normal shows about 800x450, close to a phone in landscape
+// (about 800-915 x 360-412); it was 860x580, which on a 16:9 screen showed about 25% more of the map than a phone
+const DESK_CAM={close:[720,480],normal:[800,450],wide:[1000,680]};
+// (same request) tablets: a touch screen bigger than a phone (an iPad in landscape showed 1180x820, three times a
+// phone's view, with heroes half the size) comes closer until it shows about a phone's worth of map (TAB_AREA);
+// phones are never zoomed
+const TAB_AREA=360000,TAB_MIN=450000;
+function tabZoom(){const w=window.innerWidth||0,h=window.innerHeight||0;if(window.__deskNoZoom||w*h<TAB_MIN)return 1;return Math.max(1,Math.min(3,Math.sqrt(w*h/TAB_AREA)));}
+function deskZoom(){if(!deskOn())return tabZoom();if(window.__deskNoZoom)return 1; // __deskNoZoom: only the automated tests set it
   const t=DESK_CAM[SETS.camera||'normal']||DESK_CAM.normal;
   return Math.max(1,Math.min(3,Math.max((window.innerWidth||1280)/t[0],(window.innerHeight||800)/t[1])));}
 function deskApplyZoom(){const z=+deskZoom().toFixed(3);if(Math.abs((window.VZOOM||1)-z)<.005)return;window.VZOOM=z;DESK.z=z;
