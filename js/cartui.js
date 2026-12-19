@@ -1,0 +1,73 @@
+"use strict";
+/* ================= the cart window like the Items and Storage windows (v2.3.526, user request) =================
+   "remove the sorting buttons, make it look like the items, and remove the weight of each one":
+   - folder tabs Your bag / In the cart over one framed board, the kinds (All, Use, Equip, Sigils, Etc) down its left side;
+   - items are tiles (picture, how many, +refine, name), no per-item weight or description lines;
+   - tap a tile to move it (a stack asks how many, with the item's card), Put all in / Take all out on the bar;
+   - in the cart, the 🔒 Lock button turns on lock mode: taps lock or unlock a stack instead of taking it;
+   - the auto-loot switch and the search box stay; the sort buttons are gone (locked stacks come first). */
+(function(){
+const T=(en,th)=>typeof LANG!=='undefined'&&LANG==='th'?th:en;
+const CU={side:'bag',lock:false};
+const cuShow=e=>{const q=(typeof CART_Q==='string'?CART_Q:'').trim().toLowerCase();return (CART_TAB==='all'||itemCat(e.id)===CART_TAB)&&(!q||itemName(e).toLowerCase().includes(q));};
+window.cartToolsHtml=function(){const on=P.cartAuto!==false;
+  return `<div class="carttools">`+
+    `<button class="btn small cartauto${on?' on':''}" data-act="cartauto" aria-pressed="${on}"><i class="cadot"></i>${T('Auto-loot into cart','เก็บเข้ารถอัตโนมัติ')}</button>`+
+    `<input id="cartQ" class="cartq" type="search" placeholder="${T('Search items','ค้นหาไอเทม')}" value="${esc(typeof CART_Q==='string'?CART_Q:'')}" autocomplete="off" enterkeyhint="search"></div>`;};
+PANELS.cart=()=>{if(!hasCart())return `<h2>Pushcart</h2><p class="say">${T("You don't have a pushcart yet. Brannoc the Smith in Hearthvale builds one from monster materials: open his Cart tab.",'คุณยังไม่มีรถเข็น ช่างตีเหล็กแบรนน็อคในฮาร์ธเวลสร้างให้ได้จากวัตถุดิบมอนสเตอร์ ดูที่แท็บรถเข็น')}</p>`;
+  if(typeof cartSync==='function')cartSync();
+  const side=CU.side==='cart'?'cart':'bag',arr=side==='bag'?P.inv:P.cart;
+  let h=`<h2>🛒 Pushcart</h2>`;
+  h+=`<div class="tabs stabs"><button class="btn small ${side==='bag'?'on':''}" data-act="cuside" data-arg="bag">${T('Your bag','กระเป๋าของคุณ')} <span class="muted">${P.inv.length}</span></button><button class="btn small ${side==='cart'?'on':''}" data-act="cuside" data-arg="cart">${T('In the cart','ในรถเข็น')} <span class="muted">${P.cart.length}</span></button>`+
+    `<span class="shopstat"><span class="gold stocap">${T('Cart','รถ')} ${P.cart.length}/${CART_MAX}</span><span class="cuwt">${fmt(cartWeight())}/${fmt(CART_WEIGHT)}</span></span></div>`;
+  h+=cartToolsHtml();
+  const both=[...P.inv,...P.cart],cnt={all:both.length,use:0,equip:0,sigil:0,etc:0};for(const e of both){const c=itemCat(e.id);if(c in cnt)cnt[c]++;}
+  if(!(CART_TAB in cnt))CART_TAB='all';
+  const sideH=[['all',T('All','ทั้งหมด')],['use',T('Use','ใช้')],['equip',T('Equip','สวมใส่')],['sigil',T('Sigils','ซิกิล')],['etc',T('Etc','อื่นๆ')]].map(([k,l])=>`<button class="btn small ${CART_TAB===k?'on':''}" role="tab" aria-selected="${CART_TAB===k}" data-act="carttab" data-arg="${k}">${l} <span class="muted">${cnt[k]}</span></button>`).join('');
+  h+=`<div class="sboard cuboard"><div class="tabs itabs sside" role="tablist" aria-orientation="vertical">${sideH}</div><div class="sgrid">`;
+  const list=arr.map((e,i)=>[e,i]).filter(([e])=>cuShow(e));
+  if(side==='cart')list.sort((a,b)=>(b[0].lk?1:0)-(a[0].lk?1:0));
+  if(list.length){const n=list.reduce((a,[e])=>a+(e.n||1),0),lockBtn=side==='cart'?`<button class="btn small culock${CU.lock?' on':''}" data-act="culock" aria-pressed="${CU.lock}">🔒 ${T('Lock','ล็อก')}</button>`:'';
+    const tip=side==='bag'?T('tap one to put it in the cart','แตะเพื่อใส่รถเข็น'):CU.lock?T('tap one to lock or unlock it','แตะเพื่อล็อก/ปลดล็อก'):T('tap one to take it out','แตะเพื่อเอาออก');
+    h+=`<div class="row sellbar stobar"><div class="grow"><span class="gold">${fmt(n)}</span><small>${T('items','ชิ้น')} · ${tip}</small></div>${lockBtn}<button class="btn small" data-act="${side==='bag'?'cartinall':'cartoutall'}">${side==='bag'?T('Put all in','ใส่ทั้งหมด'):T('Take all out','เอาออกทั้งหมด')}</button></div>`;}
+  else h+=`<p class="muted">${!arr.length?(side==='bag'?T('Your bag is empty.','กระเป๋าว่าง'):T('Nothing in the cart yet. Loot, potions and spare gear can ride here.','ยังไม่มีของในรถ ของดรอป ยา และอุปกรณ์สำรองใส่ไว้ที่นี่ได้')):T('Nothing of this kind here.','ไม่มีของประเภทนี้')}</p>`;
+  const tile=([e,i])=>`<button class="stile bag cartrow${e.lk&&side==='cart'?' culk':''}${CU.lock&&side==='cart'?' cuarm':''}" data-nm="${esc(itemName(e).toLowerCase())}" data-act="cupick" data-arg="${side}:${i}" title="${esc(itemName(e))}" aria-label="${esc(itemName(e))}${e.n>1?' ×'+e.n:''}${e.lk?' 🔒':''}">${icon(ITEMS[e.id])}${e.n!==undefined&&e.n>1?`<b class="cnt">${fmt(e.n)}</b>`:''}${e.r?`<b class="rf">+${e.r}</b>`:''}${e.lk&&side==='cart'?'<b class="culki">🔒</b>':''}<span class="tn" style="color:${paperCol(e.id)}">${esc(tileName(e))}</span></button>`;
+  if(list.length)h+=`<div class="stogrid">`+((CART_TAB==='equip'||CART_TAB==='sigil')&&typeof cartGroups==='function'?cartGroups(list,tile,CART_TAB):`<div class="glist">${list.map(tile).join('')}</div>`)+`</div>`;
+  h+=`</div></div>`;return h;};
+// cartGroups gives tiles under headings; wrap each group's tiles in a grid
+{const _cg=cartGroups;cartGroups=function(list,rowFn,tab){const out=_cg(list,rowFn,tab);if(panelKind!=='cart')return out;
+  return out.replace(/(<\/h4>)([\s\S]*?)(?=<h4|$)/g,(m,a,b)=>a+`<div class="glist">${b}</div>`);};}
+PANEL_ACTS.cuside=k=>{CU.side=k==='cart'?'cart':'bag';CU.lock=false;sfx('click');refreshPanel();};
+PANEL_ACTS.culock=()=>{CU.lock=!CU.lock;sfx('click');refreshPanel();};
+PANEL_ACTS.carttab=k=>{CART_TAB=k;try{localStorage.setItem('embervale.cartTab',k);}catch(e){}sfx('click');refreshPanel();};
+// move n of a stack (or the whole piece)
+function cuIn(e,n){const i=P.inv.indexOf(e);if(i<0)return;if(e.n===undefined||n>=e.n){PANEL_ACTS.cartin(i);return;}
+  if(!cartPut({...e,n}))return;e.n-=n;sfx('click');if(typeof rebuildHotbar==='function')rebuildHotbar();refreshPanel();save();}
+function cuOut(e,n){const i=P.cart.indexOf(e);if(i<0)return;if(e.n===undefined||n>=e.n){PANEL_ACTS.cartout(i);return;}
+  if(carryWeight()+itemWeight(e.id)*n>maxWeight()){addLog(`Too heavy to carry ${itemName(e)}.`,'l-bad');return;}
+  e.n-=n;const bag=invFind(e.id);if(bag)bag.n+=n;else P.inv.push({...e,n});sfx('click');if(typeof rebuildHotbar==='function')rebuildHotbar();refreshPanel();save();}
+PANEL_ACTS.cupick=arg=>{const [side,k]=String(arg).split(':'),e=side==='cart'?P.cart[+k]:P.inv[+k];if(!e||!hasCart())return;
+  if(side==='cart'&&CU.lock){PANEL_ACTS.cartlock(+k);return;}
+  const go=n=>side==='cart'?cuOut(e,n):cuIn(e,n);
+  const card={desc:(typeof itemDesc==='function'?itemDesc(e,e.s&&e.s.length):'')+(typeof sigStripHtml==='function'?sigStripHtml(e):'')};
+  if(e.n!==undefined&&e.n>1&&typeof qtyAsk==='function'){let max=e.n;if(side==='cart'){const w=itemWeight(e.id)||0;if(w>0)max=Math.min(e.n,Math.max(1,Math.floor((maxWeight()-carryWeight())/w)));}
+    qtyAsk({id:e.id,max,def:max,verb:side==='cart'?T('Take','เอาออก'):T('Put in','ใส่'),name:itemName(e),card},go);}
+  else go(1);};
+// Put all in / Take all out follow the chosen kind (All too) and the search
+PANEL_ACTS.cartinall=()=>{if(!hasCart())return;let moved=0;for(const e of P.inv.filter(cuShow)){if(!cartPut(e))break;P.inv.splice(P.inv.indexOf(e),1);moved++;}
+  if(moved){sfx('click');addLog(`Put ${moved} item${moved>1?'s':''} in your cart.`,'l-sys');if(typeof rebuildHotbar==='function')rebuildHotbar();save();}refreshPanel();};
+PANEL_ACTS.cartoutall=()=>{if(!hasCart())return;let moved=0;for(const e of P.cart.filter(e=>cuShow(e)&&!e.lk)){
+    if(carryWeight()+itemWeight(e.id)*(e.n||1)>maxWeight()){addLog(`Too heavy to carry ${itemName(e)}.`,'l-bad');break;}
+    P.cart.splice(P.cart.indexOf(e),1);const bag=e.n!==undefined?invFind(e.id):null;if(bag)bag.n+=e.n;else P.inv.push(e);moved++;}
+  if(moved){sfx('click');addLog(`Took ${moved} item${moved>1?'s':''} out of your cart.`,'l-sys');if(typeof rebuildHotbar==='function')rebuildHotbar();save();}refreshPanel();};
+// the same wood-and-parchment look as Storage
+{const _rp=refreshPanel;refreshPanel=function(){const r=_rp.apply(this,arguments);try{const on=panelKind==='cart'&&hasCart();panel.classList.toggle('cartwood',on);if(on)panel.classList.add('shopwood','stowood');}catch(e){}return r;};}
+const st=document.createElement('style');st.textContent=`
+#panel.cartwood .carttools{margin:4px 0 6px}
+#panel.cartwood .cuwt{font-size:12px;opacity:.85;margin-left:6px}
+#panel.cartwood .stile.culk{box-shadow:inset 0 1px 0 #fffaf0,0 0 0 2.5px #c89030,0 2px 0 #2a1708}
+#panel.cartwood .stile .culki{position:absolute;top:2px;right:3px;font-size:12px;font-style:normal;filter:drop-shadow(0 0 1px #fff)}
+#panel.cartwood .stile.cuarm{outline:2px dashed rgba(200,140,40,.7);outline-offset:-3px}
+#panel.cartwood .culock.on{background:linear-gradient(#ffe48a,#f0b030)!important;color:#3a1e04!important}
+#panel.cartwood .stobar .btn+.btn{margin-left:4px}`;document.head.appendChild(st);
+})();
