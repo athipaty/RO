@@ -44,6 +44,7 @@ PANELS.cart=()=>{if(!hasCart())return `<h2>Pushcart</h2><p class="say">${T("You 
 PANEL_ACTS.cartshow=()=>{P.cartHide=!P.cartHide;sfx('click');addLog(P.cartHide?T('Your cart is hidden. It still carries your things.','ซ่อนรถเข็นแล้ว ของยังอยู่ในรถ'):T('Your cart rolls behind you again.','รถเข็นกลับมาตามหลังแล้ว'),'l-sys');refreshPanel();if(typeof save==='function')save();};
 if(typeof cartPresence==='function'){const _cpr=cartPresence;cartPresence=function(){return !(P&&P.cartHide)&&_cpr.apply(this,arguments);};}
 if(typeof SAVE_EXTRA!=='undefined'&&!SAVE_EXTRA.includes('cartHide'))SAVE_EXTRA.push('cartHide');
+PANEL_ACTS.cuitems=()=>{sfx('click');openPanel('items');};
 PANEL_ACTS.cuside=k=>{CU.side=k==='cart'?'cart':'bag';CU.lock=false;sfx('click');refreshPanel();};
 PANEL_ACTS.culock=()=>{CU.lock=!CU.lock;sfx('click');refreshPanel();};
 PANEL_ACTS.carttab=k=>{CART_TAB=k;try{localStorage.setItem('embervale.cartTab',k);}catch(e){}sfx('click');refreshPanel();};
@@ -85,7 +86,9 @@ PANEL_ACTS.cartinall=()=>{if(!hasCart())return;const l=P.inv.filter(cuShow);cuAs
 PANEL_ACTS.cartoutall=()=>{if(!hasCart())return;const l=P.cart.filter(e=>cuShow(e)&&!e.lk);cuAsk(l,T(`Take ${l.length} kind${l.length===1?'':'s'} out of the cart?`,`เอาของ ${l.length} อย่างออกจากรถเข็น?`),T('Take all out','เอาออกทั้งหมด'),P.cart.some(e=>e.lk)?T('Locked (🔒) stacks stay in the cart.','ของที่ล็อก (🔒) อยู่ในรถต่อ'):'',cuOutAll);};
 window.cuInAll=cuInAll;window.cuOutAll=cuOutAll;
 // the same wood-and-parchment look as Storage
-{const _rp=refreshPanel;refreshPanel=function(){const r=_rp.apply(this,arguments);try{const on=panelKind==='cart'&&hasCart();panel.classList.toggle('cartwood',on);if(on)panel.classList.add('shopwood','stowood');}catch(e){}return r;};}
+{const _rp=refreshPanel;refreshPanel=function(){const r=_rp.apply(this,arguments);try{const on=panelKind==='cart'&&hasCart();panel.classList.toggle('cartwood',on);if(on)panel.classList.add('shopwood','stowood');
+    // (user request) a way back to the Items window, beside the title
+    if(on&&!panel.querySelector('.cuback')){const h2=panel.querySelector('h2');if(h2){h2.innerHTML=h2.innerHTML.replace('🛒 ','');h2.classList.add('cuh2');}if(h2)h2.insertAdjacentHTML('afterbegin',`<button class="cuback" data-act="cuitems" aria-label="${T('Back to Items','กลับไปหน้าไอเทม')}"><span>‹</span>🎒</button>`);}}catch(e){}return r;};}
 const st=document.createElement('style');st.textContent=`
 #panel.cartwood .carttools{display:flex;flex-direction:column;align-items:stretch;gap:8px;margin:12px 0 10px}
 #panel.cartwood .cartsws{display:flex;gap:8px;flex-wrap:wrap}
@@ -102,6 +105,9 @@ const st=document.createElement('style');st.textContent=`
 #panel.cartwood .stile.cuarm{outline:2px dashed rgba(200,140,40,.7);outline-offset:-3px}
 #panel.cartwood .culock.on{background:linear-gradient(#ffe48a,#f0b030)!important;color:#3a1e04!important}
 #panel.cartwood .stobar .btn+.btn{margin-left:4px}
+#panel.cartwood h2.cuh2{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-right:64px}
+#panel.cartwood h2 .cuback{display:inline-flex;align-items:center;gap:2px;vertical-align:middle;height:36px;padding:0 10px 0 6px;margin-right:8px;border-radius:18px;border:1.5px solid rgba(200,160,96,.55);background:rgba(20,12,6,.38);color:#f0dcb0;font:700 18px var(--ui);cursor:pointer}
+#panel.cartwood h2 .cuback span{font-size:24px;line-height:1;margin-top:-3px}
 #qtyPick .cuuse{background:linear-gradient(#e8f6d8,#b8dca0)!important;border-color:#4a7a3a!important;color:#1e3a14!important}
 #panel.cartwood .cubar{padding:0 0 6px!important;min-height:0;gap:6px;background:none!important;border:0!important;box-shadow:none!important}#panel.cartwood .cubar .grow{display:none}#panel.cartwood .cubar .btn{flex:1 1 0}`;document.head.appendChild(st);
 })();

@@ -63,6 +63,8 @@ module.exports = async t => {
       b2.click(); CG.t = 0; CG.block = 0; const worn = P.eq.weapon && P.eq.weapon.uid === 6301 && !P.cart.some(e => e.uid === 6301);
       P.cart = []; closePanel(); return { lbl, used, lbl2, worn }; });
     t.ok(use.used && use.worn && use.lbl && use.lbl2, 'an item card in the cart window has Use / Equip: potions are used and gear is worn straight from the cart ' + JSON.stringify(use));
+    const bk = await g.ev(() => { openPanel('cart'); const b = panel.querySelector('h2 .cuback'); if (!b) return false; b.click(); const ok = panelKind === 'items'; closePanel(); return ok; });
+    t.ok(bk, 'the cart window has a back button beside its title that opens the Items window');
     const grp = await g.ev(() => { const pick = (ty, k) => Object.keys(ITEMS).find(id => ITEMS[id].type === ty && (!k || ITEMS[id].kind === k));
       P.cart = [{ id: pick('weapon'), uid: 5001, s: [] }, { id: pick('armor'), uid: 5002, s: [] }, { id: pick('sigil', 'weapon'), n: 1 }, { id: pick('sigil', 'armor'), n: 2 }]; openPanel('cart'); PANEL_ACTS.cuside('cart');
       const heads = () => [...panel.querySelectorAll('h4.cartgk')].map(x => x.textContent.replace(/\s*\d+$/, '').trim()), grid = () => panel.querySelectorAll('h4.cartgk + .glist .stile').length;
