@@ -124,3 +124,7 @@ if(typeof TH_PAT!=='undefined')TH_PAT.unshift([/^Brannoc builds your .*$/,'à¸Šà¹
 #panel .ccbuy .gold.low{color:#e07060}#panel .ccgo{min-width:130px}
 #panel .ccdone{text-align:center;padding:10px;opacity:.9}
 #panel .cctier{color:#f0c060;font-size:.8em;letter-spacing:1px}`;document.head.appendChild(st);})();
+// (user request: "I don't see another player's cart") drawOther builds a fresh hero for drawPlayer and left out the cart:
+// pass their cart (ct) and its tier (ctt) through, the same way js/rebirth.js passes rb
+if(typeof drawOther==='function'){const _doCT=drawOther;drawOther=function(o){if(!o||!o.ct)return _doCT.apply(this,arguments);
+  const p=drawPlayer;drawPlayer=function(q,w){if(q&&q!==P){q.ct=1;q.ctt=o.ctt;}return p.apply(this,arguments);};try{return _doCT.apply(this,arguments);}finally{drawPlayer=p;}};}
