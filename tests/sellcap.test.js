@@ -19,6 +19,16 @@ module.exports = async t => {
       P.soldDay.d = '2000-1-1'; out.reset = sellRate('pelt') === 1;
       out.saved = snapshot().p.soldDay !== undefined;
       closePanel(); return out; });
+    const c = await A.ev(() => { const out = {}; P.cart = [{ id: 'tuft', n: 20 }, { id: 'pelt', n: 5, lk: 1 }]; P.cartTier = 2; P.gold = 0; P.soldDay = null;
+      openPanel('shop'); panel.querySelector('[data-act="tab"][data-arg="sell"]').click(); out.sw = !!panel.querySelector('[data-act="shopsrc"][data-arg="cart"]');
+      PANEL_ACTS.shopsrc('cart'); shopCat = 'etc'; refreshPanel(); out.tiles = panel.querySelectorAll('[data-act="sellc"]').length === 2 && !!panel.querySelector('.stile.sell.culk[disabled]');
+      CG.t = 0; CG.block = 0; panel.querySelector('[data-act="sellc"]:not([disabled])').click(); const q = document.querySelector('#qtyPick:not([hidden])'); out.card = !!q && /🛒/.test(q.textContent);
+      const inp = q.querySelector('input[type=number]'); inp.value = 8; inp.dispatchEvent(new Event('input', { bubbles: true })); q.querySelector('[data-q="ok"]').click();
+      out.sold = P.cart.find(e => e.id === 'tuft').n === 12 && P.gold === sellValue('tuft') * 8 && P.soldDay.c.tuft === 8;
+      PANEL_ACTS.cartsellall('etc'); const y = document.querySelector('#sellAsk [data-k="yes"]'); if (y) y.click();
+      out.all = !P.cart.some(e => e.id === 'tuft') && P.cart.some(e => e.id === 'pelt' && e.lk);
+      PANEL_ACTS.shopsrc('bag'); out.back = !panel.querySelector('[data-act="sellc"]'); P.cart = []; closePanel(); return out; });
+    for (const [k, v] of Object.entries(c)) t.ok(v === true, 'sell from the cart in the shop: ' + k);
     for (const [k, v] of Object.entries(r)) t.ok(v === true, k + (v === true ? '' : ' ' + v));
     t.ok(!A.page.errors.length, 'no script errors ' + A.page.errors.slice(0, 3).join(' | '));
   } finally { await A.close(); }

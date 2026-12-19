@@ -85,6 +85,20 @@ PANEL_ACTS.cartsellall=cat=>{const l=cartSellList(cat);if(!l.length)return;const
   sbConfirm({title:T(`Sell ${l.length} kind${l.length===1?'':'s'} from your cart?`,`ขายของจากรถเข็น ${l.length} อย่าง?`),lines,total:tot,gain:true,yes:T('Sell','ขาย'),
     note:T('Locked (🔒) stacks and valuable gear stay in the cart.','ของที่ล็อก (🔒) และอุปกรณ์มีค่าจะอยู่ในรถต่อ')},go);};
 if(typeof CG_LOSE!=='undefined'&&CG_LOSE.add)CG_LOSE.add('cartsellall');
+/* (v2.3.530, user request) the Sell tab can show the cart: a Bag / Cart switch on top; tap a cart tile to sell from the cart */
+let SHOP_SRC='bag';
+window.shopFromCart=()=>SHOP_SRC==='cart'&&hasCart()&&typeof panelKind!=='undefined'&&panelKind==='shop';
+window.shopSrcHtml=()=>hasCart()?`<div class="shopsrc" role="tablist"><button class="btn small${SHOP_SRC!=='cart'?' on':''}" data-act="shopsrc" data-arg="bag" role="tab" aria-selected="${SHOP_SRC!=='cart'}">🎒 ${T('Bag','กระเป๋า')} <span class="muted">${P.inv.length}</span></button><button class="btn small${SHOP_SRC==='cart'?' on':''}" data-act="shopsrc" data-arg="cart" role="tab" aria-selected="${SHOP_SRC==='cart'}">🛒 ${T('Cart','รถเข็น')} <span class="muted">${P.cart.length}</span></button></div>`:'';
+PANEL_ACTS.shopsrc=k=>{SHOP_SRC=k==='cart'?'cart':'bag';sfx('click');refreshPanel();};
+{const _cp=closePanel;closePanel=function(){SHOP_SRC='bag';return _cp.apply(this,arguments);};}
+PANEL_ACTS.sellc=i=>{const e=hasCart()&&P.cart[+i];if(!e||e.lk)return;const it=ITEMS[e.id],each=typeof sbEach==='function'?sbEach(e):sellValue(e.id),gear=it.type!=='use'&&it.type!=='etc'&&it.type!=='card';
+  const desc=(gear&&typeof itemDesc==='function'?itemDesc(e,true):(it.desc||''))+(typeof sellSigHtml==='function'?sellSigHtml(e):'');
+  const warn=typeof sbValuable==='function'&&sbValuable(e)?T('Valuable: once sold it is gone','ของมีค่า: ขายแล้วซื้อคืนไม่ได้'):(typeof sellRateNote==='function'?sellRateNote(e):'');
+  const max=e.n!==undefined?Math.max(1,e.n):1,price=n=>typeof sellFor==='function'?sellFor(e,n):each*n;
+  qtyAsk({id:e.id,name:'🛒 '+itemName(e),max,def:max,verb:T('Sell','ขาย'),unit:each,gain:true,priceFn:price,card:{kind:typeof qtyKind==='function'?qtyKind(it):'',desc,warn}},n=>{
+    const k=P.cart.indexOf(e);if(k<0)return;n=e.n!==undefined?Math.min(n,e.n):1;const got=price(n);if(typeof sellRecord==='function')sellRecord(e,n);P.gold+=got;sfx('coin');
+    if(e.n!==undefined){e.n-=n;if(e.n<=0)P.cart.splice(k,1);}else P.cart.splice(k,1);
+    addLog(T(`Sold ${n>1?n+' ':''}${itemName(e)} from your cart for ${fmt(got)} gold.`,`ขาย ${n>1?n+' ':''}${itemName(e)} จากรถเข็น ได้ ${fmt(got)} gold`),'l-loot');if(typeof qtyDone==='function')qtyDone();else refreshPanel();});};
 
 if(typeof TH!=='undefined')Object.assign(TH,{'Lock: keep it in the cart':'ล็อก: เก็บไว้ในรถเข็น','Locked: stays in the cart when you take all out or sell':'ล็อกแล้ว: อยู่ในรถเข็นต่อเมื่อเอาออกทั้งหมดหรือขาย'});
 const st=document.createElement('style');st.textContent=`
@@ -96,6 +110,8 @@ const st=document.createElement('style');st.textContent=`
 .carttools .cartsort{display:flex;gap:4px;flex-wrap:wrap}
 .carttools .cartnote{flex-basis:100%;font-size:12px;opacity:.75}
 .cartrow .cartlk{min-width:34px;opacity:.55}.cartrow .cartlk.on{opacity:1;background:#6a4a1a!important;border-color:#e0b060!important}
-.sellbar.cartsell{border-top:1px dashed rgba(200,160,96,.5)}`;
+.sellbar.cartsell{border-top:1px dashed rgba(200,160,96,.5)}
+#panel .shopsrc{display:flex;gap:6px;margin:0 0 8px}#panel .shopsrc .btn{flex:1 1 0}
+#panel .stile.sell.culk{opacity:.6}#panel .stile.sell .culki{position:absolute;top:2px;right:3px;font-size:12px;font-style:normal}`;
 document.head.appendChild(st);
 })();
