@@ -65,8 +65,8 @@ const SMT={tab:'refine',peek:null}; // (v2.3.465) the smith's tab and the piece 
 // (v2.3.483, user request) the Smith's four folder tabs, no icons so they fit: Refine, Ore & smelt, Forge, Map Sets; the gold and ore above them
 function smithTabs(stab){const th=typeof LANG!=='undefined'&&LANG==='th',oreN=id=>(invFind(id)||{}).n||0,
     oreChip=id=>`<span class="smore" title="${esc(ITEMS[id].name)}">${typeof itemIconURL==='function'?`<img src="${itemIconURL(id)}" alt="">`:''}×${fmt(oreN(id))}</span>`;
-  const tabs=[['refine',th?'ตีบวก':'Refine'],['ore',th?'แร่และหลอม':'Ore & smelt']];
-  if(typeof FORGES!=='undefined')tabs.push(['forge',th?'ตีเหล็ก':'Forge']);if(typeof RC_SETS!=='undefined')tabs.push(['region',th?'ชุดแผนที่':'Map Sets']);
+  const tabs=[['refine',th?'ตีบวก':'Refine'],['ore',th?'แร่':'Ore']];
+  if(typeof FORGES!=='undefined')tabs.push(['forge',th?'ตีเหล็ก':'Forge']);if(typeof RC_SETS!=='undefined')tabs.push(['region',th?'ชุดแผนที่':'Map Sets']);if(typeof cartCraftHtml==='function')tabs.push(['cart',th?'รถเข็น':'Cart']);
   return `<div class="smpurse"><span class="gold">${fmt(P.gold)} gold</span><span class="smores">${oreChip('emberore')}${oreChip('glintstone')}</span></div>`+
     `<div class="tabs stabs smtabs smtabs4" role="tablist">`+tabs.map(([k,l])=>`<button class="btn small ${stab===k?'on':''}" role="tab" aria-selected="${stab===k}" data-act="smtab" data-arg="${k}">${l}</button>`).join('')+`</div>`;}
 const itemCat=id=>{const t=ITEMS[id].type;return t==='use'?'use':t==='sigil'?'sigil':t==='etc'?'etc':'equip';};
@@ -212,10 +212,10 @@ function refreshPanel(){
     /* (v2.3.482, user request: fit and nice like the General Store) folder tabs over one framed board; the gold and your ore
        on the pill; Refine shows your worn gear as tiles (the next level and its odds on the band) with the picked piece's
        card under them: the odds bar, what it needs and a big Refine button */
-    const smTh=typeof LANG!=='undefined'&&LANG==='th',stab=['ore','forge','region'].includes(SMT.tab)?SMT.tab:'refine';
+    const smTh=typeof LANG!=='undefined'&&LANG==='th',stab=['ore','forge','region','cart'].includes(SMT.tab)?SMT.tab:'refine';
     h+=smithTabs(stab);
     /* (v2.3.483, user request) Forge and Map Sets are tabs of the Smith too (their boards come from js/craft.js and js/regioncraft.js) */
-    if((stab==='forge'||(stab==='region'&&typeof RC_SETS!=='undefined'))&&PANELS.craft){CRAFT.tab=stab;h+=PANELS.craft();}else{
+    if(stab==='cart'&&typeof cartCraftHtml==='function'){h+=cartCraftHtml();}else if((stab==='forge'||(stab==='region'&&typeof RC_SETS!=='undefined'))&&PANELS.craft){CRAFT.tab=stab;h+=PANELS.craft();}else{
     h+=`<div class="sboard smboard">`;
     if(stab==='ore'){
     // (v1.65.0) a small daily stock of ore per hero (js/orestock.js): drops, ore veins, smelting and trade are the real source
@@ -841,7 +841,7 @@ function tabWarn(){if(tabWarned||!running)return;tabWarned=true;
 if(TABS){TABS.onmessage=ev=>{const m=ev.data||{};if(m.k==='hello'&&running){TABS.postMessage({k:'here'});tabWarn();}else if(m.k==='here')tabWarn();};
   setInterval(()=>{if(running&&!tabWarned)TABS.postMessage({k:'hello'});},3000);}
 if(typeof TH_PAT!=='undefined')TH_PAT.unshift([/^With sigils?: (.+) · sold with it$/,'มีซิกิล: $1 · ขายไปพร้อมกัน'],[/^With sigils?:$/,'มีซิกิล:'],[/^· sold with it$/,'· ขายไปพร้อมกัน']);
-PANEL_ACTS.smtab=k=>{SMT.tab=['ore','forge','region'].includes(k)?k:'refine';sfx('click');refreshPanel();try{panel.scrollTop=0;}catch(e){}};
+PANEL_ACTS.smtab=k=>{SMT.tab=['ore','forge','region','cart'].includes(k)?k:'refine';sfx('click');refreshPanel();try{panel.scrollTop=0;}catch(e){}};
 PANEL_ACTS.smpeek=k=>{SMT.peek=k;refineArm=null;sfx('click');refreshPanel();};
 {const st=document.createElement('style');st.textContent=`
 #panel .smtabs{display:flex;align-items:center;gap:6px;flex-wrap:wrap}#panel .smtabs .mkgold{margin-left:auto}
@@ -852,7 +852,7 @@ PANEL_ACTS.smpeek=k=>{SMT.peek=k;refineArm=null;sfx('click');refreshPanel();};
 #panel .smdet .smgo{flex:none}
 #panel .mkgold{flex:none;display:inline-flex;align-items:center;gap:4px;padding:2px 9px;border-radius:12px;border:1px solid rgba(232,194,90,.55);background:rgba(232,194,90,.12);color:#ffd76a;font-weight:800;font-size:13px}
 #panel .mkgold .coin{display:inline-block;width:11px;height:11px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff0a0,#e8b030 60%,#a07010)}`;document.head.appendChild(st);}
-if(typeof TH!=='undefined')Object.assign(TH,{'Ore & smelt':'แร่และหลอม'});
+if(typeof TH!=='undefined')Object.assign(TH,{'Ore & smelt':'แร่และหลอม','Ore':'แร่'});
 {const _drS=doRefine;doRefine=function(key){if(key)SMT.peek=key;return _drS.apply(this,arguments);};}
 {const st=document.createElement('style');st.textContent=`
 #panel .stogrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(70px,1fr));gap:7px;margin:4px 0 10px}

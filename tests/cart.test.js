@@ -1,4 +1,4 @@
-// Pushcart: rent it from a storage keeper, a second load usable anywhere, drawn behind you and seen by others.
+// Pushcart: built at the Smith (js/cartcraft.js), a second load usable anywhere, drawn behind you and seen by others.
 const { player, wait, newRoom } = require('./helpers');
 const Q = 'window.__q=(s)=>{const e=panel.querySelector(s);if(!e)throw new Error("missing "+s+" in "+panelKind+": "+panel.textContent.slice(0,300));return e;}';
 
@@ -6,9 +6,18 @@ module.exports = async t => {
   const g = await player('Hauler', newRoom(), { server: 'http://127.0.0.1:9' });
   try {
     await wait(500); await g.page.evaluate(Q);
-    const rent = await g.ev(() => { P.gold = 5000; openPanel('storage'); const offer = !!panel.querySelector('[data-act="cartrent"]'); panel.querySelector('[data-act="cartrent"]').click();
-      const after = !!panel.querySelector('[data-act="opencart"]'); closePanel(); return { offer, after, gold: P.gold, cart: Array.isArray(P.cart) }; });
-    t.ok(rent.offer && rent.after && rent.cart && rent.gold === 2500, 'Wenna rents a pushcart for 2,500 gold, once');
+    const rent = await g.ev(() => { P.gold = 5000; openPanel('storage'); const noRent = !panel.querySelector('[data-act="cartrent"]') && /Build a pushcart/.test(panel.textContent); closePanel();
+      openPanel('smith'); PANEL_ACTS.smtab('cart'); const tab = !!panel.querySelector('.ccboard'), off = panel.querySelector('[data-act="cartbuild"]').disabled;
+      for (const [id, n] of Object.entries(ccNeed(1))) giveItem(id, n); refreshPanel(); panel.querySelector('[data-act="cartbuild"]').click();
+      const built = Array.isArray(P.cart) && P.cartTier === 1 && P.gold === 4200 && !invFind('shell') && CART_MAX === 60, next = /Sturdy/.test(panel.textContent); closePanel();
+      openPanel('storage'); const after = !!panel.querySelector('[data-act="opencart"]'); closePanel(); return { noRent, tab, off, built, next, after }; });
+    t.ok(rent.noRent && rent.tab && rent.off, 'Wenna no longer rents carts: the Smith has a Cart tab, Build is off until you have the parts ' + JSON.stringify(rent));
+    t.ok(rent.built && rent.next && rent.after, 'Building the Basic Cart uses the parts and 800 gold, and the next tier shows ' + JSON.stringify(rent));
+    const up = await g.ev(() => { P.gold = 20000; for (const t of [2, 3]) { for (const [id, n] of Object.entries(ccNeed(t))) giveItem(id, n); openPanel('smith'); PANEL_ACTS.smtab('cart'); PANEL_ACTS.cartbuild(); }
+      const r = { tier: P.cartTier, max: CART_MAX, w: CART_WEIGHT, gold: P.gold, done: !panel.querySelector('[data-act="cartbuild"]') }; closePanel();
+      const old = P.cartTier; delete P.cartTier; const legacy = cartTier(); P.cartTier = 2; cartSync(); return { ...r, legacy, snap: snapshot().p.cartTier }; });
+    t.ok(up.tier === 3 && up.max === 130 && up.w === 10000 && up.gold === 9000 && up.done, 'Two upgrades make the Grand Cart: 130 stacks and 10,000 weight ' + JSON.stringify(up));
+    t.ok(up.legacy === 2 && up.snap === 2, 'a cart rented before counts as a Sturdy Cart, and the tier is saved');
     const mv = await g.ev(() => { P.inv.push({ id: 'pelt', n: 40 }); const w0 = carryWeight(); openPanel('items'); const cbn = panel.querySelector('.cartbtn[data-act="opencart"]'), btn = !!cbn && cbn.parentElement === panel.querySelector('[data-act="vendsetup"]').parentElement;
       openPanel('cart'); PANEL_ACTS.carttab('use'); const tabs = panel.querySelectorAll('[data-act="carttab"]').length === 4 && !panel.querySelector('[data-act="cartin"][data-arg="' + P.inv.findIndex(e => e.id === 'pelt') + '"]');
       PANEL_ACTS.carttab(itemCat('pelt')); const i = P.inv.findIndex(e => e.id === 'pelt'); __q(`[data-act="cartin"][data-arg="${i}"]`).click(); { const q = document.querySelector('#qtyPick:not([hidden]) [data-q="ok"]'); if (q) q.click(); }

@@ -3,7 +3,7 @@
    Rent a pushcart once from Wenna the Keeper (Warehouse). It carries a second load of
    up to CART_MAX stacks and CART_WEIGHT weight that does not count against your bag, and you can use it anywhere
    (Items window → Cart, or /cart). It rolls along behind you, and other players see it (presence field ct). */
-const CART_PRICE=2500,CART_MAX=100,CART_WEIGHT=8000;
+const CART_PRICE=2500;let CART_MAX=100,CART_WEIGHT=8000; // (v2.3.525) the size comes from the cart's tier (js/cartcraft.js)
 const hasCart=()=>!!(P&&Array.isArray(P.cart));
 const cartWeight=()=>hasCart()?P.cart.reduce((a,e)=>a+itemWeight(e.id)*(e.n||1),0):0;
 function cartPresence(){return hasCart()&&!(typeof riding==='function'&&riding());}
@@ -12,7 +12,7 @@ function cartPut(e){if(!hasCart())return false;if(cartWeight()+itemWeight(e.id)*
   const st=e.n!==undefined?P.cart.find(x=>x.id===e.id&&x.n!==undefined):null;if(st){st.n+=e.n;return true;}
   if(P.cart.length>=CART_MAX){addLog(`Your cart is full (${CART_MAX} stacks).`,'l-bad');return false;}P.cart.push(e);return true;}
 
-PANELS.cart=()=>{if(!hasCart())return `<h2>Pushcart</h2><p class="say">You don't have a pushcart. Wenna the Keeper in Hearthvale rents them out for ${fmt(CART_PRICE)} gold.</p>`;
+PANELS.cart=()=>{if(!hasCart())return `<h2>Pushcart</h2><p class="say">You don't have a pushcart yet. Brannoc the Smith in Hearthvale builds one from monster materials: open his Cart tab.</p>`;
   /* v2.0.34 gear shows its sigil slots too (pictures of the sigils in it), as in the bag */
   /* v2.0.23 each row reads like an item card: what it does and how heavy it is; tap the picture or name for the full card */
   const row=(e,i,act,label)=>{let d='';try{d=itemDesc(e,e.s&&e.s.length);}catch(x){d=(ITEMS[e.id]||{}).desc||'';}
@@ -64,7 +64,7 @@ PANEL_ACTS.opencart=()=>openPanel('cart');
 // the storage keepers rent carts; the Items window gets a Cart button
 {const _rpCart=refreshPanel;refreshPanel=function(){const r=_rpCart.apply(this,arguments);try{
   if(panelKind==='storage'&&P){const say=panel.querySelector('.say');const html=hasCart()?`<div class="row cartoffer"><div class="grow"><div class="nm">🛒 Your pushcart</div><div class="ds">${P.cart.length}/${CART_MAX} stacks · ${fmt(cartWeight())}/${fmt(CART_WEIGHT)} weight</div></div><button class="btn small" data-act="opencart">Open</button></div>`
-      :`<div class="row cartoffer"><div class="grow"><div class="nm">🛒 Rent a pushcart</div><div class="ds">A second load that rolls along behind you: ${CART_MAX} stacks, ${fmt(CART_WEIGHT)} weight, usable anywhere. Yours to keep.</div></div><span class="gold">${fmt(CART_PRICE)}</span><button class="btn small" data-act="cartrent" ${P.gold>=CART_PRICE?'':'disabled'}>Rent</button></div>`;
+      :`<div class="row cartoffer"><div class="grow"><div class="nm">🛒 Build a pushcart</div><div class="ds">Wenna doesn't rent carts any more. Brannoc the Smith builds them from monster materials: open the Cart tab at his smithy.</div></div></div>`;
     if(say&&!panel.querySelector('.cartoffer'))say.insertAdjacentHTML('afterend',html);}
   // v1.45.4 the Cart button sits in the same row as Open a shop
   if(panelKind==='items'&&hasCart()&&!panel.querySelector('.cartbtn')){const v=panel.querySelector('[data-act="vendsetup"]'),cb=`<button class="btn small cartbtn" data-act="opencart">🛒 Cart <span class="muted">${P.cart.length}/${CART_MAX}</span></button>`;
