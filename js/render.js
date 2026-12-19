@@ -528,8 +528,9 @@ function drawPlayer(P,wid){
     else drawPlayerBody(P,wid);
     if(typeof drawSitFx==='function')drawSitFx(P,SP,hop);return;}
   // (v2.3.513) riding: each calling's own seat (js/ridepose.js) leans forward or back
-  else if(P._rider&&!P.dead&&typeof ridePoseOf==='function'){const RP=ridePoseOf(P.cls);lean=RP.lean||0;hop=RP.hop||0;
-    if(lean||hop){ctx.save();ctx.translate(0,-hop);if(lean){ctx.translate(P.x,P.y);ctx.rotate(lean*(P.face||1));ctx.translate(-P.x,-P.y);}try{drawPlayerBody(P,wid);}finally{ctx.restore();}}
+  else if(P._rider&&!P.dead&&typeof ridePoseOf==='function'){const RP=ridePoseOf(P.cls),RL=typeof M3!=='undefined'&&M3.cur;lean=(RP.lean||0)+(RL?RL.pitch:0);hop=(RP.hop||0)+(RL?RL.bob:0);
+    const roll=RL?RL.roll:0; // (v2.3.518) the rider bobs with the stride, leans forward at a gallop and into turns (js/mount3d.js)
+    if(lean||hop||roll){ctx.save();ctx.translate(0,-hop);if(lean||roll){ctx.translate(P.x,P.y);ctx.rotate(lean*(P.face||1)+roll);ctx.translate(-P.x,-P.y);}try{drawPlayerBody(P,wid);}finally{ctx.restore();}}
     else drawPlayerBody(P,wid);if(typeof drawRideFx==='function')try{drawRideFx(P,RP);}catch(e){}return;}
   else if(P.moving&&!P.sitting&&!P.dead&&typeof walkGait==='function'){const G=walkGait(P.cls);if(G.roll||G.lean||G.lift){const ph=gaitWalk(P)*12;
     lean=G.lean+G.roll*Math.sin(ph)*(P.face||1);hop=G.lift+(G.lift?Math.sin(ph*.5)*.4:0);}}

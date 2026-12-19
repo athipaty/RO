@@ -12,7 +12,7 @@
    Gaits: the Grey Lupe and the Aurel Stag in a four-beat gallop, the Emberdrake in a low prowl with its wings
    beating and its tail swaying, the Meadow Hopper in a bound (front paws reach, big hind feet push off together).
    The stable keeps its side pictures. All original artwork, drawn in code. */
-const M3={ang:new Map(),t:new Map(),pend:null,legs:false,rc:null,rcLast:new Map(),rf:0,rb:false};
+const M3={ang:new Map(),t:new Map(),pend:null,legs:false,rc:null,rcLast:new Map(),rf:0,rb:false,live:new Map(),cur:null,seat:null};
 // the heading on the map (an angle on the ground); standing still it follows the hero's own slant
 function m3Heading(key,p){const f=p.face<0?-1:1,b=!!p.back,def=b?(f>0?-Math.PI/2:Math.PI):(f>0?0:Math.PI/2);
   let want=p.lookAt?Math.atan2(p.lookAt.y-p.y,p.lookAt.x-p.x):def;const last=MART.lastPos.get(key); // (v2.3.449) lookAt: a boss turns to the one it fights
@@ -20,17 +20,32 @@ function m3Heading(key,p){const f=p.face<0?-1:1,b=!!p.back,def=b?(f>0?-Math.PI/2
   let a=M3.ang.get(key);const t=performance.now(),dt=Math.min(.1,(t-(M3.t.get(key)||t))/1000);M3.t.set(key,t);
   if(a==null)a=want;else{let d=want-a;while(d>Math.PI)d-=2*Math.PI;while(d<-Math.PI)d+=2*Math.PI;a+=d*(1-Math.exp(-dt*(p.turn||11)));}
   M3.ang.set(key,a);return a;}
+let m3LimbSmooth=false;
+// an ear flick every few seconds, one ear then the other (0..1)
+function m3Flick(b){const t=(now+(b>0?0:1.7))%4.6;return t<.22?Math.sin(t/.22*Math.PI):0;}
+// a soft footstep for your own mount: paws pad, hooves clop, the drake thuds (quiet, a few per second)
+const M3S={t:0};
+function m3Step(k,front,gal){if(typeof AU==='undefined'||!AU.ctx||!AU.sfx||typeof ws2Thump!=='function')return;if(now-M3S.t<.07)return;M3S.t=now;
+  const t=AU.ctx.currentTime,v=.05+gal*.05;try{
+  if(k==='aurelstag'){ws2Thump(t,520+Math.random()*80,260,.05,v*1.3,'triangle');ws2Noise(t,.03,'bandpass',1800,null,v*1.4,{q:2});}
+  else if(k==='emberdrake'){ws2Thump(t,90,45,.12,v*2);ws2Noise(t,.06,'lowpass',500,null,v*1.4);}
+  else{ws2Thump(t,140+Math.random()*30,70,.07,v*1.4);ws2Noise(t,.04,'lowpass',900,null,v*1.2);}}catch(e){}}
 const M3_PER={hopper:78,greylupe:66}; // the side drawings' stride lengths (mountart.js), used to rescale the phase
 const M3_RIG={
-  greylupe:{up:26,stride:11,lift:6,spine:[[-15,8.5,0],[-8,9.5,0],[0,10,0],[7,10.5,1],[13,10.5,1.5]],hips:[-12,11],hw:5,thigh:[6.6,5.6],shin:3.1,seat:-1},
-  aurelstag:{up:31,stride:12,lift:7,spine:[[-14,8,0],[-7,9,0],[0,9.3,0],[6,9.5,1],[12,9.5,2]],hips:[-11,10],hw:4.5,thigh:[6,5.2],shin:2.8,seat:-1},
-  emberdrake:{up:21,stride:9,lift:5,spine:[[-18,8,0],[-10,10,0],[-2,11,0],[6,11,.5],[13,10.5,1]],hips:[-12,10],hw:6.5,thigh:[8,7],shin:4.4,seat:-2},
+  greylupe:{up:26,stride:11,lift:6,spine:[[-15,8.5,0],[-8,9.5,0],[0,10,0],[7,10.5,1],[13,10.5,1.5]],hips:[-12,11],hw:5,thigh:[6.6,5.6],shin:3.1,seat:-4},
+  aurelstag:{up:31,stride:12,lift:7,spine:[[-14,8,0],[-7,9,0],[0,9.3,0],[6,9.5,1],[12,9.5,2]],hips:[-11,10],hw:4.5,thigh:[6,5.2],shin:2.8,seat:-4},
+  emberdrake:{up:21,stride:9,lift:5,spine:[[-18,8,0],[-10,10,0],[-2,11,0],[6,11,.5],[13,10.5,1]],hips:[-12,10],hw:6.5,thigh:[8,7],shin:4.4,seat:-5},
   hopper:{up:20,stride:0,lift:0,spine:[[-9,12,0],[0,13,1],[8,11,2]],hips:[-8,9],hw:6,thigh:[6,4.6],shin:4.6,seat:-1}};
 
 // (v2.3.446) O: a boss drawn on a mount's body (js/boss3d.js): its own look (L, OL), no saddle, its own key, a stride scaled
 // to its size (k), and decorations (deco) added in depth order with the rest
 function drawMount3d(p,k,O){const L=(O&&O.L)||MOUNT_LOOK[k],R=O&&O.R&&M3_RIG[k]?Object.assign({},M3_RIG[k],O.R):M3_RIG[k];if(!L||!R)return 0;
   const key=(O&&O.key)||(p===P?'me':(p.name||'?')),c=ctx,x=p.x,y=p.y,mv=!!p.moving,th=m3Heading(key,p);
+  // (v2.3.518) how fast it goes (px/s, smoothed), how much of a gallop that is (0 walk .. 1 full gallop) and how fast it turns
+  const LV=M3.live.get(key)||{x,y,t:now,v:0,a:th,w:0,steps:[0,0,0,0],ear:0};{const dt=Math.max(.001,Math.min(.1,now-LV.t)),d=Math.hypot(x-LV.x,y-LV.y);
+    const v=d<40?d/dt:LV.v,k1=1-Math.exp(-dt*6);LV.v+=((mv?v:0)-LV.v)*k1;let da=th-LV.a;while(da>Math.PI)da-=2*Math.PI;while(da<-Math.PI)da+=2*Math.PI;
+    LV.w+=((da/dt)-LV.w)*k1;LV.x=x;LV.y=y;LV.t=now;LV.a=th;}if(M3.live.size>300)M3.live.clear();M3.live.set(key,LV);
+  const gal=mv?Math.max(0,Math.min(1,(LV.v-55)/95)):0;
   const ph0=mountPhase(key,p,k)/((O&&O.k)||1),ph=ph0*(M3_PER[k]||66)/(4*(R.stride||16.5)); // so the planted foot moves with the ground
   const cs=Math.cos(th),sn=Math.sin(th),OL=O&&O.OL?O.OL:k==='emberdrake'?'#2a0c08':k==='aurelstag'?'#3a2a1a':'#2a1c14';
   const Z=1.12,pt=(a,b,h)=>{a*=Z;b*=Z;h*=Z;const wx=a*cs-b*sn,wy=a*sn+b*cs;return{x:x+(wx-wy)/Math.SQRT2,y:y+(wx+wy)/(2*Math.SQRT2)-h,d:wx+wy};};
@@ -38,7 +53,8 @@ function drawMount3d(p,k,O){const L=(O&&O.L)||MOUNT_LOOK[k],R=O&&O.R&&M3_RIG[k]?
   const nearB=sideD(1)>=0?1:-1;
   // the body's rise and fall with the stride
   let bob,up;if(k==='hopper'){const air=mv?Math.max(0,Math.sin(ph0)):0;bob=air*7;up=R.up+bob;}
-  else{bob=mv?Math.sin(ph*2)*1.5:Math.sin(now*2)*.4;up=R.up+bob;}
+  else{bob=mv?Math.sin(ph*2)*(1+gal*1.9):Math.sin(now*1.7)*.7;up=R.up+bob;}
+  const pitch=mv&&k!=='hopper'?Math.sin(ph*2+1.2)*(.6+gal*1.6):0; // the body rocks nose up / nose down with the stride
   c.save();c.lineJoin='round';c.lineCap='round';
   // shadow along the body
   {const s=1/(1+bob*.03),q=[];for(let i=0;i<20;i++){const t=i/20*6.283;q.push(pt(-1+Math.cos(t)*24*s,Math.sin(t)*10*s,0));}
@@ -58,7 +74,7 @@ function drawMount3d(p,k,O){const L=(O&&O.L)||MOUNT_LOOK[k],R=O&&O.R&&M3_RIG[k]?
   // (v2.3.453) a boss's limb is drawn tapered and rounded (thick at the body, slim at the foot) with a soft light down
   // its front, so the legs read as muscle and not as sticks
   const limb=(pts,w,col)=>{const o=pts.map(q=>pt(q[0],q[1],q[2]));w*=Z;
-    if(O&&O.smooth&&o.length>1){const n=o.length-1,W=i=>w*(1.3-.6*i/n)/2,L2=[],R2=[];
+    if(((O&&O.smooth)||m3LimbSmooth)&&o.length>1){const n=o.length-1,W=i=>w*(1.3-.6*i/n)/2,L2=[],R2=[];
       for(let i=0;i<=n;i++){const a=o[Math.max(0,i-1)],b=o[Math.min(n,i+1)];let dx=b.x-a.x,dy=b.y-a.y;const l=Math.hypot(dx,dy)||1;dx/=l;dy/=l;const r=W(i);L2.push([o[i].x-dy*r,o[i].y+dx*r]);R2.push([o[i].x+dy*r,o[i].y-dx*r]);}
       const path=()=>{c.beginPath();c.moveTo(L2[0][0],L2[0][1]);for(let i=1;i<=n;i++){const p0=L2[i-1],p1=L2[i];if(i<n){const m1=[(p1[0]+L2[i+1][0])/2,(p1[1]+L2[i+1][1])/2];c.quadraticCurveTo(p1[0],p1[1],m1[0],m1[1]);}else c.lineTo(p1[0],p1[1]);}
         const e=o[n],ea=Math.atan2(L2[n][1]-e.y,L2[n][0]-e.x);c.arc(e.x,e.y,W(n),ea,ea+Math.PI,true);
@@ -75,6 +91,7 @@ function drawMount3d(p,k,O){const L=(O&&O.L)||MOUNT_LOOK[k],R=O&&O.R&&M3_RIG[k]?
 
   // ---- legs ----
   if(k==='hopper'){const air=mv?Math.max(0,Math.sin(ph0)):0,reach=mv?Math.max(0,Math.sin(ph0+.6)):0;
+    {const land=air<=0;if(mv&&land&&!LV.steps[0]&&!(O&&O.noDust)){for(const bb of [-6,6]){const f0=pt(-5,bb,0);if(MART&&MART.dust)MART.dust.push({x:f0.x,y:f0.y,t0:now,r:rnd(3,5)});}if(!O&&p===P)m3Step(k,false,.6);}LV.steps[0]=mv&&land?1:0;}
     for(const b of [-1,1]){const sd=sideD(b*6),dk=sd<0;
       // big hind foot and thigh: tucked under on landing, stretched back in the air
       add(pt(-8,b*7,0).d-.5,()=>{const ha=-8,fa=-5-air*8,fl=air*4;limb([[ha,b*7,up-6],[ha-3+air*2,b*7.5,up-12+air*3],[fa,b*7.5,fl]],R.thigh[0],dk?L.dark:L.body);
@@ -82,19 +99,24 @@ function drawMount3d(p,k,O){const L=(O&&O.L)||MOUNT_LOOK[k],R=O&&O.R&&M3_RIG[k]?
       // small front paws reach forward in the air
       add(pt(9,b*4.5,0).d,()=>{const fa=11+reach*6,fl=air*6;limb([[9,b*4.5,up-5],[10+reach*3,b*4.6,up-12+reach*2],[fa,b*4.6,fl]],4.6,dk?L.dark:L.body);
         const o=pt(fa+1.5,b*4.6,fl);c.fillStyle=L.belly;c.beginPath();c.ellipse(o.x,o.y,3.2,1.9,0,0,7);c.fill();});}}
-  else{const beats=[[R.hips[0],-1,0],[R.hips[1],-1,Math.PI*.5],[R.hips[0],1,Math.PI],[R.hips[1],1,Math.PI*1.5]];
-    for(const [ha,b,o] of beats){const front=ha>0,s=Math.sin(ph+o),cc=Math.cos(ph+o),sw=mv?s*R.stride:0,lf=mv?Math.max(0,cc)*R.lift:0,hipUp=up-3,bb=b*R.hw;
+  else{const beats=[[R.hips[0],-1,0],[R.hips[1],-1,Math.PI*.5],[R.hips[0],1,Math.PI],[R.hips[1],1,Math.PI*1.5]],strd=R.stride*(.55+gal*.45),lft=R.lift*(.6+gal*.55);
+    beats.forEach(([ha,b,o],li)=>{const front=ha>0,s=Math.sin(ph+o),cc=Math.cos(ph+o),sw=mv?s*strd:0,lf=mv?Math.max(0,cc)*lft:0,hipUp=up-3+(front?pitch:-pitch)*.5,bb=b*R.hw;
       const dk=sideD(bb)<0;
-      add(pt(ha,bb,hipUp).d,()=>{const fa=ha+sw,mid=(hipUp+lf)/2+1,knee=front?[ha+sw*.55+1+lf*.7,bb,mid+lf*.25]:[ha+sw*.45-4-lf*.5,bb,mid+1.5+lf*.2];
-        const col=O&&O.legs?O.legs[dk?1:0]:dk?L.dark:L.body;limb( /* (v2.3.456) legs: a fleeced boss has dark legs */[[ha,bb,hipUp+2],[(ha+knee[0])/2,bb,(hipUp+knee[2])/2+1],knee],R.thigh[front?1:0],col);
-        const o=limb([knee,[fa,bb,lf]],R.shin,col);const f=o[1];
+      // a foot coming down: a puff of dust and (for your own mount) a soft step
+      const down=mv&&cc<=0;if(down&&!LV.steps[li]&&!(O&&O.noDust)){const f0=pt(ha+sw,bb,0);if(MART&&MART.dust&&Math.random()<.75)MART.dust.push({x:f0.x+rnd(-1.5,1.5),y:f0.y,t0:now,r:rnd(2,3.6)+gal*1.6});if(!O&&p===P)m3Step(k,front,gal);}
+      LV.steps[li]=down?1:0;
+      add(pt(ha,bb,hipUp).d,()=>{const fa=ha+sw,col=O&&O.legs?O.legs[dk?1:0]:dk?L.dark:L.body,H2=hipUp+2;let J;
+        if(front)J=[[ha,bb,H2],[ha-1.2+sw*.3,bb,H2*.5+lf*.45],[fa-lf*.55,bb,4+lf*1.05],[fa,bb,lf]];          // shoulder, elbow, wrist, paw
+        else J=[[ha,bb,H2],[ha+3.2+sw*.35,bb,H2*.6+lf*.35],[ha-3.6+sw*.8-lf*.35,bb,H2*.3+lf*.55],[fa,bb,lf]]; // hip, stifle, hock, paw
+        const tl=m3LimbSmooth;m3LimbSmooth=true;let o;try{o=limb(J,R.thigh[front?1:0]*1.05,col);}finally{m3LimbSmooth=tl;}
+        const f=o[3];
         // hoof, paw or claws
         if(k==='emberdrake'){c.fillStyle=L.dark;c.beginPath();c.ellipse(f.x,f.y,3.8,2.2,0,0,7);c.fill();c.fillStyle='#f0e0c0';for(const dd of [-1.6,0,1.6]){const q=pt(fa+2.6,bb+dd,lf);c.beginPath();c.arc(q.x,q.y,.85,0,7);c.fill();}}
-        else if(k==='aurelstag'){c.fillStyle='#5a4a3a';c.beginPath();c.ellipse(f.x,f.y,2.6,1.7,0,0,7);c.fill();}
-        else{c.fillStyle=L.dark;c.beginPath();c.ellipse(f.x,f.y,3.2,1.9,0,0,7);c.fill();}});}}
+        else if(k==='aurelstag'){c.fillStyle='#4a3a2a';c.strokeStyle=OL;c.lineWidth=1;c.beginPath();c.ellipse(f.x,f.y,2.8,1.8,0,0,7);c.fill();c.stroke();const q=pt(fa+1.6,bb,lf);c.strokeStyle='#2a1a10';c.beginPath();c.moveTo(f.x,f.y);c.lineTo(q.x,q.y);c.stroke();}
+        else{c.fillStyle=L.dark;c.strokeStyle=OL;c.lineWidth=1;c.beginPath();c.ellipse(f.x,f.y,3.4,2,0,0,7);c.fill();c.stroke();c.strokeStyle='rgba(0,0,0,.35)';for(const dd of [-1,1]){const q=pt(fa+2.6,bb+dd,lf),q0=pt(fa+1,bb+dd,lf);c.beginPath();c.moveTo(q0.x,q0.y);c.lineTo(q.x,q.y);c.stroke();}}});});}
 
   // ---- tail ----
-  {const tw=mv?ph*1.5:now*2;
+  {const tw=mv?ph*1.5:now*(k==='greylupe'?5.5:2);
     if(k==='greylupe'){const ch=[];for(let i=0;i<7;i++){const t=i/6;ch.push([-18-t*19,Math.sin(tw-i*.7)*t*4.5,up+4-t*2+Math.sin(tw-i*.5)*t*2.5]);}
       add(pt(-19,0,up).d-.2,()=>{taper(ch,8.5,3,L.mane);taper(ch.slice(0,5),2.4,1,'rgba(150,156,168,.55)',true);});}
     else if(k==='emberdrake'){const ch=[];for(let i=0;i<9;i++){const t=i/8;ch.push([-19-t*32,Math.sin(tw-i*.6)*t*7,up+2-t*9,6.5-t*4.6]);}
@@ -151,23 +173,26 @@ function drawMount3d(p,k,O){const L=(O&&O.L)||MOUNT_LOOK[k],R=O&&O.R&&M3_RIG[k]?
     limb([hip,knee],5,dk?sh(pc,-22):pc);limb([knee,ankle],4.2,dk?sh(pc,-22):pc);limb([ankle,toe],3.6,dk?sh(bc,-22):bc);
     if(!dk){c.fillStyle='rgba(255,255,255,.14)';const k0=pt(...knee);c.beginPath();c.arc(k0.x-.6,k0.y-.8,1.6,0,7);c.fill();}};
   if(!O){add(pt(sa,-nearB*6,top-6).d,()=>riderLeg(-nearB,M3.rcLast&&M3.rcLast.get(key)));M3.legs=true;
-    const h0=pt(0,0,up),h1=pt(10,0,up),hx=h1.x-h0.x,hy=h1.y-h0.y;M3.rf=Math.abs(hx)>1.2?(hx>0?1:-1):(p.face<0?-1:1);M3.rb=hy<-2.5;}
+    const h0=pt(0,0,up),h1=pt(10,0,up),hx=h1.x-h0.x,hy=h1.y-h0.y;M3.rf=Math.abs(hx)>1.2?(hx>0?1:-1):(p.face<0?-1:1);M3.rb=hy<-2.5;
+    const s0=pt(sa,0,0);M3.seat={dx:s0.x-x,dy:s0.y-y};
+    // the rider rides the stride a beat late (the body goes up, the rider follows), leans forward at a gallop and into turns
+    M3.cur={bob:mv?Math.sin(ph*2-.9)*(.5+gal*1.6):0,pitch:gal*.16+(mv?.03:0),roll:Math.max(-.14,Math.min(.14,-LV.w*.045))*(mv?1:0)};}
   // ---- neck and head ----
-  const H=m3Head(k,L,R,up-((O&&O.drop)||0),mv,ph,ph0,pt,sideD); // (v2.3.453) drop: a boss carries its head low, like a hunter
+  M3.galNow=gal;const H=m3Head(k,L,R,up-((O&&O.drop)||0),mv,ph,ph0,pt,sideD); // (v2.3.453) drop: a boss carries its head low, like a hunter
   if(O&&O.headMod)try{O.headMod(H,{pt,sideD,L,up,mv,ph});}catch(e){} // (v2.3.454) a boss's own head shape
   const headD=pt(H.head[0],0,H.head[2]).d,front=headD>6;
   const drawHeadBack=()=>{H.back(c,group,limb,poly,OL);};
   const drawHeadFront=()=>{group(H.balls);H.face(c,OL,headD);};
   add(pt(H.neck[0],0,H.neck[1]).d,()=>{drawHeadBack();if(!front)drawHeadFront();});
   // the reins, from the seat to the mouth
-  if(!O)add(pt(0,0,up).d+.02,()=>{const m=H.mouth;c.strokeStyle='#5a3a22';c.lineWidth=1;for(const b of [-1,1]){const a0=pt(sa+5,b*3,top+1),a1=pt(m[0],b*2.5,m[2]);c.beginPath();c.moveTo(a0.x,a0.y);c.quadraticCurveTo((a0.x+a1.x)/2,(a0.y+a1.y)/2+5,a1.x,a1.y);c.stroke();}});
+  if(!O)add(pt(0,0,up).d+.02,()=>{const m=H.mouth;c.strokeStyle='#5a3a22';c.lineWidth=1;for(const b of [-1,1]){const a0=pt(sa+8,b*2.6,top+9+bob*.4),a1=pt(m[0],b*2.5,m[2]);c.beginPath();c.moveTo(a0.x,a0.y);c.quadraticCurveTo((a0.x+a1.x)/2,(a0.y+a1.y)/2+4-gal*2.5,a1.x,a1.y);c.stroke();}});
 
   if(O){if(front)add(headD,drawHeadFront);if(O.deco)try{O.deco({add,pt,c,up,H,headD,front,sideD,topAt,group,limb,poly,ball,taper,OL,L,R,mv,ph,ph0,nearB});}catch(e){}}
-  items.sort((A,B)=>A.d-B.d);for(const it of items){try{it.fn();}catch(e){}}
+  items.sort((A,B)=>A.d-B.d);{const tl=m3LimbSmooth;if(!O)m3LimbSmooth=true;try{for(const it of items){try{it.fn();}catch(e){}}}finally{m3LimbSmooth=tl;}}
   c.restore();
   // a head that faces you is drawn after the rider, in front of the rider's lap
   // (v2.3.513) the rider's legs, one down each side, over the saddle blanket (js/hero2.js h2RideLegs)
-  if(!O)M3.pend={p,fn:()=>{c.save();c.lineJoin='round';c.lineCap='round';try{const rc=M3.rc;if(rc){(M3.rcLast||(M3.rcLast=new Map())).set(key,rc);if(M3.rcLast.size>200)M3.rcLast.clear();}riderLeg(nearB,rc);if(front)drawHeadFront();}finally{c.restore();M3.rc=null;}}};
+  if(!O)M3.pend={p,fn:()=>{c.save();c.lineJoin='round';c.lineCap='round';try{const rc=M3.rc;if(rc){(M3.rcLast||(M3.rcLast=new Map())).set(key,rc);if(M3.rcLast.size>200)M3.rcLast.clear();}const tl=m3LimbSmooth;m3LimbSmooth=true;try{riderLeg(nearB,rc);if(front)drawHeadFront();}finally{m3LimbSmooth=tl;}}finally{c.restore();M3.rc=null;}}};
 
   // dust, sparkles and embers kick up from the hind feet
   if(mv&&!(O&&O.noDust)){const h=pt(-16,0,0);if(Math.random()<.5)MART.dust.push({x:h.x+rnd(-3,3),y:h.y-1+rnd(-2,2),t0:now,r:rnd(3,6)});
@@ -177,15 +202,15 @@ function drawMount3d(p,k,O){const L=(O&&O.L)||MOUNT_LOOK[k],R=O&&O.R&&M3_RIG[k]?
 // each mount's neck and head: the rounds, what sits behind them (ears, antlers, horns, mane) and the face
 function m3Head(k,L,R,up,mv,ph,ph0,pt,sideD){const eyes=(c,list,headD,col,slit)=>{for(const e of list){const o=pt(...e);if(o.d<headD-.8)continue;
       c.fillStyle=col||L.eye;c.beginPath();c.arc(o.x,o.y,1.7,0,7);c.fill();if(slit){c.fillStyle='#1a0a08';c.fillRect(o.x-.45,o.y-1.3,.9,2.6);}else{c.fillStyle='#fff';c.beginPath();c.arc(o.x+.5,o.y-.6,.6,0,7);c.fill();}}};
-  const nod=mv?Math.sin(ph*2)*1.2:Math.sin(now*1.6)*.5;
+  const nod=mv?Math.sin(ph*2)*(1.2+(M3.galNow||0)*1.8):Math.sin(now*1.6)*.5;
   if(k==='greylupe'){const hu=up+13+nod;return{neck:[17,up+6],head:[24,0,hu],mouth:[30,0,hu-2],
     balls:[[16,0,up+5,7.5],[20,0,up+10,6.8],[24,0,hu,7.6],[30.5,0,hu-2,4.4,L.light,L.body,'#ffffff']],
     back:(c,group,limb,poly,OL)=>{c.fillStyle=L.mane;for(let i=0;i<4;i++){const w=mv?Math.sin(ph*1.5+i)*1.6:0,o=pt(12+i*3.2,w,up+10+i*2.6);c.beginPath();c.arc(o.x,o.y,3.4,0,7);c.fill();}
-      for(const b of [-1,1])poly([[22,b*3.2,hu+5],[20.5,b*4.6,hu+14],[25,b*3.6,hu+5.5]],sideD(b)<0?L.dark:L.body,OL,1.3);},
+      for(const b of [-1,1]){const fl=m3Flick(b);poly([[22,b*3.2,hu+5],[20.5-fl*3,b*(4.6+fl*1.5),hu+14-fl*2.5],[25,b*3.6,hu+5.5]],sideD(b)<0?L.dark:L.body,OL,1.3);}},
     face:(c,OL,hd)=>{eyes(c,[[27.5,3.6,hu+2],[27.5,-3.6,hu+2]],hd);const n=pt(34.5,0,hu-1.6);c.fillStyle='#1a1a20';c.beginPath();c.arc(n.x,n.y,1.6,0,7);c.fill();}};}
   if(k==='aurelstag'){const hu=up+22+nod;return{neck:[13,up+6],head:[23,0,hu],mouth:[28.5,0,hu-2],
     balls:[[13,0,up+6,6.2],[16.5,0,up+12,5.6],[19.5,0,up+17.5,5.2],[23,0,hu,6],[28.5,0,hu-2,3.8,L.light,L.body,'#ffffff']],
-    back:(c,group,limb,poly,OL)=>{for(const b of [-1,1]){const ear=[[21,b*3.5,hu+3],[18.5,b*9,hu+6],[22,b*4.5,hu+5]];poly(ear,sideD(b)<0?L.dark:L.body,OL,1.2);
+    back:(c,group,limb,poly,OL)=>{for(const b of [-1,1]){const fl=m3Flick(b);const ear=[[21,b*3.5,hu+3],[18.5-fl*2,b*(9+fl*1.5),hu+6+fl*2],[22,b*4.5,hu+5]];poly(ear,sideD(b)<0?L.dark:L.body,OL,1.2);
         for(const br of [[[21.5,b*2.4,hu+4],[19.5,b*5,hu+13],[16,b*7,hu+22]],[[19.5,b*5,hu+13],[23.5,b*8.5,hu+19]],[[17.8,b*6,hu+18],[12,b*10,hu+23]],[[16,b*7,hu+22],[17,b*5,hu+28]]])limb(br,2.2,L.horn);
         const tp=pt(16,b*7,hu+22);c.fillStyle='#fff6c8';c.beginPath();c.arc(tp.x,tp.y,1.2,0,7);c.fill();}},
     face:(c,OL,hd)=>{eyes(c,[[25.5,3.4,hu+1.5],[25.5,-3.4,hu+1.5]],hd);const n=pt(31.8,0,hu-1.8);c.fillStyle='#3a2a1a';c.beginPath();c.arc(n.x,n.y,1.4,0,7);c.fill();}};}
@@ -207,6 +232,6 @@ function m3Head(k,L,R,up,mv,ph,ph0,pt,sideD){const eyes=(c,list,headD,col,slit)=
   if(String(key).startsWith('icon:')||!M3_RIG[k])return _side.apply(this,arguments);
   if(typeof heroDir4==='function')p._m8=heroDir4(p);return drawMount3d(p,k);};}
 // after the rider: a head that faces the camera goes in front of the rider's lap (same size as the mount)
-{const _dp=drawPlayer;drawPlayer=function(p){M3.pend=null;M3.legs=false;M3.rc=null;M3.rf=0;let r;try{r=_dp.apply(this,arguments);}finally{M3.legs=false;M3.rf=0;}const q=M3.pend;M3.pend=null;
+{const _dp=drawPlayer;drawPlayer=function(p){M3.pend=null;M3.legs=false;M3.rc=null;M3.rf=0;M3.cur=null;M3.seat=null;let r;try{r=_dp.apply(this,arguments);}finally{M3.legs=false;M3.rf=0;}const q=M3.pend;M3.pend=null;
   if(q&&q.p===p){const c=ctx,s=typeof MOUNT_SCALE!=='undefined'?MOUNT_SCALE:1;c.save();c.translate(p.x,p.y);c.scale(s,s);c.translate(-p.x,-p.y);try{q.fn();}catch(e){}finally{c.restore();}}
   return r;};}
