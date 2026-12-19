@@ -17,5 +17,12 @@ module.exports = async t => {
     t.ok(pim.hat, '30 Candy Canes buy a Christmas Hat');
     const art = await A.ev(() => { const ok = id => { try { return !!itemIconURL(id); } catch (e) { return false; } }; let hatOk = true; try { drawHat('xmashat', 40, 40, 1); } catch (e) { hatOk = false; } return ok('candytok') && ok('xmashat') && ok('gingercookie') && hatOk; });
     t.ok(art, 'the new items have icons and the hat draws on the hero');
+    // (v2.3.554) drawing the tree puts the drawing state back: its 1.35x size-up stayed on and the hero and everything drawn
+    // after it came out bigger (a player's phone by the Chapel), and one unmatched save piled up every frame
+    const bal = await A.ev(() => { const real = xmasNow; xmasNow = () => true; enterZone('town'); closePanel && closePanel(); const T = TILE, b = Z.buildings.find(b => b.kind === 'festival' || /Festival/.test(b.name || ''));
+      P.x = (b.x + b.w / 2) * T; P.y = (b.y + b.h + 1) * T; camFX = camFY = null; let d = 0; const sv = ctx.save, rs = ctx.restore; ctx.save = function () { d++; return sv.apply(this, arguments); }; ctx.restore = function () { d--; return rs.apply(this, arguments); };
+      let tree = 0; const xt = xmasTree; xmasTree = function () { tree++; return xt.apply(this, arguments); };
+      try { render(); render(); } finally { delete ctx.save; delete ctx.restore; xmasTree = xt; xmasNow = real; } const m = ctx.getTransform(); return { d, tree, a: m.a, e: m.e, f: m.f, dpr: DPR }; });
+    t.ok(bal.tree >= 1 && bal.d === 0 && bal.a === bal.dpr && bal.e === 0 && bal.f === 0, 'drawing the Christmas tree leaves the screen drawing exactly as it found it ' + JSON.stringify(bal));
   } finally { await A.close(); }
 };

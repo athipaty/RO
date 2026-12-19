@@ -88,7 +88,8 @@ function xmasTree(b){const G=hvTentGeo(b),bx=G.X0+18,by=G.Y1-6,p=TB_P(bx,by,0),c
     c.fillStyle=rb;c.fillRect(p.x+dx+w/2-1,p.y-h,2,h);c.fillRect(p.x+dx,p.y-h/2-1,w,2);}
   // the star
   const sy=p.y-84,sp=1+Math.sin(t*2)*.08;c.translate(p.x,sy);c.scale(sp,sp);c.fillStyle='#ffe060';c.strokeStyle='#a07010';c.lineWidth=1.2;c.shadowColor='#ffe060';c.shadowBlur=12;
-  c.beginPath();for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,r=i%2?3.6:8.5;c.lineTo(Math.cos(a)*r,Math.sin(a)*r);}c.closePath();c.fill();c.stroke();c.restore();}
+  c.beginPath();for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,r=i%2?3.6:8.5;c.lineTo(Math.cos(a)*r,Math.sin(a)*r);}c.closePath();c.fill();c.stroke();c.restore();
+  c.restore();} // (v2.3.554) the size-up above: without this the 1.35x stayed on and everything drawn after the tree came out bigger
 if(typeof TOWN_BLD!=='undefined'&&TOWN_BLD.festival){const T=TOWN_BLD.festival,_lv=T.live;T.live=function(b){const r=_lv?_lv.apply(this,arguments):undefined;try{if(xmasNow()&&typeof zoneId!=='undefined'&&zoneId==='town')xmasTree(b);}catch(e){}return r;};}
 
 if(typeof TH!=='undefined')Object.assign(TH,{'Christmas':'คริสต์มาส','December 20 – 31':'20 – 31 ธันวาคม','Candy Cane':'ไม้เท้าลูกกวาด','Christmas Hat':'หมวกคริสต์มาส','Gingerbread Cookie':'คุกกี้ขิง',
