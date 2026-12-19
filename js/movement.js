@@ -253,6 +253,10 @@ const mvmNear=r=>{let best=null,bd=r;for(const m of mobs)if(!m.dead&&!m.dying){c
 const MV_ESC=new Set(['shieldcharge','backstab','smokestep','frostnova','hawkeye','anvildrop']);
 MV.stick=null;MV.esc=null;
 {const _upES=update;update=function(dt){_upES(dt);if(P&&!MV.jump&&P.moving)MV.stick={x:MV.dir.x,y:MV.dir.y,t:now};};}
+// where the stick (or WASD / arrow keys) points right now, on the ground (the same turn the walking code uses), or null
+function mvStickNow(){if(typeof keys==='undefined')return null;let kx=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0),ky=(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0);
+  if(typeof JOY!=='undefined'&&JOY.on&&Math.hypot(JOY.x,JOY.y)>.2){kx=JOY.x;ky=JOY.y;}if(!kx&&!ky)return null;
+  const wx=(kx+2*ky)/2,wy=(2*ky-kx)/2,n=Math.hypot(wx,wy)||1;return {x:wx/n,y:wy/n};}
 const mvWalking=()=>!!(P&&!P.auto&&MV.stick&&now-MV.stick.t<.3);
 // the way the player is escaping, if the skill pressed (id) was pressed while walking away from t (or with no t)
 function mvEscDir(id,t){const s=MV.esc;if(!s||s.id!==id||now-s.t>2.5||!P)return null;
@@ -326,9 +330,16 @@ if(SKILLS.smokestep){const sk=SKILLS.smokestep,hide=sk.run;
   mvmAdd('smokestep','With a monster targeted 70-220px away, you first trade places with it (it is stunned 1.5s). Up close it is a plain hide, ready for Ambush.','ถ้าเล็งมอนสเตอร์ห่าง 70-220px จะสลับที่กับมันก่อน (มันมึน 1.5 วินาที) ถ้าอยู่ใกล้จะซ่อนตัวเฉยๆ พร้อมใช้ Ambush');}
 // Frost Nova
 if(SKILLS.frostnova){const sk=SKILLS.frostnova,nova=sk.run;
-  sk.run=function(l){const r=nova.apply(this,arguments);try{const m=mvmNear(200),e=mvEscDir('frostnova',m);if((m||e)&&mvmReady('frostnova',6)){const dx=e?e.x:P.x-m.x,dy=e?e.y:P.y-m.y,d=Math.hypot(dx,dy)||1,L=mvPvp()?110:150,to=mvReach(P.x,P.y,P.x+dx/d*L,P.y+dy/d*L);
-      setTimeout(()=>{if(P&&!P.dead&&!MV.jump)mvJump(to.x,to.y,{dur:.18,arc:0,kind:'blink',col:'#8fd0f0',land:()=>buff('blink',mvT('Blink','วาร์ป'),2,{flee:l*3})});},120);}}catch(e){}return r;};
-  mvmAdd('frostnova','Then you blink 150px away from the nearest monster (at most every 6s).','จากนั้นวาร์ปหนีมอนสเตอร์ที่ใกล้ที่สุด 150px (ทุก 6 วินาทีอย่างมาก)');}
+  /* (v2.3.517, user request: "the mage mobility skill sometimes does not dash, I use the joystick") the blink now comes
+     with every Frost Nova (it was held back to once in 6 s, so every other cast stood still), and it goes:
+     where you dragged the button, else where the stick (or WASD) points as it blinks, else the way you were walking
+     when you pressed it, else away from the nearest monster, else the way you last walked. */
+  sk.run=function(l){const r=nova.apply(this,arguments);try{const m=mvmNear(200),s=MV.esc,aimed=s&&s.aim&&s.id==='frostnova'?mvEscDir('frostnova',null):null,
+      walked=aimed?null:mvEscDir('frostnova',null),away=m?{x:P.x-m.x,y:P.y-m.y}:null,last={x:MV.dir.x,y:MV.dir.y};
+    setTimeout(()=>{if(!P||P.dead||MV.jump)return;const u=aimed||mvStickNow()||walked||away||last,d=Math.hypot(u.x,u.y)||1,L=mvPvp()?110:150,
+        to=mvReach(P.x,P.y,P.x+u.x/d*L,P.y+u.y/d*L);
+      mvJump(to.x,to.y,{dur:.18,arc:0,kind:'blink',col:'#8fd0f0',land:()=>buff('blink',mvT('Blink','วาร์ป'),2,{flee:l*3})});},120);}catch(e){}return r;};
+  mvmAdd('frostnova','Then you blink 150px: the way you push the stick, or away from the nearest monster.','จากนั้นวาร์ป 150px ไปทางที่ดันจอยสติ๊ก หรือหนีมอนสเตอร์ที่ใกล้ที่สุด');}
 // Hawk Eye
 if(SKILLS.hawkeye){const sk=SKILLS.hawkeye,eye=sk.run;
   sk.run=function(l){const r=eye.apply(this,arguments);try{const t=P.target&&!P.target.dead&&Math.hypot(P.target.x-P.x,P.target.y-P.y)<280?P.target:mvmNear(260);
@@ -356,6 +367,5 @@ if(SKILLS.anvildrop){const sk=SKILLS.anvildrop,drop=sk.run;
 if(mvTh()){Object.assign(SKILLS.shadowhop,{name:'กระโดดเงา'});SKILLS.shadowswap.name='สลับเงา';SKILLS.blink.name='วาร์ปพริบตา';SKILLS.backflip.name='ตีลังกาหลัง';
   SKILLS.guardswap.name='สลับพิทักษ์';SKILLS.hammerleap.name='ค้อนกระโดด';}
 mvmAdd('smokestep','Walk as you press it to blink 200px that way, then vanish.','เดินขณะกด จะวาร์ปไปทางที่เดิน 200px แล้วหายตัว');
-mvmAdd('frostnova','Walk as you press it and the blink goes that way.','เดินขณะกด จะวาร์ปไปทางที่เดิน');
 mvmAdd('hawkeye','Walk as you press it and the flip goes that way.','เดินขณะกด จะตีลังกาไปทางที่เดิน');
 mvmAdd('anvildrop','Tap it while walking to leap 200px that way.','แตะขณะเดิน จะกระโดดไปทางที่เดิน 200px');
