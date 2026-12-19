@@ -291,16 +291,10 @@ function mvAimLen(id){const L=MV_AIMS[id];if(!L)return 0;return mvPvp()?Math.min
   if(id==='backstab'){const t=P.target&&!P.target.dead&&!P.target.dying?P.target:null,e=mvEscDir(id,t);if(e){mvEscGo(id,e);return;}MV.esc=null;}
   useSkill(id);};}
 {const _dgMV=drawGround;drawGround=function(){_dgMV();if(!P||!AIM||!AIM.drag||!aimAt||!mvAimable(AIM.id))return;
-  const L=mvAimLen(AIM.id),dx=aimAt.x-P.x,dy=aimAt.y-P.y,d=Math.hypot(dx,dy)||1,ux=dx/d,uy=dy/d;
-  const a=proj(P.x,P.y),b=proj(P.x+ux*L,P.y+uy*L),c=proj(P.x+ux*(L-22),P.y+uy*(L-22)),bad=AIM.cancel;
-  const sx=b.x-c.x,sy=b.y-c.y,sn=Math.hypot(sx,sy)||1,nx=-sy/sn,ny=sx/sn,col=(SKILLS[AIM.id]&&SKILLS[AIM.id].col)||'#ffe9a8';
-  ctx.save();ctx.lineCap='round';ctx.lineJoin='round';
-  ctx.strokeStyle=bad?'rgba(255,90,70,.3)':'rgba(255,233,168,.25)';ctx.lineWidth=18;ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(c.x,c.y);ctx.stroke();
-  ctx.strokeStyle=bad?'rgba(255,120,100,.9)':col;ctx.lineWidth=2.5;ctx.setLineDash([9,6]);ctx.lineDashOffset=-now*40;ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(c.x,c.y);ctx.stroke();ctx.setLineDash([]);
-  ctx.fillStyle=bad?'rgba(255,120,100,.9)':'rgba(255,244,210,.95)';ctx.beginPath();ctx.moveTo(b.x,b.y);ctx.lineTo(c.x+nx*11,c.y+ny*11);ctx.lineTo(c.x-nx*11,c.y-ny*11);ctx.closePath();ctx.fill();
-  ctx.strokeStyle=col;ctx.lineWidth=1.5;ctx.stroke();
-  ctx.globalAlpha=.6;ctx.strokeStyle=bad?'rgba(255,120,100,.8)':'rgba(255,244,210,.8)';ctx.beginPath();ctx.ellipse(b.x,b.y+2,16,8,0,0,7);ctx.stroke();
-  ctx.restore();};}
+  const id=AIM.id,L=mvAimLen(id),dx=aimAt.x-P.x,dy=aimAt.y-P.y,d=Math.hypot(dx,dy)||1,ux=dx/d,uy=dy/d;
+  const ex=P.x+ux*L,ey=P.y+uy*L,leap=id==='backstab'||id==='hawkeye',r=leap?mvLeapReach(P.x,P.y,ex,ey):mvReach(P.x,P.y,ex,ey);
+  if(typeof mvAimDraw==='function'){try{mvAimDraw(id,P.x,P.y,r.x,r.y,ex,ey,!!AIM.cancel);}catch(e){}return;}
+  const a=proj(P.x,P.y),b=proj(r.x,r.y);ctx.save();ctx.strokeStyle=AIM.cancel?'rgba(255,120,100,.9)':'rgba(255,240,190,.9)';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();ctx.restore();};}
 for(const id in MV_AIMS)mvmAdd(id,'On a phone, drag the button to aim where you go.','บนมือถือ ลากปุ่มเพื่อเล็งทิศทางที่จะไป');
 mvmAdd('shieldcharge','Walk another way as you press it to dash 200px that way instead (to get away).','เดินไปทางอื่นขณะกด จะพุ่งไปทางนั้น 200px แทน (ไว้หนี)');
 mvmAdd('backstab','Walk another way as you press it to leap 200px that way instead (to get away).','เดินไปทางอื่นขณะกด จะกระโดดไปทางนั้น 200px แทน (ไว้หนี)');

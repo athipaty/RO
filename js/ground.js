@@ -111,6 +111,7 @@ function drawGround(){if(!P)return;
         for(let i=0;i<6;i++){const a=i*Math.PI/3+.3;ctx.beginPath();ctx.moveTo(z.x,z.y);ctx.lineTo(z.x+Math.cos(a)*12,z.y+Math.sin(a)*6);ctx.stroke();}
         ctx.fillStyle='#9a7a3a';ctx.beginPath();ctx.ellipse(z.x,z.y,4,2,0,0,7);ctx.fill();ctx.globalAlpha=1;});}
     else if(z.k==='emberwall'){for(const n of wallNodes(z))at(n.x,n.y,()=>ewFlame(n.x,n.y,fade,n.x*.37+n.y*.11));}
+    else if(z.k==='haven'&&typeof hvDraw==='function')at(z.x,z.y,()=>hvDraw(z,fade)); // (v2.3.515) js/havenfx.js
     else if(z.k==='haven')at(z.x,z.y,()=>{ctx.globalAlpha=fade;ctx.fillStyle='rgba(160,255,190,.13)';ctx.strokeStyle=`rgba(170,255,200,${.55+Math.sin(now*3)*.2})`;ctx.lineWidth=2;
         ctx.beginPath();ctx.ellipse(z.x,z.y,95*1.1,95*.55,0,0,7);ctx.fill();ctx.stroke();
         ctx.fillStyle='rgba(220,255,230,.7)';for(let i=0;i<5;i++){const a=now*.8+i*1.26,r=(now*30+i*19)%90;ctx.beginPath();ctx.arc(z.x+Math.cos(a)*r*1.1,z.y+Math.sin(a)*r*.55-((now*20+i*7)%14),1.4,0,7);ctx.fill();}
