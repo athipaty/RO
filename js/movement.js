@@ -256,7 +256,7 @@ MV.stick=null;MV.esc=null;
 const mvWalking=()=>!!(P&&!P.auto&&MV.stick&&now-MV.stick.t<.3);
 // the way the player is escaping, if the skill pressed (id) was pressed while walking away from t (or with no t)
 function mvEscDir(id,t){const s=MV.esc;if(!s||s.id!==id||now-s.t>2.5||!P)return null;
-  if(t){const dx=t.x-P.x,dy=t.y-P.y,d=Math.hypot(dx,dy);if(d>1&&(dx*s.x+dy*s.y)/d>.34)return null;}
+  if(t){const dx=t.x-P.x,dy=t.y-P.y,d=Math.hypot(dx,dy);if(d>1&&(dx*s.x+dy*s.y)/d>(s.aim?.9:.34))return null;}
   MV.esc=null;return {x:s.x,y:s.y};}
 function mvEscGo(id,u){const l=castLv(id),sk=SKILLS[id];if(!l||P.dead||P.casting||MV.jump||!skillReady(id))return false;
   if(P.heavy>1){if(typeof tooHeavy==='function')tooHeavy();return true;}
@@ -269,13 +269,39 @@ function mvEscGo(id,u){const l=castLv(id),sk=SKILLS[id];if(!l||P.dead||P.casting
     else{const r=mvLeapReach(P.x,P.y,tx,ty);mvJump(r.x,r.y,{dur:.26,arc:28});}});
   return true;}
 {const _usES=useSkill;useSkill=function(id){if(!MV_ESC.has(id)||!P||P.dead)return _usES.apply(this,arguments);
-  MV.esc=mvWalking()?{id,x:MV.stick.x,y:MV.stick.y,t:now}:null;
+  if(!(MV.esc&&MV.esc.aim&&MV.esc.id===id&&now-MV.esc.t<.2))MV.esc=mvWalking()?{id,x:MV.stick.x,y:MV.stick.y,t:now}:null;
   if((id==='shieldcharge'||id==='backstab')&&!P.auto&&!(typeof AIM!=='undefined'&&AIM&&AIM.id===id)){
     const t=P.target&&!P.target.dead&&!P.target.dying?P.target:null;
     if(MV.esc){const e=mvEscDir(id,t);if(e&&mvEscGo(id,e))return;}
     else if(!t&&!(Z.D&&Z.D.safe)){if(typeof targetNearest==='function')targetNearest(true);
       if(!(P.target&&!P.target.dead)&&mvEscGo(id,MV.dir))return;}}
   return _usES.apply(this,arguments);};}
+/* ---- (v2.3.515, user request: "I want that we can aim the direction too") ----
+   On a phone, drag the button of Backstab, Smoke Step, Frost Nova or Hawk Eye to point an arrow, and let go: the move
+   goes exactly that way (Shield Charge's drag dash and Anvil Drop's drag circle already aimed). Pointing straight at
+   the target (within 25 degrees) keeps the old move, so Backstab still leaps behind it and strikes. A tap works as
+   before; Settings > Skill aim = Tap only turns the drag off. */
+const MV_AIMS={backstab:200,smokestep:200,frostnova:150,hawkeye:110};
+function mvAimable(id){return !!MV_AIMS[id]&&!!SKILLS[id];}
+function mvAimLen(id){const L=MV_AIMS[id];if(!L)return 0;return mvPvp()?Math.min(L,id==='hawkeye'?80:id==='frostnova'?110:id==='smokestep'?150:140):L;}
+{const _acMV=aimCast;aimCast=function(w){if(!AIM||!mvAimable(AIM.id))return _acMV.apply(this,arguments);
+  const id=AIM.id;aimCancel();if(!P||P.dead||P.casting||!w)return;const dx=w.x-P.x,dy=w.y-P.y,d=Math.hypot(dx,dy);
+  if(d<4)return useSkill(id);
+  MV.esc={id,x:dx/d,y:dy/d,t:now,aim:true};
+  if(id==='backstab'){const t=P.target&&!P.target.dead&&!P.target.dying?P.target:null,e=mvEscDir(id,t);if(e){mvEscGo(id,e);return;}MV.esc=null;}
+  useSkill(id);};}
+{const _dgMV=drawGround;drawGround=function(){_dgMV();if(!P||!AIM||!AIM.drag||!aimAt||!mvAimable(AIM.id))return;
+  const L=mvAimLen(AIM.id),dx=aimAt.x-P.x,dy=aimAt.y-P.y,d=Math.hypot(dx,dy)||1,ux=dx/d,uy=dy/d;
+  const a=proj(P.x,P.y),b=proj(P.x+ux*L,P.y+uy*L),c=proj(P.x+ux*(L-22),P.y+uy*(L-22)),bad=AIM.cancel;
+  const sx=b.x-c.x,sy=b.y-c.y,sn=Math.hypot(sx,sy)||1,nx=-sy/sn,ny=sx/sn,col=(SKILLS[AIM.id]&&SKILLS[AIM.id].col)||'#ffe9a8';
+  ctx.save();ctx.lineCap='round';ctx.lineJoin='round';
+  ctx.strokeStyle=bad?'rgba(255,90,70,.3)':'rgba(255,233,168,.25)';ctx.lineWidth=18;ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(c.x,c.y);ctx.stroke();
+  ctx.strokeStyle=bad?'rgba(255,120,100,.9)':col;ctx.lineWidth=2.5;ctx.setLineDash([9,6]);ctx.lineDashOffset=-now*40;ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(c.x,c.y);ctx.stroke();ctx.setLineDash([]);
+  ctx.fillStyle=bad?'rgba(255,120,100,.9)':'rgba(255,244,210,.95)';ctx.beginPath();ctx.moveTo(b.x,b.y);ctx.lineTo(c.x+nx*11,c.y+ny*11);ctx.lineTo(c.x-nx*11,c.y-ny*11);ctx.closePath();ctx.fill();
+  ctx.strokeStyle=col;ctx.lineWidth=1.5;ctx.stroke();
+  ctx.globalAlpha=.6;ctx.strokeStyle=bad?'rgba(255,120,100,.8)':'rgba(255,244,210,.8)';ctx.beginPath();ctx.ellipse(b.x,b.y+2,16,8,0,0,7);ctx.stroke();
+  ctx.restore();};}
+for(const id in MV_AIMS)mvmAdd(id,'On a phone, drag the button to aim where you go.','บนมือถือ ลากปุ่มเพื่อเล็งทิศทางที่จะไป');
 mvmAdd('shieldcharge','Walk another way as you press it to dash 200px that way instead (to get away).','เดินไปทางอื่นขณะกด จะพุ่งไปทางนั้น 200px แทน (ไว้หนี)');
 mvmAdd('backstab','Walk another way as you press it to leap 200px that way instead (to get away).','เดินไปทางอื่นขณะกด จะกระโดดไปทางนั้น 200px แทน (ไว้หนี)');
 // Backstab

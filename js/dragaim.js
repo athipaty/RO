@@ -11,7 +11,7 @@ const DA={on:null,swallow:null,R:80,START:16};
 // (v1.95.0) also the shortcut page button, Ride and the other round buttons, which had moved out of #actions
 const daBtnSel='#hotbar .slot, #actions > .act, #hotPage, #rideBtn, #quick .qk, #quickL > button, #hotrows .slot';
 const daAimable=id=>{if(typeof aimTapOnly==='function'&&aimTapOnly())return false; // (v2.3.72) Settings: Skill aim = Tap only
-  const k=SKILLS[id]&&SKILLS[id].kind;return k==='area'||k==='ground'||(typeof aimLine==='function'&&aimLine(id));}; // (v2.3.68) line shots too (js/aimshot.js)
+  const k=SKILLS[id]&&SKILLS[id].kind;return k==='area'||k==='ground'||(typeof aimLine==='function'&&aimLine(id))||(typeof mvAimable==='function'&&mvAimable(id));}; // (v2.3.515) movement skills too (js/movement.js) // (v2.3.68) line shots too (js/aimshot.js)
 function daCancelEl(){let el=document.getElementById('daCancel');
   if(!el){el=document.createElement('div');el.id='daCancel';el.hidden=true;el.setAttribute('aria-hidden','true');
     el.innerHTML='<b>✕</b><span>Cancel</span>';document.body.appendChild(el);}return el;}
@@ -20,7 +20,7 @@ function daStick(){let el=document.getElementById('daStick');
 function daOverCancel(x,y){const c=document.getElementById('daCancel');if(!c||c.hidden)return false;const r=c.getBoundingClientRect(),m=14;
   return x>=r.left-m&&x<=r.right+m&&y>=r.top-m&&y<=r.bottom+m;}
 /* finger offset from where the press began -> a spot around the hero, in the same screen direction */
-function daAimFrom(dx,dy){const sk=SKILLS[DA.on.id],d=Math.hypot(dx,dy)||1,hs=proj(P.x,P.y);
+function daAimFrom(dx,dy){const sk0=SKILLS[DA.on.id],ml=typeof mvAimLen==='function'&&mvAimLen(DA.on.id),sk=ml?{range:ml}:sk0,d=Math.hypot(dx,dy)||1,hs=proj(P.x,P.y);
   const f=typeof aimDir==='function'&&aimDir(DA.on.id)?1:Math.min(1,d/DA.R); // a line always points its full length
   const w=unproj(hs.x+dx/d*f*sk.range*1.1,hs.y+dy/d*f*sk.range*.55);
   let ox=w.x-P.x,oy=w.y-P.y;const wd=Math.hypot(ox,oy)||1;if(wd>sk.range){ox*=sk.range/wd;oy*=sk.range/wd;}

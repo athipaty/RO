@@ -88,7 +88,7 @@ for(const id of AIM_LINE){const sk=SKILLS[id];if(!sk||typeof sk.desc!=='function
    Drag to point it: the embers roll forward from you in a fan (200px long, about 110° wide), hitting everything in it
    three times. A tap still drops it on your target's spot as before. */
 const AIM_CONE=new Set(['emberwave']);const CONE_LEN=200,CONE_HALF=.95;
-const aimDir=id=>aimLine(id)||(AIM_CONE.has(id)&&!!SKILLS[id]); // skills aimed by direction (a full-length drag)
+const aimDir=id=>aimLine(id)||(AIM_CONE.has(id)&&!!SKILLS[id])||(typeof mvAimable==='function'&&mvAimable(id)); // skills aimed by direction (a full-length drag)
 const inCone=(o,ux,uy,t)=>{const dx=t.x-o.x,dy=t.y-o.y,d=Math.hypot(dx,dy);if(d>CONE_LEN+((t.d&&t.d.size)||14))return false;if(d<20)return true;return Math.acos(Math.max(-1,Math.min(1,(dx*ux+dy*uy)/d)))<=CONE_HALF;};
 {const _aimCastC=aimCast;aimCast=function(w){if(AIM&&AIM_CONE.has(AIM.id)){const a=AIM;aimCancel();coneCast(a.id,w);return;}return _aimCastC.apply(this,arguments);};}
 function coneCast(id,w){if(!P||P.dead||P.casting||!w)return;const sk=SKILLS[id],l=castLv(id);if(!l)return;const cost=sk.sp(l);
