@@ -559,7 +559,7 @@ function snapshot(){if(!P)return null;
   o.savedBuffs={};for(const k in P.buffs){const f=P.buffs[k];if(k.startsWith('__')||!f||!(f.until-now>1))continue;o.savedBuffs[k]={name:f.name,left:Math.round(f.until-now),b:f.b,from:f.from};}
   if(typeof pendingEscrow==='function'){const ex=pendingEscrow();if(ex.items.length||ex.gold){o.inv=[...P.inv,...ex.items];o.gold=P.gold+ex.gold;}}
   return {v:1,p:JSON.parse(JSON.stringify(o))};}
-function save(force){const s=snapshot();if(!s)return;
+function save(force){if(CS.stale)return;const s=snapshot();if(!s)return;
   if(ACC.token){ACC.cloud=s;return cloudSave(force);}
   else{try{localStorage.setItem(slotKey(CS.slot),JSON.stringify(s));}catch(e){}if(CS.shared&&!CS.oldSt)writeGuestStorage(P.storage);}}
 
@@ -575,7 +575,8 @@ function cloudSave(force){
   if(!ACC.token||!ACC.cloud)return;const wait=10000-(Date.now()-cloudT);
   if(!force&&wait>0){if(!cloudTimer)cloudTimer=setTimeout(()=>{cloudTimer=null;cloudSave(true);},wait);return;}
   clearTimeout(cloudTimer);cloudTimer=null;cloudT=Date.now();
-  return api('PUT','/character'+slotQ(),{character:ACC.cloud},true).then(()=>{cloudWarned=false;}).catch(e=>{
+  return api('PUT','/character'+slotQ(),{character:ACC.cloud,...(CS.sid?{sid:CS.sid}:{})},true).then(()=>{cloudWarned=false;}).catch(e=>{
+    if(e.status===409&&e.body&&e.body.stale){csStale();return;}
     if(e.status===401){addLog('Your login has expired. Log in again from the title screen to keep saving to the server.','l-bad');
       const s=ACC.cloud||snapshot();if(CS.shared&&P&&!CS.oldSt){s.p.storage=P.storage;delete s.p.sharedSt;}
       const n=CS.slot;setAccount(null);CS.shared=false;CS.oldSt=null;
@@ -590,9 +591,11 @@ function cloudSave(force){
 // character changed the storage since we last saw it; then we take its copy and nothing is saved.
 async function storageCommit(st){
   const s=snapshot();s.p.storage=[];s.p.sharedSt=1;
-  try{const r=await api('PUT','/character'+slotQ(),{character:s,storage:st,storageRev:CS.rev});
+  if(CS.stale)return false;
+  try{const r=await api('PUT','/character'+slotQ(),{character:s,storage:st,storageRev:CS.rev,...(CS.sid?{sid:CS.sid}:{})});
     CS.rev=r.storageRev|0;CS.storage=st;ACC.cloud=s;return true;}
-  catch(e){if(e.status===409&&e.body){CS.rev=e.body.storageRev|0;CS.storage=Array.isArray(e.body.storage)?e.body.storage:[];if(!CS.oldSt)P.storage=CS.storage;}
+  catch(e){if(e.status===409&&e.body&&e.body.stale){csStale();return false;}
+    if(e.status===409&&e.body){CS.rev=e.body.storageRev|0;CS.storage=Array.isArray(e.body.storage)?e.body.storage:[];if(!CS.oldSt)P.storage=CS.storage;}
     addLog(e.message,'l-bad');return false;}}
 // move items between bag and storage: doInv changes the bag, undo puts it back if the server says no
 async function storageApply(next,doInv,undo){
@@ -725,10 +728,26 @@ async function playSlot(){
     if(!CS.legacy&&r.storageRev!==undefined){CS.storage=Array.isArray(r.storage)?r.storage:null;CS.rev=r.storageRev|0;}
     const s=r.character&&r.character.v===1?r.character:null;
     if(!s){CS.sum[CS.slot]=null;acMsg('That slot is empty now.');refreshTitle();return;}
-    ACC.cloud=s;acMsg('');startWith(s);}
+    CS.sid=typeof r.sid==='string'?r.sid:null;CS.stale=false;ACC.cloud=s;acMsg('');startWith(s);}
   catch(e){if(e.status===401){setAccount(null);acMsg('Your login has expired. Please log in again.');}else acMsg(e.message);}
   finally{c.disabled=false;}}
 setInterval(()=>{if(running)save();},15000);
+/* (v2.3.548) one screen plays a character at a time. Opening it on another device (or tab) makes this screen out of
+   date: the server refuses its saves, so the old copy here can no longer overwrite what was done there (a trade, an
+   item defined...). This screen stops saving, says so, and reloads to fetch the newer copy. A phone coming back from
+   the background asks the server first, before you play on with the old copy. */
+function csStale(){if(CS.stale)return;CS.stale=true;clearTimeout(cloudTimer);cloudTimer=null;
+  const th=typeof LANG!=='undefined'&&LANG==='th';
+  const msg=th?'ตัวละครนี้ถูกเปิดเล่นบนอุปกรณ์อื่นแล้ว หน้าจอนี้เป็นข้อมูลเก่า กำลังโหลดข้อมูลล่าสุด…':'This character was opened on another device, so this screen is out of date. Loading the latest…';
+  try{addLog(msg,'l-bad');}catch(e){}
+  try{const d=document.createElement('div');d.id='staleNote';d.textContent=msg;
+    d.style.cssText='position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;padding:24px;text-align:center;background:rgba(8,10,16,.88);color:#ffe2a8;font:600 16px Inter,sans-serif';
+    document.body.appendChild(d);}catch(e){}
+  setTimeout(()=>location.reload(),2500);}
+let csHiddenAt=0;
+async function csLiveCheck(){if(!running||!ACC.token||!CS.sid||CS.stale)return;
+  try{const r=await api('GET','/character/live'+slotQ());if(r&&typeof r.sid==='string'&&r.sid!==CS.sid)csStale();}catch(e){}} // (an older server: no check)
+document.addEventListener('visibilitychange',()=>{if(document.hidden){csHiddenAt=Date.now();return;}if(csHiddenAt&&Date.now()-csHiddenAt>3000)csLiveCheck();});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&running)save(true);});
 addEventListener('pagehide',()=>{if(running)save(true);});
 $('#reviveBtn').addEventListener('click',()=>{P.dead=false;S=computeStats();P.hp=Math.round(S.maxhp*.5);P.sp=Math.round(S.maxsp*.5);$('#death').hidden=true;enterZone('town');save();});

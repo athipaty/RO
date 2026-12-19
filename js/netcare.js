@@ -28,9 +28,11 @@ setInterval(ncTick,500);
 /* ---- unsent saves ---- */
 const ncKey=slot=>'embervale.unsent.'+(ACC.username||'?')+'.'+slot;
 const ncSlot=path=>{const m=/slot=(\d+)/.exec(path||'');return m?+m[1]:0;};
+// a backup is "not behind" when its level and EXP are at least the server's (the time check below decides the rest)
 const ncAhead=(a,b)=>{const x=a&&a.p,y=b&&b.p;if(!x||!y)return !!x;return (x.lv|0)!==(y.lv|0)?(x.lv|0)>(y.lv|0):(+x.exp||0)>=(+y.exp||0);};
+const NC_SKEW=3000; // the server must have saved at least 3 s before the backup was kept (clocks differ a little)
 {const _api=api;api=function(method,path,body){const p=_api.apply(this,arguments);
-  if(!ACC.username||typeof path!=='string'||!path.startsWith('/character')||path.startsWith('/characters'))return p;
+  if(!ACC.username||typeof path!=='string'||!path.startsWith('/character')||path.startsWith('/characters')||path.startsWith('/character/live'))return p;
   const slot=ncSlot(path);
   if(method==='PUT'&&body&&body.character)return p.then(r=>{try{localStorage.removeItem(ncKey(slot));}catch(e){}return r;},e=>{
     if(e&&e.status!==401&&e.status!==409)try{localStorage.setItem(ncKey(slot),JSON.stringify({t:Date.now(),s:body.character}));}catch(_){}
@@ -38,7 +40,12 @@ const ncAhead=(a,b)=>{const x=a&&a.p,y=b&&b.p;if(!x||!y)return !!x;return (x.lv|
   if(method==='GET')return p.then(r=>{try{const raw=localStorage.getItem(ncKey(slot));if(!raw)return r;const b=JSON.parse(raw);
       const srv=r&&r.character&&r.character.v===1?r.character:null;
       // a backup older than two weeks, or behind what the server has (played on another phone since), is dropped
-      if(!b||!b.s||b.s.v!==1||Date.now()-b.t>14*864e5||(srv&&!ncAhead(b.s,srv))||(srv&&srv.p&&b.s.p&&srv.p.name!==b.s.p.name)){localStorage.removeItem(ncKey(slot));return r;}
+      // (v2.3.548) and only when the server's copy is older than the backup. Level and EXP alone said "ahead" when they
+      // were equal, so a backup kept on this phone (often from a save that did arrive, just as the app closed) wiped out
+      // what was done since on another device without EXP: a trade, an item defined, things bought or stored
+      const sAt=r&&r.savedAt?Date.parse(r.savedAt):NaN,off=r&&Number.isFinite(r.now)?r.now-Date.now():0, // (the server's clock, when it says)
+        older=srv&&Number.isFinite(sAt)&&b.t+off-sAt<=NC_SKEW;
+      if(!b||!b.s||b.s.v!==1||Date.now()-b.t>14*864e5||(srv&&!ncAhead(b.s,srv))||older||(srv&&srv.p&&b.s.p&&srv.p.name!==b.s.p.name)){localStorage.removeItem(ncKey(slot));return r;}
       NC.restored=true;return Object.assign({},r,{character:b.s});}catch(e){return r;}});
   return p;};}
 // after a restore: say so and send it straight away

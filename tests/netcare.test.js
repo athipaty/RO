@@ -28,16 +28,30 @@ module.exports = async t => {
       const kept = !!localStorage.getItem('embervale.unsent.tester.0');
       const older = JSON.parse(JSON.stringify(snap)); older.p.gold = 5; older.p.exp = 0;
       window.fetch = async () => new Response(JSON.stringify({ character: older }), { status: 200, headers: { 'Content-Type': 'application/json' } });
-      const got = await api('GET', '/character?slot=0');
+      const got = await api('GET', '/character?slot=0'); const restored0 = NC.restored;
       // a successful save clears the backup
       window.fetch = async () => new Response('{}', { status: 200, headers: { 'Content-Type': 'application/json' } });
       await api('PUT', '/character?slot=0', { character: snap }); const cleared = !localStorage.getItem('embervale.unsent.tester.0');
-      window.fetch = real; ACC.username = null; return { kept, gold: got.character.p.gold, restored: NC.restored, cleared }; });
+      // (v2.3.548) a backup is put back only when the server's copy is older than it: what another device saved since
+      // (a trade, an item defined: same level and EXP) is kept, also when this phone's clock is off
+      const keep = async (savedAt, now) => { NC.restored = false; window.fetch = async () => { throw new TypeError('Failed to fetch'); };
+        try { await api('PUT', '/character?slot=0', { character: snap }); } catch (e) {}
+        const srvCopy = JSON.parse(JSON.stringify(snap)); srvCopy.p.gold = 5;
+        window.fetch = async () => new Response(JSON.stringify({ character: srvCopy, savedAt, ...(now ? { now } : {}) }), { status: 200, headers: { 'Content-Type': 'application/json' } });
+        const g = await api('GET', '/character?slot=0'); const left = !!localStorage.getItem('embervale.unsent.tester.0'); localStorage.removeItem('embervale.unsent.tester.0');
+        return { gold: g.character.p.gold, left }; };
+      const later = await keep(new Date(Date.now() + 60000).toISOString());                 // another device saved after
+      const same = await keep(new Date(Date.now()).toISOString());                          // the save did arrive as the app closed
+      const behind = await keep(new Date(Date.now() - 60000).toISOString());                // the server really missed it
+      const skew = await keep(new Date(Date.now() - 300000 + 60000).toISOString(), Date.now() - 300000); // phone clock 5 min fast
+      window.fetch = real; ACC.username = null; return { kept, gold: got.character.p.gold, restored: restored0, cleared, later, same, behind, skew }; });
     t.ok(/waking/i.test(wake), 'a slow first connection says the server is waking: ' + wake);
     t.ok(/off\|.*No internet/.test(off), 'no internet says so: ' + off);
     t.ok(/ok\|.*Back online/.test(ok) && gone === '', 'back online shows for a moment, then the bar goes: ' + ok + ' / ' + gone);
     t.ok(/Reconnecting/.test(re), 'a dropped connection says Reconnecting: ' + re);
     t.ok(r.kept && r.gold === 777777 && r.restored && r.cleared, 'an unsent save is kept on the phone, put back on the next load, and cleared once sent ' + JSON.stringify(r));
+    t.ok(r.later.gold === 5 && !r.later.left && r.same.gold === 5 && r.skew.gold === 5, 'a backup does not replace what the server saved since or at the same moment, even with a fast phone clock ' + JSON.stringify([r.later, r.same, r.skew]));
+    t.ok(r.behind.gold === 777777, 'a backup newer than the server copy is still put back ' + JSON.stringify(r.behind));
     t.ok(errs.length === 0, 'no script errors' + errs.map(e => ': ' + e).join(''));
   } finally { await b.close(); }
 };
