@@ -54,6 +54,14 @@ module.exports = async t => {
       // out of tonics at 20% HP: auto-hunt keeps going (no pause) and still picks a monster
       setup('warden', { whirl: 1 }, []); P.inv = P.inv.filter(e => !['red', 'orange'].includes(e.id)); P.target = null; P.path = []; P.hp = Math.round(S.maxhp * .2); P.auto = true;
       await sleep(800); out.noPause = P.auto === true && !!P.target; P.auto = false; await sleep(200);
+      // (v2.3.555) Stone Ward at your feet when a monster comes at you; not again while you stand in one with blocks left
+      setup('arcanist', { stoneward: 5 }, ['stoneward']);
+      { const m = nearest(); P.x = m.x + 60; P.y = m.y; P.path = []; P.target = m; m.state = 'chase'; P.auto = true;
+        for (let k = 0; k < 20 && !P.cd.stoneward; k++) { m.state = 'chase'; await sleep(100); }
+        const w = swState(); out.ward = (P.cd.stoneward || 0) > 0 && !!w && w.left > 0 && Math.hypot(w.z.x - P.x, w.z.y - P.y) < 60;
+        P.auto = false; await sleep(200); P.casting = null; P.cd = {}; P.sp = S.maxsp; const n0 = zonesAt('stoneward', P.x, P.y).length; P.auto = true;
+        for (let k = 0; k < 10; k++) { m.state = 'chase'; await sleep(100); } out.wardOnce = !P.cd.stoneward && zonesAt('stoneward', P.x, P.y).length === n0; }
+      P.auto = false; await sleep(200);
       // the switch sits on the Auto card and does not close it
       enterZone('meadow'); await sleep(200); P.auto = false; $('#autoBtn').click(); await sleep(500);
       const card = document.getElementById('autoPick'), sw = card.querySelector('.apSk');
@@ -68,6 +76,7 @@ module.exports = async t => {
     t.ok(r.rainGroup && r.rainAlone, `area skills are used on groups, not on a lone monster (group ${r.rainGroup}, alone ${r.rainAlone})`);
     t.ok(r.iron && r.whirl, `a warden keeps Endure up and spins Whirlwind next to monsters (iron ${r.iron}, whirl ${r.whirl})`);
     t.ok(r.aidEarly && r.aidAt, `First Aid is cast once the missing HP reaches what it heals (${r.aidAmt} HP): not one HP earlier ${r.aidEarly}, at it ${r.aidAt}`);
+    t.ok(r.ward && r.wardOnce, `auto-hunt raises Stone Ward at your feet when a monster comes at you, and not again while you stand in it (ward ${r.ward}, once ${r.wardOnce})`);
     t.ok(r.noPause, 'with no tonics left at low HP auto-hunt keeps fighting');
     t.ok(r.card && r.toggle && r.saved, `the Skills switch is on the Auto card and toggles without closing it (card ${r.card}, toggle ${r.toggle})`);
     t.ok(g.page.errors.length === 0, 'no script errors' + g.page.errors.map(e => ': ' + e).join(''));

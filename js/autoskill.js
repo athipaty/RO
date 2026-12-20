@@ -8,7 +8,9 @@
      - target skills on the current target when it is in range
      - area skills (Arc Storm, Arrow Rain, ...) when 2+ monsters stand together, or on a boss
      - skills that burst around you (Whirlwind, Frost Nova, ...) when monsters are close enough to be hit
-   If you have a heal, 30% SP is kept back for it. Normal attacks fill the gaps. Ground skills stay manual. */
+        - (v2.3.555, user request) Stone Ward at your feet when a monster is coming at you and you are not already standing in a
+       ward with blocks left
+   If you have a heal, 30% SP is kept back for it. Normal attacks fill the gaps. Other ground skills stay manual. */
 const AUTOSK={t:0,
   heal:{firstaid:1,mend:1,resurgence:1,secondwind:1,renew:1},
   // skills that hit everything around you, with how close a monster must be (px)
@@ -17,6 +19,8 @@ const AUTOSK={t:0,
     // (v2.3.509, owner request) these hit around you but leave no buff, so auto-hunt took them for buffs and cast them
     // over and over with nothing in reach, wasting SP: now only when a monster is inside the area
     fanofblades:100,reapersharvest:120,blightnova:130,widechop:80,hammerquake:110,cartcrash:100},
+  // ground skills auto-hunt may raise at your own feet, with how close a monster coming at you must be (px)
+  feet:{stoneward:160},
   reserve:.3,
   /* heals cast as soon as the HP you are missing is at least what they heal (nothing wasted): First Aid heals 8+7*level,
      raised by your Healing bonus. Example: 250 max HP and a 50 HP First Aid -> cast once HP is 200 or less. */
@@ -25,7 +29,7 @@ const autoSkillHealAmt=id=>{const f=AUTOSK.fill[id];return f?Math.max(1,Math.rou
 function autoSkillList(){const ids=[],add=e=>{if(e&&typeof e.s==='string'&&!ids.includes(e.s))ids.push(e.s);};
   (Array.isArray(P.bar)?P.bar:[]).forEach(add);if(Array.isArray(P.bars))for(const r of P.bars)if(Array.isArray(r))r.forEach(add);
   if(!ids.length)for(const id in P.skills)if(P.skills[id]>0)ids.push(id);
-  return ids.filter(id=>{const s=SKILLS[id];return s&&s.kind!=='passive'&&s.kind!=='ground'&&castLv(id)>0;});}
+  return ids.filter(id=>{const s=SKILLS[id];return s&&s.kind!=='passive'&&(s.kind!=='ground'||AUTOSK.feet[id])&&castLv(id)>0;});}
 /* party heals: skills that support.js sends to party members (with an amount: Mend, Sanctuary). A member's HP arrives
    as a percentage with their presence a moment later, so after healing one we wait 1.6 s before judging again. */
 AUTOSK.mateT=0;
@@ -47,7 +51,11 @@ function autoSkillTick(){
     const self=AUTOSK.fill[id]?S.maxhp-P.hp>=autoSkillHealAmt(id):id==='renew'?hp<.8&&!(P.buffs.renew&&P.buffs.renew.until>now):hp<.55,mate=!self&&ph&&now>=AUTOSK.mateT&&autoSkillHurtMate(id);
     if((self||mate)&&ok(id,false)&&go(id)){if(mate)AUTOSK.mateT=now+1.6;return;}}
   if(!fight)return;
-  // 2. buffs that have run out
+  // 2. Stone Ward at your feet: a monster coming at you, and no ward with blocks left where you stand
+  for(const id of list){const r=AUTOSK.feet[id];if(!r||!ok(id,true))continue;
+    if(!mobs.some(m=>!m.dead&&!m.dying&&(m.state==='chase'||m===t)&&dist(m,P)<r+m.d.size))continue;
+    const w=typeof swState==='function'?swState():null;if(w&&w.left>0)continue;if(go(id))return;}
+  // 2b. buffs that have run out
   for(const id of list){const s=SKILLS[id];if(s.kind!=='self'||AUTOSK.heal[id]||AUTOSK.nova[id])continue;
     const f=P.buffs[id];if(f&&f.until-now>2)continue;if(ok(id,true)&&go(id))return;}
   // 3. attacks, in hotbar order
