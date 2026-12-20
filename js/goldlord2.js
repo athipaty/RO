@@ -49,12 +49,13 @@ if(typeof glGoldRain==='function'){const _gr=glGoldRain;glGoldRain=function(x,y,
 // ---------------- Royal Haul ----------------
 FXK.gl2Haul=(f,a)=>{const cy=f.y-70,drop=.3,al=a<.75?1:(1-a)/.25;
   // the pillar of gold light
-  const pw=26*(a<drop?a/drop:1)*(1-Math.max(0,(a-.5)/.5));if(pw>0){const gr=ctx.createLinearGradient(f.x,f.y-260,f.x,f.y);gr.addColorStop(0,rgba('#ffd84a',0));gr.addColorStop(.6,rgba('#fff2b0',.5));gr.addColorStop(1,rgba('#ffffff',.7));
-    ctx.fillStyle=gr;ctx.fillRect(f.x-pw,f.y-260,pw*2,260);}
+  // (v2.3.566, owner request) a smaller, softer pillar: narrower, shorter and dimmer than before (26 wide, 260 tall)
+  const pw=11*(a<drop?a/drop:1)*(1-Math.max(0,(a-.5)/.5));if(pw>0){const gr=ctx.createLinearGradient(f.x,f.y-140,f.x,f.y);gr.addColorStop(0,rgba('#ffd84a',0));gr.addColorStop(.6,rgba('#fff2b0',.25));gr.addColorStop(1,rgba('#fff6d0',.38));
+    ctx.fillStyle=gr;ctx.fillRect(f.x-pw,f.y-140,pw*2,140);}
   // the great crown comes down
   if(a<drop){if(GL2_CROWN)gl2Crown(f.x,cy-140*(1-a/drop)**2,2.2,1,true);return;}
-  const k=(a-drop)/(1-drop);if(k<.07)fg2Flash('#ffe8a0',.25*(1-k/.07));
-  cb2Rays(f.x,cy,150*Math.min(1,k*4),.85*(1-k),k,'#ffd84a');fg2Glow(f.x,cy,70,.55*(1-k),'#ffd84a');
+  const k=(a-drop)/(1-drop);if(k<.07)fg2Flash('#ffe8a0',.1*(1-k/.07));
+  cb2Rays(f.x,cy,75*Math.min(1,k*4),.45*(1-k),k,'#ffd84a');fg2Glow(f.x,cy,38,.3*(1-k),'#ffd84a');
   if(GL2_CROWN)gl2Crown(f.x,cy-k*20,2.2*(1+k*.4),Math.max(0,1-k*1.6),true);
   cb2Shower(f.x,cy,k,fxN(22),f.seed||1111,300,280,al);
   fg2Ring(f.x,f.y,k/.5,170,'#ffd84a',9);fg2Ring(f.x,f.y,(k-.12)/.55,200,'#c070ff',7);};
