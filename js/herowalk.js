@@ -26,8 +26,18 @@ function hwHeading(key,p){let r=HW.m.get(key);if(!r){r={x:p.x,y:p.y,hx:p.face<0?
      side through facing you to the other (the drawing takes the facing as a number between -1 and 1), the hat, face gear
      and weapon change sides at the middle, when the hero looks straight at you */
   const fc=hwFacing(r),pT=HW_TURN,of=p.face;
+  /* (v2.3.561, user request: the walk did not look natural) the hero leans a little into the way they walk, squashes a
+     touch as each foot lands, eases into the first steps and settles with a small dip on stopping (all about the feet) */
+  const W2=typeof WALK2!=='undefined'&&WALK2,dt=Math.min(.1,Math.max(0,now-(r.lt||now)));r.lt=now;
+  if(p.moving){if(!r.mv)r.startT=now;r.mv=1;}else if(r.mv){r.mv=0;r.stopT=now;}
+  const amp=W2&&p.moving?.45+.55*Math.min(1,(now-(r.startT||-9))/.22):1,pa=typeof HW_AMP!=='undefined'?HW_AMP:1;
+  let tf=null;
+  if(W2&&p.moving&&HW_CUR){const c=Math.abs(Math.sin((p.walkT||0)*12))**6,lean=HW_CUR.x*.06*amp;tf=[lean,1+.02*c,1-.035*c];}
+  else if(W2&&!p.moving&&r.stopT&&now-r.stopT<.24){const k=(now-r.stopT)/.24,d=Math.sin(k*Math.PI)*(1-k*.4);tf=[0,1+.025*d,1-.045*d];}
   try{if(fc!==r.face){HW_TURN=Math.abs(fc)<.04?(fc<0?-.04:.04):fc;p.face=fc<0?-1:1;}
-    return _dp.apply(this,arguments);}finally{HW_CUR=prev;HW_TURN=pT;p.face=of;}};}
+    if(typeof HW_AMP!=='undefined')HW_AMP=amp;
+    if(tf){ctx.save();ctx.translate(p.x,p.y);ctx.rotate(tf[0]);ctx.scale(tf[1],tf[2]);ctx.translate(-p.x,-p.y);try{return _dp.apply(this,arguments);}finally{ctx.restore();}}
+    return _dp.apply(this,arguments);}finally{HW_CUR=prev;HW_TURN=pT;p.face=of;if(typeof HW_AMP!=='undefined')HW_AMP=pa;}};}
 // steps measured against the ground: your hero
 {const _up=update;update=function(dt){const x0=P?P.x:0,y0=P?P.y:0,w0=P?P.walkT||0:0;const r=_up.apply(this,arguments);
   try{if(P&&P.walkT>w0){const d=Math.hypot(P.x-x0,P.y-y0);if(d<60)P.walkT=w0+d/HW.BASE;}}catch(e){}return r;};}
