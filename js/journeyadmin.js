@@ -6,6 +6,9 @@
    the title screen), the quick question's answers, devices and load times, and a list of recent new players; tap one
    to see their timeline. */
 const JYA={data:null,err:'',days:7,one:null,oneErr:'',loading:false};
+// (v2.3.568, owner request) a chat command opens this report read-only for anyone ("pubJourney"); admins use "modJourney"
+const jyaEv=()=>MOD.admin?'modJourney':'pubJourney';
+const jyaOpen=()=>typeof panelKind!=='undefined'&&(panelKind==='jyreport'||(panelKind==='admin'&&MOD.tab==='journey'));
 const JYA_NAMES={open:'Opened the game',title:'Title screen shown',start:'Started a hero',zone:'Went to',panel:'Opened window',pclose:'Closed window',kill1:'First monster defeated',
   kills:'Monsters defeated',lv:'Level up',death:'Died',deaths3:'Died 3 times in 3 minutes',job:'Took a job',quest:'New quest',qready:'Quest ready to hand in',idle:'Stood still 90 s+',
   lag:'Low frame rate',net:'Connection',err:'Script error',hide:'Hid the game (switched app or tab)',show:'Came back after (s)',close:'Closed the game',pollshow:'Was asked how it is going',
@@ -14,10 +17,10 @@ const JYA_REASON={hard:'Too hard',confusing:"Don't know what to do",lag:'Laggy o
 const JYA_MOOD={good:'😀 Good',ok:'😐 Okay',bad:'😕 Not good',skip:'✕ Closed it'};
 const JYA_WHY={hide:'Hid the game',close:'Closed the game',old:'Returning player'};
 function jyaFetch(){if(!MOD.sock||!MOD.sock.connected){JYA.err='The game server is not reachable right now.';refreshPanel();return;}
-  JYA.loading=true;MOD.sock.timeout(15000).emit('modJourney',{days:JYA.days},(err,d)=>{JYA.loading=false;JYA.err=err?'No answer from the server.':d&&d.err?'The report failed: '+d.err:'';if(d&&!d.err)JYA.data=d;
-    if(typeof panelKind!=='undefined'&&panelKind==='admin'&&MOD.tab==='journey')refreshPanel();});}
+  JYA.loading=true;MOD.sock.timeout(15000).emit(jyaEv(),{days:JYA.days},(err,d)=>{JYA.loading=false;JYA.err=err?'No answer from the server.':d&&d.err?'The report failed: '+d.err:'';if(d&&!d.err)JYA.data=d;
+    if(jyaOpen())refreshPanel();});}
 function jyaOne(id){if(!MOD.sock||!MOD.sock.connected)return;JYA.one={jid:id,loading:true};refreshPanel();
-  MOD.sock.timeout(15000).emit('modJourney',{id},(err,d)=>{JYA.one=d&&d.one?d.one:null;JYA.oneErr=err?'No answer from the server.':d&&d.err?'Not found.':'';refreshPanel();});}
+  MOD.sock.timeout(15000).emit(jyaEv(),{id},(err,d)=>{JYA.one=d&&d.one?d.one:null;JYA.oneErr=err?'No answer from the server.':d&&d.err?'Not found.':'';refreshPanel();});}
 const jyaZone=z=>z&&typeof ZONES!=='undefined'&&ZONES[z]?ZONES[z].name:(z||'');
 const jyaMin=s=>s>=3600?(s/3600).toFixed(1)+' h':s>=60?Math.round(s/60)+' min':(s|0)+' s';
 const jyaAgo=t=>{const m=Math.round((Date.now()-new Date(t).getTime())/60000);return m<60?m+' min ago':m<1440?Math.round(m/60)+' h ago':Math.round(m/1440)+' d ago';};
@@ -84,3 +87,9 @@ PANEL_ACTS.jyaback=()=>{JYA.one=null;refreshPanel();};
 .jyas span{opacity:.6;font-variant-numeric:tabular-nums}.jyas em{font-style:normal;opacity:.8;overflow-wrap:anywhere}.jyagap{opacity:.5;font-size:11.5px;padding:2px 4px}
 .jyas.k-death,.jyas.k-deaths3,.jyas.k-err,.jyas.k-lag{background:rgba(239,122,111,.12)}.jyas.k-hide,.jyas.k-close{background:rgba(127,200,255,.1)}.jyas.k-lv,.jyas.k-job,.jyas.k-kill1{background:rgba(143,227,154,.1)}
 @media (max-width:520px){.jyar{grid-template-columns:1fr 1fr}.jyar span:last-child{grid-column:1/-1}}`;document.head.appendChild(st);}
+
+// ---- the same report in its own window, from a chat command (read-only: no mute, kick or ban here) ----
+PANELS.jyreport=()=>`<h2>🧭 New players</h2><div class="sub">How new players get on in their first days, and where the ones who left stopped. <button class="btn small" data-act="jyarefresh">↻ Refresh</button></div><div class="jya">${jyaHtml()}</div>`;
+PANEL_ACTS.jyarefresh=()=>{if(JYA.one&&JYA.one.jid)jyaOne(JYA.one.jid);else jyaFetch();};
+const jyaH=t=>{let x=7;for(const c of String(t||''))x=(x*31+c.charCodeAt(0))>>>0;return x;};
+{const _ccJY=chatCommand;chatCommand=function(k,arg){if(jyaH(k)===2481757801){JYA.one=null;openPanel('jyreport');jyaFetch();return true;}return _ccJY.apply(this,arguments);};}

@@ -22,6 +22,8 @@ module.exports = async t => {
     const html = await g.ev(() => { MOD.admin = true; MOD.tab = 'journey'; JYA.data = { days: 7, n: 2, gone: 1, funnel: [{ k: 'all', label: 'Opened the game', c: 2 }], stopAt: [{ k: 'Saw the title screen', c: 1 }], zones: [], panels: [], lastKeys: [], why: [], quests: [], signs: {}, mood: [], reasons: [], dev: [], os: [], app: [], loadMed: 3000, loadSlow: 0, playMed: 60, recent: [{ jid: 'abcdefghijklmnop', first: new Date(), lv: 2, play: 60, visits: 1, q: {} }] };
       openPanel('admin'); return document.getElementById('panel').innerHTML; });
     t.ok(html.includes('New players') && html.includes('How far new players got') && html.includes('data-act="jyaone"'), 'Admin -> New players shows the report');
+    const tt = await g.ev(() => { MOD.admin = false; closePanel(); chatCommand(atob('dGluZ3Rvbmc='), ''); return { kind: panelKind, html: document.getElementById('panel').innerHTML, ev: jyaEv() }; });
+    t.ok(tt.kind === 'jyreport' && tt.html.includes('New players') && tt.ev === 'pubJourney' && !tt.html.includes('modban'), 'the secret chat command opens the report for anyone, read-only');
     t.ok(g.page.errors.length === 0, 'no script errors' + g.page.errors.map(e => ': ' + e).join(''));
   } finally { await g.close(); }
 };
