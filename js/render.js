@@ -734,7 +734,7 @@ function shade(hex,amt){const n=parseInt(hex.slice(1),16);let r=(n>>16)+amt,g=(n
 function drawMob(m){
   const d=m.d,s=d.size,x=m.x,f=m.face,t=now+m.ph;let y=m.y;
   const flash=now-m.hitF<.12;
-  const lunge=m.lunge&&now-m.lunge<.18?Math.sin((now-m.lunge)/.18*Math.PI)*6*f:0;
+  const lunge=!window.MS_ON&&m.lunge&&now-m.lunge<.18?Math.sin((now-m.lunge)/.18*Math.PI)*6*f:0;
   const kb=m.kbT&&now-m.kbT<.25?Math.sin((now-m.kbT)/.25*Math.PI)*7:0;
   ctx.save();ctx.translate(lunge+(m.kbX||0)*kb,(m.kbY||0)*kb);
   const col=flash?'#ffffff':d.col, dark=flash?'#ffffff':shade(d.col,-45);
