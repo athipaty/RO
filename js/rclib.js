@@ -14,7 +14,7 @@ PANEL_ACTS.rclopen=pid=>{RCL.open=RCL.open===pid?null:pid;sfx('click');refreshPa
 function rclPrismChip(s){if(typeof rcPrism!=='function')return '';const id=rcPrism(s),it=ITEMS[id];if(!it)return '';const n=typeof haveN==='function'?haveN(id):((invFind(id)||{}).n||0);
   return `<em class="rcpz${n?' on':''}" title="${esc(it.name)}: ${n}" aria-label="${esc(it.name)}: ${n}"><img src="${typeof itemIconURL==='function'?itemIconURL(id):''}" alt="">${esc(it.name)} <b>×${n}</b></em>`;}
 function rclSetHtml(s,forge){const worn=rcWorn(s.id),zn=(()=>{const seen=new Set();return s.zones.map(z=>ZONES[z]&&ZONES[z].name||z).filter(n=>{const b=n.replace(/ B\d$/,'');if(seen.has(b))return false;seen.add(b);return true;});})();
-  let h=`<div class="rcset" style="--rc:${s.mat[2]}"><div class="rchead"><b>${esc(s.mat[0].split(' ')[0])} ${rcT('set','ชุด')}</b><span>Lv ${s.lv}+ · ${zn.map(n=>`<span>${esc(n)}</span>`).join(', ')}</span><i class="${worn?'on':''}">${worn}/3</i></div>${rclPrismChip(s)}`+
+  let h=`<div class="rcset" data-lv="${s.lv}" style="--rc:${s.mat[2]}"><div class="rchead"><b>${esc(s.mat[0].split(' ')[0])} ${rcT('set','ชุด')}</b><span>Lv ${s.lv}+ · ${zn.map(n=>`<span>${esc(n)}</span>`).join(', ')}</span><i class="${worn?'on':''}">${worn}/3</i></div>${rclPrismChip(s)}`+
     `<div class="rcpow"><div><b>2</b> ${esc(rcTwoTxt(s))}</div><div><b>3</b> ${esc(rcT(s.pow[2],s.pow[3]))}</div></div><div class="rcpcs">`;
   let detail='';
   for(const p of s.pieces){const pid=rcPid(s,p),pc=RC_PIECE[pid],[out,,mats,gold]=pc.r,it=ITEMS[out],on=RCL.open===pid,pct=Math.round(rcPieceReady(pid)*100);

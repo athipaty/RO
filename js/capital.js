@@ -60,7 +60,7 @@ PANELS.library=()=>{const kk=(typeof achData==='function'?achData().kk:(P.ach&&P
   h+=`<div class="bxlist">`;
   for(const d of list){const n=kk[d.id]||0,full=n>=10,pic=typeof mobPicURL==='function'?mobPicURL(d.id):'';
     const tags=n?[typeof RACES!=='undefined'?RACES[race(d)].name:'',typeof SIZES!=='undefined'?SIZES[size(d)].name:'',ELEM[el(d)]?`<span style="color:${ELEM[el(d)].col}">${ELEM[el(d)].name}</span>`:''].filter(Boolean).join(' · '):'';
-    h+=`<div class="bxcard${n?'':' unseen'}${d.boss?' boss':''}">${pic?`<img class="bxpic" src="${pic}" alt="${n?esc(d.name):''}" loading="lazy">`:''}<div class="grow">`+
+    h+=`<div class="bxcard${n?'':' unseen'}${d.boss?' boss':''}" data-lv="${d.lv}">${pic?`<img class="bxpic" src="${pic}" alt="${n?esc(d.name):''}" loading="lazy">`:''}<div class="grow">`+
       `<div class="nm">${n?esc(d.name):'???'} <span class="muted">Lv ${d.lv}</span>${d.boss?' <span class="bxboss">boss</span>':''}</div>`+
       (n?`<div class="ds">${tags}</div><div class="ds">${fmt(n)} defeated${full?' · drops: '+d.drops.map(([id])=>ITEMS[id].name).join(', '):` · ${10-n} more for full notes`}</div>`:`<div class="ds">Not yet recorded</div>`)+
       `</div>${full?`<button class="btn small" data-act="libinfo" data-arg="${d.id}">Notes</button>`:''}</div>`;}

@@ -14,12 +14,12 @@ module.exports = async t => {
       const rows = panel.querySelectorAll('.cxrow').length, shown = [...panel.querySelectorAll('.cxrow')].filter(e => e.getBoundingClientRect().height > 0).length, btns = panel.querySelectorAll('.pfbtn').length;
       const L = panel.querySelector('.pfl').getBoundingClientRect(), R = panel.querySelector('.pfr').getBoundingClientRect();
       const two = panel.classList.contains('pftwo') && R.left > L.right - 2 && R.height > innerHeight * .8 && !!panel.querySelector('.pfr .bxlist') && !panel.querySelector('.pfl .pfbar');
-            [...panel.querySelectorAll('.cxtabs button')].find(b => /Equipment/.test(b.textContent)).click(); await sleep(200);
+            panel.querySelector('.cxtabs button[data-arg="gear"]').click(); await sleep(200);
       const quote = panel.querySelector('.pfl>.say'), q2 = quote.getBoundingClientRect().height < parseFloat(getComputedStyle(quote).lineHeight) * 2.6;
       PANEL_ACTS.gxsrc('all'); await sleep(50); const box = panel.querySelector('.pfr'), first = panel.querySelectorAll('.gxcard').length, total = (gearCodexHtml().match(/class="cxcard/g) || []).length;
       for (let i = 0; i < 40 && panel.querySelectorAll('.gxcard').length < total; i++) { box.scrollTop = box.scrollHeight; await sleep(40); }
       const lazy = first === PF_CHUNK && total > 100 && panel.querySelectorAll('.gxcard').length === total; PANEL_ACTS.gxsrc('drop'); await sleep(50);
-      const slotRow = [...panel.querySelectorAll('.pfl > .cxrow')].find(e => /^slot$/i.test(e.querySelector('.cxlbl').textContent.trim())); const jobBar = !panel.querySelector('.pfjob') && !!slotRow && slotRow.getBoundingClientRect().height > 0 && /Weapon/.test(slotRow.textContent);
+      const slotRow = [...panel.querySelectorAll('.pfl .cxrow')].find(e => /^slot$/i.test(e.querySelector('.cxlbl').textContent.trim())); const jobBar = !panel.querySelector('.pfjob') && !!slotRow && slotRow.getBoundingClientRect().height > 0 && /Weapon/.test(slotRow.textContent);
       // the shop keeps its list's place after a buy
       enterZone('town'); await sleep(400); P.gold = 1e6; openNpc(Z.npcs.find(n => n.role === 'shop')); PANEL_ACTS.shopcat('equip'); PANEL_ACTS.shopgear('all'); await sleep(300); const pr = panel.querySelector('.pfr'); pr.scrollTop = 120; const before = pr.scrollTop; refreshPanel(); const kept = Math.abs(panel.querySelector('.pfr').scrollTop - before) < 2 && before > 0;
       PANEL_ACTS.shopgear('weapon'); await sleep(200); // (v2.3.475) the gear kinds sit in the side list
@@ -31,10 +31,12 @@ module.exports = async t => {
       return { lazy, q2, jobBar, rows, shown, btns, two, kept, eqTwo, eqPick, closedGone, a, top, one, shows }; });
     await p.setViewport({ width: 390, height: 844, isMobile: true, hasTouch: true, deviceScaleFactor: 1 }); await wait(300);
     Object.assign(r, await p.evaluate(async () => { const sleep = ms => new Promise(r => setTimeout(r, ms)); enterZone('capital'); await sleep(400); openNpc(Z.npcs.find(n => n.role === 'library')); await sleep(300);
-      const rows = panel.querySelectorAll('.cxrow').length, open = rows >= 4 && !panel.querySelector('.pfbtn') && [...panel.querySelectorAll('.cxrow')].every(e => e.getBoundingClientRect().height > 0);
-      PANEL_ACTS.cxtab('sig'); await sleep(200); const ab = panel.querySelector('.cxrow:has([data-act="cxab"]) .cxchips'), card = panel.querySelector('.cxcard');
+      // (v2.3.560) upright, the filter rows wait in a box under the search bar: shut at first, the Filters button opens it
+      const rows = panel.querySelectorAll('.cxrow').length, shut = [...panel.querySelectorAll('.cxrow')].every(e => e.getBoundingClientRect().height === 0); panel.querySelector('[data-lb="filters"]').click();
+      const open = shut && rows >= 3 && /* the Sort row is the Sort button's menu now */  !panel.querySelector('.pfbtn') && [...panel.querySelectorAll('.cxrow')].every(e => e.getBoundingClientRect().height > 0);
+      PANEL_ACTS.cxtab('sig'); await sleep(200); panel.querySelector('[data-lb="filters"]').click(); const ab = panel.querySelector('.cxrow:has([data-act="cxab"]) .cxchips'), card = panel.querySelector('.cxcard');
       const box = ab.getBoundingClientRect(), chips = [...ab.querySelectorAll('.cxchip')], all = chips.length > 10 && ab.scrollWidth <= ab.clientWidth + 1 && chips.every(c => { const r = c.getBoundingClientRect(); return r.height > 0 && r.left >= box.left - 1 && r.right <= box.right + 1; }); closePanel(); return { open, all, n: chips.length }; }));
-    t.ok(r.open && r.all, 'upright Library: every filter row stays open and every ability shows, none hidden off to the side (v2.3.78) ' + JSON.stringify({ open: r.open, all: r.all, n: r.n }));
+    t.ok(r.open && r.all, 'upright Library: the Filters button opens every filter row, and every ability shows, none hidden off to the side (v2.3.78, v2.3.560) ' + JSON.stringify({ open: r.open, all: r.all, n: r.n }));
     t.ok(r.rows >= 4 && r.btns === 0 && r.shown === r.rows, 'sideways Grand Library: Job, Source, Ability and Sort stay open on the left ' + JSON.stringify(r));
     t.ok(r.lazy, 'Library: a long list draws a screenful of cards at first and the rest as you scroll (a sort tap no longer freezes the game)');
     t.ok(r.q2, 'sideways Library: the quote at the top is at most two lines');

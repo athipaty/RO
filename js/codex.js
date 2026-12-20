@@ -59,7 +59,7 @@ function codexHtml0(){
     const mp=typeof mobPicURL==='function'?mobPicURL(s.m.id):'';
     // (v2.3.461, user request) one picture: the monster on the left (its sigil as a small badge); the right-hand picture is gone for room
     const left=mp?`<figure class="cxmob cxleft"><img src="${mp}" alt="${esc(s.m.name)}" loading="lazy">${typeof itemIconURL==='function'?`<img class="cxsigb" src="${itemIconURL(s.id)}" alt="">`:''}</figure>`:icon(it).replace(/ data-item="[^"]*"/,'');
-    h+=`<div class="cxcard${o.loose||o.sock?' have':''}">${left}<div class="grow"><div class="cxtop"><span class="nm" style="color:${rarityCol(s.id)}">${esc(it.name)}</span>${ownTxt}<span class="cxslot">${esc((CODEX_SLOTS.find(x=>x[0]===s.kind)||[0,s.kind])[1])}</span></div>`+
+    h+=`<div class="cxcard${o.loose||o.sock?' have':''}" data-lv="${s.m.lv}">${left}<div class="grow"><div class="cxtop"><span class="nm" style="color:${rarityCol(s.id)}">${esc(it.name)}</span>${ownTxt}<span class="cxslot">${esc((CODEX_SLOTS.find(x=>x[0]===s.kind)||[0,s.kind])[1])}</span></div>`+
       `<div class="cxb">${codexBonusHtml(s.b)}</div>`+(it.bc&&typeof bcLine==='function'?`<div class="cxpow" style="color:#ffd76a;font-weight:700;font-size:13px;margin-top:2px">${esc(bcLine(it.bc))}</div>`:'')+ /* (v2.3.90) a boss sigil's own power */
       `<div class="ds">From ${esc(s.m.name)} · Lv ${s.m.lv}${s.m.boss?' · boss':''}${wh?' · '+esc(wh):''} · ${typeof pctTxt==='function'?pctTxt(s.ch):Math.round(s.ch*1000)/10+'%'} drop${killed?` · ${fmt(killed)} defeated`:''}</div></div>`+`</div>`;}
   return h+`</div>`;}
