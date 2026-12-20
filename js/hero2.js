@@ -99,6 +99,18 @@ const WARDEN_LOOKS={
    as it trails), the knee bends forward and the arms swing wider. js/herowalk.js adds the lean, the landing squash and
    easing into and out of the walk. Picture only: the walking speed is unchanged. */
 let WALK2=true,HW_AMP=1;
+/* (v2.3.562, user request: "each job walking different") each job family walks its own way on top of WALK2, set by
+   js/herowalk.js while a hero is drawn (HW_GAIT): leg = stride, bob = bounce, arm = arm swing, lift = foot lift,
+   lean = lean into the walk, crouch = how low the body sits while walking, squash = how hard each foot lands.
+   Advanced jobs walk like their family. Picture only. */
+let WALK_JOB=true,HW_GAIT=null;
+const HERO2_GAIT={
+  novice:  {leg:1,   bob:1.2, arm:1.05,lift:1.15,lean:1,  crouch:0,  squash:1.3}, // a little bouncy and eager
+  warden:  {leg:.85, bob:1.35,arm:.7,  lift:.8,  lean:.6, crouch:0,  squash:1.9}, // heavy and solid, a stomp on landing
+  arcanist:{leg:.72, bob:.3,  arm:.4,  lift:.55, lean:.3, crouch:0,  squash:.25}, // smooth and gliding, arms close
+  ranger:  {leg:1.25,bob:.9,  arm:1.15,lift:1.5, lean:1.7,crouch:0,  squash:.8},  // light and quick, long strides
+  cleric:  {leg:.9,  bob:.65, arm:.7,  lift:.85, lean:0,  crouch:0,  squash:.6},  // calm and upright
+  shade:   {leg:1.05,bob:.4,  arm:.55, lift:.75, lean:1.4,crouch:2.4,squash:.35}}; // low and sneaky
 let HW_CUR=null,HW_TURN=null; /* (v2.3.359) HW_TURN: while a hero turns round, the facing as a number between -1 and 1 (js/herowalk.js) */function hwStep(u){const h=HW_CUR;return h?[u*h.x,u*h.y*.85]:null;}
 // (v2.3.513, user request) the legs astride a mount, one down each side: the thighs spread out over the mount's back,
 // the shins hang down its flanks, the boots point the way it faces (the far one a shade darker)
@@ -113,13 +125,13 @@ function drawHuman2(x,y,body,hair,face,walk,opt={}){
   const f=HW_TURN!==null&&!opt.ride&&!opt.sit?HW_TURN:face<0?-1:1,sf=f<0?-1:1,out=HERO2_DRESS[opt.outfit]?opt.outfit:'npc',D=HERO2_DRESS[out],OL='#2a1c14',st=L.style|0,bk=!!opt.back,sd=L.seed||0;
   const WV=(out==='warden'||out==='ranger'||out==='arcanist')&&WARDEN_V2?WARDEN_LOOKS[opt.cls]||null:null,wv2=!!WV,KN=wv2&&WV.kit==='knight',SW=wv2&&WV.kit==='sword',SWF=SW&&!WV.male&&((L.body|0)===2||(L.body|0)===4),FORT=wv2&&WV.kit==='fort',BERS=wv2&&WV.kit==='bers',RUNE=wv2&&WV.kit==='rune',WZ=wv2&&WV.kit==='wiz',GOLD=WV?WV.trim:'',STEEL=WV?WV.steel:'',STEEL2=WV?WV.steel2:'',RED=WV?WV.cloth:'';
   const glow=(fn)=>{if(WV&&WV.glow){ctx.save();ctx.shadowColor=WV.trim;ctx.shadowBlur=6;fn();ctx.restore();}else fn();};
-  const G=opt.gait||{leg:1,bob:1,arm:1},wk=walk?Math.sin(walk*12):0,bob=walk?(WALK2?(1-Math.abs(wk))*2.2*HW_AMP:Math.abs(wk)*1.4)*G.bob:0,br=walk||opt.sit?0:Math.sin(now*2.2+sd),sit=opt.sit?7:0;
+  const G=opt.gait||(WALK2&&WALK_JOB&&walk&&HW_GAIT)||{leg:1,bob:1,arm:1},GC=walk&&G.crouch?G.crouch*HW_AMP:0,wk=walk?Math.sin(walk*12):0,bob=walk?(WALK2?(1-Math.abs(wk))*2.2*HW_AMP:Math.abs(wk)*1.4)*G.bob:0,br=walk||opt.sit?0:Math.sin(now*2.2+sd),sit=opt.sit?7:0;
   /* (v2.3.358) scarves and capes stream back from the way the hero really walks: walking down or up the screen they
      trail up or down behind instead of blowing out sideways */
   const TR=walk&&HW_CUR?{x:.25+.75*Math.abs(HW_CUR.x),y:-HW_CUR.y}:{x:1,y:0},fb=f*TR.x;
   /* breathing: the whole body rises and settles a little (feet stay on the ground), the head follows a beat later */
   const breath=opt.sit?Math.sin(now*2.2+sd)*.3:br*.5;
-  const by=y-9-bob+(opt.sit&&opt.sitPose&&opt.sitPose.hip!==undefined?opt.sitPose.hip+1:sit)-breath,hy=by-20-Math.sin(now*2.2+sd-.6)*.2,robe=(out==='arcanist'||out==='cleric')&&!(WV&&WV.kit==='sword')&&!(WARDEN_V2&&typeof OUTFITS!=='undefined'&&OUTFITS[out]&&OUTFITS[out][opt.cls]&&OUTFITS[out][opt.cls].legs),bw=BUILD_W[L.body|0]||1;LAST_HY=hy;
+  const by=y-9-bob+GC+(opt.sit&&opt.sitPose&&opt.sitPose.hip!==undefined?opt.sitPose.hip+1:sit)-breath,hy=by-20-Math.sin(now*2.2+sd-.6)*.2,robe=(out==='arcanist'||out==='cleric')&&!(WV&&WV.kit==='sword')&&!(WARDEN_V2&&typeof OUTFITS!=='undefined'&&OUTFITS[out]&&OUTFITS[out][opt.cls]&&OUTFITS[out][opt.cls].legs),bw=BUILD_W[L.body|0]||1;LAST_HY=hy;
   // the Arcanist family's outfits are drawn by js/outfits.js (outfitPart); V hands it what it needs
   const AK=WARDEN_V2&&typeof OUTFITS!=='undefined'&&OUTFITS[out]?OUTFITS[out][opt.cls]||null:null;
   const top=AK?(AK.robe||AK.body):SW?WV.shirt:WZ?WV.robe:out==='cleric'?'#f4efe2':body,dark=hero2Shade(top,-38),lite=hero2Shade(top,30);
@@ -201,8 +213,8 @@ function drawHuman2(x,y,body,hair,face,walk,opt={}){
   if(!bk)backLayer();
   // ---- legs: trousers and boots; a stride while walking (robes show only the boots under the hem) ----
   const hip=by+1;
-  if(!opt.sit){for(const k of (walk&&HW_CUR&&Math.abs(HW_CUR.y)>.3?(wk*f*HW_CUR.y>0?[-1,1]:[1,-1]):bk?[-sf,sf]:[sf,-sf])) /* (v2.0.5) the far leg first, so it passes behind the near one; (v2.3.358) walking up or down the screen the lower foot is the nearer one, so it is drawn last */{const s=k*wk*(WALK2?4.8*HW_AMP:3.4)*G.leg+k*(opt.stance||0),lift=walk?(WALK2?Math.max(0,k*f*Math.cos(walk*12))*3.4*HW_AMP:Math.max(0,-k*wk)*1.6):0,hv=walk?hwStep(s*f):null,fx=x+k*3.6+(hv?hv[0]:s),fy=y-1.5-lift+(hv?hv[1]:0);
-      /* (v2.3.561) the knee bends forward, more while the foot is up */const FV=HW_CUR?[HW_CUR.x,HW_CUR.y*.85]:[f,0],bend=walk&&WALK2?(.8+lift*.75):0,knx=(x+k*3.6+fx)/2+FV[0]*bend,kny=(hip-2+fy-2.5)/2+FV[1]*bend-bend*.3;
+  if(!opt.sit){for(const k of (walk&&HW_CUR&&Math.abs(HW_CUR.y)>.3?(wk*f*HW_CUR.y>0?[-1,1]:[1,-1]):bk?[-sf,sf]:[sf,-sf])) /* (v2.0.5) the far leg first, so it passes behind the near one; (v2.3.358) walking up or down the screen the lower foot is the nearer one, so it is drawn last */{const s=k*wk*(WALK2?4.8*HW_AMP:3.4)*G.leg+k*(opt.stance||0),lift=walk?(WALK2?Math.max(0,k*f*Math.cos(walk*12))*3.4*HW_AMP*(G.lift||1):Math.max(0,-k*wk)*1.6):0,hv=walk?hwStep(s*f):null,fx=x+k*3.6+(hv?hv[0]:s),fy=y-1.5-lift+(hv?hv[1]:0);
+      /* (v2.3.561) the knee bends forward, more while the foot is up */const FV=HW_CUR?[HW_CUR.x,HW_CUR.y*.85]:[f,0],bend=walk&&WALK2?(.8+lift*.75+GC*.7):0,knx=(x+k*3.6+fx)/2+FV[0]*bend,kny=(hip-2+fy-2.5)/2+FV[1]*bend-bend*.3;
       if(!robe){ctx.strokeStyle=OL;ctx.lineWidth=6.2;ctx.beginPath();ctx.moveTo(x+k*3.6,hip-2);if(bend)ctx.lineTo(knx,kny);ctx.lineTo(fx,fy-2.5);ctx.stroke();
         ctx.strokeStyle=(WV&&WV.pant)||(AK&&AK.pant)||D.pant;ctx.lineWidth=FORT?4.6:3.6;ctx.beginPath();ctx.moveTo(x+k*3.6,hip-2);if(bend)ctx.lineTo(knx,kny);ctx.lineTo(fx,fy-2.5);ctx.stroke();}
       ctx.lineWidth=1.5;ctx.strokeStyle=OL;ctx.fillStyle=(SHO?SHO.col:WV?WV.boot:AK&&AK.boot?AK.boot:D.boot);ctx.beginPath();ctx.roundRect(fx-3,fy-(SW&&!WV.low&&(!WV.hunter||WV.master)||RUNE||(AK&&AK.tall)||(SHO&&SHO.tall)?7:5),6,SW&&!WV.low&&(!WV.hunter||WV.master)||RUNE||(AK&&AK.tall)||(SHO&&SHO.tall)?7:5,2);fs();

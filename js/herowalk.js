@@ -31,13 +31,14 @@ function hwHeading(key,p){let r=HW.m.get(key);if(!r){r={x:p.x,y:p.y,hx:p.face<0?
   const W2=typeof WALK2!=='undefined'&&WALK2,dt=Math.min(.1,Math.max(0,now-(r.lt||now)));r.lt=now;
   if(p.moving){if(!r.mv)r.startT=now;r.mv=1;}else if(r.mv){r.mv=0;r.stopT=now;}
   const amp=W2&&p.moving?.45+.55*Math.min(1,(now-(r.startT||-9))/.22):1,pa=typeof HW_AMP!=='undefined'?HW_AMP:1;
+  const GT=W2&&typeof WALK_JOB!=='undefined'&&WALK_JOB&&typeof HERO2_GAIT!=='undefined'?HERO2_GAIT[typeof baseOf==='function'?baseOf(p.cls):p.cls]||null:null,pg=typeof HW_GAIT!=='undefined'?HW_GAIT:null;
   let tf=null;
-  if(W2&&p.moving&&HW_CUR){const c=Math.abs(Math.sin((p.walkT||0)*12))**6,lean=HW_CUR.x*.06*amp;tf=[lean,1+.02*c,1-.035*c];}
+  if(W2&&p.moving&&HW_CUR){const c=Math.abs(Math.sin((p.walkT||0)*12))**6*(GT?GT.squash:1),lean=HW_CUR.x*.06*amp*(GT?GT.lean:1);tf=[lean,1+.02*c,1-.035*c];}
   else if(W2&&!p.moving&&r.stopT&&now-r.stopT<.24){const k=(now-r.stopT)/.24,d=Math.sin(k*Math.PI)*(1-k*.4);tf=[0,1+.025*d,1-.045*d];}
   try{if(fc!==r.face){HW_TURN=Math.abs(fc)<.04?(fc<0?-.04:.04):fc;p.face=fc<0?-1:1;}
-    if(typeof HW_AMP!=='undefined')HW_AMP=amp;
+    if(typeof HW_AMP!=='undefined')HW_AMP=amp;if(typeof HW_GAIT!=='undefined')HW_GAIT=GT;
     if(tf){ctx.save();ctx.translate(p.x,p.y);ctx.rotate(tf[0]);ctx.scale(tf[1],tf[2]);ctx.translate(-p.x,-p.y);try{return _dp.apply(this,arguments);}finally{ctx.restore();}}
-    return _dp.apply(this,arguments);}finally{HW_CUR=prev;HW_TURN=pT;p.face=of;if(typeof HW_AMP!=='undefined')HW_AMP=pa;}};}
+    return _dp.apply(this,arguments);}finally{HW_CUR=prev;HW_TURN=pT;p.face=of;if(typeof HW_AMP!=='undefined')HW_AMP=pa;if(typeof HW_GAIT!=='undefined')HW_GAIT=pg;}};}
 // steps measured against the ground: your hero
 {const _up=update;update=function(dt){const x0=P?P.x:0,y0=P?P.y:0,w0=P?P.walkT||0:0;const r=_up.apply(this,arguments);
   try{if(P&&P.walkT>w0){const d=Math.hypot(P.x-x0,P.y-y0);if(d<60)P.walkT=w0+d/HW.BASE;}}catch(e){}return r;};}
