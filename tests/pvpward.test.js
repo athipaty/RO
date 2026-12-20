@@ -34,11 +34,12 @@ module.exports = async t => {
     const pve = await g.ev(() => { P.hp = S.maxhp = Math.max(S.maxhp, 5000); S.flee = 0; S.luk = 0; const m = mobs.find(x => !x.dead); m.d.hit = 999;
       const hit = (dx) => { m.x = P.x + dx; m.y = P.y; const h = P.hp; for (let i = 0; i < 6; i++) mobAttack(m); return h - P.hp; };
       GZ = []; placeZone('haven', 10, P.x, P.y, 0); const farV = hit(200), nearV = hit(40); GZ[0].until -= 10.5; const lateV = hit(200);
-      delete P.buffs.manashield; GZ = []; placeZone('stoneward', 1, P.x, P.y, 0); const msh = !!P.buffs.manashield; WB.used.clear(); const h0 = P.hp; for (let i = 0; i < 3; i++) { m.x = P.x + 40; mobAttack(m); } const firstThree = h0 - P.hp;
+      delete P.buffs.manashield; GZ = []; placeZone('stoneward', 1, P.x, P.y, 0); const msh = !!P.buffs.manashield; delete P.buffs.manashield; GZ = []; placeZone('stoneward', 10, P.x, P.y, 0); const msh10 = P.buffs.manashield && P.buffs.manashield.b.msh; GZ = []; placeZone('stoneward', 1, P.x, P.y, 0); WB.used.clear(); const h0 = P.hp; for (let i = 0; i < 3; i++) { m.x = P.x + 40; mobAttack(m); } const firstThree = h0 - P.hp;
       m.x = P.x + 40; const h1 = P.hp; for (let i = 0; i < 4; i++) mobAttack(m); const after = h1 - P.hp; GZ = []; P.hp = S.maxhp;
-      return { farV, nearV, lateV, firstThree, after, msh }; });
+      return { farV, nearV, lateV, firstThree, after, msh, msh10 }; });
     t.ok(pve.farV === 0 && pve.nearV > 0 && pve.lateV > 0, 'Haven: for its first seconds ranged monster hits miss, melee ones land; later they land again ' + JSON.stringify(pve));
     t.ok(pve.firstThree === 0 && pve.after > 0 && pve.msh, 'Stone Ward (Lv 1) blocks 3 melee hits, then no more, and gives the mana shield');
+    t.ok(pve.msh10 === 10, 'the mana shield from a Lv 10 Stone Ward pays 10% of damage with SP (was 60%): ' + pve.msh10);
 
     // a duel: hits from outside melee reach miss in a Windveil unless they are spells; my hits say what they are
     const pvp = await g.ev(() => {

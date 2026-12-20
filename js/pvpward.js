@@ -37,7 +37,7 @@ const WB_SWAP={manashield:'stoneward',hexofsloth:'hushfield'},WB_GONE=['windveil
 const veilLife=l=>6+l*.4,hushLife=l=>4+l*.3;
 Object.assign(SKILLS,{
   stoneward:{name:'Stone Ward',max:10,col:'#c9b48a',g:'▣',sp:l=>30+l,cd:8,kind:'ground',range:200,radius:WB_R.stoneward,
-    desc:l=>`(Tap: it rises at your own feet. Drag to place it elsewhere.) Raise a ring of standing stones for ${10+l}s: it blocks the next ${wardHits(l)} melee hits on each hero standing on it, from players and monsters. Up to 2 wards at once. You also get a mana shield for 120s: ${l*6}% of the damage you take is paid with SP instead of HP.`},
+    desc:l=>`(Tap: it rises at your own feet. Drag to place it elsewhere.) Raise a ring of standing stones for ${10+l}s: it blocks the next ${wardHits(l)} melee hits on each hero standing on it, from players and monsters. Up to 2 wards at once. You also get a mana shield for 120s: ${l}% of the damage you take is paid with SP instead of HP.`},
   hushfield:{name:'Hushfield',max:10,col:'#9a6ad0',g:'∅',sp:l=>16+l,cd:10,kind:'ground',range:230,radius:WB_R.hushfield,
     desc:l=>`Lay a field of silence for ${(8+l*.7).toFixed(1)}s. Monsters inside are slowed, and when it lands each has a ${20+l*4}% chance to be stunned for 2s. In player fights, for its first ${hushLife(l).toFixed(1)}s other heroes inside cannot start skills with a cast time or place ground skills, and their ground skills inside fade.`},
 });
@@ -80,7 +80,7 @@ if(typeof GZ_TOWN!=='undefined')GZ_TOWN.push('windveil','stoneward');
 {const _pz=placeZone;placeZone=function(k,l,x,y,ang){
   const cap={windveil:1,stoneward:2,hushfield:1,rally:1}[k];
   if(cap){const mine=GZ.filter(z=>z.k===k);while(mine.length>=cap)GZ.splice(GZ.indexOf(mine.shift()),1);}
-  if(k==='stoneward'&&P&&!P.dead)buff('manashield','Mana Shield',120,{msh:(l||1)*6});
+  if(k==='stoneward'&&P&&!P.dead)buff('manashield','Mana Shield',120,{msh:(l||1)*1}); // (v2.3.556, user request) 1% a level, 10% at Lv 10 (was 6%: 60%)
   if(k==='hushfield'){let n=0;for(const m of mobs){if(n>=8)break;if(m.dead||Math.hypot(m.x-x,m.y-y)>WB_R.hushfield)continue;n++;
     slowMob(m,3+l*.5);if(Math.random()<.2+l*.04)ailMob(m,'stun',2);else if(zoneHost())sendHit(m,0,0);else provoke(m);}}
   // the rally flag is not a skill: placed here, without the skill ring and sound
