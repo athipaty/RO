@@ -15,6 +15,8 @@ function gl2Bar(x,y,s,rot,al,gold){ctx.save();ctx.translate(x,y);ctx.rotate(rot)
   ctx.fillStyle=rgba(c2,al);ctx.beginPath();ctx.moveTo(-9,4);ctx.lineTo(9,4);ctx.lineTo(7,-3);ctx.lineTo(-7,-3);ctx.closePath();ctx.fill();
   ctx.fillStyle=rgba(c1,al);ctx.beginPath();ctx.moveTo(-7,-3);ctx.lineTo(7,-3);ctx.lineTo(5,-6);ctx.lineTo(-5,-6);ctx.closePath();ctx.fill();
   ctx.fillStyle=rgba(c3,al*.9);ctx.fillRect(-5,-5.5,6,1.2);ctx.restore();}
+// (v2.3.566, owner request) Royal Haul shows no crown over the hero any more (on the cast or while it lasts); true brings it back
+let GL2_CROWN=false;
 function gl2Crown(x,y,s,al,glow){ctx.save();ctx.translate(x,y);ctx.scale(s,s);if(glow)fg2Glow(0,-2,22,.45*al,'#ffd84a');
   ctx.fillStyle=rgba('#ffd84a',al);ctx.strokeStyle=rgba('#8a5a08',al);ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(-12,6);ctx.lineTo(-13,-6);ctx.lineTo(-6,0);ctx.lineTo(0,-10);ctx.lineTo(6,0);ctx.lineTo(13,-6);ctx.lineTo(12,6);ctx.closePath();ctx.fill();ctx.stroke();
   ctx.fillStyle=rgba('#b07a10',al);ctx.fillRect(-12,3,24,3);
@@ -50,10 +52,10 @@ FXK.gl2Haul=(f,a)=>{const cy=f.y-70,drop=.3,al=a<.75?1:(1-a)/.25;
   const pw=26*(a<drop?a/drop:1)*(1-Math.max(0,(a-.5)/.5));if(pw>0){const gr=ctx.createLinearGradient(f.x,f.y-260,f.x,f.y);gr.addColorStop(0,rgba('#ffd84a',0));gr.addColorStop(.6,rgba('#fff2b0',.5));gr.addColorStop(1,rgba('#ffffff',.7));
     ctx.fillStyle=gr;ctx.fillRect(f.x-pw,f.y-260,pw*2,260);}
   // the great crown comes down
-  if(a<drop){gl2Crown(f.x,cy-140*(1-a/drop)**2,2.2,1,true);return;}
+  if(a<drop){if(GL2_CROWN)gl2Crown(f.x,cy-140*(1-a/drop)**2,2.2,1,true);return;}
   const k=(a-drop)/(1-drop);if(k<.07)fg2Flash('#ffe8a0',.25*(1-k/.07));
   cb2Rays(f.x,cy,150*Math.min(1,k*4),.85*(1-k),k,'#ffd84a');fg2Glow(f.x,cy,70,.55*(1-k),'#ffd84a');
-  gl2Crown(f.x,cy-k*20,2.2*(1+k*.4),Math.max(0,1-k*1.6),true);
+  if(GL2_CROWN)gl2Crown(f.x,cy-k*20,2.2*(1+k*.4),Math.max(0,1-k*1.6),true);
   cb2Shower(f.x,cy,k,fxN(22),f.seed||1111,300,280,al);
   fg2Ring(f.x,f.y,k/.5,170,'#ffd84a',9);fg2Ring(f.x,f.y,(k-.12)/.55,200,'#c070ff',7);};
 if(typeof glRoyalHaul==='function'){const _rh=glRoyalHaul;glRoyalHaul=function(){const r=_rh.apply(this,arguments);if(!P)return r;fxF({k:'gl2Haul',x:P.x,y:P.y,o:P,dur:1.7});
@@ -66,7 +68,7 @@ if(typeof glRoyalHaul==='function'){const _rh=glRoyalHaul;glRoyalHaul=function()
       ctx.fillStyle=rgba(gems[i],al);ctx.beginPath();ctx.moveTo(gx,gy-3.5);ctx.lineTo(gx+2.5,gy);ctx.lineTo(gx,gy+3.5);ctx.lineTo(gx-2.5,gy);ctx.closePath();ctx.fill();}}catch(e){}
   const r=_dp.apply(this,arguments);
   if(on)try{for(let i=0;i<7;i++){const t=(now*.6+i/7)%1,x=P.x+Math.sin(i*2.3+now)*20,y=P.y-4-t*60;ctx.fillStyle=rgba(i%2?'#ffd84a':'#fff2b0',.85*(1-t)*al);ctx.beginPath();ctx.arc(x,y,1.8,0,7);ctx.fill();}
-    gl2Crown(P.x,P.y-72+Math.sin(now*2.4)*3,.8,.95*al,true);}catch(e){}
+    if(GL2_CROWN)gl2Crown(P.x,P.y-72+Math.sin(now*2.4)*3,.8,.95*al,true);}catch(e){}
   return r;};}
 
 // ---------------- Fortune's Blade ----------------

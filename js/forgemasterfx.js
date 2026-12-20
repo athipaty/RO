@@ -95,7 +95,7 @@ FXK.glChest=(f,a)=>{const cx=f.x+30,cy=f.y+8,al=a<.85?1:(1-a)/.15,open=Math.min(
   ctx.fillStyle=rgba('#6a3a1a',al);ctx.fillRect(cx-16,cy-10,32,16);ctx.fillStyle=rgba('#ffd84a',al);ctx.fillRect(cx-16,cy-10,32,3);ctx.fillRect(cx-2,cy-8,4,6);
   ctx.save();ctx.translate(cx-16,cy-10);ctx.rotate(-open*1.9);ctx.fillStyle=rgba('#7a4a22',al);ctx.fillRect(0,-8,32,8);ctx.fillStyle=rgba('#ffd84a',al);ctx.fillRect(0,-8,32,2);ctx.restore();
   for(let i=0;i<fxN(12);i++){const st=.12+rnd2()*.3,q=(a-st)/.45;if(q<0||q>1)continue;const vx=(rnd2()-.5)*120,x=cx+vx*q,y=cy-10-Math.sin(q*Math.PI)*(40+rnd2()*30)+q*14;glCoin(x,y,4.5,q*16+i,true,al);}
-  const ch=Math.min(1,Math.max(0,(a-.25)/.2)),hy=f.y-68-(1-ch)*20;if(ch>0){if(!window.LITE){ctx.shadowColor='#ffd84a';ctx.shadowBlur=14;}ctx.fillStyle=rgba('#ffd84a',ch*al);
+  const ch=Math.min(1,Math.max(0,(a-.25)/.2)),hy=f.y-68-(1-ch)*20;if(ch>0&&typeof GL2_CROWN!=='undefined'&&GL2_CROWN){if(!window.LITE){ctx.shadowColor='#ffd84a';ctx.shadowBlur=14;}ctx.fillStyle=rgba('#ffd84a',ch*al);
     ctx.beginPath();ctx.moveTo(f.x-13,hy+8);ctx.lineTo(f.x-13,hy-4);ctx.lineTo(f.x-7,hy+2);ctx.lineTo(f.x,hy-8);ctx.lineTo(f.x+7,hy+2);ctx.lineTo(f.x+13,hy-4);ctx.lineTo(f.x+13,hy+8);ctx.closePath();ctx.fill();ctx.shadowBlur=0;
     ctx.fillStyle=rgba('#c040ff',ch*al);ctx.beginPath();ctx.arc(f.x,hy+3,2.5,0,7);ctx.fill();ctx.fillStyle=rgba('#ffffff',ch*al*(.5+.5*Math.sin(a*30)));hmStar2(f.x+10,hy-6,5);}};
 function glRoyalHaul(){if(!P)return false;fxF({k:'glChest',x:P.x,y:P.y,o:P,dur:1.6});
