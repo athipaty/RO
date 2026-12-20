@@ -138,3 +138,135 @@ FXK.fg2Forge=(f,a)=>{if(!FGD_ON)return FGD_OLDF.forge(f,a);const al=a<.12?a/.12:
   const r=seeded(f.seed||933);for(let i=0;i<fxN(10);i++){const an=r()*6.283,q=(a*1.8+r())%1,x=f.x+Math.cos(an)*(30+r()*12)+Math.sin(now*4+i)*3,y=f.y+Math.sin(an)*12-q*(26+r()*14);
     ctx.fillStyle=rgba(i%3?'#ffb040':'#fff0b0',al*(1-q));ctx.beginPath();ctx.arc(x,y,1+r()*.9,0,7);ctx.fill();}
   fg2Ring(f.x,f.y,a/.5,150,'#ffb060',6);};
+
+// ---- Hammer Quake: a heavy rune maul (iron head with bevels and bands, a carved rune that glows, wrapped haft) ----
+// It falls tilted with blur, squashes into the ground, the rune flares, then it sinks. The old cracks, rings and debris stay.
+const FGD_OLDQ=FXK.rs2Quake;
+function fgdMaul(x,y,s,al,o){o=o||{};ctx.save();ctx.translate(x,y);if(o.ang)ctx.rotate(o.ang);ctx.scale(s*(o.sx||1),s*(o.sy||1));ctx.globalAlpha*=al;const glow=o.glow||0;
+  ctx.lineJoin='round';
+  // haft: wood with grain, a leather wrap near the top and an iron pommel
+  let g=ctx.createLinearGradient(-3,0,3,0);g.addColorStop(0,'#4a2a14');g.addColorStop(.45,'#a8743c');g.addColorStop(1,'#4e2c16');ctx.fillStyle=g;
+  ctx.beginPath();ctx.moveTo(-2.4,-12);ctx.lineTo(-3,-76);ctx.lineTo(3,-76);ctx.lineTo(2.4,-12);ctx.closePath();ctx.fill();
+  ctx.strokeStyle='rgba(40,22,10,.5)';ctx.lineWidth=.5;ctx.beginPath();ctx.moveTo(-.5,-16);ctx.lineTo(-.9,-70);ctx.moveTo(1,-20);ctx.lineTo(1.2,-60);ctx.stroke();
+  ctx.fillStyle='#3a2216';for(let i=0;i<5;i++){ctx.save();ctx.translate(0,-66+i*3.2);ctx.rotate(.28);ctx.fillRect(-3.6,-.9,7.2,1.7);ctx.restore();}
+  g=ctx.createLinearGradient(-4.5,0,4.5,0);g.addColorStop(0,'#2e3138');g.addColorStop(.5,'#aab0ba');g.addColorStop(1,'#2e3138');ctx.fillStyle=g;ctx.beginPath();ctx.roundRect(-4.5,-82,9,6,2);ctx.fill();
+  // collar where the haft meets the head
+  ctx.fillStyle=g;ctx.fillRect(-5,-18,10,4);
+  // head: dark iron, lit on top, darker underneath, bevelled corners
+  g=ctx.createLinearGradient(0,-15,0,13);g.addColorStop(0,'#b8bec8');g.addColorStop(.18,'#7c828e');g.addColorStop(.6,'#4c505a');g.addColorStop(1,'#26282e');ctx.fillStyle=g;
+  ctx.beginPath();ctx.moveTo(-22,-14);ctx.lineTo(22,-14);ctx.lineTo(27,-9);ctx.lineTo(27,7);ctx.lineTo(22,12);ctx.lineTo(-22,12);ctx.lineTo(-27,7);ctx.lineTo(-27,-9);ctx.closePath();ctx.fill();
+  ctx.strokeStyle='rgba(20,20,26,.6)';ctx.lineWidth=1;ctx.stroke();
+  // striking faces
+  g=ctx.createLinearGradient(-27,0,-22,0);g.addColorStop(0,'#3a3d46');g.addColorStop(1,'#6a707c');ctx.fillStyle=g;ctx.fillRect(-27,-9,4,16);
+  g=ctx.createLinearGradient(22,0,27,0);g.addColorStop(0,'#6a707c');g.addColorStop(1,'#9aa0aa');ctx.fillStyle=g;ctx.fillRect(23,-9,4,16);
+  // iron bands with rivets
+  ctx.fillStyle='rgba(30,32,38,.55)';ctx.fillRect(-18,-14,3,26);ctx.fillRect(15,-14,3,26);
+  ctx.fillStyle='rgba(220,226,236,.7)';for(const bx of [-16.5,16.5])for(const by of [-10,8]){ctx.beginPath();ctx.arc(bx,by,.9,0,7);ctx.fill();}
+  // top bevel highlight and a warm rim on the right
+  ctx.strokeStyle='rgba(255,255,255,.65)';ctx.lineWidth=.9;ctx.beginPath();ctx.moveTo(-21.5,-13.2);ctx.lineTo(21.5,-13.2);ctx.stroke();
+  ctx.strokeStyle='rgba(255,200,130,.55)';ctx.beginPath();ctx.moveTo(26.4,-8.5);ctx.lineTo(26.4,6.5);ctx.stroke();
+  // the carved rune: a dark groove that glows amber, brighter on impact
+  ctx.font='700 15px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
+  ctx.fillStyle='rgba(20,14,10,.7)';ctx.fillText('ᚦ',.6,-.4);
+  if(!window.LITE){ctx.shadowColor='rgba(255,150,50,'+(.6+.4*glow)+')';ctx.shadowBlur=6+14*glow;}
+  ctx.fillStyle=glow>.5?'#fff0c0':'#ffb040';ctx.fillText('ᚦ',0,-1);ctx.shadowBlur=0;
+  if(glow>.05){ctx.save();ctx.globalCompositeOperation='lighter';g=ctx.createRadialGradient(0,-1,1,0,-1,22);g.addColorStop(0,'rgba(255,190,90,'+(.6*glow)+')');g.addColorStop(1,'rgba(255,120,40,0)');ctx.fillStyle=g;ctx.fillRect(-27,-14,54,26);ctx.restore();}
+  ctx.restore();}
+FXK.rs2Quake=(f,a)=>{if(!FGD_ON)return FGD_OLDQ(f,a);const fall=.18,T=f.dur||1.3,S=1.5,lite=!!window.LITE;
+  // everything but the hammer comes from the old effect (sigil, flash, glow, cracks, debris, rings)
+  const oh=fg2Hammer;fg2Hammer=()=>{};try{FGD_OLDQ(f,a);}finally{fg2Hammer=oh;}
+  if(a<fall){const q=a/fall,e=q*q,y=f.y-(1-e)*190,ang=.35*(1-e);
+    const sr=10+q*34;let g=ctx.createRadialGradient(f.x,f.y,1,f.x,f.y,sr);g.addColorStop(0,rgba('#000000',.15+q*.35));g.addColorStop(1,rgba('#000000',0));ctx.fillStyle=g;ctx.beginPath();ctx.ellipse(f.x,f.y,sr,sr*.42,0,0,7);ctx.fill();
+    ctx.lineCap='round';for(const [dx,l,w] of [[-30,.7,1.4],[-14,1,2],[14,.9,1.8],[30,.6,1.2]]){const y0=y-24,y1=y0-80*q*l;g=ctx.createLinearGradient(0,y0,0,y1);g.addColorStop(0,rgba('#ffe2b0',.5));g.addColorStop(1,rgba('#ffe2b0',0));
+      ctx.strokeStyle=g;ctx.lineWidth=w;ctx.beginPath();ctx.moveTo(f.x+dx,y0);ctx.lineTo(f.x+dx,y1);ctx.stroke();}ctx.lineCap='butt';
+    if(!lite)for(let i=3;i>=1;i--){const qq=Math.max(0,q-i*.08);fgdMaul(f.x,f.y-(1-qq*qq)*190,S,.1/i+.04,{ang:.35*(1-qq*qq),sy:1+.1*q});}
+    fgdMaul(f.x,y,S,.6+.4*q,{ang,sy:1+.1*q,glow:.3*q});return;}
+  const k=(a-fall)/(1-fall),ts=k*T*(1-fall);
+  let sy=1;if(ts<.05)sy=1-.24*(ts/.05);else if(ts<.13)sy=.76+.32*((ts-.05)/.08);else if(ts<.22)sy=1.08-.08*((ts-.13)/.09);
+  const sxx=1+(1-sy)*.8,rock=ts>.12?Math.sin((ts-.12)*24)*.06*Math.max(0,1-(ts-.12)/.3):0,glow=Math.max(0,1-ts/.5),sink=k>.12?(k-.12)/.2*30:0,al=k<.16?1:Math.max(0,(.32-k)/.16);
+  if(al>0){ctx.save();ctx.beginPath();ctx.rect(f.x-200,f.y-400,400,400+4);ctx.clip();fgdMaul(f.x,f.y+4+sink,S,al,{sx:sxx,sy,ang:rock,glow});ctx.restore();}};
+
+// ---- Cart Crash (Goldlord path): a proper merchant cart instead of a flat brown box ----
+// Planked wood with grain and light, iron brackets and rivets, a heaped load of gold that glints, spoked wheels with iron
+// tyres and motion blur, a rattle and lean as it rolls, a jolt (squash, nose up) when it hits, and coins spilling off the back.
+const FGD_OLDC=FXK.cbCart;
+function fgdWheel(wx,wy,R,sp,al){ctx.save();ctx.translate(wx,wy);
+  ctx.fillStyle='rgba(30,20,10,.35)';ctx.beginPath();ctx.arc(0,0,R,0,7);ctx.fill();
+  // spokes, blurred into a disc when fast
+  ctx.strokeStyle='#8a6034';ctx.lineWidth=1.3;ctx.beginPath();for(let s=0;s<6;s++){const an=sp+s*1.047;ctx.moveTo(0,0);ctx.lineTo(Math.cos(an)*(R-1.5),Math.sin(an)*(R-1.5));}ctx.stroke();
+  if(!window.LITE){ctx.strokeStyle='rgba(200,160,110,.3)';ctx.lineWidth=R*.9;ctx.beginPath();ctx.arc(0,0,R*.5,sp,sp+2.2);ctx.stroke();}
+  // felloe + iron tyre with a highlight
+  ctx.strokeStyle='#6a4420';ctx.lineWidth=2.4;ctx.beginPath();ctx.arc(0,0,R-1.6,0,7);ctx.stroke();
+  ctx.strokeStyle='#3a3d46';ctx.lineWidth=1.6;ctx.beginPath();ctx.arc(0,0,R,0,7);ctx.stroke();
+  ctx.strokeStyle='rgba(220,226,236,.7)';ctx.lineWidth=.8;ctx.beginPath();ctx.arc(0,0,R+.2,-2.6,-1.4);ctx.stroke();
+  const g=ctx.createRadialGradient(-.6,-.6,.3,0,0,2.6);g.addColorStop(0,'#e8ecf2');g.addColorStop(1,'#4a4e58');ctx.fillStyle=g;ctx.beginPath();ctx.arc(0,0,2.4,0,7);ctx.fill();ctx.restore();}
+function fgdCart(x,y,dir,o){o=o||{};const sp=o.spin||0;ctx.save();ctx.translate(x,y);ctx.scale(dir*1.25,1.25);
+  // ground shadow
+  let g=ctx.createRadialGradient(0,0,2,0,0,30);g.addColorStop(0,'rgba(0,0,0,.35)');g.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=g;ctx.beginPath();ctx.ellipse(0,0,30,7,0,0,7);ctx.fill();
+  ctx.translate(0,-o.bob||0);ctx.rotate(o.tilt||0);ctx.scale(o.sx||1,o.sy||1);
+  // back wheel (far side, darker)
+  ctx.globalAlpha*=.8;fgdWheel(-11,-8,7,sp+.5);fgdWheel(15,-8,7,sp+1.1);ctx.globalAlpha/=.8;
+  // shafts to the front
+  ctx.strokeStyle='#5a3a1c';ctx.lineWidth=2;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(22,-16);ctx.lineTo(38,-12);ctx.stroke();ctx.strokeStyle='#b88a54';ctx.lineWidth=.7;ctx.beginPath();ctx.moveTo(22,-16.8);ctx.lineTo(37,-12.9);ctx.stroke();ctx.lineCap='butt';
+  // the gold load: a heaped mound with glints, a sack and a little chest on top
+  g=ctx.createLinearGradient(0,-40,0,-24);g.addColorStop(0,'#fff2a0');g.addColorStop(.5,'#ffd040');g.addColorStop(1,'#c88a18');ctx.fillStyle=g;
+  ctx.beginPath();ctx.moveTo(-22,-25);ctx.quadraticCurveTo(-16,-36,-6,-34);ctx.quadraticCurveTo(2,-42,10,-35);ctx.quadraticCurveTo(19,-34,23,-25);ctx.closePath();ctx.fill();
+  ctx.strokeStyle='rgba(150,96,20,.6)';ctx.lineWidth=.6;for(const [cx,cy] of [[-14,-29],[-7,-32],[0,-36],[6,-31],[13,-30],[-2,-28],[17,-27],[9,-27]]){ctx.beginPath();ctx.ellipse(cx,cy,2.4,1.3,0,0,7);ctx.stroke();}
+  g=ctx.createLinearGradient(-20,0,-10,0);g.addColorStop(0,'#8a6a3a');g.addColorStop(1,'#c8a870');ctx.fillStyle=g;ctx.beginPath();ctx.moveTo(-21,-26);ctx.quadraticCurveTo(-23,-38,-16,-40);ctx.quadraticCurveTo(-10,-38,-12,-26);ctx.closePath();ctx.fill();
+  ctx.strokeStyle='#5a3a1c';ctx.lineWidth=.9;ctx.beginPath();ctx.moveTo(-19,-37);ctx.lineTo(-13.5,-37.5);ctx.stroke();ctx.fillStyle='#ffd040';ctx.font='700 6px sans-serif';ctx.textAlign='center';ctx.fillText('$',-16.5,-30);
+  g=ctx.createLinearGradient(0,-42,0,-33);g.addColorStop(0,'#b07840');g.addColorStop(1,'#6a4020');ctx.fillStyle=g;ctx.fillRect(2,-42,12,8);ctx.fillStyle='#c8a050';ctx.fillRect(2,-39,12,1.2);ctx.fillRect(7.3,-42,1.4,8);
+  ctx.strokeStyle='rgba(40,24,10,.6)';ctx.lineWidth=.6;ctx.strokeRect(2,-42,12,8);
+  const gl=o.glint||0;for(let i=0;i<3;i++){const ph=(gl*1.7+i*.37)%1;if(ph>.35)continue;const s=(1-Math.abs(ph/.35*2-1))*3.2,gx=[-8,5,16][i],gy=[-33,-37,-28][i];ctx.fillStyle='rgba(255,255,240,.95)';
+    ctx.beginPath();ctx.moveTo(gx,gy-s);ctx.lineTo(gx+s*.25,gy-s*.25);ctx.lineTo(gx+s,gy);ctx.lineTo(gx+s*.25,gy+s*.25);ctx.lineTo(gx,gy+s);ctx.lineTo(gx-s*.25,gy+s*.25);ctx.lineTo(gx-s,gy);ctx.lineTo(gx-s*.25,gy-s*.25);ctx.closePath();ctx.fill();}
+  // the box: planks with light from above, grain, a top rail, iron corner brackets with rivets
+  g=ctx.createLinearGradient(0,-26,0,-10);g.addColorStop(0,'#c8925a');g.addColorStop(.5,'#9a6834');g.addColorStop(1,'#6a4420');ctx.fillStyle=g;
+  ctx.beginPath();ctx.moveTo(-25,-26);ctx.lineTo(25,-26);ctx.lineTo(22,-10);ctx.lineTo(-22,-10);ctx.closePath();ctx.fill();
+  ctx.strokeStyle='rgba(60,36,16,.55)';ctx.lineWidth=.6;for(const py of [-20.6,-15.3]){ctx.beginPath();ctx.moveTo(-24,py);ctx.lineTo(24,py);ctx.stroke();}
+  ctx.strokeStyle='rgba(90,56,26,.35)';ctx.beginPath();ctx.moveTo(-18,-23.5);ctx.quadraticCurveTo(-6,-22.5,4,-23.6);ctx.moveTo(-10,-18);ctx.quadraticCurveTo(2,-17,14,-18.2);ctx.moveTo(-16,-12.6);ctx.quadraticCurveTo(-4,-13.4,10,-12.4);ctx.stroke();
+  g=ctx.createLinearGradient(0,-28,0,-25);g.addColorStop(0,'#e0b07a');g.addColorStop(1,'#8a5a2a');ctx.fillStyle=g;ctx.fillRect(-26.5,-28,53,3);
+  ctx.strokeStyle='rgba(50,30,12,.6)';ctx.lineWidth=.7;ctx.beginPath();ctx.moveTo(-26.5,-28);ctx.lineTo(26.5,-28);ctx.lineTo(26.5,-25);ctx.lineTo(25,-26);ctx.lineTo(22,-10);ctx.lineTo(-22,-10);ctx.lineTo(-25,-26);ctx.lineTo(-26.5,-25);ctx.closePath();ctx.stroke();
+  g=ctx.createLinearGradient(0,-28,0,-10);g.addColorStop(0,'#9aa0aa');g.addColorStop(1,'#41454e');ctx.fillStyle=g;
+  for(const bx of [-25,21.5]){ctx.beginPath();ctx.moveTo(bx,-28);ctx.lineTo(bx+3.5,-28);ctx.lineTo(bx+3.5-(bx<0?-2.6:2.6)*0,-10);ctx.lineTo(bx+(bx<0?3:0),-10);ctx.closePath();ctx.fill();}
+  ctx.fillStyle='#4a4e58';ctx.fillRect(-4,-28,3,18);ctx.fillStyle='rgba(230,234,242,.85)';for(const [rx,ry] of [[-23.4,-23],[-22.6,-14],[23.2,-23],[22.6,-14],[-2.5,-23],[-2.5,-14]]){ctx.beginPath();ctx.arc(rx,ry,.75,0,7);ctx.fill();}
+  // rim light along the front edge
+  ctx.strokeStyle='rgba(255,226,170,.6)';ctx.lineWidth=.8;ctx.beginPath();ctx.moveTo(25.6,-25);ctx.lineTo(22.6,-10.5);ctx.stroke();
+  // axle + near wheels
+  ctx.fillStyle='#3a2a18';ctx.fillRect(-16,-9,34,2.2);fgdWheel(-14,-7,8.5,sp);fgdWheel(16,-7,8.5,sp+.8);
+  ctx.restore();}
+FXK.cbCart=(f,a)=>{if(!FGD_ON)return FGD_OLDC(f,a);const dir=f.dir||1,T=f.dur||1,run=Math.min(1,a/.6),x=f.x-dir*130+dir*260*run,y=f.y+6,al=a>.7?(1-a)/.3:1,rnd2=seeded(f.seed||353),lite=!!window.LITE;
+  // dust kicked up behind the wheels
+  if(!lite)for(let i=0;i<7;i++){const dx=x-dir*(26+i*15),r=7+i*3.2,yy=y-3-i*2.2;let g=ctx.createRadialGradient(dx,yy,1,dx,yy,r);g.addColorStop(0,rgba('#d8c4a0',.42*al*(1-i/7)));g.addColorStop(1,rgba('#b8a080',0));ctx.fillStyle=g;ctx.beginPath();ctx.arc(dx,yy,r,0,7);ctx.fill();}
+  // speed lines while it rolls
+  if(run<1){ctx.lineCap='round';for(const [dy,l] of [[-44,.7],[-32,1],[-20,.85],[-10,.6]]){const x0=x-dir*36,x1=x0-dir*60*l;const g=ctx.createLinearGradient(x0,0,x1,0);g.addColorStop(0,rgba('#fff6dc',.55*al));g.addColorStop(1,rgba('#fff6dc',0));
+      ctx.strokeStyle=g;ctx.lineWidth=1.6;ctx.beginPath();ctx.moveTo(x0,y+dy);ctx.lineTo(x1,y+dy);ctx.stroke();}ctx.lineCap='butt';}
+  // rattle and lean; a jolt on the hit (squash, nose up), then it rolls on and settles
+  const ts=a*T,hitT=.3*T,dh=ts-hitT;let bob=run<1?Math.abs(Math.sin(ts*38))*1.6:0,tilt=run<1?-.04+Math.sin(ts*31)*.025:0,sx=1,sy=1;
+  if(dh>0&&dh<.18){const q=dh/.18;sy=1-.18*Math.sin(q*Math.PI)*(1-q*.4);sx=1+.12*Math.sin(q*Math.PI);tilt-=.28*Math.sin(Math.min(1,q*1.6)*Math.PI);bob+=9*Math.sin(q*Math.PI);}
+  ctx.save();ctx.globalAlpha*=al;fgdCart(x,y,dir,{spin:run*46,bob,tilt,sx,sy,glint:a});ctx.restore();
+  // coins spilling off the back as it rolls
+  for(let i=0;i<fxN(6);i++){const t0=rnd2()*.5,q=(a-t0)/.25;if(q<0||q>1)continue;const sx0=f.x-dir*130+dir*260*Math.min(1,t0/.6)-dir*22,px=sx0-dir*q*18,py=y-30+q*q*30-Math.sin(q*Math.PI)*10;
+    if(typeof cbCoinDraw==='function')cbCoinDraw(px,py,2.6,q*10+i,true,(1-q)*al);}
+  // the burst where it hits: crates, planks and coins
+  if(run>.4){const k=Math.min(1,(a-.24)/.76);for(let i=0;i<fxN(8);i++){const an=-1.57+(rnd2()-.5)*2.6,d=k*(30+rnd2()*40),bx=f.x+Math.cos(an)*d,by=f.y-10+Math.sin(an)*d*.7+k*k*50;
+      ctx.save();ctx.translate(bx,by);ctx.rotate(k*6+i);if(i%3===0){const g=ctx.createLinearGradient(0,-4,0,4);g.addColorStop(0,rgba('#d8a868',1-k));g.addColorStop(1,rgba('#8a5a2a',1-k));ctx.fillStyle=g;ctx.fillRect(-4,-4,8,8);ctx.strokeStyle=rgba('#4a2a10',.6*(1-k));ctx.lineWidth=.6;ctx.strokeRect(-4,-4,8,8);}
+      else cbCoinDraw(0,0,4,k*14+i,true,1-k);ctx.restore();}
+    const r=20+k*90;ctx.strokeStyle=rgba('#ffe0a0',.8*(1-k));ctx.lineWidth=3*(1-k)+.5;ctx.beginPath();ctx.ellipse(f.x,f.y,r,r*.42,0,0,7);ctx.stroke();
+    if(k<.15){const fl=1-k/.15,g=ctx.createRadialGradient(f.x,f.y-14,2,f.x,f.y-14,50);g.addColorStop(0,rgba('#fffbe0',.85*fl));g.addColorStop(1,rgba('#ffd84a',0));ctx.fillStyle=g;ctx.beginPath();ctx.arc(f.x,f.y-14,50,0,7);ctx.fill();}}};
+// the planks and crates that fly off on the hit: shaded wood with grain and an iron band instead of flat boxes
+const FGD_OLDC2=FXK.cb2Crash;
+FXK.cb2Crash=(f,a)=>{if(!FGD_ON)return FGD_OLDC2(f,a);const dir=f.dir||1,hit=.25,al=a<.7?1:(1-a)/.3;
+  const tr=Math.min(1,a/.6),hx=f.x-dir*130+dir*260*tr;
+  for(const o of [-8,8]){const g=ctx.createLinearGradient(f.x-dir*130,0,hx,0);g.addColorStop(0,rgba('#4a3420',0));g.addColorStop(1,rgba('#4a3420',.45*al));ctx.strokeStyle=g;ctx.lineWidth=2.6;ctx.beginPath();ctx.moveTo(f.x-dir*130,f.y+6+o*.42);ctx.lineTo(hx,f.y+6+o*.42);ctx.stroke();}
+  const r=seeded(f.seed||1021);
+  if(a<hit)return;const k=(a-hit)/(1-hit);
+  if(k<.08)fg2Glow(f.x,f.y-10,90,.5*(1-k/.08),'#fff0c0');
+  for(let i=0;i<fxN(9);i++){const an=-Math.PI/2+(r()-.5)*2.4,v=110+r()*90,t=k,px=f.x+Math.cos(an)*v*t*.8,py=f.y-10+Math.sin(an)*v*t+260*t*t;if(t>.8)continue;
+    const fa=al*(t<.6?1:(.8-t)/.2);ctx.save();ctx.translate(px,py);ctx.rotate(t*9*(i%2?1:-1)+i);ctx.globalAlpha*=fa;
+    if(i%3){const g=ctx.createLinearGradient(0,-2.5,0,2.5);g.addColorStop(0,'#d8a868');g.addColorStop(1,'#7a5028');ctx.fillStyle=g;ctx.beginPath();ctx.moveTo(-9,-2.5);ctx.lineTo(8,-2.5);ctx.lineTo(9.5,-.5);ctx.lineTo(7,1);ctx.lineTo(9,2.5);ctx.lineTo(-9,2.5);ctx.closePath();ctx.fill();
+      ctx.strokeStyle='rgba(70,40,16,.45)';ctx.lineWidth=.5;ctx.beginPath();ctx.moveTo(-7,-.6);ctx.quadraticCurveTo(0,.3,6,-.8);ctx.stroke();ctx.fillStyle='rgba(230,234,242,.8)';ctx.beginPath();ctx.arc(-6.5,0,.6,0,7);ctx.fill();}
+    else{let g=ctx.createLinearGradient(-6,-6,6,6);g.addColorStop(0,'#e0b47a');g.addColorStop(1,'#7a5028');ctx.fillStyle=g;ctx.fillRect(-6,-6,12,12);
+      ctx.strokeStyle='rgba(70,40,16,.5)';ctx.lineWidth=.5;ctx.beginPath();ctx.moveTo(-6,-2);ctx.lineTo(6,-2);ctx.moveTo(-6,2);ctx.lineTo(6,2);ctx.stroke();
+      ctx.fillStyle='#5a5e68';ctx.fillRect(-6,-6,12,1.6);ctx.fillRect(-6,4.4,12,1.6);ctx.fillStyle='rgba(255,240,210,.5)';ctx.fillRect(-6,-4.4,12,.7);}
+    ctx.restore();}
+  cb2Shower(f.x,f.y-10,k,fxN(16),(f.seed||1021)+1,230,260,al);
+  fg2Ring(f.x,f.y,k/.5,190,'#ffd84a',7);fg2Ring(f.x,f.y,(k-.1)/.6,220,'#a8906a',5);};
