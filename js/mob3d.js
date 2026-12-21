@@ -302,6 +302,22 @@ Object.assign(MOB3D,{
   cactoid:m3bBug('cactus',{body:'#4e8a3a',dark:'#3e7430'},{k:1.7,len:9,legs:[],legW:0,r:4.6,h:14.5,flower:'#f48ac0'}),
   snowhulk:m3bBug('snowman',{body:'#eef4fa',dark:'#d0dce8',scarf:'#d83a3a',hat:'#3a6aba'},{k:1.25,len:16,legs:[],legW:0,r:7}),
   bogling:m3bBug('frog',{body:'#4a6626',dark:'#33481a',belly:'#bcbc84'},{k:2.0,len:14,legs:[],legW:0,r:6.2,pad:true}),
+  // (v2.3.596) more of the small kinds on bodies they share
+  pebblecrab:m3bBug('crab',{body:'#8a9aaa',dark:'#5e6e7e',claw:'#9aaab8',tip:'#2a3440',leg:'#7a8a9a'},{k:.75,len:11,side:true,legs:M3B_CRAB,legW:.8,legLw:.5,deco:G=>{for(const [a,b,r] of [[-1,-2,1.2],[1,2,1.1],[-.4,.6,1]])G.ball([a,b,8],r,'#c8ccd0',{dz:.3,lw:.6});}}),
+  abysscrab:m3bBug('crab',{body:'#4a3a7a',dark:'#2e2450',claw:'#5a4a8e',tip:'#1a1430',leg:'#3e3068'},{k:1.15,len:15,side:true,w:.85,legs:[[2.6,6,4.4,9,3.2,11],[.8,6.4,4.4,10.5,.8,12],[-1,6.4,4.4,10.5,-1.6,12],[-2.8,6,4.4,9,-4,11]],legW:.9,legLw:.5,bubbles:true,
+    deco:G=>{const {c,add,pt}=G;for(const [a,b] of [[-1,-2.6],[1.2,1.8],[-2.4,1],[.4,-.4]])G.on([a,b,8],[0,0,1],o=>{B3.glow(c,o,1.6*G.Z,'rgba(120,230,255,.9)',.8);},.3);}}),
+  ashcrawler:m3bBug('beetle',{body:'#8a7e78',dark:'#5e5450',trim:'#b0a49c',leg:'#4a403c'},{k:.78,horn:false,deco:G=>{const {c}=G;for(let k=0;k<6;k++){const a=-13+k*3.2;G.on([a,0,m3bTop(a,0)],[0,0,1],o=>{c.strokeStyle='rgba(50,40,36,.7)';c.lineWidth=.8;c.beginPath();c.moveTo(o.x-3.4*G.Z,o.y+.6*G.Z);c.quadraticCurveTo(o.x,o.y-.6*G.Z,o.x+3.4*G.Z,o.y+.6*G.Z);c.stroke();},.2);}}}),
+  rustmite:m3bBug('beetle',{body:'#b8603a',dark:'#7a3a20',trim:'#d88a5a',leg:'#5a2c16'},{k:.75,horn:false,deco:G=>{const {c}=G;for(const [a,b] of [[-8,2],[-5,-3],[-2,1],[-10,-1]])G.on([a,b,m3bTop(a,b)],[0,b*.08,1],o=>{c.fillStyle='rgba(90,40,20,.8)';c.beginPath();c.arc(o.x,o.y,.9*G.Z,0,7);c.fill();},.3);}}),
+  inkcrawler:m3bBug('spider',{body:'#4a3480',dark:'#33245c',leg:'#5a44a0'},{k:.95,len:12,ab:1.1,eye:'#ffb040',legs:[[2,2,5.5,5,5,6],[1.2,2.4,5.5,6,1.5,6.4],[.4,2.4,5.5,6,-2,6.4],[-.4,2,5.5,5,-5,6]],legW:1.2,legLw:.5}),
+  duskweaver:m3bBug('spider',{body:'#3e2e5a',dark:'#2a1e40',trim:'#6a5a8a',leg:'#4e3e70'},{k:.95,len:15,ab:1.05,eye:'#c08aff',legs:M3B_SPIDER,legW:.75,legLw:.5,band:true,deco:G=>{const {c,pt,add,mv}=G;
+    if(!mv)add(pt(-5.5,0,40).d-50,()=>{const a=pt(-11,0,7),b=pt(-11+Math.sin(now*.9)*1.5,0,46);c.save();c.globalAlpha=B3.ga*.5;c.strokeStyle='#e0d8f4';c.lineWidth=.8;c.beginPath();c.moveTo(a.x,a.y);c.lineTo(b.x,b.y);c.stroke();c.restore();});}}),
+  tombweaver:m3bBug('spider',{body:'#3a302c',dark:'#241c18',leg:'#4a3e38'},{k:1.0,len:15,ab:1.1,eye:'#ff5a3a',legs:M3B_SPIDER,legW:.75,legLw:.5,deco:G=>{const {c}=G;
+    G.on([-5.4,0,13.2],[0,.2,1],o=>{const z=G.Z;c.fillStyle='#e8e0cc';c.beginPath();c.arc(o.x,o.y-.6*z,2.2*z,0,7);c.fill();c.fillRect(o.x-1.3*z,o.y+.7*z,2.6*z,1.4*z);c.fillStyle='#241c18';for(const sd of [-1,1]){c.beginPath();c.arc(o.x+sd*.85*z,o.y-.6*z,.65*z,0,7);c.fill();}c.fillRect(o.x-.2*z,o.y+.7*z,.4*z,1.3*z);},.3);}}),
+  reedfrog:m3bBug('frog',{body:'#5aa05a',dark:'#3a7a3e',belly:'#e0eccc'},{k:1.35,len:11,legs:[],legW:0,r:5.6}),
+  cidertoad:m3bBug('frog',{body:'#b8803a',dark:'#8a5a24',belly:'#ecd8a8'},{k:1.2,len:12,legs:[],legW:0,r:6.2,deco:G=>g3Motes(G,[0,0,8],4,'rgba(240,220,150,.8)',.7,10,8,.35)}),
+  jadetoad:m3bBug('frog',{body:'#3a9a7a',dark:'#26705a',belly:'#c8e8c8'},{k:1.5,len:16,legs:[],legW:0,r:6.4}),
+  tidepoolslime:m3bBug('blob',{body:'#6ab8d8',spot:'#8ad0e8'},{k:1.7,len:12,legs:[],legW:0,move:'ooze',form:'dome',r:6,h:6,alpha:.88,gloss:true,faceH:.45,deco:G=>{const {c}=G;
+    for(const [a,b,col] of [[2,-2.6,'#f4a0a0'],[-1.5,2.4,'#f8e0b0'],[-3,-1,'#f0c8e8']])G.on([a,b,4.6],[a*.1,b*.1,1],o=>{c.fillStyle=col;c.beginPath();c.moveTo(o.x-1.2*G.Z,o.y+.4*G.Z);c.quadraticCurveTo(o.x,o.y-1.4*G.Z,o.x+1.2*G.Z,o.y+.4*G.Z);c.closePath();c.fill();c.strokeStyle='rgba(120,60,60,.6)';c.lineWidth=.5;c.stroke();},.4);}}),
   redscorpion:m3bBug('scorpion',{body:'#c8603a',dark:'#8a3a1e',claw:'#d8703e',leg:'#9a4426',sting:'#3a1a0e'},{k:1.0})});
 
 /* (v2.3.587, user: "any idea to make the walking look more real, please add it") how a real animal moves:
