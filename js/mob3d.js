@@ -108,6 +108,15 @@ const MOB3D={
       const {add,pt,c,H,headD,sideD,OL}=A,hu=H.head[2];for(const b of [-1,1])add(headD+(sideD(b)>0?.012:-.012),()=>{const ch=[];for(let i=0;i<=6;i++){const t=i/6,th=Math.PI*.4+t*Math.PI*1.1,R=3.4-t*1.4;ch.push(pt(19.6+R*Math.cos(th),b*(3.4+t*2.2),hu+1.6+R*Math.sin(th)));}
         for(const pass of [0,1])for(let i=0;i<ch.length-1;i++){c.strokeStyle=pass?'#cfc2a4':OL;c.lineWidth=(pass?2.6:4.2)-i*.25;c.beginPath();c.moveTo(ch[i].x,ch[i].y);c.lineTo(ch[i+1].x,ch[i+1].y);c.stroke();}});}}};
 
+// (v2.3.632) Fluff Wool: the ram's sheep body without horns, puffier: a fluffy topknot between the ears and wool puffs bulging all round, a softer cream fleece
+MOB3D.fluffwool={rig:'aurelstag',k:.56,L:{body:'#f6f2ea',dark:'#c8c0b2',light:'#ffffff',belly:'#e8e2d6',mane:'#ece6da',eye:'#2a2018',horn:'#f6f2ea'},OL:'#2a241c',
+  legs:['#2e2622','#1a1412'],noTrail:true,R:typeof B3_RAMR!=='undefined'?B3_RAMR:undefined,slim:typeof B3_RAMR!=='undefined'?Object.assign({},B3_RAMR,{thigh:[2.4,2.1],shin:1.4}):undefined,headMod:typeof b3RamHead==='function'?b3RamHead(MOB3D_RAM):undefined,
+  deco:A=>{if(!window.M3D_PLAIN)m3dShadow(A,22,13);if(typeof b3Fleece==='function')b3Fleece(A,MOB3D_RAM);const {add,pt,c,H,headD,topAt,OL}=A,hu=H.head[2];
+    const puff=(o,r,col)=>{c.fillStyle=col;c.strokeStyle=OL;c.lineWidth=.8;c.beginPath();c.arc(o.x,o.y,r,0,7);c.fill();c.stroke();c.fillStyle='rgba(255,255,255,.7)';c.beginPath();c.arc(o.x-r*.3,o.y-r*.3,r*.35,0,7);c.fill();};
+    // wool puffs bulging from the back and sides
+    for(const [x,y,dz,r] of [[-9,0,1.2,3.2],[-3,0,2,3.4],[3,0,1.6,3.1],[-6,4.6,-1,2.8],[0,5,-.6,2.9],[-6,-4.6,-1,2.8],[0,-5,-.6,2.9],[6,4,-1.4,2.4],[6,-4,-1.4,2.4]]){const o=pt(x,y,topAt(x)+dz);add(o.d+.05,()=>puff(o,r*2,'#fbf8f2'));}
+    // a fluffy topknot on the head
+    for(const [x,y,z,r] of [[19.4,0,5.2,2.2],[18.4,1.6,4.4,1.8],[18.4,-1.6,4.4,1.8],[20.6,0,4,1.6]]){const o=pt(x,y,hu+z);add(headD+.02,()=>puff(o,r*1.9,'#ffffff'));}}};
 // how it is drawn: like the bosses' draw (heading from its smoothed walk, legs from the ground it covers), but plain
 
 /* ================= the second batch (v2.3.588, user: "ok, apply it to other monsters too") =================
