@@ -96,6 +96,7 @@ Read this first if you are a new Claude session picking up this project. It cove
 | 3D Void Stalker: wolf body in deep violet, a crest of dark spikes, twinkling stars on its coat, a soft void glow, a long tail with a violet tip | 625 |
 | 3D Cinderling: blob body with a new `coal` look (faceted coal lump, glowing cracks, glowing eyes, flickering flame on top, embers, little feet) | 626 |
 | 3D Lava Slug: new `slug` kind (low molten body glowing from inside, black hex crust plates edged with glow, lava bubbles, long swaying eye stalks, a cooling lava trail and ground glow) | 627 |
+| 3D Marsh Leech: the slug body with a `leech` look (dark wet body, segment rings, pale side stripes, a thick raised head with a pulsing round toothed sucker, slime trail) | 628 |
 
 **Tried and dropped (they stay 2D)**
 - **Knights:** the boxy `drawGiant3d` body looked like robots, so v2.3.605 gave them a new `knight` kind instead (see the table above).

@@ -466,6 +466,8 @@ Object.assign(MOB3D,{
   // (v2.3.620) the Rime Drakeling: a slim ice-blue dragon gliding on see-through icy wings
   // (v2.3.627) the Lava Slug: a low molten slug glowing from inside, black crust plates, eye stalks, a cooling lava trail
   lavaslug:m3bBug('slug',{body:'#ffc040',belly:'#ffd870',alt:'#ffb030',foot:'#f08a2a',crust:'#2a1e1c',stalk:'#f07a2a',eyeball:'#ffe8a0',bubble:'#ffb030',trail:'#ffb030'},{k:1.75,len:13,legs:[],legW:0,OL:'#4a1e0a',sl:11,sr:4.8,sh:3.8}),
+  // (v2.3.628) the Marsh Leech: the slug body as a dark wet leech with ringed segments, a pale side stripe, a raised round toothed sucker, a slime trail
+  marshleech:m3bBug('slug',{body:'#3a0e18',belly:'#4a1420',alt:'#320c14',foot:'#3a0e18',ring:'#22060c',stripe:'#a8b060',mouth:'#c8203a'},{k:1.8,len:13,legs:[],legW:0,OL:'#1a0408',sl:10,sr:4,sh:3.8,leech:true}),
   rimedrake:m3bBug('drake',{body:'#8ccce8',belly:'#e4f4ff',dark:'#1e3a5a',wing:'#dff2ff',wingE:'rgba(50,100,150,.85)',bone:'#6ab0d8',spike:'#eaf8ff',horn:'#f4faff',crystal:'#f4fcff',eye:'#0e2a4a'},{k:1.05,len:9,legs:[],legW:0,OL:'#1e3a5a',fly:14,flakes:true,ws:22,bl:7.5,br:3.3,hr:2.4,tl:15}),
   // (v2.3.619) the Reed Snapper: a snapping turtle with reeds and a cattail growing from its shell
   reedsnapper:m3bBug('turtle',{skin:'#6a7458',dark:'#3a4230',claw:'#e0d8b8',shell:'#3e6a4c',shell2:'#56845e',shell3:'#2a4a34',rim:'#b8a878',knob:'#4e7c56',beak:'#3a3a2a',reed:'#a8b060',reed2:'#c8c070',cattail:'#7a4a24'},{k:1.15,len:12,legs:[],legW:0,OL:'#1e2a16',reeds:5,sh:5.2,sr:10,sl:1.25,z:2.4,hr:3}),
