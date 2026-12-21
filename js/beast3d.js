@@ -47,7 +47,7 @@ function b3dFace(G,B,at,fr){const {c}=G,bd=G.angry;G.on(at,[1,0,.45],(o,v)=>{con
       if(B.blush){c.fillStyle='rgba(255,120,140,.45)';for(const s of [-1,1]){c.beginPath();c.ellipse(o.x+s*2.1*zz*v,o.y+.6*zz,.6*zz*v,.35*zz,0,0,7);c.fill();}}},1.2);}
 function drawBug3d(p,B,O){const G=r3Frame(p,B,O),{c,pt,add,mv,raise,slam,ph}=G,L=B.L,K=B.kind;
   c.save();c.lineJoin='round';c.lineCap='round';
-  {const g=pt(0,0,0);c.fillStyle='rgba(0,0,0,.24)';c.beginPath();c.ellipse(g.x,g.y,(B.len||16)*G.Z*1.15,(B.len||16)*G.Z*.55,0,0,7);c.fill();}
+  {const g=pt(0,0,0);c.fillStyle='rgba(0,0,0,.24)';c.beginPath();c.ellipse(g.x,g.y,(B.len||16)*G.Z*(K==='bird'?.55:1.15),(B.len||16)*G.Z*(K==='bird'?.28:.55),0,0,7);c.fill();}
   const bob=mv?Math.abs(Math.sin(ph*2))*.5:Math.sin(now*1.6)*.2,R=Math.max(0,raise);
   // walking legs: three (or four) pairs stepping in a ripple
   (B.legs||[]).forEach(([lx,ly,hh,reach,fw,kh],i)=>{for(const b of [-1,1]){const off=(i+(b>0?0:1))%2?Math.PI:0,s=mv?Math.sin(ph*1.4+off):0,lift=mv?Math.max(0,Math.cos(ph*1.4+off))*1.8:0;
@@ -248,6 +248,38 @@ function drawBug3d(p,B,O){const G=r3Frame(p,B,O),{c,pt,add,mv,raise,slam,ph}=G,L
       G.tube(b0,[b0[0]-1.8+nx*.9,b0[1]+ny*1.2,b0[2]+nz*1.6],.5,.15,k%3?L.quill:L.quill2||L.quill,{dz:.2,ol:false});}}
     if(B.spines)for(let k=0;k<B.spines;k++){const a=bx-hl*.6+k*(hl*1.2/(B.spines-1));G.tube([a,0,z+Rr*Hz*.85],[a-1.6,0,z+Rr*Hz*.85+2.6],.8,.2,L.dark,{dz:.3,lw:.45});}
     if(B.glint)G.on([bx,0,z+Rr*Hz],[0,0,1],o=>{B3.glow(c,o,2*G.Z,'rgba(255,220,90,.9)',.8);},.4);}
+  else if(K==='bird'){const r=(B.r||4)*1.2,lunge=slam*4-R*1.2,act=(mv||R>.1||slam>.1)?1:.6,t=now*(B.bat?10:B.slow?4.2:6.5)*act+B.len, // (v2.3.599) a bird or a bat in the air: a round body, two wings beating (a bird glides between beats), a tail fan
+      glide=B.bat?1:.3+.7*Math.max(0,Math.sin(now*.7+B.len)),th=.32+Math.sin(t)*.6*glide,th2=.26+Math.sin(t-.7)*.75*glide,
+      z=(B.fly||15)+Math.sin(now*2.1+B.len)*.8-Math.sin(t)*.5*glide-slam*4,bx=lunge,ws=B.ws||16,ch=(B.wc||r*1.25)*1.55;
+    const A=(a,b)=>g3Add(a,b),M=(a,s)=>g3Mul(a,s),lerp=(a,b,s)=>A(a,M(g3Sub(b,a),s)),OLW={lw:.8};
+    // the wings: an arm then a hand, each beating a little after the other
+    for(const b of [-1,1]){const S=[bx+r*.3,b*r*.5,z+r*.3],d1=[0,b*Math.cos(th),Math.sin(th)],d2=g3Nrm([-.28,b*Math.cos(th2),Math.sin(th2)]),E=A(S,M(d1,ws*.42)),dz=G.vis([0,b,0])>0?.2:-1.2;
+      if(B.bat){const Ef=A(E,[ch*.25,0,0]),F=[A(Ef,A(M(d2,ws*.6),[ch*.3,0,0])),A(Ef,A(M(d2,ws*.5),[-ch*.5,0,0])),A(Ef,A(M(d2,ws*.32),[-ch*1.05,0,0]))],H=[bx-r*1.05,b*r*.45,z-r*.1];
+        const P=[S,Ef,F[0],lerp(lerp(F[0],F[1],.5),Ef,.28),F[1],lerp(lerp(F[1],F[2],.5),Ef,.28),F[2],lerp(lerp(F[2],H,.5),Ef,.25),H];
+        r3Poly(G,P,L.wing,{dz,lw:.75,lit:-.28});G.tube(S,Ef,.55,.45,L.bone,{dz:dz+.1,ol:false});for(const f of F)G.tube(Ef,f,.42,.15,L.bone,{dz:dz+.1,ol:false});continue;}
+      const Sf=A(S,[ch*.4,0,0]),Sb=A(S,[-ch*.85,0,0]),Ef=A(E,[ch*.3,0,0]),Eb=A(E,[-ch*.7,0,0]),T=A(E,M(d2,ws*.58)),nt=B.notch||.22;
+      r3Poly(G,[Sf,Ef,Eb,Sb],L.wing,{dz,...OLW,lit:-.22});
+      const P=[Ef,T];for(let k=1;k<5;k++)P.push(A(lerp(T,Eb,k/5),k%2?[-ch*nt,0,0]:[0,0,0]));P.push(Eb);r3Poly(G,P,L.tip||L.wing,{dz:dz+.05,...OLW,lit:-.22});
+      if(L.bar)G.tube(lerp(Sf,Sb,.45),lerp(Ef,Eb,.45),.5,.4,L.bar,{dz:dz+.1,ol:false});}
+    // the tail fan (a forked one for a tern)
+    if(!B.bat){const tb=[bx-r*1.15,0,z+r*.1],tl=B.tl||r*1.4;for(const k of B.fork?[-1,1]:[-1,0,1]){const u=g3Nrm([-1,k*(B.fork?.32:.22),-.05+Math.sin(t*.5)*.03]);r3Petal(G,tb,u,g3Nrm(g3Cross(u,[0,0,1])),tl*(B.fork?1.25:1),r*(B.fork?.4:.6),L.tail||L.wing,{dz:-.4,lw:.7});}}
+    // feet tucked under (raking forward when it strikes)
+    for(const b of [-1,1]){const h=[bx-r*.1,b*r*.3,z-r*.65];G.tube(h,A(h,[-r*.4+slam*3,0,-r*.45-slam*1.5]),.45,.3,L.leg||'#e0b040',{dz:-.3,lw:.5});}
+    r3Ell(G,[bx,0,z],r*1.35,r*.85,r*.8,L.body,{N:12,col:(i,j)=>i<=1?L.belly||null:null});
+    // the head; a beak (hooked on a hunter), a cap or a bald head
+    const hr=(B.hr?B.hr*1.2:r*.62),hc=[bx+r*1.25+R*.5,0,z+r*.5+R*.6];r3Ell(G,hc,hr,hr*.95,hr*.92,L.head||L.body,{N:10,dz:.3,col:L.cap?(i)=>i>=3?L.cap:null:null});
+    if(B.ruff)r3Ell(G,A(hc,[-hr*.8,0,-hr*.4]),hr*.7,hr*1.1,hr*.75,L.ruff,{N:10,dz:.1});
+    if(B.bat){for(const b of [-1,1]){const u=g3Nrm([-.2,b*.4,1]);r3Petal(G,A(hc,[-hr*.1,b*hr*.45,hr*.55]),u,g3Nrm(g3Cross(u,[1,0,0])),hr*1.5,hr*.95,L.body,{dz:.4,lw:.7});}
+      G.on(A(hc,[hr*.9,0,-hr*.25]),[1,0,0],(o,v)=>{c.fillStyle='#f0ece0';for(const s of [-1,1]){c.beginPath();c.moveTo(o.x+s*.5*G.Z*v,o.y);c.lineTo(o.x+s*.3*G.Z*v,o.y+1.1*G.Z);c.lineTo(o.x+s*.1*G.Z*v,o.y);c.fill();}},.7);}
+    else if(B.owl){for(const b of [-1,1]){const u=g3Nrm([-.1,b*.35,1]);r3Petal(G,A(hc,[0,b*hr*.5,hr*.7]),u,g3Nrm(g3Cross(u,[1,0,0])),hr*.8,hr*.4,L.body,{dz:.4,lw:.6});}}
+    else{const b0=A(hc,[hr*.82,0,-hr*.12]),bl=B.bk||hr*.95;G.tube(b0,A(b0,[bl*.75,0,0]),hr*.36,hr*.2,L.beak,{dz:.5,lw:.55});G.tube(A(b0,[bl*.7,0,0]),A(b0,[bl,0,B.hook?-hr*.4:-hr*.08]),hr*.2,.1,L.beak,{dz:.55,lw:.5});}
+    // eyes: an owl's big round face, a bat's glowing dots, a bird's bright bead
+    if(B.owl)G.on(A(hc,[hr*.82,0,0]),[1,0,.15],(o,v)=>{const zz=G.Z*hr/3,blink=((now*.31+B.len)%4)<.15;for(const s of [-1,1]){const e={x:o.x+s*1.35*zz*v,y:o.y};c.fillStyle=L.face||'#e8d4b0';c.beginPath();c.ellipse(e.x,e.y,1.6*zz*Math.max(.4,v),1.6*zz,0,0,7);c.fill();
+        c.fillStyle=B.eye||'#f0a020';c.strokeStyle=G.OL;c.lineWidth=.7;c.beginPath();c.ellipse(e.x,e.y,.95*zz*Math.max(.4,v),blink?.15*zz:.95*zz,0,0,7);c.fill();c.stroke();if(!blink){c.fillStyle='#120a04';c.beginPath();c.arc(e.x,e.y,.5*zz,0,7);c.fill();c.fillStyle='#fff';c.beginPath();c.arc(e.x-.2*zz,e.y-.25*zz,.18*zz,0,7);c.fill();}}
+        c.fillStyle=L.beak||'#4a3a2a';c.beginPath();c.moveTo(o.x-.35*zz,o.y+.7*zz);c.lineTo(o.x+.35*zz,o.y+.7*zz);c.lineTo(o.x,o.y+1.6*zz);c.fill();},.6);
+    else for(const b of [-1,1])G.on(A(hc,[hr*.45,b*hr*.6,hr*.22]),[.5,b,.2],(o,v)=>{const e=.5*G.Z*(B.eyeR||1);if(B.bat){B3.glow(c,o,e*2.2,B.eye||'rgba(255,200,80,.9)',.7);}c.fillStyle=B.bat?(B.eye||'#ffcf40'):(B.eye||'#120a04');c.beginPath();c.ellipse(o.x,o.y,e*Math.max(.5,v),e,0,0,7);c.fill();if(!B.bat){c.fillStyle='rgba(255,255,255,.9)';c.beginPath();c.arc(o.x-e*.3,o.y-e*.35,e*.35,0,7);c.fill();}},.6);
+    if(B.embers)G.on([bx,0,z+r*.8],[0,0,1],o=>{for(let k=0;k<3;k++){const a=(now*.8+k*.33)%1;c.fillStyle=`rgba(255,${150+k*30},60,${.8*(1-a)})`;c.beginPath();c.arc(o.x+Math.sin(k*2.1+now)*4*G.Z,o.y+a*14*G.Z,.6*G.Z,0,7);c.fill();}},.2);
+    if(B.spark&&Math.sin(now*3.3)>.6)G.on([bx-r*.4,0,z+r*.6],[0,0,1],o=>{c.strokeStyle='rgba(200,230,255,.95)';c.lineWidth=.9;c.beginPath();let x=o.x-6*G.Z,y=o.y-2*G.Z;c.moveTo(x,y);for(let k=0;k<4;k++){x+=3*G.Z;y+=(k%2?-2.5:2.5)*G.Z;c.lineTo(x,y);}c.stroke();},.5);}
   if(B.deco)try{B.deco(G,B);}catch(e){} // (v2.3.590) an ordinary bug's own touches
   G.flush();c.restore();return 1;}
 

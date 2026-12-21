@@ -355,6 +355,16 @@ Object.assign(MOB3D,{
   tidepoolslime:m3bBug('blob',{body:'#6ab8d8',spot:'#8ad0e8'},{k:1.7,len:12,legs:[],legW:0,move:'ooze',form:'dome',r:6,h:6,alpha:.88,gloss:true,faceH:.45,deco:G=>{const {c}=G;
     for(const [a,b,col] of [[2,-2.6,'#f4a0a0'],[-1.5,2.4,'#f8e0b0'],[-3,-1,'#f0c8e8']])G.on([a,b,4.6],[a*.1,b*.1,1],o=>{c.fillStyle=col;c.beginPath();c.moveTo(o.x-1.2*G.Z,o.y+.4*G.Z);c.quadraticCurveTo(o.x,o.y-1.4*G.Z,o.x+1.2*G.Z,o.y+.4*G.Z);c.closePath();c.fill();c.strokeStyle='rgba(120,60,60,.6)';c.lineWidth=.5;c.stroke();},.4);}}),
   // (v2.3.598) the small furry ones on a round body of their own (user: "why it look ugly, please improve it")
+  // (v2.3.599) the birds and bats on a flying body of their own: wings that beat (a bird glides between beats), a tail fan
+  cavebat:m3bBug('bird',{body:'#6a5a7a',belly:'#8a7a96',wing:'#55456a',bone:'#3a2e48'},{k:1.3,len:9,legs:[],legW:0,bat:true,r:3.4,hr:2.6,ws:15,wc:4.2,fly:14}),
+  emberbat:m3bBug('bird',{body:'#4a1810',belly:'#6a2416',wing:'#8a2a16',bone:'#2a0c06'},{k:1.7,len:11,legs:[],legW:0,bat:true,r:3.6,hr:2.8,ws:17,wc:4.6,fly:15,eye:'#ffb030',embers:true}),
+  saltwing:m3bBug('bird',{body:'#f2f2ee',belly:'#ffffff',cap:'#1a1a1e',wing:'#e4e8ec',tip:'#4a5058',beak:'#e05030',tail:'#f0f0ee',leg:'#e05030'},{k:1.25,len:10,legs:[],legW:0,r:3,hr:1.9,ws:17,wc:3.6,fly:15,fork:true,tl:5}),
+  cragkestrel:m3bBug('bird',{body:'#c8803c',belly:'#f0d0a0',head:'#8e9aa8',wing:'#c47c3a',tip:'#3a2a20',beak:'#e0b040',tail:'#9aa4b0',leg:'#e8c040'},{k:1.3,len:10,legs:[],legW:0,r:3.4,hr:2.2,ws:15,wc:4,fly:15,hook:true}),
+  canyonvulture:m3bBug('bird',{body:'#4a3a30',belly:'#5a4a3e',head:'#d8a0a0',ruff:'#e8dcc8',wing:'#3e3028',tip:'#261c16',beak:'#e8dcc8',tail:'#3a2c24',leg:'#c8a890'},{k:1.4,len:12,legs:[],legW:0,r:4,hr:1.9,ws:22,wc:5.2,fly:16,hook:true,ruff:true,slow:true,notch:.35}),
+  seagull:m3bBug('bird',{body:'#f4f4f4',belly:'#ffffff',wing:'#c4cad2',tip:'#1c1c20',beak:'#f0c030',tail:'#f4f4f4',leg:'#f0b060'},{k:1.3,len:10,legs:[],legW:0,r:3.4,hr:2.2,ws:18,wc:3.8,fly:15}),
+  hollowowl:m3bBug('bird',{body:'#9a7246',belly:'#e4cfa8',face:'#ead8b4',wing:'#8a6438',tip:'#5e4226',beak:'#4a3a2a',tail:'#8a6438',leg:'#c8a060'},{k:1.35,len:10,legs:[],legW:0,owl:true,r:3.8,hr:3,ws:15,wc:4.6,fly:14,slow:true}),
+  thunderhawk:m3bBug('bird',{body:'#3a5aa8',belly:'#eef0f6',head:'#f0f2f6',wing:'#3a5aa8',tip:'#1e2e68',bar:'#8aa8e8',beak:'#f0c030',tail:'#2e4a90',leg:'#f0c030'},{k:1.6,len:12,legs:[],legW:0,r:4,hr:2.4,ws:20,wc:4.8,fly:16,hook:true,spark:true}),
+  gallowsraven:m3bBug('bird',{body:'#1c1c26',belly:'#24242e',wing:'#22222e',tip:'#14141c',beak:'#2e2e36',tail:'#1a1a24',leg:'#3a3a40'},{k:1.45,len:11,legs:[],legW:0,r:3.6,hr:2.3,ws:17,wc:4.4,fly:15,hook:true,eye:'#c83a30',notch:.3}),
   fieldvole:m3bBug('rodent',{body:'#b08a62',dark:'#7a5a3a',light:'#d0b08a',belly:'#f0e0c8',paw:'#e0a8a0',tail:'#d8a8a0'},{k:1.6,len:10,legs:[],legW:0,r:4.6,bl:1.3,tl:8,tw:.8,tw2:.35}),
   thornrat:m3bBug('rodent',{body:'#8a6a58',dark:'#4a3024',light:'#aa8a76',belly:'#d8c4b0',paw:'#d8a49a',tail:'#c8968a'},{k:1.5,len:10,legs:[],legW:0,r:4.2,bl:1.45,tl:14,tw:.7,tw2:.3,eye:'#c83a20',spines:8}),
   relicrat:m3bBug('rodent',{body:'#8a8480',dark:'#5e5854',light:'#aaa4a0',belly:'#d8d4d0',paw:'#d8aaa6',tail:'#d0a8a4'},{k:1.45,len:10,legs:[],legW:0,r:4.2,bl:1.45,tl:15,tw:.7,tw2:.3,eye:'#1a1208',glint:true}),
