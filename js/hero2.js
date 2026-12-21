@@ -483,14 +483,11 @@ function drawHuman2(x,y,body,hair,face,walk,opt={}){
   else{ctx.fillStyle=L.skin;ctx.beginPath();ctx.ellipse(x,hy,12.5,12,0,0,7);fs();}
   if(!bk){const ex=x+f*2.6,ey=hy+2.5,blink=((now+sd)%4.2)<.12;
     for(const k of [-1,1]){const cx=ex+k*4.8,far=k===-sf,w=far?2:2.5;
-      if(blink){ctx.strokeStyle=OL;ctx.lineWidth=1.4;ctx.beginPath();ctx.moveTo(cx-w,ey);ctx.lineTo(cx+w,ey);ctx.stroke();continue;}
-      // (v2.3.641) sitting: calm, half-closed eyes (the upper lid lowered over the eye) instead of the squinting ^^ arcs
-      const calm=opt.sit&&!window.SIT_OLD;if(calm){ctx.save();ctx.beginPath();ctx.rect(cx-w-2,ey-.4,2*w+4,8);ctx.clip();}
+      if(opt.sit||blink){ctx.strokeStyle=OL;ctx.lineWidth=1.4;ctx.beginPath();if(opt.sit)ctx.arc(cx,ey+1,2.3,Math.PI*1.15,Math.PI*1.85);else{ctx.moveTo(cx-w,ey);ctx.lineTo(cx+w,ey);}ctx.stroke();continue;}
       ctx.fillStyle='#fff';ctx.beginPath();ctx.ellipse(cx,ey,w+.6,4,0,0,7);ctx.fill();
       ctx.fillStyle=L.eye;ctx.beginPath();ctx.ellipse(cx+f*.4,ey+.5,w,3.6,0,0,7);ctx.fill();
       ctx.fillStyle='#14100c';ctx.beginPath();ctx.ellipse(cx+f*.5,ey+1,w*.5,1.9,0,0,7);ctx.fill();
-      ctx.fillStyle='#fff';if(!calm){ctx.beginPath();ctx.arc(cx-.6,ey-1.2,1.1,0,7);ctx.fill();}else{ctx.beginPath();ctx.arc(cx-.5,ey+.7,.8,0,7);ctx.fill();}ctx.beginPath();ctx.arc(cx+1,ey+2,.5,0,7);ctx.fill();
-      if(calm){ctx.restore();ctx.strokeStyle=OL;ctx.lineWidth=1.7;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(cx-w-.9,ey);ctx.quadraticCurveTo(cx,ey-1.3,cx+w+.9,ey);ctx.stroke();}
+      ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(cx-.6,ey-1.2,1.1,0,7);ctx.fill();ctx.beginPath();ctx.arc(cx+1,ey+2,.5,0,7);ctx.fill();
       ctx.strokeStyle=OL;ctx.lineWidth=(L.body|0)===1||(L.body|0)===3?2.3:1.6;ctx.beginPath();ctx.moveTo(cx-w-.8,ey-3.4);ctx.quadraticCurveTo(cx,ey-4.8,cx+w+.8,ey-3.4);ctx.stroke();
       if(HERO2_HI){ctx.strokeStyle=OL;ctx.lineWidth=.7;const o=k===sf?1:-1;ctx.beginPath();ctx.moveTo(cx+o*(w+.5),ey-3.1);ctx.lineTo(cx+o*(w+1.7),ey-4.3);ctx.moveTo(cx+o*(w+.2),ey-2);ctx.lineTo(cx+o*(w+1.4),ey-2.6);ctx.stroke();
         ctx.fillStyle='rgba(255,255,255,.55)';ctx.beginPath();ctx.ellipse(cx+f*.6,ey+2.1,w*.55,.55,0,0,7);ctx.fill();}
