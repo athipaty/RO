@@ -6,7 +6,7 @@
    movement brings 60 back on the very next frame. The game runs at the same speed either way (each frame moves the
    clock by the real time that passed), and boss fights always get 60.
    window.__pwrForce: 'phone' or 'off' (tests). PWR.runs counts the frames actually drawn. */
-const PWR={idle:false,due:0,lastInput:performance.now(),lastMove:0,px:NaN,py:NaN,runs:0,onBatt:false};
+const PWR_AFK=20000;const PWR={idle:false,due:0,lastInput:performance.now(),lastMove:0,px:NaN,py:NaN,runs:0,onBatt:false};
 // (v2.3.147) a laptop on battery (Chrome and Edge tell): idles at 30 like a phone; plugged in, it stays at 60
 try{if(navigator.getBattery)navigator.getBattery().then(b=>{const f=()=>{PWR.onBatt=!b.charging;};f();b.addEventListener('chargingchange',f);}).catch(()=>{});}catch(e){}
 // (v2.3.147) desktop too: at most 60 a second (a 144 Hz monitor made the game draw 144, and the live quality then lowered the
@@ -24,6 +24,8 @@ function pwrIdle(ts){
   if(typeof BS!=='undefined'&&BS.bossOn)return false;
   if(ts-PWR.lastInput<3000)return false;
   if(!P||P.dead)return true;
+  // (v2.3.640) auto-hunt left running without a touch for 20 s: 30 a second too (the game plays the same; a touch brings 60 back)
+  if(P.auto&&ts-PWR.lastInput>PWR_AFK)return true;
   if(Math.abs(P.x-PWR.px)+Math.abs(P.y-PWR.py)>.5||P.moving){PWR.px=P.x;PWR.py=P.y;PWR.lastMove=ts;}
   if(ts-PWR.lastMove<1000||P.target||P.casting||P.auto)return false;
   if(fx.length||texts.length||(typeof shots!=='undefined'&&shots.length))return false;

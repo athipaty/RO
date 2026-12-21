@@ -24,6 +24,12 @@ module.exports = async t => {
     // a fight: no slow mode even without touches
     const fight = await g.ev(() => new Promise(res => { PWR.lastInput = performance.now() - 5000; fx.push({ k: 'spark', x: P.x, y: P.y, t0: now, dur: 9, r: 0 }); setTimeout(() => { const i = PWR.idle; fx.length = 0; res(i); }, 400); }));
     t.ok(fight === false, 'with effects on screen it never slows down');
+    // (v2.3.640) auto-hunt left alone for 20 s slows to 30 too, even mid-fight; any touch brings 60 back
+    const afk = await g.ev(() => new Promise(res => { P.auto = true; fx.push({ k: 'spark', x: P.x, y: P.y, t0: now, dur: 9, r: 0 });
+      PWR.lastInput = performance.now() - 5000; setTimeout(() => { const early = PWR.idle; PWR.lastInput = performance.now() - 25000;
+        setTimeout(() => { const late = PWR.idle; document.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })); const woke = PWR.idle;
+          P.auto = false; fx.length = 0; res({ early, late, woke }); }, 300); }, 300); }));
+    t.ok(afk.early === false && afk.late === true && afk.woke === false, 'auto-hunt alone for 20 s draws 30 a second, a touch gives 60 again ' + JSON.stringify(afk));
     // 1.5x on phones, full quality for name pictures
     const dpr = await g.ev(() => { Object.defineProperty(window, 'devicePixelRatio', { get: () => 3, configurable: true }); const o = window.PWR_DPR; window.PWR_DPR = 1.5;
       const r = { world: bsMaxDPR(), pics: bsMaxDPR(true) }; window.PWR_DPR = o; delete window.devicePixelRatio; return r; });
