@@ -355,6 +355,18 @@ Object.assign(MOB3D,{
   tidepoolslime:m3bBug('blob',{body:'#6ab8d8',spot:'#8ad0e8'},{k:1.7,len:12,legs:[],legW:0,move:'ooze',form:'dome',r:6,h:6,alpha:.88,gloss:true,faceH:.45,deco:G=>{const {c}=G;
     for(const [a,b,col] of [[2,-2.6,'#f4a0a0'],[-1.5,2.4,'#f8e0b0'],[-3,-1,'#f0c8e8']])G.on([a,b,4.6],[a*.1,b*.1,1],o=>{c.fillStyle=col;c.beginPath();c.moveTo(o.x-1.2*G.Z,o.y+.4*G.Z);c.quadraticCurveTo(o.x,o.y-1.4*G.Z,o.x+1.2*G.Z,o.y+.4*G.Z);c.closePath();c.fill();c.strokeStyle='rgba(120,60,60,.6)';c.lineWidth=.5;c.stroke();},.4);}}),
   // (v2.3.598) the small furry ones on a round body of their own (user: "why it look ugly, please improve it")
+  // (v2.3.602) the stone golems on a chunky body of their own: stubby legs that stomp, boulder fists swinging, eyes glowing in a sunk head
+  ashgolem:m3bBug('golem',{body:'#3a3230',limb:'#2e2826',eye:'#ffb040',glow:'rgba(255,140,40,.8)',core:'#ff9a30',crack:'#ff8a2a'},{k:1.75,len:12,legs:[],legW:0,r:5.4,h:9.6,smoke:'90,80,75'}),
+  miregolem:m3bBug('golem',{body:'#4a5a3a',limb:'#3e4e30',eye:'#a8ff70',glow:'rgba(160,255,110,.7)',crack:'#9aff6a',moss:'#5a8a32'},{k:1.75,len:12,legs:[],legW:0,r:5.6,h:9.4}),
+  pebblet:m3bBug('golem',{body:'#a8a49a',limb:'#8e8a80',eye:'#2a2418',moss:'#7a9a4a'},{k:1.9,len:9,legs:[],legW:0,r:4.2,h:5.6,lg:1.8,hr:2.4,aw:1.2}),
+  obsidiangolem:m3bBug('golem',{body:'#2e2448',limb:'#241c3a',eye:'#d06aff',glow:'rgba(190,90,255,.8)',crack:'#ff5a8a',crys:'#6a4aa8',crys2:'#8a6ad0'},{k:1.75,len:12,legs:[],legW:0,r:5,h:9.8,crys:4}),
+  thornstonegolem:m3bBug('golem',{body:'#5a5e48',limb:'#4a4e3a',eye:'#d8e070',vine:'#3a6a24',thorn:'#c83a30'},{k:1.6,len:11,legs:[],legW:0,r:4.8,h:8.4}),
+  cragling:m3bBug('golem',{body:'#9aa4b8',limb:'#8892a8',eye:'#2a3448',crys:'#9ad0ff',crys2:'#c8e8ff'},{k:1.7,len:9,legs:[],legW:0,r:4,h:6.4,lg:2.2,hr:2.6,aw:1.3,crys:3,round:true}),
+  claygolem:m3bBug('golem',{body:'#c4583a',limb:'#b04a30',eye:'#2a1410',alt:'#a84a30'},{k:1.8,len:11,legs:[],legW:0,r:4.6,h:8.6,smooth:true,band:true,round:true}),
+  quarrygolem:m3bBug('golem',{body:'#a09a90',limb:'#8a847a',alt:'#8e887e',eye:'#ffd060',glow:'rgba(255,200,80,.6)'},{k:1.65,len:11,legs:[],legW:0,r:5,h:9.6,band:true}),
+  shardling:m3bBug('golem',{body:'#5a4a78',limb:'#4a3c66',eye:'#e0d0ff',glow:'rgba(200,170,255,.7)',crys:'#9a6ae0',crys2:'#c89aff'},{k:1.7,len:9,legs:[],legW:0,r:3.6,h:6,lg:2.2,hr:2.4,aw:1.2,crys:5}),
+  meteorgolem:m3bBug('golem',{body:'#3e3448',limb:'#30283a',eye:'#ffa040',glow:'rgba(255,150,60,.8)',crack:'#ff8a3a',crys:'#8a5ad0',crys2:'#b88aff'},{k:1.8,len:12,legs:[],legW:0,r:5.6,h:10,crys:5,spots:true,smoke:'110,100,110'}),
+  barnaclebrute:m3bBug('golem',{body:'#5a6e78',limb:'#4a5e68',eye:'#8af0ff',glow:'rgba(130,240,255,.6)',barn:'#d8d4c4',moss:'#4a7a5a'},{k:1.75,len:12,legs:[],legW:0,r:5.8,h:8.8,aw:2}),
   // (v2.3.600) the leaf sprites: walking vegetables on little stick legs with twig arms, a cartoon face and their own top
   turnipsprite:m3bBug('sprite',{body:'#f2eef4',top:'#9a5ab8',leaf:'#5ab040',leaf2:'#3e9030',stick:'#c8b8a0'},{k:1.7,len:9,legs:[],legW:0,form:'turnip',top:'leaves',r:4.6,h:8,lg:3,blush:true}),
   briarling:m3bBug('sprite',{body:'#2a4a1c',leaf:'#3e7a26',leaf2:'#2a5a1a',flower:'#f4a8c0',berry:'#2a1a3a',stick:'#4a3420'},{k:1.6,len:9,legs:[],legW:0,top:'bush',r:4.8,h:8.6,lg:2.6,fr:.8}),
