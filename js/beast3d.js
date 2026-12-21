@@ -418,14 +418,16 @@ function drawBug3d(p,B,O){const G=r3Frame(p,B,O),{c,pt,add,mv,raise,slam,ph}=G,L
         d2=g3Nrm([-1.05,b*Math.cos(th2)*.6,Math.sin(th2)]),T=A(E,M(d2,ws*.55)),H=[bx-4.6,b*br*.55,z+br*.7],back=g3Nrm([-.8,b*.55,-.45]);
       // a fan of feathers rooted along the leading edge (shoulder, elbow, tip), all lying back in the wing's plane: long dark flight feathers, then two rows of shorter coverts on top
       const lead=g3Nrm(g3Sub(T,S)),tr0=[-1,b*.35,-.45],dt=tr0[0]*lead[0]+tr0[1]*lead[1]+tr0[2]*lead[2],tr=g3Nrm(g3Sub(tr0,M(lead,dt))),edge=u=>u<.45?lerp(S,E,u/.45):lerp(E,T,(u-.45)/.55);
+      {const tips=[];for(let k=0;k<=6;k++){const u=.1+k/6*.9,d=g3Nrm(A(tr,M(lead,u*u*1.1)));tips.push(A(edge(u),M(d,ws*(.26+u*.2)*.82)));}
+        r3Poly(G,[S,lerp(S,E,.5),E,lerp(E,T,.5),T,...tips.reverse(),H],L.wingIn||dk,{dz:dz-.55,lw:.5,lit:-.25});}
       for(let k=0;k<14;k++){const u=.1+k/13*.9,d=g3Nrm(A(tr,M(lead,u*u*1.1))),fl=ws*(.26+u*.2);r3Petal(G,edge(u),d,lead,fl,2.6,k%2?dk:(L.feather||'#6a4a22'),{dz:dz-.1,lw:.45,lit:-.2});}
       for(let k=0;k<11;k++){const u=.08+k/10*.8,d=g3Nrm(A(tr,M(lead,u*u*.8))),fl=ws*(.17+u*.08);r3Petal(G,edge(u),d,lead,fl,2.8,k%2?(L.wing2||'#b08a50'):(L.wing||body),{dz:dz-.05,lw:.45,lit:-.15});}
       for(let k=0;k<7;k++){const u=.06+k/6*.62,d=g3Nrm(A(tr,M(lead,u*.5))),fl=ws*.12;r3Petal(G,edge(u),d,lead,fl,3,k%2?(L.wing3||'#d8b878'):(L.wing||body),{dz:dz-.02,lw:.4,lit:-.1});}
       G.tube(S,E,1.1,.75,L.wing||body,{dz:dz+.02,lw:.5});G.tube(E,lerp(E,T,.4),.75,.35,L.wing||body,{dz:dz+.02,lw:.45});}
     // the legs: diagonal pairs stepping together; lion's hind legs with a hock, eagle's forelegs with scaly shins and talons
     for(const [fx,b,p0] of [[-5.4,1,0],[-5.4,-1,Math.PI],[4.2,1,Math.PI],[4.2,-1,0]]){const f=sc+p0,sw=mv?Math.sin(f)*2.4:0,lf=mv?Math.max(0,Math.cos(f))*1.3:0,dz=G.vis([0,b,0])>0?-.3:-2.4;
-      if(fx<0){const hip=[bx+fx,b*br*.6,z],kn=[bx+fx+1.4+sw*.4,b*br*.72,z*.55],hk=[bx+fx-1.3+sw*.7,b*br*.75,2.4+lf],pw=[bx+fx-.4+sw,b*br*.78,.8+lf];
-G.tube(hip,kn,2.4,1.7,body,{dz,lw:.6});G.tube(kn,hk,1.6,1.1,body,{dz:dz+.05,lw:.55});G.tube(hk,pw,1.1,1,body,{dz:dz+.1,lw:.5});
+      if(fx<0){const hip=[bx+fx,b*br*.6,z],kn=[bx+fx+1.4+sw*.4,b*br*.72,z*.55],hk=[bx+fx-1.1+sw*.7,b*br*.75,2.6+lf],pw=[bx+fx-.4+sw,b*br*.78,.8+lf];
+r3Ell(G,[hip[0]+.6,hip[1]*1.05,hip[2]-.6],3,1.4,3,body,{N:12,dz:dz+.08,lit:-.1});G.tube(hip,hk,2.2,1.2,body,{dz,lw:.55});G.tube(hk,pw,1.2,1,body,{dz:dz+.05,lw:.5});
         r3Ell(G,A(pw,[.6,0,-.1]),1.6,1.2,.8,L.paw||'#b08a50',{N:8,dz:dz+.15});}
       else{const near=G.vis([0,b,0])>0,claw=near?atk:0,sh=[bx+fx,b*br*.55,z-.6],kn=[bx+fx+.4+sw*.4+claw*2.5,b*br*.72,z*.42+claw*2.5],ft=[bx+fx+.8+sw+claw*4.5,b*br*.78,.6+lf+claw*3.5];
         G.tube(sh,kn,2.4,1.5,ch,{dz,lw:.55});G.tube(kn,ft,.75,.6,scale,{dz:dz+.08,lw:.5});
@@ -437,6 +439,8 @@ G.tube(hip,kn,2.4,1.7,body,{dz,lw:.6});G.tube(kn,hk,1.6,1.1,body,{dz:dz+.05,lw:.
     r3Ell(G,[bx-3,0,z],6.2,br,br*.92,body,{N:18,n:7,col:(i)=>i<=1?(L.belly||'#e8d0a0'):null});
     for(const b of [-1,1])for(let k=0;k<4;k++){const dz=G.vis([0,b,0])>0?.08:-.3;r3Petal(G,[bx+.6-k*.15,b*br*.92,z+1.6-k*1.15],g3Nrm([-1,b*.2,-.35]),[0,0,1],3.2,1.2,k%2?dk:(L.wing2||'#b08a50'),{dz,lw:.45,lit:-.15});}
     r3Ell(G,[bx+2.8,0,z+.9],4.3,br*1.06,br*1.2,ch,{N:14,dz:.1,col:(i,j)=>i>=1&&i<=4&&(i+j)%3===0?ch2:null});
+    for(const b of [-1,1])for(const [dx,dz2] of [[1.6,1.8],[3.2,2],[2.4,.6],[4,.8],[1.6,-.6],[3.2,-.5],[2.4,-1.7]]){const q=[bx+2.8+dx-1.6,b*br*1.0*Math.sqrt(Math.max(.15,1-((dx-1.6)/4.3)**2-(dz2/(br*1.2))**2)),z+.9+dz2];
+      G.on(q,[.25,b,0],(o,v)=>{if(v<.25)return;const r=.75*G.Z;c.strokeStyle=L.chestLine||'rgba(150,140,120,.8)';c.lineWidth=.5*G.Z;c.beginPath();c.arc(o.x,o.y-r*.4,r,.35,Math.PI-.35);c.stroke();},.15);}
     // the neck and the eagle's head: a hooked yellow beak, a fierce yellow eye under a dark brow, grey feather tufts behind
     const nod=Math.sin(now*1.3)*.25,hc=[bx+bl+.6+slam*2.2+R*.6,0,z+6.6-slam*2.6+nod],hr=B.hr||2.3;
     r3Chain(G,[[bx+4.2,0,z+1.6],[bx+5.4,0,z+3.6],[hc[0]-1.6,0,hc[2]-1.4],[hc[0]-.6,0,hc[2]-.3]],2.6,2,ch,{dz:.2});
