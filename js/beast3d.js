@@ -621,6 +621,35 @@ r3Ell(G,[hip[0]+.6,hip[1]*1.05,hip[2]-.6],3,1.4,3,body,{N:12,dz:dz+.08,lit:-.1})
       G.on(A(hc,g3Mul(fwd,2.2)),fwd,(o)=>{const rr=1.9*G.Z,op=.5+sk*.6;c.fillStyle='#2a0410';c.beginPath();c.ellipse(o.x,o.y,rr,rr*op,0,0,7);c.fill();c.fillStyle='#c02840';c.beginPath();c.ellipse(o.x,o.y+rr*.2*op,rr*.6,rr*.35*op,0,0,7);c.fill();
         c.fillStyle='#f6eedc';for(let k=0;k<10;k++){const a=k*.628,x=o.x+Math.cos(a)*rr,y=o.y+Math.sin(a)*rr*op;c.beginPath();c.moveTo(x-.3*G.Z,y);c.lineTo(x+.3*G.Z,y);c.lineTo(o.x+Math.cos(a)*rr*.6,o.y+Math.sin(a)*rr*op*.6);c.fill();}},.7);
       for(let i=0;i<4;i++){const k=((now*.3+i/4+B.len*.1)%1);const q=pt(...A(hc,[Math.sin(now+i*2)*2.5,Math.cos(now*.7+i)*2,3+k*7]));G.add(q.d+1,()=>{c.fillStyle=`rgba(240,232,140,${(.85*(1-k)).toFixed(2)})`;c.beginPath();c.arc(q.x,q.y,.4*G.Z,0,7);c.fill();});}}}
+  else if(K==='snake'){const bd=G.angry,sl=mv?ph*1.6:now*.8,st=bd?Math.max(0,Math.sin(now*2.5+B.len))**6:0,strike=Math.max(st,slam),r0=B.r||1.6,A=(a,b)=>g3Add(a,b); // (v2.3.636) a snake slithering in S waves, the front raised to strike
+    // the body: lying along the ground in waves, the front third rising in a curve to the head
+    const P=[],n=16;for(let i=0;i<=n;i++){const u=i/n,x=-8+u*13,amp=(1-u*.7)*2.8,y=Math.sin(u*9-sl)*amp,rise=u>.62?Math.pow((u-.62)/.38,1.6):0;P.push([x+rise*(2+strike*6)-rise*rise*3*(1-strike),y*(1-rise),r0*.9+rise*(6+R*2-strike*3)]);}
+    r3Chain(G,P,r0*.9,r0*1.5,L.body,{dz:0});
+    // a pale belly line and dark chevrons, leaves sprouting along the back
+    for(let i=2;i<n;i+=2){const a=P[i],b=P[i+1],d=g3Nrm(g3Sub(b,a)),sd=g3Nrm(g3Cross([0,0,1],d)),up=g3Nrm(g3Cross(d,sd));G.on(A(a,g3Mul(up,r0*.95)),up,(o)=>{c.strokeStyle=L.dark;c.lineWidth=.9;const q=pt(...A(a,g3Mul(d,1))),dx=q.x-o.x,dy=q.y-o.y;c.beginPath();c.moveTo(o.x-dy*.6,o.y+dx*.6);c.lineTo(o.x+dx*.5,o.y+dy*.5);c.lineTo(o.x+dy*.6,o.y-dx*.6);c.stroke();},.2);
+      if(i%4===2&&i<n-2){const sp=A(a,g3Mul(up,r0*.8)),u=g3Nrm(A(g3Mul(up,1),g3Mul(sd,(i%8?1:-1)*.9))),v=g3Nrm(g3Cross(u,d));r3Petal(G,sp,u,v,2.8,1.6,i%8?L.leaf:L.leafD,{dz:.25,olc:'#12280a',lw:.5,lit:-.1});}}
+    // the head: a wedge with yellow eyes and a forked tongue
+    const nk=P[n],dir=g3Nrm(g3Sub(P[n],P[n-2])),fw=g3Nrm([1,dir[1]*.5,-.15-strike*.3]),hc=A(nk,g3Mul(fw,1.4));
+    r3Ell(G,A(hc,[r0*.3,0,0]),r0*1.8,r0*1.05,r0*.68,L.body,{N:12,dz:.5,lit:.05});G.on(A(hc,[r0*.2,0,r0*.66]),[0,0,1],o=>{c.fillStyle=L.dark;c.beginPath();c.ellipse(o.x,o.y,.9*G.Z,.5*G.Z,0,0,7);c.fill();},.6);
+    for(const b of [-1,1])G.on(A(hc,[r0*.5,b*r0*.95,r0*.4]),[.3,b,.4],o=>{c.fillStyle='#f4e040';c.beginPath();c.ellipse(o.x,o.y,.75*G.Z,.55*G.Z,0,0,7);c.fill();c.fillStyle='#14200a';c.fillRect(o.x-.12*G.Z,o.y-.45*G.Z,.24*G.Z,.9*G.Z);},.7);
+    if(bd||((now*.7+B.len)%2)<.5){const t0=A(hc,[r0*1.9,0,-.2]),fl=1.2+Math.abs(Math.sin(now*14))*1.2+strike*1.5,t1=A(t0,[fl,0,0]);G.add(pt(...t0).d+.8,()=>{const a=pt(...t0),b=pt(...t1),dx=b.x-a.x,dy=b.y-a.y;c.strokeStyle='#d02838';c.lineWidth=.55*G.Z/2;c.beginPath();c.moveTo(a.x,a.y);c.lineTo(b.x,b.y);c.lineTo(b.x+dx*.35-dy*.3,b.y+dy*.35+dx*.3);c.moveTo(b.x,b.y);c.lineTo(b.x+dx*.35+dy*.3,b.y+dy*.35-dx*.3);c.stroke();});}
+    if(strike>.3)for(const b of [-1,1])G.tube(A(hc,[r0*2,b*.5,-.4]),A(hc,[r0*2.1,b*.5,-1.4]),.3,.05,'#f6f0dc',{dz:.6,lw:.3});}
+  else if(K==='ivy'){const bd=G.angry,w=Math.sin(now*(mv?6:1.8)+B.len),A=(a,b)=>g3Add(a,b),Rr=B.r||6,H=(B.h||5)*(1+R*.1-slam*.15); // (v2.3.636) a creeping mound of ivy hiding a broken stone and two glowing eyes
+    // two vines creeping out on the ground, reaching when angry
+    for(const b of [-1,1]){const reach=bd?Math.sin(now*4+b)*2.5:w*1,V=[];for(let i=0;i<=6;i++){const u=i/6;V.push([Rr*.3+u*(4+reach+slam*5),b*(Rr*.6+u*Rr*.9),.5+Math.sin(u*Math.PI)*2.2]);}
+      r3Chain(G,V,.6,.35,L.vine,{dz:G.vis([0,b,0])>0?.1:-1});for(let i=1;i<6;i+=1.5){const p=V[Math.floor(i)],u=g3Nrm([.3,b*(i%3?1:-.6),.8]),v=g3Nrm(g3Cross(u,[1,0,0]));r3Petal(G,p,u,v,2.2,1.4,L.leaf,{dz:G.vis([0,b,0])>0?.2:-.9,olc:'#12280a',lw:.5,lit:-.1});}}
+    // a broken stone carried in the middle, half hidden
+    r3Ell(G,[.4,0,H*.65],Rr*.4,Rr*.36,H*.4,L.stone||'#a8a296',{N:6,n:3,dz:-.2,col:(i,j)=>j%3===0?'#8a8478':null});
+    // the leafy mound: rings of overlapping leaves over a dark core
+    r3Ell(G,[0,0,H*.35],Rr*.9,Rr*.85,H*.6,L.core||'#1e3e14',{N:10,dz:-.5});
+    const lc=[L.leafD,L.leaf,L.leafL||L.leaf,L.leaf];let k=0;
+    for(const [ring,cnt,hh,rr] of [[0,10,.15,1],[1,8,.45,.82],[2,6,.75,.55],[3,3,.98,.22]])for(let i=0;i<cnt;i++,k++){const a=i*6.283/cnt+ring*.4+Math.sin(now*2+k)*.04,base=[Math.cos(a)*Rr*rr*.85,Math.sin(a)*Rr*rr*.8,H*hh],out=g3Nrm([Math.cos(a)*(1.5-hh),Math.sin(a)*(1.5-hh),.25+hh*.7]),u=out,v=g3Nrm(g3Cross(u,[Math.cos(a),Math.sin(a),0]));
+      if(ring===1&&Math.abs(Math.sin(a))<.45&&Math.cos(a)>0)continue; // a gap at the front for the eyes
+      r3Petal(G,base,u,v,4.4-ring*.4,3.6-ring*.3,lc[k%4],{dz:hh*1.2+(G.vis([Math.cos(a),Math.sin(a),0])>0?.3:-.3),olc:'#12300c',lw:.55,lit:-.12,vein:'rgba(190,240,160,.45)'});}
+    // the eyes peering out of the leaves
+    const glow=.6+.4*Math.sin(now*2+B.len);for(const b of [-1,1])G.on([Rr*.82,b*1.1,H*.55],[1,b*.3,.2],o=>{B3.glow(c,o,2.2*G.Z,`rgba(220,255,120,${(.5*glow).toFixed(2)})`,.7);c.fillStyle=bd?'#ffe040':'#d8f070';c.beginPath();c.ellipse(o.x,o.y,.75*G.Z,(bd?.45:.6)*G.Z,0,0,7);c.fill();c.fillStyle='#10200a';c.beginPath();c.arc(o.x,o.y,.3*G.Z,0,7);c.fill();},1.4);
+    // a little white flower on top
+    if(B.flower){const t=[-.3,0,H*1.25+.6],s0=[-.3,0,H*1.05];G.tube(s0,t,.25,.2,L.vine,{dz:1.5,lw:.4});for(let i=0;i<5;i++){const a=i*1.257+now*.3,u=g3Nrm([Math.cos(a),Math.sin(a),.5]),v=g3Nrm(g3Cross(u,[0,0,1]));r3Petal(G,t,u,v,1.3,.9,'#f8f4ec',{dz:1.6,olc:'#8a8070',lw:.4});}G.ball(A(t,[0,0,.2]),.4,'#ffc830',{dz:1.7,lw:.3});}}
   else if(K==='drake'){const act=(mv||R>.1||slam>.1)?1:.6,t=now*5.2*act+B.len,lunge=slam*2.5-R*1, // (v2.3.620) a drakeling: a slim dragon gliding on see-through wings, an S-curved neck, swept-back horns, back spikes, a long waving tail; frost puffs from its mouth when it strikes
       z=(B.fly||14)+Math.sin(now*1.9+B.len)*.9-Math.sin(t)*.5,bx=lunge,A=(a,b)=>g3Add(a,b),M=(a,s)=>g3Mul(a,s),bl=B.bl||7,br=B.br||2.6;
     // the wings: bat-like, a bony arm and three fingers with an icy membrane between

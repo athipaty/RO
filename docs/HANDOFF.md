@@ -104,6 +104,7 @@ Read this first if you are a new Claude session picking up this project. It cove
 | 3D Relic Mimic: new `chest` kind (wooden chest built from faces with plank lines and iron bands, curved lid on a hinge that snaps open, rows of teeth, a lolling purple tongue, a blinking eye in the gold lock, stubby walking legs) | 633 |
 | 3D Tusk Walrus: new `walrus` kind (low long blubber body with fold rings, paddle flippers, tail flipper, whiskered muzzle, thick tusks). Looks only. | 634 |
 | 3D Mire Bloom and Bloomtrap: new `plant` kind (mud mound, leaf rosette, swaying thorny stem). Mire Bloom has a spotted snapping jaw head with teeth, yellow eyes and nectar drips; Bloomtrap has six pink petals that close when it snaps, a toothed mouth and drifting spores. Looks only. | 635 |
+| 3D Vine Viper and Ivy Creeper: new `snake` kind (S-wave slither, raised neck, chevrons, leaves on the back, wedge head with yellow slit eyes and a flicking tongue, fangs on a strike) and `ivy` kind (a mound of leaf rings over a half-hidden stone, glowing eyes, two creeping vines that reach when angry, a small white flower). Looks only. | 636 |
 
 **Tried and dropped (they stay 2D)**
 - **Knights:** the boxy `drawGiant3d` body looked like robots, so v2.3.605 gave them a new `knight` kind instead (see the table above).

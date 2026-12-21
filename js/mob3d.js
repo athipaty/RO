@@ -489,6 +489,8 @@ Object.assign(MOB3D,{
   tuskwalrus:m3bBug('walrus',{body:'#b87a5a',belly:'#c89070',fold:'#8a5440',flip:'#8a5a42',muzzle:'#e2b494',tusk:'#f4ecd8'},{k:1.25,len:13,legs:[],legW:0,OL:'#3a1e12',bl:9.5,br:5.6,bh:4.8,hr:3.6}),
   mirebloom:m3bBug('plant',{head:'#9a4a6a',jawD:'#7a3452',stem:'#4a7a2a',leaf:'#4a8a32',leafD:'#3a6a2a',soil:'#3a2a1a'},{k:1.6,len:9,legs:[],legW:0,OL:'#2a0a18',h:10,hr:4.2,head:'jaw'}),
   bloomtrap:m3bBug('plant',{petal:'#e85a8a',petalD:'#d4487a',heart:'#5a0a1a',stem:'#4a8a2a',leaf:'#52a03a',leafD:'#408a2e',soil:'#3a2a1a'},{k:1.5,len:9,legs:[],legW:0,OL:'#3a0a1a',h:10,head:'flower',petals:6,pl:6}),
+  vineviper:m3bBug('snake',{body:'#5aa83a',dark:'#2a6a1a',leaf:'#4a9a2e',leafD:'#3a7a24'},{k:1.6,len:9,legs:[],legW:0,OL:'#14300a',r:2.1}),
+  ivycreeper:m3bBug('ivy',{leaf:'#3a7a2a',leafD:'#2a5a1e',leafL:'#5a9a3a',vine:'#3a6a22',stone:'#a8a296'},{k:1.5,len:9,legs:[],legW:0,OL:'#12300c',r:6,h:5,flower:true}),
   rimedrake:m3bBug('drake',{body:'#8ccce8',belly:'#e4f4ff',dark:'#1e3a5a',wing:'#dff2ff',wingE:'rgba(50,100,150,.85)',bone:'#6ab0d8',spike:'#eaf8ff',horn:'#f4faff',crystal:'#f4fcff',eye:'#0e2a4a'},{k:1.05,len:9,legs:[],legW:0,OL:'#1e3a5a',fly:14,flakes:true,ws:22,bl:7.5,br:3.3,hr:2.4,tl:15}),
   // (v2.3.619) the Reed Snapper: a snapping turtle with reeds and a cattail growing from its shell
   reedsnapper:m3bBug('turtle',{skin:'#6a7458',dark:'#3a4230',claw:'#e0d8b8',shell:'#3e6a4c',shell2:'#56845e',shell3:'#2a4a34',rim:'#b8a878',knob:'#4e7c56',beak:'#3a3a2a',reed:'#a8b060',reed2:'#c8c070',cattail:'#7a4a24'},{k:1.15,len:12,legs:[],legW:0,OL:'#1e2a16',reeds:5,sh:5.2,sr:10,sl:1.25,z:2.4,hr:3}),
