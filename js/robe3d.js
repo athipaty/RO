@@ -13,7 +13,7 @@
      Old Gnarlroot        a bare old tree walking on its roots, vines round its trunk, glowing eyes
      Gnarled Elder        an apple tree walking on its roots, a full green crown of leaves and red apples
    All original artwork, drawn in code. */
-function r3Frame(p,B,O){const c=ctx,x=p.x,y=p.y,mv=!!p.moving,th=m3Heading(O.key,p),cs=Math.cos(th),sn=Math.sin(th),Z=B.Z||1.32,OL=B.OL||'#1a1410';
+function r3Frame(p,B,O){const c=ctx,x=p.x,y=p.y,mv=!!p.moving,th=m3Heading(O.key,p)+(O.yaw||0),cs=Math.cos(th),sn=Math.sin(th),Z=B.Z||1.32,OL=B.OL||'#1a1410';
   const toW=n=>[n[0]*cs-n[1]*sn,n[0]*sn+n[1]*cs,n[2]];
   const pt=(a,b,h)=>{a*=Z;b*=Z;h*=Z;const wx=a*cs-b*sn,wy=a*sn+b*cs;return{x:x+(wx-wy)/Math.SQRT2,y:y+(wx+wy)/(2*Math.SQRT2)-h,d:wx+wy+h*.5};};
   const vis=n=>{const w=g3Nrm(toW(n));return w[0]+w[1]+w[2]*.75;};

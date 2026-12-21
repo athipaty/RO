@@ -44,7 +44,7 @@ function drawBug3d(p,B,O){const G=r3Frame(p,B,O),{c,pt,add,mv,raise,slam,ph}=G,L
   // walking legs: three (or four) pairs stepping in a ripple
   (B.legs||[]).forEach(([lx,ly,hh,reach,fw,kh],i)=>{for(const b of [-1,1]){const off=(i+(b>0?0:1))%2?Math.PI:0,s=mv?Math.sin(ph*1.4+off):0,lift=mv?Math.max(0,Math.cos(ph*1.4+off))*1.8:0;
     const hip=[lx,b*ly,hh+bob],foot=[lx+fw+s*2.6,b*(ly+reach),lift*.6],knee=[(lx+foot[0])/2+.5,b*(ly+reach*.55),kh+lift];
-    r3Leg(G,hip,foot,knee,B.legW||1.8,L.leg||L.body,{dz:G.vis([0,b,0])>0?.5:-2.5});}});
+    r3Leg(G,hip,foot,knee,B.legW||1.8,L.leg||L.body,{dz:G.vis([0,b,0])>0?.5:-2.5,...(B.legLw?{lw:B.legLw,olc:g3Tone(L.leg||L.body,-.5)}:{})});}});
   if(K==='beetle'){const lunge=slam*3-R*1.5,z=(B.z||8)+bob,SH=B.sh||6.2; // (v2.3.590) B.z, B.sh: a lower, flatter ordinary beetle
     // glassy wings lifted off the back, buzzing
     const buzz=(mv||R>.1||slam>.1)?Math.sin(now*60)*.15:0,open=.25+R*.5+(mv?.25:0);
@@ -85,6 +85,31 @@ function drawBug3d(p,B,O){const G=r3Frame(p,B,O),{c,pt,add,mv,raise,slam,ph}=G,L
     const tip=T[T.length-1],sd=g3Nrm(g3Sub(tip,T[T.length-2]));const st=g3Add(tip,g3Mul(sd,3.2));G.tube(tip,st,1.8,.3,L.sting||'#5aff6a',{dz:.2,lw:.8});
     if(!B.plain)add(pt(...st).d+.3,()=>{const o=pt(...st);B3.glow(c,o,(5+slam*6)*G.Z,'rgba(120,255,110,.9)',.8);});
     if(!B.plain&&(mv||slam>.2))g3Motes(G,[0,0,1],5,'rgba(220,190,130,.7)',2,8,12,.9);}
+  else if(K==='spider'){const z=(B.z||6.5)+bob,ab=B.ab||1,lunge=slam*2.5-R*1; // (v2.3.591) an ordinary spider: small head, big round back
+    const ac=[-5.5*ab+lunge*.3,0,z+1.6*ab];r3Ell(G,ac,6.6*ab,5.6*ab,5*ab,L.body,{N:16,col:(i,j)=>B.band&&i===4&&j%2?L.trim:null});
+    r3Ell(G,[2.6+lunge,0,z],4,3.4,2.4,L.dark||L.body,{N:14,dz:.2});
+    // spinnerets at the back, two little feelers and the fangs in front
+    G.ball([ac[0]-6.2*ab,0,ac[2]-1.2*ab],.9,L.dark||L.body,{dz:-.4,lw:.6});
+    for(const b of [-1,1]){const tw=Math.sin(now*3+b)*.5+(mv?Math.sin(ph*2.8+b)*.6:0);G.tube([5.6+lunge,b*1.2,z-.2],[8.2+lunge+tw*.4,b*2,z-1.4+tw],.8,.5,L.leg||L.body,{dz:.4,lw:.7});
+      G.tube([6.2+lunge,b*.6,z-.8],[6.8+lunge+slam*1.4,b*.5,z-2.6-slam],.9,.25,B.fang||'#2a1418',{dz:.5,lw:.6});}
+    // eight eyes in two rows, shining
+    G.on([6.4+lunge,0,z+1],[1,0,.5],(o,v)=>{const zz=G.Z;c.fillStyle=B.eye||'#e83a3a';for(const [dx,dy,r] of [[-1,-.5,.55],[1,-.5,.55],[-.35,-.7,.4],[.35,-.7,.4],[-1.7,.1,.35],[1.7,.1,.35],[-.6,.3,.3],[.6,.3,.3]]){c.beginPath();c.arc(o.x+dx*zz*v,o.y+dy*zz,r*zz,0,7);c.fill();}
+      c.fillStyle='rgba(255,255,255,.85)';for(const s of [-1,1]){c.beginPath();c.arc(o.x+(s-.15)*zz*v,o.y-.7*zz,.18*zz,0,7);c.fill();}},.5);
+    if(B.mark)G.on([ac[0]+1,0,ac[2]+5*ab],[0,0,1],o=>{const zz=G.Z;c.fillStyle=B.mark;c.beginPath();c.moveTo(o.x-1.2*zz,o.y-1.8*zz);c.lineTo(o.x+1.2*zz,o.y-1.8*zz);c.lineTo(o.x,o.y);c.lineTo(o.x+1.2*zz,o.y+1.8*zz);c.lineTo(o.x-1.2*zz,o.y+1.8*zz);c.lineTo(o.x,o.y);c.closePath();c.fill();},.3);}
+  else if(K==='crab'){const z=(B.z||5)+bob*.6,W=B.w||1; // (v2.3.591) a crab: a wide flat shell, eyes on stalks, two claws
+    r3Ell(G,[0,0,z],6.4*W,9*W,3.4*W,L.body,{N:16,col:(i,j)=>B.band&&i===3&&j%3===0?L.trim:null});
+    // the rim of the shell, a little row of points at the front
+    for(const b of [-1,0,1])G.tube([5.6*W,b*3.6*W,z+.4],[6.8*W,b*4.2*W,z+.8],.9,.2,L.dark||L.body,{dz:.3,lw:.6});
+    for(const b of [-1,1]){const pk=Math.sin(now*1.7+b*1.3)*.4;G.tube([5*W,b*2*W,z+1.6],[6*W,b*2.4*W,z+4.2+pk],.6,.5,L.dark||L.body,{dz:.5,lw:.6});
+      G.on([6*W,b*2.4*W,z+4.6+pk],[1,b*.3,.2],o=>{c.fillStyle='#120a08';c.beginPath();c.arc(o.x,o.y,.95*G.Z,0,7);c.fill();c.fillStyle='rgba(255,255,255,.85)';c.beginPath();c.arc(o.x-.3*G.Z,o.y-.35*G.Z,.3*G.Z,0,7);c.fill();},.7);}
+    // the claws held up in front, snapping now and then and when it pinches
+    const snap=Math.max(0,Math.sin(now*2.3))**6,op=.25+R*.7+snap*.5;
+    for(const b of [-1,1]){const big=B.bigClaw&&b>0?1.25:1,dz=G.vis([0,b,0])>0?1:-1,sh=[4.6*W,b*5*W,z],el=[8*W+slam*2,b*(7.6*W-R),z+1.8+R*3],cl=[10.6*W+slam*4,b*(4.4*W-slam*1.5),z+2.6+R*4];
+      G.tube(sh,el,1.8,1.7,L.body,{dz});G.tube(el,cl,1.7,2.2*big,L.body,{dz:dz+.1});
+      r3Ell(G,g3Add(cl,[1.4,0,0]),2.6*big,1.9*big,1.8*big,L.claw||L.body,{N:10,dz:dz+.2,n:4});
+      const tA=g3Add(cl,[4.6*big,b*op*.8,.9+op*1.2]),tB=g3Add(cl,[4.2*big,-b*.3,-.4-op*.6]);G.tube(g3Add(cl,[2.8*big,0,.5]),tA,1.4*big,.35,L.claw||L.body,{dz:dz+.3,lw:.7});G.tube(g3Add(cl,[2.8*big,0,-.2]),tB,1.1*big,.3,L.tip||L.dark||L.body,{dz:dz+.3,lw:.7});}
+    G.on([6.6*W,0,z-.6],[1,0,-.2],o=>{c.strokeStyle='rgba(30,10,10,.7)';c.lineWidth=.8;c.beginPath();c.moveTo(o.x-1*G.Z,o.y);c.quadraticCurveTo(o.x,o.y+.6*G.Z,o.x+1*G.Z,o.y);c.stroke();
+      if(B.bubbles&&!mv){const t=(now*.8)%1;c.fillStyle='rgba(235,250,255,.8)';for(let k=0;k<3;k++){const tt=(t+k/3)%1;c.beginPath();c.arc(o.x+(k-1)*1.2*G.Z,o.y-tt*5*G.Z,(.35+tt*.5)*G.Z,0,7);c.fill();}}},.6);}
   if(B.deco)try{B.deco(G,B);}catch(e){} // (v2.3.590) an ordinary bug's own touches
   G.flush();c.restore();return 1;}
 

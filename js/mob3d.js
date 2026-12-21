@@ -256,6 +256,8 @@ Object.assign(MOB3D,{
 const M3B_LEGS=[[6,4.4,4.4,5.5,4,6.2],[1,5,4.4,6.5,0,6.6],[-5,5,4.4,6,-4,6.2]];
 // a point on top of the beetle's shell (centre [-4,0,8], half-sizes 11.5, 8.6, 6.2)
 const M3B_Z=5.4,M3B_SH=4.4;const m3bTop=(a,b)=>{const u=(a+4)/11.5,v=b/8.6,w=Math.max(0,1-u*u-v*v);return M3B_Z+M3B_SH*Math.sqrt(w);};
+const M3B_SPIDER=[[3.4,2.2,6.5,8.5,6,10],[2.8,2.6,6.5,10,2,10.6],[2.2,2.6,6.5,10,-2.4,10.6],[1.4,2.2,6.5,9,-6.5,10]]; // (v2.3.591) high knees
+const M3B_CRAB=[[2.6,7,4.4,4.6,2.6,5.6],[.8,7.6,4.4,5.4,.6,6],[-1,7.6,4.4,5.4,-1.4,6],[-2.8,7,4.4,4.6,-3.4,5.4]];
 const m3bBug=(kind,L,o)=>Object.assign({bug:true,yeti:true,plain:true,kind,OL:'#141008',len:kind==='scorpion'?18:kind==='mantis'?16:17,
   legs:kind==='scorpion'?[[5,4.4,5.5,6,4,8],[2,5,5.5,7,1.5,8.4],[-1.5,5,5.5,7,-1.5,8.4],[-5,4.6,5.5,6.4,-4.5,8]]:kind==='mantis'?[[0,1.6,9,6,3,14],[-4,1.8,9,7,-5,13.5]]:M3B_LEGS,
   legW:kind==='mantis'?1.1:kind==='scorpion'?1.4:1.5,L},kind==='beetle'?{z:M3B_Z,sh:M3B_SH}:{},o||{});
@@ -277,6 +279,15 @@ Object.assign(MOB3D,{
   gravecrawler:m3bBug('beetle',{body:'#3a2e26',dark:'#241a14',trim:'#5a4a3e',leg:'#1a1210'},{k:1.1,horn:false,deco:G=>{const {c}=G;
     G.on([-4,0,m3bTop(-4,0)],[0,0,1],o=>{const z=G.Z;c.fillStyle='#e8e0cc';c.beginPath();c.arc(o.x,o.y-.6*z,2.4*z,0,7);c.fill();c.fillRect(o.x-1.4*z,o.y+.8*z,2.8*z,1.5*z);c.fillStyle='#1a1210';for(const sd of [-1,1]){c.beginPath();c.arc(o.x+sd*.9*z,o.y-.6*z,.7*z,0,7);c.fill();}c.fillRect(o.x-.2*z,o.y+.8*z,.4*z,1.4*z);},.5);}}),
   bogmantis:m3bBug('mantis',{body:'#7ab85a',dark:'#4e8a36',leg:'#5a9a3e'},{k:1.2}),
+  webspinner:m3bBug('spider',{body:'#4a3a5a',dark:'#2e2238',trim:'#6a5a7a',leg:'#5a4a6c'},{k:1.35,len:15,ab:1.15,mark:'#d8283a',eye:'#ff4a5a',legs:M3B_SPIDER,legW:.75,legLw:.5,deco:G=>{const {c,pt,add,mv}=G;
+    if(!mv)add(pt(-5.5,0,40).d-50,()=>{const a=pt(-11,0,7),b=pt(-11+Math.sin(now*.9)*1.5,0,46);c.save();c.globalAlpha=B3.ga*.55;c.strokeStyle='#e8e8f4';c.lineWidth=.8;c.beginPath();c.moveTo(a.x,a.y);c.lineTo(b.x,b.y);c.stroke();c.restore();});}}),
+  crystalmite:m3bBug('spider',{body:'#5a6a84',dark:'#3a4660',leg:'#6a7894'},{k:1.15,len:13,ab:.9,eye:'#8ae0ff',legs:M3B_SPIDER,legW:.7,legLw:.5,deco:G=>{const {c,pt,add}=G;
+    for(const [a,b,h,l] of [[-5,0,6,9],[-3.5,2.2,5.5,7],[-3.5,-2.2,5.5,7],[-7,1.6,5,6],[-7,-1.8,5,5.5],[-2,0,5.4,6]]){const base=[a,b,h],tip=[a-.8,b*1.5,h+l];
+      add((pt(...base).d+pt(...tip).d)/2+.4,()=>{const o=pt(...base),t=pt(...tip),w=1.3*G.Z;c.fillStyle='rgba(200,235,255,.9)';c.strokeStyle='#3a7aa8';c.lineWidth=.7;c.beginPath();c.moveTo(o.x-w,o.y);c.lineTo(t.x,t.y);c.lineTo(o.x+w,o.y);c.closePath();c.fill();c.stroke();c.strokeStyle='#fff';c.beginPath();c.moveTo(o.x-w*.3,o.y-1);c.lineTo(t.x-.3,t.y+2);c.stroke();});}}}),
+  stonecrab:m3bBug('crab',{body:'#8a8478',dark:'#5e5a50',trim:'#a8a296',claw:'#9a9488',tip:'#3a3630',leg:'#8a8478'},{k:1.25,len:15,side:true,w:1.05,legs:M3B_CRAB,legW:.95,legLw:.55,deco:G=>{
+    for(const [a,b,r,col] of [[-1,-3,2,'#9a948a'],[1,2.6,1.8,'#7a7468'],[-2.6,1.4,1.6,'#a8a296'],[.6,-.4,1.4,'#8e887c']])G.ball([a,b,5+3.2*Math.sqrt(Math.max(0,1-(a/6.7)**2-(b/9.4)**2))+r*.4],r,col,{dz:.3,lw:.7});
+    G.on([-1.2,4.2,7.4],[0,.2,1],o=>{G.c.fillStyle='#7ac8e8';G.c.beginPath();G.c.moveTo(o.x,o.y-1.8*G.Z);G.c.lineTo(o.x+.8*G.Z,o.y);G.c.lineTo(o.x,o.y+.6*G.Z);G.c.lineTo(o.x-.8*G.Z,o.y);G.c.fill();},.5);}}),
+  tidecrab:m3bBug('crab',{body:'#d8503a',dark:'#a83a28',trim:'#f08a6a',claw:'#e05a40',tip:'#2a1a14',leg:'#d0503a'},{k:.95,len:12,side:true,bigClaw:true,bubbles:true,legs:M3B_CRAB,legW:.85,legLw:.5}),
   redscorpion:m3bBug('scorpion',{body:'#c8603a',dark:'#8a3a1e',claw:'#d8703e',leg:'#9a4426',sting:'#3a1a0e'},{k:1.0})});
 
 /* (v2.3.587, user: "any idea to make the walking look more real, please add it") how a real animal moves:
@@ -323,7 +334,9 @@ function drawMob3d(m,o){const B=MOB3D[m.d.id];if(!B||window.MOB3D_OFF||typeof dr
   const fl=o.flash;let L=B.L;if(fl){L={};for(const q in B.L)L[q]='#ffffff';}
   ctx.save();ctx.translate(x,y);if(lean)ctx.rotate(lean);ctx.scale(k,k);ctx.translate(-x,-y);
   // a bug: the boss bugs' bodies (js/beast3d.js), plain
-  if(B.bug&&typeof drawBug3d==='function'){const was=B3.cur;B3.cur=m;let Bx=B;if(fl){Bx=Object.assign({},B,{L:L});}try{drawBug3d(p,Bx,{key:m._m3,k});}finally{B3.cur=was;ctx.restore();}return true;}
+  if(B.bug&&typeof drawBug3d==='function'){const was=B3.cur;B3.cur=m;let Bx=B;if(fl){Bx=Object.assign({},B,{L:L});}let yaw=0;if(B.side){const want=p.moving&&!(m.aggroed&&!p.moving)?Math.PI/2:m.aggroed?0:(m._m3yaw||0),t1=performance.now(),dt=Math.min(.1,Math.max(0,(t1-(m._m3yt||t1))/1000));m._m3yt=t1;
+    yaw=m._m3yaw=(m._m3yaw||0)+(want-(m._m3yaw||0))*Math.min(1,dt*7);} // (v2.3.591) a crab scuttles sideways, and turns its claws to you to fight
+  try{drawBug3d(p,Bx,{key:m._m3,k,yaw});}finally{B3.cur=was;ctx.restore();}return true;}
   m3dNow={pant,alert,m};
   try{drawMount3d(p,B.rig,{L,OL:B.OL,key:m._m3,k,smooth:true,noDust:!p.moving,drop:(B.drop||0)+(m._m3dr||0),run:calm?0:(B.run??.75),legs:fl?null:B.legs,noTrail:B.noTrail,noWings:B.noWings,noTail:B.noTail,noSpikes:B.noSpikes,tailHi:B.tailHi,headMod:B.headMod,R:!window.M3D_PLAIN&&B.slim?B.slim:B.R,deco:B.deco});}
   finally{ctx.restore();m3dNow=null;}
