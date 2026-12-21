@@ -372,6 +372,37 @@ function drawBug3d(p,B,O){const G=r3Frame(p,B,O),{c,pt,add,mv,raise,slam,ph}=G,L
       const ls=[bx+hun*.7,-(Rr*rnd+.3),z0+Hh*.85+1];for(const [dx,dy,dz2] of [[0,0,2.4],[.6,-.6,1.8],[-.5,.4,2]]){const t=A(ls,[dx,dy,dz2]);G.tube(ls,t,.45,.25,L.coral,{dz:.4,lw:.45});G.tube(t,A(t,[.4,dy*.6,.9]),.25,.12,L.coral,{dz:.45,lw:.4});}
       const rs=[bx+hun*.7,Rr*rnd+.3,z0+Hh*.85+1.4];r3Ell(G,rs,1.2,1,.6,L.crab,{N:10,dz:.5});for(const s of [-1,1]){G.ball(A(rs,[1.1,s*.9,.2+Math.sin(now*5+s)*.15]),.5,L.crab,{dz:.6,lw:.4});G.on(A(rs,[.6,s*.35,.7]),[1,0,0],o=>{c.fillStyle='#120a08';c.beginPath();c.arc(o.x,o.y,.3*G.Z,0,7);c.fill();},.7);}
       G.on([ch[0],0,1],[0,0,1],o=>{for(let k=0;k<3;k++){const a=(now*.9+k*.33)%1;c.fillStyle=`rgba(140,210,255,${.8*(1-a)})`;c.beginPath();c.ellipse(o.x+(k-1)*3*G.Z,o.y-(6-a*6)*G.Z,.35*G.Z,.55*G.Z,0,0,7);c.fill();}},.1);}}
+  else if(K==='imp'){const lunge=slam*3-R*1,act=(mv||R>.1||slam>.1)?1:.55,t=now*9*act+B.len,fz=(B.fly||7)+Math.sin(now*2.3+B.len)*1-slam*2.5,bx=lunge; // (v2.3.611) an imp: a little round devil hovering on bat wings, a big horned head, thin arms and legs, a tail with a spade tip
+    const A=(a,b)=>g3Add(a,b),M=(a,s)=>g3Mul(a,s),lerp=(a,b,s)=>A(a,M(g3Sub(b,a),s)),BC=L.body,BD=L.dark||g3Tone(BC,-.3),r=B.r||2.6,z=fz+r;
+    // bat wings from the shoulders, beating fast
+    const th=.45+Math.sin(t)*.65,th2=.3+Math.sin(t-.7)*.8,ws=B.ws||11,ch=3.2;
+    for(const b of [-1,1]){const S=[bx-r*.35,b*r*.45,z+r*.65],d1=[-.25,b*Math.cos(th),Math.sin(th)],d2=g3Nrm([-.4,b*Math.cos(th2),Math.sin(th2)]),E=A(S,M(d1,ws*.42)),dz=G.vis([0,b,0])>0?-.6:-1.8;
+      const Ef=A(E,[ch*.2,0,0]),F=[A(Ef,A(M(d2,ws*.6),[ch*.3,0,0])),A(Ef,A(M(d2,ws*.5),[-ch*.5,0,0])),A(Ef,A(M(d2,ws*.3),[-ch*1,0,0]))],H=[bx-r*1,b*r*.35,z-r*.2];
+      r3Poly(G,[S,Ef,F[0],lerp(lerp(F[0],F[1],.5),Ef,.28),F[1],lerp(lerp(F[1],F[2],.5),Ef,.28),F[2],lerp(lerp(F[2],H,.5),Ef,.25),H],L.wing,{dz,lw:.7,lit:-.28});
+      G.tube(S,Ef,.4,.32,BD,{dz:dz+.1,ol:false});for(const f of F)G.tube(Ef,f,.3,.1,BD,{dz:dz+.1,ol:false});}
+    // the tail: a whip curling behind, a spade (or a flame) at the tip
+    {const P=[];for(let i=0;i<=7;i++){const u=i/7;P.push([bx-r*.8-u*5.5,Math.sin(now*3+u*3)*1.6*u,z-r*.6-u*2+Math.sin(u*Math.PI)*2.2+Math.sin(now*4+u*4)*.4*u]);}
+      r3Chain(G,P,.5,.25,BC,{dz:-.8});const tp=P[7];
+      if(B.tailFlame)G.on(tp,[0,0,1],o=>{const zz=G.Z;B3.glow(c,o,3*zz,L.glow||'rgba(255,140,40,.7)',.8);for(let k=0;k<3;k++){const f=now*8+k*2,h=(2.2+Math.sin(f)*.6)*zz,x=o.x+(k-1)*.6*zz,g=c.createLinearGradient(x,o.y,x,o.y-h);g.addColorStop(0,L.flame||'rgba(255,200,60,.95)');g.addColorStop(1,'rgba(255,80,20,0)');c.fillStyle=g;c.beginPath();c.moveTo(x-.6*zz,o.y);c.quadraticCurveTo(x,o.y-h*.6,x+Math.sin(f)*.3*zz,o.y-h);c.quadraticCurveTo(x+.3*zz,o.y-h*.5,x+.6*zz,o.y);c.fill();}},-.4);
+      else{const d=g3Nrm(g3Sub(P[7],P[6]));r3Poly(G,[A(tp,[0,0,.9]),A(tp,M(d,1.6)),A(tp,[0,0,-.9]),A(tp,M(d,-.3))],L.spade||BD,{dz:-.7,lw:.5});}}
+    // legs dangling (kicking a little in flight), small clawed feet
+    for(const b of [-1,1]){const kick=Math.sin(now*5+b)*.5,hip=[bx,b*r*.4,z-r*.75],kn=A(hip,[.9+kick*.3,b*.25,-1.6]),ft=A(kn,[-.4+kick,b*.1,-1.5]),dz=G.vis([0,b,0])>0?.2:-1.6;
+      G.tube(hip,kn,.5,.42,BC,{dz,lw:.5});G.tube(kn,ft,.42,.32,BC,{dz,lw:.5});r3Ell(G,A(ft,[.35,0,-.1]),.6,.4,.3,BD,{N:8,dz:dz+.05});}
+    // the round little body, a lighter belly
+    r3Ell(G,[bx,0,z],r*.95,r*.85,r,BC,{N:12,dz:0});G.on([bx+r*.85,0,z-.2],[1,0,0],(o,v)=>{c.fillStyle=L.belly||g3Tone(BC,.25);c.beginPath();c.ellipse(o.x,o.y,1.3*G.Z*Math.max(.3,v),1.7*G.Z,0,0,7);c.fill();},.2);
+    if(L.crack)G.on([bx+r*.85,0,z],[1,0,0],(o,v)=>{const zz=G.Z;c.strokeStyle=L.crack;c.lineWidth=.9;B3.glow(c,o,2.6*zz,L.glow||'rgba(255,140,40,.5)',.4);c.beginPath();c.moveTo(o.x-.9*zz*v,o.y-1.3*zz);c.lineTo(o.x-.1*zz*v,o.y-.3*zz);c.lineTo(o.x-.7*zz*v,o.y+.5*zz);c.lineTo(o.x+.2*zz*v,o.y+1.4*zz);c.moveTo(o.x-.1*zz*v,o.y-.3*zz);c.lineTo(o.x+.9*zz*v,o.y-.8*zz);c.stroke();},.3);
+    // the big head with horns, pointy ears, glowing eyes and a wide grin
+    const hc=[bx+r*.35+R*.3,0,z+r+1.9],hr=B.hr||2.3;r3Ell(G,hc,hr,hr*1.05,hr*.95,BC,{N:12,dz:.3});
+    for(const b of [-1,1]){const base=A(hc,[-.2,b*hr*.55,hr*.7]),P=[base,A(base,[-.3,b*.7,1.3]),A(base,[-1,b*1,2.1]),A(base,[-1.9,b*.8,2.3])];r3Chain(G,P,.6,.12,L.horn||'#2a1a14',{dz:.4});
+      const e0=A(hc,[-.3,b*hr*.95,.2]);r3Poly(G,[A(e0,[.5,0,.6]),A(e0,[-.2,b*1.8,.9]),A(e0,[-.6,0,-.4])],BD,{dz:G.vis([0,b,0])>0?.35:.1,lw:.5});}
+    G.on(A(hc,[hr*.95,0,.1]),[1,0,.05],(o,v)=>{const zz=G.Z;for(const s2 of [-1,1]){const e={x:o.x+s2*.8*zz*v,y:o.y-.35*zz};B3.glow(c,e,1.5*zz,L.glow||'rgba(255,200,60,.7)',.6);c.fillStyle=L.eye||'#ffe060';c.beginPath();c.ellipse(e.x,e.y,.42*zz*Math.max(.4,v),.32*zz,s2*.35*v,0,7);c.fill();c.fillStyle='#1a0808';c.beginPath();c.ellipse(e.x+.08*zz*v,e.y,.12*zz,.26*zz,0,0,7);c.fill();}
+      const gr=.5+(R>.1||slam>.1?.35:0);c.fillStyle='#2a0808';c.beginPath();c.ellipse(o.x,o.y+.75*zz,1*zz*Math.max(.35,v),gr*zz,0,0,Math.PI);c.fill();c.fillStyle='#f4ece0';for(const s2 of [-1,1]){c.beginPath();c.moveTo(o.x+s2*.55*zz*v,o.y+.75*zz);c.lineTo(o.x+s2*.4*zz*v,o.y+1.15*zz);c.lineTo(o.x+s2*.25*zz*v,o.y+.75*zz);c.fill();}},.6);
+    // arms: thin, clawed hands; when it casts, the hands come up with a ball of fire (or frost)
+    for(const b of [-1,1]){const cast=R>.1||slam>.1,sh=[bx+.2,b*r*.8,z+r*.45],el=A(sh,[cast?1.2:.5,b*.7,cast?.2:-1.2+Math.sin(now*4+b)*.3]),hd=A(el,[cast?1.6:.9,-b*.2,cast?1.1+slam:-.4]),dz=G.vis([0,b,0])>0?.5:-1.6;
+      G.tube(sh,el,.45,.38,BC,{dz,lw:.5});G.tube(el,hd,.38,.3,BC,{dz,lw:.5});G.ball(hd,.5,BD,{dz:dz+.05,lw:.4});
+      if(cast&&b>0)G.on(A(hd,[.9,-b*.6,.5]),[0,0,1],o=>{const zz=G.Z,p2=.8+.2*Math.sin(now*12);B3.glow(c,o,4*zz*p2,L.glow||'rgba(255,140,40,.8)',.9);c.fillStyle=L.orb||'#ffe080';c.beginPath();c.arc(o.x,o.y,1*zz*p2,0,7);c.fill();},.9);}
+    // its own sparks: embers (fire) or snowflakes (ice) drifting off
+    if(L.spark)G.on([bx,0,z+r],[0,0,1],o=>{const zz=G.Z;for(let k=0;k<4;k++){const a=(now*.8+k*.25)%1;c.globalAlpha=1-a;c.fillStyle=L.spark;c.beginPath();c.arc(o.x+Math.sin(k*2.3+now)*3*zz,o.y+(2-a*8)*zz,(B.flakes?.5:.4)*zz,0,7);c.fill();}c.globalAlpha=1;},-.2);}
   else if(K==='skel'){const Hh=B.h||6,lg=B.lg||6.5,sc=ph*1.7,mv2=mv?1:0,bob=mv?Math.abs(Math.sin(sc))*.45:Math.sin(now*1.6)*.12,lunge=slam*1.6-R*.4,hun=B.hunch||0; // (v2.3.608) a skeleton: thin bones, a rib cage you can see through, a skull with a jaw and glowing eyes
     const A=(a,b)=>g3Add(a,b),M=(a,s)=>g3Mul(a,s),bx=lunge,z0=lg+bob,BN=L.bone||'#e8e0cc',BD=L.boneD||g3Tone(BN,-.25),bw=B.bw||.7,arm=B.armor;
     // a hooded cloak or cape hanging behind (torn at the hem)

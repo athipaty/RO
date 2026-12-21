@@ -22,7 +22,7 @@ module.exports = async t => {
     // (v2.3.402) a very wide window does not see further: it comes closer instead
     await g.ev(() => { SETS.camera = 'normal'; deskApplyZoom(); }); await g.page.setViewport({ width: 2560, height: 1080 }); await wait(400);
     const ultra = await g.ev(() => ({ vw: VW, vh: VH, zoom: window.VZOOM }));
-    t.ok(ultra.vw <= 861 && ultra.vh <= 581, 'an ultrawide window shows no more of the world than the camera allows ' + JSON.stringify(ultra));
+    t.ok(ultra.vw <= 901 && ultra.vh <= 581, 'an ultrawide window shows no more of the world than the camera allows ' + JSON.stringify(ultra));
     await g.page.setViewport({ width: 1536, height: 864 }); await wait(400);
     // a phone never zooms
     const phone = await g.ev(() => { document.body.classList.add('touchui'); deskApplyZoom(); render(); const r = { zoom: window.VZOOM, vw: VW, cw: cv.clientWidth };

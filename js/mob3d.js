@@ -384,7 +384,15 @@ Object.assign(MOB3D,{
   // (v2.3.608) skeletons on their own 'skel' body (drawBug3d): thin bones, see-through ribs, a skull with a chattering jaw
   //   Bone Archer  a hooded, cloaked skeleton with a longbow and a quiver; it draws an arrow when it attacks
   //   Bone Warden  a skeleton guard: leather cap, tall violet shield, spear with a red tassel
-    bonearcher:m3bBug('skel',{bone:'#f4ecd8',eye:'#7ad8ff',glow:'rgba(120,210,255,.75)',cape:'#5a4a52',hood:'#5a4a52',quiver:'#8a5a34',fletch:'#d85a3a',bow:'#9a6a3a'},{OL:'#4a3a2a',k:2,len:9,legs:[],legW:0,h:6,lg:5.4,quiver:true,bow:true}),
+    // (v2.3.611) imps on their own 'imp' body (drawBug3d): a little round devil hovering on bat wings, a big horned grinning head,
+  // a whip tail, and a ball of fire (or frost) in its hand when it casts
+  //   Ember Imp  orange-red, a flame at the tail tip, embers drifting off
+  //   Ice Imp    pale blue, icy horns, a frost orb, snowflakes
+  //   Hellflame Imp  deep crimson, black horns and wings, a big flame tail, a white-hot orb
+  emberimp:m3bBug('imp',{body:'#4a2c1c',dark:'#2a180e',belly:'#5a3622',crack:'#ffa030',wing:'#8a3018',horn:'#3a1a10',eye:'#ffe060',glow:'rgba(255,150,40,.75)',flame:'rgba(255,210,80,.95)',orb:'#ffd060',spark:'#ffb040'},{OL:'#1a0c06',k:2,len:6,legs:[],legW:0,fly:7,tailFlame:true,hr:2.8,ws:14}),
+  iceimp:m3bBug('imp',{body:'#2e6a9a',dark:'#1a4470',belly:'#4a88b8',crack:'#c8f0ff',wing:'#4a90d0',horn:'#e8f8ff',spade:'#bfe8ff',eye:'#e8ffff',glow:'rgba(160,220,255,.8)',orb:'#e8f8ff',spark:'#ffffff'},{OL:'#0e2034',k:2,len:6,legs:[],legW:0,fly:7,flakes:true,hr:2.8,ws:14}),
+  hellimp:m3bBug('imp',{body:'#d83030',dark:'#8a1616',belly:'#ee6a50',wing:'#a82020',horn:'#120808',eye:'#fff0a0',glow:'rgba(255,90,30,.85)',flame:'rgba(255,240,160,.95)',orb:'#fff4c0',spark:'#ff7030'},{OL:'#2a0808',k:2.1,len:6,legs:[],legW:0,fly:7,tailFlame:true,hr:2.8,ws:14}),
+  bonearcher:m3bBug('skel',{bone:'#f4ecd8',eye:'#7ad8ff',glow:'rgba(120,210,255,.75)',cape:'#5a4a52',hood:'#5a4a52',quiver:'#8a5a34',fletch:'#d85a3a',bow:'#9a6a3a'},{OL:'#4a3a2a',k:2,len:9,legs:[],legW:0,h:6,lg:5.4,quiver:true,bow:true}),
   bonewarden:m3bBug('skel',{bone:'#f4eee0',eye:'#ff5a3a',glow:'rgba(255,80,40,.75)',cap:'#8a6a48',capD:'#6a5034',shield:'#6a3a70',shieldT:'#e0c890'},{OL:'#4a3a2a',k:2.05,len:9,legs:[],legW:0,h:6.2,lg:5.5,weapon:{pole:'#5a4028',blade:'#a0a4ac',len:10,tassel:'#b83a2a'}}),
   // moltenknight: tried on the skel body (lava armour, burning head, flaming sword) and kept 2D: its 2D art is bulkier and reads better
   // moltenknight:m3bBug('skel',{armor:'#c06a3a',armorD:'#8a4424',pad:'#d07a44',helm:'#b86036',lava:'#ffc050',glow:'rgba(255,140,40,.75)',eye:'#ffe070',cape:'#4a2a20'},{OL:'#3a1a0e',k:1.9,len:10,legs:[],legW:0,h:6.6,lg:5.2,armor:'#c06a3a',flame:true,weapon:{blade:'#ff9a3a',guard:'#3a1a0e',len:10,w:1,fire:true}}),

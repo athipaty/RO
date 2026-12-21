@@ -15,7 +15,8 @@ const deskOn=()=>!document.body.classList.contains('touchui');
 // so a 1920x1080 or ultrawide window comes closer instead of seeing further. Wide is no longer unlimited.)
 // (user request: desktop and phone should feel the same) Normal shows about 800x450, close to a phone in landscape
 // (about 800-915 x 360-412); it was 860x580, which on a 16:9 screen showed about 25% more of the map than a phone
-const DESK_CAM={close:[720,480],normal:[800,450],wide:[1000,680]};
+const DESK_CAM={close:[720,480],normal:[900,506],wide:[1000,680]};
+// (v2.3.612, user request: "zoom out a bit" on desktop) Normal now shows about 900x506, about 12% more each way; phones unchanged
 // (same request) tablets: a touch screen bigger than a phone (an iPad in landscape showed 1180x820, three times a
 // phone's view, with heroes half the size) comes closer until it shows about a phone's worth of map (TAB_AREA);
 // phones are never zoomed
