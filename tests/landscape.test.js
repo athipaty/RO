@@ -11,11 +11,11 @@ module.exports = async t => {
     await page.evaluate(() => { localStorage.clear(); document.getElementById('nameIn').value = 'Wide'; document.getElementById('newBtn').click(); });
     await wait(1500); await page.evaluate(() => { P.mounts = ['hopper']; P.exp = 1; /* (v2.3.363) past the calm first screen (js/firstlook.js) */ }); await wait(1600); const ev = (f, ...a) => page.evaluate(f, ...a);
     const r = await ev(() => { const R = id => document.getElementById(id).getBoundingClientRect(); const hud = R('hud'), mb = R('minibox'), log = R('log'), tabs = document.getElementById('logTabs');
-      const room = [...tabs.children].find(c => c.dataset && c.dataset.tab === 'room').getBoundingClientRect(); const menu = R('menuBtn'), atk = R('atkBtn');
+      const room = [...tabs.children].filter(c => c.offsetParent !== null).pop().getBoundingClientRect(); /* (v2.3.615) the last tab shown: Guild and Room hide until you are in one */ const menu = R('menuBtn'), atk = R('atkBtn');
       return { hudH: hud.height, mbH: mb.height, logRight: log.right, roomRight: room.right, menuTop: menu.top, menuRow: (() => { const sit = R('sitBtn'), ride = R('rideBtn'); return menu.left > innerWidth / 2 && Math.abs((menu.top + menu.height / 2) - (sit.top + sit.height / 2)) < 3 && menu.right <= ride.left; })(), atkBottom: atk.bottom, gold: getComputedStyle(document.getElementById('gold')).display };});
     t.ok(r.hudH < 110 && r.gold === 'none', `the status box is compact sideways (${Math.round(r.hudH)}px tall)`);
     t.ok(r.mbH < 140, `the minimap is small (${Math.round(r.mbH)}px tall)`);
-    t.ok(r.logRight - r.roomRight < 30 && r.logRight - r.roomRight > -2, 'the chat box ends just after the Room tab (' + Math.round(r.logRight - r.roomRight) + 'px)');
+    t.ok(r.logRight - r.roomRight < 30 && r.logRight - r.roomRight > -2, 'the chat box ends just after its last tab (' + Math.round(r.logRight - r.roomRight) + 'px)');
     t.ok(r.menuRow, 'Menu, Ride and Sit sit in one row on the right, under the right thumb (v2.3.0)');
     const fold = await ev(() => { const mb = document.getElementById('minibox'), mini = document.getElementById('mini'), small = mini.getBoundingClientRect().height === 0;
       document.getElementById('zName').click(); const big = mb.classList.contains('big') && mini.getBoundingClientRect().height > 100;
