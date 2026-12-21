@@ -32,6 +32,10 @@ function wsmTile(id,best,box){const D=ZONES[id],here=zoneId===id,seen=P.visited.
     `<b>${city?(id==='capital'?'♛':'⌂'):(lv||'')}</b>`+
     (here?'<i class="wsmpin">📍</i>':id===best?'<i class="wsmbest">⭐</i>':'')+(boss?'<i class="wsmwb">👑</i>':quest?'<i class="wsmq">📜</i>':'')+(pinq?'<i class="wsmpq">📌</i>':'')+
     (sel?`<span class="wsmtag">${esc(D.name)}</span>`:city?`<span class="wsmcity wsmcity-${id}">${esc(D.name)}</span>`:'')+`</button>`;}
+// (v2.3.613, user request: "the map looks not connected", then "more space between them") the squares sit further apart and
+// each road runs from square to square with a dark edge, so every link shows plainly across the gap
+function wsmBridge(x1,y1,x2,y2,cls){const f=0,a=[x1+(x2-x1)*f,y1+(y2-y1)*f],b=[x2-(x2-x1)*f,y2-(y2-y1)*f],c=`x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}"`;
+  return `<line ${c} class="rb ${cls}"/><line ${c} class="${cls}"/>`;}
 function wsmMapHtml(best){WSMAP.pinz=wsmPinZone();const ids=Object.keys(WORLD_GRID).filter(id=>ZONES[id]),iso=ids.map(wsmIso);
   const u0=Math.min(...iso.map(p=>p[0])),u1=Math.max(...iso.map(p=>p[0])),v0=Math.min(...iso.map(p=>p[1])),v1=Math.max(...iso.map(p=>p[1]));
   const box={u0,v0,U:u1-u0+2,V:v1-v0+2};
@@ -39,7 +43,7 @@ function wsmMapHtml(best){WSMAP.pinz=wsmPinZone();const ids=Object.keys(WORLD_GR
   const known=id=>P.visited.includes(id)||zoneId===id;let roads='';
   for(const a of ids){const L=ZONES[a].links||{};for(const d of ['east','south']){const b=L[d];if(!b||!ZONES[b]||!WORLD_GRID[b])continue;
     const [ua,va]=wsmIso(a),[ub,vb]=wsmIso(b),ok=known(a)&&known(b);
-    roads+=`<line x1="${ua-u0+1}" y1="${va-v0+1}" x2="${ub-u0+1}" y2="${vb-v0+1}" class="${ok?'ok':'dim'}"/>`;}}
+    roads+=wsmBridge(ua-u0+1,va-v0+1,ub-u0+1,vb-v0+1,ok?'ok':'dim');}}
   let h=`<div class="wsm" style="--ar:${box.U}/${box.V/2}" role="group" aria-label="World map">`+
     `<svg class="wsmr" viewBox="0 0 ${box.U} ${box.V}" preserveAspectRatio="none" aria-hidden="true">${roads}</svg>`;
   // compass letters at the far end of each road
@@ -84,8 +88,10 @@ PANEL_ACTS.wsmsel=id=>{if(!ZONES[id])return;WSMAP.sel=id;sfx('click');refreshPan
 #panel .wsm::before{content:'';position:absolute;inset:-16px -10px;border-radius:14px;z-index:0;
   background:radial-gradient(ellipse at 50% 50%,rgba(120,150,110,.18),transparent 70%),#121a26;border:1px solid rgba(232,194,90,.28);box-shadow:inset 0 0 24px rgba(0,0,0,.5)}
 #panel .wsmr{position:absolute;inset:0;width:100%;height:100%;z-index:1;overflow:visible}
-#panel .wsmr line{stroke:#d9bf86;stroke-width:4px;vector-effect:non-scaling-stroke;stroke-linecap:round}
-#panel .wsmr line.dim{stroke:#7a6c50;stroke-width:3px;stroke-dasharray:3 4}
+#panel .wsmr{pointer-events:none}
+#panel .wsmr line{stroke:#e2c88c;stroke-width:4px;vector-effect:non-scaling-stroke;stroke-linecap:round}
+#panel .wsmr line.rb{stroke:#2a1c0c;stroke-width:7px}
+#panel .wsmr line.dim{stroke:#9a8a68;stroke-width:3.5px;stroke-dasharray:3 3;stroke-linecap:butt}#panel .wsmr line.rb.dim{stroke:#1a140c;stroke-width:6.5px;stroke-dasharray:none}
 #panel .wsmc{position:absolute;z-index:1;transform:translate(-50%,-50%);font:900 11px var(--ui,system-ui);color:#e8c25a;opacity:.85;pointer-events:none}
 #panel .wsmc-N{margin:-12px 0 0 20px}#panel .wsmc-E{margin:12px 0 0 20px}#panel .wsmc-S{margin:12px 0 0 -20px}#panel .wsmc-W{margin:-12px 0 0 -20px}
 #panel .wsmt{position:absolute;transform:translate(-50%,-50%);z-index:2;padding:0;margin:0;border:0;background:none;cursor:pointer;
@@ -168,3 +174,9 @@ if(typeof NPC_SHEET!=='undefined')NPC_SHEET.delete('waystone');
 #panel[data-kind="waystone"] .tcfit .tcbadge{font-size:12px;padding:2px 9px}
 #panel[data-kind="waystone"] .tcmobs,#panel[data-kind="waystone"] .tcmarks{margin-top:0}
 #panel[data-kind="waystone"] .tccard.locked .tcban{filter:grayscale(.85) brightness(.7)}`;document.head.appendChild(st);})();
+// (v2.3.613, user request: "each connect point is the real connection") the squares were drawn off their spots: the
+// CSS scale that shrinks them also shrank their centring shift, so each sat ~40 px right and ~20 px low of where its
+// roads meet. The centring now uses the separate translate property (applied after the scale), so every road ends in
+// the middle of its square. The picked square grows a little less (1.3x covered its neighbours)
+{const st=document.createElement('style');st.textContent=`#panel .wsmscroll.big .wsmt{transform:none;translate:-50% -50%}
+#panel .wsmscroll.big .wsmt.sel{transform:scale(1.2)}`;document.head.appendChild(st);}

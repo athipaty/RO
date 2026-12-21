@@ -80,6 +80,7 @@ Read this first if you are a new Claude session picking up this project. It cove
 | 3D outlines thinner (610: the 3D bosses too, via drawBoss3d): while a 3D monster is drawn, dark outline strokes are drawn at `window.M3_OLW` (0.45) of their width; coloured detail lines keep theirs (end of js/mob3d.js) | 609 |
 | 3D imps: emberimp, iceimp, hellimp (`imp` kind in drawBug3d: hovering, bat wings, whip tail, big horned head) | 611 |
 | Desktop camera Normal zoomed out a bit: DESK_CAM.normal 800x450 -> 900x506 (js/desktopui.js); phones unchanged | 612 |
+| Travel map: squares spaced further apart, and each now sits exactly where its roads meet (the CSS scale had shifted them ~40 px off); roads have a dark edge. js/waymap.js, waymap2.js, worldmap3.js | 613 |
 
 **Tried and dropped (they stay 2D)**
 - **Knights:** the boxy `drawGiant3d` body looked like robots, so v2.3.605 gave them a new `knight` kind instead (see the table above).

@@ -12,7 +12,7 @@ module.exports = async t => {
       const tiles = [...panel.querySelectorAll('.wsm .wsmt')];
       out.allPlaces = tiles.length === Object.keys(WORLD_GRID).filter(id => ZONES[id]).length;
       { const pairs = new Set(); for (const a of Object.keys(WORLD_GRID)) for (const b of Object.values(ZONES[a].links || {})) if (WORLD_GRID[b]) pairs.add([a, b].sort().join('|')); // (v1.61.1) the world has loops: one road per pair of linked regions
-        out.roads = panel.querySelectorAll('.wsmr line').length === pairs.size; out.roadN = panel.querySelectorAll('.wsmr line').length + '/' + pairs.size; }
+        out.roads = panel.querySelectorAll('.wsmr line:not(.rb)').length === pairs.size; out.roadN = panel.querySelectorAll('.wsmr line:not(.rb)').length + '/' + pairs.size; }
       out.locked = !!panel.querySelector('.wsmt.locked[data-arg="frost"]') && !panel.querySelector('.wsmt.locked[data-arg="meadow"]');
       out.oneCard = panel.querySelectorAll('#wsDet .tccard').length === 1;
       panel.querySelector('.wsmt[data-arg="woods"]').click();

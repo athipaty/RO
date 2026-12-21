@@ -24,8 +24,10 @@ function wm3Map(){const best=wm3Best(),keep=WSMAP.sel;WSMAP.sel=WM3.sel;let h;tr
   h=h.replace(/data-act="wsmsel"/g,'data-act="wm3sel"');
   const ids=Object.keys(WORLD_GRID).filter(id=>ZONES[id]),iso=ids.map(wsmIso),u0=Math.min(...iso.map(p=>p[0])),v0=Math.min(...iso.map(p=>p[1]));
   const path=(wm3Path(zoneId,WM3.sel)||[]).filter(id=>WORLD_GRID[id]);
-  if(path.length>1){const pts=path.map(id=>{const [u,v]=wsmIso(id);return `${u-u0+1},${v-v0+1}`;}).join(' ');
-    h=h.replace('</svg>',`<polyline class="wm3route" points="${pts}"/></svg>`);}
+  // (v2.3.613) the way there: gold bridges between the squares along it (the roads are drawn on top of the land now)
+  if(path.length>1){let seg='';for(let i=1;i<path.length;i++){const [ua,va]=wsmIso(path[i-1]),[ub,vb]=wsmIso(path[i]),f=0;
+      seg+=`<line class="wm3route" x1="${ua-u0+1+(ub-ua)*f}" y1="${va-v0+1+(vb-va)*f}" x2="${ub-u0+1-(ub-ua)*f}" y2="${vb-v0+1-(vb-va)*f}"/>`;}
+    h=h.replace('</svg>',seg+'</svg>');}
   for(const id of ids){const pp=wm3Ppl(id);if(!pp.length)continue;const at=h.indexOf(`data-arg="${id}"`);if(at<0)continue;const end=h.indexOf('</button>',at);if(end<0)continue;
     h=h.slice(0,end)+`<i class="wm3ppl${pp.some(p=>p.party)?' pal':''}" aria-label="${pp.length} here">☺${pp.length}</i>`+h.slice(end);}
   return h.replace('<span>numbers: lowest monster level</span>','<span>numbers: lowest monster level</span><span class="wm3k">gold line: the way there</span>');}
@@ -85,8 +87,8 @@ if(typeof TH!=='undefined'){Object.assign(TH,{'Tap a place to see it. The gold l
 (()=>{const st=document.createElement('style'),K='#panel[data-kind="worldmap"]';st.textContent=`
 /* (v2.3.571, user request) every picture map (Waystation, Waystone Shard, World map): no place names on the tiles (the card
    names the place), and the tiles stand farther apart: a 64 px step instead of 52, each tile drawn the same size as before */
-#panel .wsmscroll.big .wsm{width:calc(var(--U) * 64px)}
-#panel .wsmscroll.big .wsmt{scale:.65}
+#panel .wsmscroll.big .wsm{width:calc(var(--U) * 92px)}
+#panel .wsmscroll.big .wsmt{scale:.58}
 #panel .wsm .wsmtag,#panel .wsm .wsmcity{display:none!important}
 #panel .wsmscroll.big .wsmt b{font-size:19px}#panel .wsmscroll.big .wsmt i{font-size:16px}#panel .wsmscroll.big .wm3ppl{font-size:12px}
 ${K} .wm3map .wsmscroll.big{max-height:min(52vh,440px)}

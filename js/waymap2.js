@@ -76,7 +76,7 @@ function elWeakLine(ms){const els=[...new Set(ms.map(m=>m.el||'neutral'))].filte
 #panel .wsmscroll.big .wsm{width:calc(var(--U) * 52px);max-width:none!important;margin:34px 34px 40px 34px}
 /* (v1.80.0) the squares spread out (52 px a step instead of 36) and drawn a little smaller than the step, so each one stands
    apart with a clear gap round it and is still bigger than before: easy to tap */
-#panel .wsmscroll.big .wsmt{scale:.8}#panel .wsmscroll.big .wsmt b{font-size:16px}
+#panel .wsmscroll.big .wsmt{scale:.58}#panel .wsmscroll.big .wsmt b{font-size:16px}
 #panel .wsmscroll.big .wsm::before{display:none}
 #panel .wsmscroll.big .wsmt b{font-size:16px}
 #panel .wsmscroll.big .wsmt i{font-size:13px}
