@@ -71,9 +71,10 @@ Read this first if you are a new Claude session picking up this project. It cove
 | Stone golems: ash, mire, pebblet, obsidian, thornstone, cragling, clay, quarry, shardling, meteor, barnacle brute | 602 |
 | Furry ones on the shaggy Frost Matron body (smaller, no ice or crown): ridgebruin, howlerape, frostyeti, peakgiant | 603 |
 | Ash, Obsidian and Meteor golems made clearly different (fire-headed ash heap; tall glass golem with blade hands; round cratered rock with circling stars) | 604 |
+| Knights rebuilt on a new `knight` kind (drawBug3d), each different: stonesentry = living statue (spear, round shield, moss, stiff walk); barrowknight = undead (ribs, blue ghost-fire, torn cape, drags a great sword); drownedknight = sea-rotted (seaweed, barnacles, coral, crab, trident, drips) | 605 |
 
 **Tried and dropped (they stay 2D)**
-- **Knights (stonesentry, barrowknight, drownedknight):** the boxy `drawGiant3d` body made them look like robots, much worse than the 2D art. The open question for the owner was: build a new 3D knight body from scratch, or keep the knights 2D and move on?
+- **Knights:** the boxy `drawGiant3d` body looked like robots, so v2.3.605 gave them a new `knight` kind instead (see the table above).
 - **ivycreeper, vineviper:** didn't fit the blob and worm bodies; they need a proper snake/vine body.
 
 **Still 2D: what to do next**
