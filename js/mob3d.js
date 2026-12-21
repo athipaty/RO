@@ -381,6 +381,13 @@ Object.assign(MOB3D,{
   //   Stone Sentry  a living statue: carved stone with moss and cracks, faint teal eye holes, a stone spear and a round stone shield, a stiff grinding walk
   //   Barrow Knight an undead knight: broken black armour with ribs showing, a torn violet cape, blue ghost-fire in its helm, hunched, dragging a great sword
   //   Drowned Knight a sea-rotted knight: round and swollen, seaweed and barnacles, coral on one shoulder and a crab on the other, a rusty trident, dripping
+  // (v2.3.608) skeletons on their own 'skel' body (drawBug3d): thin bones, see-through ribs, a skull with a chattering jaw
+  //   Bone Archer  a hooded, cloaked skeleton with a longbow and a quiver; it draws an arrow when it attacks
+  //   Bone Warden  a skeleton guard: leather cap, tall violet shield, spear with a red tassel
+  //   Molten Knight  armour plates cracked with lava, a burning head in a helm, a flaming sword, a charred cape
+  bonearcher:m3bBug('skel',{bone:'#f4ecd8',eye:'#7ad8ff',glow:'rgba(120,210,255,.75)',cape:'#5a4a52',hood:'#5a4a52',quiver:'#8a5a34',fletch:'#d85a3a',bow:'#9a6a3a'},{OL:'#4a3a2a',k:2,len:9,legs:[],legW:0,h:6,lg:5.4,quiver:true,bow:true}),
+  bonewarden:m3bBug('skel',{bone:'#f4eee0',eye:'#ff5a3a',glow:'rgba(255,80,40,.75)',cap:'#8a6a48',capD:'#6a5034',shield:'#6a3a70',shieldT:'#e0c890'},{OL:'#4a3a2a',k:2.05,len:9,legs:[],legW:0,h:6.2,lg:5.5,weapon:{pole:'#5a4028',blade:'#a0a4ac',len:10,tassel:'#b83a2a'}}),
+  moltenknight:m3bBug('skel',{armor:'#c06a3a',armorD:'#8a4424',pad:'#d07a44',helm:'#b86036',lava:'#ffc050',glow:'rgba(255,140,40,.75)',eye:'#ffe070',cape:'#4a2a20'},{OL:'#3a1a0e',k:1.9,len:10,legs:[],legW:0,h:6.6,lg:5.2,armor:'#c06a3a',flame:true,weapon:{blade:'#ff9a3a',guard:'#3a1a0e',len:10,w:1,fire:true}}),
   stonesentry:m3bBug('knight',{armor:'#b8b4a8',dark:'#8a867a',helm:'#c4c0b4',pad:'#aaa69a',belt:'#9a968a',eye:'#aaf8e8',glow:'rgba(120,240,220,.6)',shield:'#b0ac9e',boss:'#8a867a',moss:'#6a9a3a'},{k:2.1,len:10,legs:[],legW:0,statue:true,r:3.1,h:6.4,lg:6,weapon:{pole:'#9a968a',blade:'#8a867a',len:9}}),
   barrowknight:m3bBug('knight',{armor:'#2e2e38',dark:'#1a1a22',helm:'#383842',pad:'#3a3a46',belt:'#4a2a5e',eye:'#cfe4ff',glow:'rgba(110,170,255,.9)',cape:'#4a2a5e'},{k:2.15,len:11,legs:[],legW:0,r:2.9,h:6.4,lg:6,hunch:1,torn:true,ribs:true,ghost:true,weapon:{drag:true,blade:'#9aa0ac',guard:'#4a4a56',len:13,w:1.1}}),
   drownedknight:m3bBug('knight',{armor:'#4e8a78',dark:'#2e5a4c',helm:'#5a9a86',pad:'#5e9684',belt:'#3a2a1e',eye:'#e0fff0',glow:'rgba(160,255,210,.5)',weed:'#3a7a3a',weed2:'#5a9a3a',barn:'#d8d4c4',coral:'#f08aa0',crab:'#d0482a'},{k:2.1,len:11,legs:[],legW:0,r:3.2,h:6.6,lg:5.4,round:true,sea:true,weapon:{pole:'#6a4a2a',blade:'#8a6a3a',prongs:true,len:9}}),

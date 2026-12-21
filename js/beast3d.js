@@ -372,6 +372,55 @@ function drawBug3d(p,B,O){const G=r3Frame(p,B,O),{c,pt,add,mv,raise,slam,ph}=G,L
       const ls=[bx+hun*.7,-(Rr*rnd+.3),z0+Hh*.85+1];for(const [dx,dy,dz2] of [[0,0,2.4],[.6,-.6,1.8],[-.5,.4,2]]){const t=A(ls,[dx,dy,dz2]);G.tube(ls,t,.45,.25,L.coral,{dz:.4,lw:.45});G.tube(t,A(t,[.4,dy*.6,.9]),.25,.12,L.coral,{dz:.45,lw:.4});}
       const rs=[bx+hun*.7,Rr*rnd+.3,z0+Hh*.85+1.4];r3Ell(G,rs,1.2,1,.6,L.crab,{N:10,dz:.5});for(const s of [-1,1]){G.ball(A(rs,[1.1,s*.9,.2+Math.sin(now*5+s)*.15]),.5,L.crab,{dz:.6,lw:.4});G.on(A(rs,[.6,s*.35,.7]),[1,0,0],o=>{c.fillStyle='#120a08';c.beginPath();c.arc(o.x,o.y,.3*G.Z,0,7);c.fill();},.7);}
       G.on([ch[0],0,1],[0,0,1],o=>{for(let k=0;k<3;k++){const a=(now*.9+k*.33)%1;c.fillStyle=`rgba(140,210,255,${.8*(1-a)})`;c.beginPath();c.ellipse(o.x+(k-1)*3*G.Z,o.y-(6-a*6)*G.Z,.35*G.Z,.55*G.Z,0,0,7);c.fill();}},.1);}}
+  else if(K==='skel'){const Hh=B.h||6,lg=B.lg||6.5,sc=ph*1.7,mv2=mv?1:0,bob=mv?Math.abs(Math.sin(sc))*.45:Math.sin(now*1.6)*.12,lunge=slam*1.6-R*.4,hun=B.hunch||0; // (v2.3.608) a skeleton: thin bones, a rib cage you can see through, a skull with a jaw and glowing eyes
+    const A=(a,b)=>g3Add(a,b),M=(a,s)=>g3Mul(a,s),bx=lunge,z0=lg+bob,BN=L.bone||'#e8e0cc',BD=L.boneD||g3Tone(BN,-.25),bw=B.bw||.7,arm=B.armor;
+    // a hooded cloak or cape hanging behind (torn at the hem)
+    if(L.cape){const sw=Math.sin(now*2)*.4+(mv?.9:0),T0=[bx-1.1,-1.9,z0+Hh*.98],T1=[bx-1.1,1.9,z0+Hh*.98],bot=[];for(let k=0;k<=6;k++){const t=k/6;bot.push([bx-2.2-sw*1.6,2.4-t*4.8,1.4+(k%2?2.2:0)+Math.sin(now*3+k)*.3]);}r3Poly(G,[T0,T1,...bot],L.cape,{dz:-1.8,lw:.7});}
+    // a quiver of arrows on the back
+    if(B.quiver){const q0=[bx-1.6,-.6,z0+Hh*.25],q1=[bx-2.4,.4,z0+Hh*1.15];G.tube(q0,q1,.9,1,L.quiver||'#6a4428',{dz:-1.2,lw:.6});for(const k of [-.35,0,.35]){const f=A(q1,[-.2,k,.3]);G.tube(f,A(f,[-.3,k*.6,1.6]),.12,.12,'#d8cfb8',{dz:-1.1,lw:.35});G.ball(A(f,[-.35,k*.7,1.8]),.42,L.fletch||'#b83a2a',{dz:-1,lw:.3});}}
+    // legs: thin bones, knee knobs, small feet
+    for(const b of [-1,1]){const f=sc+(b>0?0:Math.PI),fx=mv?Math.sin(f)*2.5:0,lf=mv?Math.max(0,Math.cos(f))*1.2:0,hip=[bx,b*(arm?1.15:.85),z0+.2],ft=[bx+fx,b*(arm?1.3:1),.55+lf],kn=[(hip[0]+ft[0])/2+.8,b*(arm?1.3:1),(hip[2]+ft[2])/2+lf*.3],dz=G.vis([0,b,0])>0?-.3:-2.5;
+      if(arm){r3Leg(G,hip,ft,kn,1.55,arm,{dz,lw:.6});G.ball(kn,.75,L.armorD||arm,{dz:dz+.1,lw:.5});}else{G.tube(hip,kn,bw,bw*.9,BN,{dz,lw:.55});G.tube(kn,ft,bw*.9,bw*.8,BN,{dz,lw:.55});G.ball(kn,bw*1.35,BN,{dz:dz+.1,lw:.5});}
+      r3Ell(G,A(ft,[.55,0,-.1]),1.1,.6,.45,arm?(L.armorD||arm):BN,{N:8,dz:dz+.05});}
+    // pelvis and spine
+    const pel=[bx+hun*.2,0,z0+.5];r3Ell(G,pel,1,1.35,.7,arm?(L.armorD||arm):BN,{N:10,dz:0});
+    const chC=[bx+hun*.6,0,z0+Hh*.62];G.tube(pel,chC,.42,.42,BD,{dz:-.2,lw:.5});
+    // the rib cage: dark inside with bone hoops on the front (armour plates on the molten one)
+    if(arm){r3Ell(G,chC,2,2.5,Hh*.4,arm,{N:12,dz:0,col:(i)=>i===1?(L.armorD||arm):null});
+      if(L.lava)G.on([chC[0]+1.5,0,chC[2]],[1,0,.1],(o,v)=>{c.strokeStyle=L.lava;c.lineWidth=1;B3.glow(c,o,3.2*G.Z,L.glow||'rgba(255,120,30,.6)',.55+.2*Math.sin(now*3));c.beginPath();c.moveTo(o.x-1.1*G.Z*v,o.y-1.8*G.Z);c.lineTo(o.x-.2*G.Z*v,o.y-.4*G.Z);c.lineTo(o.x-.8*G.Z*v,o.y+.6*G.Z);c.lineTo(o.x+.2*G.Z*v,o.y+1.9*G.Z);c.moveTo(o.x-.2*G.Z*v,o.y-.4*G.Z);c.lineTo(o.x+1*G.Z*v,o.y-.9*G.Z);c.stroke();},.4);}
+    else{r3Ell(G,chC,1.3,1.75,Hh*.3,'#1a1410',{N:12,dz:-.1,alpha:.75});
+      G.on([chC[0]+1.25,0,chC[2]],[1,0,.05],(o,v)=>{const zz=G.Z,vv=Math.max(.35,Math.abs(v));c.strokeStyle=BN;c.lineWidth=1.05*zz*.55;for(let k=0;k<4;k++){const yy=o.y-1.35*zz+k*.85*zz;c.beginPath();c.ellipse(o.x,yy,1.55*zz*vv,.42*zz,0,.15,3);c.stroke();}c.lineWidth=.9;c.beginPath();c.moveTo(o.x,o.y-1.7*zz);c.lineTo(o.x,o.y+1.5*zz);c.stroke();},.3);
+      for(const b of [-1,1])G.on([chC[0],b*1.7,chC[2]],[0,b,0],(o,v)=>{c.strokeStyle=BN;c.lineWidth=.9;for(let k=0;k<4;k++){const yy=o.y-1.3*G.Z+k*.85*G.Z;c.beginPath();c.moveTo(o.x-1.2*G.Z*v,yy);c.quadraticCurveTo(o.x,yy+.3*G.Z,o.x+1.2*G.Z*v,yy+.15*G.Z);c.stroke();}},.2);}
+    // the skull: a round cranium, deep eye sockets with a glow, a jaw that chatters
+    const hc=[bx+hun*1.2+R*.3,0,z0+Hh+1.4-hun*.4],jaw=(mv?Math.abs(Math.sin(now*8))*.25:0)+slam*.5+R*.3;
+    if(arm&&L.helm){r3Ell(G,hc,1.65,1.5,1.85,L.helm,{N:10,dz:.3});}else{r3Ell(G,hc,1.55,1.35,1.55,BN,{N:10,dz:.3});r3Ell(G,A(hc,[.75,0,-1.2-jaw]),.95,.95,.45,BD,{N:8,dz:.35});}
+    if(L.hood){const H=[];for(let k=0;k<=8;k++){const a=-1.5+k/8*3;H.push([hc[0]-1.6+Math.cos(a)*.6,Math.sin(a)*1.95,hc[2]+Math.cos(a)*1.4+.5]);}r3Poly(G,[...H,[hc[0]-2.2,0,hc[2]-1.8]],L.hood,{dz:-.8,lw:.6});}
+    if(L.cap)r3Ell(G,A(hc,[-.1,0,.65]),1.65,1.5,.9,L.cap,{N:10,dz:.4,col:(i)=>i===0?L.capD||L.cap:null});
+    G.on(A(hc,[1.5,0,.1]),[1,0,.05],(o,v)=>{const zz=G.Z;if(arm&&L.helm){c.fillStyle='#0c0806';c.fillRect(o.x-1.3*zz*v,o.y-.4*zz,2.6*zz*v,.8*zz);}
+      for(const s2 of [-1,1]){const e={x:o.x+s2*.62*zz*v,y:o.y};if(!(arm&&L.helm)){c.fillStyle='#120c08';c.beginPath();c.ellipse(e.x,e.y,.5*zz*Math.max(.45,v),.55*zz,0,0,7);c.fill();}
+        if(L.glow)B3.glow(c,e,1.7*zz,L.glow,.65+.25*Math.sin(now*3+s2));c.fillStyle=L.eye||'#ff5a3a';c.beginPath();c.arc(e.x,e.y,.24*zz,0,7);c.fill();}
+      if(!(arm&&L.helm)){c.fillStyle='#120c08';c.beginPath();c.moveTo(o.x,o.y+.55*zz);c.lineTo(o.x-.25*zz*v,o.y+1*zz);c.lineTo(o.x+.25*zz*v,o.y+1*zz);c.closePath();c.fill();
+        c.strokeStyle='#3a3020';c.lineWidth=.6;c.beginPath();for(let k=-2;k<=2;k++){c.moveTo(o.x+k*.3*zz*v,o.y+1.25*zz);c.lineTo(o.x+k*.3*zz*v,o.y+1.6*zz+jaw*zz);}c.stroke();}},.6);
+    // flames on the molten one's head
+    if(B.flame)G.on(A(hc,[0,0,1.6]),[0,0,1],o=>{const zz=G.Z;for(let k=0;k<5;k++){const f=now*7+k*1.7,h=(2.6+Math.sin(f)*.8+(k===2?1.4:0))*zz,w=.75*zz,x=o.x+(k-2)*.7*zz,g=c.createLinearGradient(x,o.y,x,o.y-h);g.addColorStop(0,'rgba(255,200,60,.95)');g.addColorStop(.5,'rgba(255,110,20,.85)');g.addColorStop(1,'rgba(200,40,10,0)');c.fillStyle=g;c.beginPath();c.moveTo(x-w,o.y);c.quadraticCurveTo(x,o.y-h*.5,x+Math.sin(f)*.4*zz,o.y-h);c.quadraticCurveTo(x+w*.4,o.y-h*.5,x+w,o.y);c.closePath();c.fill();}},.5);
+    // arms: thin bones (armoured on the molten one), shoulder knobs or pads
+    const hands=[];for(const b of [-1,1]){const draw=B.bow&&b<0?1:0,sw=mv&&!B.bow?Math.sin(sc+(b>0?Math.PI:0))*1.5:Math.sin(now*1.2+b)*.2,up=R*3+slam*2,sh=[bx+hun*.6,b*(arm?2.5:1.85),z0+Hh*.88];
+      let el,hd;if(B.bow){const aim=R*.6+slam*.4;if(b<0){el=A(sh,[1.6,-.5,-.6+aim]);hd=A(el,[1.9,.6,.1+aim*.5]);}else{const pull=(R>.1||slam>.1)?1:0;el=A(sh,[.4+(1-pull)*.9,.6,-.9]);hd=A(el,[.9+(1-pull)*1.4,-.8,.4]);}}
+      else{el=A(sh,[sw*.4,b*.4,-2.4+up*.4]);hd=A(el,[sw*.6+1.2+slam*2,-b*.2,-2+up]);}
+      const dz=G.vis([0,b,0])>0?.4:-2.2,cA=arm||BN,tw=arm?1.05:bw*.85;
+      r3Ell(G,sh,arm?1.5:.7,arm?1.5:.7,arm?1.2:.6,arm?(L.pad||arm):BN,{N:10,dz:dz+.05});G.tube(sh,el,tw,tw*.9,cA,{dz,lw:.55});G.tube(el,hd,tw*.9,tw*.8,cA,{dz,lw:.55});G.ball(hd,arm?.75:.55,arm?(L.armorD||arm):BN,{dz:dz+.1,lw:.5});hands[b>0?1:0]=[hd,dz];}
+    // the bow (left hand), with an arrow drawn when it aims
+    if(B.bow){const [hd,dz]=hands[0],up=[0,0,1],fw=g3Nrm([1,.05,.12]),P=[];for(let i=0;i<=8;i++){const t=i/8-.5,bend=Math.cos(t*Math.PI)*1.3;P.push(A(A(hd,M(up,t*7.2)),M(fw,bend)));}
+      r3Chain(G,P,.42,.32,L.bow||'#6a4428',{dz:dz+.35});const pull=(R>.1||slam>.1)?1:0,nk=A(hd,M(fw,-1.6-pull*1.6));
+      G.tube(P[0],nk,.06,.06,'#e8e0cc',{dz:dz+.3,lw:.25});G.tube(nk,P[8],.06,.06,'#e8e0cc',{dz:dz+.3,lw:.25});
+      if(pull){const tip=A(hd,M(fw,2));G.tube(nk,tip,.14,.14,'#c8b088',{dz:dz+.45,lw:.3});G.tube(tip,A(tip,M(fw,.9)),.35,.05,'#9aa0ac',{dz:dz+.5,lw:.3});}}
+    // a weapon in the right hand
+    if(B.weapon){const W=B.weapon,len=W.len||9,[hd,dz]=hands[1],wz=dz+.3;let dir;if(W.pole)dir=g3Nrm([.22+slam*1.5,.06,1-slam*1.25+R*.2]);else dir=g3Nrm([.6+slam*.9,.06,.85-slam*1.4+R*.3]);
+      if(W.pole){const base=A(hd,M(dir,-3.5)),tip=A(hd,M(dir,len));G.tube(base,tip,.32,.3,W.pole,{dz:wz,lw:.5});G.tube(tip,A(tip,M(dir,2.6)),.7,.05,W.blade,{dz:wz+.1,lw:.5});if(W.tassel)G.ball(A(tip,M(dir,-.3)),.5,W.tassel,{dz:wz+.1,lw:.3});}
+      else{const g0=A(hd,M(dir,.7)),side=g3Nrm(g3Cross(dir,[0,0,1]));G.ball(A(hd,M(dir,-.9)),.45,'#2a1a10',{dz:wz,lw:.4});G.tube(A(g0,M(side,-1.3)),A(g0,M(side,1.3)),.42,.42,W.guard||'#3a2418',{dz:wz+.05,lw:.5});const tip=A(hd,M(dir,len));G.tube(g0,tip,W.w||.8,.12,W.blade,{dz:wz+.1,lw:.55});
+        if(W.fire)G.on(A(g0,M(dir,len*.55)),[0,0,1],o=>{B3.glow(c,o,(4+Math.sin(now*6)*.6)*G.Z,'rgba(255,130,30,.75)',.7);for(let k=0;k<3;k++){const a=(now*1.1+k*.33)%1;c.fillStyle=`rgba(255,${170+k*30},60,${1-a})`;c.beginPath();c.arc(o.x+Math.sin(k*2+now*3)*1.4*G.Z,o.y-a*7*G.Z,.45*G.Z,0,7);c.fill();}},.9);}}
+    // a tall shield on the left arm
+    if(L.shield&&!B.bow){const [hd,dz]=hands[0],sc0=A(hd,[.6,-.6,1.1]);r3Ell(G,sc0,2.2,.4,3.3,L.shield,{N:12,dz:dz+.2});G.on(A(sc0,[0,-.45,0]),[0,-1,0],(o,v)=>{c.strokeStyle=L.shieldT||'#c8b088';c.lineWidth=1.1;c.beginPath();c.moveTo(o.x,o.y-2.6*G.Z);c.lineTo(o.x,o.y+2.6*G.Z);c.moveTo(o.x-1.5*G.Z*Math.abs(v),o.y-.6*G.Z);c.lineTo(o.x+1.5*G.Z*Math.abs(v),o.y-.6*G.Z);c.stroke();},dz+.3);}}
   else if(K==='crystal'){const fz=(B.fly||7)+Math.sin(now*2+B.len)*1.1-slam*2,spin=now*.6,Rr=B.r||3.2,Hh=B.h||10,lunge=slam*2-R*.4; // (v2.3.606) a floating crystal: a six-sided gem turning slowly, a little face, sparkles and small shards circling
     const sc=[lunge,0,fz+Hh*.5];B3.glow&&G.on(sc,[0,0,1],o=>{B3.glow(c,o,Rr*3.2*G.Z,L.glow,.45);},-3);
     G.lathe([{h:fz,r:.05,ox:lunge},{h:fz+Hh*.42,r:Rr,ox:lunge},{h:fz+Hh*.58,r:Rr,ox:lunge},{h:fz+Hh,r:.05,ox:lunge}],{N:6,base:L.body,col:(i,j)=>(j+Math.floor(spin*2))%2?L.alt:null,dz:0});
