@@ -77,6 +77,8 @@ Read this first if you are a new Claude session picking up this project. It cove
 
 | Skeletons on a new `skel` kind (drawBug3d): bonearcher (hooded cloak, longbow, quiver; draws an arrow to attack), bonewarden (leather cap, tall violet shield, spear with a red tassel), The owner asked to continue the 3D work on 2026-12-21. moltenknight was tried on it too (lava armour, burning head, flaming sword) and kept 2D: thinner and egg-headed next to its 2D art; its entry is left commented out in mob3d.js | 608 |
 
+| 3D outlines thinner: while a 3D monster is drawn, dark outline strokes are drawn at `window.M3_OLW` (0.45) of their width; coloured detail lines keep theirs (end of js/mob3d.js) | 609 |
+
 **Tried and dropped (they stay 2D)**
 - **Knights:** the boxy `drawGiant3d` body looked like robots, so v2.3.605 gave them a new `knight` kind instead (see the table above).
 - **ivycreeper, vineviper:** didn't fit the blob and worm bodies; they need a proper snake/vine body.
@@ -112,9 +114,9 @@ At v2.3.603 this gave 56 passed, 0 failed. For the ranks window also run `ranks`
 ## How to ship (only after the owner says OK)
 
 ```
-git fetch origin main && (git merge-base --is-ancestor origin/main HEAD || git merge --no-edit origin/main) && git push origin HEAD:main
+git fetch origin main ccr-1d037283-iaccc1 && (git merge-base --is-ancestor origin/main HEAD || git merge --no-edit origin/main) && git merge-base --is-ancestor origin/ccr-1d037283-iaccc1 HEAD && git push origin HEAD:main HEAD:ccr-1d037283-iaccc1
 ```
-Then wait about 75 s and run `node tools/mob3d/liveversion.js` to check that the new VERSION is live.
+**The live site (Vercel production) deploys from `ccr-1d037283-iaccc1`, not main** (main only makes a preview), so push both. Then wait about 75 s and run `node tools/mob3d/liveversion.js` to check that the new VERSION is live.
 
 ## Hourly world-bot job (server)
 

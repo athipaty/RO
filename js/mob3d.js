@@ -521,3 +521,17 @@ if(typeof drawGround==='function'){const _dgM3=drawGround;drawGround=function(){
 addEventListener('load',()=>{try{if(typeof MOB_LOOKS==='undefined')return;
   for(const id in MOB3D){if(typeof BOSS3D!=='undefined'&&BOSS3D[id])continue;const old=MOB_LOOKS[id];
     const fn=function(m,o){if(window.MOB3D_OFF||!m||!m.d||m._icon||!drawMob3d(m,o))return old&&old.apply(this,arguments);};fn._mr=1;fn._m3d=1;MOB_LOOKS[id]=fn;}}catch(e){}});
+
+/* (v2.3.609, user request: "the new 3D have a thick outline, can we make it smaller or remove it")
+   Every 3D part (each bone, ball, facet) is drawn with its own dark border, and together they read as a thick black line.
+   While a monster's 3D body is drawn, dark outline strokes are thinned to M3_OLW of their width (0 = no outline at all);
+   coloured detail lines (ribs, cracks, veins) keep their width. window.M3_OLW can be changed to try other widths. */
+window.M3_OLW=window.M3_OLW??.45;
+const M3_DARK=new Map();
+function m3IsDark(s){let d=M3_DARK.get(s);if(d!==undefined)return d;let r=255,g=255,b=255,a=1;
+  if(typeof s==='string'){if(s[0]==='#'&&s.length>=7){r=parseInt(s.slice(1,3),16);g=parseInt(s.slice(3,5),16);b=parseInt(s.slice(5,7),16);}
+    else{const m=s.match(/rgba?\(([^)]+)\)/);if(m){const v=m[1].split(',').map(Number);[r,g,b]=v;if(v.length>3)a=v[3];}}}
+  d=a>.35&&(.3*r+.59*g+.11*b)<70;if(M3_DARK.size>400)M3_DARK.clear();M3_DARK.set(s,d);return d;}
+{const _dm3=drawMob3d;drawMob3d=function(m,o){const f=window.M3_OLW;if(f>=1||typeof ctx==='undefined')return _dm3.apply(this,arguments);
+  const c=ctx,st=c.stroke;c.stroke=function(){if(m3IsDark(this.strokeStyle)){if(f<=0)return;const w=this.lineWidth;this.lineWidth=w*f;st.apply(this,arguments);this.lineWidth=w;return;}return st.apply(this,arguments);};
+  try{return _dm3.apply(this,arguments);}finally{delete c.stroke;}};}
