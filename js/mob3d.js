@@ -367,6 +367,14 @@ Object.assign(MOB3D,{
   shardling:m3bBug('golem',{body:'#5a4a78',limb:'#4a3c66',eye:'#e0d0ff',glow:'rgba(200,170,255,.7)',crys:'#9a6ae0',crys2:'#c89aff'},{k:1.7,len:9,legs:[],legW:0,r:3.6,h:6,lg:2.2,hr:2.4,aw:1.2,crys:5}),
   meteorgolem:m3bBug('golem',{body:'#3e3448',limb:'#30283a',eye:'#ffa040',glow:'rgba(255,150,60,.8)',crack:'#ff8a3a',crys:'#8a5ad0',crys2:'#b88aff'},{k:1.8,len:12,legs:[],legW:0,r:5.6,h:10,crys:5,spots:true,smoke:'110,100,110'}),
   barnaclebrute:m3bBug('golem',{body:'#5a6e78',limb:'#4a5e68',eye:'#8af0ff',glow:'rgba(130,240,255,.6)',barn:'#d8d4c4',moss:'#4a7a5a'},{k:1.75,len:12,legs:[],legW:0,r:5.8,h:8.8,aw:2}),
+  // (v2.3.603) the furry ones walk on the Frost Matron's shaggy body, but small and plain (no ice, no crown, no glowing eyes) and each its own:
+  //   Ridge Bruin a brown bear, Howler Ape a rust-red ape, Frost Yeti a white yeti with dark hands, Peak Giant a grey hill giant with a club
+  ridgebruin:{shag:true,k:.78,OL:'#1a1008',L:{body:'#6e4628',dark:'#4a2e18',light:'#8a5e38',chest:'rgba(180,130,80,.45)',face:'#6e4628',faceDk:'#4a2e18',faceLt:'#8a5e38',muzzle:'#c09a6a',muzzleDk:'#8a6a44',paw:'#3a2412',claw:'#e8dcc0',eye:'#120a04',eyeGlow:'rgba(0,0,0,0)'}},
+  howlerape:{shag:true,k:.66,OL:'#1a0c06',L:{body:'#8e4e24',dark:'#5e3216',light:'#b06a34',chest:'rgba(60,30,14,.35)',face:'#3e2416',faceDk:'#2a160c',faceLt:'#5a3420',muzzle:'#4a2c1a',muzzleDk:'#2e1a0e',paw:'#2e1a0e',claw:'#d8c8a8',eye:'#f0c040',eyeGlow:'rgba(255,200,60,.35)'}},
+  frostyeti:{shag:true,k:.8,OL:'#24384a',L:{body:'#eef4fa',dark:'#b0c2d4',light:'#ffffff',chest:'rgba(255,255,255,.5)',face:'#7a8ea4',faceDk:'#4e6278',faceLt:'#a4b6c8',muzzle:'#c8d6e2',muzzleDk:'#8a9cb0',paw:'#4e6278',claw:'#f0f0e8',eye:'#1a2a3a',eyeGlow:'rgba(80,190,255,.4)'}},
+  peakgiant:{shag:true,k:.9,OL:'#1a1e24',L:{body:'#8a96a4',dark:'#5e6876',light:'#aab4c0',chest:'rgba(168,134,90,.75)',face:'#7a8694',faceDk:'#545e6a',faceLt:'#a0aab6',muzzle:'#9aa4b0',muzzleDk:'#6a7480',paw:'#4a525c',claw:'#d8d4c8',eye:'#1a1e24',eyeGlow:'rgba(0,0,0,0)'},
+    deco:({add,pt,c,hands,OL,headD,H})=>{const h=hands[1];if(!h)return;add(pt(...h).d+.6,()=>{const a=pt(h[0]+1,h[1],h[2]-2),b=pt(h[0]+6,h[1],h[2]+22);c.strokeStyle=OL;c.lineWidth=5.4;c.beginPath();c.moveTo(a.x,a.y);c.lineTo(b.x,b.y);c.stroke();c.strokeStyle='#7a5430';c.lineWidth=3.6;c.stroke();
+      c.fillStyle='#4a4e56';c.strokeStyle=OL;c.lineWidth=1.2;c.beginPath();c.ellipse(b.x,b.y,6,5,.3,0,7);c.fill();c.stroke();c.fillStyle='rgba(255,255,255,.25)';c.beginPath();c.ellipse(b.x-2,b.y-2,2.2,1.6,0,0,7);c.fill();});}},
   // (v2.3.600) the leaf sprites: walking vegetables on little stick legs with twig arms, a cartoon face and their own top
   turnipsprite:m3bBug('sprite',{body:'#f2eef4',top:'#9a5ab8',leaf:'#5ab040',leaf2:'#3e9030',stick:'#c8b8a0'},{k:1.7,len:9,legs:[],legW:0,form:'turnip',top:'leaves',r:4.6,h:8,lg:3,blush:true}),
   briarling:m3bBug('sprite',{body:'#2a4a1c',leaf:'#3e7a26',leaf2:'#2a5a1a',flower:'#f4a8c0',berry:'#2a1a3a',stick:'#4a3420'},{k:1.6,len:9,legs:[],legW:0,top:'bush',r:4.8,h:8.6,lg:2.6,fr:.8}),
@@ -404,7 +412,7 @@ const M3P={prints:[]};
 const m3dSoft=()=>{const th=(typeof Z!=='undefined'&&Z&&Z.D&&(Z.D.theme||''))+' '+(typeof zoneId!=='undefined'?zoneId:'');
   return /snow|frost|glacier|tundra|ice|rime/.test(th)?'snow':/desert|sand|dune|scorch/.test(th)?'sand':/bog|marsh|swamp|mire|fen|mud/.test(th)?'mud':/ash|cinder|magma|volcan|ember/.test(th)?'ash':null;};
 const M3P_COL={snow:'rgba(120,140,170,',sand:'rgba(120,90,50,',mud:'rgba(50,40,25,',ash:'rgba(30,24,20,'};
-function drawMob3d(m,o){const B=MOB3D[m.d.id];if(!B||window.MOB3D_OFF||typeof drawMount3d!=='function'||!(B.bug||M3_RIG[B.rig]))return false;
+function drawMob3d(m,o){const B=MOB3D[m.d.id];if(!B||window.MOB3D_OFF||typeof drawMount3d!=='function'||!(B.bug||B.shag||M3_RIG[B.rig]))return false;
   // its own key (monsters, pets): legs and heading are kept per animal
   if(!m._m3)m._m3='mob3d:'+(++B3.n);m._m3at=now; // (v2.3.592) drawn in 3D just now (js/flatmarks.js leaves it be)
 const x=o.x,y=o.y,k=B.k*Math.max(.8,(m.d.size||14)/14),calm=!!window.M3D_CALM;
@@ -436,6 +444,8 @@ const x=o.x,y=o.y,k=B.k*Math.max(.8,(m.d.size||14)/14),calm=!!window.M3D_CALM;
   if(m.dying)p.moving=false;
   const fl=o.flash;let L=B.L;if(fl){L={};for(const q in B.L)L[q]='#ffffff';}
   ctx.save();ctx.translate(x,y);if(lean)ctx.rotate(lean);ctx.scale(k,k);ctx.translate(-x,-y);
+  // (v2.3.603) a shaggy two-legged one: the Frost Matron's body (js/yeti3d.js), smaller, plainer and in its own colours
+  if(B.shag&&typeof drawYeti3d==='function'){const was=B3.cur;B3.cur=m;let Bx=B;if(fl)Bx=Object.assign({},B,{L:L});try{drawYeti3d(p,Bx,{key:m._m3});}finally{B3.cur=was;ctx.restore();}return true;}
   // a bug: the boss bugs' bodies (js/beast3d.js), plain
   if(B.bug&&typeof drawBug3d==='function'){const was=B3.cur;B3.cur=m;let Bx=B;if(fl){Bx=Object.assign({},B,{L:L});}let yaw=0;if(B.side){const want=p.moving&&!(m.aggroed&&!p.moving)?Math.PI/2:m.aggroed?0:(m._m3yaw||0),t1=performance.now(),dt=Math.min(.1,Math.max(0,(t1-(m._m3yt||t1))/1000));m._m3yt=t1;
     yaw=m._m3yaw=(m._m3yaw||0)+(want-(m._m3yaw||0))*Math.min(1,dt*7);} // (v2.3.591) a crab scuttles sideways, and turns its claws to you to fight
