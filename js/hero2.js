@@ -228,6 +228,7 @@ function drawHuman2(x,y,body,hair,face,walk,opt={}){
       if(FORT){ctx.fillStyle=STEEL;ctx.strokeStyle=OL;ctx.lineWidth=1.1;ctx.beginPath();ctx.roundRect(fx-3.4,fy-10,6.8,7,1.6);fs();ctx.strokeStyle=GOLD;ctx.lineWidth=.9;ctx.beginPath();ctx.moveTo(fx-3,fy-9.2);ctx.lineTo(fx+3,fy-9.2);ctx.stroke();}
       if(KN){ctx.fillStyle=STEEL;ctx.strokeStyle=OL;ctx.lineWidth=1.1;const kx=(x+k*3.6+fx)/2,ky=(hip-2+fy-2.5)/2;ctx.beginPath();ctx.roundRect(fx-2.6,fy-8.5,5.2,5,1.4);fs();
         ctx.beginPath();ctx.ellipse(kx,ky,2.7,2.2,0,0,7);fs();ctx.fillStyle=GOLD;ctx.beginPath();ctx.arc(kx,ky,.8,0,7);ctx.fill();}}}
+  else if(opt.sitPose&&typeof drawSitFront==='function'&&!window.SIT_OLD){} // (v2.3.641) the legs come in front of the body, below
   else if(opt.sitPose&&typeof drawSitLegs==='function')drawSitLegs(x,y,f,opt.sitPose,robe?top:(WV&&WV.pant)||(AK&&AK.pant)||D.pant,(SHO?SHO.col:WV?WV.boot:AK&&AK.boot?AK.boot:D.boot));
   else if(opt.ride){ // v1.39.0 astride a mount (v2.3.513: a leg down each side)
     ctx.lineWidth=1.5;ctx.strokeStyle=OL;const pant=robe?top:(WV&&WV.pant)||(AK&&AK.pant)||D.pant,boot=(SHO?SHO.col:WV?WV.boot:AK&&AK.boot?AK.boot:D.boot);
@@ -457,6 +458,7 @@ function drawHuman2(x,y,body,hair,face,walk,opt={}){
      drawn over the design */
   if(opt.armor&&!AK&&!WV)drawArmor(x,by-1,f,bk,opt.armor,OL);
   ctx.restore();
+  if(opt.sit&&opt.sitPose&&!opt.ride&&!bk&&typeof drawSitFront==='function'&&!window.SIT_OLD)drawSitFront(x,y,f,opt.sitPose,robe?top:(WV&&WV.pant)||(AK&&AK.pant)||D.pant,(SHO?SHO.col:WV?WV.boot:AK&&AK.boot?AK.boot:D.boot));
   arm(-backArm);
   if(SW&&WV.master){for(const k of [-1,1]){ctx.save();ctx.translate(x+k*9.4*bw,by-11);ctx.rotate(k*.35);ctx.fillStyle=WV.leather;ctx.strokeStyle=OL;ctx.lineWidth=1.1;ctx.beginPath();ctx.ellipse(0,0,4.6,3,0,Math.PI,0);ctx.lineTo(4.6,.8);ctx.quadraticCurveTo(0,2.2,-4.6,.8);ctx.closePath();fs();
     glow(()=>{ctx.strokeStyle=WV.metal;ctx.lineWidth=1;ctx.beginPath();ctx.ellipse(0,0,4.6,3,0,Math.PI,0);ctx.stroke();});ctx.restore();}}
