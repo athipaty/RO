@@ -154,6 +154,13 @@ Object.assign(MOB3D,{
         c.fillStyle='#c8202a';for(const a of [-10,-2,6]){const o=pt(a,Math.sin(a*.7)*2.2+1,topAt(a)+.4);c.beginPath();c.arc(o.x,o.y,1.1,0,7);c.fill();}});})},
   slaghound:{rig:'greylupe',headMod:m3dSharp,slim:M3D_SLIM,k:.6,L:{body:'#4a3c36',dark:'#2a201c',light:'#6a5a52',belly:'#5a4a42',mane:'#2a201c',eye:'#ff9030'},
     deco:m3dDog({saddle:'#2a201c',fleck:'#2a201c',tail:['#3e322c','#ff8a2a']},A=>{m3dBars(A,'#ffa040',5,'rgba(255,120,30,.5)');m3dRise(A,'rgba(80,70,66,',3,2.2);})},
+  // (v2.3.625) the Void Stalker: a lean starry-violet wolf from the void, a crest of dark spikes, twinkling stars on its coat, glowing violet eyes, a long tail fading into void mist
+  voidstalker:{rig:'greylupe',headMod:m3dSharp,slim:M3D_SLIM,k:.64,L:{body:'#2a2050',dark:'#140f30',light:'#4a3c80',belly:'#3a2e66',mane:'#1a1438',eye:'#d0a8ff'},
+    deco:m3dDog({saddle:'#4a3a90',belly:'#3a2e66',fleck:'#140f30',tail:['#1a1438','#a070ff']},A=>{const {add,pt,c,topAt,OL}=A;
+      for(let i=0;i<8;i++){const a=-13+i*3.6,o=pt(a,0,topAt(a)-.3),t=pt(a-1.8,0,topAt(a)+4.6+Math.sin(i/7*Math.PI)*3.4);add(o.d+.04,()=>{c.fillStyle='#120c2a';c.strokeStyle=OL;c.lineWidth=.8;c.beginPath();c.moveTo(o.x-1.9,o.y);c.lineTo(t.x,t.y);c.lineTo(o.x+1.9,o.y);c.closePath();c.fill();c.stroke();});}
+      const stars=[[-10,4.5,1],[-6,6,3],[-2,5.4,1.5],[3,6,2.5],[7,5,1],[-8,-5,2],[-1,-6,3],[5,-5.5,1.5],[-4,2,5],[1,-2,5.5]];
+      for(const [k,q] of stars.entries()){const o=pt(q[0],q[1],topAt(q[0])-q[2]);add(o.d+.03,()=>{const tw=.5+.5*Math.sin(now*3+k*1.9);c.fillStyle=`rgba(236,224,255,${.45+tw*.55})`;c.beginPath();c.arc(o.x,o.y,.55+tw*.55,0,7);c.fill();});}
+      const g=.55+.45*Math.sin(now*2.2),h=pt(-4,0,topAt(-4));add(h.d-.5,()=>{const r=c.createRadialGradient(h.x,h.y,0,h.x,h.y,22);r.addColorStop(0,`rgba(130,90,230,${.22*g})`);r.addColorStop(1,'rgba(130,90,230,0)');c.fillStyle=r;c.beginPath();c.arc(h.x,h.y,22,0,7);c.fill();});})},
   barrowhound:{rig:'greylupe',headMod:m3dSharp,slim:M3D_SLIM,k:.62,L:{body:'#4a4a5a',dark:'#2a2a36',light:'#6a6a7c',belly:'#7a7a8a',mane:'#2a2a36',eye:'#a8e8ff'},
     deco:m3dDog({saddle:'#2a2a36',belly:'#8a8a9a',fleck:'#22222c',tail:['#3e3e4c','#c8d8e8']},A=>{m3dBristles(A,'#c8d0dc',9,4.5);m3dRise(A,'rgba(190,215,235,',4,2);})},
   valestag:{rig:'aurelstag',k:.6,L:{body:'#c8a878',dark:'#8a6e48',light:'#e4cca4',belly:'#fbf3e4',mane:'#a88a5e',eye:'#2a1a0e',horn:'#8a6e4a'},

@@ -93,6 +93,7 @@ Read this first if you are a new Claude session picking up this project. It cove
 | Easier first-job trial: 15 kills (was 25), 8 drops (was 10; Cleric cores 6), and Corvin's Blessing while on the trial: +50% damage to your trial monster and 40% less damage from it, only for you (js/trialease.js) | 622 |
 | Easier Novice job stories: 4 Turnip Sprites (was 6), 3 Ridge Rams (was 5), and while a Novice has a job story in progress, +50% damage to and 40% less damage from normal monsters in Windwhistle Heights and Willowmere Farms (js/trialease.js). | 623 |
 | 3D Sky Griffin: new `griffin` kind (lion hind half with haunches, white scalloped eagle chest, hooked beak, grey ear tufts, raised feathered wings with dark flight feathers that beat and spread on attack, talons that strike, tufted tail) | 624 |
+| 3D Void Stalker: wolf body in deep violet, a crest of dark spikes, twinkling stars on its coat, a soft void glow, a long tail with a violet tip | 625 |
 
 **Tried and dropped (they stay 2D)**
 - **Knights:** the boxy `drawGiant3d` body looked like robots, so v2.3.605 gave them a new `knight` kind instead (see the table above).
