@@ -18,10 +18,13 @@ const ML={bits:[],puffs:[],breath:[]};
 
 function mlLife(m){const d=m.d,s=d.size||12,t=now,out={sx:1,sy:1,skew:0,dy:0,rot:0};
   if(m._ph===undefined)m._ph=Math.random()*6.28;const ph=m._ph;
+  // (v2.3.574) the 3D bosses (js/boss3d.js) breathe and step with their own legs; this springy step on top made them
+  // look like they bounced along instead of walking
+  const b3=typeof BOSS3D!=='undefined'&&!!BOSS3D[d.id]&&!window.B3_OFF&&!window.ML_B3STEP; // ML_B3STEP=true: the old springy step back
   // 1. breathing (slower for the big ones)
-  const br=1.9*Math.pow(12/Math.max(6,s),.35);out.sy*=1+Math.sin(t*br+ph)*.035;out.sx*=1-Math.sin(t*br+ph)*.02;
+  if(!b3){const br=1.9*Math.pow(12/Math.max(6,s),.35);out.sy*=1+Math.sin(t*br+ph)*.035;out.sx*=1-Math.sin(t*br+ph)*.02;}
   // 2. walking: a springy step and a lean into the way it goes
-  if(m.moving){const w=Math.sin(t*9+ph),land=1-Math.abs(w);out.dy-=Math.abs(w)*s*.08;out.sx*=1+land*.05;out.sy*=1-land*.05;out.skew=-(m.face>0?1:-1)*.09;}
+  if(m.moving&&!b3){const w=Math.sin(t*9+ph),land=1-Math.abs(w);out.dy-=Math.abs(w)*s*.08;out.sx*=1+land*.05;out.sy*=1-land*.05;out.skew=-(m.face>0?1:-1)*.09;}
   // 3. turning round
   // (turning is handled in the drawMob wrapper: a steady facing and a soft cross-fade, no card flip)
   // 4. noticing you
