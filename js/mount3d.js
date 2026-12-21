@@ -54,8 +54,10 @@ function drawMount3d(p,k,O){const L=(O&&O.L)||MOUNT_LOOK[k],R=O&&O.R&&M3_RIG[k]?
     if(O&&!mv&&k!=='hopper'&&!window.B3_TURNOLD&&Math.abs(LV.w)>.45){mv=true;LV.tph=(LV.tph||0)+Math.min(2.5,Math.abs(LV.w))*dt*2.2;}}if(M3.live.size>300)M3.live.clear();M3.live.set(key,LV);
   // (v2.3.572, user report: "this boss walks like jumping") a four-legged boss walks: no gallop, a small rise and fall,
   // hardly any rocking and the feet lifted low (it galloped like a mount, and drawn boss-sized the bounce read as hops)
-  const walk=!!O&&k!=='hopper'&&(typeof B3_WALK==='undefined'||B3_WALK);
-  const gal=mv&&!walk?Math.max(0,Math.min(1,(LV.v-55)/95)):0;
+  const walk=!!O&&!O.run&&k!=='hopper'&&(typeof B3_WALK==='undefined'||B3_WALK);
+  // (v2.3.587) O.run: an ordinary monster on a mount's body (js/mob3d.js) walks while it wanders and breaks into a run
+  // when it chases (O.run is how far it may go into the gallop, 0..1)
+  const gal=mv&&!walk?Math.max(0,Math.min(O&&O.run?O.run:1,(LV.v-55)/95)):0;
   const ph0=mountPhase(key,p,k)/((O&&O.k)||1)+(LV.tph||0),ph=ph0*(M3_PER[k]||66)/(4*(R.stride||16.5)); // so the planted foot moves with the ground
   const cs=Math.cos(th),sn=Math.sin(th),OL=O&&O.OL?O.OL:k==='emberdrake'?'#2a0c08':k==='aurelstag'?'#3a2a1a':'#2a1c14';
   const Z=1.12,pt=(a,b,h)=>{a*=Z;b*=Z;h*=Z;const wx=a*cs-b*sn,wy=a*sn+b*cs;return{x:x+(wx-wy)/Math.SQRT2,y:y+(wx+wy)/(2*Math.SQRT2)-h,d:wx+wy};};
