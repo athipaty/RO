@@ -47,5 +47,6 @@ addEventListener('load',()=>{try{if(typeof MOB_LOOKS==='undefined')return;
   for(const id in FM){const base=MOB_LOOKS[id];if(!base)continue;const B=FM_BOB[id];
     const fn=function(m,o){const G=FM[id]||{},K=(typeof MA_K!=='undefined'&&MA_K[id])||1,F=o.f<0?-1:1,s=o.s,t=o.t,ph=m.ph||0,bob=B?Math.sin(t*B[0]+ph)*s*B[1]:0,mv=!!o.mv,angry=!!m.aggroed;
       const layer=L=>{if(!L)return;ctx.save();try{ctx.translate(o.x,o.y);ctx.scale(F*K,K);ctx.translate(0,bob);L(s,t,ph,mv,angry);}catch(e){}finally{ctx.restore();}};
-      if(!o.flash)layer(G.back);const r=base.apply(this,arguments);if(!o.flash)layer(G.front);return r;};
+      // (v2.3.592) not round a 3D body (js/mob3d.js): those draw their own touches
+      const d3=()=>m._m3at!=null&&now-m._m3at<.25;if(!o.flash&&!d3())layer(G.back);const r=base.apply(this,arguments);if(!o.flash&&!d3())layer(G.front);return r;};
     for(const k in base)fn[k]=base[k];MOB_LOOKS[id]=fn;}}catch(e){}});

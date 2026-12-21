@@ -110,6 +110,25 @@ function drawBug3d(p,B,O){const G=r3Frame(p,B,O),{c,pt,add,mv,raise,slam,ph}=G,L
       const tA=g3Add(cl,[4.6*big,b*op*.8,.9+op*1.2]),tB=g3Add(cl,[4.2*big,-b*.3,-.4-op*.6]);G.tube(g3Add(cl,[2.8*big,0,.5]),tA,1.4*big,.35,L.claw||L.body,{dz:dz+.3,lw:.7});G.tube(g3Add(cl,[2.8*big,0,-.2]),tB,1.1*big,.3,L.tip||L.dark||L.body,{dz:dz+.3,lw:.7});}
     G.on([6.6*W,0,z-.6],[1,0,-.2],o=>{c.strokeStyle='rgba(30,10,10,.7)';c.lineWidth=.8;c.beginPath();c.moveTo(o.x-1*G.Z,o.y);c.quadraticCurveTo(o.x,o.y+.6*G.Z,o.x+1*G.Z,o.y);c.stroke();
       if(B.bubbles&&!mv){const t=(now*.8)%1;c.fillStyle='rgba(235,250,255,.8)';for(let k=0;k<3;k++){const tt=(t+k/3)%1;c.beginPath();c.arc(o.x+(k-1)*1.2*G.Z,o.y-tt*5*G.Z,(.35+tt*.5)*G.Z,0,7);c.fill();}}},.6);}
+  else if(K==='worm'){const n=B.segs||8,sp=B.sp||3.2,r0=B.r||2.6,inch=!!B.inch,sw=mv&&!inch?1:0,S=[]; // (v2.3.592) a long crawler: segments that wave, or a caterpillar's hump rolling down its back
+    for(let i=0;i<n;i++){const f=i/(n-1),taper=B.tail?1-Math.max(0,f-.6)*.9:1-Math.max(0,f-.75)*1.2,r=r0*(i===0?1.05:taper);
+      const wave=Math.sin(ph*1.1-i*.75),hump=inch&&mv?Math.max(0,Math.sin(ph*.9-i*.9))**2*r0*.5:0,rear=i<3?R*(3-i)/3:0,lunge=i<3?slam*(3-i)/3:0;
+      S.push({a:(n-1)*sp*.45-i*sp*(inch&&mv?1-hump/(r0*6):1)+lunge*4,b:wave*sw*1.4*f+Math.sin(now*.8-i*.6)*.3,z:r*.95+hump+rear*7+bob*.5,r});}
+    // little legs under every segment, stepping in a wave from head to tail
+    if(B.legW)for(let i=1;i<n;i++){const q=S[i];for(const b of [-1,1]){const st=mv?Math.sin(ph*3-i*.9+(b>0?0:Math.PI)):0,lf=mv?Math.max(0,Math.cos(ph*3-i*.9+(b>0?0:Math.PI)))*.8:0;
+      const hip=[q.a,q.b+b*q.r*.6,q.z-q.r*.4],foot=[q.a+st*1.2,q.b+b*(q.r+2.4),0],knee=[q.a+st*.6,q.b+b*(q.r+1.6),q.z*.55+lf];
+      G.tube(hip,knee,B.legW,B.legW*.8,L.leg||L.dark,{dz:G.vis([0,b,0])>0?.3:-2,lw:.5,olc:g3Tone(L.leg||L.dark,-.5)});G.tube(knee,foot,B.legW*.8,B.legW*.5,L.leg||L.dark,{dz:G.vis([0,b,0])>0?.35:-2,lw:.5,olc:g3Tone(L.leg||L.dark,-.5)});}}
+    S.forEach((q,i)=>{r3Ell(G,[q.a,q.b,q.z],sp*(inch?.85:.72),q.r,q.r*.9,i===0?(L.head||L.dark):i%2?L.body:(L.alt||L.body),{N:12,dz:.05*(n-i),col:B.stripe?(ii,j)=>ii===3&&(j===3||j===9)?L.trim:null:null});
+      if(B.spikes&&i>0&&i<n-1)for(const b of [-1,1])G.tube([q.a,q.b+b*q.r*.7,q.z+q.r*.3],[q.a-.6,q.b+b*(q.r+1.4),q.z+q.r*.8],.8,.2,L.trim,{dz:.4,lw:.5});});
+    if(inch)for(let i=1;i<n;i++){const q=S[i],tk=mv?Math.max(0,Math.sin(ph*.9-i*.9)):0;for(const b of [-1,1])G.ball([q.a,q.b+b*q.r*.62,Math.max(.6,q.z-q.r*.8+tk*.8)],.75,L.dark,{dz:G.vis([0,b,0])>0?.2:-2,lw:.5});}
+    // the head: eyes, feelers, little jaws
+    const h=S[0];for(const b of [-1,1]){G.on([h.a+sp*.6,h.b+b*h.r*.5,h.z+h.r*.35],[1,b*.5,.3],o=>{c.fillStyle=B.eye||'#120a06';c.beginPath();c.arc(o.x,o.y,.6*G.Z,0,7);c.fill();c.fillStyle='rgba(255,255,255,.8)';c.beginPath();c.arc(o.x-.2*G.Z,o.y-.25*G.Z,.2*G.Z,0,7);c.fill();},.6);
+      const tw=Math.sin(now*2.4+b*1.7)*.6,al=B.feel||3.4,a0=[h.a+sp*.5,h.b+b*h.r*.35,h.z+h.r*.7];
+      r3Chain(G,[a0,[a0[0]+al*.4,a0[1]+b*al*.3,a0[2]+al*.6+tw*.3],[a0[0]+al*.9,a0[1]+b*al*.6,a0[2]+al*.75+tw]],.55,.35,L.leg||L.dark,{dz:.5});
+      if(B.knob)G.ball([a0[0]+al*.9,a0[1]+b*al*.6,a0[2]+al*.75+tw],.6,B.knob,{dz:.6,lw:.4});}
+    G.ball([h.a+sp*.85+slam*.6,h.b,h.z-h.r*.4],.7,L.dark,{dz:.7,lw:.5});
+    const t=S[n-1];if(B.glow)add(pt(t.a,t.b,t.z).d+.5,()=>{const o=pt(t.a,t.b,t.z);B3.glow(c,o,(7+Math.sin(now*2.2)*1.6)*G.Z,B.glow,1);});
+    if(B.smoke)g3Motes(G,[S[n>>1].a,0,4],6,B.smoke,1.5,10,14,.6);}
   if(B.deco)try{B.deco(G,B);}catch(e){} // (v2.3.590) an ordinary bug's own touches
   G.flush();c.restore();return 1;}
 

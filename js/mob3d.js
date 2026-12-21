@@ -288,6 +288,8 @@ Object.assign(MOB3D,{
     for(const [a,b,r,col] of [[-1,-3,2,'#9a948a'],[1,2.6,1.8,'#7a7468'],[-2.6,1.4,1.6,'#a8a296'],[.6,-.4,1.4,'#8e887c']])G.ball([a,b,5+3.2*Math.sqrt(Math.max(0,1-(a/6.7)**2-(b/9.4)**2))+r*.4],r,col,{dz:.3,lw:.7});
     G.on([-1.2,4.2,7.4],[0,.2,1],o=>{G.c.fillStyle='#7ac8e8';G.c.beginPath();G.c.moveTo(o.x,o.y-1.8*G.Z);G.c.lineTo(o.x+.8*G.Z,o.y);G.c.lineTo(o.x,o.y+.6*G.Z);G.c.lineTo(o.x-.8*G.Z,o.y);G.c.fill();},.5);}}),
   tidecrab:m3bBug('crab',{body:'#d8503a',dark:'#a83a28',trim:'#f08a6a',claw:'#e05a40',tip:'#2a1a14',leg:'#d0503a'},{k:.95,len:12,side:true,bigClaw:true,bubbles:true,legs:M3B_CRAB,legW:.85,legLw:.5}),
+  basaltcrawler:m3bBug('worm',{body:'#5a4a42',alt:'#4a3c36',dark:'#2e2420',head:'#6a2e1e',trim:'#f0c040',leg:'#3a2c26'},{k:1.05,len:20,legs:[],segs:12,sp:3.1,r:3.1,legW:.6,stripe:true,spikes:true,feel:5,eye:'#ff7a2a',smoke:'rgba(120,110,100,.5)'}),
+  glowworm:m3bBug('worm',{body:'#9ae07a',alt:'#84d066',dark:'#5aa048',head:'#6ab850',leg:'#4a8a3a'},{k:1.3,len:14,legs:[],segs:6,sp:3.8,r:4,inch:true,legW:0,feel:2,knob:'#e8ff9a',glow:'rgba(220,255,120,.9)'}),
   redscorpion:m3bBug('scorpion',{body:'#c8603a',dark:'#8a3a1e',claw:'#d8703e',leg:'#9a4426',sting:'#3a1a0e'},{k:1.0})});
 
 /* (v2.3.587, user: "any idea to make the walking look more real, please add it") how a real animal moves:
@@ -304,7 +306,8 @@ const m3dSoft=()=>{const th=(typeof Z!=='undefined'&&Z&&Z.D&&(Z.D.theme||''))+' 
 const M3P_COL={snow:'rgba(120,140,170,',sand:'rgba(120,90,50,',mud:'rgba(50,40,25,',ash:'rgba(30,24,20,'};
 function drawMob3d(m,o){const B=MOB3D[m.d.id];if(!B||window.MOB3D_OFF||typeof drawMount3d!=='function'||!(B.bug||M3_RIG[B.rig]))return false;
   // its own key (monsters, pets): legs and heading are kept per animal
-  if(!m._m3)m._m3='mob3d:'+(++B3.n);const x=o.x,y=o.y,k=B.k*Math.max(.8,(m.d.size||14)/14),calm=!!window.M3D_CALM;
+  if(!m._m3)m._m3='mob3d:'+(++B3.n);m._m3at=now; // (v2.3.592) drawn in 3D just now (js/flatmarks.js leaves it be)
+const x=o.x,y=o.y,k=B.k*Math.max(.8,(m.d.size||14)/14),calm=!!window.M3D_CALM;
   const t=performance.now()/1000,dt=Math.min(.1,t-(m._m3t||t));m._m3t=t;
   if(m._m3px!=null&&dt>0){const e=1-Math.exp(-dt*6),jx=x-m._m3px,jy=y-m._m3py;if(Math.hypot(jx,jy)<60){m._m3vx=(m._m3vx||0)+(jx/dt-(m._m3vx||0))*e;m._m3vy=(m._m3vy||0)+(jy/dt-(m._m3vy||0))*e;}}
   m._m3px=x;m._m3py=y;const vx=m._m3vx||0,vy=m._m3vy||0,sp=Math.hypot(vx,vy);
