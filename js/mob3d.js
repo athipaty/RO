@@ -185,6 +185,61 @@ Object.assign(MOB3D,{
   cinderlizard:{rig:'emberdrake',k:.5,noWings:true,slim:{up:12,stride:7,lift:3,spine:[[-18,6.5,0],[-10,8,0],[-2,8.6,0],[6,8.4,.5],[13,7.6,1]],hips:[-11,9],hw:8,thigh:[4.6,4],shin:2.4},L:{body:'#4a2a22',dark:'#2a1410',light:'#6a4034',belly:'#8a5a44',mane:'#2a1410',eye:'#ffb030',horn:'#3a2018'},
     deco:A=>{if(!window.M3D_PLAIN)m3dShadow(A,34,12);const {up}=A,g=.6+.4*Math.sin(now*2.6);m3dDots(A,[[-12,6,up+3],[-6,7,up+5],[0,7,up+4],[6,6,up+3],[-9,-6,up+4],[3,-7,up+4]],`rgba(255,${130+g*70|0},40,${.6+g*.35})`,1.5);m3dRise(A,'rgba(70,60,56,',3,2);}}});
 
+
+/* ================= the third batch (v2.3.589) =================
+     Glassfang Lynx  an ice-pale lynx: a short cat's face with slit eyes, black ear tufts, a cheek ruff, a bobbed tail
+                     and glassy ice crystals along its back
+     Fen Lurker      a low swamp crocodile on the drake's body (no wings): a long flat jaw lined with teeth, eyes on top
+                     of its head, rows of ridged scutes, rings on the water round it
+     Reef Stalker    a reef shark walking on legs: a tall back fin, a pale belly line, gill slits and a toothy grin */
+function m3dLynxHead(H,{pt,L,sideD,up,mv,ph}){const hu=H.head[2];H.balls=H.balls.filter(b=>b[0]<26);H.balls.push([28.2,0,hu-1.6,4.6,L.light,L.body,'#ffffff'],[30.6,0,hu-2.4,3,L.light,L.body,'#ffffff']);H.mouth=[31,0,hu-3.4];
+  H.back=(c,group,limb,poly,OL)=>{for(const b of [-1,1]){const fl=m3Flick(b),al=m3dNow&&m3dNow.alert?1:0,tip=[21.5-fl*2,b*(4+fl),hu+13+al];poly([[21.5,b*3.2,hu+5],tip,[24.8,b*3.8,hu+5.5]],sideD(b)<0?L.dark:L.body,OL,1.3);
+    const t=pt(...tip),t2=pt(tip[0]-.3,tip[1],tip[2]+4.5);c.strokeStyle='#141418';c.lineWidth=1.3;c.beginPath();c.moveTo(t.x,t.y);c.lineTo(t2.x,t2.y);c.stroke();}};
+  H.face=(c,OL,hd)=>{for(const b of [3.2,-3.2]){const o=pt(26.6,b,hu+1.4);if(o.d<hd-.8)continue;c.fillStyle=OL;c.beginPath();c.ellipse(o.x,o.y,2,1.5,0,0,7);c.fill();c.fillStyle=L.eye;c.beginPath();c.ellipse(o.x,o.y,1.6,1.15,0,0,7);c.fill();c.fillStyle='#0a0a10';c.beginPath();c.ellipse(o.x,o.y,.35,1,0,0,7);c.fill();c.fillStyle='#fff';c.beginPath();c.arc(o.x-.5,o.y-.4,.35,0,7);c.fill();}
+    for(const b of [1,-1]){if(sideD(b)<-.2)continue;// cheek ruff
+      for(const z of [-1,-3.4]){const a=pt(25,b*3.8,hu+z),t=pt(22.6,b*5.6,hu+z-1.8);c.fillStyle=L.light;c.strokeStyle=OL;c.lineWidth=.6;c.beginPath();c.moveTo(a.x,a.y-1);c.lineTo(t.x,t.y);c.lineTo(a.x,a.y+1);c.closePath();c.fill();c.stroke();}
+      c.strokeStyle='rgba(255,255,255,.75)';c.lineWidth=.45;for(const z of [-2,-2.8]){const a=pt(30,b*2,hu+z),e=pt(27,b*6.4,hu+z+.5);c.beginPath();c.moveTo(a.x,a.y);c.lineTo(e.x,e.y);c.stroke();}}
+    const n=pt(32.2,0,hu-2.2);c.fillStyle='#c87a8a';c.beginPath();c.moveTo(n.x-1.3,n.y-.7);c.lineTo(n.x+1.3,n.y-.7);c.lineTo(n.x,n.y+.9);c.closePath();c.fill();};}
+function m3dCrocHead(H,{pt,L,sideD,up}){const hu=H.head[2]-7;H.neck=[16,up+3];H.head=[25,0,hu];H.mouth=[40,0,hu-2];
+  H.balls=[[16,0,up+3,7.2],[20.5,0,up+3.4,6.6],[25,0,hu,6],[29.5,0,hu-.8,4.6],[33.5,0,hu-1.2,3.8],[37.2,0,hu-1.4,3.2],[40.4,0,hu-1.6,2.7]];
+  H.back=()=>{};
+  H.face=(c,OL,hd)=>{for(const b of [2.4,-2.4]){const o=pt(25.5,b,hu+4.6);c.fillStyle=L.body;c.strokeStyle=OL;c.lineWidth=.9;c.beginPath();c.arc(o.x,o.y,1.9,0,7);c.fill();c.stroke();c.fillStyle=L.eye;c.beginPath();c.ellipse(o.x,o.y-.2,1.2,.9,0,0,7);c.fill();c.fillStyle='#0a0a08';c.beginPath();c.ellipse(o.x,o.y-.2,.3,.85,0,0,7);c.fill();}
+    for(const b of [1,-1]){if(sideD(b)<-.2)continue;const pts=[];for(let i=0;i<=8;i++){const a=27+i*1.7;pts.push(pt(a,b*(3.2-i*.15),hu-3.2+i*.05));}c.strokeStyle=OL;c.lineWidth=1;c.beginPath();pts.forEach((q,i)=>i?c.lineTo(q.x,q.y):c.moveTo(q.x,q.y));c.stroke();
+      c.fillStyle='#f4ecd8';for(let i=1;i<8;i+=1){const q=pts[i],u=(i%2?1:-1);c.beginPath();c.moveTo(q.x-.6,q.y);c.lineTo(q.x,q.y+u*1.4);c.lineTo(q.x+.6,q.y);c.closePath();c.fill();}}
+    const n=pt(41.6,0,hu-.4);c.fillStyle='#1a2010';for(const sd of [-1,1]){c.beginPath();c.arc(n.x+sd*.8,n.y,.45,0,7);c.fill();}};}
+function m3dSharkHead(H,{pt,L,sideD,up}){const hu=H.head[2]-3;H.neck=[16,up+5];H.head=[26,0,hu];H.mouth=[34,0,hu-3];
+  H.balls=[[16,0,up+5,7.8],[21,0,up+6.4,7.4],[26,0,hu,6.6],[30.4,0,hu-.4,5],[33.8,0,hu-.4,3.4],[36,0,hu-.2,2]];
+  H.back=()=>{};
+  H.face=(c,OL,hd)=>{for(const b of [1,-1]){if(sideD(b)<-.2)continue;
+      // the pale belly line, the toothy grin, the gill slits and a small black eye
+      const bl=[pt(17,b*5.4,up+2),pt(24,b*4.6,hu-3.8),pt(33.4,b*1.8,hu-2.6)];c.strokeStyle='#e8f0f4';c.lineWidth=2.4;c.beginPath();c.moveTo(bl[0].x,bl[0].y);c.quadraticCurveTo(bl[1].x,bl[1].y,bl[2].x,bl[2].y);c.stroke();
+      const mp=[];for(let i=0;i<=7;i++){const a=26+i*1.3;mp.push(pt(a,b*(4-i*.3),hu-2.6+Math.sin(i/7*Math.PI)*-.8));}c.strokeStyle=OL;c.lineWidth=1.1;c.beginPath();mp.forEach((q,i)=>i?c.lineTo(q.x,q.y):c.moveTo(q.x,q.y));c.stroke();
+      c.fillStyle='#ffffff';for(let i=1;i<7;i++){const q=mp[i];c.beginPath();c.moveTo(q.x-.55,q.y);c.lineTo(q.x,q.y-1.3);c.lineTo(q.x+.55,q.y);c.closePath();c.fill();c.beginPath();c.moveTo(q.x-.55,q.y);c.lineTo(q.x,q.y+1.2);c.lineTo(q.x+.55,q.y);c.closePath();c.fill();}
+      c.strokeStyle='rgba(20,30,40,.7)';c.lineWidth=.8;for(const a of [20,21.6,23.2]){const g0=pt(a,b*6,hu+1.5),g1=pt(a-.6,b*6,hu-2.5);c.beginPath();c.moveTo(g0.x,g0.y);c.lineTo(g1.x,g1.y);c.stroke();}
+      const e=pt(29,b*3.4,hu+1.6);c.fillStyle='#0a0a10';c.beginPath();c.arc(e.x,e.y,1,0,7);c.fill();c.fillStyle='rgba(255,255,255,.7)';c.beginPath();c.arc(e.x-.3,e.y-.3,.3,0,7);c.fill();}};}
+Object.assign(MOB3D,{
+  glasslynx:{rig:'greylupe',headMod:m3dLynxHead,noTail:true,k:.62,L:{body:'#bfe0f0',dark:'#86aec4',light:'#eef8ff',belly:'#f6fcff',mane:'#a8cce0',eye:'#5ad0ff'},
+    slim:{up:25,spine:[[-14,7.2,0],[-7,7.8,0],[0,8,.3],[7,8.4,1],[12,8.4,1.5]],hips:[-11,10],hw:4.8,thigh:[6,5.2],shin:2.9},
+    deco:m3dDog({saddle:'#86aec4',belly:'#ffffff',fleck:'#6a92aa',ruff:'#ffffff'},A=>{const {add,pt,c,up,mv,ph,OL,topAt}=A;
+      // a bobbed tail with a black tip
+      const sw=mv?Math.sin(ph*1.5)*1.2:Math.sin(now*2)*.6,q0=pt(-14,0,up+3),q1=pt(-18.5,sw,up+4.5);add(q0.d-.2,()=>{for(const [cc,w] of [[OL,6],['#bfe0f0',4]]){c.strokeStyle=cc;c.lineWidth=w;c.lineCap='round';c.beginPath();c.moveTo(q0.x,q0.y);c.lineTo(q1.x,q1.y);c.stroke();}c.fillStyle='#141418';c.beginPath();c.arc(q1.x,q1.y,1.9,0,7);c.fill();});
+      // glassy ice crystals along the back
+      for(const [a,h] of [[-10,4],[-6,6],[-2,5],[2,6.5],[6,4.5]]){const o=pt(a,0,topAt(a)-.5),t=pt(a-.8,0,topAt(a)+h);add(o.d+.04,()=>{c.fillStyle='rgba(220,245,255,.9)';c.strokeStyle='#4a8ab0';c.lineWidth=.7;c.beginPath();c.moveTo(o.x-1.8,o.y);c.lineTo(t.x,t.y);c.lineTo(o.x+1.8,o.y);c.closePath();c.fill();c.stroke();c.strokeStyle='rgba(255,255,255,.9)';c.beginPath();c.moveTo(o.x-.4,o.y-.5);c.lineTo(t.x-.2,t.y+1.5);c.stroke();});}})},
+  fenlurker:{rig:'emberdrake',k:.55,noWings:true,tailHi:'rgba(120,150,100,.5)',headMod:m3dCrocHead,L:{body:'#3f5a3a',dark:'#243a22',light:'#5a7a50',belly:'#9aa878',mane:'#243a22',eye:'#e8d040',horn:'#243a22'},
+    slim:{up:11,stride:7,lift:3,spine:[[-20,6.6,0],[-12,8.4,0],[-3,9,0],[6,8.6,.4],[13,7.6,.8]],hips:[-12,9.5],hw:8.5,thigh:[4.8,4.2],shin:2.4},
+    deco:A=>{if(!window.M3D_PLAIN)m3dShadow(A,36,12);const {add,pt,c,topAt,mv,up,OL}=A;
+      // ridged scutes in two rows along the back
+      for(let a=-17;a<=10;a+=3)for(const b of [-1.8,1.8]){const o=pt(a,b,topAt(a)-.6),t=pt(a-.5,b,topAt(a)+1.8);add(o.d+.04,()=>{c.fillStyle='#2a3e26';c.strokeStyle=OL;c.lineWidth=.6;c.beginPath();c.moveTo(o.x-1.3,o.y);c.lineTo(t.x,t.y);c.lineTo(o.x+1.3,o.y);c.closePath();c.fill();c.stroke();});}
+      // rings on the water round it
+      add(-8999,()=>{const o=pt(0,0,0);for(let i=0;i<2;i++){const u=(now*(mv?.9:.45)+i*.5)%1;c.strokeStyle=`rgba(200,230,210,${((1-u)*.45).toFixed(3)})`;c.lineWidth=1;c.beginPath();c.ellipse(o.x,o.y+1,22+u*18,7+u*6,0,0,7);c.stroke();}});}},
+  reefstalker:{rig:'emberdrake',k:.6,noWings:true,noSpikes:true,tailHi:'rgba(220,235,245,.55)',headMod:m3dSharkHead,L:{body:'#3a6a8a',dark:'#22465e',light:'#5a8aaa',belly:'#d8e8f0',mane:'#22465e',eye:'#0a0a10',horn:'#22465e'},legs:['#3a6a8a','#22465e'],
+    slim:{up:19,stride:9,lift:5,spine:[[-18,7,0],[-10,9.4,0],[-2,10.4,.3],[6,10.4,.8],[13,9.6,1.2]],hips:[-11,9.5],hw:6,thigh:[5.4,4.8],shin:3},
+    deco:A=>{if(!window.M3D_PLAIN){m3dShadow(A,32,13);m3dCoat(A,{belly:'#e8f0f4',saddle:'#22465e'});}const {add,pt,c,topAt,poly,OL}=A;
+      // the tall back fin
+      const top=topAt(-1);add(pt(-1,0,top).d+.05,()=>{poly([[3,0,top-1],[-3.5,0,top+12],[-6.5,0,top+11],[-7,0,top-1]],'#2e5a78',OL,1.2);const a=pt(1.5,0,top),b=pt(-4,0,top+10);c.strokeStyle='rgba(255,255,255,.3)';c.lineWidth=1;c.beginPath();c.moveTo(a.x,a.y);c.lineTo(b.x,b.y);c.stroke();});
+      // the crescent tail fin at the end of the tail (on the drake body's own tail line, swaying with it)
+      {const {mv,ph,up}=A,tw=mv?ph*1.5:now*2,e=[-51,Math.sin(tw-8*.6)*7,up+2-9];add(pt(-21,0,up).d-.15,()=>{poly([[e[0]+4,e[1],e[2]],[e[0]-7,e[1]*1.1,e[2]+13],[e[0]-3,e[1],e[2]],[e[0]-7,e[1]*1.1,e[2]-9]],'#2e5a78',OL,1.2);});}}}});
+
 /* (v2.3.587, user: "any idea to make the walking look more real, please add it") how a real animal moves:
    1. a run when it chases (the gait goes into a gallop with its speed), an easy walk while it wanders
    2. its legs only walk when it really moves over the ground: blocked or held, it stands instead of treading in place
@@ -229,7 +284,7 @@ function drawMob3d(m,o){const B=MOB3D[m.d.id];if(!B||window.MOB3D_OFF||typeof dr
   const fl=o.flash;let L=B.L;if(fl){L={};for(const q in B.L)L[q]='#ffffff';}
   ctx.save();ctx.translate(x,y);if(lean)ctx.rotate(lean);ctx.scale(k,k);ctx.translate(-x,-y);
   m3dNow={pant,alert,m};
-  try{drawMount3d(p,B.rig,{L,OL:B.OL,key:m._m3,k,smooth:true,noDust:!p.moving,drop:(B.drop||0)+(m._m3dr||0),run:calm?0:(B.run??.75),legs:fl?null:B.legs,noTrail:B.noTrail,noWings:B.noWings,noTail:B.noTail,headMod:B.headMod,R:!window.M3D_PLAIN&&B.slim?B.slim:B.R,deco:B.deco});}
+  try{drawMount3d(p,B.rig,{L,OL:B.OL,key:m._m3,k,smooth:true,noDust:!p.moving,drop:(B.drop||0)+(m._m3dr||0),run:calm?0:(B.run??.75),legs:fl?null:B.legs,noTrail:B.noTrail,noWings:B.noWings,noTail:B.noTail,noSpikes:B.noSpikes,tailHi:B.tailHi,headMod:B.headMod,R:!window.M3D_PLAIN&&B.slim?B.slim:B.R,deco:B.deco});}
   finally{ctx.restore();m3dNow=null;}
   return true;}
 let m3dNow=null;

@@ -165,7 +165,7 @@ function drawMount3d(p,k,O){const L=(O&&O.L)||MOUNT_LOOK[k],R=O&&O.R&&M3_RIG[k]?
     // a soft light along the back
     if(O&&O.smooth){const sp2=R.spine.slice(1,-1).map(s=>[s[0],0,up+s[2]+s[1]*.62]);c.strokeStyle='rgba(255,255,255,.13)';c.lineWidth=3.2*Z;c.beginPath();sp2.map(q=>pt(...q)).forEach((o,i)=>i?c.lineTo(o.x,o.y):c.moveTo(o.x,o.y));c.stroke();}
     else{c.fillStyle='rgba(255,255,255,.16)';}if(!(O&&O.smooth))for(const s of R.spine.slice(1,-1)){const o=pt(s[0],0,up+s[2]+s[1]*.55);c.beginPath();c.ellipse(o.x,o.y,s[1]*.45,s[1]*.22,0,0,7);c.fill();}
-    if(k==='emberdrake'){c.fillStyle=L.dark;c.strokeStyle=OL;c.lineWidth=1.1;for(let i=0;i<6;i++){const a=-16+i*5.2,t=topAt(a)-1;poly([[a-2.4,0,t],[a-.6,0,t+6.5-Math.abs(i-2.5)*.6],[a+2.4,0,t]],L.dark,OL,1.1);}}
+    if(k==='emberdrake'&&!(O&&O.noSpikes)){c.fillStyle=L.dark;c.strokeStyle=OL;c.lineWidth=1.1;for(let i=0;i<6;i++){const a=-16+i*5.2,t=topAt(a)-1;poly([[a-2.4,0,t],[a-.6,0,t+6.5-Math.abs(i-2.5)*.6],[a+2.4,0,t]],L.dark,OL,1.1);}}
     if(k==='aurelstag'){c.fillStyle='rgba(255,255,255,.6)';for(const [a,b] of [[-9,2],[-4,-2],[-12,-1]]){const o=pt(a,b,topAt(a)-1.5);c.beginPath();c.arc(o.x,o.y,1.4,0,7);c.fill();}}});
 
   // ---- saddle: blanket over the back and down the near side, the seat, a stirrup ----
