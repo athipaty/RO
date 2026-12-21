@@ -240,6 +240,45 @@ Object.assign(MOB3D,{
       // the crescent tail fin at the end of the tail (on the drake body's own tail line, swaying with it)
       {const {mv,ph,up}=A,tw=mv?ph*1.5:now*2,e=[-51,Math.sin(tw-8*.6)*7,up+2-9];add(pt(-21,0,up).d-.15,()=>{poly([[e[0]+4,e[1],e[2]],[e[0]-7,e[1]*1.1,e[2]+13],[e[0]-3,e[1],e[2]],[e[0]-7,e[1]*1.1,e[2]-9]],'#2e5a78',OL,1.2);});}}}});
 
+
+/* ================= bugs (v2.3.590, user: "ok, any") =================
+   The beetles, the mantis and the scorpion use the boss bugs' 3D bodies (js/beast3d.js), plain: no crown, no glow, no
+   boss dust, a smaller horn where there is one. Each keeps what made its drawing its own:
+     Mossbug         a green beetle with a mossy back, little white flowers and a sprout
+     Dune Scarab     a blue jewel beetle with a gold seam and a short horn
+     Glacier Beetle  an ice-pale beetle with ice crystals standing up on its back
+     Scree Beetle    a grey beetle carrying a heap of stones on its back
+     Amber Beetle    an orange beetle with black spots
+     Crop Weevil     a brown weevil with a long snout and feelers
+     Grave Crawler   a dark beetle with a pale skull mark on its back
+     Bog Mantis      a light green mantis, folded blades, no glow
+     Red Scorpion    a red-orange scorpion with a dark sting (no green glow) */
+const M3B_LEGS=[[6,4.4,4.4,5.5,4,6.2],[1,5,4.4,6.5,0,6.6],[-5,5,4.4,6,-4,6.2]];
+// a point on top of the beetle's shell (centre [-4,0,8], half-sizes 11.5, 8.6, 6.2)
+const M3B_Z=5.4,M3B_SH=4.4;const m3bTop=(a,b)=>{const u=(a+4)/11.5,v=b/8.6,w=Math.max(0,1-u*u-v*v);return M3B_Z+M3B_SH*Math.sqrt(w);};
+const m3bBug=(kind,L,o)=>Object.assign({bug:true,yeti:true,plain:true,kind,OL:'#141008',len:kind==='scorpion'?18:kind==='mantis'?16:17,
+  legs:kind==='scorpion'?[[5,4.4,5.5,6,4,8],[2,5,5.5,7,1.5,8.4],[-1.5,5,5.5,7,-1.5,8.4],[-5,4.6,5.5,6.4,-4.5,8]]:kind==='mantis'?[[0,1.6,9,6,3,14],[-4,1.8,9,7,-5,13.5]]:M3B_LEGS,
+  legW:kind==='mantis'?1.1:kind==='scorpion'?1.4:1.5,L},kind==='beetle'?{z:M3B_Z,sh:M3B_SH}:{},o||{});
+Object.assign(MOB3D,{
+  mossbug:m3bBug('beetle',{body:'#4e6e2a',dark:'#34501c',trim:'#8aa84a',leg:'#2a3a14'},{k:1.05,horn:false,deco:G=>{const {c,pt,add}=G;
+    for(const [a,b,r] of [[-9,2,2.6],[-5,-3,2.8],[-1,2.4,2.4],[-6,0,2.2],[2,-1,2]])G.ball([a,b,m3bTop(a,b)+.4],r,'#5a8a2e',{dz:.2,lw:.7});
+    for(const [a,b] of [[-8,-1],[-3,3],[0,-2.4],[-10,3]])G.on([a,b,m3bTop(a,b)+2],[0,0,1],o=>{c.fillStyle='#fff';for(let i=0;i<5;i++){const t=i/5*6.283;c.beginPath();c.arc(o.x+Math.cos(t)*1.1*G.Z,o.y+Math.sin(t)*.7*G.Z,.6*G.Z,0,7);c.fill();}c.fillStyle='#ffd040';c.beginPath();c.arc(o.x,o.y,.5*G.Z,0,7);c.fill();},.5);
+    G.tube([-4,0,m3bTop(-4,0)+1],[-4.5,0,m3bTop(-4,0)+5],.7,.5,'#4a8a2a',{dz:.6});for(const sd of [-1,1])G.tube([-4.5,0,m3bTop(-4,0)+4.6],[-4.5+sd*2,sd*1.6,m3bTop(-4,0)+6.2],.9,.3,'#6ab84a',{dz:.7});}}),
+  scarab:m3bBug('beetle',{body:'#2a5a7a',dark:'#1e3e56',trim:'#d8b050',leg:'#1a2e40'},{k:1.15}),
+  glacierbeetle:m3bBug('beetle',{body:'#b8d8ee',dark:'#7aa0bc',trim:'#e8f6ff',leg:'#4a6a84'},{k:1.15,horn:false,deco:G=>{const {c,pt,add}=G;
+    for(const [a,b,h] of [[-9,0,7],[-6,3,6],[-6,-3,6],[-2,0,8],[1,2.6,5],[1,-2.6,5],[-12,2,4.5]]){const base=[a,b,m3bTop(a,b)-.6],tip=[a-1,b*1.15,m3bTop(a,b)+h];
+      add((pt(...base).d+pt(...tip).d)/2+.3,()=>{const o=pt(...base),t=pt(...tip),w=1.6*G.Z;c.fillStyle='rgba(225,245,255,.92)';c.strokeStyle='#4a8ab0';c.lineWidth=.7;c.beginPath();c.moveTo(o.x-w,o.y);c.lineTo(t.x,t.y);c.lineTo(o.x+w,o.y);c.closePath();c.fill();c.stroke();c.strokeStyle='#fff';c.beginPath();c.moveTo(o.x-w*.3,o.y-1);c.lineTo(t.x-.3,t.y+2);c.stroke();});}}}),
+  screebeetle:m3bBug('beetle',{body:'#6a6458',dark:'#4a443a',trim:'#8a8478',leg:'#2a2620'},{k:1.08,horn:false,deco:G=>{
+    for(const [a,b,r,col] of [[-8,2,2.8,'#8a8478'],[-6,-2.6,3,'#9a948a'],[-3,1,3.2,'#7a7468'],[-10,-1,2.4,'#a8a296'],[-4,-0.5,2.4,'#8e887c'],[-1,-2,2.2,'#a09a8e']])G.ball([a,b,m3bTop(a,b)+r*.6],r,col,{dz:.3,lw:.8});}}),
+  amberbeetle:m3bBug('beetle',{body:'#e0a030',dark:'#2a1a0a',trim:'#f4c860',leg:'#2a1a0a'},{k:1.08,horn:false,deco:G=>{const {c}=G;
+    for(const [a,b] of [[-9,3],[-9,-3],[-4,4.6],[-4,-4.6],[-5,0],[0,3.2],[0,-3.2],[-12,0]])G.on([a,b,m3bTop(a,b)],[0,b*.08,1],o=>{c.fillStyle='#1a0e04';c.beginPath();c.ellipse(o.x,o.y,1.3*G.Z,.9*G.Z,0,0,7);c.fill();},.3);}}),
+  cropweevil:m3bBug('beetle',{body:'#a8803a',dark:'#7a5a24',trim:'#c8a058',leg:'#4a3416'},{k:1.05,horn:false,deco:G=>{
+    G.tube([13,0,4],[19.5,0,2],1.6,1,'#7a5a24',{dz:.8});for(const sd of [-1,1]){G.tube([16.5,sd*.8,3.2],[18,sd*3.4,5.8],.5,.3,'#4a3416',{dz:.9,lw:.6});G.ball([18,sd*3.4,5.8],.6,'#4a3416',{dz:.95,lw:.5});}}}),
+  gravecrawler:m3bBug('beetle',{body:'#3a2e26',dark:'#241a14',trim:'#5a4a3e',leg:'#1a1210'},{k:1.1,horn:false,deco:G=>{const {c}=G;
+    G.on([-4,0,m3bTop(-4,0)],[0,0,1],o=>{const z=G.Z;c.fillStyle='#e8e0cc';c.beginPath();c.arc(o.x,o.y-.6*z,2.4*z,0,7);c.fill();c.fillRect(o.x-1.4*z,o.y+.8*z,2.8*z,1.5*z);c.fillStyle='#1a1210';for(const sd of [-1,1]){c.beginPath();c.arc(o.x+sd*.9*z,o.y-.6*z,.7*z,0,7);c.fill();}c.fillRect(o.x-.2*z,o.y+.8*z,.4*z,1.4*z);},.5);}}),
+  bogmantis:m3bBug('mantis',{body:'#7ab85a',dark:'#4e8a36',leg:'#5a9a3e'},{k:1.2}),
+  redscorpion:m3bBug('scorpion',{body:'#c8603a',dark:'#8a3a1e',claw:'#d8703e',leg:'#9a4426',sting:'#3a1a0e'},{k:1.0})});
+
 /* (v2.3.587, user: "any idea to make the walking look more real, please add it") how a real animal moves:
    1. a run when it chases (the gait goes into a gallop with its speed), an easy walk while it wanders
    2. its legs only walk when it really moves over the ground: blocked or held, it stands instead of treading in place
@@ -252,7 +291,7 @@ const M3P={prints:[]};
 const m3dSoft=()=>{const th=(typeof Z!=='undefined'&&Z&&Z.D&&(Z.D.theme||''))+' '+(typeof zoneId!=='undefined'?zoneId:'');
   return /snow|frost|glacier|tundra|ice|rime/.test(th)?'snow':/desert|sand|dune|scorch/.test(th)?'sand':/bog|marsh|swamp|mire|fen|mud/.test(th)?'mud':/ash|cinder|magma|volcan|ember/.test(th)?'ash':null;};
 const M3P_COL={snow:'rgba(120,140,170,',sand:'rgba(120,90,50,',mud:'rgba(50,40,25,',ash:'rgba(30,24,20,'};
-function drawMob3d(m,o){const B=MOB3D[m.d.id];if(!B||window.MOB3D_OFF||typeof drawMount3d!=='function'||!M3_RIG[B.rig])return false;
+function drawMob3d(m,o){const B=MOB3D[m.d.id];if(!B||window.MOB3D_OFF||typeof drawMount3d!=='function'||!(B.bug||M3_RIG[B.rig]))return false;
   // its own key (monsters, pets): legs and heading are kept per animal
   if(!m._m3)m._m3='mob3d:'+(++B3.n);const x=o.x,y=o.y,k=B.k*Math.max(.8,(m.d.size||14)/14),calm=!!window.M3D_CALM;
   const t=performance.now()/1000,dt=Math.min(.1,t-(m._m3t||t));m._m3t=t;
@@ -283,6 +322,8 @@ function drawMob3d(m,o){const B=MOB3D[m.d.id];if(!B||window.MOB3D_OFF||typeof dr
   if(m.dying)p.moving=false;
   const fl=o.flash;let L=B.L;if(fl){L={};for(const q in B.L)L[q]='#ffffff';}
   ctx.save();ctx.translate(x,y);if(lean)ctx.rotate(lean);ctx.scale(k,k);ctx.translate(-x,-y);
+  // a bug: the boss bugs' bodies (js/beast3d.js), plain
+  if(B.bug&&typeof drawBug3d==='function'){const was=B3.cur;B3.cur=m;let Bx=B;if(fl){Bx=Object.assign({},B,{L:L});}try{drawBug3d(p,Bx,{key:m._m3,k});}finally{B3.cur=was;ctx.restore();}return true;}
   m3dNow={pant,alert,m};
   try{drawMount3d(p,B.rig,{L,OL:B.OL,key:m._m3,k,smooth:true,noDust:!p.moving,drop:(B.drop||0)+(m._m3dr||0),run:calm?0:(B.run??.75),legs:fl?null:B.legs,noTrail:B.noTrail,noWings:B.noWings,noTail:B.noTail,noSpikes:B.noSpikes,tailHi:B.tailHi,headMod:B.headMod,R:!window.M3D_PLAIN&&B.slim?B.slim:B.R,deco:B.deco});}
   finally{ctx.restore();m3dNow=null;}

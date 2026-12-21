@@ -45,17 +45,17 @@ function drawBug3d(p,B,O){const G=r3Frame(p,B,O),{c,pt,add,mv,raise,slam,ph}=G,L
   (B.legs||[]).forEach(([lx,ly,hh,reach,fw,kh],i)=>{for(const b of [-1,1]){const off=(i+(b>0?0:1))%2?Math.PI:0,s=mv?Math.sin(ph*1.4+off):0,lift=mv?Math.max(0,Math.cos(ph*1.4+off))*1.8:0;
     const hip=[lx,b*ly,hh+bob],foot=[lx+fw+s*2.6,b*(ly+reach),lift*.6],knee=[(lx+foot[0])/2+.5,b*(ly+reach*.55),kh+lift];
     r3Leg(G,hip,foot,knee,B.legW||1.8,L.leg||L.body,{dz:G.vis([0,b,0])>0?.5:-2.5});}});
-  if(K==='beetle'){const lunge=slam*3-R*1.5,z=8+bob;
+  if(K==='beetle'){const lunge=slam*3-R*1.5,z=(B.z||8)+bob,SH=B.sh||6.2; // (v2.3.590) B.z, B.sh: a lower, flatter ordinary beetle
     // glassy wings lifted off the back, buzzing
     const buzz=(mv||R>.1||slam>.1)?Math.sin(now*60)*.15:0,open=.25+R*.5+(mv?.25:0);
-    for(const b of [-1,1]){const root=[1+lunge,b*2.2,z+5.4],u=g3Nrm([-1,b*(.35+open+buzz),.35+open*.3]),v=g3Nrm(g3Cross(u,[0,0,1]));r3Petal(G,root,u,v,17,7,'#d8ecff',{alpha:.45,olc:'rgba(60,90,120,.7)',lw:.8,dz:-1.5,vein:'rgba(90,120,160,.6)'});}
-    r3Ell(G,[-4+lunge,0,z],11.5,8.6,6.2,L.body,{N:16,col:(i,j)=>(j===0||j===8)&&i>=3?L.trim:null,noBottom:true});
+    if(!B.plain||R>.1||slam>.1)for(const b of [-1,1]){const root=[1+lunge,b*2.2,z+5.4],u=g3Nrm([-1,b*(.35+open+buzz),.35+open*.3]),v=g3Nrm(g3Cross(u,[0,0,1]));r3Petal(G,root,u,v,17,7,'#d8ecff',{alpha:.45,olc:'rgba(60,90,120,.7)',lw:.8,dz:-1.5,vein:'rgba(90,120,160,.6)'});}
+    r3Ell(G,[-4+lunge,0,z],11.5,8.6,SH,L.body,{N:16,col:(i,j)=>(j===0||j===8)&&i>=3?L.trim:null,noBottom:true});
     r3Ell(G,[6.5+lunge,0,z-.3],5.4,6.8,4.8,L.dark||L.body,{N:14});
     const hc=[11+lunge,0,z-1];r3Ell(G,hc,3.2,4.2,3,L.dark||L.body,{N:12,dz:.3});
     // a horn and two eyes, a little crown
-    r3Chain(G,[[hc[0]+2,0,hc[2]+1],[hc[0]+5,0,hc[2]+3.4],[hc[0]+6,0,hc[2]+6.4],[hc[0]+5.2,0,hc[2]+8]],2.2,.6,L.trim,{dz:.6});
+    if(B.horn!==false)r3Chain(G,[[hc[0]+2,0,hc[2]+1],[hc[0]+5,0,hc[2]+3.4],[hc[0]+6,0,hc[2]+6.4],[hc[0]+5.2,0,hc[2]+8]].map(q=>B.plain?[hc[0]+(q[0]-hc[0])*.6,0,hc[2]+(q[2]-hc[2])*.55]:q),2.2*(B.plain?.7:1),.6,L.trim,{dz:.6});
     for(const b of [-1,1])G.on([hc[0]+2.2,b*3,hc[2]+.6],[.6,b,0],o=>{c.fillStyle='#ffe070';c.beginPath();c.arc(o.x,o.y,.9*G.Z,0,7);c.fill();B3.glow(c,o,3*G.Z,'rgba(255,220,100,.8)',.6);},.6);
-    G.crown([6.5+lunge,0,z+4.2],2.6,2.6,'#e8c040','#3a8aff');
+    if(!B.plain)G.crown([6.5+lunge,0,z+4.2],2.6,2.6,'#e8c040','#3a8aff'); // (v2.3.590) B.plain: an ordinary beetle (js/mob3d.js)
     if(B.motes)g3Motes(G,[0,0,z+6],6,B.motes,.7,16,14,.4);}
   else if(K==='mantis'){const z=9+bob,lean=slam*2-R*1.2;
     // folded leaf wings along her back, then the long body
@@ -83,8 +83,9 @@ function drawBug3d(p,B,O){const G=r3Frame(p,B,O),{c,pt,add,mv,raise,slam,ph}=G,L
     const T=[],sw=Math.sin(now*1.8)*.6,tr=8+R*1.5,tcx=-9.5+slam*5,tcz=z+tr-1,end=Math.PI*(1.22-R*.1+slam*.35);for(let i=0;i<=8;i++){const f=end*i/8;T.push([tcx-tr*Math.sin(f)*(1-slam*.2),sw*i/8,tcz-tr*Math.cos(f)]);}
     r3Chain(G,T,3.4,2,L.body,{dz:-.5,chunk:3,dots:L.dark});
     const tip=T[T.length-1],sd=g3Nrm(g3Sub(tip,T[T.length-2]));const st=g3Add(tip,g3Mul(sd,3.2));G.tube(tip,st,1.8,.3,L.sting||'#5aff6a',{dz:.2,lw:.8});
-    add(pt(...st).d+.3,()=>{const o=pt(...st);B3.glow(c,o,(5+slam*6)*G.Z,'rgba(120,255,110,.9)',.8);});
-    if(mv||slam>.2)g3Motes(G,[0,0,1],5,'rgba(220,190,130,.7)',2,8,12,.9);}
+    if(!B.plain)add(pt(...st).d+.3,()=>{const o=pt(...st);B3.glow(c,o,(5+slam*6)*G.Z,'rgba(120,255,110,.9)',.8);});
+    if(!B.plain&&(mv||slam>.2))g3Motes(G,[0,0,1],5,'rgba(220,190,130,.7)',2,8,12,.9);}
+  if(B.deco)try{B.deco(G,B);}catch(e){} // (v2.3.590) an ordinary bug's own touches
   G.flush();c.restore();return 1;}
 
 /* ---------------- plants ---------------- */
