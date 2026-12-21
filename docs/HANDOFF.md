@@ -1,0 +1,113 @@
+# Handoff: where the work stands (2026-12-21)
+
+Read this first if you are a new Claude session picking up this project. It covers the ongoing job (normal monsters get 3D bodies), how to preview and test it, how to ship it, and the owner's standing rules.
+
+## The project
+
+- **Sigilheart** is an original browser MMO.
+- **Game repo:** `athipaty/RO`, live at https://ro-six-bay.vercel.app.
+  - Vercel builds it with `node tools/build.js`, which packs the scripts listed in index.html into `dist/assets/game-<hash>.js`.
+  - Run `node tools/build.js` after every edit and commit `dist/` with the change.
+- **Server repo:** `athipaty/center-kitchen-backend`, which runs on Render with no auto-deploy. It holds the world bots in `routes/embervale/worldbots.js`.
+- **Version:** `VERSION` is on line 3 of `js/data.js`. Bump it for each release: `sed -i "3s/2.3.603/2.3.604/" js/data.js`.
+- **Shared main branch:** another session may also push to RO main. Always `git pull origin main` before you start.
+
+## Rules the owner gave (keep them)
+
+**Shipping and git**
+- **Never push RO without the owner's OK** (they answer "ok", "push" or "yes"). Pushing RO to main makes it live. Commit locally, show previews, then ask once in a short final paragraph.
+- **Server:** pushing to a work branch is fine. Deploying to Render or pushing to the server's main needs an explicit OK.
+- **Never force-push.**
+
+**Previews and art**
+- **Show before/after first:** before asking to push, show the owner a NOW vs NEW image and a short video. They want details done carefully, exactly as asked.
+- **Look only:** "stronger / heavier / more effect" means looks only. Never change damage, HP, speed or other numbers without an OK.
+- **Original work only:** animations, sounds and effects must be original. Don't copy other games' logos or branding.
+
+**Secrets and privacy**
+- **Hidden command:** the game has one hidden chat command, kept in the code only as a hash. Never write it out or explain it anywhere in the game, and don't spell it out in docs either.
+- **Keys and secret values:** never put secrets or API keys in chat or code. Don't read or list Render environment variable values (ntfy topic, EMBER_BOTS, admins and so on). Setting values without reading them is fine.
+- **Private data:** the owner's email is private.
+- **Translation:** don't use the Anthropic API for translation.
+
+**Test safety**
+- **Block the network in test scripts:** test sockets must never connect to the live server. Scripts using `tests/helpers` `player()` run with `NO_WEB=1` and `server:'http://127.0.0.1:9'`.
+
+**Talking to the owner**
+- **Style:** plain, friendly English. The owner writes short messages ("Ok" means go ahead with the proposed next step).
+
+## The ongoing job: 3D bodies for normal monsters
+
+**Where things live**
+- `js/mob3d.js` holds `MOB3D[id]` entries. `drawMob3d()` picks the drawer:
+  - `B.bug` → `drawBug3d` in `js/beast3d.js`
+  - `B.shag` → `drawYeti3d`
+  - `B.rig` → `drawMount3d` (the dog, stag and drake rigs)
+- Set `window.MOB3D_OFF=true` to get the old 2D look.
+- `m3bBug(kind,L,opts)` (in `js/mob3d.js`) builds an entry for `drawBug3d`.
+
+**The drawBug3d kinds (in `js/beast3d.js`)**
+- **Bugs:** beetle, mantis, scorpion, spider, crab, worm
+- **Plant and blob shapes:** shroom, blob, cactus, snowman, frog
+- **rodent:** round furry body (v2.3.598)
+- **bird:** wings that beat and glide, tail fan; bats use `bat:true` (v2.3.599)
+- **sprite:** walking vegetable with stick legs, twig arms and a face (v2.3.600)
+- **golem:** chunky boulder body with stomping legs and boulder fists. Options: core, cracks, moss, crystals, barnacles, vines, smoke (v2.3.602)
+
+**Shared helpers**
+- r3Ell, r3Chain, r3Petal, r3Poly
+- b3dFace: the cartoon face
+
+**Done and live (up to v2.3.603)**
+
+| Group | Version |
+|---|---|
+| Dogs, stags, drakes, small animals | earlier |
+| Bugs, spiders, crabs, worms, mushrooms, blobs, cactus, snowman, frogs | 590–596 |
+| Rodents: vole, rats, otter, thistlehog | 598 |
+| Birds and bats: cavebat, emberbat, saltwing, cragkestrel, canyonvulture, seagull, hollowowl, thunderhawk, gallowsraven | 599 |
+| Leaf sprites: turnip, briarling, sheafling, reedling, apple, kelpling, pinecone | 600 |
+| Ranks list: gold amounts lined up in a column | 601 |
+| Stone golems: ash, mire, pebblet, obsidian, thornstone, cragling, clay, quarry, shardling, meteor, barnacle brute | 602 |
+| Furry ones on the shaggy Frost Matron body (smaller, no ice or crown): ridgebruin, howlerape, frostyeti, peakgiant | 603 |
+
+**Tried and dropped (they stay 2D)**
+- **Knights (stonesentry, barrowknight, drownedknight):** the boxy `drawGiant3d` body made them look like robots, much worse than the 2D art. The open question for the owner was: build a new 3D knight body from scratch, or keep the knights 2D and move on?
+- **ivycreeper, vineviper:** didn't fit the blob and worm bodies; they need a proper snake/vine body.
+
+**Still 2D: what to do next**
+- **Odd ones:** magmaelemental, pyretitan, emberhusker, cavetroll, barkling (tree), driftgolem (driftwood), starshard (floating crystal), coralguard
+- **Ghosts and wisps (about 25):** wraith, frostwisp, miragewisp, … bogwight. The robed body in `js/robe3d.js` (drawRobe3d) is a likely fit.
+- **Skeletons and imps:** bonearcher, moltenknight, bonewarden, emberimp, iceimp, hellimp
+- **Others:** frostbeak (penguin, walks), burrowmole, reedsnapper, rimedrake, skygriffin, voidstalker, galemoth, lanternmoth, orchardbee, bumblewing, prismmoth, geodetortoise, mirebloom, bloomtrap, cinderling, lavaslug, marshleech, bogmussel, grottoeel, pearlclam, fluffwool, relicmimic, tuskwalrus, astralserpent
+- **Owner feedback so far:**
+  - The owner disliked the first dog-rig rodents ("ugly") and earlier said 2D can look better.
+  - Normal monsters must not look too close to the bosses.
+  - If a 3D try looks worse than the 2D art, say so and keep the 2D.
+
+## Tools for previewing (in `tools/mob3d/`)
+
+Run them from any folder; images are written to the current folder.
+- **`node tools/mob3d/left2d.js`:** lists every normal monster still drawn in 2D, grouped by shape.
+- **`NO_WEB=1 node tools/mob3d/preview.js out.png id1,id2,…`:** a still image with rows of NOW (2D) and NEW (3D) in 4 directions.
+- **`NO_WEB=1 node tools/mob3d/video.js framesDir id1,id2,…`:** writes frames for a walking/attacking clip. Then make an mp4:
+  `ffmpeg -framerate 30 -i framesDir/f%04d.jpg -c:v libx264 -pix_fmt yuv420p -vf "scale=trunc(iw/2)*2:trunc(ih/2)*2" out.mp4`
+- **`node tools/mob3d/liveversion.js`:** prints the VERSION the live site serves (use it about 75 s after a push).
+
+## Tests to run before asking to push
+
+```
+NO_WEB=1 node tests/run.js moblooks crowd codex mobstrike mountart bossfight nightmobs
+```
+At v2.3.603 this gave 56 passed, 0 failed. For the ranks window also run `ranks`.
+
+## How to ship (only after the owner says OK)
+
+```
+git fetch origin main && (git merge-base --is-ancestor origin/main HEAD || git merge --no-edit origin/main) && git push origin HEAD:main
+```
+Then wait about 75 s and run `node tools/mob3d/liveversion.js` to check that the new VERSION is live.
+
+## Hourly world-bot job (server)
+
+A scheduled task in the old session improved one small thing in the server's world bots each hour, until 2026-12-24. Each round was tested locally and pushed to the server work branch only, never deployed without an OK. It belongs to the old session; a new account would need to set it up again if wanted.
