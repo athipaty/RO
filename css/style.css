@@ -2576,3 +2576,12 @@ body.touchui #weight.ow1::before,body.touchui #weight.ow2::before{content:attr(d
 #panel.smwood .smslots .sk.on{border:2px solid #d8a640;background:#fff3cf}
 #panel.smwood .smslots .sk.on em{color:#5a3a14}
 #panel.smwood .smslots .sk .ico,#panel.smwood .smslots .sk canvas,#panel.smwood .smslots .sk img{width:20px;height:20px}
+
+/* v2.3.570: the pinned button row at the bottom of a wooden dialogue box fades into wood, not the old navy */
+body.touchui #panel.wood.npcsheet .sheetacts{background:linear-gradient(180deg,rgba(46,28,14,0),rgba(46,28,14,.97) 12px)!important}
+/* v2.3.570: phones held sideways (short screens): dialogue boxes may use the full height, Library monsters in two columns */
+@media (orientation:landscape) and (max-height:500px){
+  body.touchui #panel.npcsheet{max-height:calc(100vh - 14px)!important}
+  body.touchui #panel[data-kind="library"] .bxlist{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+  body.touchui #panel[data-kind="library"] .bxpic{width:44px;height:44px}
+}
