@@ -547,7 +547,10 @@ function lvPaint(z,hill){const L=z.lvd,dpr=typeof DPR==='number'&&DPR?picDPR():1
     face(3,2,nh(dn,0),nh(dn,1),wood?'#7a5430':'#8a6a42',wood?'#4a3018':'#5a4128');   // the face toward the bottom-left
     face(2,1,nh(rt,3),nh(rt,0),wood?'#6a4828':'#76583a',wood?'#402a14':'#4a3420');}  // the face toward the bottom-right
   return {cv,x:mnx,y:mny,w:cw,h:ch,dpr};}
-function drawFeat(f){const dpr=typeof DPR==='number'&&DPR?picDPR():1;if(!f.pic||f.pic.dpr!==dpr||f.pic.src!==Z.img){f.pic=lvPaint(Z,f);if(f.pic)f.pic.src=Z.img;}
+// (v2.3.639) a hill already painted at a higher resolution is kept when the resolution drops (Performance mode switching
+// itself on): it only looks sharper. Repainting it meant rebuilding the whole region's flat ground first, a freeze of
+// about a second on a slow phone. It is still repainted when the resolution rises or the ground picture is remade.
+function drawFeat(f){const dpr=typeof DPR==='number'&&DPR?picDPR():1;if(!f.pic||f.pic.dpr<dpr||(f.pic.src!==Z.img&&Z.img)){f.pic=lvPaint(Z,f);if(f.pic)f.pic.src=Z.img;}
   const p=f.pic;if(!p)return;if(p.x+p.w<camX-20||p.x>camX+VW+20||p.y+p.h<camY-20||p.y>camY+VH+20)return;ctx.drawImage(p.cv,p.x,p.y,p.w,p.h);}
 // (v1.56.1) the land is part of the ground: drawn right after it, before anyone standing on it (js/render.js), so a
 // slope never hides a hero walking round its edge
