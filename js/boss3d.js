@@ -230,7 +230,13 @@ function drawBoss3d(m,o){const B=BOSS3D[m.d.id];if(!B||typeof drawMount3d!=='fun
      m._b3vx=(m._b3vx||0)+((x-m._b3px)/dt-(m._b3vx||0))*e;m._b3vy=(m._b3vy||0)+((y-m._b3py)/dt-(m._b3vy||0))*e;}const ix=x-(m._b3px??x),iy=y-(m._b3py??y);m._b3px=x;m._b3py=y;
    const vx=m._b3vx||0,vy=m._b3vy||0,sp=Math.hypot(vx,vy);
    if(tg){const gx=tg.x-x,gy=tg.y-y,gd=Math.hypot(gx,gy)||1,isp=Math.hypot(ix,iy);
-     const away=sp>12&&(vx*gx+vy*gy)/(sp*gd)<-.1&&isp>.3&&(ix*gx+iy*gy)/(isp*gd)<-.1;if(!away)p.head=Math.atan2(gy,gx);}}
+     const away=sp>12&&(vx*gx+vy*gy)/(sp*gd)<-.1&&isp>.3&&(ix*gx+iy*gy)/(isp*gd)<-.1;
+     // (v2.3.577, user report: "the legs don't move, it slides left and right") walking clearly sideways to you, it turns
+     // the way it walks instead of sliding along facing you
+     const side=!window.B3_OLDLEGS&&sp>28&&Math.abs((vx*gx+vy*gy)/(sp*gd))<.5;if(!away&&!side)p.head=Math.atan2(gy,gx);}
+   // online the server's "walking" flag can be off while the boss is still gliding to where the server has it: it
+   // walks whenever it really moves on screen, so the legs always step with the ground
+   if(!window.B3_OLDLEGS&&sp>10&&!(B3_ATK_DUR>now-(m._b3atk??-9)))p.moving=true;} // B3_OLDLEGS=true: the old way, for a comparison
   const A=b3AtkPose(m,x,y);if(A&&tg){p.moving=false;p.turn=80;}
   // (v2.3.451) see-through where it covers your hero: when you stand behind it, it is drawn on its own layer and laid
   // over the scene faded, so you can still see yourself (fading each part alone would stack back up to solid)
