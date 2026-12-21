@@ -109,6 +109,82 @@ const MOB3D={
         for(const pass of [0,1])for(let i=0;i<ch.length-1;i++){c.strokeStyle=pass?'#cfc2a4':OL;c.lineWidth=(pass?2.6:4.2)-i*.25;c.beginPath();c.moveTo(ch[i].x,ch[i].y);c.lineTo(ch[i+1].x,ch[i+1].y);c.stroke();}});}}};
 
 // how it is drawn: like the bosses' draw (heading from its smoothed walk, legs from the ground it covers), but plain
+
+/* ================= the second batch (v2.3.588, user: "ok, apply it to other monsters too") =================
+     Barkhound      a brown hound of living wood: bark grain down its sides, a mossy back with leaves, a leafy tail tip
+     Bramble Lupe   a grey-brown wolf with a thorny bramble vine along its back, thorns and red berries
+     Slag Hound     a soot-brown hound with glowing orange slag bars down its ribs and smoke off its back
+     Barrow Hound   a slate-blue grave hound with a ragged pale crest, pale ghost eyes and wisps trailing off it
+     Vale Stag      a tan deer with a white belly and rump, dark-tipped ears and branching brown antlers
+     Gloam Stag     a dusk-purple stag with a starry coat that twinkles and pale glowing antlers
+     Cliff Goat     a lean cream goat with backswept ridged horns, a beard and a shaggy coat
+     Timber Boar    a dark heavy boar: a long snout with a pig's nose, curling tusks, a bristly black crest
+     Hedge Boar     a smaller russet boar with a hedge of leaves and red berries along its back
+     Cinder Lizard  a low ember lizard on the drake's body (no wings): glowing spots, a ridge of spines, ash rising
+   The same plain, smaller style as the first batch; their bosses keep their own looks. */
+// a boar's head on the wolf body: a wedge of a head, a long snout ending in a flat pig's nose, tusks and small ears
+function m3dBoarHead(F){return (H,{pt,L,sideD,up,mv,ph})=>{const hu=H.head[2]-7;H.neck=[16,up+4];H.head=[23,0,hu];H.mouth=[33,0,hu-3];
+  H.balls=[[15,0,up+3,8.6],[19.5,0,up+4.6,8],[23.5,0,hu,7.2],[27.8,0,hu-1.4,5.6],[31.2,0,hu-2.4,4.4],[33.8,0,hu-2.8,3.5,F.snout,L.dark,L.light]];
+  H.back=(c,group,limb,poly,OL)=>{for(const b of [-1,1]){const fl=m3Flick(b);poly([[21.5,b*3.6,hu+5],[19.5-fl*2,b*(6.2+fl),hu+9.8],[23.6,b*4.4,hu+5.4]],sideD(b)<0?L.dark:L.body,OL,1.2);}};
+  H.face=(c,OL,hd)=>{for(const b of [3.6,-3.6]){const o=pt(26.2,b,hu+2.2);if(o.d<hd-.8)continue;c.fillStyle='#120c08';c.beginPath();c.arc(o.x,o.y,1.05,0,7);c.fill();c.fillStyle='rgba(255,255,255,.8)';c.beginPath();c.arc(o.x-.35,o.y-.35,.32,0,7);c.fill();}
+    for(const b of [1,-1]){if(sideD(b)<-.3)continue;const t0=pt(31.6,b*3,hu-4.6),t1=pt(33.2,b*4.2,hu-2.6),t2=pt(32.4,b*4.4,hu+.4);c.strokeStyle=OL;c.lineWidth=2.6;c.lineCap='round';c.beginPath();c.moveTo(t0.x,t0.y);c.quadraticCurveTo(t1.x,t1.y,t2.x,t2.y);c.stroke();c.strokeStyle='#f4ecd8';c.lineWidth=1.5;c.stroke();}
+    const n=pt(36.4,0,hu-2.8);c.fillStyle=F.snout;c.strokeStyle=OL;c.lineWidth=1;c.beginPath();c.ellipse(n.x,n.y,2.6,2.1,0,0,7);c.fill();c.stroke();c.fillStyle='#3a2018';for(const sd of [-1,1]){c.beginPath();c.ellipse(n.x+sd*.9,n.y+.1,.45,.7,0,0,7);c.fill();}};};}
+// a boar's thin tail with a curl and a tuft
+function m3dPigTail(A,col){const {add,pt,c,up,mv,ph,OL}=A;const sw=mv?Math.sin(ph*3)*1.2:Math.sin(now*4)*.8;const q=[pt(-15,0,up+4),pt(-18,sw*.6,up+3),pt(-19.5,sw,up+.5),pt(-18.6,sw*1.2,up-1.5)];
+  add(pt(-15,0,up).d-.2,()=>{for(const [cc,w] of [[OL,2.4],[col,1.2]]){c.strokeStyle=cc;c.lineWidth=w;c.lineCap='round';c.beginPath();c.moveTo(q[0].x,q[0].y);c.bezierCurveTo(q[1].x,q[1].y,q[2].x,q[2].y,q[3].x,q[3].y);c.stroke();}
+    c.fillStyle=OL;c.beginPath();c.ellipse(q[3].x,q[3].y+1,1.4,2,0,0,7);c.fill();});}
+// a crest of bristles along the back
+function m3dBristles(A,col,n,h){const {add,pt,c,topAt,OL}=A;for(let i=0;i<n;i++){const a=-14+i*(26/(n-1)),o=pt(a,0,topAt(a)-.5),t=pt(a-1.5,0,topAt(a)+h*(.6+.4*Math.sin(i/(n-1)*Math.PI)));add(o.d+.04,()=>{c.strokeStyle=OL;c.lineWidth=2.2;c.beginPath();c.moveTo(o.x,o.y);c.lineTo(t.x,t.y);c.stroke();c.strokeStyle=col;c.lineWidth=1.1;c.stroke();});}}
+// leaves (and berries) along the back
+function m3dLeaves(A,cols,berry){const {add,pt,c,topAt}=A;const list=[[-12,1.5],[-8,-2],[-4,2],[0,-1.5],[4,1.8],[8,-1]];list.forEach(([a,b],i)=>{const o=pt(a,b,topAt(a)+.6);add(o.d+.04,()=>{c.save();c.translate(o.x,o.y);c.rotate(-.6+i*.35+Math.sin(now*1.5+i)*.08);c.fillStyle=cols[i%cols.length];c.strokeStyle='rgba(20,40,10,.8)';c.lineWidth=.6;c.beginPath();c.ellipse(0,0,3.6,1.8,0,0,7);c.fill();c.stroke();c.beginPath();c.moveTo(-3,0);c.lineTo(3,0);c.stroke();c.restore();
+    if(berry&&i%2===0){c.fillStyle='#c8202a';c.beginPath();c.arc(o.x+2.4,o.y+1,1.2,0,7);c.fill();c.fillStyle='rgba(255,255,255,.6)';c.beginPath();c.arc(o.x+2,o.y+.6,.4,0,7);c.fill();}});});}
+// stripes of colour down the near side (bark grain, slag bars)
+function m3dBars(A,col,n,glow){const {add,pt,c,up,sideD,R}=A;for(const b of [-1,1]){if(sideD(b)<0)continue;add(pt(0,b*9,up).d+.03,()=>{for(let i=0;i<n;i++){const a=-10+i*(18/(n-1)),p0=pt(a,b*7.2,up+5),p1=pt(a-1.5,b*7.6,up-3.5);
+  if(glow)B3.glow(c,{x:(p0.x+p1.x)/2,y:(p0.y+p1.y)/2},6,glow,.5+.3*Math.sin(now*3+i));c.strokeStyle=col;c.lineWidth=1.3;c.beginPath();c.moveTo(p0.x,p0.y);c.quadraticCurveTo((p0.x+p1.x)/2+b,(p0.y+p1.y)/2,p1.x,p1.y);c.stroke();}});}}
+// smoke or wisps rising off the back
+function m3dRise(A,col,n,sz){const {add,pt,c,topAt}=A;const o=pt(-4,0,topAt(-4)+2);add(o.d+.06,()=>{for(let i=0;i<n;i++){const u=(now*.7+i/n)%1;c.fillStyle=col+((1-u)*.35).toFixed(3)+')';c.beginPath();c.arc(o.x+Math.sin(u*5+i)*3,o.y-u*16,sz*(.6+u),0,7);c.fill();}});}
+const MOB3D_GOAT={face:'#e8e0d0',faceDk:'#b8ae9c',faceLt:'#fffaf0',horn:'#8a7a60',hornDk:'#5a4a36'};
+Object.assign(MOB3D,{
+  barkhound:{rig:'greylupe',headMod:m3dSharp,slim:M3D_SLIM,k:.6,L:{body:'#6a4a2a',dark:'#3e2a16',light:'#8a6a44',belly:'#a8885a',mane:'#4e3820',eye:'#ffd040'},
+    deco:m3dDog({saddle:'#3a5a22',belly:'#b89a6a',fleck:'#3a2612',tail:['#5a3e22','#5a9a3a']},A=>{m3dBars(A,'#3a2612',6);m3dLeaves(A,['#5a9a3a','#3e7a2a','#7ab84a']);})},
+  bramblelupe:{rig:'greylupe',headMod:m3dSharp,slim:M3D_SLIM,k:.62,L:{body:'#5a5048',dark:'#342e28',light:'#7a7068',belly:'#9a9086',mane:'#3e3630',eye:'#e8c040'},
+    deco:m3dDog({saddle:'#342e28',belly:'#a89e94',fleck:'#2a2420',ruff:'#9a9086',tongue:1,tail:['#5a5048','#2a2420']},A=>{const {add,pt,c,topAt}=A;
+      add(pt(0,0,topAt(0)).d+.035,()=>{c.strokeStyle='#2a4a1a';c.lineWidth=1.4;c.beginPath();for(let a=-14;a<=10;a+=1){const o=pt(a,Math.sin(a*.7)*2.2,topAt(a)+.8);a===-14?c.moveTo(o.x,o.y):c.lineTo(o.x,o.y);}c.stroke();
+        c.fillStyle='#c8c0a0';for(let a=-13;a<=9;a+=3){const o=pt(a,Math.sin(a*.7)*2.2,topAt(a)+.8);c.beginPath();c.moveTo(o.x-.8,o.y);c.lineTo(o.x,o.y-2.6);c.lineTo(o.x+.8,o.y);c.fill();}
+        c.fillStyle='#c8202a';for(const a of [-10,-2,6]){const o=pt(a,Math.sin(a*.7)*2.2+1,topAt(a)+.4);c.beginPath();c.arc(o.x,o.y,1.1,0,7);c.fill();}});})},
+  slaghound:{rig:'greylupe',headMod:m3dSharp,slim:M3D_SLIM,k:.6,L:{body:'#4a3c36',dark:'#2a201c',light:'#6a5a52',belly:'#5a4a42',mane:'#2a201c',eye:'#ff9030'},
+    deco:m3dDog({saddle:'#2a201c',fleck:'#2a201c',tail:['#3e322c','#ff8a2a']},A=>{m3dBars(A,'#ffa040',5,'rgba(255,120,30,.5)');m3dRise(A,'rgba(80,70,66,',3,2.2);})},
+  barrowhound:{rig:'greylupe',headMod:m3dSharp,slim:M3D_SLIM,k:.62,L:{body:'#4a4a5a',dark:'#2a2a36',light:'#6a6a7c',belly:'#7a7a8a',mane:'#2a2a36',eye:'#a8e8ff'},
+    deco:m3dDog({saddle:'#2a2a36',belly:'#8a8a9a',fleck:'#22222c',tail:['#3e3e4c','#c8d8e8']},A=>{m3dBristles(A,'#c8d0dc',9,4.5);m3dRise(A,'rgba(190,215,235,',4,2);})},
+  valestag:{rig:'aurelstag',k:.6,L:{body:'#c8a878',dark:'#8a6e48',light:'#e4cca4',belly:'#fbf3e4',mane:'#a88a5e',eye:'#2a1a0e',horn:'#8a6e4a'},
+    deco:A=>{if(window.M3D_PLAIN)return;m3dShadow(A,30,13);m3dCoat(A,{saddle:'#a0805a',belly:'#fbf3e4',fleck:'#8a6e48'});}},
+  gloamstag:{rig:'aurelstag',k:.62,L:{body:'#5a4a8a',dark:'#342a5a',light:'#7a6aaa',belly:'#8a7ab8',mane:'#3e3268',eye:'#e8e0ff',horn:'#e8e8ff'},
+    deco:A=>{if(window.M3D_PLAIN)return;m3dShadow(A,30,13);m3dCoat(A,{saddle:'#2a2050',belly:'#9a8ac8'});
+      const {add,pt,c,up,sideD}=A;for(const b of [-1,1]){if(sideD(b)<0)continue;add(pt(0,b*9,up).d+.05,()=>{for(let i=0;i<9;i++){const a=-12+((i*7)%22),z=up-2+((i*5)%9),o=pt(a,b*7,z),tw=.5+.5*Math.sin(now*3+i*1.7);c.fillStyle=`rgba(255,250,220,${(.4+tw*.6).toFixed(2)})`;c.beginPath();c.arc(o.x,o.y,.5+tw*.6,0,7);c.fill();}});}
+      const {H,headD}=A;if(H)add(headD+.25,()=>{const hu=H.head[2];for(const tp of [[16,7,hu+22],[17,5,hu+28],[16,-7,hu+22],[17,-5,hu+28]])B3.glow(c,pt(...tp),4,'rgba(220,220,255,.9)',.45+Math.sin(now*2+tp[2])*.2);});}},
+  cliffgoat:{rig:'aurelstag',k:.6,L:{body:'#d8d0c0',dark:'#a89e8a',light:'#f2ece0',belly:'#f4efe4',mane:'#c8c0ae',eye:'#c8a040'},OL:'#2a241c',
+    legs:['#c8c0ae','#9a907c'],noTrail:true,R:typeof B3_RAMR!=='undefined'?Object.assign({},B3_RAMR,{up:24,spine:[[-13,8.4,0],[-6,9.6,0],[0,10,.3],[6,9.6,.8],[11,8.4,1.2]],thigh:[3.4,3],shin:1.8}):undefined,
+    headMod:typeof b3RamHead==='function'?b3RamHead(MOB3D_GOAT):undefined,
+    deco:A=>{if(!window.M3D_PLAIN){m3dShadow(A,24,12);m3dCoat(A,{fleck:'#a89e8a',saddle:'#c0b6a2'});}
+      const {add,pt,c,H,headD,sideD,OL}=A,hu=H.head[2];
+      // backswept ridged horns and a beard
+      for(const b of [-1,1])add(headD+(sideD(b)>0?.012:-.012),()=>{const ch=[];for(let i=0;i<=8;i++){const t=i/8;ch.push(pt(21-t*8,b*(2.6+t*1.6),hu+3+Math.sin(t*1.9)*6));}
+        for(const pass of [0,1])for(let i=0;i<ch.length-1;i++){c.strokeStyle=pass?MOB3D_GOAT.horn:OL;c.lineWidth=(pass?2.6:4)-i*.22;c.beginPath();c.moveTo(ch[i].x,ch[i].y);c.lineTo(ch[i+1].x,ch[i+1].y);c.stroke();}
+        c.strokeStyle=MOB3D_GOAT.hornDk;c.lineWidth=.6;for(let i=1;i<7;i+=1){const q=ch[i];c.beginPath();c.moveTo(q.x-1,q.y);c.lineTo(q.x+1,q.y);c.stroke();}});
+      add(headD+.1,()=>{const a=pt(26.5,0,hu-4.2),z=pt(25.6,0,hu-9.5);c.fillStyle='#e8e0d0';c.strokeStyle=OL;c.lineWidth=.8;c.beginPath();c.moveTo(a.x-1.6,a.y);c.quadraticCurveTo(z.x-1.2,(a.y+z.y)/2,z.x,z.y);c.quadraticCurveTo(z.x+1.2,(a.y+z.y)/2,a.x+1.6,a.y);c.closePath();c.fill();c.stroke();});}},
+  timberboar:{rig:'greylupe',k:.66,L:{body:'#5a3a2a',dark:'#2e1c12',light:'#7a5440',belly:'#6a4a38',mane:'#1e120c',eye:'#120c08'},prints:1,
+    slim:{up:20,spine:[[-15,9,0],[-8,10.4,.3],[0,11,.8],[7,11,1.2],[13,10,1]],hips:[-11,10],hw:5.4,thigh:[6.4,5.6],shin:3.2},headMod:m3dBoarHead({snout:'#8a6a58'}),noTail:true,
+    deco:A=>{if(!window.M3D_PLAIN){m3dShadow(A,28,14);m3dCoat(A,{saddle:'#2e1c12',fleck:'#2e1c12'});}m3dBristles(A,'#1e120c',11,5.5);m3dPigTail(A,'#3e2618');}},
+  hedgeboar:{rig:'greylupe',k:.62,L:{body:'#8a5a3a',dark:'#5a3a22',light:'#aa7a54',belly:'#b89070',mane:'#4a2e1a',eye:'#120c08'},
+    slim:{up:19,spine:[[-14,8.4,0],[-7,9.6,.3],[0,10.2,.8],[7,10,1.2],[12,9.2,1]],hips:[-10,9.5],hw:5,thigh:[5.8,5],shin:3},headMod:m3dBoarHead({snout:'#c89a88'}),noTail:true,
+    deco:A=>{if(!window.M3D_PLAIN){m3dShadow(A,26,13);m3dCoat(A,{saddle:'#6a4428',fleck:'#5a3a22'});}m3dPigTail(A,'#6a4428');
+      // a hedge growing on its back: upright twigs with leaves and red berries
+      const {add,pt,c,topAt}=A;for(let i=0;i<8;i++){const a=-12+i*3.2,b=(i%2?1.6:-1.6),o=pt(a,b,topAt(a)-.4),tp=pt(a-.6,b*1.2,topAt(a)+5.5+(i%3));add(o.d+.04,()=>{c.strokeStyle='#4a3018';c.lineWidth=1;c.beginPath();c.moveTo(o.x,o.y);c.lineTo(tp.x,tp.y);c.stroke();
+        for(const [dx,dy,col] of [[-1.6,-1,'#4a8a3a'],[1.6,-2,'#3a7a2a'],[0,-3.4,'#6aaa4a']]){c.fillStyle=col;c.beginPath();c.ellipse(tp.x+dx,tp.y-dy*.4-1,1.9,1.1,dx*.4,0,7);c.fill();}
+        if(i%2===0){c.fillStyle='#c8202a';c.beginPath();c.arc(tp.x+1.2,tp.y+1.4,1.1,0,7);c.fill();}});}}},
+  cinderlizard:{rig:'emberdrake',k:.5,noWings:true,slim:{up:12,stride:7,lift:3,spine:[[-18,6.5,0],[-10,8,0],[-2,8.6,0],[6,8.4,.5],[13,7.6,1]],hips:[-11,9],hw:8,thigh:[4.6,4],shin:2.4},L:{body:'#4a2a22',dark:'#2a1410',light:'#6a4034',belly:'#8a5a44',mane:'#2a1410',eye:'#ffb030',horn:'#3a2018'},
+    deco:A=>{if(!window.M3D_PLAIN)m3dShadow(A,34,12);const {up}=A,g=.6+.4*Math.sin(now*2.6);m3dDots(A,[[-12,6,up+3],[-6,7,up+5],[0,7,up+4],[6,6,up+3],[-9,-6,up+4],[3,-7,up+4]],`rgba(255,${130+g*70|0},40,${.6+g*.35})`,1.5);m3dRise(A,'rgba(70,60,56,',3,2);}}});
+
 /* (v2.3.587, user: "any idea to make the walking look more real, please add it") how a real animal moves:
    1. a run when it chases (the gait goes into a gallop with its speed), an easy walk while it wanders
    2. its legs only walk when it really moves over the ground: blocked or held, it stands instead of treading in place
@@ -153,7 +229,7 @@ function drawMob3d(m,o){const B=MOB3D[m.d.id];if(!B||window.MOB3D_OFF||typeof dr
   const fl=o.flash;let L=B.L;if(fl){L={};for(const q in B.L)L[q]='#ffffff';}
   ctx.save();ctx.translate(x,y);if(lean)ctx.rotate(lean);ctx.scale(k,k);ctx.translate(-x,-y);
   m3dNow={pant,alert,m};
-  try{drawMount3d(p,B.rig,{L,OL:B.OL,key:m._m3,k,smooth:true,noDust:!p.moving,drop:(B.drop||0)+(m._m3dr||0),run:calm?0:(B.run??.75),legs:fl?null:B.legs,noTrail:B.noTrail,headMod:B.headMod,R:!window.M3D_PLAIN&&B.slim?B.slim:B.R,deco:B.deco});}
+  try{drawMount3d(p,B.rig,{L,OL:B.OL,key:m._m3,k,smooth:true,noDust:!p.moving,drop:(B.drop||0)+(m._m3dr||0),run:calm?0:(B.run??.75),legs:fl?null:B.legs,noTrail:B.noTrail,noWings:B.noWings,noTail:B.noTail,headMod:B.headMod,R:!window.M3D_PLAIN&&B.slim?B.slim:B.R,deco:B.deco});}
   finally{ctx.restore();m3dNow=null;}
   return true;}
 let m3dNow=null;

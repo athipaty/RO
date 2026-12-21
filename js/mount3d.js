@@ -130,7 +130,8 @@ function drawMount3d(p,k,O){const L=(O&&O.L)||MOUNT_LOOK[k],R=O&&O.R&&M3_RIG[k]?
 
   // ---- tail ----
   {const tw=mv?ph*1.5:now*(k==='greylupe'?5.5:2);
-    if(k==='greylupe'){const ch=[];for(let i=0;i<7;i++){const t=i/6;ch.push([-18-t*19,Math.sin(tw-i*.7)*t*4.5,up+4-t*2+Math.sin(tw-i*.5)*t*2.5]);}
+    if(O&&O.noTail){} // (v2.3.588) a boar on the wolf body draws its own little tail
+    else if(k==='greylupe'){const ch=[];for(let i=0;i<7;i++){const t=i/6;ch.push([-18-t*19,Math.sin(tw-i*.7)*t*4.5,up+4-t*2+Math.sin(tw-i*.5)*t*2.5]);}
       add(pt(-19,0,up).d-.2,()=>{taper(ch,8.5,3,L.mane);taper(ch.slice(0,5),2.4,1,'rgba(150,156,168,.55)',true);});}
     else if(k==='emberdrake'){const ch=[];for(let i=0;i<9;i++){const t=i/8;ch.push([-19-t*32,Math.sin(tw-i*.6)*t*7,up+2-t*9,6.5-t*4.6]);}
       add(pt(-21,0,up).d-.2,()=>{taper(ch,12,3.2,L.body);taper(ch.slice(0,7),3,1.2,(O&&O.tailHi)||'rgba(240,120,90,.5)',true);const e=ch[8],tip=pt(e[0]-6,e[1],e[2]),a1=pt(e[0]-1,e[1]+3.5,e[2]),a2=pt(e[0]-1,e[1]-3.5,e[2]),b1=pt(e[0]-1,e[1],e[2]+3.5);
@@ -139,7 +140,7 @@ function drawMount3d(p,k,O){const L=(O&&O.L)||MOUNT_LOOK[k],R=O&&O.R&&M3_RIG[k]?
     else add(pt(-20,0,up).d-.2,()=>group([[-20,0,up+3,5.5,L.belly,'#e0d0b8','#ffffff']]));}
 
   // ---- wings (Emberdrake): folded at the sides, they lift and beat as it runs ----
-  if(k==='emberdrake'){const beat=mv?Math.sin(ph*1.5)*.5+.3:Math.sin(now*1.2)*.08;
+  if(k==='emberdrake'&&!(O&&O.noWings)){const beat=mv?Math.sin(ph*1.5)*.5+.3:Math.sin(now*1.2)*.08; // (v2.3.588) O.noWings: a lizard on this body
     for(const b of [-1,1]){const dk=sideD(b)<0,W=b*1;
       // (v2.3.454) a boss's wings: real bat-like wings, a bony arm and fingers with thin skin stretched between them,
       // the free edge scalloped between the finger tips, and light glowing through the skin
