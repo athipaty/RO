@@ -47,7 +47,7 @@ function b3dFace(G,B,at,fr){const {c}=G,bd=G.angry;G.on(at,[1,0,.45],(o,v)=>{con
       if(B.blush){c.fillStyle='rgba(255,120,140,.45)';for(const s of [-1,1]){c.beginPath();c.ellipse(o.x+s*2.1*zz*v,o.y+.6*zz,.6*zz*v,.35*zz,0,0,7);c.fill();}}},1.2);}
 function drawBug3d(p,B,O){const G=r3Frame(p,B,O),{c,pt,add,mv,raise,slam,ph}=G,L=B.L,K=B.kind;
   c.save();c.lineJoin='round';c.lineCap='round';
-  {const g=pt(0,0,0);c.fillStyle='rgba(0,0,0,.24)';c.beginPath();c.ellipse(g.x,g.y,(B.len||16)*G.Z*(K==='bird'?.55:1.15),(B.len||16)*G.Z*(K==='bird'?.28:.55),0,0,7);c.fill();}
+  {const g=pt(0,0,0);c.fillStyle='rgba(0,0,0,.24)';c.beginPath();c.ellipse(g.x,g.y,(B.len||16)*G.Z*(K==='bird'||K==='crystal'?.55:1.15),(B.len||16)*G.Z*(K==='bird'||K==='crystal'?.28:.55),0,0,7);c.fill();}
   const bob=mv?Math.abs(Math.sin(ph*2))*.5:Math.sin(now*1.6)*.2,R=Math.max(0,raise);
   // walking legs: three (or four) pairs stepping in a ripple
   (B.legs||[]).forEach(([lx,ly,hh,reach,fw,kh],i)=>{for(const b of [-1,1]){const off=(i+(b>0?0:1))%2?Math.PI:0,s=mv?Math.sin(ph*1.4+off):0,lift=mv?Math.max(0,Math.cos(ph*1.4+off))*1.8:0;
@@ -298,6 +298,7 @@ function drawBug3d(p,B,O){const G=r3Frame(p,B,O),{c,pt,add,mv,raise,slam,ph}=G,L
     if(T==='wheat')for(let k=0;k<9;k++){const a=k*.7,sp=.25+(k%3)*.18,e=A(top,[Math.cos(a)*sp*7+sway*4,Math.sin(a)*sp*7,6-sp*3]);G.tube(A(top,[0,0,-.5]),e,.4,.3,L.body,{dz:.1,ol:false});G.tube(A(e,[0,0,-.6]),A(e,[sway,0,2.2]),.95,.35,L.ear||L.body,{dz:.2,lw:.45,olc:L.alt});}
     if(T==='cattail'){const e=A(top,[sway*3,0,3]);G.tube(A(top,[0,0,-.3]),e,.45,.4,L.alt,{dz:.1,lw:.5});r3Ell(G,A(e,[0,0,2]),1.3,1.3,2.6,L.cat||'#6a3a1e',{N:8,dz:.2});G.tube(A(e,[0,0,4.4]),A(e,[0,0,5.6]),.3,.15,L.alt,{dz:.3,ol:false});}
     if(T==='stem'){G.tube(A(top,[0,0,-.6]),A(top,[.4,0,1.8]),.5,.4,'#5a3a1a',{dz:.2,lw:.5});const u=g3Nrm([.8,.5,.5]);r3Petal(G,A(top,[.3,0,1.2]),u,g3Nrm(g3Cross(u,[0,0,1])),4,1.8,L.leaf,{dz:.3,lw:.6,vein:'rgba(30,70,20,.6)'});}
+    if(T==='crown'){for(const [dx,dy,dz2,r] of [[0,0,3.4,3],[-1.6,1.8,2,2.4],[1.4,-1.8,2.2,2.3],[1.2,1.6,1.4,2],[-1.6,-1.4,1.6,2.1],[-.4,0,5.2,2]])r3Ell(G,A(top,[dx+sway*2,dy,dz2]),r,r,r*.85,(dx+dy)>0?L.leaf:L.leaf2||L.leaf,{N:10,dz:.3});for(const b of [-1,1])G.ball(A(top,[1.6,b*1.2,4]),.5,'#d04030',{dz:.5,lw:.4});}
     if(T==='tuft')for(let k=0;k<6;k++){const a=k*1.05;G.tube(A(top,[0,0,-.4]),A(top,[Math.cos(a)*1.4+sway*2,Math.sin(a)*1.4,2.6]),.45,.1,L.leaf,{dz:.2,lw:.4});}
     if(T==='buds')for(let k=0;k<6;k++){const a=k*1.05;G.ball(A(top,[Math.cos(a)*2,Math.sin(a)*2,-.2+(k%2)*.6]),.9,k%3?L.bud:L.bud2||L.bud,{dz:.3,lw:.5});}
     if(T==='bush'){for(let k=0;k<14;k++){const a=k*.9,e=-.5+((k*.37)%1)*1.4,n=[Math.cos(a)*Math.cos(e),Math.sin(a)*Math.cos(e),Math.sin(e)],b0=[bx+n[0]*Rr*.85,n[1]*Rr*.85,z+n[2]*Hh*.42];r3Petal(G,b0,n,g3Nrm(g3Cross(n,[0,0,1])),3.4,1.6,k%2?L.leaf:L.leaf2,{dz:.1,lw:.5});}
@@ -348,25 +349,35 @@ function drawBug3d(p,B,O){const G=r3Frame(p,B,O),{c,pt,add,mv,raise,slam,ph}=G,L
     G.on(A(hc,[1.75,0,.15]),[1,0,.1],(o,v)=>{const zz=G.Z;c.fillStyle='#0c0c12';c.fillRect(o.x-1.5*zz*v,o.y-.45*zz,3*zz*v,.9*zz);for(const s of [-1,1]){const e={x:o.x+s*.75*zz*v,y:o.y};if(L.glow)B3.glow(c,e,1.8*zz,L.glow,.7);c.fillStyle=L.eye||'#e0e0e0';c.beginPath();c.ellipse(e.x,e.y,.38*zz*Math.max(.5,v),.3*zz,0,0,7);c.fill();}},.6);
     // arms: a weapon in the right hand, a shield on the left
     for(const b of [-1,1]){const sw=mv?Math.sin(sc+(b>0?Math.PI:0))*1.6*st:Math.sin(now*1.2+b)*.2,up=R*3+slam*2,sh=[bx+hun*.7,b*(Rr*rnd+.3),z0+Hh*.85],el=A(sh,[sw*.4,b*.5,-2.6+up*.4]),hd=A(el,[sw*.6+1.3+slam*2,-b*.2,-2.2+up]),dz=G.vis([0,b,0])>0?.4:-2.2;
-      r3Ell(G,sh,1.4,1.4,1.25,L.pad||ar,{N:10,dz:dz+.05});G.tube(sh,el,1.05,.95,ar,{dz,lw:.6});G.tube(el,hd,.95,.85,ar,{dz,lw:.6});G.ball(hd,.95,dk,{dz:dz+.1,lw:.6});
+      r3Ell(G,sh,1.4,1.4,1.25,L.pad||ar,{N:10,dz:dz+.05});G.tube(sh,el,1.05,.95,ar,{dz,lw:.6});G.tube(el,hd,.95,.85,ar,{dz,lw:.6});G.ball(hd,B.fist||.95,L.fist||dk,{dz:dz+.1,lw:.6});if(B.emberHands)G.on(hd,[0,0,1],o=>{B3.glow(c,o,(2.4+Math.sin(now*5+b)*.4)*G.Z,'rgba(255,120,30,.85)',.8);for(let k=0;k<2;k++){const a=(now*.8+k*.5+b*.25)%1;c.fillStyle=`rgba(255,${150+k*40},60,${1-a})`;c.beginPath();c.arc(o.x+Math.sin(k*3+now*2)*G.Z,o.y-a*6*G.Z,.45*G.Z,0,7);c.fill();}},.8);
       if(b>0&&B.weapon){const W=B.weapon,len=W.len||9;let dir;
         if(W.drag)dir=g3Nrm([-1+slam*2.4+R*.5,.15,-.42+R*1.9+slam*.2]);else if(W.pole)dir=g3Nrm([.22+slam*1.5,.06,1-slam*1.25+R*.2]);else dir=g3Nrm([.6+slam*.9,.06,.85-slam*1.4+R*.3]);
         const wz=dz+.3;
-        if(W.pole){const base=A(hd,M(dir,-3.5)),tip=A(hd,M(dir,len));G.tube(base,tip,.38,.34,W.pole,{dz:wz,lw:.5});
+        if(W.club){const base=A(hd,M(dir,-1.2)),tip=A(hd,M(dir,len));G.tube(base,tip,.6,1.3,W.club,{dz:wz,lw:.6});r3Ell(G,tip,2,2,2.4,W.club,{N:10,dz:wz+.05});for(const q of [[.9,.9,.6],[-.8,.7,1.4],[.2,-1,1.8]])G.ball(A(tip,q),.4,W.knob||'#2a1a10',{dz:wz+.1,lw:.3});}
+        else if(W.pole){const base=A(hd,M(dir,-3.5)),tip=A(hd,M(dir,len));G.tube(base,tip,.38,.34,W.pole,{dz:wz,lw:.5});
           if(W.prongs){const side=g3Nrm(g3Cross(dir,[0,0,1])),bar0=A(tip,M(side,-1.1)),bar1=A(tip,M(side,1.1));G.tube(bar0,bar1,.35,.35,W.blade,{dz:wz+.05,lw:.5});for(const s of [-1,0,1]){const p0=A(tip,M(side,s*1.1));G.tube(p0,A(p0,M(dir,s?1.8:2.4)),.4,.08,W.blade,{dz:wz+.1,lw:.5});}}
           else G.tube(tip,A(tip,M(dir,2.4)),.75,.05,W.blade,{dz:wz+.1,lw:.5});}
         else{const g0=A(hd,M(dir,.7)),side=g3Nrm(g3Cross(dir,[0,0,1]));G.ball(A(hd,M(dir,-.9)),.45,dk,{dz:wz,lw:.4});G.tube(A(g0,M(side,-1.4)),A(g0,M(side,1.4)),.45,.45,W.guard||dk,{dz:wz+.05,lw:.5});G.tube(g0,A(hd,M(dir,len)),W.w||.85,.12,W.blade,{dz:wz+.1,lw:.55});}}
       if(b<0&&L.shield){const sc0=A(hd,[.5,-.7,.7]);r3Ell(G,sc0,2.7,.45,2.7,L.shield,{N:12,dz:dz+.2});G.ball(A(sc0,[0,-.5,0]),.7,L.boss||dk,{dz:dz+.3,lw:.5});}}
     // ---- each one's own look ----
+    if(L.core)front((o,v)=>{const r=1.3*G.Z,p=.75+.25*Math.sin(now*2.5);B3.glow(c,o,r*3,L.coreGlow||L.core,.7*p);c.fillStyle=L.core;c.strokeStyle=G.OL;c.lineWidth=.7;c.beginPath();c.arc(o.x,o.y,r*Math.max(.5,v),0,7);c.fill();c.stroke();},.4,.1);
+    if(B.planks)for(const zf of [-.25,.05,.35])front((o,v)=>{c.strokeStyle='rgba(40,26,14,.75)';c.lineWidth=.8;c.beginPath();c.moveTo(o.x-2.4*G.Z*v,o.y);c.lineTo(o.x+2.4*G.Z*v,o.y+.3*G.Z);c.stroke();},.3,zf);
+    if(B.shrooms)for(const [dx,dy,dz2,r] of [[-1.4,-1.2,Hh*.95,1],[-1.8,.8,Hh*.8,.8],[-.6,1.6,Hh+.2,.7]]){const q=[bx+hun*.7+dx,dy,z0+dz2];G.tube(q,A(q,[0,0,.9]),.35,.3,'#e8dcc0',{dz:.3,lw:.4});r3Ell(G,A(q,[0,0,1.1]),r,r,r*.5,'#c84a3a',{N:8,nr:3,dz:.35});}
     if(B.statue){for(const [p0,s] of [[A(hc,[-.4,0,1.9]),1],[[bx,-(Rr+.3),z0+Hh*.85+1.2],.8],[[bx-Rr*.4,Rr*.5,zc+Hh*.45],1.1]])r3Ell(G,p0,1.3*s,1.3*s,.45,L.moss,{N:8,nr:3,dz:.5});
       front((o,v)=>{c.strokeStyle='rgba(40,36,30,.8)';c.lineWidth=.8;c.beginPath();c.moveTo(o.x-1.2*G.Z*v,o.y-2.4*G.Z);c.lineTo(o.x-.2*G.Z,o.y-.8*G.Z);c.lineTo(o.x-.9*G.Z*v,o.y+.4*G.Z);c.lineTo(o.x+.3*G.Z,o.y+2*G.Z);c.moveTo(o.x-.2*G.Z,o.y-.8*G.Z);c.lineTo(o.x+1.3*G.Z*v,o.y-1.3*G.Z);c.stroke();},.3);}
-    if(B.ribs)front((o,v)=>{c.fillStyle='#120e16';c.beginPath();c.ellipse(o.x,o.y,1.9*G.Z*Math.max(.4,v),2.4*G.Z,0,0,7);c.fill();c.strokeStyle='#e8e0cc';c.lineWidth=.9;for(let k=0;k<4;k++){const yy=o.y-1.6*G.Z+k*1.05*G.Z;c.beginPath();c.ellipse(o.x,yy,1.5*G.Z*Math.max(.4,v),.45*G.Z,0,.2,2.95);c.stroke();}c.beginPath();c.moveTo(o.x,o.y-2.2*G.Z);c.lineTo(o.x,o.y+2.2*G.Z);c.stroke();},.3,.1);
+    if(B.ribs)front((o,v)=>{c.fillStyle='#120e16';c.beginPath();c.ellipse(o.x,o.y,1.9*G.Z*Math.max(.4,v),2.4*G.Z,0,0,7);c.fill();c.strokeStyle=L.rib||'#e8e0cc';c.lineWidth=.9;if(L.rib){B3.glow(c,o,3*G.Z,'rgba(255,120,30,.5)',.6);}for(let k=0;k<4;k++){const yy=o.y-1.6*G.Z+k*1.05*G.Z;c.beginPath();c.ellipse(o.x,yy,1.5*G.Z*Math.max(.4,v),.45*G.Z,0,.2,2.95);c.stroke();}c.beginPath();c.moveTo(o.x,o.y-2.2*G.Z);c.lineTo(o.x,o.y+2.2*G.Z);c.stroke();},.3,.1);
     if(B.ghost)G.on(A(hc,[0,0,1.9]),[0,0,1],o=>{const zz=G.Z;for(let k=0;k<4;k++){const f=now*6+k*1.9,h=(3+Math.sin(f)*.8+(k===1?1.2:0))*zz,w=.9*zz,x=o.x+(k-1.5)*1*zz,g=c.createLinearGradient(x,o.y,x,o.y-h);g.addColorStop(0,'rgba(90,150,255,.95)');g.addColorStop(1,'rgba(200,230,255,.1)');c.fillStyle=g;c.beginPath();c.moveTo(x-w,o.y);c.quadraticCurveTo(x,o.y-h*.5,x+Math.sin(f)*.5*zz,o.y-h);c.quadraticCurveTo(x+w*.4,o.y-h*.5,x+w,o.y);c.closePath();c.fill();}},.5);
     if(B.sea){for(let k=0;k<7;k++){const a=k*.9+.4,P=[];for(let i=0;i<=4;i++){const t=i/4;P.push([ch[0]+Math.cos(a)*Rr*.75*rnd*1.02,Math.sin(a)*Rr*rnd*1.02,zc-Hh*.05-t*(4.5+(k%3)*1.2)]);P[i][0]+=Math.sin(now*2+k+t*3)*t*.7;}r3Chain(G,P,.8,.3,k%2?L.weed:L.weed2||L.weed,{dz:.2});}
       for(let k=0;k<8;k++){const a=k*1.7,e=-.3+((k*.37)%1)*1.1,n=[Math.cos(a)*Math.cos(e),Math.sin(a)*Math.cos(e),Math.sin(e)];G.ball([ch[0]+n[0]*Rr*.75*rnd,n[1]*Rr*rnd,zc+n[2]*Hh*.5],.4+(k%3)*.15,L.barn,{dz:.2,lw:.4});}
       const ls=[bx+hun*.7,-(Rr*rnd+.3),z0+Hh*.85+1];for(const [dx,dy,dz2] of [[0,0,2.4],[.6,-.6,1.8],[-.5,.4,2]]){const t=A(ls,[dx,dy,dz2]);G.tube(ls,t,.45,.25,L.coral,{dz:.4,lw:.45});G.tube(t,A(t,[.4,dy*.6,.9]),.25,.12,L.coral,{dz:.45,lw:.4});}
       const rs=[bx+hun*.7,Rr*rnd+.3,z0+Hh*.85+1.4];r3Ell(G,rs,1.2,1,.6,L.crab,{N:10,dz:.5});for(const s of [-1,1]){G.ball(A(rs,[1.1,s*.9,.2+Math.sin(now*5+s)*.15]),.5,L.crab,{dz:.6,lw:.4});G.on(A(rs,[.6,s*.35,.7]),[1,0,0],o=>{c.fillStyle='#120a08';c.beginPath();c.arc(o.x,o.y,.3*G.Z,0,7);c.fill();},.7);}
       G.on([ch[0],0,1],[0,0,1],o=>{for(let k=0;k<3;k++){const a=(now*.9+k*.33)%1;c.fillStyle=`rgba(140,210,255,${.8*(1-a)})`;c.beginPath();c.ellipse(o.x+(k-1)*3*G.Z,o.y-(6-a*6)*G.Z,.35*G.Z,.55*G.Z,0,0,7);c.fill();}},.1);}}
+  else if(K==='crystal'){const fz=(B.fly||7)+Math.sin(now*2+B.len)*1.1-slam*2,spin=now*.6,Rr=B.r||3.2,Hh=B.h||10,lunge=slam*2-R*.4; // (v2.3.606) a floating crystal: a six-sided gem turning slowly, a little face, sparkles and small shards circling
+    const sc=[lunge,0,fz+Hh*.5];B3.glow&&G.on(sc,[0,0,1],o=>{B3.glow(c,o,Rr*3.2*G.Z,L.glow,.45);},-3);
+    G.lathe([{h:fz,r:.05,ox:lunge},{h:fz+Hh*.42,r:Rr,ox:lunge},{h:fz+Hh*.58,r:Rr,ox:lunge},{h:fz+Hh,r:.05,ox:lunge}],{N:6,base:L.body,col:(i,j)=>(j+Math.floor(spin*2))%2?L.alt:null,dz:0});
+    b3dFace(G,B,[lunge+Rr*.92,0,fz+Hh*.52],.7);
+    for(let k=0;k<3;k++){const a=spin*2+k*2.09,p0=[lunge+Math.cos(a)*(Rr+3),Math.sin(a)*(Rr+3),fz+Hh*.5+Math.sin(a*1.5)*2];G.tube(g3Add(p0,[0,0,-1.1]),g3Add(p0,[0,0,1.1]),.9,.05,L.alt,{dz:0,lw:.5});}
+    G.on([lunge,0,fz+Hh+1],[0,0,1],o=>{for(let k=0;k<4;k++){const t=(now*.7+k*.25)%1,x=o.x+Math.sin(k*2.7)*Rr*1.6*G.Z,y=o.y+(t*Hh*1.1-2)*G.Z;c.globalAlpha=Math.sin(t*Math.PI);c.fillStyle='#ffffff';c.beginPath();for(let i=0;i<8;i++){const q=i*.785,rr=(i%2?.25:.9)*G.Z;c.lineTo(x+Math.cos(q)*rr,y+Math.sin(q)*rr);}c.closePath();c.fill();}c.globalAlpha=1;},.6);}
   if(B.deco)try{B.deco(G,B);}catch(e){} // (v2.3.590) an ordinary bug's own touches
   G.flush();c.restore();return 1;}
 
