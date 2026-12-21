@@ -469,6 +469,26 @@ r3Ell(G,[hip[0]+.6,hip[1]*1.05,hip[2]-.6],3,1.4,3,body,{N:12,dz:dz+.08,lit:-.1})
       G.tube(A(b0,[.6,0,-.5-open]),A(b0,[1.8,0,-.8-open]),.5,.25,L.beak2||'#d89a28',{dz:.41,lw:.4});}
     for(const b of [-1,1])G.on(A(hc,[hr*.55,b*hr*.66,hr*.25]),[.55,b,.2],(o,v)=>{const e=.5*G.Z,w=Math.max(.45,v);c.fillStyle=L.eye||'#f8c040';c.beginPath();c.ellipse(o.x,o.y,e*w,e,0,0,7);c.fill();c.fillStyle='#120a04';c.beginPath();c.arc(o.x,o.y,e*.45,0,7);c.fill();
       c.strokeStyle=L.brow||'#3a2a1a';c.lineWidth=.8*G.Z;c.beginPath();c.moveTo(o.x-e*1.3*w,o.y-e*1.25);c.lineTo(o.x+e*1.2*w,o.y-e*.75);c.stroke();},.6);}
+  else if(K==='slug'){const sl=B.sl||9,sr=B.sr||4.6,sh=B.sh||4.2,wv=mv?Math.sin(ph*1.4):Math.sin(now*1.2)*.2,st=1+wv*.06,lunge=slam*3-R*.8,bx=lunge,A=(a,b)=>g3Add(a,b),
+      heat=.7+.3*Math.sin(now*(G.angry?6:2)+B.len); // (v2.3.627) a lava slug: a low molten body glowing from inside, black crust plates on its back, eye stalks that sway, a trail of cooling lava
+    // the lava trail behind it, cooling as it goes
+    G.add(-8e3,()=>{c.save();for(let k=0;k<6;k++){const u=k/6,g=pt(bx-sl*.9-u*14,Math.sin(u*4+now*.5)*.8,0);c.globalAlpha=B3.ga*(1-u)*.55;c.fillStyle=k<2?(L.trail||'#ffb030'):k<4?'#e0601a':'#6a2a10';c.beginPath();c.ellipse(g.x,g.y,(3.4-u*1.6)*G.Z,(1.5-u*.6)*G.Z,0,0,7);c.fill();}c.restore();});
+    // a warm glow on the ground
+    G.add(-7e3,()=>{const g=pt(bx,0,0),r=sl*1.4*G.Z,gr=c.createRadialGradient(g.x,g.y,0,g.x,g.y,r);gr.addColorStop(0,`rgba(255,150,40,${.28*heat})`);gr.addColorStop(1,'rgba(255,150,40,0)');c.save();c.fillStyle=gr;c.beginPath();c.ellipse(g.x,g.y,r,r*.5,0,0,7);c.fill();c.restore();});
+    // the skirt (foot) and the body
+    r3Ell(G,[bx,0,.5],sl*1.08*st,sr*1.1,.7,L.foot||'#f08a2a',{N:16,dz:-.1,lit:-.1});
+    r3Ell(G,[bx,0,.8],sl*st,sr,sh,L.body||'#ffc040',{N:16,n:7,noBottom:true,lit:-.1,col:(i,j)=>i<=1?(L.belly||'#ffd870'):i===2&&j%2?(L.alt||'#ffb030'):null});
+    // black crust plates over the back, cracking apart a little as it moves
+    for(let i=0;i<7;i++)for(let j=-2;j<=2;j++){const u=(i-3)/3.4+(j%2?.07:0),v=j/2.5;if(u*u+v*v>1.05)continue;const e=Math.sqrt(Math.max(0,1-u*u*.85-v*v*.85)),x=bx+u*sl*.78*st,y=v*sr*.82,z=.8+sh*e*.98+.1;
+      const n=g3Nrm([u*.6,v*1.1,1]);G.on([x,y,z],n,(o,vv)=>{if(vv<.05)return;const r=(1.35+((i*7+j*3)%3)*.15)*G.Z,sq=.55+vv*.45;c.fillStyle=L.crust||'#2a1e1c';c.strokeStyle=`rgba(255,${150+heat*60|0},60,${.55+heat*.4})`;c.lineWidth=.5*G.Z;c.beginPath();
+        for(let k=0;k<6;k++){const a=k/6*6.283+.3;c.lineTo(o.x+Math.cos(a)*r,o.y+Math.sin(a)*r*sq);}c.closePath();c.fill();c.stroke();c.fillStyle='rgba(255,255,255,.12)';c.beginPath();c.arc(o.x-r*.3,o.y-r*.3*sq,r*.35,0,7);c.fill();},.3);}
+    // bubbles of lava rising from the back and popping
+    for(let k=0;k<3;k++){const u=(now*.5+k/3+B.len*.1)%1,x=bx+(k-1)*sl*.4,z=.8+sh*.9+u*3;if(u<.85)G.ball([x,(k-1)*.6,z],.4+u*.5,L.bubble||'#ffb030',{dz:.4,lw:.35});}
+    // the head: two eye stalks that sway, two short feelers below
+    const hx=bx+sl*.92*st,hz=1.8+slam*.6;r3Ell(G,[hx,0,hz],2.3,2.2,1.9,L.body||'#ffc040',{N:12,dz:.2,lit:-.1});
+    for(const b of [-1,1]){const sw=Math.sin(now*2.2+b*1.3)*.6+R*b*.4,tip=[hx+2.2+sw*.4,b*1.5,hz+6.8+(G.angry?.4:0)-slam*.8];G.tube([hx+.6,b*.9,hz+1.2],tip,.75,.5,L.stalk||'#f07a2a',{dz:.3,lw:.45});
+      G.ball(tip,.85,L.eyeball||'#ffe8a0',{dz:.35,lw:.4});G.on(g3Add(tip,[.55,0,0]),[1,0,0],o=>{c.fillStyle='#1a0e08';c.beginPath();c.arc(o.x,o.y,.42*G.Z,0,7);c.fill();},.4);
+      G.tube([hx+1.6,b*1,hz-.6],[hx+3,b*1.6,hz-1.2],.45,.2,L.stalk||'#f07a2a',{dz:.25,lw:.4});}}
   else if(K==='drake'){const act=(mv||R>.1||slam>.1)?1:.6,t=now*5.2*act+B.len,lunge=slam*2.5-R*1, // (v2.3.620) a drakeling: a slim dragon gliding on see-through wings, an S-curved neck, swept-back horns, back spikes, a long waving tail; frost puffs from its mouth when it strikes
       z=(B.fly||14)+Math.sin(now*1.9+B.len)*.9-Math.sin(t)*.5,bx=lunge,A=(a,b)=>g3Add(a,b),M=(a,s)=>g3Mul(a,s),bl=B.bl||7,br=B.br||2.6;
     // the wings: bat-like, a bony arm and three fingers with an icy membrane between

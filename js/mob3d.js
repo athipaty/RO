@@ -464,6 +464,8 @@ Object.assign(MOB3D,{
   relicrat:m3bBug('rodent',{body:'#8a8480',dark:'#5e5854',light:'#aaa4a0',belly:'#d8d4d0',paw:'#d8aaa6',tail:'#d0a8a4'},{k:1.45,len:10,legs:[],legW:0,r:4.2,bl:1.45,tl:15,tw:.7,tw2:.3,eye:'#1a1208',glint:true}),
   brookotter:m3bBug('rodent',{body:'#7a5434',dark:'#4e3420',light:'#b89070',belly:'#c8a888',paw:'#4e3420',tail:'#6a4a2c',ear:'#a87a5a',nose:'#2a1a10'},{k:1.55,len:14,legs:[],legW:0,r:3.8,bl:2.3,bh:.75,hr:3.2,tl:11,tw:3.2,tw2:.8}),
   // (v2.3.620) the Rime Drakeling: a slim ice-blue dragon gliding on see-through icy wings
+  // (v2.3.627) the Lava Slug: a low molten slug glowing from inside, black crust plates, eye stalks, a cooling lava trail
+  lavaslug:m3bBug('slug',{body:'#ffc040',belly:'#ffd870',alt:'#ffb030',foot:'#f08a2a',crust:'#2a1e1c',stalk:'#f07a2a',eyeball:'#ffe8a0',bubble:'#ffb030',trail:'#ffb030'},{k:1.75,len:13,legs:[],legW:0,OL:'#4a1e0a',sl:11,sr:4.8,sh:3.8}),
   rimedrake:m3bBug('drake',{body:'#8ccce8',belly:'#e4f4ff',dark:'#1e3a5a',wing:'#dff2ff',wingE:'rgba(50,100,150,.85)',bone:'#6ab0d8',spike:'#eaf8ff',horn:'#f4faff',crystal:'#f4fcff',eye:'#0e2a4a'},{k:1.05,len:9,legs:[],legW:0,OL:'#1e3a5a',fly:14,flakes:true,ws:22,bl:7.5,br:3.3,hr:2.4,tl:15}),
   // (v2.3.619) the Reed Snapper: a snapping turtle with reeds and a cattail growing from its shell
   reedsnapper:m3bBug('turtle',{skin:'#6a7458',dark:'#3a4230',claw:'#e0d8b8',shell:'#3e6a4c',shell2:'#56845e',shell3:'#2a4a34',rim:'#b8a878',knob:'#4e7c56',beak:'#3a3a2a',reed:'#a8b060',reed2:'#c8c070',cattail:'#7a4a24'},{k:1.15,len:12,legs:[],legW:0,OL:'#1e2a16',reeds:5,sh:5.2,sr:10,sl:1.25,z:2.4,hr:3}),
