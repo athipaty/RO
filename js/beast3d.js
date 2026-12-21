@@ -409,6 +409,36 @@ function drawBug3d(p,B,O){const G=r3Frame(p,B,O),{c,pt,add,mv,raise,slam,ph}=G,L
     if(B.reeds)for(let k=0;k<B.reeds;k++){const ax=bx+(k-(B.reeds-1)/2)*hl*.38,ay=((k*.618)%1-.5)*SR*.7,base=[ax,ay,z+1.8+SH*.85],hgt=10+(k%3)*2.5,sw=Math.sin(now*1.3+k*1.7)*1.4+(mv?Math.sin(sc)*.8:0),tip=[ax+sw,ay+sw*.3,base[2]+hgt];
       G.tube(base,tip,.8,.35,k%2?L.reed||'#a8b060':L.reed2||'#c8c880',{dz:.5,lw:.4});
       if(k===Math.floor(B.reeds/2)){const ct=A(tip,[sw*.1,0,-2.2]);G.tube(A(ct,[0,0,-2]),A(ct,[0,0,2]),1.3,1.3,L.cattail||'#7a4a24',{dz:.6,lw:.45});G.tube(A(ct,[0,0,1.6]),A(ct,[sw*.05,0,3.4]),.2,.1,L.reed||'#a8b060',{dz:.6,ol:false});}}}
+  else if(K==='drake'){const act=(mv||R>.1||slam>.1)?1:.6,t=now*5.2*act+B.len,lunge=slam*2.5-R*1, // (v2.3.620) a drakeling: a slim dragon gliding on see-through wings, an S-curved neck, swept-back horns, back spikes, a long waving tail; frost puffs from its mouth when it strikes
+      z=(B.fly||14)+Math.sin(now*1.9+B.len)*.9-Math.sin(t)*.5,bx=lunge,A=(a,b)=>g3Add(a,b),M=(a,s)=>g3Mul(a,s),bl=B.bl||7,br=B.br||2.6;
+    // the wings: bat-like, a bony arm and three fingers with an icy membrane between
+    const th=.2+Math.sin(t)*.45,th2=.1+Math.sin(t-.6)*.55,ws=B.ws||15;
+    for(const b of [-1,1]){const S=[bx+1,b*br*.6,z+br*.6],d1=[0,b*Math.cos(th),Math.sin(th)],d2=g3Nrm([-.25,b*Math.cos(th2),Math.sin(th2)]),E=A(S,M(d1,ws*.4)),dz=G.vis([0,b,0])>0?.15:-1.4;
+      const F=[A(E,A(M(d2,ws*.62),[1,0,0])),A(E,A(M(d2,ws*.55),[-ws*.32,0,0])),A(E,A(M(d2,ws*.36),[-ws*.62,0,0]))],H=[bx-bl*.9,b*br*.4,z];
+      const lerp=(a,c2,k)=>A(a,M(g3Sub(c2,a),k));
+      r3Poly(G,[S,E,F[0],lerp(lerp(F[0],F[1],.5),E,.25),F[1],lerp(lerp(F[1],F[2],.5),E,.25),F[2],lerp(lerp(F[2],H,.5),E,.2),H],L.wing||'#c8e8ff',{dz,alpha:.8,lw:.7,olc:L.wingE||'rgba(60,110,160,.85)',lit:.05});
+      G.tube(S,E,.7,.55,L.bone||L.body,{dz:dz+.1,lw:.5});for(const f of F)G.tube(E,f,.45,.15,L.bone||L.body,{dz:dz+.1,lw:.4});}
+    // the long tail, waving, with a dark stripe underneath and an ice crystal at the tip
+    {const P=[];for(let i=0;i<=9;i++){const u=i/9;P.push([bx-bl*.8-u*(B.tl||16),Math.sin(now*2.2-u*3)*u*3,z-.4-u*2.4+Math.sin(now*1.7-u*2.5)*u*1.2]);}
+      r3Chain(G,P,br*.75,.25,L.body,{dz:-.6});const tip=P[P.length-1];G.on(tip,[0,0,1],o=>{c.fillStyle=L.crystal||'#f0faff';c.beginPath();c.moveTo(o.x-.9*G.Z,o.y);c.lineTo(o.x,o.y-1.3*G.Z);c.lineTo(o.x+.9*G.Z,o.y);c.lineTo(o.x,o.y+1.3*G.Z);c.closePath();c.fill();},-.5);}
+    // little legs tucked under
+    for(const [fx,b] of [[bl*.45,1],[bl*.45,-1],[-bl*.45,1],[-bl*.45,-1]]){const h=[bx+fx,b*br*.6,z-br*.6],dz=G.vis([0,b,0])>0?-.3:-2;
+      G.tube(h,A(h,[-1.2+slam*2,b*.3,-2.4]),.75,.5,L.body,{dz,lw:.5});}
+    // the body with a pale plated belly, and a row of spikes on the back
+    r3Ell(G,[bx,0,z],bl,br,br*.95,L.body,{N:14,col:(i)=>i<=1?L.belly:null});
+    for(let k=0;k<5;k++){const x=bx+bl*.55-k*bl*.3;G.tube([x,0,z+br*.85],[x-.9,0,z+br*.85+1.6-k*.15],.6,.08,L.spike||'#e8f6ff',{dz:.2,lw:.4});}
+    // the S-curved neck and the head with a long snout and swept-back horns
+    const nb=[bx+bl*.8,0,z+br*.3],hc=[bx+bl+5.5+R*1.5+slam*2,0,z+6.5-slam*1.5+Math.sin(now*1.5)*.3];
+    r3Chain(G,[nb,[nb[0]+2.2,0,nb[2]+1.2],[hc[0]-3,0,hc[2]-1.8],[hc[0]-1.2,0,hc[2]-.4]],br*.7,br*.5,L.body,{dz:.15,col:L.belly});
+    const hr=B.hr||2.1;r3Ell(G,hc,hr*1.05,hr*.72,hr*.7,L.body,{N:12,dz:.3});
+    const sn=A(hc,[hr*1.45,0,-hr*.22]);r3Ell(G,sn,hr*1.2,hr*.48,hr*.4,L.body,{N:10,dz:.35,col:(i)=>i<=1?L.belly:null});
+    G.ball(A(sn,[hr*1.1,0,hr*.1]),.3,L.dark||'#1e3a5a',{dz:.45,ol:false});
+    for(const b of [-1,1]){G.tube(A(hc,[-hr*.2,b*hr*.45,hr*.6]),A(hc,[-hr*1.9,b*hr*.7,hr*1.4]),.55,.12,L.horn||'#f0f8ff',{dz:.5,lw:.45});
+      G.tube(A(hc,[-hr*.5,b*hr*.65,hr*.2]),A(hc,[-hr*1.6,b*hr*1.1,hr*.4]),.4,.1,L.horn||'#f0f8ff',{dz:.4,lw:.4});
+      G.on(A(hc,[hr*.5,b*hr*.5,hr*.3]),[.5,b,.25],(o,v)=>{const e=.36*G.Z;c.fillStyle=L.eye||'#0e2a4a';c.beginPath();c.ellipse(o.x,o.y,e*1.2*Math.max(.45,v),e,0,0,7);c.fill();c.fillStyle='rgba(255,255,255,.95)';c.beginPath();c.arc(o.x-.2*G.Z,o.y-.2*G.Z,.18*G.Z,0,7);c.fill();},.6);}
+    // frost breath when it strikes, and a few snow sparkles around it
+    const br2=Math.max(slam,R>.4?R-.4:0);if(br2>.05)G.on(A(sn,[hr*1.2,0,-.2]),[1,0,0],o=>{for(let k=0;k<7;k++){const a=(now*2.2+k/7)%1;c.fillStyle=`rgba(225,245,255,${.85*(1-a)*Math.min(1,br2*2)})`;c.beginPath();c.arc(o.x+a*16*G.Z*(G.vis([1,0,0])>=0?1:-1),o.y+Math.sin(k*2.3)*a*5*G.Z,(.6+a*2.4)*G.Z,0,7);c.fill();}},.8);
+    if(B.flakes)G.on([bx,0,z+3],[0,0,1],o=>{for(let k=0;k<4;k++){const a=(now*.5+k*.25)%1,x=o.x+Math.sin(k*2.4+now*.7)*12*G.Z,y=o.y-6*G.Z+a*22*G.Z;c.fillStyle=`rgba(240,250,255,${.9*(1-a)})`;c.save();c.translate(x,y);c.rotate(now+k);c.fillRect(-.9*G.Z,-.2*G.Z,1.8*G.Z,.4*G.Z);c.fillRect(-.2*G.Z,-.9*G.Z,.4*G.Z,1.8*G.Z);c.restore();}},.1);}
   else if(K==='imp'){const lunge=slam*3-R*1,act=(mv||R>.1||slam>.1)?1:.55,t=now*9*act+B.len,fz=(B.fly||7)+Math.sin(now*2.3+B.len)*1-slam*2.5,bx=lunge; // (v2.3.611) an imp: a little round devil hovering on bat wings, a big horned head, thin arms and legs, a tail with a spade tip
     const A=(a,b)=>g3Add(a,b),M=(a,s)=>g3Mul(a,s),lerp=(a,b,s)=>A(a,M(g3Sub(b,a),s)),BC=L.body,BD=L.dark||g3Tone(BC,-.3),r=B.r||2.6,z=fz+r;
     // bat wings from the shoulders, beating fast
