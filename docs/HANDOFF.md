@@ -75,7 +75,7 @@ Read this first if you are a new Claude session picking up this project. It cove
 | Odd ones: emberhusker (knight, glowing ember ribs and hands), cavetroll (knight, round, mushrooms, club), barkling (sprite, leafy crown), driftgolem (knight, driftwood planks, green core), starshard (new `crystal` kind), coralguard (blob, coral, shell shield). Magma Elemental and Pyre Titan were tried and kept 2D (pumpkin-like; too like the Ash Golem) | 606 |
 | Six robed ghosts on the robed body (B.robe → drawRobe3d, helper m3Robe): deepshade, flamewraith, ashrevenant (hat, lantern), ashwraith (ember cracks, smoke), barrowshade (skull face, skull staff), bogwight (weeds, green-orb staff). The other ~20 wisps stay 2D on purpose: they float, are mostly glow/effects, and their 2D art is already varied | 607 |
 
-| Skeletons on a new `skel` kind (drawBug3d): bonearcher (hooded cloak, longbow, quiver; draws an arrow to attack), bonewarden (leather cap, tall violet shield, spear with a red tassel), moltenknight (lava-cracked copper armour, burning head, flaming sword, charred cape). The owner asked to continue the 3D work on 2026-12-21. Not pushed yet | 608 |
+| Skeletons on a new `skel` kind (drawBug3d): bonearcher (hooded cloak, longbow, quiver; draws an arrow to attack), bonewarden (leather cap, tall violet shield, spear with a red tassel), The owner asked to continue the 3D work on 2026-12-21. moltenknight was tried on it too (lava armour, burning head, flaming sword) and kept 2D: thinner and egg-headed next to its 2D art; its entry is left commented out in mob3d.js | 608 |
 
 **Tried and dropped (they stay 2D)**
 - **Knights:** the boxy `drawGiant3d` body looked like robots, so v2.3.605 gave them a new `knight` kind instead (see the table above).
