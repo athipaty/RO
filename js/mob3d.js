@@ -27,7 +27,7 @@ function m3dSharp(H,{pt,L,sideD}){const hu=H.head[2];H.balls=H.balls.filter(b=>b
 // the 3D bodies: a slimmer build and thinner legs, a big soft shadow under the whole animal, a darker back and a pale belly,
 // fur strokes along the sides, a ruff of pale fur at the chest, a bushy tail with a pale tip, pink inner ears, a tongue
 // while it runs. M3D_PLAIN=true: the plain v2.3.584 bodies, for a comparison
-const M3D_SLIM={up:27,spine:[[-15,6.8,0],[-8,7.4,0],[0,7.6,.3],[7,8.2,1.1],[13,8.4,1.7]],hips:[-12,9],hw:4,thigh:[3.3,2.9],shin:1.7};
+const M3D_SLIM={up:26,spine:[[-15,6.8,0],[-8,7.4,0],[0,7.6,.3],[7,8.2,1.1],[13,8.4,1.7]],hips:[-12,11],hw:5,thigh:[6.6,5.6],shin:3.1};
 function m3dShadow(A,len,wid){const {add,pt,c}=A;add(-9e3,()=>{const o=pt(0,0,0);
   // the same soft round shadow the 2D drawings stand on (it does not turn with the body)
   for(const [k,al] of [[1,.2],[.7,.16]]){c.fillStyle=`rgba(20,30,10,${al})`;c.beginPath();c.ellipse(o.x,o.y+1,len*k,len*.38*k,0,0,7);c.fill();}});}
@@ -61,7 +61,7 @@ const MOB3D={
   greylupe:{rig:'greylupe',headMod:m3dSharp,k:.6,L:{body:'#9ca2ac',dark:'#6a707a',light:'#c8cdd4',belly:'#e2e4e8',mane:'#7a808a',eye:'#e8a83a'},slim:M3D_SLIM,
     deco:m3dDog({saddle:'#5e646e',belly:'#eef0f2',fleck:'#5a606a',ruff:'#eef0f2',tongue:1,tail:['#8a909c','#b4bac4']})},
   dunejackal:{rig:'greylupe',k:.56,L:{body:'#c89a5a',dark:'#8a6436',light:'#e4c08a',belly:'#f0e0c0',mane:'#a07848',eye:'#e8b020'},
-    R:{thigh:[6,5],shin:3.4,hw:4.2,spine:[[-15,7.4,0],[-8,8.2,0],[0,8.6,0],[7,9,1],[13,9,1.5]]},slim:{up:28,spine:[[-15,6.2,0],[-8,6.8,0],[0,7,.3],[7,7.6,1.1],[13,7.8,1.7]],hips:[-12,9],hw:3.8,thigh:[3.1,2.7],shin:1.6},
+    R:{thigh:[6,5],shin:3.4,hw:4.2,spine:[[-15,7.4,0],[-8,8.2,0],[0,8.6,0],[7,9,1],[13,9,1.5]]},slim:{up:26,spine:[[-15,6.2,0],[-8,6.8,0],[0,7,.3],[7,7.6,1.1],[13,7.8,1.7]],hips:[-12,11],hw:4.2,thigh:[6,5],shin:3.4},
     deco:m3dDog({saddle:'#6a4a2a',belly:'#f4e8cc',fleck:'#8a6436',ruff:'#f4e8cc',tongue:1,tail:['#b08a50','#2a1c10']}),
     // very tall ears instead of the wolf's
     headMod:(H,A)=>{m3dSharp(H,A);const {pt,L,sideD}=A,hu=H.head[2];H.back=(c,group,limb,poly,OL)=>{for(const b of [-1,1]){const fl=m3Flick(b);
