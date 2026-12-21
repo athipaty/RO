@@ -166,7 +166,8 @@ function drawBug3d(p,B,O){const G=r3Frame(p,B,O),{c,pt,add,mv,raise,slam,ph}=G,L
     if(hz>0)G.add(-8e3,()=>{const g=pt(lunge,0,0);c.save();c.globalAlpha=B3.ga*.18;c.fillStyle='#000';c.beginPath();c.ellipse(g.x,g.y,Rr*G.Z*(1.1-hz*.05),Rr*G.Z*(.5-hz*.025),0,0,7);c.fill();c.restore();});
     const P=sh==='drop'?[[0,.02],[.05,.52],[.16,.84],[.3,.99],[.44,.97],[.58,.78],[.74,.5],[.9,.2],[1,.01]]:sh==='dome'?[[0,.9],[.1,1],[.35,.93],[.6,.74],[.82,.45],[.95,.18],[1,.01]]:[[0,.02],[.05,.45],[.15,.78],[.3,.95],[.5,1],[.7,.92],[.85,.72],[.95,.42],[1,.02]];
     const roll=B.move==='roll'?(mv?ph*.55:0):0;
-    G.lathe(P.map(([h,r])=>({h:hz+h*Hh*sy,r:Rr*r*sx,ox:lunge})),{N:18,base:L.body,alpha:B.alpha||1,dz:0,col:L.spot?(i,j)=>i>=2&&(j*5+i*3+Math.floor(roll*3))%7===0?L.spot:null:null,
+    if(B.coal)for(const b of [-1,1])r3Ell(G,[lunge+.6+(mv?Math.sin(ph+(b>0?0:Math.PI))*.8:0),b*Rr*.45,hz+.5],1.4,1.1,.9,L.foot||'#1a120e',{N:8,dz:G.vis([0,b,0])>0?-.2:-1.5});
+    G.lathe(P.map(([h,r])=>({h:hz+h*Hh*sy,r:Rr*r*sx,ox:lunge})),{N:B.coal?8:18,base:L.body,alpha:B.alpha||1,dz:0,col:L.spot?(i,j)=>i>=2&&(j*5+i*3+Math.floor(roll*3))%7===0?L.spot:null:null,
       wob:B.move==='ooze'?(a,j,Rg)=>1+.05*Math.sin(a*3+now*3)*(Rg.h<Hh*.4?1:.3):null});
     const top=hz+Hh*sy;
     if(B.gloss)G.on([lunge+Rr*.35,-Rr*.45,hz+Hh*sy*.68],[.4,-.6,.7],o=>{c.save();c.globalAlpha=B3.ga*.75;c.fillStyle='#fff';c.beginPath();c.ellipse(o.x,o.y,1.4*G.Z,.7*G.Z,-.6,0,7);c.fill();c.beginPath();c.arc(o.x+1.6*G.Z,o.y+.9*G.Z,.35*G.Z,0,7);c.fill();c.restore();},.8);
@@ -178,6 +179,23 @@ function drawBug3d(p,B,O){const G=r3Frame(p,B,O),{c,pt,add,mv,raise,slam,ph}=G,L
         for(let i=0;i<14;i++){const n=pts[i];if(G.vis(n)<-.05)continue;G.tube(sp(n),sp(pts[i+1]),1,1,L.trim,{dz:.1,lw:.5});}}
       for(const [az,el] of [[.6,.6],[2.4,.3],[4,.7],[5.2,-.1]]){const n=rot([Math.cos(el)*Math.cos(az),Math.cos(el)*Math.sin(az),Math.sin(el)]);if(G.vis(n)<0)continue;const u=g3Nrm(g3Add(n,[0,0,.3])),v=g3Nrm(g3Cross(u,[0,0,1]));r3Petal(G,sp(n),u,v,3,1.6,L.leaf,{dz:.3,vein:'rgba(20,60,10,.6)'});}
       G.on([lunge+Rr*sx*.9,0,cz],[1,0,.2],(o,v)=>{c.fillStyle='#120c06';c.beginPath();c.ellipse(o.x,o.y,2.4*G.Z*Math.max(.4,v),1.7*G.Z,0,0,7);c.fill();for(const s of [-1,1]){c.fillStyle=G.angry?'#ff6a3a':'#f0d060';c.beginPath();c.ellipse(o.x+s*.9*G.Z*v,o.y-.2*G.Z,.45*G.Z,.55*G.Z,0,0,7);c.fill();}},1);}
+    else if(B.coal){const heat=.65+.35*Math.sin(now*(G.angry?7:2.5)+B.len),cz=hz+Hh*sy*.5;
+      // glowing cracks in the coal, all round
+      for(const [az,el,seg] of [[.7,.25,[[0,0],[.5,.35],[.2,.7],[.7,1]]],[2.2,-.1,[[0,0],[.4,-.3],[.9,-.1],[1.2,-.5]]],[3.4,.3,[[0,0],[-.4,.4],[0,.8]]],[4.6,-.2,[[0,0],[.5,.2],[.3,.6],[.8,.8]]],[5.6,.35,[[0,0],[.3,-.4],[.8,-.3]]]]){
+        const n=[Math.cos(el)*Math.cos(az),Math.cos(el)*Math.sin(az),Math.sin(el)];G.on([lunge+n[0]*Rr*sx*.98,n[1]*Rr*sx*.98,cz+n[2]*Hh*sy*.48],n,(o,v)=>{if(v<.1)return;c.save();c.lineCap='round';c.lineJoin='round';
+          for(const [w,col] of [[1.6,`rgba(255,120,30,${.35*heat})`],[.7,`rgba(255,${190+heat*50|0},90,${.6+heat*.4})`]]){c.strokeStyle=col;c.lineWidth=w*G.Z;c.beginPath();seg.forEach(([x,y],i)=>{const X=o.x+x*2.2*G.Z*v,Y=o.y+y*2.2*G.Z;i?c.lineTo(X,Y):c.moveTo(X,Y);});c.stroke();}c.restore();},.5);}
+      // a face: two glowing eyes and a small smile (a frown when angry)
+      G.on([lunge+Rr*sx*.95,0,hz+Hh*sy*(B.faceH||.5)],[1,0,.35],(o,v)=>{const zz=G.Z*(B.fr||1),blink=((now*.37+B.len)%3.4)<.1;for(const s2 of [-1,1]){const e={x:o.x+s2*1.4*zz*v,y:o.y-.4*zz};
+          c.fillStyle=`rgba(255,140,40,${.3*heat})`;c.beginPath();c.arc(e.x,e.y,1.3*zz,0,7);c.fill();c.fillStyle='#ffe8a0';c.beginPath();c.ellipse(e.x,e.y,.75*zz*Math.max(.5,v),blink?.15*zz:.8*zz,0,0,7);c.fill();
+          if(!blink){c.fillStyle='#e04a10';c.beginPath();c.arc(e.x+.1*zz*v,e.y+.05*zz,.38*zz,0,7);c.fill();}
+          if(G.angry){c.strokeStyle='#ffb050';c.lineWidth=.6*zz;c.beginPath();c.moveTo(e.x-s2*.9*zz*v,e.y-1.4*zz);c.lineTo(e.x+s2*.6*zz*v,e.y-1*zz);c.stroke();}}
+        c.strokeStyle=`rgba(255,170,70,${.7+heat*.3})`;c.lineWidth=.55*zz;c.beginPath();if(G.angry)c.arc(o.x,o.y+1.7*zz,.7*zz*v,3.7,5.7);else c.arc(o.x,o.y+.6*zz,.75*zz*v,.5,2.6);c.stroke();},1.2);
+      // the flame on top: three tongues flickering, taller when it attacks
+      const ft=[lunge-.2,0,top-.6],fh=1+slam*.8+R*.3;G.on(ft,[0,0,1],o=>{c.save();const zz=G.Z;
+        for(const [dx,h,w,col] of [[-1.3,4.4,1.2,'#ff5a1a'],[1.3,4.8,1.2,'#ffa030'],[0,6.4,1.5,'#ff7a22'],[0,4.2,.85,'#ffe28a']]){const fl=Math.sin(now*9+dx*3+B.len)*.5,hh=(h+fl)*fh*zz,x=o.x+dx*zz,y=o.y;
+          c.fillStyle=col;c.beginPath();c.moveTo(x-w*zz,y);c.quadraticCurveTo(x-w*.9*zz,y-hh*.55,x+fl*.6*zz,y-hh);c.quadraticCurveTo(x+w*.9*zz,y-hh*.55,x+w*zz,y);c.closePath();c.fill();}
+        // embers drifting up
+        for(let k=0;k<4;k++){const u=(now*.6+k/4+B.len*.1)%1;c.fillStyle=`rgba(255,${180+k*15},80,${.9*(1-u)})`;c.beginPath();c.arc(o.x+Math.sin(u*6+k*2)*3*zz,o.y-(5+u*12)*zz,(.45-u*.25)*zz,0,7);c.fill();}c.restore();},.9);}
     else b3dFace(G,B,[lunge+Rr*sx*(sh==='drop'?.9:sh==='dome'?.82:.95),0,hz+Hh*sy*(B.faceH||.42)],B.fr||1);
     if(B.sprout){const sw=Math.sin(now*2+B.len)*.25+(mv&&B.move==='hop'?(sy-1)*-2:0),b0=[lunge-.3,0,top-.3],tip=[lunge-.3+sw,0,top+2.4];G.tube(b0,tip,.6,.45,L.leaf2||L.leaf,{dz:.6,lw:.5});
       for(const b of [-1,1]){const u=g3Nrm([b*.2+sw*.2,b,.55-sw*b*.15]),v=g3Nrm(g3Cross(u,[0,0,1]));r3Petal(G,tip,u,v,5.4,2.8,L.leaf,{dz:.7,vein:'rgba(30,80,20,.6)'});}}

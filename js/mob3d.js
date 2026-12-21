@@ -416,6 +416,8 @@ Object.assign(MOB3D,{
   barkling:m3bBug('sprite',{body:'#6a4a2a',alt:'#3e2a16',leaf:'#4aa83a',leaf2:'#2e8a2a',stick:'#5a3a1e'},{k:1.7,len:10,legs:[],legW:0,top:'crown',bark:true,r:3.4,h:10,lg:3,fr:.75}),
   driftgolem:m3bBug('knight',{armor:'#c8b898',dark:'#8a7a5e',helm:'#d4c6a8',pad:'#bcac8c',belt:'#6a5a40',eye:'#9affc0',glow:'rgba(120,255,170,.8)',core:'#5affa0',coreGlow:'rgba(90,255,160,.8)'},{k:2.05,len:10,legs:[],legW:0,r:2.9,h:7,lg:6.2,planks:true}),
   starshard:m3bBug('crystal',{body:'#c8dcff',alt:'#8aa8f0',glow:'rgba(150,190,255,.7)'},{k:1.7,len:9,legs:[],legW:0,r:3.2,h:10,fly:7}),
+  // (v2.3.626) the Cinderling: a hopping lump of faceted coal with glowing cracks, glowing eyes, a flickering flame on top and drifting embers
+  cinderling:m3bBug('blob',{body:'#241a18',spot:'#3a2620',foot:'#140e0c'},{k:2.4,len:10,legs:[],legW:0,move:'hop',r:5.8,h:8.6,coal:true,faceH:.5,fr:1.5}),
   coralguard:m3bBug('blob',{body:'#f08a98',spot:'#e06a7a',leaf:'#f0a0b0',leaf2:'#d86a80'},{k:2,len:10,legs:[],legW:0,move:'hop',r:5,h:8.6,gloss:true,deco:(G)=>{const {c}=G;for(const [x,y,h] of [[-1,-1.6,0],[.6,1.4,.3],[-2.4,.6,-.4]]){const b0=[x,y,8.4+h],t=[x-.6,y*1.3,11.4+h];G.tube(b0,t,.6,.3,'#e8506a',{dz:.4,lw:.45});G.tube(t,[x-1.4,y*1.6,12.6+h],.3,.15,'#e8506a',{dz:.45,lw:.4});G.tube(t,[x+.6,y*1.1,12.8+h],.3,.15,'#e8506a',{dz:.45,lw:.4});}
     const s0=[1.4,-5.6,4.4];r3Ell(G,s0,2.6,.6,2.6,'#f4e4cc',{N:12,dz:G.vis([0,-1,0])>0?.6:-2});G.on(g3Add(s0,[0,-.6,0]),[0,-1,0],(o,v)=>{c.strokeStyle='rgba(160,110,80,.8)';c.lineWidth=.6;for(let k=-2;k<=2;k++){c.beginPath();c.moveTo(o.x,o.y+2*G.Z);c.lineTo(o.x+k*1*G.Z*v,o.y-2*G.Z);c.stroke();}},.7);}}),
   // (v2.3.607) the six robed ghosts on the robed body, small and plain, each its own:
