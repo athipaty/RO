@@ -27,3 +27,19 @@ function trialEaseMob(){if(typeof P==='undefined'||!P||!P.trial||typeof TRIALS==
     return h;};
 })();
 (function(){const st=document.createElement('style');st.textContent='.trease{color:#ffd77a;margin-top:3px}';document.head.appendChild(st);})();
+
+/* ---- (v2.3.623) the Novice job stories too (owner: "the job change monster inside the quest is difficult") ----
+   The first-job stories at Job Lv 10 send a Novice to fight (Turnip Sprites for the Warden, Ridge Rams for the Ranger),
+   and a fresh Novice found that hard. Fewer kills (4 Turnip Sprites, 3 Ridge Rams), and while a Novice has a job story
+   in progress, Corvin's Blessing works on every normal monster in Windwhistle Heights and Willowmere Farms (where the
+   stories take place): you hit them 50% harder and they hit you 40% softer. Bosses are unchanged. */
+for(const id in QUESTS){const q=QUESTS[id];if(!q||!q.job||!q.obj)continue;for(const o of q.obj){if(o.kill==='turnipsprite'&&o.n>4)o.n=4;if(o.kill==='ridgeram'&&o.n>3)o.n=3;}}
+function storyEaseOn(m){if(typeof P==='undefined'||!P||P.cls!=='novice'||typeof QS!=='function')return false;
+  if(typeof zoneId==='undefined'||(zoneId!=='heights'&&zoneId!=='farms'))return false;if(m&&m.d&&(m.d.boss||m.d.mini))return false;
+  const s=QS();for(const id in s.active){const q=QUESTS[id];if(q&&q.job)return true;}return false;}
+(function(){
+  const _hm=hurtMob;
+  hurtMob=function(m,dmg,crit,kind){if(dmg>0&&storyEaseOn(m))dmg=Math.max(1,Math.round(dmg*TRIAL_EASE.dmg));return _hm.call(this,m,dmg,crit,kind);};
+  const _hp=hurtPlayer;
+  hurtPlayer=function(dmg,src){if(dmg>0&&storyEaseOn(null)&&MOBS&&Object.values(MOBS).some(d=>d.name===src&&!d.boss&&!d.mini))dmg=Math.max(1,Math.round(dmg*TRIAL_EASE.taken));return _hp.call(this,dmg,src);};
+})();
