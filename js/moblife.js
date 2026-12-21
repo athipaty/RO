@@ -15,6 +15,17 @@
 const ML_FLY=/bat|wisp|ghost|imp|moth|wasp|fly|wraith|spirit|shade|phantom|wing|harp|drake|bird|hawk|owl|raven|sprite|fairy|pixie/i;
 const mlFlies=d=>!!(d&&(d.shape==='ghost'||d.shape==='imp'||ML_FLY.test(d.id||'')));
 const ML={bits:[],puffs:[],breath:[]};
+const mlHops=d=>!!(d&&(d.shape==='blob'||/slime|blob|jelly|ooze|dew|drop|goo|puddle/i.test(d.id||'')));
+/* (v2.3.582) walking pace: each monster's legs used to swing on the clock at one speed, so a monster wandering slowly
+   tiptoed and one chasing you slid its feet. Now its walk clock runs with how fast it really moves over the ground
+   (slow stroll = slow steps, a chase = quick steps), and a monster the server slides along while marked standing
+   (an online catch-up) walks too instead of gliding. Picture only. ML_PACEOFF=true: the old clock legs. */
+function mlPace(m){const t=now,s=m.d.size||12;
+  if(m._lt===undefined||m.dying){m._lt=t;m._lx=m.x;m._ly=m.y;m._sp=0;m._wt=t+(m.ph||0);return;}
+  const dt=Math.min(.1,t-m._lt);if(dt<=0)return;const dd=Math.hypot(m.x-m._lx,m.y-m._ly);m._lt=t;m._lx=m.x;m._ly=m.y;
+  const v=dd>s*6?0:dd/dt;m._sp+=(v-m._sp)*Math.min(1,dt*8);
+  const walk=m.moving||m._sp>s*1.2;m._gl=!m.moving&&walk;
+  m._wt+=dt*(walk?Math.max(.45,Math.min(2.1,m._sp/(s*4))):1);}
 
 function mlLife(m){const d=m.d,s=d.size||12,t=now,out={sx:1,sy:1,skew:0,dy:0,rot:0};
   if(m._ph===undefined)m._ph=Math.random()*6.28;const ph=m._ph;
@@ -24,7 +35,10 @@ function mlLife(m){const d=m.d,s=d.size||12,t=now,out={sx:1,sy:1,skew:0,dy:0,rot
   // 1. breathing (slower for the big ones)
   if(!b3){const br=1.9*Math.pow(12/Math.max(6,s),.35);out.sy*=1+Math.sin(t*br+ph)*.035;out.sx*=1-Math.sin(t*br+ph)*.02;}
   // 2. walking: a springy step and a lean into the way it goes
-  if(m.moving&&!b3){const w=Math.sin(t*9+ph),land=1-Math.abs(w);out.dy-=Math.abs(w)*s*.08;out.sx*=1+land*.05;out.sy*=1-land*.05;out.skew=-(m.face>0?1:-1)*.09;}
+  // (v2.3.582, user request: "apply the walking to other monsters too") like the bosses: no springy hop and no lean any more,
+  // the legs do the walking (see mlPace below); only the legless jelly kind still hops along. ML_OLDWALK=true: the old step back
+  if(m.moving&&!b3){if(window.ML_OLDWALK||mlHops(d)){const w=Math.sin(t*9+ph),land=1-Math.abs(w);out.dy-=Math.abs(w)*s*.08;out.sx*=1+land*.05;out.sy*=1-land*.05;if(window.ML_OLDWALK)out.skew=-(m.face>0?1:-1)*.09;}
+    else{const w=Math.sin((m._wt||t)*24);out.dy-=Math.abs(w)*s*.018;}}
   // 3. turning round
   // (turning is handled in the drawMob wrapper: a steady facing and a soft cross-fade, no card flip)
   // 4. noticing you
@@ -44,6 +58,8 @@ if(typeof drawMob==='function'){const _dmML=drawMob;drawMob=function(m){if(!m||!
   const rf=m.face>0?1:-1,t=now;if(m._vf===undefined||m.dying){m._vf=rf;m._fw=null;}
   if(rf!==m._vf){if(m._fw===null||m._fw===undefined||m._fwd!==rf){m._fw=t;m._fwd=rf;}if(t-m._fw>=(m.moving?.3:.1)){m._pf=m._vf;m._vf=rf;m._tT=t;m._fw=null;}}else m._fw=null;
   const args=arguments;m.face=m._vf;
+  // (v2.3.582) the walk clock goes in through the monster's own time offset, so every design's legs follow it
+  const ph0=m.ph,mv0=m.moving;if(!window.ML_PACEOFF&&!(typeof BOSS3D!=='undefined'&&BOSS3D[m.d.id]&&!window.B3_OFF)){try{mlPace(m);m.ph=m._wt-t;if(m._gl)m.moving=true;}catch(e){}}
   let L;try{L=mlLife(m);if(typeof mobs!=="undefined"&&mobs[m.idx]===m)mlWatch(m);}catch(e){m.face=rf;return _dmML.apply(this,args);}
   const x=m.x,y=m.y,TT=.22,turning=m._tT&&t-m._tT<TT&&t>=m._tT;ctx.save();ctx.translate(x,y+L.dy);if(L.rot)ctx.rotate(L.rot);if(L.skew)ctx.transform(1,0,L.skew,1,0,0);ctx.scale(L.sx,L.sy);ctx.translate(-x,-y);
   try{if(!turning)return _dmML.apply(this,args);
@@ -52,7 +68,7 @@ if(typeof drawMob==='function'){const _dmML=drawMob;drawMob=function(m){if(!m||!
     ctx.save();ctx.translate(x,y);ctx.scale(sw,1);ctx.translate(-x-m._vf*e*1.5,-y);
     m.face=m._pf;ctx.globalAlpha=ga*(1-e);_dmML.apply(this,args);
     ctx.translate(m._vf*1.5,0);m.face=m._vf;ctx.globalAlpha=ga*Math.min(1,e*1.8);const r=_dmML.apply(this,args);ctx.restore();return r;}
-  finally{ctx.restore();m.face=rf;
+  finally{ctx.restore();m.face=rf;m.ph=ph0;m.moving=mv0;
     // 4. the "!" over a monster that has just noticed you
     if(m._agT&&now-m._agT<1&&!m.dying){try{const k=(now-m._agT),a=Math.min(1,(1-k)*4),pop=Math.min(1,k*6),s=m.d.size||12,yy=y-s*2.4-14-pop*4;
       ctx.save();ctx.globalAlpha*=a;ctx.translate(x,yy);ctx.scale(pop,pop);ctx.fillStyle='#fff6d0';ctx.strokeStyle='#7a2a10';ctx.lineWidth=1.6;
