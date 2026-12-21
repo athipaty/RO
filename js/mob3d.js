@@ -532,6 +532,10 @@ function m3IsDark(s){let d=M3_DARK.get(s);if(d!==undefined)return d;let r=255,g=
   if(typeof s==='string'){if(s[0]==='#'&&s.length>=7){r=parseInt(s.slice(1,3),16);g=parseInt(s.slice(3,5),16);b=parseInt(s.slice(5,7),16);}
     else{const m=s.match(/rgba?\(([^)]+)\)/);if(m){const v=m[1].split(',').map(Number);[r,g,b]=v;if(v.length>3)a=v[3];}}}
   d=a>.35&&(.3*r+.59*g+.11*b)<70;if(M3_DARK.size>400)M3_DARK.clear();M3_DARK.set(s,d);return d;}
-{const _dm3=drawMob3d;drawMob3d=function(m,o){const f=window.M3_OLW;if(f>=1||typeof ctx==='undefined')return _dm3.apply(this,arguments);
-  const c=ctx,st=c.stroke;c.stroke=function(){if(m3IsDark(this.strokeStyle)){if(f<=0)return;const w=this.lineWidth;this.lineWidth=w*f;st.apply(this,arguments);this.lineWidth=w;return;}return st.apply(this,arguments);};
-  try{return _dm3.apply(this,arguments);}finally{delete c.stroke;}};}
+// (v2.3.610, user: "many fire monsters have a thick outline, check all") the 3D bosses (Ignarok, Cinder Wyrm, Ash Colossus, Warlord...)
+// are drawn by drawBoss3d, not drawMob3d: they get the same thin outline
+function m3Thin(fn){return function(){const f=window.M3_OLW;if(f>=1||typeof ctx==='undefined')return fn.apply(this,arguments);
+  const c=ctx,st=c.stroke;if(c.hasOwnProperty('stroke'))return fn.apply(this,arguments); // already thinning (a boss drawing a 3D minion)
+  c.stroke=function(){if(m3IsDark(this.strokeStyle)){if(f<=0)return;const w=this.lineWidth;this.lineWidth=w*f;st.apply(this,arguments);this.lineWidth=w;return;}return st.apply(this,arguments);};
+  try{return fn.apply(this,arguments);}finally{delete c.stroke;}};}
+drawMob3d=m3Thin(drawMob3d);if(typeof drawBoss3d==='function')drawBoss3d=m3Thin(drawBoss3d);
