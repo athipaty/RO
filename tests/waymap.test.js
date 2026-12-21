@@ -66,9 +66,9 @@ module.exports = async t => {
     await g.page.setViewport({ width: 844, height: 390, isMobile: true, hasTouch: true }); await wait(1500);
     await g.ev(() => { if (!P) { document.getElementById('nameIn').value = 'Mapper'; document.getElementById('newBtn').click(); } }); await wait(2000);
     const L = await g.ev(async () => { P.visited = ['town', 'meadow']; enterZone('town'); openPanel('warp'); await new Promise(r => setTimeout(r, 1000));
-      const m = panel.querySelector('.wsm').getBoundingClientRect(), d = panel.querySelector('#wsDet').getBoundingClientRect();
+      const m = (panel.querySelector('.wsmscroll') || panel.querySelector('.wsm')).getBoundingClientRect(), d = panel.querySelector('#wsDet').getBoundingClientRect();
       return { side: d.left >= m.right - 2, fits: m.top >= 0 && m.bottom <= innerHeight + 1, w: Math.round(m.width), h: Math.round(m.height) }; });
-    t.ok(L.side && L.fits, `sideways: the whole map (${L.w}×${L.h}) is on screen with the details beside it`);
+    t.ok(L.side && L.fits, `sideways: the map box (${L.w}×${L.h}, drag to look round) is on screen with the details beside it`);
     t.ok(g.page.errors.length === 0, 'no script errors' + g.page.errors.map(e => ': ' + e).join(''));
   } finally { await g.close(); }
 };

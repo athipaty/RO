@@ -52,9 +52,9 @@ module.exports = async t => {
     // (v1.64.6) the World map window (M) has the same toggle
     const wm = await g.ev(async () => { const w = ms => new Promise(r => setTimeout(r, ms)); enterZone('town'); P.visited = [...Object.keys(WORLD_GRID), 'deep1', 'isles', 'grotto1'];
       openPanel('worldmap'); await w(150); const tog = panel.querySelector('.wsftog[data-act="wmview"]'); if (!tog) return { tog: false };
-      const grid = !!panel.querySelector('.wgrid'); tog.click(); await w(150); const tiles = panel.querySelectorAll('.wft').length, noGrid = !panel.querySelector('.wgrid');
+      const grid = !!panel.querySelector('.wsm'); tog.click(); await w(150); const tiles = panel.querySelectorAll('.wft').length, noGrid = !panel.querySelector('.wsm');
       panel.querySelector('.wft[data-arg="grotto1"]').click(); await w(150); const picked = panel.querySelector('.wnode.pick')?.dataset.zone;
-      panel.querySelector('.wsftog[data-act="wmview"]').click(); await w(150); const back = !!panel.querySelector('.wgrid'); closePanel();
+      panel.querySelector('.wsftog[data-act="wmview"]').click(); await w(150); const back = !!panel.querySelector('.wsm'); closePanel();
       return { tog: true, grid, tiles, noGrid, picked, back }; });
     t.ok(wm.tog && wm.grid && wm.tiles >= 6 && wm.noGrid && wm.back, `the World map window has the ⇄ toggle too: world grid, then ${wm.tiles} floor squares, then back`);
     // (v1.64.7) the minimap marks the stairs down into a dungeon with an orange ▼ (and the way back up with a pale ▲)
@@ -63,9 +63,9 @@ module.exports = async t => {
     t.ok(mm.down[0] > 200 && mm.down[1] > 120 && mm.down[2] < 110, 'the minimap shows the stairs down as an orange ▼ ' + mm.down);
     t.ok(mm.up[2] > 200 && mm.up[0] > 150, 'and the way back up out of a dungeon as a pale ▲ ' + mm.up);
     // (v1.65.3) the World map window (the arrow pad left in v1.80.1)
-    const wp = await g.ev(async () => { const w = ms => new Promise(r => setTimeout(r, ms)); enterZone('meadow'); WSF.mview = 'world'; WSF.wsel = null; openPanel('worldmap'); await w(200);
-      const out = { pads: panel.querySelectorAll('.wgpad .wsmpd').length, start: WSF.wsel, cap: (panel.querySelector('.wgcap b') || {}).textContent };
-      const to = ZONES.meadow.links.east; panel.querySelector(`.wc[data-arg="${to}"]`).click(); await w(200); out.moved = WSF.wsel === to && (panel.querySelector('.wgcap b') || {}).textContent === ZONES[to].name && !!panel.querySelector(`.wc.sel[data-arg="${to}"]`);
+    const wp = await g.ev(async () => { const w = ms => new Promise(r => setTimeout(r, ms)); enterZone('meadow'); WSF.mview = 'world'; openPanel('worldmap'); await w(200);
+      const out = { pads: panel.querySelectorAll('.wsmpd').length, start: WM3.sel, cap: (panel.querySelector('#wsDet .tcban b') || {}).textContent };
+      const to = ZONES.meadow.links.east; panel.querySelector(`.wsmt[data-arg="${to}"]`).click(); await w(200); out.moved = WM3.sel === to && (panel.querySelector('#wsDet .tcban b') || {}).textContent.includes(ZONES[to].name) && !!panel.querySelector(`.wsmt.sel[data-arg="${to}"]`);
       closePanel(); return out; });
     t.ok(wp.pads === 0 && wp.start === 'meadow' && wp.moved, `the World map window has no arrow pad either; tapping a square picks it and names it under the map (from ${wp.cap})`);
     t.ok(wm.picked === 'grotto1', 'tapping a floor square picks it in the list below (' + wm.picked + ')');

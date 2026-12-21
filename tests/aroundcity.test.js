@@ -26,8 +26,8 @@ module.exports = async t => {
       const bosses = ids.filter(id => MOBS[id].boss), prizes = bosses.every(id => MOBS[id].drops.some(([d]) => ITEMS[d] && ITEMS[d].type !== 'etc'));
       const extras = NEW.every(id => ALBUM.some(p => p.zones.includes(id)) && SONGS[ZONES[id].music] && ZONE_BLURB[id] && ZONE_ORDER.includes(id));
       // the world map: the grid, and tapping a square points at that region's card
-      openPanel('worldmap'); await w(100); const cell = panel.querySelector('.wc[data-arg="glacier"]'); cell.click(); await w(100);
-      const picked = panel.querySelector('.wnode.pick')?.dataset.zone;
+      openPanel('worldmap'); await w(100); const cell = panel.querySelector('.wsmt[data-arg="glacier"]'); cell.click(); await w(100);
+      const picked = WM3.sel === 'glacier' && /Skyreach Glacier/.test(panel.querySelector('#wsDet').textContent) ? 'glacier' : null;
       return { gates, wg: !!wg, landed, home, roads, climbs, ringsUp, kinds, looks, sig, nb: bosses.length, prizes, extras, picked, n: ids.length }; });
     t.ok(r.gates.length === 0, 'every two regions next to each other on the grid share a gate' + (r.gates.length ? ': missing ' + r.gates : ''));
     t.ok(r.wg && r.landed && r.home, 'Aurelmark has a west gate to Goldleaf Downs, and you arrive by the gate both ways');
