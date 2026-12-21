@@ -97,6 +97,7 @@ Read this first if you are a new Claude session picking up this project. It cove
 | 3D Cinderling: blob body with a new `coal` look (faceted coal lump, glowing cracks, glowing eyes, flickering flame on top, embers, little feet) | 626 |
 | 3D Lava Slug: new `slug` kind (low molten body glowing from inside, black hex crust plates edged with glow, lava bubbles, long swaying eye stalks, a cooling lava trail and ground glow) | 627 |
 | 3D Marsh Leech: the slug body with a `leech` look (dark wet body, segment rings, pale side stripes, a thick raised head with a pulsing round toothed sucker, slime trail) | 628 |
+| 3D Bog Mussel: new `mussel` kind (two dark-blue teardrop shells upright on an orange foot, curved growth lines, opening to breathe and gaping wide to snap, eye stalks, bubbles) | 629 |
 
 **Tried and dropped (they stay 2D)**
 - **Knights:** the boxy `drawGiant3d` body looked like robots, so v2.3.605 gave them a new `knight` kind instead (see the table above).

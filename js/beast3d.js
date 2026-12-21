@@ -499,6 +499,22 @@ r3Ell(G,[hip[0]+.6,hip[1]*1.05,hip[2]-.6],3,1.4,3,body,{N:12,dz:dz+.08,lit:-.1})
     for(const b of [-1,1]){const sw=Math.sin(now*2.2+b*1.3)*.6+R*b*.4,tip=[hx+2.2+sw*.4,b*1.5,hz+6.8+(G.angry?.4:0)-slam*.8];G.tube([hx+.6,b*.9,hz+1.2],tip,.75,.5,L.stalk||'#f07a2a',{dz:.3,lw:.45});
       G.ball(tip,.85,L.eyeball||'#ffe8a0',{dz:.35,lw:.4});G.on(g3Add(tip,[.55,0,0]),[1,0,0],o=>{c.fillStyle='#1a0e08';c.beginPath();c.arc(o.x,o.y,.42*G.Z,0,7);c.fill();},.4);
       G.tube([hx+1.6,b*1,hz-.6],[hx+3,b*1.6,hz-1.2],.45,.2,L.stalk||'#f07a2a',{dz:.25,lw:.4});}}}
+  else if(K==='mussel'){const H=B.h||11,W=B.w||3.6,D=B.d||2.6,hop=mv?Math.abs(Math.sin(ph*1.3))*1.4:0,lean=mv?Math.sin(ph*1.3)*.08:0,gape=.25+Math.max(slam,R*.6)*1.1+Math.max(0,Math.sin(now*.9+B.len))*.15,
+      z0=1+hop,bx=slam*2-R*.5,A=(a,b)=>g3Add(a,b); // (v2.3.629) a bog mussel: two long dark shells standing upright on an orange foot, opening to breathe (wide when it snaps), eye stalks peeking out, bubbles
+    // the foot it hops on
+    r3Ell(G,[bx,0,.5+hop*.3],W*.9,D*1.3,.7,L.foot||'#e07a3a',{N:12,dz:-.2,lit:-.1});
+    // the soft inside showing between the shells
+    r3Ell(G,[bx,0,z0+H*.45],W*.75,D*.6,H*.42,L.flesh||'#f0a070',{N:10,dz:-.05});
+    // the two shells, hinged at the bottom, each a long half-egg with growth ridges
+    for(const b of [-1,1]){const tilt=b*gape*.35+lean,cy=b*(D*.55+gape*1.2),dz=G.vis([0,b,0])>0?.1:-.6;
+      const cen=[bx+Math.sin(lean)*H*.5,cy,z0+H*.58];G.tube([bx,cy*.6,z0+.2],[cen[0],cy,cen[2]-H*.2],W*.25,W*.95,L.shell||'#28304e',{dz:dz-.01,lw:.5});r3Ell(G,cen,W,D*.75,H*.44,L.shell||'#28304e',{N:14,n:8,dz,lit:-.2,col:(i,j)=>i%2&&j%3===0?(L.shell2||'#323c60'):null});
+      G.on([cen[0],cy+b*D*.72,cen[2]],[0,b,0],(o,v)=>{if(v<.15)return;c.save();c.strokeStyle=L.ridge||'#6a7aa8';c.lineWidth=.45*G.Z;const hw=W*G.Z*.8*Math.max(.3,v),hh=H*.4*G.Z;
+        for(let k=0;k<4;k++){const f=.35+k*.2;c.beginPath();c.ellipse(o.x,o.y+hh*(1-f)*.9,hw*f,hh*f,0,Math.PI*1.08,Math.PI*1.92);c.stroke();}
+        c.fillStyle='rgba(255,255,255,.18)';c.beginPath();c.ellipse(o.x-hw*.35,o.y-hh*.45,hw*.22,hh*.28,-.3,0,7);c.fill();c.restore();},.1);}
+    // eye stalks out of the top, swaying, and bubbles drifting up
+    for(const b of [-1,1]){const sw=Math.sin(now*1.8+b)*.6,base=[bx+.4,b*.6,z0+H*.9],tip=[bx+1.2+sw*.3,b*1.8,z0+H+2.8+gape*.6];G.tube(base,tip,.5,.35,L.stalk||'#d06a3a',{dz:.3,lw:.4});
+      G.ball(tip,.9,'#f4f8f0',{dz:.35,lw:.4});G.on(g3Add(tip,[.6,0,0]),[1,0,0],o=>{c.fillStyle=L.eye||'#3a8a4a';c.beginPath();c.arc(o.x,o.y,.5*G.Z,0,7);c.fill();c.fillStyle='#0a1a0a';c.beginPath();c.arc(o.x,o.y,.25*G.Z,0,7);c.fill();},.4);}
+    G.on([bx,0,z0+H],[0,0,1],o=>{for(let k=0;k<3;k++){const u=(now*.45+k/3+B.len*.1)%1;c.strokeStyle=`rgba(230,245,255,${.8*(1-u)})`;c.lineWidth=.35*G.Z;c.beginPath();c.arc(o.x+(k-1)*3*G.Z+Math.sin(u*6+k)*G.Z,o.y-u*12*G.Z,(.5+u*.6)*G.Z,0,7);c.stroke();}},.2);}
   else if(K==='drake'){const act=(mv||R>.1||slam>.1)?1:.6,t=now*5.2*act+B.len,lunge=slam*2.5-R*1, // (v2.3.620) a drakeling: a slim dragon gliding on see-through wings, an S-curved neck, swept-back horns, back spikes, a long waving tail; frost puffs from its mouth when it strikes
       z=(B.fly||14)+Math.sin(now*1.9+B.len)*.9-Math.sin(t)*.5,bx=lunge,A=(a,b)=>g3Add(a,b),M=(a,s)=>g3Mul(a,s),bl=B.bl||7,br=B.br||2.6;
     // the wings: bat-like, a bony arm and three fingers with an icy membrane between
