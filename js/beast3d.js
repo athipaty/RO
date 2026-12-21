@@ -409,6 +409,44 @@ function drawBug3d(p,B,O){const G=r3Frame(p,B,O),{c,pt,add,mv,raise,slam,ph}=G,L
     if(B.reeds)for(let k=0;k<B.reeds;k++){const ax=bx+(k-(B.reeds-1)/2)*hl*.38,ay=((k*.618)%1-.5)*SR*.7,base=[ax,ay,z+1.8+SH*.85],hgt=10+(k%3)*2.5,sw=Math.sin(now*1.3+k*1.7)*1.4+(mv?Math.sin(sc)*.8:0),tip=[ax+sw,ay+sw*.3,base[2]+hgt];
       G.tube(base,tip,.8,.35,k%2?L.reed||'#a8b060':L.reed2||'#c8c880',{dz:.5,lw:.4});
       if(k===Math.floor(B.reeds/2)){const ct=A(tip,[sw*.1,0,-2.2]);G.tube(A(ct,[0,0,-2]),A(ct,[0,0,2]),1.3,1.3,L.cattail||'#7a4a24',{dz:.6,lw:.45});G.tube(A(ct,[0,0,1.6]),A(ct,[sw*.05,0,3.4]),.2,.1,L.reed||'#a8b060',{dz:.6,ol:false});}}}
+  else if(K==='griffin'){const sc=ph*1.5,act=(mv||R>.1||slam>.1)?1:.5,t=now*(slam>.1||R>.2?7:2.2)+B.len,lunge=slam*2.6-R*.8, // (v2.3.623) a griffin: a lion's hind half, a white-feathered eagle's chest, head and taloned forelegs, big raised feathered wings, a tufted lion's tail
+      bl=B.bl||7,br=B.br||3.3,LH=B.lh||7,bob=mv?Math.abs(Math.sin(sc))*.45:Math.sin(now*1.5)*.15,z=LH+br*.55+bob,bx=lunge,A=(a,b)=>g3Add(a,b),M=(a,s)=>g3Mul(a,s),lerp=(a,b,k)=>A(a,M(g3Sub(b,a),k)),
+      body=L.body||'#c8a060',dk=L.dark||'#8a6a3a',ch=L.chest||'#f4f0e8',ch2=L.chest2||'#dcd6c8',talon=L.talon||'#2a1a08',scale=L.leg||'#f0b83a';
+    // the wings: raised high behind the shoulders, a tan covert panel and long dark-tipped flight feathers; spread and beating when it attacks
+    const atk=Math.max(slam,R),th=.92-atk*.5+Math.sin(t)*(.12+atk*.35),th2=th+.42+Math.sin(t-.7)*(.08+atk*.25),ws=B.ws||20;
+    for(const b of [-1,1]){const dz=G.vis([0,b,0])>0?.25:-1.8,S=[bx+1.6,b*br*.7,z+br*.65],d1=g3Nrm([-.55,b*Math.cos(th)*.8,Math.sin(th)]),E=A(S,M(d1,ws*.4)),
+        d2=g3Nrm([-1.05,b*Math.cos(th2)*.6,Math.sin(th2)]),T=A(E,M(d2,ws*.55)),H=[bx-4.6,b*br*.55,z+br*.7],back=g3Nrm([-.8,b*.55,-.45]);
+      // a fan of feathers rooted along the leading edge (shoulder, elbow, tip), all lying back in the wing's plane: long dark flight feathers, then two rows of shorter coverts on top
+      const lead=g3Nrm(g3Sub(T,S)),tr0=[-1,b*.35,-.45],dt=tr0[0]*lead[0]+tr0[1]*lead[1]+tr0[2]*lead[2],tr=g3Nrm(g3Sub(tr0,M(lead,dt))),edge=u=>u<.45?lerp(S,E,u/.45):lerp(E,T,(u-.45)/.55);
+      for(let k=0;k<14;k++){const u=.1+k/13*.9,d=g3Nrm(A(tr,M(lead,u*u*1.1))),fl=ws*(.26+u*.2);r3Petal(G,edge(u),d,lead,fl,2.6,k%2?dk:(L.feather||'#6a4a22'),{dz:dz-.1,lw:.45,lit:-.2});}
+      for(let k=0;k<11;k++){const u=.08+k/10*.8,d=g3Nrm(A(tr,M(lead,u*u*.8))),fl=ws*(.17+u*.08);r3Petal(G,edge(u),d,lead,fl,2.8,k%2?(L.wing2||'#b08a50'):(L.wing||body),{dz:dz-.05,lw:.45,lit:-.15});}
+      for(let k=0;k<7;k++){const u=.06+k/6*.62,d=g3Nrm(A(tr,M(lead,u*.5))),fl=ws*.12;r3Petal(G,edge(u),d,lead,fl,3,k%2?(L.wing3||'#d8b878'):(L.wing||body),{dz:dz-.02,lw:.4,lit:-.1});}
+      G.tube(S,E,1.1,.75,L.wing||body,{dz:dz+.02,lw:.5});G.tube(E,lerp(E,T,.4),.75,.35,L.wing||body,{dz:dz+.02,lw:.45});}
+    // the legs: diagonal pairs stepping together; lion's hind legs with a hock, eagle's forelegs with scaly shins and talons
+    for(const [fx,b,p0] of [[-5.4,1,0],[-5.4,-1,Math.PI],[4.2,1,Math.PI],[4.2,-1,0]]){const f=sc+p0,sw=mv?Math.sin(f)*2.4:0,lf=mv?Math.max(0,Math.cos(f))*1.3:0,dz=G.vis([0,b,0])>0?-.3:-2.4;
+      if(fx<0){const hip=[bx+fx,b*br*.6,z],kn=[bx+fx+1.4+sw*.4,b*br*.72,z*.55],hk=[bx+fx-1.3+sw*.7,b*br*.75,2.4+lf],pw=[bx+fx-.4+sw,b*br*.78,.8+lf];
+G.tube(hip,kn,2.4,1.7,body,{dz,lw:.6});G.tube(kn,hk,1.6,1.1,body,{dz:dz+.05,lw:.55});G.tube(hk,pw,1.1,1,body,{dz:dz+.1,lw:.5});
+        r3Ell(G,A(pw,[.6,0,-.1]),1.6,1.2,.8,L.paw||'#b08a50',{N:8,dz:dz+.15});}
+      else{const near=G.vis([0,b,0])>0,claw=near?atk:0,sh=[bx+fx,b*br*.55,z-.6],kn=[bx+fx+.4+sw*.4+claw*2.5,b*br*.72,z*.42+claw*2.5],ft=[bx+fx+.8+sw+claw*4.5,b*br*.78,.6+lf+claw*3.5];
+        G.tube(sh,kn,2.4,1.5,ch,{dz,lw:.55});G.tube(kn,ft,.75,.6,scale,{dz:dz+.08,lw:.5});
+        for(const k of [-1,0,1])G.tube(ft,A(ft,[1.5,k*.75,-.3-claw*.3]),.45,.12,talon,{dz:dz+.12,lw:.35});G.tube(ft,A(ft,[-1,0,-.35]),.4,.12,talon,{dz:dz+.12,lw:.35});}}
+    // the lion's tail: hanging down, then curling up to a dark tuft
+    {const P=[];for(let i=0;i<=8;i++){const u=i/8;P.push([bx-bl-.2-u*7,Math.sin(now*1.6-u*2.4)*u*2.2,z+.4-u*5.2+u*u*3.4+Math.sin(now*1.2-u*2)*u*.7]);}
+      r3Chain(G,P,.75,.5,body,{dz:-.5});G.ball(P[8],1.35,L.tuft||'#5a3a1a',{dz:-.4,lw:.45});G.ball(A(P[8],[-.8,0,.6]),.9,L.tuft||'#5a3a1a',{dz:-.38,lw:.4});}
+    // the body: the lion's hind half, then the white feathered chest, with a fringe of brown feathers where they meet
+    r3Ell(G,[bx-3,0,z],6.2,br,br*.92,body,{N:18,n:7,col:(i)=>i<=1?(L.belly||'#e8d0a0'):null});
+    for(const b of [-1,1])for(let k=0;k<4;k++){const dz=G.vis([0,b,0])>0?.08:-.3;r3Petal(G,[bx+.6-k*.15,b*br*.92,z+1.6-k*1.15],g3Nrm([-1,b*.2,-.35]),[0,0,1],3.2,1.2,k%2?dk:(L.wing2||'#b08a50'),{dz,lw:.45,lit:-.15});}
+    r3Ell(G,[bx+2.8,0,z+.9],4.3,br*1.06,br*1.2,ch,{N:14,dz:.1,col:(i,j)=>i>=1&&i<=4&&(i+j)%3===0?ch2:null});
+    // the neck and the eagle's head: a hooked yellow beak, a fierce yellow eye under a dark brow, grey feather tufts behind
+    const nod=Math.sin(now*1.3)*.25,hc=[bx+bl+.6+slam*2.2+R*.6,0,z+6.6-slam*2.6+nod],hr=B.hr||2.3;
+    r3Chain(G,[[bx+4.2,0,z+1.6],[bx+5.4,0,z+3.6],[hc[0]-1.6,0,hc[2]-1.4],[hc[0]-.6,0,hc[2]-.3]],2.6,2,ch,{dz:.2});
+    r3Ell(G,hc,hr*1.15,hr*.92,hr*.95,ch,{N:12,dz:.3});
+    for(const b of [-1,1])r3Petal(G,A(hc,[-hr*.5,b*hr*.6,hr*.35]),g3Nrm([-1,b*.35,.2]),[0,0,1],2.6,1,L.tufts||'#b8b8b8',{dz:.28,lw:.4});
+    {const b0=A(hc,[hr*.85,0,-hr*.05]),open=atk>.3?atk*.6:0;r3Ell(G,A(b0,[.6,0,.1]),1.6,1.1,1,scale,{N:8,dz:.4});
+      G.tube(A(b0,[.6,0,.2]),A(b0,[2.2,0,-.1]),.8,.45,scale,{dz:.42,lw:.45});G.tube(A(b0,[2.2,0,-.1]),A(b0,[2.5,0,-1.1]),.42,.12,scale,{dz:.44,lw:.4});
+      G.tube(A(b0,[.6,0,-.5-open]),A(b0,[1.8,0,-.8-open]),.5,.25,L.beak2||'#d89a28',{dz:.41,lw:.4});}
+    for(const b of [-1,1])G.on(A(hc,[hr*.55,b*hr*.66,hr*.25]),[.55,b,.2],(o,v)=>{const e=.5*G.Z,w=Math.max(.45,v);c.fillStyle=L.eye||'#f8c040';c.beginPath();c.ellipse(o.x,o.y,e*w,e,0,0,7);c.fill();c.fillStyle='#120a04';c.beginPath();c.arc(o.x,o.y,e*.45,0,7);c.fill();
+      c.strokeStyle=L.brow||'#3a2a1a';c.lineWidth=.8*G.Z;c.beginPath();c.moveTo(o.x-e*1.3*w,o.y-e*1.25);c.lineTo(o.x+e*1.2*w,o.y-e*.75);c.stroke();},.6);}
   else if(K==='drake'){const act=(mv||R>.1||slam>.1)?1:.6,t=now*5.2*act+B.len,lunge=slam*2.5-R*1, // (v2.3.620) a drakeling: a slim dragon gliding on see-through wings, an S-curved neck, swept-back horns, back spikes, a long waving tail; frost puffs from its mouth when it strikes
       z=(B.fly||14)+Math.sin(now*1.9+B.len)*.9-Math.sin(t)*.5,bx=lunge,A=(a,b)=>g3Add(a,b),M=(a,s)=>g3Mul(a,s),bl=B.bl||7,br=B.br||2.6;
     // the wings: bat-like, a bony arm and three fingers with an icy membrane between
