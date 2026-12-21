@@ -13,7 +13,9 @@
    All original artwork, drawn in code. */
 const G3={glowEdge:(c,q,col)=>{c.save();c.strokeStyle=col;c.lineWidth=1.2;c.shadowColor=col;c.shadowBlur=window.LITE?0:6;c.beginPath();c.moveTo(q[0].x,q[0].y);c.lineTo(q[1].x,q[1].y);c.stroke();c.restore();}};
 // a colour made lighter (k>0) or darker (k<0)
-function g3Tone(hex,k){const n=parseInt(String(hex).slice(1),16);let r=n>>16,g=n>>8&255,b=n&255;
+// (v2.3.594) remembered: the same few colours are shaded hundreds of times a frame
+const G3_TONE=new Map();function g3Tone(hex,k){const key=hex+'|'+Math.round(k*50);let v=G3_TONE.get(key);if(v===undefined){if(G3_TONE.size>4000)G3_TONE.clear();v=g3ToneRaw(hex,Math.round(k*50)/50);G3_TONE.set(key,v);}return v;}
+function g3ToneRaw(hex,k){const n=parseInt(String(hex).slice(1),16);let r=n>>16,g=n>>8&255,b=n&255;
   if(k>0){r+=(255-r)*k;g+=(255-g)*k;b+=(255-b)*k;}else{r*=1+k;g*=1+k;b*=1+k;}return `rgb(${r|0},${g|0},${b|0})`;}
 const g3Sub=(p,q)=>[p[0]-q[0],p[1]-q[1],p[2]-q[2]],g3Add=(p,q)=>[p[0]+q[0],p[1]+q[1],p[2]+q[2]],g3Mul=(p,k)=>[p[0]*k,p[1]*k,p[2]*k];
 const g3Len=p=>Math.hypot(p[0],p[1],p[2])||1,g3Nrm=p=>g3Mul(p,1/g3Len(p)),g3Dot=(p,q)=>p[0]*q[0]+p[1]*q[1]+p[2]*q[2];

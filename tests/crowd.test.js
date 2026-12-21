@@ -6,6 +6,8 @@ module.exports = async t => {
   try {
     await wait(500);
     const r = await g.ev(async () => { const w = ms => new Promise(r => setTimeout(r, ms)); enterZone('meadow'); await w(300);
+      // the meadow's monsters walk on 3D bodies now (js/mob3d.js), drawn live; the shared pictures are for the flat ones, so test those
+      const m3Was = window.MOB3D_OFF; window.MOB3D_OFF = true;
       for (let i = 0; i < 30; i++) mobs.push(spawnMob(Z.D.mobs[i % Z.D.mobs.length][0]));
       mobs.forEach((m, i) => { m.idx = i; const a = i / mobs.length * 6.28, d = 50 + (i % 6) * 35; m.x = P.x + Math.cos(a) * d; m.y = P.y + Math.sin(a) * d * .7; m.hp = 1e9; m.d = { ...m.d, hp: 1e9, atk: 0 }; });
       skyOn = false; const kinds = new Set(mobs.map(m => m.d.id)).size; CROWD.frame = -1; const on = crowdOn(); running = false; await w(50);
@@ -20,6 +22,7 @@ module.exports = async t => {
       window.__crowdForce = false; const tA = now; const A = px(); window.__crowdForce = true; now = tA; CROWD.pics.clear(); CROWD.frame = -1; const B = px();
       let diff = 0; for (let i = 0; i < A.length; i += 4) if (Math.abs(A[i] - B[i]) + Math.abs(A[i + 1] - B[i + 1]) + Math.abs(A[i + 2] - B[i + 2]) > 60) diff++;
       others.forEach(x => { x.x = x._sx; }); window.__crowdForce = undefined; window.LW_OFF = lwWas; running = true; const ratio = diff / (A.length / 4);
+      window.MOB3D_OFF = m3Was;
       return { kinds, on, draws, mobs: mobs.length, diff, ratio };
     });
     t.ok(r.on, `a crowd of ${r.mobs} monsters switches shared pictures on`);

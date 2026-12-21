@@ -22,9 +22,9 @@ function r3Frame(p,B,O){const c=ctx,x=p.x,y=p.y,mv=!!p.moving,th=m3Heading(O.key
   const cm=B3.cur,ba=cm&&cm._b3atk!=null?now-cm._b3atk:9,u=ba<B3_ATK_DUR?ba/B3_ATK_DUR:1;
   const raise=u<.42?Math.sin(Math.min(1,u/.36)*Math.PI/2):u<.55?1-(u-.42)/.13*1.25:Math.max(0,-.25*(1-(u-.55)/.45)),slam=u>=.42&&u<1?Math.max(0,1-Math.abs(u-.55)/.25):0;
   const angry=!!(cm&&cm.aggroed);
-  const G={c,x,y,mv,Z,OL,pt,toW,vis,lum,add,items,u,raise,slam,angry,ph:mv?now*4.4:0};
+  const G={c,x,y,mv,Z,OL,pt,toW,vis,lum,add,items,u,raise,slam,angry,ph:mv?now*4.4:0,lite:!!B.plain};
   // a body turned on a wheel: rings [{h,r,ox,oy,rx,ry,dh(a,j)}] from the bottom up
-  G.lathe=(rings,o)=>{o=o||{};const N=o.N||16,P=[];
+  G.lathe=(rings,o)=>{o=o||{};const N=B.plain&&!o.full?Math.max(8,Math.round((o.N||16)*.75)):o.N||16,P=[]; // (v2.3.594) an ordinary monster: fewer facets
     for(const R of rings){const row=[];for(let j=0;j<N;j++){const a=(j-(o.rot?.5:0))/N*Math.PI*2,w=o.wob?o.wob(a,j,R):1;row.push([(R.ox||0)+Math.cos(a)*R.r*w*(R.rx||1),(R.oy||0)+Math.sin(a)*R.r*w*(R.ry||1),R.h+(R.dh?R.dh(a,j):0)]);}P.push(row);}
     const r0=rings[0],rN=rings[rings.length-1],cen=[((r0.ox||0)+(rN.ox||0))/2,((r0.oy||0)+(rN.oy||0))/2,(r0.h+rN.h)/2];
     add(pt(...cen).d+(o.dz||0),()=>{const S=P.map(r=>r.map(q=>pt(...q))),V=[],Q=[];
@@ -44,7 +44,11 @@ function r3Frame(p,B,O){const c=ctx,x=p.x,y=p.y,mv=!!p.moving,th=m3Heading(O.key
       c.stroke();if(o.after)try{o.after(S,P,V);}catch(e){}c.restore();});
     return P;};
   // a round tube (a sleeve, a root, a branch) from p0 to p1, w0 wide at the start and w1 at the end
-  G.tube=(p0,p1,w0,w1,col,o)=>{o=o||{};add((pt(...p0).d+pt(...p1).d)/2+(o.dz||0),()=>{const a=pt(...p0),b=pt(...p1),dx=b.x-a.x,dy=b.y-a.y,l=Math.hypot(dx,dy)||1,nx=-dy/l,ny=dx/l,r0=w0*Z/2,r1=w1*Z/2,an=Math.atan2(ny,nx);
+  G.tube=(p0,p1,w0,w1,col,o)=>{o=o||{};
+    // (v2.3.594) a thin limb of an ordinary monster: two strokes, no shading (a crawler has forty legs)
+    if(G.lite&&w0<1.2&&w1<1.2&&!o.full){add((pt(...p0).d+pt(...p1).d)/2+(o.dz||0),()=>{const a=pt(...p0),b=pt(...p1),w=(w0+w1)/2*Z;c.save();c.globalAlpha=B3.ga*(o.alpha||1);c.lineCap='round';
+      if(o.ol!==false){c.strokeStyle=o.olc||OL;c.lineWidth=w+(o.lw||1)*1.4;c.beginPath();c.moveTo(a.x,a.y);c.lineTo(b.x,b.y);c.stroke();}c.strokeStyle=col;c.lineWidth=w;c.beginPath();c.moveTo(a.x,a.y);c.lineTo(b.x,b.y);c.stroke();c.restore();});return;}
+    add((pt(...p0).d+pt(...p1).d)/2+(o.dz||0),()=>{const a=pt(...p0),b=pt(...p1),dx=b.x-a.x,dy=b.y-a.y,l=Math.hypot(dx,dy)||1,nx=-dy/l,ny=dx/l,r0=w0*Z/2,r1=w1*Z/2,an=Math.atan2(ny,nx);
     c.save();c.globalAlpha=B3.ga*(o.alpha||1);c.beginPath();c.moveTo(a.x+nx*r0,a.y+ny*r0);c.lineTo(b.x+nx*r1,b.y+ny*r1);c.arc(b.x,b.y,r1,an,an-Math.PI,true);c.lineTo(a.x-nx*r0,a.y-ny*r0);c.arc(a.x,a.y,r0,an-Math.PI,an-2*Math.PI,true);c.closePath();
     const mx=(a.x+b.x)/2,my=(a.y+b.y)/2,r=Math.max(r0,r1),up=(nx+ny)<0,g=c.createLinearGradient(mx+nx*r,my+ny*r,mx-nx*r,my-ny*r);
     g.addColorStop(0,g3Tone(col,up?.22:-.32));g.addColorStop(.5,col);g.addColorStop(1,g3Tone(col,up?-.32:.22));c.fillStyle=g;c.fill();if(o.ol!==false){c.strokeStyle=o.olc||OL;c.lineWidth=o.lw||1;c.stroke();}c.restore();});};
