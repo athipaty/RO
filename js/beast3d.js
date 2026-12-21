@@ -225,6 +225,29 @@ function drawBug3d(p,B,O){const G=r3Frame(p,B,O),{c,pt,add,mv,raise,slam,ph}=G,L
     G.on([Rr*1.02+lunge,0,z+.2],[1,0,.1],(o,v)=>{c.strokeStyle=G.OL;c.lineWidth=1;c.beginPath();c.moveTo(o.x-3*G.Z*v,o.y-.4*G.Z);c.quadraticCurveTo(o.x,o.y+.9*G.Z,o.x+3*G.Z*v,o.y-.4*G.Z);c.stroke();},.8);
     if(B.pad){const pc=[-Rr*.25+lunge,0,z+Rr*.5];r3Ell(G,pc,4.4,4.4,.4,'#2e7a2a',{N:12,dz:.7,n:3,full:true});G.ball(g3Add(pc,[0,0,.7]),.8,'#f8e8f0',{dz:.8,lw:.5});}
     if(slam>.4)g3Motes(G,[Rr*1.4,0,z],5,'rgba(220,120,160,.8)',.7,3,8,1);}
+  else if(K==='rodent'){const Rr=B.r||4.6,Ln=B.bl||1.35,Hz=B.bh||.8,sc=ph*2.3,bounce=mv?Math.abs(Math.sin(sc))*.7:Math.sin(now*3)*.08,st=mv?Math.sin(sc)*.05:0; // (v2.3.598) a vole, a rat, an otter, a hedgehog: a round body, the head blended in, tiny scurrying paws
+    const lunge=slam*3-R*.8,z=Rr*Hz*.95+.6+bounce+R*1.2,bx=-1+lunge,hl=Rr*Ln;
+    // four little paws stepping fast under the body
+    for(const [fx,ph0] of [[hl*.55,0],[-hl*.55,Math.PI]])for(const b of [-1,1]){const f=sc+ph0+(b>0?0:Math.PI),sx=mv?Math.sin(f)*1.3:0,lf=mv?Math.max(0,Math.cos(f))*.7:0;
+      r3Ell(G,[bx+fx+sx,b*Rr*.55,.55+lf],1.3,.95,.6,L.paw||L.dark,{N:8,dz:G.vis([0,b,0])>0?-.2:-2.5});}
+    // the tail first, trailing behind and swaying
+    {const P=[],tl=B.tl||16,sw=mv?Math.sin(sc*.5):Math.sin(now*1.2)*.5;for(let i=0;i<=7;i++){const t=i/7;P.push([bx-hl*.92-t*tl,Math.sin(t*2.2+now*1.8)*t*2.4+sw*t*1.6,z-Rr*Hz*.35-t*(z-1.2)*.9+(B.tailUp?t*t*6:0)]);}
+      r3Chain(G,P,B.tw||1.2,B.tw2||.45,L.tail||L.body,{dz:-1});}
+    r3Ell(G,[bx,0,z],hl*(1+st),Rr,Rr*Hz*(1-st),L.body,{N:14,col:(i,j)=>i<=1?L.belly:L.qbase&&i>=3?L.qbase:null});
+    // the head: no neck, pushed into the front of the body; a pointed snout with a pink nose
+    const hc=[bx+hl*.78+R*.4,0,z+Rr*Hz*.1+R*1.4],hr=B.hr||3.4;r3Ell(G,hc,hr,hr*.9,hr*.85,L.body,{N:12,dz:.3});
+    const sn=g3Add(hc,[hr*.85,0,-hr*.25]);r3Ell(G,sn,hr*.62,hr*.5,hr*.45,L.light||L.body,{N:10,dz:.5});
+    const nose=g3Add(sn,[hr*.55,0,.15+Math.sin(now*7)*.08]);G.ball(nose,hr*.2,L.nose||'#e8909a',{dz:.7,lw:.5});
+    // round ears with pink inside
+    for(const b of [-1,1]){const e=g3Add(hc,[-hr*.25,b*hr*.62,hr*.72]);r3Ell(G,e,hr*.2,hr*.45,hr*.48,L.body,{N:10,dz:G.vis([0,b,0])>0?.4:-.4,n:4});
+      G.on(g3Add(e,[hr*.18,b*.05,0]),[1,b*.35,.1],(o,v)=>{c.fillStyle=L.ear||'#e8a8a8';c.beginPath();c.ellipse(o.x,o.y,hr*.28*G.Z*Math.max(.35,v),hr*.32*G.Z,0,0,7);c.fill();},.5);}
+    // beady eyes with a glint, whiskers
+    for(const b of [-1,1]){G.on(g3Add(hc,[hr*.55,b*hr*.55,hr*.25]),[.6,b,.25],(o,v)=>{c.fillStyle=B.eye||'#0e0a08';c.beginPath();c.ellipse(o.x,o.y,.62*G.Z*Math.max(.5,v),.66*G.Z,0,0,7);c.fill();c.fillStyle='rgba(255,255,255,.9)';c.beginPath();c.arc(o.x-.2*G.Z,o.y-.22*G.Z,.2*G.Z,0,7);c.fill();},.6);
+      G.on(g3Add(sn,[hr*.3,b*hr*.3,0]),[.5,b,0],(o,v)=>{c.strokeStyle='rgba(250,245,235,.75)';c.lineWidth=.45;for(const d of [-.8,0,.8]){c.beginPath();c.moveTo(o.x,o.y);c.lineTo(o.x+b*(3.4+Math.abs(d))*G.Z*(.4+.6*v)*(G.vis([0,1,0])>0?1:-1)*.6,o.y+d*1.1*G.Z);c.stroke();}},.6);}
+    if(B.quills){const n=B.quills;for(let k=0;k<n;k++){const el=.15+((k*.618)%1)*1.15,az=Math.PI*(.35+((k*.382)%1)*1.3),nx=Math.cos(el)*Math.cos(az)*-1,ny=Math.cos(el)*Math.sin(az)*(k%2?1:-1),nz=Math.sin(el),b0=[bx+nx*hl*.92,ny*Rr*.92,z+nz*Rr*Hz*.92];
+      G.tube(b0,[b0[0]-1.8+nx*.9,b0[1]+ny*1.2,b0[2]+nz*1.6],.5,.15,k%3?L.quill:L.quill2||L.quill,{dz:.2,ol:false});}}
+    if(B.spines)for(let k=0;k<B.spines;k++){const a=bx-hl*.6+k*(hl*1.2/(B.spines-1));G.tube([a,0,z+Rr*Hz*.85],[a-1.6,0,z+Rr*Hz*.85+2.6],.8,.2,L.dark,{dz:.3,lw:.45});}
+    if(B.glint)G.on([bx,0,z+Rr*Hz],[0,0,1],o=>{B3.glow(c,o,2*G.Z,'rgba(255,220,90,.9)',.8);},.4);}
   if(B.deco)try{B.deco(G,B);}catch(e){} // (v2.3.590) an ordinary bug's own touches
   G.flush();c.restore();return 1;}
 

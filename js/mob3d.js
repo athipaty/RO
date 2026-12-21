@@ -209,19 +209,6 @@ function m3dTail(A,col,w0,w1,len,curl){const {add,pt,c,up,mv,ph,OL}=A;const px=M
   add(pt(...P[3]).d-.3,()=>{const S=P.map(q=>pt(...q));c.lineCap='round';for(const [cc,ex] of [[OL,1.4],[col,0]])for(let i=0;i<8;i++){c.strokeStyle=cc;c.lineWidth=Math.max(.6,(w0+(w1-w0)*i/8)*px+ex);c.beginPath();c.moveTo(S[i].x,S[i].y);c.lineTo(S[i+1].x,S[i+1].y);c.stroke();}});}
 const M3D_RODENT={up:13,spine:[[-14,7,0],[-7,8.4,0],[0,8.8,.3],[7,8.6,1],[12,8,1.5]],hips:[-10,9],hw:5,thigh:[5.6,4.6],shin:2.6};
 Object.assign(MOB3D,{
-  fieldvole:{rig:'greylupe',headMod:m3dRatHead(),noTail:true,k:0.78,L:{body:'#b08a62',dark:'#7a5a3a',light:'#d4b48c',belly:'#f0e0c8',mane:'#8a6a48',eye:'#1a0e06'},slim:M3D_RODENT,run:.6,
-    deco:A=>{if(!window.M3D_PLAIN){m3dShadow(A,24,10);m3dCoat(A,{belly:'#f4e8d4',fleck:'#6a4a2a'});}m3dTail(A,'#d8a8a0',1.4,.5,16);}},
-  thornrat:{rig:'greylupe',headMod:m3dRatHead(),noTail:true,k:0.82,L:{body:'#8a6a58',dark:'#5a4034',light:'#aa8a76',belly:'#d8c4b0',mane:'#5a4034',eye:'#e04a2a'},slim:M3D_RODENT,run:.6,
-    deco:A=>{if(!window.M3D_PLAIN){m3dShadow(A,24,10);m3dCoat(A,{fleck:'#4a3024'});}m3dBristles(A,'#3a2418',9,6);m3dTail(A,'#c8968a',1.4,.5,20);}},
-  relicrat:{rig:'greylupe',headMod:m3dRatHead(),noTail:true,k:0.8,L:{body:'#8a8480',dark:'#5e5854',light:'#aaa4a0',belly:'#d8d4d0',mane:'#5e5854',eye:'#ffd040'},slim:M3D_RODENT,run:.6,
-    deco:A=>{if(!window.M3D_PLAIN){m3dShadow(A,24,10);m3dCoat(A,{fleck:'#4a4440'});}m3dTail(A,'#d0a8a4',1.4,.5,22);const {topAt}=A;m3dDots(A,[[2,0,topAt(2)+.6]],'#e8c040',1.4);}},
-  brookotter:{rig:'greylupe',headMod:m3dRatHead('#a87a5a'),noTail:true,k:0.85,L:{body:'#7a5434',dark:'#4e3420',light:'#9a7050',belly:'#c8a888',mane:'#5a3c24',eye:'#120a04'},run:.7,
-    slim:{up:11,spine:[[-18,7,0],[-10,8.2,0],[-2,8.6,.3],[6,8.4,1],[12,7.8,1.6]],hips:[-13,8],hw:5.4,thigh:[5.4,4.6],shin:2.6},
-    deco:A=>{if(!window.M3D_PLAIN){m3dShadow(A,30,11);m3dCoat(A,{belly:'#d8bc9c',fleck:'#3e2818'});}m3dTail(A,'#6a4a2c',5,1.2,15);}},
-  thistlehog:{rig:'greylupe',headMod:m3dRatHead('#d8a090'),noTail:true,k:0.8,L:{body:'#9a7a64',dark:'#6a5040',light:'#c8a890',belly:'#e8d4c0',mane:'#6a5040',eye:'#120a04'},run:.5,
-    slim:{up:10,spine:[[-12,8,0],[-6,9.4,.3],[0,9.8,.6],[6,9.4,1],[11,8.4,1.2]],hips:[-8,7],hw:5.6,thigh:[5,4.4],shin:2.4},
-    deco:A=>{if(!window.M3D_PLAIN)m3dShadow(A,22,12);const {add,pt,c,topAt}=A;for(let i=0;i<26;i++){const a=-12+(i%9)*2.6,b=((i/9|0)-1)*2.4,o=pt(a,b,topAt(a)-.6),t=pt(a-3.4,b*1.6,topAt(a)+3.6);
-      add(o.d+.05+i*.001,()=>{c.strokeStyle='#3a2848';c.lineWidth=1.6;c.beginPath();c.moveTo(o.x,o.y);c.lineTo(t.x,t.y);c.stroke();c.strokeStyle=i%3?'#c8a8e8':'#f0e4ff';c.lineWidth=.9;c.beginPath();c.moveTo(o.x,o.y);c.lineTo(t.x,t.y);c.stroke();});}}},
   mossnewt:{rig:'emberdrake',headMod:H=>{H.back=()=>{};},k:0.8,noWings:true,noSpikes:true,tailHi:'rgba(220,240,120,.5)',slim:{up:9,stride:6,lift:2.6,spine:[[-18,6,0],[-10,7.4,0],[-2,8,0],[6,7.8,.5],[13,7,1]],hips:[-11,9],hw:7.6,thigh:[4.2,3.6],shin:2.2},
     L:{body:'#5aa03a',dark:'#3a7a26',light:'#8ac85a',belly:'#e8e070',mane:'#3a7a26',eye:'#ffe040',horn:'#3a7a26'},
     deco:A=>{if(!window.M3D_PLAIN)m3dShadow(A,30,10);const {up}=A;m3dDots(A,[[-12,5,up+2],[-6,6,up+3],[0,6,up+3],[6,5,up+2],[-9,-5,up+3],[3,-6,up+3]],'#2e6a1e',1.3);m3dLeaves(A,['#4a9a2e','#6ab84a']);}},
@@ -367,6 +354,12 @@ Object.assign(MOB3D,{
   jadetoad:m3bBug('frog',{body:'#3a9a7a',dark:'#26705a',belly:'#c8e8c8'},{k:1.5,len:16,legs:[],legW:0,r:6.4}),
   tidepoolslime:m3bBug('blob',{body:'#6ab8d8',spot:'#8ad0e8'},{k:1.7,len:12,legs:[],legW:0,move:'ooze',form:'dome',r:6,h:6,alpha:.88,gloss:true,faceH:.45,deco:G=>{const {c}=G;
     for(const [a,b,col] of [[2,-2.6,'#f4a0a0'],[-1.5,2.4,'#f8e0b0'],[-3,-1,'#f0c8e8']])G.on([a,b,4.6],[a*.1,b*.1,1],o=>{c.fillStyle=col;c.beginPath();c.moveTo(o.x-1.2*G.Z,o.y+.4*G.Z);c.quadraticCurveTo(o.x,o.y-1.4*G.Z,o.x+1.2*G.Z,o.y+.4*G.Z);c.closePath();c.fill();c.strokeStyle='rgba(120,60,60,.6)';c.lineWidth=.5;c.stroke();},.4);}}),
+  // (v2.3.598) the small furry ones on a round body of their own (user: "why it look ugly, please improve it")
+  fieldvole:m3bBug('rodent',{body:'#b08a62',dark:'#7a5a3a',light:'#d0b08a',belly:'#f0e0c8',paw:'#e0a8a0',tail:'#d8a8a0'},{k:1.6,len:10,legs:[],legW:0,r:4.6,bl:1.3,tl:8,tw:.8,tw2:.35}),
+  thornrat:m3bBug('rodent',{body:'#8a6a58',dark:'#4a3024',light:'#aa8a76',belly:'#d8c4b0',paw:'#d8a49a',tail:'#c8968a'},{k:1.5,len:10,legs:[],legW:0,r:4.2,bl:1.45,tl:14,tw:.7,tw2:.3,eye:'#c83a20',spines:8}),
+  relicrat:m3bBug('rodent',{body:'#8a8480',dark:'#5e5854',light:'#aaa4a0',belly:'#d8d4d0',paw:'#d8aaa6',tail:'#d0a8a4'},{k:1.45,len:10,legs:[],legW:0,r:4.2,bl:1.45,tl:15,tw:.7,tw2:.3,eye:'#1a1208',glint:true}),
+  brookotter:m3bBug('rodent',{body:'#7a5434',dark:'#4e3420',light:'#b89070',belly:'#c8a888',paw:'#4e3420',tail:'#6a4a2c',ear:'#a87a5a',nose:'#2a1a10'},{k:1.55,len:14,legs:[],legW:0,r:3.8,bl:2.3,bh:.75,hr:3.2,tl:11,tw:3.2,tw2:.8}),
+  thistlehog:m3bBug('rodent',{body:'#9a7a64',dark:'#6a5040',light:'#c8a890',belly:'#e8d4c0',paw:'#6a5040',quill:'#a888d0',quill2:'#f0e4ff',qbase:'#6a4a8a',nose:'#1a1210',ear:'#d8a090'},{k:1.5,len:10,legs:[],legW:0,r:5,bl:1.15,bh:.85,hr:2.8,tl:2,tw:.8,tw2:.4,quills:90}),
   redscorpion:m3bBug('scorpion',{body:'#c8603a',dark:'#8a3a1e',claw:'#d8703e',leg:'#9a4426',sting:'#3a1a0e'},{k:1.0})});
 
 /* (v2.3.587, user: "any idea to make the walking look more real, please add it") how a real animal moves:
