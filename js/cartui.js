@@ -66,17 +66,20 @@ PANEL_ACTS.cupick=arg=>{const [side,k]=String(arg).split(':'),e=side==='cart'?P.
 function cuInAll(){if(!hasCart())return;let moved=0;for(const e of P.inv.filter(cuShow)){if(!cartPut(e))break;P.inv.splice(P.inv.indexOf(e),1);moved++;}
   if(moved){sfx('click');addLog(`Put ${moved} item${moved>1?'s':''} in your cart.`,'l-sys');if(typeof rebuildHotbar==='function')rebuildHotbar();save();}refreshPanel();}
 // (user request) Take all out takes as much as your bag can still carry; a stack too big is split and the rest stays in the cart
+// (v2.3.575, user request) it stops just under half your weight limit, the same line where loot starts riding in the
+// cart (CART_AUTO_AT, js/cartplus.js): from 50% HP and SP stop coming back
+const CU_OUT_AT=typeof CART_AUTO_AT==='number'?CART_AUTO_AT:.49;
 function cuOutAll(){if(!hasCart())return;let moved=0,left=0;for(const e of P.cart.filter(e=>cuShow(e)&&!e.lk)){
-    const w=itemWeight(e.id)||0,room=maxWeight()-carryWeight(),n=e.n!==undefined?e.n:1,fit=w>0?Math.min(n,Math.floor(room/w)):n;
+    const w=itemWeight(e.id)||0,room=maxWeight()*CU_OUT_AT-carryWeight(),n=e.n!==undefined?e.n:1,fit=w>0?Math.min(n,Math.floor(room/w)):n;
     if(fit<=0){left++;continue;}
     if(e.n!==undefined&&fit<n){e.n-=fit;const bag=invFind(e.id);if(bag)bag.n+=fit;else P.inv.push({...e,n:fit});left++;}
     else{P.cart.splice(P.cart.indexOf(e),1);const bag=e.n!==undefined?invFind(e.id):null;if(bag)bag.n+=e.n;else P.inv.push(e);}moved++;}
   if(moved){sfx('click');addLog(T(`Took ${moved} item${moved>1?'s':''} out of your cart.`,`เอาของ ${moved} อย่างออกจากรถเข็น`),'l-sys');if(typeof rebuildHotbar==='function')rebuildHotbar();save();}
-  if(left)addLog(T('Your bag is full by weight: the rest stays in the cart.','กระเป๋าหนักเต็มแล้ว ของที่เหลืออยู่ในรถเข็น'),moved?'l-sys':'l-bad');refreshPanel();}
+  if(left)addLog(T('Your bag is at 49% of its weight (from 50% HP and SP stop coming back): the rest stays in the cart.','กระเป๋าหนักถึง 49% แล้ว (ตั้งแต่ 50% HP/SP จะไม่ฟื้น) ของที่เหลืออยู่ในรถเข็น'),moved?'l-sys':'l-bad');refreshPanel();}
 const cuLine=e=>`<div class="row">${icon(ITEMS[e.id])}<div class="grow"><div class="nm" style="color:${rarityCol(e.id)}">${esc(itemName(e))}${e.n!==undefined?` <span class="muted">×${fmt(e.n)}</span>`:''}</div></div></div>`;
 function cuAsk(list,title,yes,note,go){if(!list.length)return;if(typeof sbConfirm!=='function'){go();return;}sbConfirm({title,lines:list.map(cuLine),yes,note},go);}
 PANEL_ACTS.cartinall=()=>{if(!hasCart())return;const l=P.inv.filter(cuShow);cuAsk(l,T(`Put ${l.length} kind${l.length===1?'':'s'} in the cart?`,`ใส่ของ ${l.length} อย่างลงรถเข็น?`),T('Put all in','ใส่ทั้งหมด'),'',cuInAll);};
-PANEL_ACTS.cartoutall=()=>{if(!hasCart())return;const l=P.cart.filter(e=>cuShow(e)&&!e.lk);cuAsk(l,T(`Take ${l.length} kind${l.length===1?'':'s'} out of the cart?`,`เอาของ ${l.length} อย่างออกจากรถเข็น?`),T('Take all out','เอาออกทั้งหมด'),[T('Takes as much as your bag can carry; the rest stays in the cart.','เอาออกเท่าที่กระเป๋ายังรับน้ำหนักไหว ที่เหลืออยู่ในรถ')].concat(P.cart.some(e=>e.lk)?[T('Locked (🔒) stacks stay in the cart.','ของที่ล็อก (🔒) อยู่ในรถต่อ')]:[]).join(' '),cuOutAll);};
+PANEL_ACTS.cartoutall=()=>{if(!hasCart())return;const l=P.cart.filter(e=>cuShow(e)&&!e.lk);cuAsk(l,T(`Take ${l.length} kind${l.length===1?'':'s'} out of the cart?`,`เอาของ ${l.length} อย่างออกจากรถเข็น?`),T('Take all out','เอาออกทั้งหมด'),[T('Fills your bag up to 49% of its weight, so HP and SP keep coming back; the rest stays in the cart.','เอาออกจนกระเป๋าหนัก 49% HP/SP ยังฟื้นได้ ที่เหลืออยู่ในรถ')].concat(P.cart.some(e=>e.lk)?[T('Locked (🔒) stacks stay in the cart.','ของที่ล็อก (🔒) อยู่ในรถต่อ')]:[]).join(' '),cuOutAll);};
 window.cuInAll=cuInAll;window.cuOutAll=cuOutAll;window.cuAsk=cuAsk;
 // the same wood-and-parchment look as Storage
 {const _rp=refreshPanel;refreshPanel=function(){const r=_rp.apply(this,arguments);try{const on=panelKind==='cart'&&hasCart();panel.classList.toggle('cartwood',on);if(on)panel.classList.add('shopwood','stowood');

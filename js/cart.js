@@ -63,8 +63,8 @@ PANEL_ACTS.opencart=()=>openPanel('cart');
 
 // the storage keepers rent carts; the Items window gets a Cart button
 {const _rpCart=refreshPanel;refreshPanel=function(){const r=_rpCart.apply(this,arguments);try{
-  if(panelKind==='storage'&&P){const say=panel.querySelector('.say');/* (user request) with a cart, the storage window has a Cart tab instead of this box */const html=hasCart()?''
-      :`<div class="row cartoffer"><div class="grow"><div class="nm">🛒 Build a pushcart</div><div class="ds">Wenna doesn't rent carts any more. Brannoc the Smith builds them from monster materials: open the Cart tab at his smithy.</div></div></div>`;
+  if(panelKind==='storage'&&P){const say=panel.querySelector('.say'),T=(en,th)=>typeof LANG!=='undefined'&&LANG==='th'?th:en;/* (user request) with a cart, the storage window has a Cart tab instead of this box */const html=hasCart()?''
+      :`<div class="row cartoffer"><div class="grow"><div class="nm">🛒 ${T('Build a pushcart','สร้างรถเข็น')}</div><div class="ds">${T("Wenna doesn't rent carts any more. Brannoc the Smith builds them from monster materials: open the Cart tab at his smithy.",'เวนนาไม่ให้เช่ารถเข็นแล้ว บรานน็อกช่างตีเหล็กสร้างรถเข็นจากวัตถุดิบมอนสเตอร์ได้ เปิดแท็บรถเข็นที่โรงตีเหล็กของเขา')}</div></div></div>`;
     if(html&&say&&!panel.querySelector('.cartoffer'))say.insertAdjacentHTML('afterend',html);}
   // v1.45.4 the Cart button sits in the same row as Open a shop
   if(panelKind==='items'&&hasCart()&&!panel.querySelector('.cartbtn')){const v=panel.querySelector('[data-act="vendsetup"]'),cb=`<button class="btn small cartbtn" data-act="opencart">🛒 Cart <span class="muted">${P.cart.length}/${CART_MAX}</span></button>`;
