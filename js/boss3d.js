@@ -229,7 +229,11 @@ function drawBoss3d(m,o){const B=BOSS3D[m.d.id];if(!B||typeof drawMount3d!=='fun
   {const t=performance.now()/1000,dt=Math.min(.1,t-(m._b3t||t));m._b3t=t;if(m._b3px!=null&&dt>0){const e=1-Math.exp(-dt*6);
      m._b3vx=(m._b3vx||0)+((x-m._b3px)/dt-(m._b3vx||0))*e;m._b3vy=(m._b3vy||0)+((y-m._b3py)/dt-(m._b3vy||0))*e;}const ix=x-(m._b3px??x),iy=y-(m._b3py??y);m._b3px=x;m._b3py=y;
    const vx=m._b3vx||0,vy=m._b3vy||0,sp=Math.hypot(vx,vy);
-   if(tg){const gx=tg.x-x,gy=tg.y-y,gd=Math.hypot(gx,gy)||1,isp=Math.hypot(ix,iy);
+   // (v2.3.581, user request: "no need to keep looking at the character, let them face their own way") a boss faces
+   // the way it walks; standing it keeps its heading; only for its attack does it turn to the one it strikes
+   if(!window.B3_LOOKOLD){p.lookAt=null;const atk=B3_ATK_DUR>now-(m._b3atk??-9);
+     if(atk&&tg)p.head=m._b3h=Math.atan2(tg.y-y,tg.x-x);else if(sp>12)p.head=m._b3h=Math.atan2(vy,vx);else if(m._b3h!=null)p.head=m._b3h;}
+   else if(tg){const gx=tg.x-x,gy=tg.y-y,gd=Math.hypot(gx,gy)||1,isp=Math.hypot(ix,iy);
      const away=sp>12&&(vx*gx+vy*gy)/(sp*gd)<-.1&&isp>.3&&(ix*gx+iy*gy)/(isp*gd)<-.1;
      // (v2.3.577, user report: "the legs don't move, it slides left and right") walking clearly sideways to you, it turns
      // the way it walks instead of sliding along facing you
