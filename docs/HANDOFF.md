@@ -87,6 +87,7 @@ Read this first if you are a new Claude session picking up this project. It cove
 | Desktop key for auto-hunt: Z on/off (starts at once with the last pick-up rule), in Settings > Keys (action auto), in the help keys list and the Auto tooltip. js/autokey.js | 616 |
 | Online list tidier: each player one line with 💬 whisper and ⋯ (opens the other buttons for that player only). js/whocompact.js | 617 |
 | 3D Burrowmole: rodent kind with B.mole (sits in a dirt mound with clods, big pale digging paws, pink star nose, tiny eyes, no ears or tail) | 618 |
+| 3D Reed Snapper: new `turtle` kind in drawBug3d (low plated shell with rim and keel knobs, reeds and a cattail, chunky clawed legs, spiked tail, hooked beak, neck shoots out to snap) | 619 |
 
 **Tried and dropped (they stay 2D)**
 - **Knights:** the boxy `drawGiant3d` body looked like robots, so v2.3.605 gave them a new `knight` kind instead (see the table above).

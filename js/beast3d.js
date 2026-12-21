@@ -381,6 +381,34 @@ function drawBug3d(p,B,O){const G=r3Frame(p,B,O),{c,pt,add,mv,raise,slam,ph}=G,L
       const ls=[bx+hun*.7,-(Rr*rnd+.3),z0+Hh*.85+1];for(const [dx,dy,dz2] of [[0,0,2.4],[.6,-.6,1.8],[-.5,.4,2]]){const t=A(ls,[dx,dy,dz2]);G.tube(ls,t,.45,.25,L.coral,{dz:.4,lw:.45});G.tube(t,A(t,[.4,dy*.6,.9]),.25,.12,L.coral,{dz:.45,lw:.4});}
       const rs=[bx+hun*.7,Rr*rnd+.3,z0+Hh*.85+1.4];r3Ell(G,rs,1.2,1,.6,L.crab,{N:10,dz:.5});for(const s of [-1,1]){G.ball(A(rs,[1.1,s*.9,.2+Math.sin(now*5+s)*.15]),.5,L.crab,{dz:.6,lw:.4});G.on(A(rs,[.6,s*.35,.7]),[1,0,0],o=>{c.fillStyle='#120a08';c.beginPath();c.arc(o.x,o.y,.3*G.Z,0,7);c.fill();},.7);}
       G.on([ch[0],0,1],[0,0,1],o=>{for(let k=0;k<3;k++){const a=(now*.9+k*.33)%1;c.fillStyle=`rgba(140,210,255,${.8*(1-a)})`;c.beginPath();c.ellipse(o.x+(k-1)*3*G.Z,o.y-(6-a*6)*G.Z,.35*G.Z,.55*G.Z,0,0,7);c.fill();}},.1);}}
+  else if(K==='turtle'){const SR=B.sr||9,SL=B.sl||1.3,SH=B.sh||6.2,sc=ph*1.6,lunge=slam*1.5-R*.5,bob=mv?Math.abs(Math.sin(sc))*.35:Math.sin(now*1.4)*.08,
+      z=(B.z||3.2)+bob,bx=lunge,A=(a,b)=>g3Add(a,b),skin=L.skin||'#6a7458',dk=L.dark||'#3a4230'; // (v2.3.619) a snapping turtle: a domed plated shell (reeds and a cattail can grow from it), four stubby clawed legs plodding, a spiked tail, a hooked beak on a neck that shoots out to snap
+    const hl=SR*SL;
+    // stubby legs, diagonal pairs stepping together, with pale claws
+    for(const [fx,b,p0] of [[hl*.62,1,0],[hl*.62,-1,Math.PI],[-hl*.6,1,Math.PI],[-hl*.6,-1,0]]){const f=sc+p0,sw=mv?Math.sin(f)*1.6:0,lf=mv?Math.max(0,Math.cos(f))*.9:0,
+        hip=[bx+fx*.92,b*SR*.66,z+1.6],ft=[bx+fx+sw+(fx>0?.5:-.3),b*SR*.8,.7+lf],dz=G.vis([0,b,0])>0?-.4:-3;
+      G.tube(hip,ft,2.9,2.5,skin,{dz,lw:.7});r3Ell(G,A(ft,[.5,0,-.1]),2.4,2,.9,skin,{N:8,dz});
+      for(const k of [-1,0,1])G.tube(A(ft,[1.6,k*.8,-.1]),A(ft,[2.5,k*1,-.4]),.4,.12,L.claw||'#e0d8b8',{dz:dz+.1,lw:.35});}
+    // the tail with a row of little spikes
+    {const P=[];for(let i=0;i<=5;i++){const t=i/5;P.push([bx-hl*.95-t*6,Math.sin(now*1.6+t*2)*t*1.4,z+.6-t*.6]);}r3Chain(G,P,1.6,.3,skin,{dz:-1.5});
+      for(let i=1;i<4;i++){const q=P[i];G.tube(q,A(q,[-.4,0,1.1]),.5,.1,dk,{dz:-1.4,lw:.35});}}
+    // neck and head: a slow sway, then shooting forward to snap with the jaw open
+    const st=Math.max(slam,R*.6),hc=[bx+hl+2.6+st*4.5,Math.sin(now*.9)*.6,z+1.6+Math.sin(now*1.8)*.2-st*.4],hr=B.hr||2.6;
+    G.tube([bx+hl*.6,0,z+1.4],A(hc,[-hr*.6,0,-.2]),2.1,1.8,skin,{dz:.1,lw:.7});
+    r3Ell(G,hc,hr*1.25,hr,hr*.85,skin,{N:12,dz:.3});
+    {const jaw=slam>.05||R>.3?.5+Math.max(slam,R)*.6:Math.max(0,Math.sin(now*.8))*.12,j0=A(hc,[hr*.3,0,-hr*.45]);
+      G.tube(j0,A(j0,[hr*1.05,0,-jaw*hr*.9]),hr*.55,hr*.25,dk,{dz:.35,lw:.5});
+      if(jaw>.25)G.on(A(hc,[hr*1.1,0,-hr*.55]),[1,0,0],o=>{c.fillStyle='#8a3a3a';c.beginPath();c.ellipse(o.x,o.y,.7*G.Z,jaw*1.1*G.Z,0,0,7);c.fill();},.38);
+      const b0=A(hc,[hr*1.0,0,hr*.05]);G.tube(b0,A(b0,[hr*.55,0,-hr*.25]),hr*.42,hr*.18,L.beak||'#3a3a2a',{dz:.5,lw:.5});G.tube(A(b0,[hr*.5,0,-hr*.2]),A(b0,[hr*.7,0,-hr*.6]),hr*.2,.08,L.beak||'#3a3a2a',{dz:.55,lw:.45});}
+    for(const b of [-1,1])G.on(A(hc,[hr*.55,b*hr*.62,hr*.35]),[.5,b,.3],(o,v)=>{const e=.55*G.Z;c.fillStyle=B.eye||'#e0c030';c.beginPath();c.ellipse(o.x,o.y,e*Math.max(.45,v),e,0,0,7);c.fill();c.fillStyle='#14100a';c.fillRect(o.x-e*.85*Math.max(.45,v),o.y-e*.14,e*1.7*Math.max(.45,v),e*.28);},.6);
+    // the shell: a pale rim, then the dome with plates (a ridge of knobs along the keel)
+    r3Ell(G,[bx,0,z+1.7],hl*1.06,SR*1.06,1.3,L.rim||'#c8b888',{N:16,dz:.2,lit:-.2});
+    r3Ell(G,[bx,0,z+1.8],hl,SR,SH,L.shell||'#4a7a5a',{N:16,n:7,noBottom:true,dz:.3,lit:-.35,col:(i,j)=>i===1?L.shell3||'#3a6448':i>=2&&i<=5&&(j+(i%2))%2===0?L.shell2||'#5a8a64':null});
+    for(const k of [-1,0,1]){const kx=bx+k*hl*.42,kz=z+1.8+SH*Math.sqrt(Math.max(0,1-(k*.42)*(k*.42)));G.ball([kx,0,kz+.2],1.15,L.knob||'#5a8a64',{dz:.4,lw:.5});}
+    // reeds and a cattail growing from the shell, swaying
+    if(B.reeds)for(let k=0;k<B.reeds;k++){const ax=bx+(k-(B.reeds-1)/2)*hl*.38,ay=((k*.618)%1-.5)*SR*.7,base=[ax,ay,z+1.8+SH*.85],hgt=10+(k%3)*2.5,sw=Math.sin(now*1.3+k*1.7)*1.4+(mv?Math.sin(sc)*.8:0),tip=[ax+sw,ay+sw*.3,base[2]+hgt];
+      G.tube(base,tip,.8,.35,k%2?L.reed||'#a8b060':L.reed2||'#c8c880',{dz:.5,lw:.4});
+      if(k===Math.floor(B.reeds/2)){const ct=A(tip,[sw*.1,0,-2.2]);G.tube(A(ct,[0,0,-2]),A(ct,[0,0,2]),1.3,1.3,L.cattail||'#7a4a24',{dz:.6,lw:.45});G.tube(A(ct,[0,0,1.6]),A(ct,[sw*.05,0,3.4]),.2,.1,L.reed||'#a8b060',{dz:.6,ol:false});}}}
   else if(K==='imp'){const lunge=slam*3-R*1,act=(mv||R>.1||slam>.1)?1:.55,t=now*9*act+B.len,fz=(B.fly||7)+Math.sin(now*2.3+B.len)*1-slam*2.5,bx=lunge; // (v2.3.611) an imp: a little round devil hovering on bat wings, a big horned head, thin arms and legs, a tail with a spade tip
     const A=(a,b)=>g3Add(a,b),M=(a,s)=>g3Mul(a,s),lerp=(a,b,s)=>A(a,M(g3Sub(b,a),s)),BC=L.body,BD=L.dark||g3Tone(BC,-.3),r=B.r||2.6,z=fz+r;
     // bat wings from the shoulders, beating fast
