@@ -355,6 +355,14 @@ Object.assign(MOB3D,{
   tidepoolslime:m3bBug('blob',{body:'#6ab8d8',spot:'#8ad0e8'},{k:1.7,len:12,legs:[],legW:0,move:'ooze',form:'dome',r:6,h:6,alpha:.88,gloss:true,faceH:.45,deco:G=>{const {c}=G;
     for(const [a,b,col] of [[2,-2.6,'#f4a0a0'],[-1.5,2.4,'#f8e0b0'],[-3,-1,'#f0c8e8']])G.on([a,b,4.6],[a*.1,b*.1,1],o=>{c.fillStyle=col;c.beginPath();c.moveTo(o.x-1.2*G.Z,o.y+.4*G.Z);c.quadraticCurveTo(o.x,o.y-1.4*G.Z,o.x+1.2*G.Z,o.y+.4*G.Z);c.closePath();c.fill();c.strokeStyle='rgba(120,60,60,.6)';c.lineWidth=.5;c.stroke();},.4);}}),
   // (v2.3.598) the small furry ones on a round body of their own (user: "why it look ugly, please improve it")
+  // (v2.3.600) the leaf sprites: walking vegetables on little stick legs with twig arms, a cartoon face and their own top
+  turnipsprite:m3bBug('sprite',{body:'#f2eef4',top:'#9a5ab8',leaf:'#5ab040',leaf2:'#3e9030',stick:'#c8b8a0'},{k:1.7,len:9,legs:[],legW:0,form:'turnip',top:'leaves',r:4.6,h:8,lg:3,blush:true}),
+  briarling:m3bBug('sprite',{body:'#2a4a1c',leaf:'#3e7a26',leaf2:'#2a5a1a',flower:'#f4a8c0',berry:'#2a1a3a',stick:'#4a3420'},{k:1.6,len:9,legs:[],legW:0,top:'bush',r:4.8,h:8.6,lg:2.6,fr:.8}),
+  sheafling:m3bBug('sprite',{body:'#e0b448',alt:'#c8983a',ear:'#f0c860',tie:'#9a6a24',stick:'#c89a3a'},{k:1.6,len:9,legs:[],legW:0,form:'sheaf',top:'wheat',stripe:true,r:3.6,h:9,lg:3.4}),
+  reedling:m3bBug('sprite',{body:'#a8c070',alt:'#8aa858',cat:'#7a3e1e',stick:'#7a9048'},{k:1.6,len:9,legs:[],legW:0,top:'cattail',stripe:true,r:2.6,h:11,lg:3.6,fr:.7}),
+  applesprite:m3bBug('sprite',{body:'#d8242a',alt:'#b81a22',leaf:'#4aa83a',stick:'#5a3a1a'},{k:1.6,len:9,legs:[],legW:0,top:'stem',stripe:true,r:5,h:8.6,lg:3}),
+  kelpling:m3bBug('sprite',{body:'#3e7a3a',alt:'#2e6a2e',bud:'#d8c050',bud2:'#e08050',stick:'#2e5a2a'},{k:1.6,len:9,legs:[],legW:0,top:'buds',stripe:true,r:4,h:9.4,lg:2.6,fr:.75}),
+  pinesprite:m3bBug('sprite',{body:'#7a4a24',alt:'#4a2a12',leaf:'#4a8a3a',stick:'#3a2414'},{k:1.6,len:9,legs:[],legW:0,top:'tuft',bark:true,r:4.2,h:10,lg:3,fr:.8,sad:false}),
   // (v2.3.599) the birds and bats on a flying body of their own: wings that beat (a bird glides between beats), a tail fan
   cavebat:m3bBug('bird',{body:'#6a5a7a',belly:'#8a7a96',wing:'#55456a',bone:'#3a2e48'},{k:1.3,len:9,legs:[],legW:0,bat:true,r:3.4,hr:2.6,ws:15,wc:4.2,fly:14}),
   emberbat:m3bBug('bird',{body:'#4a1810',belly:'#6a2416',wing:'#8a2a16',bone:'#2a0c06'},{k:1.7,len:11,legs:[],legW:0,bat:true,r:3.6,hr:2.8,ws:17,wc:4.6,fly:15,eye:'#ffb030',embers:true}),

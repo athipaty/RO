@@ -280,6 +280,30 @@ function drawBug3d(p,B,O){const G=r3Frame(p,B,O),{c,pt,add,mv,raise,slam,ph}=G,L
     else for(const b of [-1,1])G.on(A(hc,[hr*.45,b*hr*.6,hr*.22]),[.5,b,.2],(o,v)=>{const e=.5*G.Z*(B.eyeR||1);if(B.bat){B3.glow(c,o,e*2.2,B.eye||'rgba(255,200,80,.9)',.7);}c.fillStyle=B.bat?(B.eye||'#ffcf40'):(B.eye||'#120a04');c.beginPath();c.ellipse(o.x,o.y,e*Math.max(.5,v),e,0,0,7);c.fill();if(!B.bat){c.fillStyle='rgba(255,255,255,.9)';c.beginPath();c.arc(o.x-e*.3,o.y-e*.35,e*.35,0,7);c.fill();}},.6);
     if(B.embers)G.on([bx,0,z+r*.8],[0,0,1],o=>{for(let k=0;k<3;k++){const a=(now*.8+k*.33)%1;c.fillStyle=`rgba(255,${150+k*30},60,${.8*(1-a)})`;c.beginPath();c.arc(o.x+Math.sin(k*2.1+now)*4*G.Z,o.y+a*14*G.Z,.6*G.Z,0,7);c.fill();}},.2);
     if(B.spark&&Math.sin(now*3.3)>.6)G.on([bx-r*.4,0,z+r*.6],[0,0,1],o=>{c.strokeStyle='rgba(200,230,255,.95)';c.lineWidth=.9;c.beginPath();let x=o.x-6*G.Z,y=o.y-2*G.Z;c.moveTo(x,y);for(let k=0;k<4;k++){x+=3*G.Z;y+=(k%2?-2.5:2.5)*G.Z;c.lineTo(x,y);}c.stroke();},.5);}
+  else if(K==='sprite'){const Rr=B.r||4.4,Hh=B.h||8.5,lg=B.lg||3.6,sc=ph*1.9,bob=mv?Math.abs(Math.sin(sc))*.8:Math.sin(now*2.4)*.15,lunge=slam*2.5-R*.6; // (v2.3.600) a walking vegetable: a round body on little stick legs, twig arms swinging, a cartoon face, its own top
+    const z=lg+Hh*.5+bob+R*1.2,bx=lunge,A=(a,b)=>g3Add(a,b),stk=L.stick||'#6a4a2a';
+    // stick legs stepping and little feet
+    for(const b of [-1,1]){const f=sc+(b>0?0:Math.PI),sx=mv?Math.sin(f)*2:0,lf=mv?Math.max(0,Math.cos(f))*1.1:0,hip=[bx,b*Rr*.35,z-Hh*.42],ft=[bx+sx+.4,b*Rr*.42,.5+lf],dz=G.vis([0,b,0])>0?-.3:-2.5;
+      G.tube(hip,ft,.75,.6,stk,{dz,lw:.6});r3Ell(G,A(ft,[.6,0,0]),1.2,.8,.55,L.foot||stk,{N:8,dz});}
+    // twig arms swinging (raised when it gets cross)
+    for(const b of [-1,1]){const f=sc+(b>0?Math.PI:0),sw=mv?Math.sin(f)*1.6:Math.sin(now*1.5+b)*.4,up=R*3+slam*2,sh=[bx,b*Rr*.9,z],hd=[bx+sw+slam*2.5,b*(Rr+2.6),z-2.4+up],dz=G.vis([0,b,0])>0?.3:-2.2;
+      G.tube(sh,hd,.6,.4,stk,{dz,lw:.55});for(const d of [-1,1])G.tube(hd,A(hd,[.9,b*.5,d*.8+.4]),.35,.2,stk,{dz,lw:.45});}
+    const fm=B.form;
+    r3Ell(G,[bx,0,z],Rr,Rr*(B.wy||1),Hh*.5,L.body,{N:12,col:(i,j)=>fm==='turnip'?(i>=3?L.top:null):fm==='sheaf'&&i===3?L.tie:B.stripe?(j%2?L.alt:null):B.scale?((i+j)%2?L.alt:null):null});
+    if(fm==='turnip'){const t=[bx,0,z-Hh*.5];G.tube(t,A(t,[-.6,0,-1.8]),1,.2,L.body,{dz:-.5,lw:.6});}
+    if(B.bark)for(let k=0;k<10;k++){const a=k*.63,e=-.6+(k%4)*.35;const n=[Math.cos(a)*Math.cos(e),Math.sin(a)*Math.cos(e),Math.sin(e)];G.on([bx+n[0]*Rr,n[1]*Rr,z+n[2]*Hh*.5],n,(o,v)=>{c.strokeStyle=L.alt;c.lineWidth=.8;c.beginPath();c.arc(o.x,o.y,1.1*G.Z,.3,2.8);c.stroke();},.2);}
+    // its top
+    const top=[bx,0,z+Hh*.5],T=B.top,sway=Math.sin(now*2+B.len)*.15+(mv?Math.sin(sc)*.1:0);
+    if(T==='leaves')for(let k=0;k<5;k++){const a=k*1.257+.3,u=g3Nrm([Math.cos(a)*.45+sway,Math.sin(a)*.45,1]);r3Petal(G,A(top,[0,0,-.4]),u,g3Nrm(g3Cross(u,[Math.cos(a+1.57),Math.sin(a+1.57),0])),6.5,2.6,k%2?L.leaf:L.leaf2||L.leaf,{dz:.2,lw:.6,vein:'rgba(30,70,20,.6)'});}
+    if(T==='wheat')for(let k=0;k<9;k++){const a=k*.7,sp=.25+(k%3)*.18,e=A(top,[Math.cos(a)*sp*7+sway*4,Math.sin(a)*sp*7,6-sp*3]);G.tube(A(top,[0,0,-.5]),e,.4,.3,L.body,{dz:.1,ol:false});G.tube(A(e,[0,0,-.6]),A(e,[sway,0,2.2]),.95,.35,L.ear||L.body,{dz:.2,lw:.45,olc:L.alt});}
+    if(T==='cattail'){const e=A(top,[sway*3,0,3]);G.tube(A(top,[0,0,-.3]),e,.45,.4,L.alt,{dz:.1,lw:.5});r3Ell(G,A(e,[0,0,2]),1.3,1.3,2.6,L.cat||'#6a3a1e',{N:8,dz:.2});G.tube(A(e,[0,0,4.4]),A(e,[0,0,5.6]),.3,.15,L.alt,{dz:.3,ol:false});}
+    if(T==='stem'){G.tube(A(top,[0,0,-.6]),A(top,[.4,0,1.8]),.5,.4,'#5a3a1a',{dz:.2,lw:.5});const u=g3Nrm([.8,.5,.5]);r3Petal(G,A(top,[.3,0,1.2]),u,g3Nrm(g3Cross(u,[0,0,1])),4,1.8,L.leaf,{dz:.3,lw:.6,vein:'rgba(30,70,20,.6)'});}
+    if(T==='tuft')for(let k=0;k<6;k++){const a=k*1.05;G.tube(A(top,[0,0,-.4]),A(top,[Math.cos(a)*1.4+sway*2,Math.sin(a)*1.4,2.6]),.45,.1,L.leaf,{dz:.2,lw:.4});}
+    if(T==='buds')for(let k=0;k<6;k++){const a=k*1.05;G.ball(A(top,[Math.cos(a)*2,Math.sin(a)*2,-.2+(k%2)*.6]),.9,k%3?L.bud:L.bud2||L.bud,{dz:.3,lw:.5});}
+    if(T==='bush'){for(let k=0;k<14;k++){const a=k*.9,e=-.5+((k*.37)%1)*1.4,n=[Math.cos(a)*Math.cos(e),Math.sin(a)*Math.cos(e),Math.sin(e)],b0=[bx+n[0]*Rr*.85,n[1]*Rr*.85,z+n[2]*Hh*.42];r3Petal(G,b0,n,g3Nrm(g3Cross(n,[0,0,1])),3.4,1.6,k%2?L.leaf:L.leaf2,{dz:.1,lw:.5});}
+      for(const [a,e] of [[.4,.9],[-.6,.7],[2.4,.8]]){const n=[Math.cos(a)*Math.cos(e),Math.sin(a)*Math.cos(e),Math.sin(e)];G.on([bx+n[0]*(Rr+.6),n[1]*(Rr+.6),z+n[2]*(Hh*.5+.6)],n,o=>{c.fillStyle=L.flower;for(let i=0;i<5;i++){const t=i*1.257;c.beginPath();c.arc(o.x+Math.cos(t)*.9*G.Z,o.y+Math.sin(t)*.9*G.Z,.65*G.Z,0,7);c.fill();}c.fillStyle='#ffd040';c.beginPath();c.arc(o.x,o.y,.45*G.Z,0,7);c.fill();},.5);}
+      for(const [a,e] of [[1.2,-.3],[-1.4,-.1],[3,.2]]){const n=[Math.cos(a)*Math.cos(e),Math.sin(a)*Math.cos(e),Math.sin(e)];G.ball([bx+n[0]*(Rr+.3),n[1]*(Rr+.3),z+n[2]*Hh*.5],.8,L.berry||'#2a1a3a',{dz:.4,lw:.4});}}
+    b3dFace(G,B,[bx+Rr*.92,0,z+Hh*(B.faceH||.05)],B.fr||.85);}
   if(B.deco)try{B.deco(G,B);}catch(e){} // (v2.3.590) an ordinary bug's own touches
   G.flush();c.restore();return 1;}
 
