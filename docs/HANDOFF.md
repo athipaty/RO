@@ -78,8 +78,8 @@ Read this first if you are a new Claude session picking up this project. It cove
 | Skeletons on a new `skel` kind (drawBug3d): bonearcher (hooded cloak, longbow, quiver; draws an arrow to attack), bonewarden (leather cap, tall violet shield, spear with a red tassel), The owner asked to continue the 3D work on 2026-12-21. moltenknight was tried on it too (lava armour, burning head, flaming sword) and kept 2D: thinner and egg-headed next to its 2D art; its entry is left commented out in mob3d.js | 608 |
 
 | 3D outlines thinner (610: the 3D bosses too, via drawBoss3d): while a 3D monster is drawn, dark outline strokes are drawn at `window.M3_OLW` (0.45) of their width; coloured detail lines keep theirs (end of js/mob3d.js) | 609 |
-| 3D imps: emberimp, iceimp, hellimp (`imp` kind in drawBug3d: hovering, bat wings, whip tail, big horned head) — not live yet | 611 |
-| Desktop camera Normal zoomed out a bit: DESK_CAM.normal 800x450 -> 900x506 (js/desktopui.js); phones unchanged — not live yet | 612 |
+| 3D imps: emberimp, iceimp, hellimp (`imp` kind in drawBug3d: hovering, bat wings, whip tail, big horned head) | 611 |
+| Desktop camera Normal zoomed out a bit: DESK_CAM.normal 800x450 -> 900x506 (js/desktopui.js); phones unchanged | 612 |
 
 **Tried and dropped (they stay 2D)**
 - **Knights:** the boxy `drawGiant3d` body looked like robots, so v2.3.605 gave them a new `knight` kind instead (see the table above).
