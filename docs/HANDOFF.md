@@ -73,6 +73,7 @@ Read this first if you are a new Claude session picking up this project. It cove
 | Ash, Obsidian and Meteor golems made clearly different (fire-headed ash heap; tall glass golem with blade hands; round cratered rock with circling stars) | 604 |
 | Knights rebuilt on a new `knight` kind (drawBug3d), each different: stonesentry = living statue (spear, round shield, moss, stiff walk); barrowknight = undead (ribs, blue ghost-fire, torn cape, drags a great sword); drownedknight = sea-rotted (seaweed, barnacles, coral, crab, trident, drips) | 605 |
 | Odd ones: emberhusker (knight, glowing ember ribs and hands), cavetroll (knight, round, mushrooms, club), barkling (sprite, leafy crown), driftgolem (knight, driftwood planks, green core), starshard (new `crystal` kind), coralguard (blob, coral, shell shield). Magma Elemental and Pyre Titan were tried and kept 2D (pumpkin-like; too like the Ash Golem) | 606 |
+| Six robed ghosts on the robed body (B.robe → drawRobe3d, helper m3Robe): deepshade, flamewraith, ashrevenant (hat, lantern), ashwraith (ember cracks, smoke), barrowshade (skull face, skull staff), bogwight (weeds, green-orb staff). The other ~20 wisps stay 2D on purpose: they float, are mostly glow/effects, and their 2D art is already varied | 607 |
 
 **Tried and dropped (they stay 2D)**
 - **Knights:** the boxy `drawGiant3d` body looked like robots, so v2.3.605 gave them a new `knight` kind instead (see the table above).
@@ -80,7 +81,7 @@ Read this first if you are a new Claude session picking up this project. It cove
 
 **Still 2D: what to do next**
 - **Odd ones left:** magmaelemental and pyretitan (need their own bodies: a lava pillar, a burning log cage)
-- **Ghosts and wisps (about 25):** wraith, frostwisp, miragewisp, … bogwight. The robed body in `js/robe3d.js` (drawRobe3d) is a likely fit.
+- **Ghosts and wisps:** the six robed ones are 3D (607); the rest stay 2D by the owner's choice.
 - **Skeletons and imps:** bonearcher, moltenknight, bonewarden, emberimp, iceimp, hellimp
 - **Others:** frostbeak (penguin, walks), burrowmole, reedsnapper, rimedrake, skygriffin, voidstalker, galemoth, lanternmoth, orchardbee, bumblewing, prismmoth, geodetortoise, mirebloom, bloomtrap, cinderling, lavaslug, marshleech, bogmussel, grottoeel, pearlclam, fluffwool, relicmimic, tuskwalrus, astralserpent
 - **Owner feedback so far:**

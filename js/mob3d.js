@@ -294,6 +294,8 @@ const M3B_LEGS=[[6,4.4,4.4,5.5,4,6.2],[1,5,4.4,6.5,0,6.6],[-5,5,4.4,6,-4,6.2]];
 const M3B_Z=5.4,M3B_SH=4.4;const m3bTop=(a,b)=>{const u=(a+4)/11.5,v=b/8.6,w=Math.max(0,1-u*u-v*v);return M3B_Z+M3B_SH*Math.sqrt(w);};
 const M3B_SPIDER=[[3.4,2.2,6.5,8.5,6,10],[2.8,2.6,6.5,10,2,10.6],[2.2,2.6,6.5,10,-2.4,10.6],[1.4,2.2,6.5,9,-6.5,10]]; // (v2.3.591) high knees
 const M3B_CRAB=[[2.6,7,4.4,4.6,2.6,5.6],[.8,7.6,4.4,5.4,.6,6],[-1,7.6,4.4,5.4,-1.4,6],[-2.8,7,4.4,4.6,-3.4,5.4]];
+// (v2.3.607) a plain small robed ghost on the robed body
+const m3Robe=(L,o)=>Object.assign({robe:[[0,7],[5,5.8],[10,4.4],[15,4],[18,4.4]],plain:true,k:1.25,OL:'#120e14',hr:2.8,bell:3.6,L},o);
 const m3bBug=(kind,L,o)=>Object.assign({bug:true,yeti:true,plain:true,kind,OL:'#141008',len:kind==='scorpion'?18:kind==='mantis'?16:17,
   legs:kind==='scorpion'?[[5,4.4,5.5,6,4,8],[2,5,5.5,7,1.5,8.4],[-1.5,5,5.5,7,-1.5,8.4],[-5,4.6,5.5,6.4,-4.5,8]]:kind==='mantis'?[[0,1.6,9,6,3,14],[-4,1.8,9,7,-5,13.5]]:M3B_LEGS,
   legW:kind==='mantis'?1.1:kind==='scorpion'?1.4:1.5,L},kind==='beetle'?{z:M3B_Z,sh:M3B_SH}:{},o||{});
@@ -394,6 +396,27 @@ Object.assign(MOB3D,{
   starshard:m3bBug('crystal',{body:'#c8dcff',alt:'#8aa8f0',glow:'rgba(150,190,255,.7)'},{k:1.7,len:9,legs:[],legW:0,r:3.2,h:10,fly:7}),
   coralguard:m3bBug('blob',{body:'#f08a98',spot:'#e06a7a',leaf:'#f0a0b0',leaf2:'#d86a80'},{k:2,len:10,legs:[],legW:0,move:'hop',r:5,h:8.6,gloss:true,deco:(G)=>{const {c}=G;for(const [x,y,h] of [[-1,-1.6,0],[.6,1.4,.3],[-2.4,.6,-.4]]){const b0=[x,y,8.4+h],t=[x-.6,y*1.3,11.4+h];G.tube(b0,t,.6,.3,'#e8506a',{dz:.4,lw:.45});G.tube(t,[x-1.4,y*1.6,12.6+h],.3,.15,'#e8506a',{dz:.45,lw:.4});G.tube(t,[x+.6,y*1.1,12.8+h],.3,.15,'#e8506a',{dz:.45,lw:.4});}
     const s0=[1.4,-5.6,4.4];r3Ell(G,s0,2.6,.6,2.6,'#f4e4cc',{N:12,dz:G.vis([0,-1,0])>0?.6:-2});G.on(g3Add(s0,[0,-.6,0]),[0,-1,0],(o,v)=>{c.strokeStyle='rgba(160,110,80,.8)';c.lineWidth=.6;for(let k=-2;k<=2;k++){c.beginPath();c.moveTo(o.x,o.y+2*G.Z);c.lineTo(o.x+k*1*G.Z*v,o.y-2*G.Z);c.stroke();}},.7);}}),
+  // (v2.3.607) the six robed ghosts on the robed body, small and plain, each its own:
+  //   Deepshade a floating shadow cloak, white eyes in a dark hood, long dark claws, purple wisps round its hands
+  //   Flame Wraith a robe of living fire, a glowing hem, flames licking up off its hood, embers
+  //   Ash Revenant a ghostly miner: a grey rag robe, a wide-brimmed hat, a lantern on a pole
+  //   Ash Wraith a charred black robe with ember cracks along its hem, orange eyes, smoke rising
+  //   Barrowshade a bone-white skull face under its own crown, a black robe and a staff with a skull
+  //   Bog Wight a mossy rag robe dripping weeds, a skull peering out of its hood, a crooked staff with a green light
+  deepshade:m3Robe({robe:'#2a2040',hood:'#1e1830',sleeve:'#2a2040',hand:'#14101e'},{float:6,rag:true,hood:{dark:'#06040c'},eyes:{col:'#ffffff',glow:'rgba(200,170,255,.9)',r:.8},
+    deco:G=>{const {c,hands}=G;for(const b of [-1,1])G.on(hands[b],[0,0,1],o=>{for(let k=0;k<3;k++){const a=now*2+k*2.1+b;B3.glow(c,{x:o.x+Math.cos(a)*3*G.Z,y:o.y+Math.sin(a)*1.6*G.Z},1.8*G.Z,'rgba(170,110,255,.85)',.8);}},2.5);}}),
+  flamewraith:m3Robe({robe:'#f07a1e',hood:'#e85a14',sleeve:'#f08a2a',hand:'#ffd070',trim:'#ffd060'},{float:2,rag:true,trim:true,hemGlow:'#ffd060',hood:{dark:'#3a0e04'},eyes:{col:'#ffe080',glow:'rgba(255,150,40,.95)',r:.7},
+    deco:G=>{const {c,hc}=G;G.on(g3Add(hc,[-1,0,4.2]),[0,0,1],o=>{for(let k=0;k<5;k++){const f=now*7+k*1.7,h=(5+Math.sin(f)*1.2+(k===2?2:0))*G.Z,w=1.4*G.Z,x=o.x+(k-2)*1.5*G.Z,g=c.createLinearGradient(x,o.y,x,o.y-h);g.addColorStop(0,'rgba(255,110,20,.95)');g.addColorStop(1,'rgba(255,240,150,.1)');c.fillStyle=g;c.beginPath();c.moveTo(x-w,o.y);c.quadraticCurveTo(x,o.y-h*.5,x+Math.sin(f)*.6*G.Z,o.y-h);c.quadraticCurveTo(x+w*.4,o.y-h*.5,x+w,o.y);c.closePath();c.fill();}},2);
+      G.on([0,0,14],[0,0,1],o=>{for(let k=0;k<5;k++){const a=(now*.6+k*.2)%1;c.fillStyle=`rgba(255,${150+k*20},60,${.9*(1-a)})`;c.beginPath();c.arc(o.x+Math.sin(k*2.3+now*1.5)*6*G.Z,o.y-a*16*G.Z,.6*G.Z,0,7);c.fill();}},1);}}),
+  ashrevenant:m3Robe({robe:'#6a6058',hood:'#5a5048',sleeve:'#6a6058',hand:'#b8b0a8'},{float:2,rag:true,alpha:.92,hood:{dark:'#1a1410'},eyes:{col:'#e8f0ff',glow:'rgba(200,220,255,.7)',r:.6},staff:{col:'#4a3a2a',lantern:'rgba(255,220,120,.9)',len:24},
+    deco:G=>{const {c,hc,pt,add}=G;add(pt(hc[0],0,hc[2]+3.2).d+2.5,()=>{const o=pt(hc[0]-.6,0,hc[2]+3.4),t=pt(hc[0]-.6,0,hc[2]+5.6);c.fillStyle='#3a2e22';c.strokeStyle=G.OL;c.lineWidth=1;c.beginPath();c.ellipse(o.x,o.y,7.4*G.Z,2.6*G.Z,0,0,7);c.fill();c.stroke();c.fillStyle='#4a3a2c';c.beginPath();c.ellipse(t.x,t.y+.6*G.Z,3.4*G.Z,2.4*G.Z,0,Math.PI,0);c.lineTo(o.x+3.4*G.Z,o.y);c.lineTo(o.x-3.4*G.Z,o.y);c.closePath();c.fill();c.stroke();});}}),
+  ashwraith:m3Robe({robe:'#24201e',hood:'#1c1816',sleeve:'#24201e',hand:'#3a302a'},{float:3,rag:true,hemGlow:'#ff6a20',hood:{dark:'#0a0604'},eyes:{col:'#ffb040',glow:'rgba(255,120,30,.95)',r:.8},
+    deco:G=>{const {c,hc,top}=G;G.on(g3Add(hc,[0,0,3]),[0,0,1],o=>{for(let k=0;k<3;k++){const a=(now*.5+k*.33)%1;c.fillStyle=`rgba(70,64,60,${.45*(1-a)})`;c.beginPath();c.arc(o.x+Math.sin(k*2+now)*2*G.Z,o.y-a*12*G.Z,(1.4+a*2.6)*G.Z,0,7);c.fill();}},1.5);
+      for(const [h,a] of [[top-4,.4],[top-9,-.5],[top-13,1.2]])G.on([Math.cos(a)*5.6,Math.sin(a)*5.6,h],[Math.cos(a),Math.sin(a),0],(o,v)=>{c.strokeStyle=`rgba(255,${110+Math.sin(now*3+h)*30|0},30,.9)`;c.lineWidth=.9;c.beginPath();c.moveTo(o.x-1.6*G.Z*v,o.y-1.4*G.Z);c.lineTo(o.x,o.y);c.lineTo(o.x-.6*G.Z*v,o.y+1.8*G.Z);c.stroke();},.8);}}),
+  barrowshade:m3Robe({robe:'#16141c',sleeve:'#1c1a24',hand:'#e8e2d0',skin:'#ece6d4',cape:'#2a2236'},{float:1,rag:true,hr:3,eyes:{col:'#0a0808',glow:'rgba(120,200,255,.6)',r:.8,ry:1},mouth:'#2a2420',staff:{col:'#2a2420',skull:true,orb:'rgba(120,200,255,.7)',len:24}}),
+  bogwight:m3Robe({robe:'#3a4a2a',hood:'#34442a',sleeve:'#3a4a2a',hand:'#c8c4a8',trim:'#5a7a32'},{float:0,rag:true,trim:true,hood:{dark:'#0a0e06'},eyes:{col:'#d8ffb0',glow:'rgba(170,255,110,.8)',r:.6},staff:{col:'#4a3a24',orbCol:'#8aff6a',orb:'rgba(130,255,90,.9)',len:22},
+    deco:G=>{const {c,base,top}=G;for(let k=0;k<7;k++){const a=k*.9+.3,r=4.6+(k%2),P=[];for(let i=0;i<=3;i++){const t=i/3;P.push([Math.cos(a)*r,Math.sin(a)*r,top-3-k%3*3-t*5]);P[i][0]+=Math.sin(now*2+k+t*2)*t*.5;}r3Chain(G,P,.7,.25,k%2?'#4a7a2a':'#6a8a3a',{dz:.6});}
+      G.on([0,0,base+1],[0,0,1],o=>{for(let k=0;k<3;k++){const a=(now*.9+k*.33)%1;c.fillStyle=`rgba(140,200,90,${.7*(1-a)})`;c.beginPath();c.ellipse(o.x+(k-1)*4*G.Z,o.y-(8-a*8)*G.Z,.4*G.Z,.6*G.Z,0,0,7);c.fill();}},.5);}}),
   // (v2.3.600) the leaf sprites: walking vegetables on little stick legs with twig arms, a cartoon face and their own top
   turnipsprite:m3bBug('sprite',{body:'#f2eef4',top:'#9a5ab8',leaf:'#5ab040',leaf2:'#3e9030',stick:'#c8b8a0'},{k:1.7,len:9,legs:[],legW:0,form:'turnip',top:'leaves',r:4.6,h:8,lg:3,blush:true}),
   briarling:m3bBug('sprite',{body:'#2a4a1c',leaf:'#3e7a26',leaf2:'#2a5a1a',flower:'#f4a8c0',berry:'#2a1a3a',stick:'#4a3420'},{k:1.6,len:9,legs:[],legW:0,top:'bush',r:4.8,h:8.6,lg:2.6,fr:.8}),
@@ -431,7 +454,7 @@ const M3P={prints:[]};
 const m3dSoft=()=>{const th=(typeof Z!=='undefined'&&Z&&Z.D&&(Z.D.theme||''))+' '+(typeof zoneId!=='undefined'?zoneId:'');
   return /snow|frost|glacier|tundra|ice|rime/.test(th)?'snow':/desert|sand|dune|scorch/.test(th)?'sand':/bog|marsh|swamp|mire|fen|mud/.test(th)?'mud':/ash|cinder|magma|volcan|ember/.test(th)?'ash':null;};
 const M3P_COL={snow:'rgba(120,140,170,',sand:'rgba(120,90,50,',mud:'rgba(50,40,25,',ash:'rgba(30,24,20,'};
-function drawMob3d(m,o){const B=MOB3D[m.d.id];if(!B||window.MOB3D_OFF||typeof drawMount3d!=='function'||!(B.bug||B.shag||M3_RIG[B.rig]))return false;
+function drawMob3d(m,o){const B=MOB3D[m.d.id];if(!B||window.MOB3D_OFF||typeof drawMount3d!=='function'||!(B.bug||B.shag||B.robe||M3_RIG[B.rig]))return false;
   // its own key (monsters, pets): legs and heading are kept per animal
   if(!m._m3)m._m3='mob3d:'+(++B3.n);m._m3at=now; // (v2.3.592) drawn in 3D just now (js/flatmarks.js leaves it be)
 const x=o.x,y=o.y,k=B.k*Math.max(.8,(m.d.size||14)/14),calm=!!window.M3D_CALM;
@@ -463,6 +486,8 @@ const x=o.x,y=o.y,k=B.k*Math.max(.8,(m.d.size||14)/14),calm=!!window.M3D_CALM;
   if(m.dying)p.moving=false;
   const fl=o.flash;let L=B.L;if(fl){L={};for(const q in B.L)L[q]='#ffffff';}
   ctx.save();ctx.translate(x,y);if(lean)ctx.rotate(lean);ctx.scale(k,k);ctx.translate(-x,-y);
+  // (v2.3.607) a robed one that glides: the robed body (js/robe3d.js), small and plain
+  if(B.robe&&typeof drawRobe3d==='function'){const was=B3.cur;B3.cur=m;let Bx=B;if(fl)Bx=Object.assign({},B,{L:L});try{drawRobe3d(p,Bx,{key:m._m3});}finally{B3.cur=was;ctx.restore();}return true;}
   // (v2.3.603) a shaggy two-legged one: the Frost Matron's body (js/yeti3d.js), smaller, plainer and in its own colours
   if(B.shag&&typeof drawYeti3d==='function'){const was=B3.cur;B3.cur=m;let Bx=B;if(fl)Bx=Object.assign({},B,{L:L});try{drawYeti3d(p,Bx,{key:m._m3});}finally{B3.cur=was;ctx.restore();}return true;}
   // a bug: the boss bugs' bodies (js/beast3d.js), plain
