@@ -81,6 +81,8 @@ Read this first if you are a new Claude session picking up this project. It cove
 | 3D imps: emberimp, iceimp, hellimp (`imp` kind in drawBug3d: hovering, bat wings, whip tail, big horned head) | 611 |
 | Desktop camera Normal zoomed out a bit: DESK_CAM.normal 800x450 -> 900x506 (js/desktopui.js); phones unchanged | 612 |
 | Travel map: squares spaced further apart, and each now sits exactly where its roads meet (the CSS scale had shifted them ~40 px off); roads have a dark edge. js/waymap.js, waymap2.js, worldmap3.js | 613 |
+| Auto-hunt Focus: a 🎯 choice on the Auto card picks which monsters of this area to hit first (P.autoFocus per zone, saved); a monster hitting you is fought back first; none picked near = nearest as before. js/autofocus.js | 614 |
+| Chat tabs: Whisper tab whispers to the last person; Party/Guild/Room tab while not in one sends nothing public (note in that tab, text kept); box hint says where it goes. js/chattabs.js | 614 |
 
 **Tried and dropped (they stay 2D)**
 - **Knights:** the boxy `drawGiant3d` body looked like robots, so v2.3.605 gave them a new `knight` kind instead (see the table above).

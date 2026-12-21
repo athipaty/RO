@@ -82,7 +82,7 @@ for(const [id,path] of Object.entries(ICONS)){const b=document.getElementById(id
     const g=card.querySelector('#apGrad');g.setAttribute('x1',ax);g.setAttribute('y1',ay);
     // v1.45.4 the choices never cover the skill buttons: the column (two pick-up choices, then Skills and Roam under them)
     // moves past the hotbar ring when it would land on it (phones held sideways), and up so all of it fits on screen
-    const extra=card.querySelectorAll('.apSk,.apSt').length,span=spread+58*extra;
+    const extra=card.querySelectorAll('.apSk,.apSt,.apFo').length,span=spread+58*extra;
     let colY=Math.max(R+8+spread,Math.min(ay,innerHeight-R-8-span)),colX=ax+dir*dx;
     // (v2.0.18) upright phones: the column starts under the top row of buttons, so it never covers Sit, the HP box or the quest chip
     if(innerHeight>innerWidth){const ac=$('#actions'),tb=ac?ac.getBoundingClientRect().bottom:0;if(tb>0)colY=Math.max(colY,Math.min(tb+34+R+spread,innerHeight-R-8-span));}
