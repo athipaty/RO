@@ -530,6 +530,20 @@ r3Ell(G,[hip[0]+.6,hip[1]*1.05,hip[2]-.6],3,1.4,3,body,{N:12,dz:dz+.08,lit:-.1})
     const h=P[n],hd=A(h,[1.6,0,-.2]),gape=.2+str*.9;r3Ell(G,hd,3,r0*.82,r0*.72,L.body||'#1e4a6a',{N:12,dz:.2});
     G.on(A(hd,[2.9,0,-.3]),[1,0,0],(o,v)=>{c.fillStyle='#c8203a';c.beginPath();c.ellipse(o.x,o.y,.9*G.Z*Math.max(.4,v),gape*1.4*G.Z,0,0,7);c.fill();if(gape>.4){c.fillStyle='#fff';for(const k of [-1,0,1]){c.beginPath();c.moveTo(o.x+k*.4*G.Z,o.y-gape*1.3*G.Z);c.lineTo(o.x+k*.4*G.Z+.15*G.Z,o.y-gape*.7*G.Z);c.lineTo(o.x+k*.4*G.Z+.3*G.Z,o.y-gape*1.3*G.Z);c.fill();}}},.35);
     for(const b of [-1,1])G.on(A(hd,[1,b*r0*.6,.55]),[.4,b,.3],(o,v)=>{if(v<.05)return;c.fillStyle=L.eye||'#f0d040';c.beginPath();c.arc(o.x,o.y,.5*G.Z,0,7);c.fill();c.fillStyle='#0a0a0a';c.beginPath();c.arc(o.x,o.y,.24*G.Z,0,7);c.fill();},.4);}
+  else if(K==='clam'){const W=B.w||6,D=W*.82,hop=mv?Math.abs(Math.sin(ph*1.2))*1.4:0,gap=.35+Math.max(slam,R*.7)*1.6+Math.max(0,Math.sin(now*1.1+B.len))*.25,A=(a,b)=>g3Add(a,b),
+      bx=slam*1.5-R*.5,z0=hop; // (v2.3.631) a pearl clam: two domed pastel shells with fan ridges, lifting open to breathe (wide when it snaps), a pink scalloped lip and a pearl inside, a sprig of weed on top
+    const lo=[bx,0,z0+1.5],up=[bx-W*.32-gap*.35,0,z0+2.2+gap*1.6],ALo=1.5,AUp=2.1;
+    r3Ell(G,lo,W,D,ALo,L.shell2||'#d8eeea',{N:14,n:6,lit:-.3});
+    // the pink inside with a ring of little white teeth, and the pearl
+    r3Ell(G,[bx+.3,0,z0+1.8+gap*.6],W*.86,D*.84,.35+gap*.7,L.inside||'#d8508a',{N:14,n:5,dz:.05,lit:0});
+    for(let k=0;k<12;k++){const a=k/12*6.283;G.ball([bx+.3+Math.cos(a)*W*.8,Math.sin(a)*D*.78,z0+1.9+gap*.35],.42,L.tooth||'#fff0f4',{dz:.08,lw:.3});}
+    G.ball([bx+W*.25,0,z0+2.2+gap*.8],1.2,L.pearl||'#fbf6ff',{dz:.1,lw:.4});
+    // the lid, with fan ridges running from the hinge at the back, and a few barnacles
+    r3Ell(G,up,W,D,AUp,L.shell||'#e8dcf2',{N:14,n:6,dz:1.5,lit:-.18});
+    const surf=(x,y)=>{const e=1-((x-up[0])/W)**2-(y/D)**2;return [x,y,up[2]+AUp*Math.sqrt(Math.max(0,e))+.05];};
+    for(let k=0;k<9;k++){const a=-1.25+k/8*2.5,hx=up[0]-W*.92;let prev=null;for(let f=0;f<=1.001;f+=.2){const x=hx+(Math.cos(a)*W*1.85)*f*.98,y=Math.sin(a)*D*1.05*f,q=surf(x,y);if(prev&&G.vis(g3Nrm([x-up[0],y,(q[2]-up[2])*2]))>-.1)G.tube(prev,q,.16,.16,L.rib||'#b8a8d0',{dz:1.6,ol:false});prev=q;}}
+    for(const [x,y] of [[-.2,.3],[.1,-.35],[.35,.1]]){const q=surf(up[0]+x*W,y*D);G.ball(q,.42,L.dot||'#bcb4cc',{dz:1.7,lw:.3});}
+    {const b0=surf(up[0]-W*.1,D*.1),sw=Math.sin(now*1.5)*.5;G.tube(b0,A(b0,[sw,.3,2.6]),.3,.12,L.weed||'#3a8a5a',{dz:1.8,lw:.3});G.tube(A(b0,[0,0,1]),A(b0,[1+sw,-.6,2]),.22,.1,L.weed||'#3a8a5a',{dz:1.8,lw:.3});}}
   else if(K==='drake'){const act=(mv||R>.1||slam>.1)?1:.6,t=now*5.2*act+B.len,lunge=slam*2.5-R*1, // (v2.3.620) a drakeling: a slim dragon gliding on see-through wings, an S-curved neck, swept-back horns, back spikes, a long waving tail; frost puffs from its mouth when it strikes
       z=(B.fly||14)+Math.sin(now*1.9+B.len)*.9-Math.sin(t)*.5,bx=lunge,A=(a,b)=>g3Add(a,b),M=(a,s)=>g3Mul(a,s),bl=B.bl||7,br=B.br||2.6;
     // the wings: bat-like, a bony arm and three fingers with an icy membrane between
