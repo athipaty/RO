@@ -61,6 +61,6 @@ PANEL_ACTS.rkclaim=()=>{const g=rkPrize(),d=RANK.data;if(!g||!d)return;P.gold+=g
 .rknote{padding:6px 10px;border-radius:10px;background:rgba(140,180,255,.08);margin:6px 0;font-size:12px}
 .rklist{display:flex;flex-direction:column;gap:4px}.rkrow{display:flex;align-items:center;gap:10px;padding:6px 8px;border-radius:10px;background:rgba(255,255,255,.03)}
 .rkrow.top{background:rgba(255,207,90,.07)}.rkrow.me{outline:2px solid #8fd6ff;background:rgba(143,214,255,.1)}.rkn{width:30px;text-align:center;font-size:18px}.rkn b{font-size:13px;opacity:.8}
-.rkv{white-space:nowrap;color:#ffd76a}.rkyou{font-size:10px;padding:1px 6px;border-radius:8px;background:#8fd6ff;color:#0e151f}
+.rkrow .grow{flex:1;min-width:0}.rkrow .nm,.rkrow .ds{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rkv{white-space:nowrap;color:#ffd76a;margin-left:auto;text-align:right;font-variant-numeric:tabular-nums}.rkyou{font-size:10px;padding:1px 6px;border-radius:8px;background:#8fd6ff;color:#0e151f}
 .rkprize{display:flex;align-items:center;gap:10px;padding:10px;border-radius:12px;background:linear-gradient(90deg,rgba(255,207,90,.25),rgba(255,207,90,.08));border:1px solid #ffcf5a;margin:6px 0}.rkprize>b{font-size:24px}`;document.head.appendChild(st);}
 if(typeof TH!=='undefined')Object.assign(TH,{'Ranks':'อันดับ','Ranks: leaderboards and seasons':'อันดับ: กระดานผู้นำและฤดูกาล'});
