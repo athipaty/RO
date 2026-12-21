@@ -70,6 +70,7 @@ Read this first if you are a new Claude session picking up this project. It cove
 | Ranks list: gold amounts lined up in a column | 601 |
 | Stone golems: ash, mire, pebblet, obsidian, thornstone, cragling, clay, quarry, shardling, meteor, barnacle brute | 602 |
 | Furry ones on the shaggy Frost Matron body (smaller, no ice or crown): ridgebruin, howlerape, frostyeti, peakgiant | 603 |
+| Ash, Obsidian and Meteor golems made clearly different (fire-headed ash heap; tall glass golem with blade hands; round cratered rock with circling stars) | 604 |
 
 **Tried and dropped (they stay 2D)**
 - **Knights (stonesentry, barrowknight, drownedknight):** the boxy `drawGiant3d` body made them look like robots, much worse than the 2D art. The open question for the owner was: build a new 3D knight body from scratch, or keep the knights 2D and move on?
