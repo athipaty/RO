@@ -129,6 +129,33 @@ function drawBug3d(p,B,O){const G=r3Frame(p,B,O),{c,pt,add,mv,raise,slam,ph}=G,L
     G.ball([h.a+sp*.85+slam*.6,h.b,h.z-h.r*.4],.7,L.dark,{dz:.7,lw:.5});
     const t=S[n-1];if(B.glow)add(pt(t.a,t.b,t.z).d+.5,()=>{const o=pt(t.a,t.b,t.z);B3.glow(c,o,(7+Math.sin(now*2.2)*1.6)*G.Z,B.glow,1);});
     if(B.smoke)g3Motes(G,[S[n>>1].a,0,4],6,B.smoke,1.5,10,14,.6);}
+  else if(K==='shroom'){const st=B.stem||{r:3.2,h:6.5},cp=B.cap||{r:7,h:4,shape:'dome'},bd=G.angry; // (v2.3.593) a walking mushroom: it waddles on two little feet, its cap jiggling
+    const sp=ph*1.6,wob=mv?Math.sin(sp)*.8:Math.sin(now*1.1)*.15,bump=mv?Math.abs(Math.cos(sp))*.7:0,sq=1-slam*.28+R*.12,lean=-R*1.6+slam*2.2,z0=1.5+bump;
+    for(const b of [-1,1]){const f=mv?sp+(b>0?0:Math.PI):0,fw=mv?Math.sin(f)*1.8:0,lf=mv?Math.max(0,Math.cos(f))*1.1:0;
+      r3Ell(G,[fw+.5,b*st.r*.5,.9+lf],2.1,1.5,1.1,L.foot||L.stem,{N:10,dz:G.vis([0,b,0])>0?.2:-1.5});}
+    const face=(at,fr)=>G.on(at,[1,0,.45],(o,v)=>{const zz=G.Z*fr,blink=((now*.37+B.len)%3.2)<.12,ex=1.25*zz*v;
+      for(const s of [-1,1]){const e={x:o.x+s*ex,y:o.y-.5*zz};c.fillStyle='#fff';c.strokeStyle=G.OL;c.lineWidth=.8;c.beginPath();c.ellipse(e.x,e.y,.75*zz*Math.max(.5,v),blink?.15*zz:.9*zz,0,0,7);c.fill();c.stroke();
+        if(!blink){c.fillStyle='#1a120c';c.beginPath();c.arc(e.x+.15*zz*v,e.y+.1*zz,.42*zz,0,7);c.fill();c.fillStyle='#fff';c.beginPath();c.arc(e.x,e.y-.15*zz,.14*zz,0,7);c.fill();}
+        if(bd||B.sad){c.strokeStyle=G.OL;c.lineWidth=.9;c.beginPath();c.moveTo(e.x-s*.8*zz*v,e.y-(B.sad?1.1:1.5)*zz);c.lineTo(e.x+s*.6*zz*v,e.y-(B.sad?1.5:1.1)*zz);c.stroke();}}
+      const my=o.y+1.1*zz;c.strokeStyle=G.OL;c.lineWidth=.9;if(B.shriek||slam>.3){const op=B.shriek?.5+slam*.9:slam*.8;c.fillStyle='#5a1a1a';c.beginPath();c.ellipse(o.x,my+.2*zz,.55*zz*v,(.3+op)*zz,0,0,7);c.fill();c.stroke();}
+      else{c.beginPath();if(B.sad)c.arc(o.x,my+.6*zz,.6*zz*v,3.6,5.8);else c.arc(o.x,my-.3*zz,.6*zz*v,.5,2.6);c.stroke();}
+      if(B.blush){c.fillStyle='rgba(255,120,140,.45)';for(const s of [-1,1]){c.beginPath();c.ellipse(o.x+s*2.1*zz*v,o.y+.6*zz,.6*zz*v,.35*zz,0,0,7);c.fill();}}},1.2);
+    let topZ;
+    if(B.puff){const ctr=[lean*.3,wob,z0+4.3*sq],rr=B.puff;r3Ell(G,ctr,rr,rr,rr*.92*sq,L.cap,{N:16,col:(i,j)=>i>=2&&(j*5+i*3)%7===0?L.spot:null});
+      face([ctr[0]+rr*.92,ctr[1],ctr[2]-.6],1);topZ=ctr[2]+rr*.9*sq;
+      if(L.dot)for(let k=0;k<12;k++){const a=k*2.4+.3,el=-.3+((k*.618)%1)*1.4,n=[Math.cos(a)*Math.cos(el),Math.sin(a)*Math.cos(el),Math.sin(el)];
+        G.on([ctr[0]+n[0]*rr,ctr[1]+n[1]*rr,ctr[2]+n[2]*rr*.92*sq],n,(o,v)=>{c.fillStyle=L.dot;c.beginPath();c.ellipse(o.x,o.y,(.6+(k%3)*.2)*G.Z*Math.max(.45,v),(.5+(k%3)*.15)*G.Z,0,0,7);c.fill();},.7);}
+      G.tube([ctr[0]-.4,ctr[1],topZ-.4],[ctr[0]-.6,ctr[1],topZ+1.4],.9,.6,L.stem,{dz:.5,lw:.6});}
+    else{const sh=st.h*sq;G.lathe([{h:z0,r:st.r,oy:wob*.4},{h:z0+sh*.5,r:st.r*.93,ox:lean*.45,oy:wob*.75},{h:z0+sh,r:st.r*.8,ox:lean,oy:wob}],{N:14,base:L.stem,col:B.rings?(i,j)=>i===0&&j%2?g3Tone(L.stem,-.12):null:null});
+      face([lean*.6+st.r*.92,wob*.8,z0+sh*.5],1);
+      const zt=z0+sh,jig=1+bump*.1+slam*-.15,R0=cp.r,H=cp.h*jig,sh2=cp.shape;
+      const rs=sh2==='cone'?[[-.06,.55],[0,1],[.3,.7],[.62,.36],[.88,.12],[1,.01]]:sh2==='flat'?[[-.25,.55],[-.05,1],[.45,.94],[.85,.55],[.97,.2],[1,.01]]:[[-.2,.55],[0,1],[.45,.9],[.8,.58],[.95,.25],[1,.01]];
+      G.lathe(rs.map(([h,r],i)=>({h:zt+h*H,r:R0*r,ox:lean,oy:wob,...(i===0?{col:L.gill||g3Tone(L.stem,-.1)}:{})})),{N:18,base:L.cap,dz:.6,col:L.spot?(i,j)=>i>=1&&(j*5+i*3)%7===0?L.spot:null:null});
+      topZ=zt+H;
+      if(L.dot)for(let k=0;k<11;k++){const f=.2+((k*.618)%1)*.62,a=k*2.4+.3,seg=rs.findIndex(q=>q[0]>=f),A=rs[Math.max(1,seg)-1],Bq=rs[Math.max(1,seg)],u=(f-A[0])/((Bq[0]-A[0])||1),rr=R0*(A[1]+(Bq[1]-A[1])*u),n=[Math.cos(a),Math.sin(a),.6+f];
+        G.on([lean+Math.cos(a)*rr,wob+Math.sin(a)*rr,zt+f*H],n,(o,v)=>{c.fillStyle=L.dot;c.beginPath();c.ellipse(o.x,o.y,(.75+(k%3)*.25)*G.Z*Math.max(.45,v),(.55+(k%3)*.2)*G.Z,0,0,7);c.fill();},.7);}
+      if(B.drip)for(let k=0;k<4;k++){const a=k*1.57+.5,t=(now*.5+k*.27)%1;G.add(pt(Math.cos(a)*R0*.9+lean,Math.sin(a)*R0*.9+wob,zt).d+.7,()=>{const o=pt(Math.cos(a)*R0*.92+lean,Math.sin(a)*R0*.92+wob,zt-.4-t*(zt-.2));c.save();c.globalAlpha=B3.ga*(1-t)*.9;c.fillStyle=B.drip;c.beginPath();c.arc(o.x,o.y,.55*G.Z,0,7);c.fill();c.restore();});}}
+    if(B.spore)g3Motes(G,[lean,0,topZ],slam>.2?10:4,B.spore,.8+slam,8,10+slam*10,.25);}
   if(B.deco)try{B.deco(G,B);}catch(e){} // (v2.3.590) an ordinary bug's own touches
   G.flush();c.restore();return 1;}
 

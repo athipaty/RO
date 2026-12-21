@@ -290,6 +290,11 @@ Object.assign(MOB3D,{
   tidecrab:m3bBug('crab',{body:'#d8503a',dark:'#a83a28',trim:'#f08a6a',claw:'#e05a40',tip:'#2a1a14',leg:'#d0503a'},{k:.95,len:12,side:true,bigClaw:true,bubbles:true,legs:M3B_CRAB,legW:.85,legLw:.5}),
   basaltcrawler:m3bBug('worm',{body:'#5a4a42',alt:'#4a3c36',dark:'#2e2420',head:'#6a2e1e',trim:'#f0c040',leg:'#3a2c26'},{k:1.05,len:20,legs:[],segs:12,sp:3.1,r:3.1,legW:.6,stripe:true,spikes:true,feel:5,eye:'#ff7a2a',smoke:'rgba(120,110,100,.5)'}),
   glowworm:m3bBug('worm',{body:'#9ae07a',alt:'#84d066',dark:'#5aa048',head:'#6ab850',leg:'#4a8a3a'},{k:1.3,len:14,legs:[],segs:6,sp:3.8,r:4,inch:true,legW:0,feel:2,knob:'#e8ff9a',glow:'rgba(220,255,120,.9)'}),
+  puffcap:m3bBug('shroom',{cap:'#e88ab0',dot:'#f8d0e4',stem:'#f4e8dc'},{k:2.3,len:9,legs:[],legW:0,puff:4.6,blush:true,spore:'rgba(230,240,150,.85)'}),
+  mushcap:m3bBug('shroom',{cap:'#d8402e',dot:'#fff4ec',stem:'#f0e4d0',gill:'#d8c8b0'},{k:1.8,len:10,legs:[],legW:0,stem:{r:3.4,h:8},cap:{r:8.6,h:3.4,shape:'dome'}}),
+  shriekcap:m3bBug('shroom',{cap:'#e0c050',stem:'#efe4c8',gill:'#c8b070'},{k:1.75,len:8,legs:[],legW:0,shriek:true,stem:{r:2.8,h:6.4},cap:{r:5.6,h:9,shape:'cone'}}),
+  gloomcap:m3bBug('shroom',{cap:'#5a2e8a',dot:'#8a68b8',stem:'#e4dcf0',gill:'#b8a8d0'},{k:1.8,len:11,legs:[],legW:0,sad:true,stem:{r:3.4,h:8},cap:{r:9.2,h:3.8,shape:'flat'},drip:'rgba(200,170,255,.9)',spore:'rgba(200,170,255,.7)'}),
+  rotcap:m3bBug('shroom',{cap:'#7a7a30',dot:'#4e4a1e',stem:'#c8c4a0',gill:'#8a8460'},{k:1.85,len:11,legs:[],legW:0,sad:true,stem:{r:3.4,h:7.4},cap:{r:9.6,h:3.2,shape:'flat'},spore:'rgba(170,180,90,.7)'}),
   redscorpion:m3bBug('scorpion',{body:'#c8603a',dark:'#8a3a1e',claw:'#d8703e',leg:'#9a4426',sting:'#3a1a0e'},{k:1.0})});
 
 /* (v2.3.587, user: "any idea to make the walking look more real, please add it") how a real animal moves:
