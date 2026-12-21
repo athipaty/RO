@@ -11,7 +11,7 @@ function mkSend(ev,m){const s=mkSock();if(!s){addLog('The market needs a connect
 // (v2.3.175, anti-cheat step 2) the server lists and pays from the hero it has saved, so the game saves first
 // (an item on its way to the board is still in that save, see pendingEscrow) and only then asks
 function mkAfterSave(fn){let p=null;try{p=save(true);}catch(e){}let done=false;const go=()=>{if(!done){done=true;fn();}};
-  if(p&&p.then){p.then(go,go);setTimeout(go,4000);}else go();}
+  if(p&&p.then){p.then(go,go);setTimeout(go,10000);}else go();} // (v2.3.638) up to 10 s: a slow server can take more than 4 to store the save
 function mkAttach(s){if(!s||s.__mk||typeof s.on!=='function')return;s.__mk=1;
   s.on('mkBoard',b=>{if(!b||!Array.isArray(b.items))return;
     const fix=l=>{const e=validEntry(l&&l.e,true);return e?{k:String(l.k),e,price:clamp(Math.floor(fin(l.price)),1,1e9),seller:clean(l.seller,16),mine:!!l.mine}:null;};
