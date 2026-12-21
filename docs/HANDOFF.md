@@ -86,6 +86,7 @@ Read this first if you are a new Claude session picking up this project. It cove
 | Easier chat: quick lines above the box on phones (qkRow), a menu on a tapped name (Whisper / Invite / Friend / Mute), Guild and Room tabs hidden until you are in one. js/chateasy.js | 615 |
 | Desktop key for auto-hunt: Z on/off (starts at once with the last pick-up rule), in Settings > Keys (action auto), in the help keys list and the Auto tooltip. js/autokey.js | 616 |
 | Online list tidier: each player one line with 💬 whisper and ⋯ (opens the other buttons for that player only). js/whocompact.js | 617 |
+| 3D Burrowmole: rodent kind with B.mole (sits in a dirt mound with clods, big pale digging paws, pink star nose, tiny eyes, no ears or tail) | 618 |
 
 **Tried and dropped (they stay 2D)**
 - **Knights:** the boxy `drawGiant3d` body looked like robots, so v2.3.605 gave them a new `knight` kind instead (see the table above).

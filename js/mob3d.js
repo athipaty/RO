@@ -454,6 +454,8 @@ Object.assign(MOB3D,{
   thornrat:m3bBug('rodent',{body:'#8a6a58',dark:'#4a3024',light:'#aa8a76',belly:'#d8c4b0',paw:'#d8a49a',tail:'#c8968a'},{k:1.5,len:10,legs:[],legW:0,r:4.2,bl:1.45,tl:14,tw:.7,tw2:.3,eye:'#c83a20',spines:8}),
   relicrat:m3bBug('rodent',{body:'#8a8480',dark:'#5e5854',light:'#aaa4a0',belly:'#d8d4d0',paw:'#d8aaa6',tail:'#d0a8a4'},{k:1.45,len:10,legs:[],legW:0,r:4.2,bl:1.45,tl:15,tw:.7,tw2:.3,eye:'#1a1208',glint:true}),
   brookotter:m3bBug('rodent',{body:'#7a5434',dark:'#4e3420',light:'#b89070',belly:'#c8a888',paw:'#4e3420',tail:'#6a4a2c',ear:'#a87a5a',nose:'#2a1a10'},{k:1.55,len:14,legs:[],legW:0,r:3.8,bl:2.3,bh:.75,hr:3.2,tl:11,tw:3.2,tw2:.8}),
+  // (v2.3.618) the Burrowmole: velvety grey-black, sitting in its mound with big pale digging paws and a pink star nose
+  burrowmole:m3bBug('rodent',{body:'#2c2424',dark:'#181212',light:'#3e3432',belly:'#362c2c',paw:'#f0c4bc',claw:'#fbf6ee',tail:'#c89a94',nose:'#f07c98',dirt:'#4a301e',dirt2:'#6a4a30'},{k:1.6,len:12,legs:[],legW:0,r:5.2,bl:1.05,bh:.85,hr:3.1,tl:2,tw:.7,tw2:.3,mole:true,eyeS:.5}),
   thistlehog:m3bBug('rodent',{body:'#9a7a64',dark:'#6a5040',light:'#c8a890',belly:'#e8d4c0',paw:'#6a5040',quill:'#a888d0',quill2:'#f0e4ff',qbase:'#6a4a8a',nose:'#1a1210',ear:'#d8a090'},{k:1.5,len:10,legs:[],legW:0,r:5,bl:1.15,bh:.85,hr:2.8,tl:2,tw:.8,tw2:.4,quills:90}),
   redscorpion:m3bBug('scorpion',{body:'#c8603a',dark:'#8a3a1e',claw:'#d8703e',leg:'#9a4426',sting:'#3a1a0e'},{k:1.0})});
 
