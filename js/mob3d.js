@@ -186,6 +186,55 @@ Object.assign(MOB3D,{
     deco:A=>{if(!window.M3D_PLAIN)m3dShadow(A,34,12);const {up}=A,g=.6+.4*Math.sin(now*2.6);m3dDots(A,[[-12,6,up+3],[-6,7,up+5],[0,7,up+4],[6,6,up+3],[-9,-6,up+4],[3,-7,up+4]],`rgba(255,${130+g*70|0},40,${.6+g*.35})`,1.5);m3dRise(A,'rgba(70,60,56,',3,2);}}});
 
 
+/* ================= small animals (v2.3.597) =================
+     Field Vole, Thornrat, Relic Rat   a rodent's face: a short pointed nose with whiskers, round ears, a long bare tail
+     Brook Otter                       long and low with a thick tapering tail
+     Thistlehog                        a hedgehog: a round back of quills
+     Moss Newt, Fire Newt, Salamander  low lizards on the drake's body without wings
+     Duskfang Panther                  a cat's face and a long tail that curls up at the end */
+// (v2.3.597) a panther: the lynx's face, short round ears without the tufts
+function m3dPantherHead(H,A){m3dLynxHead(H,A);const {L,sideD}=A,hu=H.head[2];H.back=(c,group,limb,poly,OL)=>{for(const b of [-1,1])poly([[22,b*2.8,hu+4.6],[21.4,b*4.2,hu+9.4],[24.6,b*3.6,hu+5]],sideD(b)<0?L.dark:L.body,OL,1.2);};}
+// a rodent's head on the dog's: round ears, no mane
+function m3dRatHead(earIn){return (H,A)=>{m3dSharp(H,A);const {pt,L,sideD}=A,hu=H.head[2];
+  // a shorter, finer head: the dog's muzzle swapped for a pointed little snout with a pink nose
+  H.balls=H.balls.filter(q=>q[0]<26).map(q=>{const r=q.slice();r[3]*=.85;return r;});H.balls.push([27.4,0,hu-1.2,3.7],[30,0,hu-2,2.6,L.light,L.body,'#ffffff'],[32.2,0,hu-2.6,1.3,'#e89a9a','#c87a7a','#ffd0d0']);H.mouth=[31.6,0,hu-3.2];
+  H.back=(c,group,limb,poly,OL)=>{for(const b of [-1,1]){const ring=[],inner=[];for(let i=0;i<10;i++){const t=i/10*6.283;ring.push([21.6+Math.cos(t)*2.3,b*(4.2+Math.cos(t)*1.5),hu+7.4+Math.sin(t)*3]);inner.push([21.8+Math.cos(t)*1.4,b*(4.3+Math.cos(t)*.9),hu+7.4+Math.sin(t)*1.9]);}
+    poly(ring,sideD(b)<0?L.dark:L.body,OL,1.1);if(sideD(b)>-.2)poly(inner,earIn||'#e8a8a8',null,0);}};
+  // beady black eyes and long whiskers
+  H.face=(c,OL,hd)=>{for(const b of [-1,1]){const o=pt(25.4,b*2.7,hu+1.2);if(o.d<hd-.8)continue;c.fillStyle='#0e0a08';c.beginPath();c.ellipse(o.x,o.y,1.25,1.1,0,0,7);c.fill();c.fillStyle='rgba(255,255,255,.9)';c.beginPath();c.arc(o.x-.4,o.y-.4,.4,0,7);c.fill();}
+    c.strokeStyle='rgba(250,245,235,.8)';c.lineWidth=.45;for(const b of [-1,1]){if(sideD(b)<-.3)continue;for(const dz of [.5,-.3,-1.1]){const q=pt(30.6,b*1.4,hu-2.2),z=pt(31.8,b*7,hu-2.2+dz*2);c.beginPath();c.moveTo(q.x,q.y);c.lineTo(z.x,z.y);c.stroke();}}};};}
+// a long tail drawn behind: thin and bare (a rat), thick and tapering (an otter), or curled up at the end (a cat)
+function m3dTail(A,col,w0,w1,len,curl){const {add,pt,c,up,mv,ph,OL}=A;const px=Math.abs(pt(0,0,10).y-pt(0,0,0).y)/10,sw=mv?Math.sin(ph*1.3):Math.sin(now*1.1)*.6,P=[];
+  for(let i=0;i<=8;i++){const t=i/8;P.push([-14-t*len,Math.sin(t*2.4+now*1.6)*t*3+sw*t*2,up+1-t*(curl?-t*6:5)+(curl?Math.max(0,t-.7)*curl:0)]);}
+  add(pt(...P[3]).d-.3,()=>{const S=P.map(q=>pt(...q));c.lineCap='round';for(const [cc,ex] of [[OL,1.4],[col,0]])for(let i=0;i<8;i++){c.strokeStyle=cc;c.lineWidth=Math.max(.6,(w0+(w1-w0)*i/8)*px+ex);c.beginPath();c.moveTo(S[i].x,S[i].y);c.lineTo(S[i+1].x,S[i+1].y);c.stroke();}});}
+const M3D_RODENT={up:13,spine:[[-14,7,0],[-7,8.4,0],[0,8.8,.3],[7,8.6,1],[12,8,1.5]],hips:[-10,9],hw:5,thigh:[5.6,4.6],shin:2.6};
+Object.assign(MOB3D,{
+  fieldvole:{rig:'greylupe',headMod:m3dRatHead(),noTail:true,k:0.78,L:{body:'#b08a62',dark:'#7a5a3a',light:'#d4b48c',belly:'#f0e0c8',mane:'#8a6a48',eye:'#1a0e06'},slim:M3D_RODENT,run:.6,
+    deco:A=>{if(!window.M3D_PLAIN){m3dShadow(A,24,10);m3dCoat(A,{belly:'#f4e8d4',fleck:'#6a4a2a'});}m3dTail(A,'#d8a8a0',1.4,.5,16);}},
+  thornrat:{rig:'greylupe',headMod:m3dRatHead(),noTail:true,k:0.82,L:{body:'#8a6a58',dark:'#5a4034',light:'#aa8a76',belly:'#d8c4b0',mane:'#5a4034',eye:'#e04a2a'},slim:M3D_RODENT,run:.6,
+    deco:A=>{if(!window.M3D_PLAIN){m3dShadow(A,24,10);m3dCoat(A,{fleck:'#4a3024'});}m3dBristles(A,'#3a2418',9,6);m3dTail(A,'#c8968a',1.4,.5,20);}},
+  relicrat:{rig:'greylupe',headMod:m3dRatHead(),noTail:true,k:0.8,L:{body:'#8a8480',dark:'#5e5854',light:'#aaa4a0',belly:'#d8d4d0',mane:'#5e5854',eye:'#ffd040'},slim:M3D_RODENT,run:.6,
+    deco:A=>{if(!window.M3D_PLAIN){m3dShadow(A,24,10);m3dCoat(A,{fleck:'#4a4440'});}m3dTail(A,'#d0a8a4',1.4,.5,22);const {topAt}=A;m3dDots(A,[[2,0,topAt(2)+.6]],'#e8c040',1.4);}},
+  brookotter:{rig:'greylupe',headMod:m3dRatHead('#a87a5a'),noTail:true,k:0.85,L:{body:'#7a5434',dark:'#4e3420',light:'#9a7050',belly:'#c8a888',mane:'#5a3c24',eye:'#120a04'},run:.7,
+    slim:{up:11,spine:[[-18,7,0],[-10,8.2,0],[-2,8.6,.3],[6,8.4,1],[12,7.8,1.6]],hips:[-13,8],hw:5.4,thigh:[5.4,4.6],shin:2.6},
+    deco:A=>{if(!window.M3D_PLAIN){m3dShadow(A,30,11);m3dCoat(A,{belly:'#d8bc9c',fleck:'#3e2818'});}m3dTail(A,'#6a4a2c',5,1.2,15);}},
+  thistlehog:{rig:'greylupe',headMod:m3dRatHead('#d8a090'),noTail:true,k:0.8,L:{body:'#9a7a64',dark:'#6a5040',light:'#c8a890',belly:'#e8d4c0',mane:'#6a5040',eye:'#120a04'},run:.5,
+    slim:{up:10,spine:[[-12,8,0],[-6,9.4,.3],[0,9.8,.6],[6,9.4,1],[11,8.4,1.2]],hips:[-8,7],hw:5.6,thigh:[5,4.4],shin:2.4},
+    deco:A=>{if(!window.M3D_PLAIN)m3dShadow(A,22,12);const {add,pt,c,topAt}=A;for(let i=0;i<26;i++){const a=-12+(i%9)*2.6,b=((i/9|0)-1)*2.4,o=pt(a,b,topAt(a)-.6),t=pt(a-3.4,b*1.6,topAt(a)+3.6);
+      add(o.d+.05+i*.001,()=>{c.strokeStyle='#3a2848';c.lineWidth=1.6;c.beginPath();c.moveTo(o.x,o.y);c.lineTo(t.x,t.y);c.stroke();c.strokeStyle=i%3?'#c8a8e8':'#f0e4ff';c.lineWidth=.9;c.beginPath();c.moveTo(o.x,o.y);c.lineTo(t.x,t.y);c.stroke();});}}},
+  mossnewt:{rig:'emberdrake',headMod:H=>{H.back=()=>{};},k:0.8,noWings:true,noSpikes:true,tailHi:'rgba(220,240,120,.5)',slim:{up:9,stride:6,lift:2.6,spine:[[-18,6,0],[-10,7.4,0],[-2,8,0],[6,7.8,.5],[13,7,1]],hips:[-11,9],hw:7.6,thigh:[4.2,3.6],shin:2.2},
+    L:{body:'#5aa03a',dark:'#3a7a26',light:'#8ac85a',belly:'#e8e070',mane:'#3a7a26',eye:'#ffe040',horn:'#3a7a26'},
+    deco:A=>{if(!window.M3D_PLAIN)m3dShadow(A,30,10);const {up}=A;m3dDots(A,[[-12,5,up+2],[-6,6,up+3],[0,6,up+3],[6,5,up+2],[-9,-5,up+3],[3,-6,up+3]],'#2e6a1e',1.3);m3dLeaves(A,['#4a9a2e','#6ab84a']);}},
+  firenewt:{rig:'emberdrake',headMod:H=>{H.back=()=>{};},k:0.75,noWings:true,noSpikes:true,tailHi:'rgba(255,210,80,.7)',slim:{up:9,stride:6,lift:2.6,spine:[[-18,6,0],[-10,7.4,0],[-2,8,0],[6,7.8,.5],[13,7,1]],hips:[-11,9],hw:7.6,thigh:[4.2,3.6],shin:2.2},
+    L:{body:'#e86a2a',dark:'#b04018',light:'#ff9a50',belly:'#ffd070',mane:'#b04018',eye:'#2a0a04',horn:'#b04018'},
+    deco:A=>{if(!window.M3D_PLAIN)m3dShadow(A,30,10);const {up}=A,g=.6+.4*Math.sin(now*3);m3dDots(A,[[-12,5,up+2],[-6,6,up+3],[0,6,up+3],[6,5,up+2],[-9,-5,up+3],[3,-6,up+3]],'#5a1a08',1.2);m3dRise(A,`rgba(255,${150+g*60|0},60,`,3,1.6);}},
+  salamander:{rig:'emberdrake',headMod:H=>{H.back=()=>{};},k:.6,noWings:true,tailHi:'rgba(255,150,50,.6)',slim:{up:11,stride:7,lift:3,spine:[[-18,6.5,0],[-10,8,0],[-2,8.6,0],[6,8.4,.5],[13,7.6,1]],hips:[-11,9],hw:8,thigh:[4.6,4],shin:2.4},
+    L:{body:'#5a5048',dark:'#3a322c',light:'#7a6e64',belly:'#e8c890',mane:'#e88a2a',eye:'#ffb030',horn:'#e88a2a'},
+    deco:A=>{if(!window.M3D_PLAIN)m3dShadow(A,36,12);const {up}=A;m3dDots(A,[[-12,6,up+3],[-6,7,up+5],[0,7,up+4],[6,6,up+3],[-9,-6,up+4],[3,-7,up+4],[-3,-7,up+4]],'#f0a030',1.7);}},
+  duskpanther:{rig:'greylupe',headMod:m3dPantherHead,noTail:true,k:.6,L:{body:'#3a2e52',dark:'#241c36',light:'#5a4a7a',belly:'#4a3e64',mane:'#2e2444',eye:'#c8f060'},run:.85,
+    slim:{up:24,spine:[[-15,7.4,0],[-8,8,0],[0,8,.3],[7,8.6,1],[12,8.6,1.5]],hips:[-12,10],hw:4.8,thigh:[6.2,5.2],shin:2.9},
+    deco:A=>{if(!window.M3D_PLAIN){m3dShadow(A,28,11);m3dCoat(A,{saddle:'#2a2040',fleck:'#5a4a7e'});}m3dTail(A,'#3a2e52',3,1.8,24,14);}}});
+
 /* ================= the third batch (v2.3.589) =================
      Glassfang Lynx  an ice-pale lynx: a short cat's face with slit eyes, black ear tufts, a cheek ruff, a bobbed tail
                      and glassy ice crystals along its back
