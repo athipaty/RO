@@ -515,6 +515,21 @@ r3Ell(G,[hip[0]+.6,hip[1]*1.05,hip[2]-.6],3,1.4,3,body,{N:12,dz:dz+.08,lit:-.1})
     for(const b of [-1,1]){const sw=Math.sin(now*1.8+b)*.6,base=[bx+.4,b*.6,z0+H*.9],tip=[bx+1.2+sw*.3,b*1.8,z0+H+2.8+gape*.6];G.tube(base,tip,.5,.35,L.stalk||'#d06a3a',{dz:.3,lw:.4});
       G.ball(tip,.9,'#f4f8f0',{dz:.35,lw:.4});G.on(g3Add(tip,[.6,0,0]),[1,0,0],o=>{c.fillStyle=L.eye||'#3a8a4a';c.beginPath();c.arc(o.x,o.y,.5*G.Z,0,7);c.fill();c.fillStyle='#0a1a0a';c.beginPath();c.arc(o.x,o.y,.25*G.Z,0,7);c.fill();},.4);}
     G.on([bx,0,z0+H],[0,0,1],o=>{for(let k=0;k<3;k++){const u=(now*.45+k/3+B.len*.1)%1;c.strokeStyle=`rgba(230,245,255,${.8*(1-u)})`;c.lineWidth=.35*G.Z;c.beginPath();c.arc(o.x+(k-1)*3*G.Z+Math.sin(u*6+k)*G.Z,o.y-u*12*G.Z,(.5+u*.6)*G.Z,0,7);c.stroke();}},.2);}
+  else if(K==='eel'){const n=10,Hh=B.h||16,r0=B.r||1.9,str=Math.max(slam,R*.6),A=(a,b)=>g3Add(a,b); // (v2.3.630) a grotto eel: rising out of a dark pool in an S-curve that sways, glowing spots down its side, a fin along its back, a toothy red mouth that lunges
+    // the pool with ripples
+    G.add(-8e3,()=>{const g=pt(0,0,0);c.save();c.fillStyle=L.pool||'#1e3a44';c.beginPath();c.ellipse(g.x,g.y,6.5*G.Z,3*G.Z,0,0,7);c.fill();c.strokeStyle='rgba(160,220,240,.5)';c.lineWidth=.4*G.Z;
+      for(let k=0;k<2;k++){const u=(now*.5+k/2)%1;c.globalAlpha=B3.ga*(1-u);c.beginPath();c.ellipse(g.x,g.y,(2+u*4.5)*G.Z,(1+u*2)*G.Z,0,0,7);c.stroke();}c.restore();});
+    const P=[];for(let i=0;i<=n;i++){const u=i/n,sw=Math.sin(now*1.6-u*2.6+B.len)*(1.2+u*1.6)+(mv?Math.sin(ph*1.3-u*3)*u*1.2:0);
+      P.push([Math.sin(u*Math.PI*1.1)*-2.6*(1-u*.4)+u*u*(2.2+str*5),sw*.7,u*Hh*(1-str*.18)]);}
+    r3Chain(G,P,r0*2.4,r0*1.7,L.body||'#1e4a6a',{dz:0,col:L.belly});
+    // a fin running up its back
+    {const F=[];for(let i=2;i<n;i++)F.push(A(P[i],[-r0*.8,0,0]));for(let i=n-1;i>=2;i--)F.push(A(P[i],[-r0*.8-1.3-Math.sin(i+now*3)*.25,0,.3]));r3Poly(G,F,L.fin||'#3a8ab0',{dz:-.05,alpha:.85,lw:.35,lit:0,smooth:true});}
+    // glowing spots down both sides
+    for(let i=1;i<n;i++)for(const b of [-1,1]){const q=P[i];G.on(A(q,[.2,b*r0*1.25,0]),[0,b,0],(o,v)=>{if(v<.1)return;const g=.6+.4*Math.sin(now*3+i*.8);c.fillStyle=`rgba(150,230,255,${.25*g})`;c.beginPath();c.arc(o.x,o.y,1*G.Z,0,7);c.fill();c.fillStyle=L.spot||'#c8f4ff';c.beginPath();c.arc(o.x,o.y,.38*G.Z,0,7);c.fill();},.2);}
+    // the head: a blunt snout, yellow eyes, a red mouth opening to bite
+    const h=P[n],hd=A(h,[1.6,0,-.2]),gape=.2+str*.9;r3Ell(G,hd,3,r0*.82,r0*.72,L.body||'#1e4a6a',{N:12,dz:.2});
+    G.on(A(hd,[2.9,0,-.3]),[1,0,0],(o,v)=>{c.fillStyle='#c8203a';c.beginPath();c.ellipse(o.x,o.y,.9*G.Z*Math.max(.4,v),gape*1.4*G.Z,0,0,7);c.fill();if(gape>.4){c.fillStyle='#fff';for(const k of [-1,0,1]){c.beginPath();c.moveTo(o.x+k*.4*G.Z,o.y-gape*1.3*G.Z);c.lineTo(o.x+k*.4*G.Z+.15*G.Z,o.y-gape*.7*G.Z);c.lineTo(o.x+k*.4*G.Z+.3*G.Z,o.y-gape*1.3*G.Z);c.fill();}}},.35);
+    for(const b of [-1,1])G.on(A(hd,[1,b*r0*.6,.55]),[.4,b,.3],(o,v)=>{if(v<.05)return;c.fillStyle=L.eye||'#f0d040';c.beginPath();c.arc(o.x,o.y,.5*G.Z,0,7);c.fill();c.fillStyle='#0a0a0a';c.beginPath();c.arc(o.x,o.y,.24*G.Z,0,7);c.fill();},.4);}
   else if(K==='drake'){const act=(mv||R>.1||slam>.1)?1:.6,t=now*5.2*act+B.len,lunge=slam*2.5-R*1, // (v2.3.620) a drakeling: a slim dragon gliding on see-through wings, an S-curved neck, swept-back horns, back spikes, a long waving tail; frost puffs from its mouth when it strikes
       z=(B.fly||14)+Math.sin(now*1.9+B.len)*.9-Math.sin(t)*.5,bx=lunge,A=(a,b)=>g3Add(a,b),M=(a,s)=>g3Mul(a,s),bl=B.bl||7,br=B.br||2.6;
     // the wings: bat-like, a bony arm and three fingers with an icy membrane between
