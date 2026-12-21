@@ -150,3 +150,14 @@ body.touchui #panel[data-kind="crcreate"] .tbtns,body.touchui #panel[data-kind="
   body.touchui #panel[data-kind="crcreate"] h2,body.touchui #panel[data-kind="crpass"] h2{font-size:18px}}
 /* the keyboard is up: the button row stops floating over the boxes */
 body.touchui.kbtype #panel .sheetacts{position:static!important;margin-bottom:0!important}`;document.head.appendChild(st);})();
+/* (v2.3.569, owner request) the owner of an open chat room stays where the room is: no walking (keys, stick, a tap on
+   the ground, a chase or Auto) until the room is closed. A warp, a scroll or a zone change still works (the room
+   closes on its own when you leave the region). Trying to walk shows a short reminder. */
+{const _upRC=update;update=function(dt){const own=!!(P&&!P.dead&&running&&rcOwner()),x0=P&&P.x,y0=P&&P.y,z0=typeof zoneId!=='undefined'?zoneId:'';
+  const tried=own&&((typeof keys!=='undefined'&&(keys.w||keys.a||keys.s||keys.d||keys.arrowup||keys.arrowdown||keys.arrowleft||keys.arrowright))||(typeof JOY!=='undefined'&&JOY.on&&Math.hypot(JOY.x,JOY.y)>.2)||(P.path&&P.path.length));
+  if(own){P.path=[];P.npcGoal=null;P.lootGoal=null;}
+  const r=_upRC.apply(this,arguments);
+  if(own&&P&&zoneId===z0&&Math.hypot(P.x-x0,P.y-y0)<40){P.x=x0;P.y=y0;P.moving=false;P.path=[];P.npcGoal=null;P.lootGoal=null;
+    if(tried&&now>(RC.walkHintT||0)){RC.walkHintT=now+2.5;floatT(P.x,P.y-44,'Close your chat room to walk','#bcd4ff',12);}}
+  return r;};}
+if(typeof TH!=='undefined')TH['Close your chat room to walk']='ปิดห้องแชทก่อนถึงจะเดินได้';
