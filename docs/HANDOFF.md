@@ -78,8 +78,10 @@ Read this first if you are a new Claude session picking up this project. It cove
 **Tried and dropped (they stay 2D)**
 - **Knights:** the boxy `drawGiant3d` body looked like robots, so v2.3.605 gave them a new `knight` kind instead (see the table above).
 - **ivycreeper, vineviper:** didn't fit the blob and worm bodies; they need a proper snake/vine body.
+- **Walkers (after 607):** frostbeak (penguin kind), burrowmole, tuskwalrus (rodent with mound/tusks), reedsnapper, geodetortoise (turtle kind). All five looked worse than the 2D art (chunky penguin, plate-like mound, blobby shells, rat-like walrus) and were thrown away, not committed.
+- **Moths and bees (after 607):** galemoth, lanternmoth, prismmoth, orchardbee, bumblewing (moth kind). Wings came out small and stubby and the bees looked like barrels; the 2D art already turns and flaps. Thrown away.
 
-**Still 2D: what to do next**
+**Still 2D: the owner agreed to STOP the 3D conversion here.** The 2D art for the rest is already detailed, and the last two groups both looked worse in 3D. Only fix a single monster in 3D if the owner points at it. The list below is just for reference.
 - **Odd ones left:** magmaelemental and pyretitan (need their own bodies: a lava pillar, a burning log cage)
 - **Ghosts and wisps:** the six robed ones are 3D (607); the rest stay 2D by the owner's choice.
 - **Skeletons and imps:** bonearcher, moltenknight, bonewarden, emberimp, iceimp, hellimp
