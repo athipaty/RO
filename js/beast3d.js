@@ -544,6 +544,35 @@ r3Ell(G,[hip[0]+.6,hip[1]*1.05,hip[2]-.6],3,1.4,3,body,{N:12,dz:dz+.08,lit:-.1})
     for(let k=0;k<9;k++){const a=-1.25+k/8*2.5,hx=up[0]-W*.92;let prev=null;for(let f=0;f<=1.001;f+=.2){const x=hx+(Math.cos(a)*W*1.85)*f*.98,y=Math.sin(a)*D*1.05*f,q=surf(x,y);if(prev&&G.vis(g3Nrm([x-up[0],y,(q[2]-up[2])*2]))>-.1)G.tube(prev,q,.16,.16,L.rib||'#b8a8d0',{dz:1.6,ol:false});prev=q;}}
     for(const [x,y] of [[-.2,.3],[.1,-.35],[.35,.1]]){const q=surf(up[0]+x*W,y*D);G.ball(q,.42,L.dot||'#bcb4cc',{dz:1.7,lw:.3});}
     {const b0=surf(up[0]-W*.1,D*.1),sw=Math.sin(now*1.5)*.5;G.tube(b0,A(b0,[sw,.3,2.6]),.3,.12,L.weed||'#3a8a5a',{dz:1.8,lw:.3});G.tube(A(b0,[0,0,1]),A(b0,[1+sw,-.6,2]),.22,.1,L.weed||'#3a8a5a',{dz:1.8,lw:.3});}}
+  else if(K==='chest'){const W=B.w||4.2,Dw=B.d||6,Hh=B.h||5,step=ph*1.6,hop=mv?Math.abs(Math.sin(step))*.8:0,lz=2.3+hop,top=lz+Hh,bx=slam*2.2-R*.6,
+      ang=.16+Math.max(slam,R*.8)*.7+Math.max(0,Math.sin(now*1.3+B.len))*.1,A=(a,b)=>g3Add(a,b); // (v2.3.633) a relic mimic: a wooden treasure chest on stubby legs, the lid snapping open on its hinge, rows of teeth, a long purple tongue, an eye in the lock
+    const face=(P,n,col,o)=>{if(G.vis(n)<=0)return;r3Poly(G,P,col,{lw:.55,lit:-.2,...(o||{})});};
+    // stubby legs, walking
+    for(const [fx,b,p0] of [[W*.6,1,0],[W*.6,-1,Math.PI],[-W*.6,1,Math.PI],[-W*.6,-1,0]]){const f=step+p0,sw=mv?Math.sin(f)*1:0,lf=mv?Math.max(0,Math.cos(f))*.6:0;G.tube([bx+fx,b*Dw*.7,lz+.3],[bx+fx+sw,b*Dw*.75,.5+lf],1,.8,L.leg||'#3a2418',{dz:G.vis([0,b,0])>0?-.3:-2,lw:.45});}
+    // the box: sides, front, back, then the dark inside where the lid lifts
+    const c8=(x,y,z)=>[bx+x,y,z];
+    face([c8(W,-Dw,lz),c8(W,Dw,lz),c8(W,Dw,top),c8(W,-Dw,top)],[1,0,0],L.wood||'#8a5a2a',{dz:.1});
+    face([c8(-W,Dw,lz),c8(-W,-Dw,lz),c8(-W,-Dw,top),c8(-W,Dw,top)],[-1,0,0],L.wood2||'#6a4220');
+    for(const b of [-1,1])face([c8(-W,b*Dw,lz),c8(W,b*Dw,lz),c8(W,b*Dw,top),c8(-W,b*Dw,top)],[0,b,0],L.wood2||'#7a4e24',{dz:.05});
+    face([c8(-W,-Dw,top),c8(W,-Dw,top),c8(W,Dw,top),c8(-W,Dw,top)],[0,0,1],L.inside||'#3a0e14',{dz:.12,lit:0});
+    // plank lines and iron bands on the front and sides
+    for(const z of [lz+Hh*.33,lz+Hh*.66])G.on(c8(W,0,z),[1,0,0],o=>{},0),G.tube(c8(W+.02,-Dw,z),c8(W+.02,Dw,z),.12,.12,'rgba(60,30,10,.7)',{dz:.15,ol:false});
+    for(const yb of [-.6,.6]){G.tube(c8(W+.05,yb*Dw,lz),c8(W+.05,yb*Dw,top),.45,.45,L.band||'#5a5a62',{dz:.2,lw:.35});for(const b of [-1,1])if(G.vis([0,b,0])>0)G.tube(c8(-W,b*Dw+b*.05,lz+Hh*.15),c8(W,b*Dw+b*.05,lz+Hh*.15),.45,.45,L.band||'#5a5a62',{dz:.2,lw:.35});}
+    // lower teeth along the front rim
+    for(let k=0;k<7;k++){const y=-Dw*.85+k*Dw*.283;G.on(c8(W-.3,y,top+.05),[1,0,.6],(o,v)=>{if(v<0)return;c.fillStyle=L.tooth||'#fff8e8';c.strokeStyle='#2a1a10';c.lineWidth=.35*G.Z;c.beginPath();c.moveTo(o.x-.6*G.Z,o.y);c.lineTo(o.x,o.y-1.3*G.Z);c.lineTo(o.x+.6*G.Z,o.y);c.closePath();c.fill();c.stroke();},.3);}
+    // the tongue, lolling out and waving
+    {const P=[];for(let i=0;i<=6;i++){const u=i/6;P.push(c8(W*.2+u*(W*1.3+2+slam*3),Math.sin(now*3+u*3)*u*1.2,top+.3+Math.sin(u*Math.PI)*1.4-u*u*(3.5-slam*2)));}r3Chain(G,P,1.3,.8,L.tongue||'#a83a9a',{dz:.35});}
+    // the lid: a curved top hinged at the back edge, rotated open
+    const hx=-W,hz=top,rot=(x,z)=>{const dx=x-hx,dz=z-hz;return [hx+dx*Math.cos(ang)-dz*Math.sin(ang),hz+dx*Math.sin(ang)+dz*Math.cos(ang)];},prof=[];
+    for(let i=0;i<=6;i++){const t=i/6*Math.PI,x=Math.cos(t)*W,z=top+Math.sin(t)*Hh*.42;prof.push(rot(x,z));}
+    for(let i=0;i<6;i++){const [x0,z0]=prof[i],[x1,z1]=prof[i+1],n=g3Nrm([(z1-z0)*-1,0,x1-x0].map((v,k)=>k===0?-(z1-z0):k===2?(x1-x0):0));
+      r3Poly(G,[c8(x0,-Dw,z0),c8(x1,-Dw,z1),c8(x1,Dw,z1),c8(x0,Dw,z0)].map(q=>[q[0]-bx+bx,q[1],q[2]]),i%2?(L.wood||'#8a5a2a'):(L.wood3||'#9a6a34'),{dz:.5,lw:.5,lit:-.15});}
+    for(const b of [-1,1])if(G.vis([0,b,0])>0)r3Poly(G,prof.map(([x,z])=>c8(x,b*Dw,z)),L.wood2||'#7a4e24',{dz:.55,lw:.5,lit:-.2});
+    // bands over the lid, upper teeth on its front edge, and the lock with an eye
+    for(const yb of [-.6,.6])for(let i=0;i<6;i++){const [x0,z0]=prof[i],[x1,z1]=prof[i+1];G.tube(c8(x0,yb*Dw,z0+.05),c8(x1,yb*Dw,z1+.05),.45,.45,L.band||'#5a5a62',{dz:.6,lw:.3});}
+    const [fx,fz]=prof[0],[fx2,fz2]=rot(W,top-.1);for(let k=0;k<6;k++){const y=-Dw*.75+k*Dw*.3;G.on(c8(fx2,y,fz2),[1,0,-.3],(o,v)=>{c.fillStyle=L.tooth||'#fff8e8';c.strokeStyle='#2a1a10';c.lineWidth=.35*G.Z;c.beginPath();c.moveTo(o.x-.6*G.Z,o.y);c.lineTo(o.x,o.y+1.3*G.Z);c.lineTo(o.x+.6*G.Z,o.y);c.closePath();c.fill();c.stroke();},.62);}
+    const lk=rot(W+.1,top+Hh*.15);G.on(c8(lk[0],0,lk[1]),[1,0,0],(o,v)=>{if(v<0)return;const z=G.Z;c.fillStyle=L.gold||'#e8b830';c.strokeStyle='#5a3a10';c.lineWidth=.5*z;c.beginPath();c.arc(o.x,o.y,1.7*z,0,7);c.fill();c.stroke();
+      const blink=((now*.3+B.len)%3)<.12;c.fillStyle='#fffbe0';c.beginPath();c.ellipse(o.x,o.y,1*z*Math.max(.4,v),blink?.1*z:1.1*z,0,0,7);c.fill();if(!blink){c.fillStyle='#1a0a04';c.beginPath();c.ellipse(o.x,o.y,.3*z,.9*z,0,0,7);c.fill();}},.7);}
   else if(K==='drake'){const act=(mv||R>.1||slam>.1)?1:.6,t=now*5.2*act+B.len,lunge=slam*2.5-R*1, // (v2.3.620) a drakeling: a slim dragon gliding on see-through wings, an S-curved neck, swept-back horns, back spikes, a long waving tail; frost puffs from its mouth when it strikes
       z=(B.fly||14)+Math.sin(now*1.9+B.len)*.9-Math.sin(t)*.5,bx=lunge,A=(a,b)=>g3Add(a,b),M=(a,s)=>g3Mul(a,s),bl=B.bl||7,br=B.br||2.6;
     // the wings: bat-like, a bony arm and three fingers with an icy membrane between
