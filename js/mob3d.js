@@ -299,6 +299,9 @@ Object.assign(MOB3D,{
   dewdrop:m3bBug('blob',{body:'#5aaee8'},{k:2.1,len:9,legs:[],legW:0,move:'hop',form:'drop',r:4.6,h:10.5,alpha:.9,gloss:true,faceH:.3}),
   mudpuddle:m3bBug('blob',{body:'#4a2c16',spot:'#3a200e',spot2:'#1e1006'},{k:2.1,len:11,legs:[],legW:0,move:'ooze',form:'dome',r:6,h:6,twig:true,specks:true,drips:true,faceH:.5}),
   thornling:m3bBug('blob',{body:'#1e3012',trim:'#4a7a2a',leaf:'#5aa03a'},{k:2.1,len:10,legs:[],legW:0,move:'roll',r:4.8,h:9.4,thorns:true}),
+  cactoid:m3bBug('cactus',{body:'#4e8a3a',dark:'#3e7430'},{k:1.7,len:9,legs:[],legW:0,r:4.6,h:14.5,flower:'#f48ac0'}),
+  snowhulk:m3bBug('snowman',{body:'#eef4fa',dark:'#d0dce8',scarf:'#d83a3a',hat:'#3a6aba'},{k:1.25,len:16,legs:[],legW:0,r:7}),
+  bogling:m3bBug('frog',{body:'#4a6626',dark:'#33481a',belly:'#bcbc84'},{k:2.0,len:14,legs:[],legW:0,r:6.2,pad:true}),
   redscorpion:m3bBug('scorpion',{body:'#c8603a',dark:'#8a3a1e',claw:'#d8703e',leg:'#9a4426',sting:'#3a1a0e'},{k:1.0})});
 
 /* (v2.3.587, user: "any idea to make the walking look more real, please add it") how a real animal moves:
