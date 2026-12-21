@@ -3,7 +3,7 @@
    Each action has a default key. A remapped key is translated to the default before the game sees it,
    and the old default no longer does that action, so every shortcut (walking included) follows the player's choice. */
 const KEY_ACTIONS=[['up','w','Move up'],['left','a','Move left'],['down','s','Move down'],['right','d','Move right'],
-  ['target','tab','Nearest monster'],['sit','x','Sit'],['chat','enter','Chat'],['emotes','e','Emotes'],
+  ['target','tab','Nearest monster'],['sit','x','Sit'],['auto','z','Auto-hunt on / off'],['chat','enter','Chat'],['emotes','e','Emotes'],
   ['status','c','Stats'],['items','i','Items'],['skills','k','Skills'],['quests','j','Quests'],['guild','g','Guild'],['map','m','World map'],['settings','o','Settings'],['fold','b','Fold the status box'],
   ...[1,2,3,4,5,6,7,8].map(n=>['s'+n,String(n),'Hotbar '+n])];
 const KEYS_SAVE='embervale.keys';

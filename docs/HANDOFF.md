@@ -84,6 +84,7 @@ Read this first if you are a new Claude session picking up this project. It cove
 | Auto-hunt Focus: a 🎯 choice on the Auto card picks which monsters of this area to hit first (P.autoFocus per zone, saved); a monster hitting you is fought back first; none picked near = nearest as before. js/autofocus.js | 614 |
 | Chat tabs: Whisper tab whispers to the last person; Party/Guild/Room tab while not in one sends nothing public (note in that tab, text kept); box hint says where it goes. js/chattabs.js | 614 |
 | Easier chat: quick lines above the box on phones (qkRow), a menu on a tapped name (Whisper / Invite / Friend / Mute), Guild and Room tabs hidden until you are in one. js/chateasy.js | 615 |
+| Desktop key for auto-hunt: Z on/off (starts at once with the last pick-up rule), in Settings > Keys (action auto), in the help keys list and the Auto tooltip. js/autokey.js | 616 |
 
 **Tried and dropped (they stay 2D)**
 - **Knights:** the boxy `drawGiant3d` body looked like robots, so v2.3.605 gave them a new `knight` kind instead (see the table above).
