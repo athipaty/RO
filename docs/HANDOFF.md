@@ -112,6 +112,7 @@ Read this first if you are a new Claude session picking up this project. It cove
 - **Knights:** the boxy `drawGiant3d` body looked like robots, so v2.3.605 gave them a new `knight` kind instead (see the table above).
 - **ivycreeper, vineviper:** didn't fit the blob and worm bodies; they need a proper snake/vine body.
 - **Walkers (after 607):** frostbeak (penguin kind), burrowmole, tuskwalrus (rodent with mound/tusks), reedsnapper, geodetortoise (turtle kind). All five looked worse than the 2D art (chunky penguin, plate-like mound, blobby shells, rat-like walrus) and were thrown away, not committed.
+- **Deep Grotto Eel (grottoeel2, 2026-12-21):** tried on the `snake` kind with a swim option (floating body, lure, fangs, ripples); it came out thin and stiff with a boxy head, so it was thrown away. After it the owner chose to stop the 3D work.
 - **Moths and bees (after 607):** galemoth, lanternmoth, prismmoth, orchardbee, bumblewing (moth kind). Wings came out small and stubby and the bees looked like barrels; the 2D art already turns and flaps. Thrown away.
 
 **Still 2D: the owner agreed to STOP the 3D conversion here.** The 2D art for the rest is already detailed, and the last two groups both looked worse in 3D. Only fix a single monster in 3D if the owner points at it. The list below is just for reference.
