@@ -22,6 +22,9 @@ function m3Heading(key,p){const f=p.face<0?-1:1,b=!!p.back,def=b?(f>0?-Math.PI/2
   M3.ang.set(key,a);return a;}
 let m3LimbSmooth=false;
 let B3_WALK=true; // (v2.3.572) false: bosses gallop like the mounts again
+// (v2.3.578, user: "why is it not walking like the mount") a boss walks with a mount's walking step (never its gallop):
+// the same rise and fall, rocking and lifted feet. true: the flatter v2.3.572 step
+let B3_SOFT=false;
 // an ear flick every few seconds, one ear then the other (0..1)
 function m3Flick(b){const t=(now+(b>0?0:1.7))%4.6;return t<.22?Math.sin(t/.22*Math.PI):0;}
 // a soft footstep for your own mount: paws pad, hooves clop, the drake thuds (quiet, a few per second)
@@ -57,9 +60,9 @@ function drawMount3d(p,k,O){const L=(O&&O.L)||MOUNT_LOOK[k],R=O&&O.R&&M3_RIG[k]?
   const nearB=sideD(1)>=0?1:-1;
   // the body's rise and fall with the stride
   let bob,up;if(k==='hopper'){const air=mv?Math.max(0,Math.sin(ph0)):0;bob=air*7;up=R.up+bob;}
-  else if(walk){bob=mv?Math.sin(ph*2)*.4:Math.sin(now*1.7)*.35;up=R.up+bob;}
+  else if(walk&&B3_SOFT){bob=mv?Math.sin(ph*2)*.4:Math.sin(now*1.7)*.35;up=R.up+bob;}
   else{bob=mv?Math.sin(ph*2)*(1+gal*1.9):Math.sin(now*1.7)*.7;up=R.up+bob;}
-  const pitch=walk?(mv?Math.sin(ph*2+1.2)*.25:0):mv&&k!=='hopper'?Math.sin(ph*2+1.2)*(.6+gal*1.6):0; // the body rocks nose up / nose down with the stride
+  const pitch=walk&&B3_SOFT?(mv?Math.sin(ph*2+1.2)*.25:0):mv&&k!=='hopper'?Math.sin(ph*2+1.2)*(.6+gal*1.6):0; // the body rocks nose up / nose down with the stride
   c.save();c.lineJoin='round';c.lineCap='round';
   // shadow along the body
   {const s=1/(1+bob*.03),q=[];for(let i=0;i<20;i++){const t=i/20*6.283;q.push(pt(-1+Math.cos(t)*24*s,Math.sin(t)*10*s,0));}
@@ -104,7 +107,7 @@ function drawMount3d(p,k,O){const L=(O&&O.L)||MOUNT_LOOK[k],R=O&&O.R&&M3_RIG[k]?
       // small front paws reach forward in the air
       add(pt(9,b*4.5,0).d,()=>{const fa=11+reach*6,fl=air*6;limb([[9,b*4.5,up-5],[10+reach*3,b*4.6,up-12+reach*2],[fa,b*4.6,fl]],4.6,dk?L.dark:L.body);
         const o=pt(fa+1.5,b*4.6,fl);c.fillStyle=L.belly;c.beginPath();c.ellipse(o.x,o.y,3.2,1.9,0,0,7);c.fill();});}}
-  else{const beats=[[R.hips[0],-1,0],[R.hips[1],-1,Math.PI*.5],[R.hips[0],1,Math.PI],[R.hips[1],1,Math.PI*1.5]],strd=R.stride*(.55+gal*.45),lft=R.lift*(walk?.42:.6+gal*.55);
+  else{const beats=[[R.hips[0],-1,0],[R.hips[1],-1,Math.PI*.5],[R.hips[0],1,Math.PI],[R.hips[1],1,Math.PI*1.5]],strd=R.stride*(.55+gal*.45),lft=R.lift*(walk&&B3_SOFT?.42:.6+gal*.55);
     beats.forEach(([ha,b,o],li)=>{const front=ha>0,s=Math.sin(ph+o),cc=Math.cos(ph+o),sw=mv?s*strd:0,lf=mv?Math.max(0,cc)*lft:0,hipUp=up-3+(front?pitch:-pitch)*.5,bb=b*R.hw;
       const dk=sideD(bb)<0;
       // a foot coming down: a puff of dust and (for your own mount) a soft step
