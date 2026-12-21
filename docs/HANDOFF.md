@@ -90,6 +90,7 @@ Read this first if you are a new Claude session picking up this project. It cove
 | 3D Reed Snapper: new `turtle` kind in drawBug3d (low plated shell with rim and keel knobs, reeds and a cattail, chunky clawed legs, spiked tail, hooked beak, neck shoots out to snap) | 619 |
 | 3D Rime Drakeling: new `drake` kind (see-through icy bat wings, S-curved neck, slim snouted head with swept horns, back spikes, long waving tail with an ice crystal, frost puffs on attack, snowflakes) | 620 |
 | Party leader shown to everyone at once: gold crown over the leader's head, party box title names the leader, a centre notice + sound when the lead changes (js/partyleader.js) | 621 |
+| Easier first-job trial: 15 kills (was 25), 8 drops (was 10; Cleric cores 6), and Corvin's Blessing while on the trial: +50% damage to your trial monster and 40% less damage from it, only for you (js/trialease.js) | 622 |
 
 **Tried and dropped (they stay 2D)**
 - **Knights:** the boxy `drawGiant3d` body looked like robots, so v2.3.605 gave them a new `knight` kind instead (see the table above).

@@ -24,7 +24,7 @@ module.exports = async t => {
     t.ok(r.log, 'the quest log shows the calling on top');
     t.ok(r.gift, 'choosing a job completes it and gives 5 Red Tonics');
     t.ok(r.trial, 'at Job Lv 40 the trial quest starts with "talk to Corvin"');
-    t.ok(/Defeat Bone Archer 3\/25/.test(r.steps) && /Bring Bone Shard 0\/10/.test(r.steps), 'once begun it shows live progress (' + r.steps + ')');
+    t.ok(/Defeat Bone Archer 3\/15/.test(r.steps) && /Bring Bone Shard 0\/8/.test(r.steps), 'once begun it shows live progress (' + r.steps + ')');
     t.ok(r.pics && /Bone Archer/.test(r.chip2), 'with pictures in the log, and the chip leads to the monsters (' + r.chip2 + ')');
     t.ok(g.page.errors.length === 0, 'no script errors' + g.page.errors.map(e => ': ' + e).join(''));
   } finally { await g.close(); }
