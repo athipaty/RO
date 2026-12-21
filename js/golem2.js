@@ -25,7 +25,11 @@
    The HP bar, see-through, attack timing, sounds and size stay the other 3D bosses' (js/boss3d.js, js/giant3d.js).
    All original artwork, drawn in code. G2_ON=false brings back the block giants. Loaded after js/giant3d.js. */
 let G2_ON=true;
-function drawGolem2(p,B,O){const OL=B.OL||'#1a1410',c=ctx,x=p.x,y=p.y,mv=!!p.moving,th=m3Heading(O.key,p),cs=Math.cos(th),sn=Math.sin(th),Z=B.Z||1.32;
+const G2_TURN=new Map(); // (v2.3.579) turning on the spot, it steps round on its feet
+function drawGolem2(p,B,O){const OL=B.OL||'#1a1410',c=ctx,x=p.x,y=p.y,th=m3Heading(O.key,p);let mv=!!p.moving;
+  {const T=G2_TURN.get(O.key)||{a:th,t:now,w:0},dt=Math.max(.001,Math.min(.1,now-T.t));let da=th-T.a;while(da>Math.PI)da-=2*Math.PI;while(da<-Math.PI)da+=2*Math.PI;
+   T.w+=(da/dt-T.w)*(1-Math.exp(-dt*6));T.a=th;T.t=now;if(G2_TURN.size>200)G2_TURN.clear();G2_TURN.set(O.key,T);if(!mv&&!window.B3_TURNOLD&&Math.abs(T.w)>.45)mv=true;} // B3_TURNOLD=true: the old way, for a comparison
+  const cs=Math.cos(th),sn=Math.sin(th),Z=B.Z||1.32;
   const toW=n=>[n[0]*cs-n[1]*sn,n[0]*sn+n[1]*cs,n[2]];
   const pt=(a,b,h)=>{a*=Z;b*=Z;h*=Z;const wx=a*cs-b*sn,wy=a*sn+b*cs;return{x:x+(wx-wy)/Math.SQRT2,y:y+(wx+wy)/(2*Math.SQRT2)-h,d:wx+wy+h*.5};};
   const sideD=b=>pt(0,b,0).d-pt(0,0,0).d,frontD=pt(1,0,0).d-pt(0,0,0).d; // frontD>0: it faces you

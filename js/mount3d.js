@@ -44,16 +44,19 @@ const M3_RIG={
 // (v2.3.446) O: a boss drawn on a mount's body (js/boss3d.js): its own look (L, OL), no saddle, its own key, a stride scaled
 // to its size (k), and decorations (deco) added in depth order with the rest
 function drawMount3d(p,k,O){const L=(O&&O.L)||MOUNT_LOOK[k],R=O&&O.R&&M3_RIG[k]?Object.assign({},M3_RIG[k],O.R):M3_RIG[k];if(!L||!R)return 0;
-  const key=(O&&O.key)||(p===P?'me':(p.name||'?')),c=ctx,x=p.x,y=p.y,mv=!!p.moving,th=m3Heading(key,p);
+  const key=(O&&O.key)||(p===P?'me':(p.name||'?')),c=ctx,x=p.x,y=p.y,th=m3Heading(key,p);let mv=!!p.moving;
   // (v2.3.518) how fast it goes (px/s, smoothed), how much of a gallop that is (0 walk .. 1 full gallop) and how fast it turns
   const LV=M3.live.get(key)||{x,y,t:now,v:0,a:th,w:0,steps:[0,0,0,0],ear:0};{const dt=Math.max(.001,Math.min(.1,now-LV.t)),d=Math.hypot(x-LV.x,y-LV.y);
     const v=d<40?d/dt:LV.v,k1=1-Math.exp(-dt*6);LV.v+=((mv?v:0)-LV.v)*k1;let da=th-LV.a;while(da>Math.PI)da-=2*Math.PI;while(da<-Math.PI)da+=2*Math.PI;
-    LV.w+=((da/dt)-LV.w)*k1;LV.x=x;LV.y=y;LV.t=now;LV.a=th;}if(M3.live.size>300)M3.live.clear();M3.live.set(key,LV);
+    LV.w+=((da/dt)-LV.w)*k1;LV.x=x;LV.y=y;LV.t=now;LV.a=th;
+    // (v2.3.579, user video: the boss turned on the spot to face the rider going round it, feet still, so it seemed to
+    // slide) a boss turning where it stands steps round on its feet: the legs walk in place while it turns
+    if(O&&!mv&&k!=='hopper'&&!window.B3_TURNOLD&&Math.abs(LV.w)>.45){mv=true;LV.tph=(LV.tph||0)+Math.min(2.5,Math.abs(LV.w))*dt*2.2;}}if(M3.live.size>300)M3.live.clear();M3.live.set(key,LV);
   // (v2.3.572, user report: "this boss walks like jumping") a four-legged boss walks: no gallop, a small rise and fall,
   // hardly any rocking and the feet lifted low (it galloped like a mount, and drawn boss-sized the bounce read as hops)
   const walk=!!O&&k!=='hopper'&&(typeof B3_WALK==='undefined'||B3_WALK);
   const gal=mv&&!walk?Math.max(0,Math.min(1,(LV.v-55)/95)):0;
-  const ph0=mountPhase(key,p,k)/((O&&O.k)||1),ph=ph0*(M3_PER[k]||66)/(4*(R.stride||16.5)); // so the planted foot moves with the ground
+  const ph0=mountPhase(key,p,k)/((O&&O.k)||1)+(LV.tph||0),ph=ph0*(M3_PER[k]||66)/(4*(R.stride||16.5)); // so the planted foot moves with the ground
   const cs=Math.cos(th),sn=Math.sin(th),OL=O&&O.OL?O.OL:k==='emberdrake'?'#2a0c08':k==='aurelstag'?'#3a2a1a':'#2a1c14';
   const Z=1.12,pt=(a,b,h)=>{a*=Z;b*=Z;h*=Z;const wx=a*cs-b*sn,wy=a*sn+b*cs;return{x:x+(wx-wy)/Math.SQRT2,y:y+(wx+wy)/(2*Math.SQRT2)-h,d:wx+wy};};
   const sideD=b=>pt(0,b,0).d-pt(0,0,0).d; // >0: that side faces the camera
