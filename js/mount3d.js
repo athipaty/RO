@@ -21,6 +21,7 @@ function m3Heading(key,p){const f=p.face<0?-1:1,b=!!p.back,def=b?(f>0?-Math.PI/2
   if(a==null)a=want;else{let d=want-a;while(d>Math.PI)d-=2*Math.PI;while(d<-Math.PI)d+=2*Math.PI;a+=d*(1-Math.exp(-dt*(p.turn||11)));}
   M3.ang.set(key,a);return a;}
 let m3LimbSmooth=false;
+let B3_WALK=true; // (v2.3.572) false: bosses gallop like the mounts again
 // an ear flick every few seconds, one ear then the other (0..1)
 function m3Flick(b){const t=(now+(b>0?0:1.7))%4.6;return t<.22?Math.sin(t/.22*Math.PI):0;}
 // a soft footstep for your own mount: paws pad, hooves clop, the drake thuds (quiet, a few per second)
@@ -45,7 +46,10 @@ function drawMount3d(p,k,O){const L=(O&&O.L)||MOUNT_LOOK[k],R=O&&O.R&&M3_RIG[k]?
   const LV=M3.live.get(key)||{x,y,t:now,v:0,a:th,w:0,steps:[0,0,0,0],ear:0};{const dt=Math.max(.001,Math.min(.1,now-LV.t)),d=Math.hypot(x-LV.x,y-LV.y);
     const v=d<40?d/dt:LV.v,k1=1-Math.exp(-dt*6);LV.v+=((mv?v:0)-LV.v)*k1;let da=th-LV.a;while(da>Math.PI)da-=2*Math.PI;while(da<-Math.PI)da+=2*Math.PI;
     LV.w+=((da/dt)-LV.w)*k1;LV.x=x;LV.y=y;LV.t=now;LV.a=th;}if(M3.live.size>300)M3.live.clear();M3.live.set(key,LV);
-  const gal=mv?Math.max(0,Math.min(1,(LV.v-55)/95)):0;
+  // (v2.3.572, user report: "this boss walks like jumping") a four-legged boss walks: no gallop, a small rise and fall,
+  // hardly any rocking and the feet lifted low (it galloped like a mount, and drawn boss-sized the bounce read as hops)
+  const walk=!!O&&k!=='hopper'&&(typeof B3_WALK==='undefined'||B3_WALK);
+  const gal=mv&&!walk?Math.max(0,Math.min(1,(LV.v-55)/95)):0;
   const ph0=mountPhase(key,p,k)/((O&&O.k)||1),ph=ph0*(M3_PER[k]||66)/(4*(R.stride||16.5)); // so the planted foot moves with the ground
   const cs=Math.cos(th),sn=Math.sin(th),OL=O&&O.OL?O.OL:k==='emberdrake'?'#2a0c08':k==='aurelstag'?'#3a2a1a':'#2a1c14';
   const Z=1.12,pt=(a,b,h)=>{a*=Z;b*=Z;h*=Z;const wx=a*cs-b*sn,wy=a*sn+b*cs;return{x:x+(wx-wy)/Math.SQRT2,y:y+(wx+wy)/(2*Math.SQRT2)-h,d:wx+wy};};
@@ -53,8 +57,9 @@ function drawMount3d(p,k,O){const L=(O&&O.L)||MOUNT_LOOK[k],R=O&&O.R&&M3_RIG[k]?
   const nearB=sideD(1)>=0?1:-1;
   // the body's rise and fall with the stride
   let bob,up;if(k==='hopper'){const air=mv?Math.max(0,Math.sin(ph0)):0;bob=air*7;up=R.up+bob;}
+  else if(walk){bob=mv?Math.sin(ph*2)*.4:Math.sin(now*1.7)*.35;up=R.up+bob;}
   else{bob=mv?Math.sin(ph*2)*(1+gal*1.9):Math.sin(now*1.7)*.7;up=R.up+bob;}
-  const pitch=mv&&k!=='hopper'?Math.sin(ph*2+1.2)*(.6+gal*1.6):0; // the body rocks nose up / nose down with the stride
+  const pitch=walk?(mv?Math.sin(ph*2+1.2)*.25:0):mv&&k!=='hopper'?Math.sin(ph*2+1.2)*(.6+gal*1.6):0; // the body rocks nose up / nose down with the stride
   c.save();c.lineJoin='round';c.lineCap='round';
   // shadow along the body
   {const s=1/(1+bob*.03),q=[];for(let i=0;i<20;i++){const t=i/20*6.283;q.push(pt(-1+Math.cos(t)*24*s,Math.sin(t)*10*s,0));}
@@ -99,7 +104,7 @@ function drawMount3d(p,k,O){const L=(O&&O.L)||MOUNT_LOOK[k],R=O&&O.R&&M3_RIG[k]?
       // small front paws reach forward in the air
       add(pt(9,b*4.5,0).d,()=>{const fa=11+reach*6,fl=air*6;limb([[9,b*4.5,up-5],[10+reach*3,b*4.6,up-12+reach*2],[fa,b*4.6,fl]],4.6,dk?L.dark:L.body);
         const o=pt(fa+1.5,b*4.6,fl);c.fillStyle=L.belly;c.beginPath();c.ellipse(o.x,o.y,3.2,1.9,0,0,7);c.fill();});}}
-  else{const beats=[[R.hips[0],-1,0],[R.hips[1],-1,Math.PI*.5],[R.hips[0],1,Math.PI],[R.hips[1],1,Math.PI*1.5]],strd=R.stride*(.55+gal*.45),lft=R.lift*(.6+gal*.55);
+  else{const beats=[[R.hips[0],-1,0],[R.hips[1],-1,Math.PI*.5],[R.hips[0],1,Math.PI],[R.hips[1],1,Math.PI*1.5]],strd=R.stride*(.55+gal*.45),lft=R.lift*(walk?.42:.6+gal*.55);
     beats.forEach(([ha,b,o],li)=>{const front=ha>0,s=Math.sin(ph+o),cc=Math.cos(ph+o),sw=mv?s*strd:0,lf=mv?Math.max(0,cc)*lft:0,hipUp=up-3+(front?pitch:-pitch)*.5,bb=b*R.hw;
       const dk=sideD(bb)<0;
       // a foot coming down: a puff of dust and (for your own mount) a soft step
@@ -169,8 +174,13 @@ function drawMount3d(p,k,O){const L=(O&&O.L)||MOUNT_LOOK[k],R=O&&O.R&&M3_RIG[k]?
   // flank to the stirrup, the boot in it pointing ahead. The far leg goes in with the body (the body hides all but the
   // thigh over the back); the near one is drawn after the rider, over the saddle blanket.
   const riderLeg=(b,rc)=>{const dk=b!==nearB,pc=rc&&rc.pant||'#4a3a2e',bc=rc&&rc.boot||'#3a2a20',sh=(col,v)=>typeof shade==='function'?shade(col,v):col;
-    const hip=[sa+.5,b*4.2,top+2],knee=[sa+7,b*8.6,top-3.5],ankle=[sa+2,b*9.4,top-13.5],toe=[sa+6.5,b*9.4,top-14.2];
-    limb([hip,knee],5,dk?sh(pc,-22):pc);limb([knee,ankle],4.2,dk?sh(pc,-22):pc);limb([ankle,toe],3.6,dk?sh(bc,-22):bc);
+    // (v2.3.572, user request) the thigh starts low, at the rider's seat (it came out of the waist)
+    const hip=[sa,b*4.6,top-6],knee=[sa+6.5,b*8.8,top-8.5],ankle=[sa+2,b*9.4,top-16],toe=[sa+6.5,b*9.4,top-16.7];
+    limb([hip,knee],5,dk?sh(pc,-22):pc);
+    // (v2.3.572, user report: "the leg comes from the neck") the far leg is only its thigh over the back: its shin and boot hang
+    // behind the body, and drawn they poked out under the chest, as if the leg grew from the mount's neck
+    if(dk)return;
+    limb([knee,ankle],4.2,pc);limb([ankle,toe],3.6,bc);
     if(!dk){c.fillStyle='rgba(255,255,255,.14)';const k0=pt(...knee);c.beginPath();c.arc(k0.x-.6,k0.y-.8,1.6,0,7);c.fill();}};
   if(!O){add(pt(sa,-nearB*6,top-6).d,()=>riderLeg(-nearB,M3.rcLast&&M3.rcLast.get(key)));M3.legs=true;
     const h0=pt(0,0,up),h1=pt(10,0,up),hx=h1.x-h0.x,hy=h1.y-h0.y;M3.rf=Math.abs(hx)>1.2?(hx>0?1:-1):(p.face<0?-1:1);M3.rb=hy<-2.5;
