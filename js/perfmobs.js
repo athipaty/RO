@@ -17,7 +17,7 @@ function crowdOn(){if(CROWD.frame===now)return CROWD.on;CROWD.frame=now;
 {const _dmCrowd=drawMob;drawMob=function(m){
   // (v2.3.580, user report: Old Hornback slid left and right with its legs still among the sheep of Windwhistle Heights)
   // a boss is one of a kind and drawn in 3D: it is always drawn live, never as a shared still picture
-  if(!m||!m.d||m.dying||m.d.boss||m.d.world||(typeof BOSS3D!=='undefined'&&BOSS3D[m.d.id])||typeof mobs==='undefined'||mobs[m.idx]!==m||!crowdOn())return _dmCrowd.apply(this,arguments);
+  if(!m||!m.d||m.dying||m.d.boss||m.d.world||(typeof BOSS3D!=='undefined'&&BOSS3D[m.d.id])||(typeof MOB3D!=='undefined'&&MOB3D[m.d.id]&&!window.MOB3D_OFF)||typeof mobs==='undefined'||mobs[m.idx]!==m||!crowdOn())return _dmCrowd.apply(this,arguments);
   const d=m.d,s=d.size,f=m.face>0?1:-1,fl=now-m.hitF<.12,sl=m.slowUntil>now,ai=m.ailUntil>now?m.ail||'x':'',yell=d.id==='shriekcap'&&m.lunge&&now-m.lunge<.5;
   const key=d.id+'|'+s+'|'+d.col+'|'+f+(m.moving?'m':'')+(fl?'f':'')+(sl?'s':'')+ai+(yell?'y':''),tick=Math.floor(now*12),dp=DPR;
   const W=Math.ceil(s*6+70),H=Math.ceil(s*6+80),ox=W/2,oy=Math.round(H*.74);

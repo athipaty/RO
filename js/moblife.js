@@ -15,6 +15,8 @@
 const ML_FLY=/bat|wisp|ghost|imp|moth|wasp|fly|wraith|spirit|shade|phantom|wing|harp|drake|bird|hawk|owl|raven|sprite|fairy|pixie/i;
 const mlFlies=d=>!!(d&&(d.shape==='ghost'||d.shape==='imp'||ML_FLY.test(d.id||'')));
 const ML={bits:[],puffs:[],breath:[]};
+// (v2.3.583) the four-legged monsters on 3D bodies (js/mob3d.js) turn and step on their own legs
+const mlIs3d=d=>typeof MOB3D!=='undefined'&&!!MOB3D[d.id]&&!window.MOB3D_OFF;
 const mlHops=d=>!!(d&&(d.shape==='blob'||/slime|blob|jelly|ooze|dew|drop|goo|puddle/i.test(d.id||'')));
 /* (v2.3.582) walking pace: each monster's legs used to swing on the clock at one speed, so a monster wandering slowly
    tiptoed and one chasing you slid its feet. Now its walk clock runs with how fast it really moves over the ground
@@ -31,7 +33,7 @@ function mlLife(m){const d=m.d,s=d.size||12,t=now,out={sx:1,sy:1,skew:0,dy:0,rot
   if(m._ph===undefined)m._ph=Math.random()*6.28;const ph=m._ph;
   // (v2.3.574) the 3D bosses (js/boss3d.js) breathe and step with their own legs; this springy step on top made them
   // look like they bounced along instead of walking
-  const b3=typeof BOSS3D!=='undefined'&&!!BOSS3D[d.id]&&!window.B3_OFF&&!window.ML_B3STEP; // ML_B3STEP=true: the old springy step back
+  const b3=(typeof BOSS3D!=='undefined'&&!!BOSS3D[d.id]&&!window.B3_OFF||mlIs3d(d))&&!window.ML_B3STEP; // ML_B3STEP=true: the old springy step back
   // 1. breathing (slower for the big ones)
   if(!b3){const br=1.9*Math.pow(12/Math.max(6,s),.35);out.sy*=1+Math.sin(t*br+ph)*.035;out.sx*=1-Math.sin(t*br+ph)*.02;}
   // 2. walking: a springy step and a lean into the way it goes
@@ -61,7 +63,7 @@ if(typeof drawMob==='function'){const _dmML=drawMob;drawMob=function(m){if(!m||!
   // (v2.3.582) the walk clock goes in through the monster's own time offset, so every design's legs follow it
   const ph0=m.ph,mv0=m.moving;if(!window.ML_PACEOFF&&!(typeof BOSS3D!=='undefined'&&BOSS3D[m.d.id]&&!window.B3_OFF)){try{mlPace(m);m.ph=m._wt-t;if(m._gl)m.moving=true;}catch(e){}}
   let L;try{L=mlLife(m);if(typeof mobs!=="undefined"&&mobs[m.idx]===m)mlWatch(m);}catch(e){m.face=rf;return _dmML.apply(this,args);}
-  const x=m.x,y=m.y,TT=.22,turning=m._tT&&t-m._tT<TT&&t>=m._tT;ctx.save();ctx.translate(x,y+L.dy);if(L.rot)ctx.rotate(L.rot);if(L.skew)ctx.transform(1,0,L.skew,1,0,0);ctx.scale(L.sx,L.sy);ctx.translate(-x,-y);
+  const x=m.x,y=m.y,TT=.22,turning=m._tT&&t-m._tT<TT&&t>=m._tT&&!mlIs3d(m.d);ctx.save();ctx.translate(x,y+L.dy);if(L.rot)ctx.rotate(L.rot);if(L.skew)ctx.transform(1,0,L.skew,1,0,0);ctx.scale(L.sx,L.sy);ctx.translate(-x,-y);
   try{if(!turning)return _dmML.apply(this,args);
     const k=(t-m._tT)/TT,e=k*k*(3-2*k),ga=ctx.globalAlpha,sw=1-Math.sin(Math.PI*k)*.08;
     // the old side fades and eases back, the new side fades in and eases forward: a turn, not a flip
