@@ -102,6 +102,7 @@ Read this first if you are a new Claude session picking up this project. It cove
 | 3D Pearl Clam: new `clam` kind (two domed pastel shells, the lid lifting back on its hinge to breathe and gaping to snap, fan ridges and barnacles, pink inside with a ring of white teeth and a pearl, a sprig of weed) | 631 |
 | 3D Fluff Wool: the ram's sheep body without horns, cream fleece with big wool puffs and a fluffy topknot | 632 |
 | 3D Relic Mimic: new `chest` kind (wooden chest built from faces with plank lines and iron bands, curved lid on a hinge that snaps open, rows of teeth, a lolling purple tongue, a blinking eye in the gold lock, stubby walking legs) | 633 |
+| 3D Tusk Walrus: new `walrus` kind (low long blubber body with fold rings, paddle flippers, tail flipper, whiskered muzzle, thick tusks). Looks only. | 634 |
 
 **Tried and dropped (they stay 2D)**
 - **Knights:** the boxy `drawGiant3d` body looked like robots, so v2.3.605 gave them a new `knight` kind instead (see the table above).

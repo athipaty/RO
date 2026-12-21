@@ -573,6 +573,24 @@ r3Ell(G,[hip[0]+.6,hip[1]*1.05,hip[2]-.6],3,1.4,3,body,{N:12,dz:dz+.08,lit:-.1})
     const [fx,fz]=prof[0],[fx2,fz2]=rot(W,top-.1);for(let k=0;k<6;k++){const y=-Dw*.75+k*Dw*.3;G.on(c8(fx2,y,fz2),[1,0,-.3],(o,v)=>{c.fillStyle=L.tooth||'#fff8e8';c.strokeStyle='#2a1a10';c.lineWidth=.35*G.Z;c.beginPath();c.moveTo(o.x-.6*G.Z,o.y);c.lineTo(o.x,o.y+1.3*G.Z);c.lineTo(o.x+.6*G.Z,o.y);c.closePath();c.fill();c.stroke();},.62);}
     const lk=rot(W+.1,top+Hh*.15);G.on(c8(lk[0],0,lk[1]),[1,0,0],(o,v)=>{if(v<0)return;const z=G.Z;c.fillStyle=L.gold||'#e8b830';c.strokeStyle='#5a3a10';c.lineWidth=.5*z;c.beginPath();c.arc(o.x,o.y,1.7*z,0,7);c.fill();c.stroke();
       const blink=((now*.3+B.len)%3)<.12;c.fillStyle='#fffbe0';c.beginPath();c.ellipse(o.x,o.y,1*z*Math.max(.4,v),blink?.1*z:1.1*z,0,0,7);c.fill();if(!blink){c.fillStyle='#1a0a04';c.beginPath();c.ellipse(o.x,o.y,.3*z,.9*z,0,0,7);c.fill();}},.7);}
+  else if(K==='walrus'){const bl=B.bl||8,br=B.br||6,bh=B.bh||5.6,sc=ph*1.2,hump=mv?Math.abs(Math.sin(sc))*.8:Math.sin(now*1.2)*.15,lunge=slam*3-R*.8,bx=lunge+(mv?Math.sin(sc)*.3:0),z=bh*.78+hump,A=(a,b)=>g3Add(a,b),
+      skin=L.body||'#b87a5a'; // (v2.3.634) a tusk walrus: a great blubbery body humping along on front flippers, folds of skin, a whiskered muzzle, long ivory tusks that stab down when it attacks, tail flippers behind
+    // tail flippers
+    for(const b of [-1,1]){const t=[bx-bl*.92,b*1.2,.8],u=g3Nrm([-1,b*.6,0]),v=g3Nrm([b*.4,-1,0]);r3Petal(G,t,u,v,3.6,2,L.flip||'#8a5a42',{dz:-.6,lw:.5,lit:-.2});}
+    // front flippers, planted and pushing
+    for(const b of [-1,1]){const sw=mv?Math.sin(sc+(b>0?0:Math.PI))*1:0,sh=[bx+bl*.5,b*br*.8,z*.45],ft=[bx+bl*.6+sw,b*br*1.1,.5],dz=G.vis([0,b,0])>0?.2:-1.6;
+      G.tube(sh,ft,2.4,1.8,skin,{dz,lw:.55});r3Petal(G,A(ft,[0,0,-.2]),g3Nrm([1,b*.5,0]),g3Nrm([-b*.5,1,0]),3,1.8,L.flip||'#8a5a42',{dz:dz+.05,lw:.45,lit:-.2});}
+    // the body with a paler belly and folds of skin
+    r3Ell(G,[bx,0,z],bl,br,bh,skin,{N:16,n:8,lit:-.15,col:(i)=>i<=1?(L.belly||'#c89070'):null});
+    for(let k=0;k<4;k++){const x=bx-bl*.5+k*bl*.32,e=Math.sqrt(Math.max(0,1-((x-bx)/bl)**2)),ring=[];for(let q=0;q<=10;q++){const a=q/10*Math.PI;ring.push([x+Math.sin(a*2)*.2,-Math.cos(a)*br*e*1.01,z+Math.sin(a)*bh*e*1.01]);}
+      for(let q=0;q<10;q++){const m=g3Mul(g3Add(ring[q],ring[q+1]),.5);if(G.vis(g3Nrm([0,m[1],m[2]-z]))<0)continue;G.tube(ring[q],ring[q+1],.16,.16,L.fold||'#8a5440',{dz:.05,ol:false});}}
+    // the head, the whiskered muzzle, the tusks
+    const nod=Math.sin(now*1.4)*.25,hc=[bx+bl*.92+slam*1.2,0,z+bh*.5+nod-slam*.8],hr=B.hr||3.4;r3Ell(G,hc,hr*1.05,hr,hr*.92,skin,{N:14,dz:.2,lit:-.12});
+    const mz=A(hc,[hr*.85,0,-hr*.35]);for(const b of [-1,1]){r3Ell(G,A(mz,[0,b*hr*.42,0]),hr*.5,hr*.5,hr*.42,L.muzzle||'#e0b090',{N:10,dz:.3});
+      G.on(A(mz,[hr*.45,b*hr*.45,0]),[1,b*.4,0],(o,v)=>{if(v<0)return;c.fillStyle='rgba(90,50,30,.75)';for(let k=0;k<6;k++){c.beginPath();c.arc(o.x+((k%3)-1)*.6*G.Z*b,o.y+(Math.floor(k/3)-.5)*.6*G.Z,.16*G.Z,0,7);c.fill();}
+        c.strokeStyle='rgba(250,240,220,.85)';c.lineWidth=.22*G.Z;for(const d of [-.4,0,.4]){c.beginPath();c.moveTo(o.x,o.y+d*G.Z);c.lineTo(o.x+b*1.8*G.Z*Math.max(.3,v),o.y+d*1.6*G.Z+.3*G.Z);c.stroke();}},.35);
+      const tb=A(mz,[hr*.15,b*hr*.3,-hr*.4]),stab=Math.max(slam,R*.4);G.tube(tb,A(tb,[1+stab*1.5,b*.3,-hr*1.5-stab*1.2]),.85,.32,L.tusk||'#f4ecd8',{dz:.4,lw:.4});
+      G.on(A(hc,[hr*.55,b*hr*.6,hr*.35]),[.6,b,.3],(o,v)=>{if(v<.05)return;c.fillStyle='#1a0e08';c.beginPath();c.arc(o.x,o.y,.42*G.Z,0,7);c.fill();c.fillStyle='rgba(255,255,255,.8)';c.beginPath();c.arc(o.x-.12*G.Z,o.y-.14*G.Z,.13*G.Z,0,7);c.fill();},.32);}}
   else if(K==='drake'){const act=(mv||R>.1||slam>.1)?1:.6,t=now*5.2*act+B.len,lunge=slam*2.5-R*1, // (v2.3.620) a drakeling: a slim dragon gliding on see-through wings, an S-curved neck, swept-back horns, back spikes, a long waving tail; frost puffs from its mouth when it strikes
       z=(B.fly||14)+Math.sin(now*1.9+B.len)*.9-Math.sin(t)*.5,bx=lunge,A=(a,b)=>g3Add(a,b),M=(a,s)=>g3Mul(a,s),bl=B.bl||7,br=B.br||2.6;
     // the wings: bat-like, a bony arm and three fingers with an icy membrane between
