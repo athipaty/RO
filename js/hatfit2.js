@@ -13,6 +13,27 @@ function h2Dome(x,hy,w,top,b,col){ctx.fillStyle=col;ctx.beginPath();ctx.moveTo(x
   ctx.quadraticCurveTo(x,hy+b-5,x-w,hy+b);ctx.closePath();h2FS();}
 function h2Shine(x,y,rx,ry,a){ctx.fillStyle='rgba(255,255,255,.3)';ctx.beginPath();ctx.ellipse(x,y,rx,ry,a,0,7);ctx.fill();}
 const HAT2={
+  // (v2.3.652) a little seedling growing out of the top of the head: a springy stem, two leaves and a bud, bouncing with each step
+  sprout(x,hy,f,bk){const s=f<0?-1:1,sw=H2_SW,bx=x+s*1,by=hy-18,tx=bx+sw*.9,ty=by-7;
+    ctx.strokeStyle=H2_OL;ctx.lineWidth=1.3;ctx.fillStyle='#6a4a2a';ctx.beginPath();ctx.ellipse(bx,by+1,3.4,1.5,0,0,7);h2FS();   // a pinch of soil in the hair
+    ctx.lineCap='round';ctx.strokeStyle=H2_OL;ctx.lineWidth=3.4;ctx.beginPath();ctx.moveTo(bx,by+.5);ctx.quadraticCurveTo(bx-s*1.5+sw*.3,by-5,tx,ty);ctx.stroke();
+    ctx.strokeStyle='#5aa83a';ctx.lineWidth=1.8;ctx.stroke();
+    const leaf=(a,L,col)=>{ctx.save();ctx.translate(tx,ty);ctx.rotate(a+sw*.05);ctx.fillStyle=col;ctx.strokeStyle=H2_OL;ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(0,0);ctx.bezierCurveTo(L*.3,-L*.45,L*.85,-L*.4,L,0);ctx.bezierCurveTo(L*.8,L*.3,L*.3,L*.3,0,0);ctx.closePath();h2FS();
+      ctx.strokeStyle='rgba(30,80,20,.5)';ctx.lineWidth=.7;ctx.beginPath();ctx.moveTo(1,0);ctx.quadraticCurveTo(L*.5,-L*.08,L*.9,0);ctx.stroke();
+      ctx.fillStyle='rgba(255,255,255,.35)';ctx.beginPath();ctx.ellipse(L*.45,-L*.17,L*.18,L*.06,-.2,0,7);ctx.fill();ctx.restore();};
+    leaf(Math.PI+.35,10,'#6ac850');leaf(-.35,11,'#8ad86a');
+    ctx.fillStyle='#ffd0e0';ctx.strokeStyle=H2_OL;ctx.lineWidth=1.1;ctx.beginPath();ctx.ellipse(tx,ty-1.6,1.8,2.4,sw*.05,0,7);h2FS();   // the bud
+    return true;},
+  // (v2.3.652) wolf-pup ears on the head: furry grey with pink insides and a white tuft, set into the hair; they flick now and then
+  lupeears(x,hy,f,bk){const s=f<0?-1:1,sw=H2_SW*.04;
+    for(const k of [-1,1]){const fl=Math.max(0,Math.sin(now*1.3+k*2.1)-.93)*6,bx=x+k*8.6,by=hy-15.5;ctx.save();ctx.translate(bx,by);ctx.rotate(k*(.32+fl*.15)+sw);
+      ctx.strokeStyle=H2_OL;ctx.lineWidth=1.4;ctx.fillStyle='#8a909c';ctx.beginPath();ctx.moveTo(-6,3);ctx.quadraticCurveTo(-5.4,-6,k*.6,-15);ctx.quadraticCurveTo(5.6,-6,6.2,3);ctx.quadraticCurveTo(0,5,-6,3);ctx.closePath();h2FS();
+      ctx.fillStyle='#6a707c';ctx.beginPath();ctx.moveTo(k*1.2,-14);ctx.quadraticCurveTo(k*5,-6,k*5.8,2.6);ctx.lineTo(k*3.6,2.8);ctx.quadraticCurveTo(k*3.4,-5,k*1.2,-14);ctx.fill();   // shade on the outer side
+      if(!bk){ctx.fillStyle='#e8b4bc';ctx.beginPath();ctx.moveTo(-3.6,2.4);ctx.quadraticCurveTo(-3,-4,k*.5,-10.5);ctx.quadraticCurveTo(3.4,-4,3.8,2.4);ctx.closePath();ctx.fill();
+        ctx.fillStyle='#f4f2ee';for(const [a,b] of [[-2.6,2.6],[0,2],[2.4,2.8]]){ctx.beginPath();ctx.moveTo(a-1.4,b);ctx.quadraticCurveTo(a-.4,b-5,a+.2,b-6.4);ctx.quadraticCurveTo(a+.6,b-3,a+1.4,b);ctx.closePath();ctx.fill();}}  // the white fluff inside
+      ctx.restore();
+      ctx.fillStyle='#8a909c';ctx.strokeStyle=H2_OL;ctx.lineWidth=1;for(const d of [-3,0,3]){ctx.beginPath();ctx.ellipse(bx+d,by+3.4,2,1.4,0,Math.PI,0);ctx.fill();}}  // fur tufts at the root
+    return true;},
   // (v2.3.651) a big satin bow on a hair band, tied at the far side of the head; its tails swing with the walk
   ribbon(x,hy,f,bk){ctx.strokeStyle=H2_OL;ctx.lineWidth=1.3;const sw=H2_SW,s=f<0?-1:1;
     if(!bk){ctx.fillStyle='#e8608c';ctx.beginPath();ctx.moveTo(x-13.4,hy-5);ctx.quadraticCurveTo(x-11,hy-17.5,x,hy-18);ctx.quadraticCurveTo(x+11,hy-17.5,x+13.4,hy-5);
