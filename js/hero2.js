@@ -458,8 +458,10 @@ function drawHuman2(x,y,body,hair,face,walk,opt={}){
      drawn over the design */
   if(opt.armor&&!AK&&!WV)drawArmor(x,by-1,f,bk,opt.armor,OL);
   ctx.restore();
-  if(typeof jobBody==='function')jobBody(opt.cls,x,y,by,f,bk); // (v2.3.644) the mages' signature outfit pieces (js/jobbody.js)
+  const JBSIT=opt.sit&&opt.sitPose&&!opt.ride&&!bk&&typeof drawSitFront==='function'&&!window.SIT_OLD; // (v2.3.648) sitting: the outfit piece goes over the crossed legs, cut off just under the belt
+  if(typeof jobBody==='function'&&!JBSIT)jobBody(opt.cls,x,y,by,f,bk); // (v2.3.644) each job's signature outfit piece (js/jobbody.js)
   if(opt.sit&&opt.sitPose&&!opt.ride&&!bk&&typeof drawSitFront==='function'&&!window.SIT_OLD)drawSitFront(x,y,f,opt.sitPose,robe?top:(WV&&WV.pant)||(AK&&AK.pant)||D.pant,(SHO?SHO.col:WV?WV.boot:AK&&AK.boot?AK.boot:D.boot));
+  if(JBSIT&&typeof jobBody==='function'){ctx.save();ctx.beginPath();ctx.rect(x-60,by-60,120,68.5);ctx.clip();jobBody(opt.cls,x,y,by,f,bk);ctx.restore();}
   arm(-backArm);
   if(SW&&WV.master){for(const k of [-1,1]){ctx.save();ctx.translate(x+k*9.4*bw,by-11);ctx.rotate(k*.35);ctx.fillStyle=WV.leather;ctx.strokeStyle=OL;ctx.lineWidth=1.1;ctx.beginPath();ctx.ellipse(0,0,4.6,3,0,Math.PI,0);ctx.lineTo(4.6,.8);ctx.quadraticCurveTo(0,2.2,-4.6,.8);ctx.closePath();fs();
     glow(()=>{ctx.strokeStyle=WV.metal;ctx.lineWidth=1;ctx.beginPath();ctx.ellipse(0,0,4.6,3,0,Math.PI,0);ctx.stroke();});ctx.restore();}}
