@@ -34,7 +34,7 @@ function h3Gem(px,py,r,col,shape){ctx.fillStyle=col;ctx.strokeStyle=H3_OL;ctx.li
   else ctx.arc(px,py,r,0,7);
   h3FS();ctx.fillStyle='rgba(255,255,255,.55)';ctx.beginPath();ctx.ellipse(px-r*.35,py-r*.4,r*.35,r*.22,-.5,0,7);ctx.fill();}
 // a full crown: back points, back band, front band, front points, gems on the front
-function h3Crown(x,hy,f,bk,o){const cy=hy-(o.lift||13),R=o.R||13.8,ry=o.ry||4,h=o.bh||4;
+function h3Crown(x,hy,f,bk,o){const cy=hy-(o.lift||8),R=o.R||13.8,ry=o.ry||4,h=o.bh||4;
   if(o.cap){ctx.fillStyle=o.cap;ctx.strokeStyle=H3_OL;ctx.lineWidth=1.2;ctx.beginPath();ctx.ellipse(x,cy-h,R*.92,ry+4,0,Math.PI,0);ctx.closePath();h3FS();}
   h3Points(x,cy,R,ry,h,o.n||7,f,o,true);h3Band(x,cy,R,ry,h,Math.PI,Math.PI*2,o.bc2||o.bc,f);
   h3Band(x,cy,R,ry,h,0,Math.PI,o.bc,f,o.trim);h3Points(x,cy,R,ry,h,o.n||7,f,o,false);
