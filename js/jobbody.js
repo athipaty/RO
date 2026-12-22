@@ -15,6 +15,9 @@
    streaming tails and a spinning shuriken (Soulreaper in cyan); Venomancer a green snake draped over the shoulders, its head
    on the chest flicking its tongue (Plaguelord purple); Phantom ghost flames on the shoulders, a misty fading hem and a
    soul lantern (Umbral Dancer violet).
+   Smiths (v2.3.647): Forgehand a tool belt with tongs and a hammer, a soot smudge and sparks; Runesmith rune stones
+   circling the waist and a glowing rune tablet on a chain (Forgemaster molten black and orange); Coinbreaker a chain of gold
+   coins and a fat bouncing money pouch that flips a coin (Goldlord purple and gold with a ruby).
    jobBody(cls,x,y,by,f,bk) is called by js/hero2.js after the torso (x = centre, y = ground, by = the belt line).
    window.JOBBODY_OFF = true hides them (for comparing). Looks only. */
 const JB_OL='#2a1c14';
@@ -164,6 +167,54 @@ const JOB_BODY={
     const lx=x-f*14,ly=by+1+Math.sin(now*1.8)*1.5;ctx.strokeStyle=JB_OL;ctx.lineWidth=1.1;ctx.fillStyle=o.metal;ctx.beginPath();ctx.roundRect(lx-2.6,ly-3.6,5.2,7,1.2);jbFS();
     ctx.globalAlpha=.6+.3*Math.sin(now*3);ctx.fillStyle=o.core;ctx.beginPath();ctx.ellipse(lx,ly,1.7,2.4,0,0,7);ctx.fill();ctx.globalAlpha=1;
     ctx.beginPath();ctx.moveTo(lx,ly-3.6);ctx.lineTo(lx,ly-6);ctx.stroke();
+    ctx.restore();},
+  // ---- smiths (v2.3.647) ----
+  tools(x,y,by,f,bk,o){ctx.save();ctx.strokeStyle=JB_OL;ctx.lineWidth=1.3;
+    ctx.fillStyle=o.belt;ctx.beginPath();ctx.roundRect(x-11,by-2.4,22,4.4,1.4);jbFS();
+    ctx.fillStyle=o.buckle;ctx.beginPath();ctx.roundRect(x-2,by-2.2,4,4,.8);jbFS();
+    const sw=Math.sin(now*2.2)*.12;
+    // tongs on the near hip
+    ctx.save();ctx.translate(x+f*8,by+1.5);ctx.rotate(f*(.15+sw));ctx.strokeStyle=JB_OL;ctx.lineWidth=3;ctx.lineCap='round';
+    for(const k of [-1,1]){ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(k*1.4,9);ctx.lineTo(k*.4,12);ctx.stroke();}
+    ctx.strokeStyle=o.metal;ctx.lineWidth=1.4;for(const k of [-1,1]){ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(k*1.4,9);ctx.lineTo(k*.4,12);ctx.stroke();}ctx.restore();
+    // a hammer on the far hip
+    ctx.save();ctx.translate(x-f*8,by+1.5);ctx.rotate(-f*(.2+sw));ctx.fillStyle=o.wood;ctx.strokeStyle=JB_OL;ctx.lineWidth=1.1;ctx.beginPath();ctx.roundRect(-1,0,2,10,.8);jbFS();
+    ctx.fillStyle=o.metal;ctx.beginPath();ctx.roundRect(-3.6,8.5,7.2,4,1);jbFS();ctx.restore();
+    // a soot smudge and sparks rising off the apron
+    ctx.fillStyle='rgba(0,0,0,.18)';ctx.beginPath();ctx.ellipse(x-f*3,by+6,3,1.6,.3,0,7);ctx.fill();
+    for(let i=0;i<5;i++){const q=(now*.9+i/5)%1,px=x+Math.sin(i*7.3)*8+Math.sin(now*3+i)*1.2,py=by+6-q*16;ctx.globalAlpha=1-q;ctx.fillStyle=q<.5?o.spark:o.spark2;ctx.fillRect(px-.7,py-.7,1.4,1.4);}
+    ctx.globalAlpha=1;ctx.restore();},
+  runestones(x,y,by,f,bk,o){ctx.save();ctx.strokeStyle=JB_OL;ctx.lineWidth=1.3;
+    const g=.55+.35*Math.sin(now*2.6);
+    const glyph=(cx,cy,sz,i)=>{ctx.strokeStyle=o.glow;ctx.lineWidth=1;ctx.globalAlpha=g;ctx.beginPath();
+      if(i%3===0){ctx.moveTo(cx,cy-sz);ctx.lineTo(cx,cy+sz);ctx.moveTo(cx,cy-sz*.3);ctx.lineTo(cx+sz*.7,cy-sz);}
+      else if(i%3===1){ctx.moveTo(cx-sz*.6,cy+sz);ctx.lineTo(cx,cy-sz);ctx.lineTo(cx+sz*.6,cy+sz);ctx.moveTo(cx-sz*.4,cy+sz*.2);ctx.lineTo(cx+sz*.4,cy+sz*.2);}
+      else{ctx.moveTo(cx-sz*.6,cy-sz);ctx.lineTo(cx+sz*.6,cy+sz);ctx.moveTo(cx+sz*.6,cy-sz);ctx.lineTo(cx-sz*.6,cy+sz);}
+      ctx.stroke();ctx.globalAlpha=1;ctx.strokeStyle=JB_OL;ctx.lineWidth=1.2;};
+    // stones circling the waist
+    const n=4;for(let i=0;i<n;i++){const a=now*.8+i/n*Math.PI*2,px=x+Math.cos(a)*15,py=by+2+Math.sin(a)*3.5+Math.sin(now*2+i)*.8,front=Math.sin(a)>0;
+      ctx.globalAlpha=front?1:.6;ctx.fillStyle=o.stone;ctx.beginPath();ctx.moveTo(px-2.6,py-3.2);ctx.lineTo(px+2.4,py-3.6);ctx.lineTo(px+2.8,py+3);ctx.lineTo(px-2.4,py+3.4);ctx.closePath();jbFS();ctx.globalAlpha=1;
+      if(front)glyph(px,py,1.8,i);}
+    // a rune tablet hanging on a chain at the chest
+    if(!bk){ctx.strokeStyle=o.chain;ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(x-6,by-10);ctx.lineTo(x,by-3.5);ctx.lineTo(x+6,by-10);ctx.stroke();ctx.strokeStyle=JB_OL;ctx.lineWidth=1.3;
+      const sw=Math.sin(now*1.7)*.08;ctx.save();ctx.translate(x,by-3.5);ctx.rotate(sw);
+      ctx.globalAlpha=g*.5;ctx.fillStyle=o.glow;ctx.beginPath();ctx.ellipse(0,4,7,6.5,0,0,7);ctx.fill();ctx.globalAlpha=1;
+      ctx.fillStyle=o.stone;ctx.beginPath();ctx.moveTo(-4.4,0);ctx.lineTo(4.4,0);ctx.lineTo(4.8,8);ctx.lineTo(0,9.4);ctx.lineTo(-4.8,8);ctx.closePath();jbFS();ctx.restore();
+      glyph(x,by+.8,2.6,0);}
+    ctx.restore();},
+  coins(x,y,by,f,bk,o){ctx.save();ctx.strokeStyle=JB_OL;
+    const coin=(cx,cy,r,face)=>{ctx.fillStyle=o.gold;ctx.lineWidth=1;ctx.strokeStyle=JB_OL;ctx.beginPath();ctx.ellipse(cx,cy,r*Math.max(.25,Math.abs(face)),r,0,0,7);ctx.fill();ctx.stroke();
+      if(Math.abs(face)>.5){ctx.strokeStyle=o.dark;ctx.lineWidth=.7;ctx.beginPath();ctx.arc(cx,cy,r*.55,0,7);ctx.stroke();}};
+    // a chain of big gold coins from the far shoulder to the near hip
+    for(let i=0;i<6;i++){const u=i/5,px=x-f*10+u*f*18,py=by-9+u*12+Math.sin(u*Math.PI)*2;coin(px,py,2.3,1);}
+    if(o.gem&&!bk){ctx.fillStyle=o.gem;ctx.strokeStyle=JB_OL;ctx.lineWidth=1;const px=x-f*1,py=by-2.8;ctx.beginPath();ctx.moveTo(px,py-2.6);ctx.lineTo(px+2,py);ctx.lineTo(px,py+2.6);ctx.lineTo(px-2,py);ctx.closePath();jbFS();}
+    // a fat money pouch bouncing on the far hip
+    const b=Math.abs(Math.sin(now*3))*1.2,px=x-f*11,py=by+4-b;ctx.fillStyle=o.pouch;ctx.strokeStyle=JB_OL;ctx.lineWidth=1.3;
+    ctx.beginPath();ctx.moveTo(px-2,py-4);ctx.quadraticCurveTo(px-6.5,py-1,px-5.5,py+3.5);ctx.quadraticCurveTo(px,py+6.5,px+5.5,py+3.5);ctx.quadraticCurveTo(px+6.5,py-1,px+2,py-4);ctx.closePath();jbFS();
+    ctx.fillStyle=o.tie;ctx.beginPath();ctx.roundRect(px-2.6,py-5,5.2,1.8,.6);jbFS();
+    ctx.fillStyle=o.gold;ctx.font='bold 5px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(o.mark,px,py+1.5);
+    // a coin flipping up out of the pouch now and then
+    const q=(now*.7)%1;if(q<.5){const h=Math.sin(q/.5*Math.PI)*9;coin(px+f*2,py-6-h,1.8,Math.cos(now*12));}
     ctx.restore();}};
 const JOB_BODIES={
   arcanist:['starmantle',{c:'#2a3c9a',t:'#f0cc5a',gem:'#7fd3ff'}],
@@ -186,6 +237,11 @@ const JOB_BODIES={
   plaguelord:['snake',{c:'#8a4ab8',spot:'#d8ff3a',eye:'#d8ff3a',tongue:'#ff4aa8'}],
   phantom:['wisps',{mist:'rgba(220,220,255,.85)',flame:'rgba(190,200,255,.75)',edge:'rgba(120,130,220,.9)',core:'#ffffff',metal:'#4a4a60'}],
   umbraldancer:['wisps',{mist:'rgba(200,170,255,.85)',flame:'rgba(180,130,255,.75)',edge:'rgba(110,60,200,.9)',core:'#f4e8ff',metal:'#2a2040'}],
+  forgehand:['tools',{belt:'#4a3020',buckle:'#c8a050',metal:'#8a9098',wood:'#7a4e2a',spark:'#ffe08a',spark2:'#ff7a2a'}],
+  runesmith:['runestones',{stone:'#7a8290',glow:'#5af0e0',chain:'#c8ccd4'}],
+  forgemaster:['runestones',{stone:'#2e2a2a',glow:'#ff8a2a',chain:'#8a6a4a'}],
+  coinbreaker:['coins',{gold:'#f0c040',dark:'#a8781a',pouch:'#7a4e2a',tie:'#c8282e',mark:'G'}],
+  goldlord:['coins',{gold:'#ffd84a',dark:'#b8862a',pouch:'#5a1e6a',tie:'#ffd84a',mark:'G',gem:'#e83a5a'}],
   timeweaver:['clockwork',{brass:'#f0c040',hub:'#b8862a',face:'#fff8e0',glow:'#ffe08a',spin:.9,size:1.15}]};
 function jobBody(cls,x,y,by,f,bk){if(window.JOBBODY_OFF||!cls)return;const B=JOB_BODIES[cls];if(!B||!JOB_BODY[B[0]])return;
   try{JOB_BODY[B[0]](x,y,by,f,bk,B[1]);}catch(e){}}
