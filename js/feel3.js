@@ -71,5 +71,5 @@ function hitSource(src){if(src&&typeof src.x==='number')return src;if(typeof src
     el.dataset.side=side;el.classList.remove('on');void el.offsetWidth;el.classList.add('on');}catch(e){}return r;};}
 
 if(typeof TH!=='undefined')Object.assign(TH,{'Auto-hunt summary':'สรุปการล่าอัตโนมัติ','While you were away':'ระหว่างที่คุณไม่อยู่','defeated':'ปราบแล้ว','min':'นาที','job EXP':'EXP อาชีพ','Tap to close':'แตะเพื่อปิด','⇅ Sort':'⇅ เรียง','Sort by kind, rarity and name':'เรียงตามชนิด ความหายาก และชื่อ'});
-if(typeof TH_PAT!=='undefined')TH_PAT.unshift([/^(\d+) min$/,'$1 นาที'],[/^([\d,]+) defeated$/,'ปราบ $1 ตัว'],[/^\+([\d,]+) EXP$/,'+$1 EXP'],[/^(\d+) items$/,'$1 ชิ้น'],
+if(typeof TH_PAT!=='undefined')TH_PAT.unshift([/^Struck down by (.+?)\.(?: You lost ([\d,]+) experience\.)?$/,(m,a,b)=>`คุณถูก ${a} โค่น`+(b?` เสียค่าประสบการณ์ ${b}`:'')],[/^(\d+) min$/,'$1 นาที'],[/^([\d,]+) defeated$/,'ปราบ $1 ตัว'],[/^\+([\d,]+) EXP$/,'+$1 EXP'],[/^(\d+) items$/,'$1 ชิ้น'],
   [/^(Auto-hunt summary|While you were away): (\d+) min, ([\d,]+) defeated, ([\d,]+) EXP, ([\d,]+) job EXP(?:\. Items: (.+))?\.$/,(m,a,b,c,d,e,f)=>`${thText(a)}: ${b} นาที ปราบ ${c} ตัว ${d} EXP ${e} EXP อาชีพ${f?' ไอเทม: '+f:''}`]);
