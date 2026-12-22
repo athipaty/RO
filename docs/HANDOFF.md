@@ -36,6 +36,11 @@ Read this first if you are a new Claude session picking up this project. It cove
 **Talking to the owner**
 - **Style:** plain, friendly English. The owner writes short messages ("Ok" means go ahead with the proposed next step).
 
+## Owner's notes for later
+
+- **Redo the head equipment (hats) in the job-headpiece style (noted 2026-12-22):** the owner likes how the job headpieces in `js/jobhead.js` sit on the head: drawn in the new art's style, sized to the head and covering the hair properly. The current head equipment (`drawHat` in `js/render.js`, drawn through `hero2Hat` at a 1.35 scale) looks stuck on, not fitted. Later the owner wants to redraw the head equipment the same way. Not started; wait for the owner to say when.
+- **Job headpieces, one group at a time:** archers (642) and swordsmen (643) are done. Mages, priests, shadows and smiths are still to do, each with a before/after sheet first.
+
 ## The ongoing job: 3D bodies for normal monsters
 
 **Where things live**
