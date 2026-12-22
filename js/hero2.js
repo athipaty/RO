@@ -535,7 +535,7 @@ function drawHuman2(x,y,body,hair,face,walk,opt={}){
     ctx.fillStyle=WV.hatBand||WV.leather;ctx.beginPath();ctx.moveTo(-13.2,.2);ctx.quadraticCurveTo(0,3.4,13.2,.2);ctx.lineTo(12.6,-2.2);ctx.quadraticCurveTo(0,.8,-12.6,-2.2);ctx.closePath();ctx.fill();ctx.stroke();
     ctx.fillStyle='rgba(255,255,255,.22)';ctx.beginPath();ctx.ellipse(-f*3,-7,4,1.4,-f*.3,0,7);ctx.fill();ctx.restore();}
   if(!opt.hat&&typeof jobHead==='function')jobHead(opt.cls,x,hy,f,bk); // (v2.3.642) the calling's own headpiece (js/jobhead.js)
-  if(opt.hat)hero2Hat(opt.hat,x,hy,sf,bk,walk,G,sd,!!opt.sit);
+  if(opt.hat&&!(typeof hat2==='function'&&hat2(opt.hat,x,hy,f,bk,walk,G,sd)))hero2Hat(opt.hat,x,hy,sf,bk,walk,G,sd,!!opt.sit); // (v2.3.650) refitted hats first (js/hatfit2.js)
   return by;
 }
 /* (v2.3.315, user request) worn head gear that looks alive and fits the four ways a hero faces:
