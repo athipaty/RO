@@ -13,6 +13,31 @@ function h2Dome(x,hy,w,top,b,col){ctx.fillStyle=col;ctx.beginPath();ctx.moveTo(x
   ctx.quadraticCurveTo(x,hy+b-5,x-w,hy+b);ctx.closePath();h2FS();}
 function h2Shine(x,y,rx,ry,a){ctx.fillStyle='rgba(255,255,255,.3)';ctx.beginPath();ctx.ellipse(x,y,rx,ry,a,0,7);ctx.fill();}
 const HAT2={
+  // (v2.3.651) a big satin bow on a hair band, tied at the far side of the head; its tails swing with the walk
+  ribbon(x,hy,f,bk){ctx.strokeStyle=H2_OL;ctx.lineWidth=1.3;const sw=H2_SW,s=f<0?-1:1;
+    if(!bk){ctx.fillStyle='#e8608c';ctx.beginPath();ctx.moveTo(x-13.4,hy-5);ctx.quadraticCurveTo(x-11,hy-17.5,x,hy-18);ctx.quadraticCurveTo(x+11,hy-17.5,x+13.4,hy-5);
+      ctx.lineTo(x+11,hy-5.6);ctx.quadraticCurveTo(x+9,hy-14.8,x,hy-15.2);ctx.quadraticCurveTo(x-9,hy-14.8,x-11,hy-5.6);ctx.closePath();h2FS();}   // a slim band across the front of the hair
+    const bx=x-s*9.5,by=hy-17;
+    // two tails hanging behind the bow
+    for(const k of [0,1]){const tx=bx-s*(2+k*4),L=11+k*2,w=sw*(1+k*.5);ctx.fillStyle=k?'#d04878':'#e8608c';ctx.beginPath();ctx.moveTo(bx-s*1,by+1);
+      ctx.quadraticCurveTo(tx-s*2+w*.5,by+L*.5,tx-s*3+w,by+L);ctx.lineTo(tx-s*.4+w,by+L-2.2);ctx.lineTo(tx+s*1.2+w,by+L+.6);ctx.quadraticCurveTo(tx+s*1.6+w*.5,by+L*.5,bx+s*1,by+1.5);ctx.closePath();h2FS();}
+    // the two loops, puffed, tipped a little with the walk
+    ctx.save();ctx.translate(bx,by);ctx.rotate(-s*.25+sw*.03);
+    for(const k of [-1,1]){ctx.fillStyle='#f07ca0';ctx.beginPath();ctx.moveTo(0,0);ctx.bezierCurveTo(k*5,-9,k*13,-8,k*12.5,-1.5);ctx.bezierCurveTo(k*12,4.5,k*5,5,0,0);ctx.closePath();h2FS();
+      ctx.fillStyle='#d04878';ctx.beginPath();ctx.moveTo(k*1.5,-.5);ctx.bezierCurveTo(k*5,-4,k*8,-3.5,k*8.5,-1);ctx.bezierCurveTo(k*6,-1.5,k*4,0,k*1.5,.8);ctx.closePath();ctx.fill();   // the inner fold
+      ctx.fillStyle='rgba(255,255,255,.45)';ctx.beginPath();ctx.ellipse(k*7,-5,2.6,1,k*-.35,0,7);ctx.fill();}
+    ctx.fillStyle='#c83a6a';ctx.beginPath();ctx.ellipse(0,0,3.2,3.8,0,0,7);h2FS();ctx.fillStyle='rgba(255,255,255,.4)';ctx.beginPath();ctx.ellipse(-.8,-1.2,1,.7,0,0,7);ctx.fill();   // the knot
+    ctx.restore();return true;},
+  // (v2.3.651) two imp horns growing out of the head through the hair, ridged, dark red to black tips
+  imphorns(x,hy,f,bk){ctx.strokeStyle=H2_OL;ctx.lineWidth=1.4;const sw=H2_SW*.04;
+    for(const k of [-1,1]){const bx=x+k*9.5,by=hy-13;ctx.save();ctx.translate(bx,by);ctx.rotate(k*.55+sw);ctx.scale(.68,.68);
+      const g=ctx.createLinearGradient(0,4,k*9,-20);g.addColorStop(0,'#8a2a1e');g.addColorStop(.65,'#5a1a14');g.addColorStop(1,'#1a0c0a');ctx.fillStyle=g;
+      ctx.beginPath();ctx.moveTo(-k*4.2,3);ctx.quadraticCurveTo(-k*3,-10,k*7,-19);ctx.quadraticCurveTo(k*9.6,-20.6,k*9,-17.6);ctx.quadraticCurveTo(k*3.4,-9,k*4.4,2.4);ctx.quadraticCurveTo(0,4.6,-k*4.2,3);ctx.closePath();h2FS();
+      ctx.strokeStyle='rgba(0,0,0,.35)';ctx.lineWidth=.9;for(const u of [.18,.36,.54,.7]){const px=-k*3.8+u*k*11.5,py=2-u*19,w=4.4*(1-u*.75);ctx.beginPath();ctx.moveTo(px-k*w*.2,py+w*.5);ctx.quadraticCurveTo(px+k*w*.4,py+w*.2,px+k*w*.8,py-w*.6);ctx.stroke();}
+      ctx.fillStyle='rgba(255,200,180,.35)';ctx.beginPath();ctx.ellipse(-k*1,-6,1,4.2,k*.45,0,7);ctx.fill();ctx.restore();
+      // the hair tufts round the horn's root
+      ctx.fillStyle='rgba(0,0,0,.18)';ctx.beginPath();ctx.ellipse(bx,by+3,4.6,1.4,0,0,7);ctx.fill();}
+    return true;},
   strawhat(x,hy,f,bk){hy-=2.6;ctx.strokeStyle=H2_OL;ctx.lineWidth=1.4;
     ctx.fillStyle='#d9b45a';ctx.beginPath();ctx.ellipse(x,hy-4,22,6.2,0,0,7);h2FS();                       // the wide brim
     ctx.strokeStyle='rgba(120,80,20,.35)';ctx.lineWidth=.7;for(const r of [.55,.8]){ctx.beginPath();ctx.ellipse(x,hy-4,22*r,6.2*r,0,0,7);ctx.stroke();}
