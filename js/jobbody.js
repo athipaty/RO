@@ -11,6 +11,10 @@
    sun, round pauldrons and a blue chevron skirt (Dawnknight in copper and crimson); Oracle a silver crescent collar and
    moon-phase orbs circling the waist (Starseer in gold); Ascetic big wooden prayer beads with a red bead and tassel
    (Lotus Sage in pink and gold).
+   Shadows (v2.3.646): Shade a dagger bandolier and red scarf tails flying behind; Nightblade a red ninja sash with long
+   streaming tails and a spinning shuriken (Soulreaper in cyan); Venomancer a green snake draped over the shoulders, its head
+   on the chest flicking its tongue (Plaguelord purple); Phantom ghost flames on the shoulders, a misty fading hem and a
+   soul lantern (Umbral Dancer violet).
    jobBody(cls,x,y,by,f,bk) is called by js/hero2.js after the torso (x = centre, y = ground, by = the belt line).
    window.JOBBODY_OFF = true hides them (for comparing). Looks only. */
 const JB_OL='#2a1c14';
@@ -107,6 +111,59 @@ const JOB_BODY={
     if(!bk){const cx=x,cy=by+3;ctx.fillStyle=o.big;ctx.strokeStyle=JB_OL;ctx.lineWidth=1.1;ctx.beginPath();ctx.arc(cx,cy,3.2,0,7);ctx.fill();ctx.stroke();
       ctx.fillStyle=o.tassel;ctx.beginPath();ctx.moveTo(cx-1.6,cy+2.6);ctx.lineTo(cx+1.6,cy+2.6);ctx.lineTo(cx+2.8+Math.sin(now*2)*.5,cy+10);ctx.lineTo(cx-2.8+Math.sin(now*2)*.5,cy+10);ctx.closePath();ctx.fill();ctx.stroke();
       ctx.strokeStyle='rgba(0,0,0,.3)';ctx.lineWidth=.6;for(const d of [-1.2,0,1.2]){ctx.beginPath();ctx.moveTo(cx+d*.6,cy+3.5);ctx.lineTo(cx+d+Math.sin(now*2)*.5,cy+9.5);ctx.stroke();}}
+    ctx.restore();},
+  // ---- shadows (v2.3.646) ----
+  daggers(x,y,by,f,bk,o){ctx.save();ctx.strokeStyle=JB_OL;ctx.lineWidth=1.3;
+    // a leather bandolier from the far shoulder to the near hip, with throwing knives in it
+    ctx.fillStyle=o.strap;ctx.beginPath();ctx.moveTo(x-f*11,by-9);ctx.lineTo(x-f*7,by-10.5);ctx.lineTo(x+f*10,by+4.5);ctx.lineTo(x+f*6,by+6);ctx.closePath();jbFS();
+    if(!bk)for(let i=0;i<4;i++){const u=.12+i*.24,px=x-f*9+u*f*17,py=by-9.7+u*15;ctx.save();ctx.translate(px,py);ctx.rotate(-f*.75);
+      ctx.fillStyle=o.blade;ctx.strokeStyle=JB_OL;ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(-1.3,-1);ctx.lineTo(0,-7.5);ctx.lineTo(1.3,-1);ctx.closePath();jbFS();
+      ctx.fillStyle=o.hilt;ctx.fillRect(-2,-1.2,4,1.6);ctx.strokeRect(-2,-1.2,4,1.6);ctx.fillRect(-.8,.4,1.6,2.6);ctx.restore();}
+    // the scarf tails flying out behind
+    const sw=Math.sin(now*3.2);ctx.fillStyle=o.scarf;ctx.strokeStyle=JB_OL;ctx.lineWidth=1.3;
+    for(const k of [0,1]){ctx.beginPath();ctx.moveTo(x-f*7,by-14+k*2);ctx.quadraticCurveTo(x-f*(16+k*3),by-14+sw*2+k*3,x-f*(23+k*2),by-10+sw*3+k*4);ctx.lineTo(x-f*(21+k*2),by-7+sw*3+k*4);ctx.quadraticCurveTo(x-f*(14+k*3),by-10+sw+k*3,x-f*7,by-10.5+k*2);ctx.closePath();jbFS();}
+    ctx.restore();},
+  sash(x,y,by,f,bk,o){ctx.save();ctx.strokeStyle=JB_OL;ctx.lineWidth=1.3;const t=now*3.4;
+    // two long tails streaming behind from a knot at the hip
+    for(const k of [0,1]){ctx.fillStyle=k?o.c2:o.c;const L=20+k*4,w=2.6;ctx.beginPath();ctx.moveTo(x-f*7,by-1+k*1.5);
+      for(let i=1;i<=6;i++){const u=i/6;ctx.lineTo(x-f*(7+u*L),by-1+k*1.5+u*(6+k*2)+Math.sin(t-u*4+k)*u*3);}
+      for(let i=6;i>=0;i--){const u=i/6;ctx.lineTo(x-f*(7+u*L),by-1+k*1.5+u*(6+k*2)+Math.sin(t-u*4+k)*u*3+w*(1-u*.4));}
+      ctx.closePath();jbFS();}
+    ctx.fillStyle=o.c;ctx.beginPath();ctx.roundRect(x-10,by-2.6,20,4.2,1.5);jbFS();
+    ctx.beginPath();ctx.ellipse(x-f*7,by-.5,2.6,2.2,0,0,7);jbFS();
+    if(!bk){const cx=x+f*3,cy=by-.4;ctx.save();ctx.translate(cx,cy);ctx.rotate(now*1.5);ctx.fillStyle=o.star;ctx.strokeStyle=JB_OL;ctx.lineWidth=1;ctx.beginPath();
+      for(let i=0;i<8;i++){const a=i/8*Math.PI*2,r=i%2?1.6:5;ctx.lineTo(Math.cos(a)*r,Math.sin(a)*r);}ctx.closePath();jbFS();ctx.fillStyle=JB_OL;ctx.beginPath();ctx.arc(0,0,.9,0,7);ctx.fill();ctx.restore();}
+    ctx.restore();},
+  snake(x,y,by,f,bk,o){ctx.save();const t=now*2;
+    // the body draped over both shoulders and down across the chest
+    const P=[];for(let i=0;i<=24;i++){const u=i/24;let px,py;
+      if(u<.35){const v=u/.35;px=x-f*(14-v*2);py=by+2-v*15;}            // the tail hanging at the far side
+      else if(u<.65){const v=(u-.35)/.3;px=x-f*(12-v*24);py=by-13-Math.sin(v*Math.PI)*2.5;} // across the shoulders
+      else{const v=(u-.65)/.35;px=x+f*(12-v*12);py=by-13+v*10;}       // down the chest
+      py+=Math.sin(t+u*9)*.6;P.push([px,py,1.2+Math.sin(u*Math.PI)*1.9]);}
+    ctx.lineCap='round';ctx.lineJoin='round';
+    ctx.strokeStyle=JB_OL;ctx.lineWidth=6.4;ctx.beginPath();P.forEach(([a,b],i)=>i?ctx.lineTo(a,b):ctx.moveTo(a,b));ctx.stroke();
+    ctx.strokeStyle=o.c;ctx.lineWidth=4;ctx.stroke();
+    ctx.fillStyle=o.spot;for(let i=2;i<P.length-2;i+=3){ctx.beginPath();ctx.arc(P[i][0],P[i][1]-.4,.9,0,7);ctx.fill();}
+    if(!bk){const [hx,hy]=P[P.length-1],sway=Math.sin(now*2.6)*1.2;ctx.save();ctx.translate(hx+sway,hy+1.5);
+      ctx.fillStyle=o.c;ctx.strokeStyle=JB_OL;ctx.lineWidth=1.2;ctx.beginPath();ctx.ellipse(0,0,4,3.2,0,0,7);jbFS();
+      ctx.fillStyle=o.eye;for(const k of [-1.6,1.6]){ctx.beginPath();ctx.ellipse(k,-.6,.9,1.1,0,0,7);ctx.fill();}ctx.fillStyle=JB_OL;for(const k of [-1.6,1.6])ctx.fillRect(k-.2,-1.4,.4,1.6);
+      if(Math.sin(now*5)>.3){ctx.strokeStyle=o.tongue;ctx.lineWidth=.8;ctx.beginPath();ctx.moveTo(0,2.8);ctx.lineTo(0,5);ctx.lineTo(-1,6);ctx.moveTo(0,5);ctx.lineTo(1,6);ctx.stroke();}
+      ctx.restore();}
+    ctx.restore();},
+  wisps(x,y,by,f,bk,o){ctx.save();
+    // the robe's hem fades away into mist
+    const g=ctx.createLinearGradient(0,y-7,0,y+2);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,o.mist);ctx.fillStyle=g;
+    ctx.beginPath();ctx.moveTo(x-12,y-7);for(let i=0;i<=6;i++){const px=x-12+i*4;ctx.lineTo(px,y+1.5+Math.sin(now*2.5+i)*1.4);}ctx.lineTo(x+12,y-7);ctx.closePath();ctx.fill();
+    // ghost flames on both shoulders
+    for(const k of [-1,1])for(let j=0;j<2;j++){const px=x+k*(14-j*3),py=by-4+j*1.5,h=8+Math.sin(now*4+k+j*2)*2;ctx.globalAlpha=.9-j*.25;
+      ctx.fillStyle=o.flame;ctx.strokeStyle=o.edge;ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(px-3,py);ctx.quadraticCurveTo(px-3.5,py-h*.5,px+Math.sin(now*5+k)*1.5,py-h);ctx.quadraticCurveTo(px+3.5,py-h*.5,px+3,py);ctx.closePath();ctx.fill();ctx.stroke();
+      ctx.fillStyle=o.core;ctx.beginPath();ctx.ellipse(px,py-2,1.3,2.4,0,0,7);ctx.fill();}
+    ctx.globalAlpha=1;
+    // a floating soul lantern at the far hip
+    const lx=x-f*14,ly=by+1+Math.sin(now*1.8)*1.5;ctx.strokeStyle=JB_OL;ctx.lineWidth=1.1;ctx.fillStyle=o.metal;ctx.beginPath();ctx.roundRect(lx-2.6,ly-3.6,5.2,7,1.2);jbFS();
+    ctx.globalAlpha=.6+.3*Math.sin(now*3);ctx.fillStyle=o.core;ctx.beginPath();ctx.ellipse(lx,ly,1.7,2.4,0,0,7);ctx.fill();ctx.globalAlpha=1;
+    ctx.beginPath();ctx.moveTo(lx,ly-3.6);ctx.lineTo(lx,ly-6);ctx.stroke();
     ctx.restore();}};
 const JOB_BODIES={
   arcanist:['starmantle',{c:'#2a3c9a',t:'#f0cc5a',gem:'#7fd3ff'}],
@@ -122,6 +179,13 @@ const JOB_BODIES={
   starseer:['moons',{moon:'#e8c060',gem:'#ffffff',orb:'#fff2c0',dark:'#14141e'}],
   ascetic:['beads',{bead:'#8a5a32',big:'#c8402a',tassel:'#e8a030'}],
   lotussage:['beads',{bead:'#f4d8e0',big:'#e8c25a',tassel:'#f08aa8'}],
+  shade:['daggers',{strap:'#5a3a22',blade:'#d8dde4',hilt:'#2a1c14',scarf:'#c8282e'}],
+  nightblade:['sash',{c:'#c8202a',c2:'#8a1418',star:'#c8ccd4'}],
+  soulreaper:['sash',{c:'#2ad8d0',c2:'#1a8a88',star:'#f2eee4'}],
+  venomancer:['snake',{c:'#5ab83a',spot:'#2a6a1a',eye:'#ffe23a',tongue:'#e83a4a'}],
+  plaguelord:['snake',{c:'#8a4ab8',spot:'#d8ff3a',eye:'#d8ff3a',tongue:'#ff4aa8'}],
+  phantom:['wisps',{mist:'rgba(220,220,255,.85)',flame:'rgba(190,200,255,.75)',edge:'rgba(120,130,220,.9)',core:'#ffffff',metal:'#4a4a60'}],
+  umbraldancer:['wisps',{mist:'rgba(200,170,255,.85)',flame:'rgba(180,130,255,.75)',edge:'rgba(110,60,200,.9)',core:'#f4e8ff',metal:'#2a2040'}],
   timeweaver:['clockwork',{brass:'#f0c040',hub:'#b8862a',face:'#fff8e0',glow:'#ffe08a',spin:.9,size:1.15}]};
 function jobBody(cls,x,y,by,f,bk){if(window.JOBBODY_OFF||!cls)return;const B=JOB_BODIES[cls];if(!B||!JOB_BODY[B[0]])return;
   try{JOB_BODY[B[0]](x,y,by,f,bk,B[1]);}catch(e){}}
