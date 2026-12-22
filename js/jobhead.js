@@ -127,5 +127,6 @@ const JOB_HEADS={
   beastlord:['wolfhood',{c:'#4a3e34',c2:'#2e2620',ear:'#c89080',eyes:'#b8f070'}],
   falconer:['falconcap',{c:'#7a5432',band:'#5a3a22',seam:'#4a2e1a',metal:'#c8a868',feather:'#f4efe2',tip:'#6a4a2a'}],
   skywarden:['falconcap',{c:'#f4f1ea',band:'#e8c25a',seam:'#c8b898',metal:'#e8c25a',feather:'#ffffff',tip:'#5aa8e0',wings:'#ffe08a'}]};
-function jobHead(cls,x,hy,f,bk){if(window.JOBHEAD_OFF||!cls)return;const H=JOB_HEADS[cls];if(!H||!JOB_HEAD[H[0]])return;
+// (v2.3.644, owner: "don't push any head gear") off unless window.JOBHEAD_ON is set, until the owner says to show them
+function jobHead(cls,x,hy,f,bk){if(window.JOBHEAD_OFF||!window.JOBHEAD_ON||!cls)return;const H=JOB_HEADS[cls];if(!H||!JOB_HEAD[H[0]])return;
   try{JOB_HEAD[H[0]](x,hy,f,bk,H[1]);}catch(e){}}
