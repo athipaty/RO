@@ -84,7 +84,7 @@ const JOB_HEAD={
     for(const k of [-1,1]){const ex=x+k*8.5;ctx.fillStyle=o.c;ctx.beginPath();ctx.moveTo(ex-k*5,hy-11);ctx.lineTo(ex+k*2.5,hy-25);ctx.lineTo(ex+k*5.5,hy-8);ctx.closePath();jhFS();
       ctx.fillStyle=o.ear;ctx.beginPath();ctx.moveTo(ex-k*1.8,hy-12);ctx.lineTo(ex+k*2.2,hy-21);ctx.lineTo(ex+k*3.4,hy-11);ctx.closePath();ctx.fill();}
     // the hood round the head, open for the face
-    ctx.fillStyle=o.c;ctx.beginPath();ctx.ellipse(x,hy-1.5,15.4,15,0,0,7);if(!bk)ctx.ellipse(x+f*1.2,hy+3.6,11,10.4,0,0,7);ctx.fill('evenodd');ctx.stroke();
+    ctx.fillStyle=o.c;ctx.beginPath();ctx.ellipse(x,hy-1.5,15.4,15,0,0,7);if(!bk){ctx.moveTo(x+f*1.2+11,hy+3.6);ctx.ellipse(x+f*1.2,hy+3.6,11,10.4,0,0,7);}ctx.fill('evenodd');ctx.stroke();
     // fur tufts on the crown
     ctx.strokeStyle='rgba(0,0,0,.25)';ctx.lineWidth=.9;for(const k of [-6,-2,2,6]){ctx.beginPath();ctx.moveTo(x+k,hy-14.5);ctx.lineTo(x+k+1.5,hy-11);ctx.stroke();}
     ctx.fillStyle='rgba(255,255,255,.18)';ctx.beginPath();ctx.ellipse(x-f*5,hy-11,5,1.8,-f*.3,0,7);ctx.fill();
