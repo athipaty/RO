@@ -2,7 +2,10 @@
 /* ================= each calling known by its head (v2.3.642, user request: "I want the player to see and recognise
    at once: oh, this is ... that is cool. Some jobs look the same") =================
    The head is about half of the hero, so each calling gets its own headpiece there, drawn in the new art's style.
-   A cosmetic hat the player wears always wins (the headpiece is hidden under it). Started with the archers:
+   A cosmetic hat the player wears always wins (the headpiece is hidden under it). Archers (v2.3.642), swordsmen (v2.3.643):
+     Warden      a steel half-helm with a nose guard; Bulwark a white helm with a red plume; Aegislord a gold helm with a white plume
+     Ravager     a horned helm; Warbringer a black helm with dark gold-tipped horns
+     Runeguard   a rune circlet with a glowing crystal over the brow; Runelord three crystals
      Ranger      a green archer's cap with a long red feather
      Sharpshooter a leather headband with a brass scope lens over the near eye; Deadeye (its master) a gold, glowing lens
      Wildstalker a wolf-pelt hood with ears and a fang trim; Beastlord (its master) a dark pelt with glowing eyes
@@ -12,6 +15,42 @@
 const JH_OL='#2a1c14';
 const jhFS=()=>{ctx.fill();ctx.stroke();};
 const JOB_HEAD={
+  // ---- a steel helm: dome, brow band with rivets, cheek guards; a nasal bar, a plume, horns or wings as asked ----
+  helm(x,hy,f,bk,o){ctx.save();ctx.strokeStyle=JH_OL;ctx.lineWidth=1.4;const sw=Math.sin(now*2.4)*.6;
+    if(o.plume){ctx.fillStyle=o.plume;ctx.beginPath();ctx.moveTo(x+f*3,hy-17);ctx.quadraticCurveTo(x-f*2,hy-30+sw,x-f*16,hy-26+sw);ctx.quadraticCurveTo(x-f*24,hy-20+sw,x-f*23,hy-8+sw);
+      ctx.quadraticCurveTo(x-f*18,hy-17,x-f*7,hy-14);ctx.closePath();jhFS();ctx.strokeStyle='rgba(0,0,0,.25)';ctx.lineWidth=.8;
+      for(const k of [0,1,2]){ctx.beginPath();ctx.moveTo(x-f*(2+k*4),hy-17-k*.5);ctx.quadraticCurveTo(x-f*(10+k*3),hy-26+k*2+sw,x-f*(18+k*1.5),hy-20+k*4+sw);ctx.stroke();}ctx.strokeStyle=JH_OL;ctx.lineWidth=1.4;}
+    if(o.horns)for(const k of [-1,1]){ctx.fillStyle=o.horns;ctx.beginPath();ctx.moveTo(x+k*10,hy-8);ctx.quadraticCurveTo(x+k*25,hy-10,x+k*23,hy-29);ctx.quadraticCurveTo(x+k*19,hy-16,x+k*8,hy-15);ctx.closePath();jhFS();
+      ctx.strokeStyle='rgba(0,0,0,.3)';ctx.lineWidth=.9;for(const u of [.35,.55,.72]){ctx.beginPath();ctx.moveTo(x+k*(10+12*u),hy-9-6*u);ctx.lineTo(x+k*(9+10*u),hy-15-4*u);ctx.stroke();}
+      if(o.hornTip){ctx.fillStyle=o.hornTip;ctx.beginPath();ctx.moveTo(x+k*23,hy-29);ctx.quadraticCurveTo(x+k*23.5,hy-23,x+k*22,hy-20);ctx.quadraticCurveTo(x+k*21,hy-23,x+k*23,hy-29);ctx.fill();}
+      ctx.strokeStyle=JH_OL;ctx.lineWidth=1.4;}
+    if(o.wings)for(const k of [-1,1]){ctx.fillStyle=o.wings;ctx.beginPath();ctx.moveTo(x+k*12,hy-8);ctx.quadraticCurveTo(x+k*24,hy-14,x+k*26,hy-27);ctx.quadraticCurveTo(x+k*22,hy-21,x+k*19,hy-21);
+      ctx.quadraticCurveTo(x+k*23,hy-15,x+k*17,hy-13);ctx.quadraticCurveTo(x+k*20,hy-10,x+k*13,hy-4);ctx.closePath();jhFS();}
+    // cheek guards
+    for(const k of [-1,1]){ctx.fillStyle=o.c;ctx.beginPath();ctx.moveTo(x+k*14.6,hy-2);ctx.quadraticCurveTo(x+k*15.4,hy+4,x+k*13,hy+8.5);ctx.lineTo(x+k*10.2,hy+7);ctx.lineTo(x+k*10.6,hy-1);ctx.closePath();jhFS();}
+    // the dome over the hair
+    ctx.fillStyle=o.c;ctx.beginPath();ctx.moveTo(x-15,hy+.5);ctx.quadraticCurveTo(x-15.6,hy-17.5,x,hy-18);ctx.quadraticCurveTo(x+15.6,hy-17.5,x+15,hy+.5);ctx.quadraticCurveTo(x,hy-4.8,x-15,hy+.5);ctx.closePath();jhFS();
+    ctx.fillStyle=o.c2||'rgba(0,0,0,.14)';ctx.beginPath();ctx.moveTo(x+f*4,hy-17.4);ctx.quadraticCurveTo(x+f*15,hy-15,x+f*14.6,hy-.6);ctx.quadraticCurveTo(x+f*9,hy-3.2,x+f*6,hy-3.6);ctx.closePath();ctx.fill();
+    ctx.strokeStyle='rgba(0,0,0,.3)';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(x-f*1,hy-17.8);ctx.quadraticCurveTo(x+f*1.5,hy-10,x+f*1,hy-4);ctx.stroke();ctx.strokeStyle=JH_OL;ctx.lineWidth=1.4;
+    // brow band and rivets
+    ctx.fillStyle=o.band;ctx.beginPath();ctx.moveTo(x-15.2,hy+.6);ctx.quadraticCurveTo(x,hy-4.8,x+15.2,hy+.6);ctx.lineTo(x+15,hy-2.6);ctx.quadraticCurveTo(x,hy-8,x-15,hy-2.6);ctx.closePath();jhFS();
+    if(!bk){ctx.fillStyle=o.rivet||'#e8e0c8';for(const u of [-.75,-.4,0,.4,.75]){const rx=x+u*14,ry=hy-1.2-4.2*(1-u*u)+.2;ctx.beginPath();ctx.arc(rx,ry,.9,0,7);ctx.fill();}}
+    if(o.nasal&&!bk){ctx.fillStyle=o.c;ctx.beginPath();ctx.roundRect(x+f*2.6-1.4,hy-4.5,2.8,6.6,1);jhFS();}
+    if(o.crest&&!bk){ctx.fillStyle=o.crest;ctx.beginPath();ctx.moveTo(x+f*1,hy-11.5);ctx.lineTo(x+f*1+2.6,hy-8.2);ctx.lineTo(x+f*1,hy-4.9);ctx.lineTo(x+f*1-2.6,hy-8.2);ctx.closePath();jhFS();}
+    ctx.fillStyle='rgba(255,255,255,.35)';ctx.beginPath();ctx.ellipse(x-f*5,hy-12,4.6,1.8,-f*.35,0,7);ctx.fill();
+    ctx.restore();},
+  // ---- a rune circlet: a thin metal band and glowing crystals floating over the brow ----
+  runecirclet(x,hy,f,bk,o){ctx.save();ctx.strokeStyle=JH_OL;ctx.lineWidth=1.2;
+    ctx.fillStyle=o.c;ctx.beginPath();ctx.moveTo(x-13.2,hy-4.5);ctx.quadraticCurveTo(x,hy-9.5,x+13.2,hy-4.5);ctx.lineTo(x+13,hy-2.3);ctx.quadraticCurveTo(x,hy-7.2,x-13,hy-2.3);ctx.closePath();jhFS();
+    const bob=Math.sin(now*2.2)*1.2,g=.5+.3*Math.sin(now*3.4),cx=x+f*1.5;
+    const shard=(sx,sy,w,h,r)=>{ctx.save();ctx.translate(sx,sy);ctx.rotate(r);
+      ctx.globalAlpha=g*.6;ctx.fillStyle=o.glow;ctx.beginPath();ctx.ellipse(0,0,w*1.9,h*1.25,0,0,7);ctx.fill();ctx.globalAlpha=1;
+      ctx.fillStyle=o.gem;ctx.strokeStyle=JH_OL;ctx.lineWidth=1.1;ctx.beginPath();ctx.moveTo(0,-h);ctx.lineTo(w,0);ctx.lineTo(0,h);ctx.lineTo(-w,0);ctx.closePath();jhFS();
+      ctx.fillStyle='rgba(255,255,255,.75)';ctx.beginPath();ctx.moveTo(0,-h+1.5);ctx.lineTo(w*.5,-1);ctx.lineTo(0,0);ctx.closePath();ctx.fill();ctx.restore();};
+    if(o.three){shard(cx-f*9,hy-16+bob*.7,2.4,4.6,-f*.35);shard(cx+f*9,hy-16-bob*.7,2.4,4.6,f*.35);shard(cx,hy-20+bob,3.4,7,0);}
+    else shard(cx,hy-16+bob,3,5.6,0);
+    if(!bk){ctx.fillStyle=o.gem;ctx.strokeStyle=JH_OL;ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(cx,hy-9.6);ctx.lineTo(cx+2.2,hy-7.2);ctx.lineTo(cx,hy-4.8);ctx.lineTo(cx-2.2,hy-7.2);ctx.closePath();jhFS();}
+    ctx.restore();},
   // ---- a pointed archer's cap, the tip falling back, a long feather ----
   archercap(x,hy,f,bk,o){ctx.save();ctx.translate(x,hy-6);ctx.rotate(-f*.08);ctx.strokeStyle=JH_OL;ctx.lineWidth=1.4;
     const fw=Math.sin(now*2.6)*.7;
@@ -74,6 +113,13 @@ const JOB_HEAD={
     ctx.fillStyle='rgba(255,255,255,.22)';ctx.beginPath();ctx.ellipse(x-f*4,hy-11.5,4.5,1.5,-f*.3,0,7);ctx.fill();
     ctx.restore();}};
 const JOB_HEADS={
+  warden:['helm',{c:'#b8bec8',band:'#8a5a32',rivet:'#d8c8a0',nasal:1}],
+  bulwark:['helm',{c:'#eef1f6',band:'#c8202a',rivet:'#e8c25a',plume:'#c8202a',crest:'#e8c25a'}],
+  aegislord:['helm',{c:'#f2cf6a',c2:'rgba(160,100,20,.25)',band:'#22408a',rivet:'#fff2b0',plume:'#ffffff',crest:'#7fc8ff'}],
+  ravager:['helm',{c:'#7a828e',band:'#7a1418',rivet:'#c8a050',horns:'#e8dcc0',nasal:1}],
+  warbringer:['helm',{c:'#3a3f4a',band:'#8a1a20',rivet:'#f0c040',horns:'#2a2420',hornTip:'#f0c040',nasal:1}],
+  runeguard:['runecirclet',{c:'#c4d4e6',gem:'#7fd3ff',glow:'#7fd3ff'}],
+  runelord:['runecirclet',{c:'#e8f4ff',gem:'#bfefff',glow:'#9fe8ff',three:1}],
   ranger:['archercap',{c:'#3f7a46',band:'#7a5432',feather:'#d8463a'}],
   sharpshooter:['scope',{band:'#6a4428',metal:'#d8b060',glass:'#8ad0e0'}],
   deadeye:['scope',{band:'#16181c',metal:'#e8c25a',glass:'#ffe08a',glow:'#ffd040'}],
