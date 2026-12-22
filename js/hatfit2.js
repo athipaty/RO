@@ -13,6 +13,26 @@ function h2Dome(x,hy,w,top,b,col){ctx.fillStyle=col;ctx.beginPath();ctx.moveTo(x
   ctx.quadraticCurveTo(x,hy+b-5,x-w,hy+b);ctx.closePath();h2FS();}
 function h2Shine(x,y,rx,ry,a){ctx.fillStyle='rgba(255,255,255,.3)';ctx.beginPath();ctx.ellipse(x,y,rx,ry,a,0,7);ctx.fill();}
 const HAT2={
+  // (v2.3.653) a wreath of twisted thorny vines wrapped round the head over the hair, leaves, sharp thorns and a red rose
+  thorncrown(x,hy,f,bk){const s=f<0?-1:1,sw=H2_SW*.05,cy=hy-12,R=15.4,ry=4.6;
+    const pt=a=>[x+Math.cos(a)*R,cy+Math.sin(a)*ry];   // a=0 right, PI/2 front
+    // the back of the ring (thin, behind the hair top) then two twisted vines across the front
+    ctx.strokeStyle=H2_OL;ctx.lineWidth=4.6;ctx.lineCap='round';ctx.beginPath();ctx.ellipse(x,cy,R,ry,0,Math.PI,Math.PI*2);ctx.stroke();ctx.strokeStyle='#3e6a2a';ctx.lineWidth=2.6;ctx.stroke();
+    for(const k of [0,1]){ctx.beginPath();for(let i=0;i<=24;i++){const a=i/24*Math.PI,[px,py]=pt(a);const tw=Math.sin(a*7+k*Math.PI)*1.3;i?ctx.lineTo(px,py+tw):ctx.moveTo(px,py+tw);}
+      ctx.strokeStyle=H2_OL;ctx.lineWidth=5.2;ctx.stroke();ctx.strokeStyle=k?'#4e8a3a':'#6aa848';ctx.lineWidth=3.2;ctx.stroke();}
+    // thorns pointing out and up all round
+    ctx.lineWidth=1;ctx.strokeStyle=H2_OL;for(let i=0;i<11;i++){const a=Math.PI*(-.05+i*.11),[px,py]=pt(a),back=Math.sin(a)<0;if(back)continue;
+      const L=5+(i%3)*1.4,ox=Math.cos(a)*.9,oy=-.9;ctx.fillStyle='#d8d0a8';ctx.beginPath();ctx.moveTo(px-1.3,py);ctx.lineTo(px+ox*L*.6,py+oy*L);ctx.lineTo(px+1.3,py);ctx.closePath();h2FS();}
+    for(const a of [Math.PI*1.15,Math.PI*1.5,Math.PI*1.85]){const [px,py]=pt(a);ctx.fillStyle='#c8c0a0';ctx.beginPath();ctx.moveTo(px-1.1,py);ctx.lineTo(px,py-6);ctx.lineTo(px+1.1,py);ctx.closePath();h2FS();}
+    // a few leaves
+    const leaf=(a,rot,L,col)=>{const [px,py]=pt(a);ctx.save();ctx.translate(px,py);ctx.rotate(rot+sw);ctx.fillStyle=col;ctx.strokeStyle=H2_OL;ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(0,0);ctx.quadraticCurveTo(L*.5,-L*.45,L,0);ctx.quadraticCurveTo(L*.5,L*.4,0,0);ctx.closePath();h2FS();ctx.restore();};
+    leaf(Math.PI*.12,-.6,5.5,'#7fc860');leaf(Math.PI*.88,Math.PI+.6,5.5,'#6ab850');leaf(Math.PI*.5,-1.9,4.6,'#7fc860');
+    // the rose, on the far side of the face
+    if(!bk||true){const [px,py]=pt(Math.PI*(s>0?.72:.28));ctx.fillStyle='#b81e3a';ctx.strokeStyle=H2_OL;ctx.lineWidth=1.1;
+      for(let i=0;i<5;i++){const a=i/5*Math.PI*2+.3;ctx.beginPath();ctx.ellipse(px+Math.cos(a)*1.9,py-1+Math.sin(a)*1.6,2.1,1.7,a,0,7);h2FS();}
+      ctx.fillStyle='#e04a6a';ctx.beginPath();ctx.arc(px,py-1,1.9,0,7);h2FS();ctx.strokeStyle='#8a1428';ctx.lineWidth=.6;ctx.beginPath();ctx.arc(px,py-1,1,0,4.5);ctx.stroke();
+      ctx.fillStyle='rgba(255,255,255,.4)';ctx.beginPath();ctx.ellipse(px-1.4,py-2.6,.9,.5,-.4,0,7);ctx.fill();}
+    return true;},
   // (v2.3.652) a little seedling growing out of the top of the head: a springy stem, two leaves and a bud, bouncing with each step
   sprout(x,hy,f,bk){const s=f<0?-1:1,sw=H2_SW,bx=x+s*1,by=hy-18,tx=bx+sw*.9,ty=by-7;
     ctx.strokeStyle=H2_OL;ctx.lineWidth=1.3;ctx.fillStyle='#6a4a2a';ctx.beginPath();ctx.ellipse(bx,by+1,3.4,1.5,0,0,7);h2FS();   // a pinch of soil in the hair
