@@ -34,6 +34,9 @@ module.exports = async t => {
     await g.ev(() => { document.body.classList.remove('ui-l'); TR.vend = null; emoteBar(false); });
     const one = await g.ev(async () => { const w = ms => new Promise(r => setTimeout(r, ms)), vis = q => { const e = document.querySelector(q); return !!e && e.getClientRects().length > 0; }, o = [], look = () => (vis('#hud .hpb') ? 'card' : '') + (vis('#dpVit') ? 'bar' : '');
       hudMini(false, true); await w(50); o.push(look()); hudMini(true, true); await w(50); o.push(look()); dpClean(true); await w(50); o.push(look()); dpClean(false); hudMini(false, true); await w(50); o.push(look()); return o.join(); });
+    const alt = await g.ev(() => { const vis = q => { const e = document.querySelector(q); return !!e && e.getClientRects().length > 0; }, o = [], go = (key, x) => { document.body.dispatchEvent(new KeyboardEvent('keydown', { key, altKey: true, bubbles: true, cancelable: true, ...x })); o.push((vis('#hud .hpb') ? 'card' : '') + (vis('#dpVit') ? 'bar' : '')); };
+      hudMini(false, true); go('v'); go('v'); go('อ', { code: 'KeyV' }); go('v'); hudMini(true, true); go('v'); dpClean(true); go('v'); const c = DP.clean; return o.join() + ' ' + c; });
+    t.ok(alt === 'bar,card,bar,card,card,card false', 'Alt+V opens the status card (no bars below) or closes it (bars below), at once, on a Thai keyboard too ' + alt);
     t.ok(one === 'card,bar,bar,card', 'HP and SP show in one place: the open status card, or over the skill bar when it is folded or hidden ' + one);
     const ph = await g.ev(async () => { document.body.classList.add('touchui'); const vis = i => { const e = document.getElementById(i); return !!e && e.getClientRects().length > 0; }; const o = !vis('dpVit') && !vis('dpAuto') && !vis('dpMenu') && !vis('dpPts'); document.body.classList.remove('touchui'); return o; });
     t.ok(ph, 'phones show none of it');

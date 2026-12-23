@@ -63,6 +63,9 @@ function dpAutoHome(){const b=document.getElementById('autoBtn'),a=document.getE
 {const _pcDP=placeControls;placeControls=function(){const r=_pcDP.apply(this,arguments);try{dpAutoHome();}catch(e){}return r;};addEventListener('resize',()=>{try{dpAutoHome();dpPlace();}catch(e){}});}
 // (v2.3.688, owner request) HP and SP in one place: over the skill bar only while the status card is folded or hidden
 function dpCard(){const h=document.getElementById('hud'),on=!!h&&!h.classList.contains('mini')&&h.getClientRects().length>0;if(document.body.classList.contains('dpcard')!==on)document.body.classList.toggle('dpcard',on);return on;}
+// Alt+V: the whole status card open (HP and SP in it) or gone (HP and SP over the skill bar), at once
+function dpCardKey(){if(!dpOn())return false;const h=document.getElementById('hud'),open=dpCard();if(DP.clean)dpClean(false);
+  h.hidden=open;if(!open&&h.classList.contains('mini'))hudMini(false);dpPlace();return true;}
 {const _hmDP=hudMini;hudMini=function(){const r=_hmDP.apply(this,arguments);try{dpPlace();}catch(e){}return r;};}
 function dpPlace(){const hb=document.getElementById('hotbar'),v=document.getElementById('dpVit'),a=document.getElementById('dpAuto');if(!hb||!v||!a||!dpOn())return;const r=hb.getBoundingClientRect();if(!r.width)return;
   const vh=dpCard()?8:34,hr=document.getElementById('hotrows'),q=hr&&!hr.hidden&&hr.getClientRects().length?hr.getBoundingClientRect():null,top=q&&q.height?Math.min(r.top,q.top):r.top;

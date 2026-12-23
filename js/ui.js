@@ -489,7 +489,7 @@ window.addEventListener('keydown',ev=>{
   // classic MMO desktop shortcuts (the single-letter keys below keep working too)
   if(ev.altKey){const pn={e:'items',q:'equip',s:'skills',a:'status',l:'emote',h:'help',u:'quests',g:'guild'}[k];
     if(pn){ev.preventDefault();togglePanel(pn);return;}
-    if(k==='v'){ev.preventDefault();$('#hud').hidden=!$('#hud').hidden;return;}}
+    if(k==='v'){ev.preventDefault();if(typeof dpCardKey==='function'&&dpCardKey())return;$('#hud').hidden=!$('#hud').hidden;return;}}
   if(k==='b'&&!ev.altKey){hudMini(!$('#hud').classList.contains('mini'));return;}
   if(/^f[1-9]$/.test(k)){ev.preventDefault();const i=+k.slice(1)-1;if(i<8)pressSlot(i);return;}
   if(k==='f12'){ev.preventDefault();$('#hotbar').hidden=!$('#hotbar').hidden;return;}
