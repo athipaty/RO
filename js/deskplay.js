@@ -21,7 +21,7 @@ if(typeof TH!=='undefined')Object.assign(TH,{'Equipment':TH['Equipment']||'อ�
 
 /* ---- the menu ---- */
 function dpMenu(on){DP.open=!!on;const d=document.getElementById('dock'),b=document.getElementById('dpMenu');if(d)d.classList.toggle('dpopen',DP.open);if(b){b.classList.toggle('on',DP.open);b.setAttribute('aria-expanded',String(DP.open));}}
-function dpClean(on){DP.clean=!!on;document.body.classList.toggle('dpclean',DP.clean);dpMenu(false);const b=document.getElementById('dpClean');
+function dpClean(on){DP.clean=!!on;document.body.classList.toggle('dpclean',DP.clean);dpMenu(false);dpPlace();const b=document.getElementById('dpClean');
   if(b){b.classList.toggle('on',DP.clean);b.querySelector('span').textContent=DP.clean?dpT('Show all','แสดงจอ'):dpT('Clear','จอโล่ง');dpKeys();}}
 function dpBuild(){const m=document.getElementById('menu');if(!m||document.getElementById('dpMenu'))return;
   const mk=(id,ic,txt,fn)=>{const b=document.createElement('button');b.type='button';b.className='dk dponly';b.id=id;b.setAttribute('data-noi18n','');b.innerHTML=`<i>${ic}</i><span>${txt}</span>`;b.addEventListener('click',ev=>{ev.stopPropagation();sfx('click');fn();});m.appendChild(b);return b;};
@@ -61,14 +61,17 @@ function dpMake(){if(document.getElementById('dpVit'))return;
   p.addEventListener('click',ev=>{const b=ev.target.closest('[data-w]');if(b){ev.stopPropagation();sfx('click');openPanel(b.dataset.w);}});}
 function dpAutoHome(){const b=document.getElementById('autoBtn'),a=document.getElementById('dpAuto');if(!b||!a)return;if(dpOn()&&b.parentElement!==a)a.appendChild(b);}
 {const _pcDP=placeControls;placeControls=function(){const r=_pcDP.apply(this,arguments);try{dpAutoHome();}catch(e){}return r;};addEventListener('resize',()=>{try{dpAutoHome();dpPlace();}catch(e){}});}
+// (v2.3.688, owner request) HP and SP in one place: over the skill bar only while the status card is folded or hidden
+function dpCard(){const h=document.getElementById('hud'),on=!!h&&!h.classList.contains('mini')&&h.getClientRects().length>0;if(document.body.classList.contains('dpcard')!==on)document.body.classList.toggle('dpcard',on);return on;}
+{const _hmDP=hudMini;hudMini=function(){const r=_hmDP.apply(this,arguments);try{dpPlace();}catch(e){}return r;};}
 function dpPlace(){const hb=document.getElementById('hotbar'),v=document.getElementById('dpVit'),a=document.getElementById('dpAuto');if(!hb||!v||!a||!dpOn())return;const r=hb.getBoundingClientRect();if(!r.width)return;
-  const hr=document.getElementById('hotrows'),q=hr&&!hr.hidden&&hr.getClientRects().length?hr.getBoundingClientRect():null,top=q&&q.height?Math.min(r.top,q.top):r.top;
+  const vh=dpCard()?8:34,hr=document.getElementById('hotrows'),q=hr&&!hr.hidden&&hr.getClientRects().length?hr.getBoundingClientRect():null,top=q&&q.height?Math.min(r.top,q.top):r.top;
   if(q){const z=q.width/(hr.offsetWidth||q.width)||1;hr.style.left=r.left/z+'px';hr.style.width=r.width/z+'px';hr.style.bottom=(innerHeight-r.top+3)/z+'px';}
   const sp=document.getElementById('myShopPill'),shop=!!sp&&!sp.hidden,lg=document.getElementById('log'),lr=lg&&lg.getClientRects().length?lg.getBoundingClientRect():null,half=318,mid=r.left+r.width/2;
-  let em=innerHeight-top+34+(shop?48:0);if(lr&&lr.right>mid-half&&lr.top<innerHeight-em)em=Math.max(em,innerHeight-lr.top+6);
-  const sig=[r.left|0,r.width|0,top|0,r.right|0,r.top|0,innerHeight,em|0].join();if(sig===DP.sig)return;DP.sig=sig;
+  let em=innerHeight-top+vh+(shop?48:0);if(lr&&lr.right>mid-half&&lr.top<innerHeight-em)em=Math.max(em,innerHeight-lr.top+6);
+  const sig=[r.left|0,r.width|0,top|0,r.right|0,r.top|0,innerHeight,em|0,vh].join();if(sig===DP.sig)return;DP.sig=sig;
   v.style.left=r.left+'px';v.style.width=r.width+'px';v.style.bottom=innerHeight-top+6+'px';a.style.left=r.right+8+'px';a.style.top=r.top+'px';a.style.height=r.height+'px';
-  document.documentElement.style.setProperty('--dpB',innerHeight-top+34+'px');document.documentElement.style.setProperty('--dpE',em+'px');document.documentElement.style.setProperty('--dpL',Math.max(150,(r.left-20)/((lr&&lg.offsetWidth&&lr.width/lg.offsetWidth)||1))+'px');}
+  document.documentElement.style.setProperty('--dpB',innerHeight-top+vh+'px');document.documentElement.style.setProperty('--dpE',em+'px');document.documentElement.style.setProperty('--dpL',Math.max(150,(r.left-20)/((lr&&lg.offsetWidth&&lr.width/lg.offsetWidth)||1))+'px');}
 function dpVit(){const v=document.getElementById('dpVit');if(!v||!P||!S||!running||!dpOn())return;
   const one=(e,n,mx,lbl)=>{const t=`${lbl} ${fmt(Math.max(0,Math.round(n)))} / ${fmt(Math.round(mx))}`,w=clamp(n/Math.max(1,mx),0,1).toFixed(3);if(e._t!==t){e._t=t;e.lastChild.textContent=t;}if(e._w!==w){e._w=w;e.firstChild.style.transform=`scaleX(${w})`;}return +w;};
   const h=one(v.firstChild,P.hp,S.maxhp,'HP');one(v.lastChild,P.sp,S.maxsp,'SP');v.classList.toggle('low',h<.3&&!P.dead);}
@@ -110,6 +113,7 @@ setTimeout(()=>{try{dpKeys();}catch(e){}},1600);
 {const st=document.createElement('style');st.id='deskPlayCss';const D='body:not(.touchui)';st.textContent=`
 #dpVit,#dpAuto,#dpPts,.dponly,#dpLine,.dpfoldb{display:none}
 ${D} #dpVit{display:flex;gap:6px;position:fixed;z-index:4;pointer-events:none}
+${D}.dpcard #dpVit{display:none}${D} #hud.mini :is(.hpb,.spb){display:none!important}${D} #hud.mini .name{min-height:0;margin-bottom:0}${D} #hud.mini .lvrow{margin:4px 0 0 70px!important}${D} #hud.mini #weight{margin-left:70px!important}
 ${D} #dpVit>div{position:relative;height:18px;border-radius:9px;overflow:hidden;background:rgba(6,8,14,.74);box-shadow:0 0 0 1px rgba(255,255,255,.16),0 3px 10px rgba(0,0,0,.35)}
 ${D} #dpVit>div{flex:1 1 0;min-width:0} /* (v2.3.687, user request) half and half */
 ${D} #dpVit i{position:absolute;inset:0;transform-origin:left;transition:transform .15s linear;background:linear-gradient(180deg,#ff9a8c 0,#ee5146 42%,#c22d2c 100%)}${D} #dpVit .s i{background:linear-gradient(180deg,#9fd2ff 0,#4a94ee 42%,#2a66c4 100%)}

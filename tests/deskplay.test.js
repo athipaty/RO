@@ -3,7 +3,7 @@ const { player, newRoom, wait } = require('./helpers');
 module.exports = async t => {
   const g = await player('Desk', newRoom(), { server: 'http://127.0.0.1:9' });
   try {
-    await g.ev(() => { P.tut = 'done'; P.lv = 40; P.statPts = 12; P.skillPts = 2; hurtP = () => {}; S = computeStats(); enterZone('town'); document.body.classList.remove('newbie'); });
+    await g.ev(() => { P.tut = 'done'; P.lv = 40; P.statPts = 12; P.skillPts = 2; hurtP = () => {}; S = computeStats(); enterZone('town'); document.body.classList.remove('newbie'); hudMini(true, true); });
     for (const [w, h] of [[1100, 700], [1366, 768], [1920, 1080]]) {
       await g.page.setViewport({ width: w, height: h }); await wait(1300);
       const r = await g.ev(() => { const R = i => document.getElementById(i).getBoundingClientRect(), hit = (a, b) => a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1;
@@ -32,6 +32,9 @@ module.exports = async t => {
       t.ok(!r.bad.length && r.tags === 'F1–F8,Alt + 1–8', `three skill rows at ${w}x${h} ${ui}: in line with the main one, keys shown, nothing on top of anything ` + JSON.stringify(r));
     }
     await g.ev(() => { document.body.classList.remove('ui-l'); TR.vend = null; emoteBar(false); });
+    const one = await g.ev(async () => { const w = ms => new Promise(r => setTimeout(r, ms)), vis = q => { const e = document.querySelector(q); return !!e && e.getClientRects().length > 0; }, o = [], look = () => (vis('#hud .hpb') ? 'card' : '') + (vis('#dpVit') ? 'bar' : '');
+      hudMini(false, true); await w(50); o.push(look()); hudMini(true, true); await w(50); o.push(look()); dpClean(true); await w(50); o.push(look()); dpClean(false); hudMini(false, true); await w(50); o.push(look()); return o.join(); });
+    t.ok(one === 'card,bar,bar,card', 'HP and SP show in one place: the open status card, or over the skill bar when it is folded or hidden ' + one);
     const ph = await g.ev(async () => { document.body.classList.add('touchui'); const vis = i => { const e = document.getElementById(i); return !!e && e.getClientRects().length > 0; }; const o = !vis('dpVit') && !vis('dpAuto') && !vis('dpMenu') && !vis('dpPts'); document.body.classList.remove('touchui'); return o; });
     t.ok(ph, 'phones show none of it');
     t.ok(g.page.errors.length === 0, 'no script errors' + g.page.errors.map(e => ': ' + e).join(''));
