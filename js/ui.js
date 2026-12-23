@@ -98,11 +98,12 @@ PANEL_ACTS.invgear=k=>{invGear=k;invTab='equip';try{localStorage.setItem('emberv
 let shopJobOpen=false; // (v2.3.475) the Job list under Weapon in the shop's side list: tap Weapon to open it, again to fold it
 PANEL_ACTS.shopgear=k=>{if(panelKind==='shop'){const was=shopCat==='equip'&&shopGear===k;shopCat='equip';shopJobOpen=k==='weapon'&&(was?!shopJobOpen:true);}shopGear=k;try{localStorage.setItem('embervale.shopGear',k);}catch(e){}sfx('click');refreshPanel();};
 /* (v2.3.461) the bag's open item card */
-const INVC={e:null};
+const INVC={e:null,t:-1e9};
 // rarity colours that read on parchment (the bright ones are made for the dark windows)
 const paperCol=id=>['#3a2410','#1f7a32','#1f5fb8','#7a3aaa','#b0580a'][rarityOf(id)]||'#3a2410';
 const tileName=e=>itemName(e).replace(/\s*\[\d+\]$/,'').replace(/^\+\d+\s+/,'');
-PANEL_ACTS.invopen=i=>{const e=P.inv[+i];if(!e)return;INVC.e=INVC.e===e?null:e;sfx('click');refreshPanel();};
+PANEL_ACTS.invopen=i=>{const e=P.inv[+i];if(!e)return;const t=performance.now(),quick=t-INVC.t<700;INVC.t=t;if(INVC.e===e&&quick)return; /* (v2.3.664) quick taps on the same item keep its card open; a calm tap, or the ✕, closes it */
+  INVC.e=INVC.e===e?null:e;sfx('click');refreshPanel();};
 PANEL_ACTS.invclose=()=>{INVC.e=null;refreshPanel();};
 PANEL_ACTS.invtab=k=>{invTab=k;INVC.e=null;try{localStorage.setItem('embervale.invTab',k);}catch(e){}refreshPanel();};
 const NPC_PANELS=['talk','shop','smith','storage','job','heal','warp'];

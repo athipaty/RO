@@ -140,6 +140,7 @@ Read this first if you are a new Claude session picking up this project. It cove
 | Sigil fusion effect (owner: "เพิ่ม effect ตอนรวม sigil"): js/fusefx.js plays over the Sigil Forge window (the old ring was hidden behind it): three sigils spiral in, flash, the new one is revealed; Radiant is longer and gold. Tap skips, tap again closes. Fusion itself runs first and is unchanged. window.FUSEFX_OFF turns it off. | 662 |
 | Refine and Awaken full-screen (owner: "effect สวยๆแบบนี้กับ refine และ awakening"): js/gearfx.js. Refine follows js/refineshow.js's clock, sounds and result (others still see the small show); Awaken hides the line until its reveal. Tap skips, tap again closes. window.GEARFX_OFF turns both off. | 663 |
 | Calmer level up (owner: "มันเยอะไป เอาแต่พอดีแต่ยังดูดี"): js/levelfx.js: one soft light, one ring, a few stars, one label; the older layers rest. Calling changes keep the big pillar. | 663 |
+| Bag card opened and closed on one tap (player video): js/twothumb.js could press a button twice when the phone lost track of a finger; now lost fingers are forgotten and one tap counts once even if the window redraws. Quick repeat taps on a bag item keep its card open (js/ui.js invopen). tests/bagtap.test.js. | 664 |
 
 **Tried and dropped (they stay 2D)**
 - **Knights:** the boxy `drawGiant3d` body looked like robots, so v2.3.605 gave them a new `knight` kind instead (see the table above).
