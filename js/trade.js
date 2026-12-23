@@ -206,9 +206,18 @@ const vsN=x=>clamp(Math.floor(fin((TR.bq||{})[vsKey(x)]))||1,1,vsMax(x));
 const vsBuyTxt=(x,n)=>`${vsT('Buy','ซื้อ')} · ${fmt(x.price*n)} ${vsT('gold','โกลด์')}`;
 function vsShow(x,skip){const n=vsN(x),c=panel.querySelector(`.vscard[data-k="${x.k}"]`);if(!c)return;const q=c.querySelector('input'),b=c.querySelector('.vsbuy');
   if(q&&q!==skip)q.value=n;b.textContent=vsBuyTxt(x,n);b.disabled=P.gold<x.price*n;c.classList.toggle('vspoor',b.disabled);}
+/* (v2.3.685, user request) the goods are tiles: picture, ×how many and the price. Tapping one shows its card (what it does,
+   how many, Buy) under the tiles, tapping it again puts the card away; a shop with one thing shows its card right away. */
+const vsPrice=p=>p>=1e6?`${Math.ceil(p/1e4)/100}M`:fmt(p); // rounded up, the card has the exact price
+const vsPicked=v=>v.items.length===1?v.items[0]:v.items.find(x=>TR.vs===vsKey(x));
+function vsTile(x,on,act='vsPick',out=false){const n=x.e.n!==undefined?x.e.n:1,name=entryLabel(x.e);
+  return `<button class="vstile${on?' on':''}${out?' vsout':''}" data-act="${act}" data-arg="${x.k}" aria-pressed="${on}" title="${esc(name)}" aria-label="${esc(name)}, ${vsT(`${fmt(x.price)} gold each`,`ชิ้นละ ${fmt(x.price)} โกลด์`)}"><img src="${itemIconURL(x.e.id)}" alt="">${x.e.r?`<i class="vsr">+${x.e.r}</i>`:''}<b>${out?vsT('Sold','หมด'):'×'+fmt(n)}</b><span class="gold">${vsPrice(x.price)}</span></button>`;}
+PANEL_ACTS.vsPick=k=>{const x=TR.view&&TR.view.items.find(i=>i.k===+k);if(!x)return;TR.vs=TR.vs===vsKey(x)?null:vsKey(x);sfx('click');refreshPanel();
+  if(TR.vs)requestAnimationFrame(()=>{const c=panel.querySelector('.vscard');if(c)c.scrollIntoView({block:'nearest'});});};
 PANELS.vendview=()=>{const v=TR.view;if(!v)return `<p class="muted">${vsT('This shop is closed.','ร้านนี้ปิดแล้ว')}</p>`;
   let h=`<h2 data-noi18n>${esc(v.title)}</h2><div class="sub vssub" data-noi18n><span>${vsT(`Sold by ${esc(v.seller)}`,`ร้านของ ${esc(v.seller)}`)}</span><b class="gold">${vsT(`You have ${fmt(P.gold)} gold`,`คุณมี ${fmt(P.gold)} โกลด์`)}</b></div>`;
-  h+=v.items.length?'<div class="vsgrid">'+v.items.map(x=>{const n=vsN(x),m=vsMax(x),poor=P.gold<x.price*n;
+  const pick=vsPicked(v);if(v.items.length>1)h+=`<div class="vstiles" data-noi18n>${v.items.map(x=>vsTile(x,x===pick)).join('')}</div>`+(pick?'':`<p class="muted vshint" data-noi18n>${vsT('Tap an item to see it and buy.','แตะของเพื่อดูรายละเอียดและซื้อ')}</p>`);
+  h+=v.items.length?'<div class="vsgrid">'+(pick?[pick]:[]).map(x=>{const n=vsN(x),m=vsMax(x),poor=P.gold<x.price*n;
     return `<div class="vscard${poor?' vspoor':''}" data-k="${x.k}"><div class="vstop">${icon(ITEMS[x.e.id])}<div class="grow"><div class="nm" style="color:${rarityCol(x.e.id)}">${esc(entryLabel(x.e))}</div>`+
       `<div class="gold vseach">${vsT(`${fmt(x.price)} gold each`,`ชิ้นละ ${fmt(x.price)} โกลด์`)}</div></div></div><div class="ds">${itemDesc(x.e)}</div><div class="vsbot">`+
       (m>1?`<div class="vsqty"><button class="btn small" data-act="vendN" data-arg="${x.k}:-" aria-label="${vsT('One less','ลดหนึ่ง')}">−</button>`+
@@ -226,6 +235,13 @@ document.addEventListener('focusout',ev=>{const q=ev.target;if(!q.classList||!q.
 #panel .vssub{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 12px}#panel .vssub b{font-size:14px}
 #panel .vsgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:10px;margin-top:10px;align-items:start}
 @media (orientation:landscape){body.touchui #panel .vssub{padding-right:56px}body.touchui #panel .vsgrid,body.touchui #panel .vssub{max-width:none}}
+#panel .vstiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(72px,1fr));gap:8px;margin-top:10px}#panel .vshint{margin:10px 0 2px;text-align:center;font-size:13.5px}
+#panel .vstile{position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0;padding:8px 2px 7px;margin:0;border-radius:12px;border:1px solid rgba(240,181,74,.3);background:rgba(255,255,255,.05);color:inherit;font:inherit;cursor:pointer}
+#panel .vstile img{width:48px;height:48px}#panel .vstile b{position:absolute;right:5px;top:38px;font-size:14px;color:#fff;text-shadow:0 0 3px #000,0 1px 2px #000,0 0 5px #000}
+#panel .vstile span{font-size:13px;font-weight:700;white-space:nowrap}#panel .vstile .vsr{position:absolute;left:6px;top:4px;font:800 13px var(--ui,system-ui);color:#ffe27a;text-shadow:0 0 3px #000,0 1px 2px #000}
+#panel .vstile.vsout{opacity:.55}#panel .vstile.vsaddt{justify-content:center;border-style:dashed;color:#ffe0a0;min-height:84px}#panel .vsaddt i{font:400 30px/1 var(--ui,system-ui)}#panel .vstile:disabled{opacity:.45}
+@media (orientation:portrait){body.touchui #panel .vssub b{margin-top:6px}}
+#panel .vstile.on{border-color:#f0b54a;background:rgba(240,181,74,.18);box-shadow:0 0 10px rgba(240,181,74,.3)}
 #panel .vscard{display:flex;flex-direction:column;gap:8px;padding:12px;border-radius:14px;background:rgba(255,255,255,.05);border:1px solid rgba(240,181,74,.3);min-width:0}
 #panel .vstop{display:flex;align-items:center;gap:12px}#panel .vstop .grow{min-width:0}#panel .vstop .ico{width:52px;height:52px;flex:none}#panel .vstop .ico img{width:44px;height:44px}
 #panel .vscard .nm{font-size:16px;font-weight:700;line-height:1.25;overflow-wrap:anywhere}#panel .vseach{font-size:14px;font-weight:600;margin-top:2px}
@@ -247,7 +263,7 @@ const myShopAt=sc=>{const p=proj(P.x,P.y);return Math.abs(p.x-sc.x)<70&&sc.y>p.y
    many. The server checks the saved hero has it, then it joins the shop; nothing leaves the bag before that. */
 const VS_MAX=12;
 function vsAdd(v){const live=v.items.filter(l=>l.left>0).length,full=live>=VS_MAX,a=TR.add;
-  if(!a)return `<button class="btn small vsaddb" data-act="shopAdd" data-arg="go" data-noi18n ${full||TR.again?'disabled':''}>＋ ${full?vsT(`The shop is full (${VS_MAX})`,`ร้านเต็มแล้ว (${VS_MAX} อย่าง)`):vsT('Sell something else','เพิ่มของขาย')}</button>`;
+  if(!a)return `<button class="vstile vsaddt" data-act="shopAdd" data-arg="go" ${full||TR.again?'disabled':''} aria-label="${vsT('Sell something else','เพิ่มของขาย')}"><i>＋</i><span>${full?vsT('Full','เต็มแล้ว'):vsT('Add','เพิ่มของ')}</span></button>`;
   if(a.e&&P.inv.indexOf(a.e)<0&&!a.wait)a.e=null;const dis=a.wait?'disabled':'';let h='<div class="vscard vsaddc" data-noi18n>';
   if(!a.e){h+=`<div class="vsline"><b>${vsT('Pick something from your bag','เลือกของจากกระเป๋า')}</b></div>`+(P.inv.length?`<div class="vbag vsbag">${P.inv.map((e,i)=>{const it=ITEMS[e.id];if(!it)return '';const n=e.n!==undefined?e.n:1;
       return `<button class="vtile" data-act="shopAdd" data-arg="${i}" aria-label="${esc(itemName(e))}${n>1?' ×'+n:''}"><img src="${itemIconURL(e.id)}" alt="">${n>1?`<span class="vn">${n}</span>`:''}<span class="vnm">${esc(it.name)}</span></button>`;}).join('')}</div>`:`<p class="muted">${vsT('Your bag is empty.','กระเป๋าว่าง')}</p>`)+
@@ -260,7 +276,7 @@ PANEL_ACTS.shopAdd=k=>{if(!TR.vend||TR.again||TR.add&&TR.add.wait)return;const a
   if(k==='ok'){if(!a||!a.e||P.inv.indexOf(a.e)<0)return;const p=Math.floor(+a.p)||0,st=a.e.n!==undefined;if(p<1){addLog(vsT('Set a price of at least 1 gold.','ตั้งราคาอย่างน้อย 1 โกลด์'),'l-bad');return;}
     const id=a.wait=performance.now();a.sent=st?{id:a.e.id,n:clamp(Math.floor(+a.n)||1,1,a.e.n)}:a.e;refreshPanel();trAfterSave(()=>{if(TR.add===a&&a.wait===id&&TR.vend)soc('vendAdd',{e:wireEntry(a.sent),price:p});});
     setTimeout(()=>{if(TR.add===a&&a.wait===id){a.wait=0;a.sent=null;addLog(vsT('The shop could not be changed. Try again in a moment.','ยังแก้ร้านไม่ได้ ลองใหม่อีกครั้ง'),'l-bad');if(panelKind==='myshop')refreshPanel();}},9000);return;}
-  if(k==='no')TR.add=null;else if(k==='go'||k==='back'){TR.ed=null;TR.add={e:null};}else{const e=P.inv[+k];if(!e||!a)return;TR.add={e,p:vendBase(e.id),n:e.n!==undefined?e.n:1,wait:0,sent:null};}
+  if(k==='no')TR.add=null;else if(k==='go'||k==='back'){TR.ed=null;TR.ms=null;TR.add={e:null};}else{const e=P.inv[+k];if(!e||!a)return;TR.add={e,p:vendBase(e.id),n:e.n!==undefined?e.n:1,wait:0,sent:null};}
   sfx('click');refreshPanel();if(TR.add)see();};
 PANEL_ACTS.shopAddN=x=>{const a=TR.add;if(!a||!a.e||a.wait)return;const [f,w]=String(x).split(':'),up=w==='+'?1:-1,max=a.e.n!==undefined?a.e.n:1;
   if(f==='p')a.p=clamp((Math.floor(+a.p)||0)+up*vendStep(Math.floor(+a.p)||1),1,1e9);else a.n=w==='all'?max:clamp((Math.floor(+a.n)||0)+up,1,max);
@@ -268,15 +284,16 @@ PANEL_ACTS.shopAddN=x=>{const a=TR.add;if(!a||!a.e||a.wait)return;const [f,w]=St
 document.addEventListener('input',ev=>{const q=ev.target;if(TR.add&&q.classList&&q.classList.contains('vsad'))TR.add[q.dataset.f]=q.value;});
 const VS_PEN='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1-4.5L16 4.5a2.1 2.1 0 0 1 3 0l.5.5a2.1 2.1 0 0 1 0 3L8.500 19z"/><path d="M14 6.500l3.500 3.500"/></svg>';
 PANELS.myshop=()=>{const v=TR.vend;if(!v)return `<p class="muted">${vsT('Your shop is closed.','ร้านของคุณปิดอยู่')}</p>`;
-  const ed=TR.ed;
+  const ed=TR.ed,pick=v.items.find(l=>ed?l.k===ed.k:l.k===TR.ms&&!l.left);
   const got=v.items.reduce((a,l)=>a+(l.got||0),0);
   const head=TR.ren?`<h2 data-noi18n>${vsT('Name of the shop','ชื่อร้าน')}</h2><div class="vsren"><input id="vsTitle" type="text" maxlength="30" value="${esc(TR.renTxt!=null?TR.renTxt:v.title)}" aria-label="${vsT('Name of the shop','ชื่อร้าน')}"><button class="btn primary" data-act="shopRename" data-arg="ok">${vsT('Save','บันทึก')}</button><button class="btn small ghost" data-act="shopRename" data-arg="no">${vsT('Cancel','ยกเลิก')}</button></div>`
-    :`<h2 data-noi18n>${esc(v.title)} <button class="btn small vspen" data-act="shopRename" data-arg="go" aria-label="${vsT('Rename the shop','แก้ชื่อร้าน')}">${VS_PEN}</button></h2>`;
+    :`<h2 data-noi18n><span class="vsname" data-act="shopRename" data-arg="go">${esc(v.title)}</span> <button class="btn small vspen" data-act="shopRename" data-arg="go" aria-label="${vsT('Rename the shop','แก้ชื่อร้าน')}">${VS_PEN}</button></h2>`;
   return head+`<div class="sub vssub" data-noi18n><span>${TR.again?vsT('Connecting again: your shop reopens in a moment.','กำลังต่อใหม่ เดี๋ยวร้านจะเปิดต่อให้เอง'):vsT('Your shop is open. Standing up closes it.','ร้านของคุณเปิดอยู่ ถ้าลุกหรือเดิน ร้านจะปิด')}</span><b class="gold">${vsT(`Earned ${fmt(got)} gold`,`ขายได้แล้ว ${fmt(got)} โกลด์`)}</b></div>`+
-    '<div class="vsgrid">'+v.items.map(l=>{const all=l.e.n!==undefined?l.e.n:1,sold=all-l.left;
-      return `<div class="vscard${l.left?'':' vsout'}" data-noi18n><div class="vstop">${icon(ITEMS[l.e.id])}<div class="grow"><div class="nm" style="color:${rarityCol(l.e.id)}">${esc(itemName(l.e))}</div><div class="gold vseach">${vsT(`${fmt(l.price)} gold each`,`ชิ้นละ ${fmt(l.price)} โกลด์`)}</div></div>${l.left?`<button class="btn small vsedit${ed&&ed.k===l.k?' on':''}" data-act="vendEd" data-arg="${ed&&ed.k===l.k?'':l.k}" ${TR.again?'disabled':''} aria-label="${vsT('Change price or amount','แก้ราคาหรือจำนวน')}" title="${vsT('Change price or amount','แก้ราคาหรือจำนวน')}">${VS_PEN}</button>`:''}</div>`+
+    `<div class="vstiles" data-noi18n>${v.items.map(l=>vsTile({k:l.k,price:l.price,e:l.e.n!==undefined?{...l.e,n:l.left}:l.e},l===pick,'vsMine',!l.left)).join('')}${TR.add?'':vsAdd(v)}</div>`+(pick||TR.add?'':`<p class="muted vshint" data-noi18n>${vsT('Tap an item to change its price or amount.','แตะของเพื่อแก้ราคาหรือจำนวน')}</p>`)+
+    '<div class="vsgrid">'+(pick?[pick]:[]).map(l=>{const all=l.e.n!==undefined?l.e.n:1,sold=all-l.left;
+      return `<div class="vscard${l.left?'':' vsout'}" data-noi18n><div class="vstop">${icon(ITEMS[l.e.id])}<div class="grow"><div class="nm" style="color:${rarityCol(l.e.id)}">${esc(itemName(l.e))}</div><div class="gold vseach">${vsT(`${fmt(l.price)} gold each`,`ชิ้นละ ${fmt(l.price)} โกลด์`)}</div></div></div>`+
         `<div class="vsbar"><i style="width:${Math.round(sold/Math.max(1,all)*100)}%"></i></div><div class="vsline"><span>${l.left?vsT(`Sold ${fmt(sold)} of ${fmt(all)}`,`ขายแล้ว ${fmt(sold)} จาก ${fmt(all)}`):vsT('Sold out','ขายหมดแล้ว')}</span><b class="gold">${l.got?'+'+fmt(l.got):''}</b></div>`+(ed&&ed.k===l.k&&l.left?vsEdit(l,ed):'')+`</div>`;}).join('')+'</div>'+
-    vsAdd(v)+`<div class="tbtns"><button class="btn ghost" data-act="myShopClose">${vsT('Close the shop','ปิดร้าน')}</button></div>`;};
+    (TR.add?vsAdd(v):'')+`<div class="tbtns"><button class="btn ghost" data-act="myShopClose">${vsT('Close the shop','ปิดร้าน')}</button></div>`;};
 /* change the price or the amount of something while the shop is open (v2.3.682, user request): the server makes the change
    and shows a buyer who was looking the new price before they can buy */
 const vsRoom=l=>l.e.n===undefined?1:l.left+P.inv.reduce((a,e)=>a+(e.id===l.e.id&&e.n!==undefined?e.n:0),0);
@@ -285,6 +302,9 @@ function vsEdit(l,ed){const max=vsRoom(l),step=(f,v,mx,name)=>`<div class="vsqty
   return `<div class="vsform"><label>${pn}</label>${step('p',ed.p,1e9,pn)}${l.e.n!==undefined?`<label>${qn}</label>${step('n',ed.n,max,qn)}`:''}`+
     `<div class="vsbot"><button class="btn small ghost" data-act="vendEdOff" ${dis}>${vsT('Take off sale','เอาออกจากร้าน')}</button><button class="btn small ghost" data-act="vendEd" data-arg="">${vsT('Cancel','ยกเลิก')}</button><button class="btn primary vsbuy" data-act="vendEdSave" ${dis}>${ed.wait?vsT('Saving…','กำลังบันทึก…'):vsT('Save','บันทึก')}</button></div></div>`;}
 const vsEdItem=()=>TR.vend&&TR.ed?TR.vend.items.find(l=>l.k===TR.ed.k&&l.left>0):null;
+// tapping one of your goods opens its card with the price and amount ready to change; tapping again puts it away
+PANEL_ACTS.vsMine=k=>{const l=TR.vend&&TR.vend.items.find(x=>x.k===+k);if(!l||TR.again||TR.ed&&TR.ed.wait||TR.add&&TR.add.wait)return;const was=TR.ed?TR.ed.k===l.k:TR.ms===l.k&&!l.left;TR.add=null;
+  TR.ms=was||l.left?null:l.k;PANEL_ACTS.vendEd(was?'':k);if(!was)requestAnimationFrame(()=>{const c=panel.querySelector('.vscard');if(c)c.scrollIntoView({block:'nearest'});});};
 PANEL_ACTS.vendEd=k=>{const l=k!==''&&TR.vend&&TR.vend.items.find(x=>x.k===+k&&x.left>0);TR.ed=l?{k:l.k,p:l.price,n:l.left,wait:0}:null;sfx('click');refreshPanel();};
 PANEL_ACTS.vendEdN=a=>{const l=vsEdItem(),ed=TR.ed;if(!l||ed.wait)return;const [f,w]=String(a).split(':'),up=w==='+'?1:-1;
   if(f==='p')ed.p=clamp((Math.floor(+ed.p)||0)+up*vendStep(Math.floor(+ed.p)||1),1,1e9);else ed.n=w==='all'?vsRoom(l):clamp((Math.floor(+ed.n)||0)+up,1,vsRoom(l));
@@ -294,11 +314,15 @@ function vsSend(n){const l=vsEdItem(),ed=TR.ed;if(!l||ed.wait||TR.again)return;c
   const id=ed.wait=performance.now();refreshPanel();trAfterSave(()=>{if(TR.ed===ed&&ed.wait===id&&TR.vend)soc('vendEdit',{k:ed.k,price:Math.max(1,p),n});});
   setTimeout(()=>{if(TR.ed===ed&&ed.wait===id){ed.wait=0;addLog(vsT('The shop could not be changed. Try again in a moment.','ยังแก้ร้านไม่ได้ ลองใหม่อีกครั้ง'),'l-bad');if(panelKind==='myshop')refreshPanel();}},9000);}
 PANEL_ACTS.vendEdSave=()=>{const l=vsEdItem();if(l)vsSend(l.e.n===undefined?1:clamp(Math.floor(+TR.ed.n)||1,1,vsRoom(l)));};
-PANEL_ACTS.shopRename=a=>{if(!TR.vend)return;if(a==='go'){TR.ren=1;TR.renTxt=null;refreshPanel();const q=document.getElementById('vsTitle');if(q&&!document.body.classList.contains('touchui')){q.focus();q.select();}return;}
+PANEL_ACTS.shopRename=a=>{if(!TR.vend)return;if(a==='go'){TR.ren=1;TR.renTxt=null;refreshPanel();const q=document.getElementById('vsTitle');if(q){q.focus();q.select();}return;}
   if(a==='ok'){const q=document.getElementById('vsTitle'),n=clean(q?q.value:'',30).trim();if(!n)return;if(n!==TR.vend.title){TR.vend.title=n;soc('vendTitle',{title:n});NET.lastSent='';addLog(vsT(`Your shop is now called ${n}.`,`เปลี่ยนชื่อร้านเป็น ${n} แล้ว`),'l-good');}}
   TR.ren=0;TR.renTxt=null;sfx('click');refreshPanel();};
 document.addEventListener('input',ev=>{if(ev.target.id==='vsTitle')TR.renTxt=ev.target.value;});
 document.addEventListener('keydown',ev=>{if(ev.target.id==='vsTitle'&&ev.key==='Enter'){ev.preventDefault();PANEL_ACTS.shopRename('ok');}});
+// a redraw while typing (something sold, the list came again) keeps the cursor in its box, so a phone's keyboard stays up
+addEventListener('load',()=>{const _rpVS=refreshPanel;refreshPanel=function(){const a=document.activeElement,q=a&&a.closest&&a.closest('#panel')&&(a.id==='vsTitle'||a.classList.contains('vsn'))?a:null;
+  const sel=q&&(q.id?'#'+q.id:`.${q.classList.contains('vsad')?'vsad':'vsed'}[data-f="${q.dataset.f}"]`),at=q&&q.type==='text'?[q.selectionStart,q.selectionEnd]:null,res=_rpVS.apply(this,arguments);
+  if(q&&!q.isConnected){const n=panel.querySelector(sel);if(n){n.focus({preventScroll:true});if(at)try{n.setSelectionRange(...at);}catch(e){}}}return res;};});
 PANEL_ACTS.vendEdOff=()=>vsSend(0);
 PANEL_ACTS.myShopClose=()=>{if(!TR.vend)return;P.sitting=false;closeShop();if(panelKind==='myshop')closePanel();};
 function myShopPill(){let el=document.getElementById('myShopPill');const on=!!(P&&running&&TR.vend);if(!on){if(el)el.hidden=true;return;}
@@ -312,9 +336,9 @@ setInterval(()=>{try{myShopPill();}catch(e){}},500);
 @media (orientation:landscape){body.touchui #myShopPill{bottom:max(14px,env(safe-area-inset-bottom))}}
 #myShopPill[hidden],body.npcopen #myShopPill{display:none}
 #panel .vsbar{height:8px;border-radius:5px;background:rgba(0,0,0,.4);overflow:hidden}#panel .vsbar i{display:block;height:100%;background:linear-gradient(90deg,#c8962a,#ffcf5a)}
-#panel .vspen{margin:0 0 0 6px;vertical-align:middle}#panel .vsren{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0}#panel .vsren input{flex:1 1 180px;min-width:0;min-height:44px;box-sizing:border-box;font:600 16px var(--ui,system-ui);padding:0 12px;color:#fff3d6;background:#241509;border:1px solid rgba(240,181,74,.45);border-radius:10px}#panel .vsren .btn{min-height:44px;margin:0}
-#panel .vsaddb{display:block;width:100%;min-height:46px;margin:10px 0 0;font-size:15px}#panel .vsaddc{margin-top:10px}#panel .vsbag{max-height:min(44vh,330px);overflow-y:auto;overscroll-behavior:contain}
-#panel .vsform{display:flex;flex-direction:column;gap:6px;padding-top:8px;border-top:1px solid rgba(240,181,74,.25)}#panel .vsform label{font-size:13px;color:#d9c7a0}#panel .vsform .vsqty{flex:none}#panel .vsform .vsbot .btn{min-height:44px;margin:0}#panel .vsedit,#panel .vspen{display:inline-grid;place-items:center;width:44px;height:44px;min-width:44px;min-height:44px;padding:0}#panel .vsedit{align-self:flex-start;flex:none;margin:-4px -4px 0 auto}#panel .vsedit svg,#panel .vspen svg{pointer-events:none}#panel .vsedit.on{outline:2px solid #f0b54a}
+#panel .vsname{cursor:pointer}#panel .vspen{margin:0 0 0 6px;vertical-align:middle}#panel .vsren{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0}#panel .vsren input{flex:1 1 180px;min-width:0;min-height:44px;box-sizing:border-box;font:600 16px var(--ui,system-ui);padding:0 12px;color:#fff3d6;background:#241509;border:1px solid rgba(240,181,74,.45);border-radius:10px}#panel .vsren .btn{min-height:44px;margin:0}
+#panel .vsaddc{margin-top:10px}#panel .vsbag{max-height:min(44vh,330px);overflow-y:auto;overscroll-behavior:contain}
+#panel .vsform{display:flex;flex-direction:column;gap:6px;padding-top:8px;border-top:1px solid rgba(240,181,74,.25)}#panel .vsform label{font-size:13px;color:#d9c7a0}#panel .vsform .vsqty{flex:none}#panel .vsform .vsbot .btn{min-height:44px;margin:0}#panel .vspen{display:inline-grid;place-items:center;width:44px;height:44px;min-width:44px;min-height:44px;padding:0}#panel .vspen svg{pointer-events:none}
 #panel .vsline{display:flex;justify-content:space-between;font-size:14px;color:#e2d3b4}#panel .vsout{opacity:.6}`;document.head.appendChild(st);}
 
 /* ---- the sign over a seller's head ---- */
