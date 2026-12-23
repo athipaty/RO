@@ -28,7 +28,7 @@ function hpSet(p){HP.page=((p%3)+3)%3;try{localStorage.setItem('embervale.hotPag
   const btn=$('#hotPage');if(btn){btn.classList.remove('flip');void btn.offsetWidth;btn.classList.add('flip');}
   if(P)floatT(P.x,P.y-56,`Shortcuts · page ${HP.page+1}`,'#ffe7a0',13);}
 const pageBtn=document.createElement('button');pageBtn.type='button';pageBtn.id='hotPage';pageBtn.hidden=true;
-pageBtn.innerHTML='<b></b><span class="dots"><i></i><i></i><i></i></span>';
+pageBtn.innerHTML='<b></b><span class="dots"><i></i><i></i><i></i></span><i class="pr" aria-hidden="true">›</i>';
 pageBtn.addEventListener('click',ev=>{ev.stopPropagation();if(!P||!running)return;hpSet(HP.page+1);});
 ['pointerdown','pointerup'].forEach(e=>pageBtn.addEventListener(e,ev=>ev.stopPropagation()));
 document.body.appendChild(pageBtn);

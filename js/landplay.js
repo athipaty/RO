@@ -1,8 +1,8 @@
 "use strict";
 /* ================= phones held sideways: easy to play (v2.3.690, owner request) =================
    Everything a thumb needs in a fight sits in one tidy place, like the computer screen (js/deskplay.js):
-   1. Skills on two even arcs around Attack; potions and other items in a straight row beside them. A slot goes where its
-      content belongs, in the order of the bar; the page button and ✎ sit outside the arcs.
+   1. All eight slots together round Attack, in the order of the bar; a strip right above Attack changes the page: drag it
+      left or right (v2.3.693).
    2. HP and SP at the bottom middle, once: not in the status card and not along the top edge as well.
    3. Menu and Bag with their names, and names under Sit, Auto and Ride. The four unnamed round buttons on the left go
       (all four are in Menu).
@@ -18,21 +18,24 @@ function ldpMake(){if(ldpE('ldpVit'))return;const mk=(t,id,h)=>{const e=document
   const bag=mk('button','ldpBag','🎒');bag.type='button';bag.setAttribute('aria-label',ldpT('Bag','กระเป๋า'));bag.addEventListener('click',ev=>{ev.stopPropagation();if(!P||!running)return;sfx('click');togglePanel('items');});
   mk('div','ldpNames').setAttribute('aria-hidden','true');}
 const ldpPut=(e,x,y,s)=>{e.style.setProperty('--lx',Math.round(x-s/2)+'px');e.style.setProperty('--ly',Math.round(y-s/2)+'px');e.style.setProperty('--ls',s+'px');};
-// where each slot goes: skills (and empty slots) on the arcs, the first three nearest; up to four items in the row
-function ldpSpots(){const a=ldpE('atkBtn').getBoundingClientRect(),cx=a.left+a.width/2,cy=a.top+a.height/2,W=innerWidth,tight=W<760||innerHeight<370,s=tight?46:52,r1=a.width/2+s/2+(tight?6:9),r2=r1+s+(tight?4:6);
-  const at=(r,d)=>[cx-r*Math.cos(d*Math.PI/180),cy-r*Math.sin(d*Math.PI/180)];
-  // (v2.3.692, owner request) Attack sits further in, under the thumb, so skills go round it on the right side too; the page
-  // button and the pencil close the outer curve. The item row keeps to the bottom edge of the screen
-  return {s,cx,cy,r2,arc:[at(r1,0),at(r1,45),at(r1,90),at(r1,135),at(r2,45),at(r2,22.5),at(r2,67.5),at(r2,90)],page:at(r2,114),edit:at(r2-11,133),row:cx-r1-s/2-8,bottom:innerHeight-Math.max(10,innerHeight-a.bottom-38)};}
-function ldpPlace(){const g=ldpSpots(),hb=ldpE('hotbar'),sl=[...hb.querySelectorAll('.slot[data-i]')],q=hotSlots(),items=[],arc=[];
-  sl.forEach((e,i)=>{const it=q[i]&&q[i].item;(it&&items.length<4?items:arc).push(e);});
-  const is=g.s-4,gap=5,yy=g.bottom-is/2;items.forEach((e,i)=>{ldpPut(e,g.row-is/2-i*(is+gap),yy,is);e.classList.add('ldpitem');});
-  arc.sort((a,b)=>(a.classList.contains('empty')?1:0)-(b.classList.contains('empty')?1:0)).forEach((e,i)=>{ldpPut(e,g.arc[i][0],g.arc[i][1],g.s);e.classList.remove('ldpitem');});
-  const pg=ldpE('hotPage'),ed=ldpE('hbEdit');if(pg)ldpPut(pg,g.page[0],g.page[1],38);if(ed)ldpPut(ed,g.edit[0],g.edit[1],32);
+// where each slot goes (v2.3.693, owner request): all eight stay together round Attack in the order of the bar, six on one even
+// ring and two outside it on the left; the page strip lies right above Attack
+function ldpSpots(){const a=ldpE('atkBtn').getBoundingClientRect(),cx=a.left+a.width/2,cy=a.top+a.height/2,s=innerWidth<760||innerHeight<370?46:50,r1=a.width/2+s/2+7,st=40,c=st*Math.PI/360,r2=r1*Math.cos(c)+Math.sqrt(Math.max(0,(s+4)*(s+4)-Math.pow(r1*Math.sin(c),2)));
+  const at=(r,d)=>[cx-r*Math.cos(d*Math.PI/180),cy-r*Math.sin(d*Math.PI/180)],py=cy-r1-s/2-6-17;
+  return {s,cx,cy,arc:[at(r1,0),at(r1,40),at(r1,80),at(r1,120),at(r1,-40),at(r1,160),at(r2,20),at(r2,60)],page:[cx+19,py],edit:[cx+19+52+5+15,py],row:cx-r1*Math.cos(st*Math.PI/180)-s/2-8,bottom:innerHeight-Math.max(10,innerHeight-a.bottom-50)};}
+function ldpPlace(){const g=ldpSpots();ldpE('hotbar').querySelectorAll('.slot[data-i]').forEach((e,i)=>{const p=g.arc[i];if(p)ldpPut(e,p[0],p[1],g.s);});
+  const pg=ldpE('hotPage'),ed=ldpE('hbEdit');if(pg){pg.style.setProperty('--lx',Math.round(g.page[0]-52)+'px');pg.style.setProperty('--ly',Math.round(g.page[1]-17)+'px');}if(ed)ldpPut(ed,g.edit[0],g.edit[1],30);
   const em=ldpE('emoR'),lg=ldpE('logTabs');if(em&&lg&&!document.body.classList.contains('ldpchat')){const q=lg.getBoundingClientRect();if(q.width){const s=document.body.style;s.setProperty('--ldpEx',Math.round(q.right+8)+'px');s.setProperty('--ldpEy',Math.round(q.top+q.height/2-17)+'px');}}
-  // HP and SP: the middle of the screen, moved left when the items reach it
-  const v=ldpE('ldpVit'),n=items.length,left=n?g.row-n*(is+gap):g.row,w=Math.min(230,Math.max(150,innerWidth*.25)),room=left-8-w/2,mid=innerWidth/2,up=room<mid-40;
-  v.style.width=w+'px';v.style.left=(up?Math.min(mid,g.row-w/2):Math.min(mid,room))-w/2+'px';v.style.bottom=innerHeight-g.bottom+(up?is+8:0)+'px';}
+  // HP and SP: the middle of the screen, moved left when the skills reach it
+  const v=ldpE('ldpVit'),w=Math.min(230,Math.max(150,innerWidth*.25));v.style.width=w+'px';v.style.left=Math.min(innerWidth/2,g.row-w/2)-w/2+'px';v.style.bottom=innerHeight-g.bottom+'px';}
+// the page strip: drag it left for the next page, right for the one before; a tap still goes on by one
+{const b=ldpE('hotPage');let d=null,ate=0;const end=ev=>{if(!d||ev.pointerId!==d.id)return;const dx=ev.clientX-d.x;d=null;b.style.removeProperty('--dx');b.classList.remove('drag');
+    if(ev.type==='pointerup'&&Math.abs(dx)>=18){ate=performance.now()+400;ldpPage(dx<0?1:-1);}};
+  b.addEventListener('pointerdown',ev=>{if(!LDP.on)return;d={id:ev.pointerId,x:ev.clientX};b.classList.add('drag');try{b.setPointerCapture(ev.pointerId);}catch(e){}});
+  b.addEventListener('pointermove',ev=>{if(d&&ev.pointerId===d.id)b.style.setProperty('--dx',Math.max(-26,Math.min(26,ev.clientX-d.x))+'px');});
+  b.addEventListener('pointerup',end);b.addEventListener('pointercancel',end);
+  b.addEventListener('click',ev=>{if(performance.now()<ate){ate=0;ev.stopImmediatePropagation();ev.preventDefault();}},true);}
+function ldpPage(n){hpSet(HP.page+n);const h=ldpE('hotbar');h.style.setProperty('--sl',n*22+'px');h.classList.remove('ldpslide');void h.offsetWidth;h.classList.add('ldpslide');}
 function ldpNames(){const box=ldpE('ldpNames'),b=ldpE('menuBtn'),bag=ldpE('ldpBag'),r=b&&b.getBoundingClientRect();if(r&&r.width){bag.style.left=r.left-8-42+'px';bag.style.top=r.top+'px';}
   const L=[['menuBtn',ldpT('Menu','เมนู')],['ldpBag',ldpT('Bag','กระเป๋า')],['sitBtn',P.sitting?ldpT('Stand','ลุก'):ldpT('Sit','นั่ง')],['autoBtn',ldpT('Auto','ออโต้')],['rideBtn',ldpT('Ride','ขี่')]];
   const h=L.map(([id,n])=>{const e=ldpE(id);if(!e||e.hidden||!e.getClientRects().length)return '';const c=e.getBoundingClientRect();return c.width&&c.top<innerHeight*.3?`<span style="left:${Math.round(c.left+c.width/2)}px;top:${Math.round(c.bottom+2)}px">${n}</span>`:'';}).join('');if(box._h!==h){box._h=h;box.innerHTML=h;}}
@@ -44,17 +47,23 @@ function ldpTick(){const on=ldpUp(),B=document.body;if(on!==LDP.on){LDP.on=on;LD
   ldpPlace();ldpNames();ldpVit();
   {const y=innerHeight-Math.round(ldpE('ldpVit').getBoundingClientRect().top)+8+'px';if(LDP.y!==y){LDP.y=y;B.style.setProperty('--ldpY',y);}}
   // the open chat is as wide as the room left of the bars and the item row
-  if(B.classList.contains('ldpchat')){const lg=ldpE('log'),R=[ldpE('ldpVit'),...document.querySelectorAll('#hotbar .ldpitem')].map(e=>e.getBoundingClientRect().left),w=Math.round(Math.max(150,Math.min(300,Math.min(...R)-8-lg.getBoundingClientRect().left)-22))+'px';
+  if(B.classList.contains('ldpchat')){const lg=ldpE('log'),w=Math.round(Math.max(150,Math.min(300,ldpE('ldpVit').getBoundingClientRect().left-8-lg.getBoundingClientRect().left)-22))+'px';
     if(lg.style.getPropertyValue('--lw')!==w){lg.style.setProperty('--lw',w);}if(talk&&LDP.end!==LDP.talk){LDP.end=LDP.talk;lg.scrollTop=lg.scrollHeight;}}}
 ldpMake();setInterval(()=>{try{ldpTick();}catch(e){}},250);addEventListener('resize',()=>setTimeout(()=>{try{ldpTick();}catch(e){}},80));
 {const _rbLP=rebuildHotbar;rebuildHotbar=function(){const r=_rbLP.apply(this,arguments);try{if(LDP.on)ldpPlace();}catch(e){}return r;};}
 new MutationObserver(m=>{for(const r of m)for(const n of r.addedNodes)if(n.nodeType===1&&/\bl-(chat|party|whisper|guild|room)\b/.test(n.className)&&!/\bme\b/.test(n.className)){LDP.talk=performance.now();return;}}).observe(ldpE('log'),{childList:true});
 {const st=document.createElement('style');st.id='landPlayCss';const L='html body.touchui.ldp';st.textContent=`
 #ldpVit,#ldpBag,#ldpNames{display:none}
-${L} #atkBtn{position:fixed!important;margin:0!important;left:auto!important;top:auto!important;right:max(68px,calc(env(safe-area-inset-right) + 30px))!important;bottom:max(50px,calc(env(safe-area-inset-bottom) + 34px))!important}
+${L} #atkBtn{position:fixed!important;margin:0!important;left:auto!important;top:auto!important;width:98px!important;height:98px!important;right:max(64px,calc(env(safe-area-inset-right) + 26px))!important;bottom:max(62px,calc(env(safe-area-inset-bottom) + 46px))!important}${L} #atkBtn .aic{width:44px;height:44px}
+@media (max-width:759px),(max-height:369px){${L} #atkBtn{width:92px!important;height:92px!important}}
 ${L} #hotbar{position:fixed!important;inset:0 auto auto 0!important;width:0!important;height:0!important;transform:none!important}
-${L} #hotbar .slot[data-i],${L} #hotPage,${L} #hbEdit{position:fixed!important;left:var(--lx)!important;top:var(--ly)!important;right:auto!important;bottom:auto!important;width:var(--ls)!important;height:var(--ls)!important;min-width:0!important;transform:none!important;margin:0!important}
-${L} #hotbar .slot.ldpitem{border-radius:13px!important}
+${L} #hotbar .slot[data-i],${L} #hbEdit{position:fixed!important;left:var(--lx)!important;top:var(--ly)!important;right:auto!important;bottom:auto!important;width:var(--ls)!important;height:var(--ls)!important;min-width:0!important;transform:none!important;margin:0!important}
+${L} #hotPage{position:fixed!important;left:var(--lx,-199px)!important;top:var(--ly,-99px)!important;right:auto!important;bottom:auto!important;width:104px!important;height:34px!important;border-radius:17px!important;display:flex!important;flex-direction:row!important;align-items:center;justify-content:center;gap:8px;padding:0!important;margin:0!important;transform:none!important;touch-action:none;overflow:visible}
+${L} #hotPage[hidden],${L}.flCalm #hotPage{display:none!important}${L} #hotPage::after{content:'';position:absolute;inset:-6px -4px;border-radius:22px}
+${L} #hotPage::before{content:'‹';order:0;font:700 18px/1 system-ui,sans-serif;opacity:.75}${L} #hotPage i.pr{order:3;font:700 18px/1 system-ui,sans-serif;opacity:.75}
+${L} #hotPage b{order:1;position:static!important;font-size:15px!important;line-height:1!important;transform:translateX(var(--dx,0))}${L} #hotPage .dots{order:2;position:static!important;display:flex;gap:4px;transform:translateX(var(--dx,0))}${L} #hotPage .dots i{width:6px!important;height:6px!important}
+${L} #hotPage.drag{filter:brightness(1.3)}
+${L} #hotbar.ldpslide .slot{animation:ldpSl .2s ease-out}@keyframes ldpSl{from{translate:var(--sl,0) 0;opacity:.2}}
 ${L} #ldpVit{display:flex;flex-direction:column;gap:3px;position:fixed;z-index:3;pointer-events:none}
 ${L} #ldpVit>div{position:relative;height:17px;border-radius:9px;overflow:hidden;background:rgba(6,8,14,.74);box-shadow:0 0 0 1px rgba(255,255,255,.18),0 2px 8px rgba(0,0,0,.4)}${L} #ldpVit .s{height:13px}
 ${L} #ldpVit i{position:absolute;inset:0;transform-origin:left;transition:transform .15s linear;background:linear-gradient(180deg,#ff9a8c,#ee5146 42%,#c22d2c)}${L} #ldpVit .s i{background:linear-gradient(180deg,#9fd2ff,#4a94ee 42%,#2a66c4)}
@@ -73,7 +82,7 @@ ${L}.ldpchat:not(.chatopen) #log{width:var(--lw)!important}${L}.ldpchat #logTabs
 /* opened by a player's line: only what players wrote, so the line is not pushed away by game news */
 ${L}.ldptalk:not(.chatopen) #log>:not(#logTabs):not(.l-chat):not(.l-party):not(.l-whisper):not(.l-guild):not(.l-room){display:none!important}
 ${L} #logSay{overflow:visible!important}${L} #logSay .pcn{left:auto!important;right:-5px!important;top:-9px!important;bottom:auto!important;min-width:15px!important;width:auto!important;height:15px!important;padding:0 3px!important;box-sizing:border-box;font-size:9.5px!important;line-height:15px!important;transform:none!important}
-${L} #myShopPill{top:auto!important;bottom:var(--ldpY,90px)!important}${L}.chatopen :is(#ldpVit,#myShopPill,.ldpitem){visibility:hidden!important}
+${L} #myShopPill{top:auto!important;bottom:var(--ldpY,90px)!important}${L}.chatopen :is(#ldpVit,#myShopPill){visibility:hidden!important}
 ${L} #bossBar{max-width:calc(100vw - 420px)}
 ${L} #emoteBar{gap:3px!important;padding:5px!important}${L} #emoteBar button{width:36px!important;height:36px!important}${L} #emoteBar img{width:27px!important;height:27px!important}${L} #emoteBar .more{padding:0!important;font-size:0!important}${L} #emoteBar .more::before{content:'⋯';font-size:20px;color:#e8dcc0}
 ${L} #emoR{left:var(--ldpEx,-99px)!important;top:var(--ldpEy,-99px)!important;right:auto!important;bottom:auto!important;width:34px!important;height:34px!important;font-size:19px!important}${L}.ldpchat #emoR,${L}.chatopen #emoR{display:none!important}
