@@ -30,7 +30,7 @@ PANEL_ACTS.wbclaim=()=>wbClaim();
 function backPill(){let el=document.getElementById('backPill');const on=!!(P&&running&&P.wbGift);document.body.classList.toggle('wbgift',on);
   if(!on){if(el)el.hidden=true;return;}
   if(!el){el=document.createElement('button');el.id='backPill';el.type='button';document.body.appendChild(el);el.addEventListener('click',ev=>{ev.stopPropagation();wbClaim();});}
-  const t=rtTh()?'🎁 ของขวัญต้อนรับกลับ · แตะเพื่อรับ':'🎁 Welcome back! Tap for your gift';if(el.textContent!==t)el.textContent=t;el.hidden=false;
+  const small=document.body.classList.contains('touchui'),t=rtTh()?(small?'🎁 รับของขวัญ':'🎁 ของขวัญต้อนรับกลับ · แตะเพื่อรับ'):small?'🎁 Claim gift':'🎁 Welcome back! Tap for your gift';if(el.textContent!==t)el.textContent=t;el.hidden=false;
   let top='';if(innerHeight>innerWidth&&document.body.classList.contains('touchui')){let b=0;for(const id of ['hud','minibox','goalChip']){const e=document.getElementById(id);if(e&&e.getClientRects().length)b=Math.max(b,e.getBoundingClientRect().bottom);}top=Math.round(b+8)+'px';}
   if(el.style.top!==top)el.style.top=top;}
 setInterval(()=>{try{backPill();}catch(e){}},1000);

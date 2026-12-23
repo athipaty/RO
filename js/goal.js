@@ -60,7 +60,7 @@ function goalChip(timer){let el=GOAL.el;const boss=typeof bossNow==='function'&&
      refresh only does it when the text or screen size changed, or every 2 s; a direct call always does it. */
   if(document.body.classList.contains('touchui')){const k=html+'|'+innerWidth+'x'+innerHeight+'|'+goalLayoutKey(),t=performance.now();
     if(!timer||k!==GOAL.pk||t-(GOAL.pt0||0)>2000){GOAL.pk=k;GOAL.pt0=t;goalPlacePhone(el);GOAL.phHide=el.hidden;}else if(GOAL.phHide)el.hidden=true;return;}
-  const mb=document.getElementById('minibox');if(mb&&!mb.hidden){const r=mb.getBoundingClientRect(),top=Math.round(r.bottom+6)+'px',right=Math.round(innerWidth-r.right)+'px',mw=Math.round(Math.max(150,r.width))+'px';
+  const mb=document.getElementById('minibox');if(mb&&!mb.hidden){const r=mb.getBoundingClientRect(),top=Math.round(r.bottom+6)+'px',right=Math.round(innerWidth-r.right)+'px',mw=Math.round(Math.max(290,r.width))+'px';
     if(el.style.top!==top)el.style.top=top;if(el.style.right!==right)el.style.right=right;if(el.style.maxWidth!==mw)el.style.maxWidth=mw;}}
 // phones: try a few spots (the top strip next to the menu button, under the quick buttons, under the status box,
 // under the map) and take the first where the chip covers no button or box; with none free it hides (the arrow stays)
@@ -133,7 +133,7 @@ if(typeof TH_PAT!=='undefined')TH_PAT.unshift([/^ · via (.+)$/,' · ผ่า�
   {const hud=document.getElementById('hud');if(hud&&hud.getClientRects().length){const hr=hud.getBoundingClientRect();let b=hr.bottom;
     for(const e of document.querySelectorAll('#onlineBadge,#partyBox,#vcHint,#quickL>button,#quickL .qk')){if(!e.getClientRects().length||e.hidden)continue;const r=e.getBoundingClientRect();if(r.height>2&&r.left<hr.right&&r.top<innerHeight*.6)b=Math.max(b,r.bottom);}
     const top=Math.round(b+8),lg=document.getElementById('log'),lr=lg&&lg.getClientRects().length?lg.getBoundingClientRect():null;
-    if(!lr||lr.top>top+H+4){const room=Math.max(160,Math.round(hr.width));el.style.maxWidth=room+'px';el.style.width='';el.style.left=Math.round(hr.left)+'px';el.style.top=top+'px';
+    if(!lr||lr.top>top+H+4){const room=Math.max(160,Math.round(hr.width),Math.min(300,Math.round(innerWidth*.36))); /* (v2.3.679) wide enough for the way there too: it used to run out of its box */el.style.maxWidth=room+'px';el.style.width='';el.style.left=Math.round(hr.left)+'px';el.style.top=top+'px';
       const w=Math.min(room,Math.ceil(el.getBoundingClientRect().width));el.style.width=w+'px';return;}}}
   for(const e of document.querySelectorAll(GOAL_OBST+',#menuR>*,#minibox')){if(!e.getClientRects().length||e.closest('#panel'))continue;const s=getComputedStyle(e);if(s.visibility==='hidden'||+s.opacity===0)continue;
     const r=e.getBoundingClientRect();if(r.width<3||r.height<3||r.top>=T+H||r.bottom<=T)continue;

@@ -22,7 +22,7 @@ module.exports = async t => {
       await page.evaluate(() => { localStorage.clear(); document.getElementById('nameIn').value = 'Wide'; document.getElementById('newBtn').click(); }); await wait(2500);
       await page.evaluate(() => { enterZone('meadow'); const me = selfPeer(); SOC.party = { leader: me, mode: 'share', loot: 'each', members: [{ peer: me, name: 'Wide' }, { peer: 'x1', name: 'Mira' }, { peer: 'x2', name: 'Toby' }] };
         NET.others.set('x1', { n: 'Mira', cls: 'warden', lv: 12, z: 'meadow', hp: 80, x: P.x, y: P.y, rx: P.x, ry: P.y }); NET.others.set('x2', { n: 'Toby', cls: 'ranger', lv: 9, z: 'meadow', hp: 55, x: P.x, y: P.y, rx: P.x, ry: P.y });
-        P.buffs = P.buffs || {}; P.buffs.blessing = { name: 'Blessing', until: now + 300, b: { str: 2 } }; renderParty(); });
+        P.vcHint = 1; /* the one-time voice tip was seen: it points at its button and covers what is below on purpose */ P.buffs = P.buffs || {}; P.buffs.blessing = { name: 'Blessing', until: now + 300, b: { str: 2 } }; renderParty(); });
       for (const fold of [true, false]) { await page.evaluate(f => { document.getElementById('partyBox').classList.toggle('fold', f); renderParty(); }, fold); await wait(1300);
         const r = await page.evaluate(audit); t.ok(r.ov.length === 0, `${label}, party ${fold ? 'folded' : 'open'}: ${r.n} buttons and boxes, none overlap` + (r.ov.length ? ': ' + r.ov.join(', ') : '')); }
       t.ok(errors.length === 0, `${label}: no script errors` + errors.map(e => ': ' + e).join(''));
