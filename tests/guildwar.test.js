@@ -44,6 +44,19 @@ module.exports = async t => {
     // to the keep; Red takes the crystal
     for (const g of [A, B, C]) await g.ev(() => { openPanel('keep'); panel.querySelector('[data-act="gwgo"]').click(); });
     t.ok((await Promise.all([A, B, C].map(g => g.ev(() => zoneId === 'keep1')))).every(Boolean), 'Go to Emberkeep takes them to the foot of the tower');
+    // the flags of the lower floors (js/warfloors.js): Red takes 2F, and Rook and Vale can fight there
+    const toFlag = (g, f, dx = 0) => g.ev((f, d) => { enterZone('keep' + f, f > 1 ? 'keep' + (f - 1) : 'town'); P.x = Z.flag.x + 40 + d; P.y = Z.flag.y + 30; P.path = [];
+      if (!window._cs) { window._cs = computeStats; computeStats = () => { const s = _cs(); if (window.TOUGH) s.maxhp = 30000; return s; }; } window.TOUGH = true; S = computeStats(); P.hp = S.maxhp; // bare test heroes would fall to the monsters
+      NET.lastSent = ''; NET.sendT = 0; }, f, dx);
+    await wait(700); t.ok(await C.ev(() => !!Z.flag && canStand(P.x, P.y, PR)), 'the walls along the middle are down');
+    await toFlag(A, 2);
+    t.ok((await Promise.all([A, B].map(g => logHas(g, 'flag of 2F', 14000)))).every(Boolean) && await until(C, `() => GW.war.fl[1].h && GW.war.fl[1].h.name === ${JSON.stringify(ga)}`), 'a guild alone at a flag takes it, and everyone in the war hears it');
+    await toFlag(B, 2, 40);
+    t.ok(await until(A, '() => GW.war.fl[1].x') && await until(B, '() => GW.ents.size === 1'), 'a rival at the flag contests it and can be fought there');
+    await A.ev(() => { P.hp = Math.min(P.hp, S.maxhp); }); const hp0 = await A.ev(() => P.hp);
+    await B.ev(() => { const e = [...GW.ents.values()][0]; hurtMob(e, 300, false, 'phys'); }); t.ok(await until(A, `() => P.hp < ${hp0} - 5`, 4000), 'the server lets hits through on 2F');
+    t.ok(await until(A, '() => GW.war.top.some(x => x.pts >= 1)', 8000), 'the flag brings points');
+    for (const g of [A, B]) await g.ev(() => { window.TOUGH = false; S = computeStats(); P.hp = S.maxhp; });
     // the climb itself is in keeptower.test.js; here the Gate Warden falls (on each screen) and the stairs let them up
     t.ok((await Promise.all([A, B, C].map(g => g.ev(() => { enterZone('keep2', 'keep1'); enterZone('keep3', 'keep2'); enterZone('keep', 'keep3'); const shut = zoneId === 'keep3'; const w = gtWarden(); w.dead = true; w.respawnAt = now + 120; enterZone('keep', 'keep3'); return shut && zoneId === 'keep'; })))).every(Boolean), 'the stairs to the crystal open only once the Gate Warden is down');
     await toRing(A);
@@ -61,8 +74,8 @@ module.exports = async t => {
     // (v2.3.374) the PvP safety rules (js/duel.js) let one hit take at most 30% of a hero's HP: Vale keeps hitting until Rook is out
     for (let k = 0; k < 12; k++) { if (await A.ev(() => /knocked you out/.test(document.getElementById('log').textContent))) break;
       await B.ev(() => { const e = [...GW.ents.values()][0]; if (e && !e.dead) hurtMob(e, 99999, false, 'phys'); }); await wait(800); }
-    t.ok(await logHas(A, 'Vale knocked you out! You are back at the gate.'), 'a knocked-out player is told');
-    t.ok(await A.ev(b => Math.hypot(P.x - Z.spawn.x, P.y - Z.spawn.y) < 5 && Math.hypot(P.x - b.x, P.y - b.y) > 200 && !P.dead && P.hp > 1, before), 'and sent back to the gate, alive');
+    t.ok(await logHas(A, 'Vale knocked you out!') && await logHas(A, "flag floor: 2F"), 'a knocked-out player is told');
+    t.ok(await A.ev(b => zoneId === 'keep2' && Math.hypot(P.x - Z.portals[0].x, P.y - Z.portals[0].y) < 4 * TILE && !P.dead && P.hp > 1, before), 'and comes back at the stairs of 2F, whose flag Red holds');
     t.ok(await logHas(B, `${gb} has taken the Ember Crystal!`, 12000), 'with the ring to themselves, Blue takes the crystal');
 
     // merit points: the server counted the knock-out, the ring and nothing for the guest
@@ -71,6 +84,7 @@ module.exports = async t => {
     // the admin ends the war: the guild with the most points owns the keep
     await wait(1500);
     const top = await A.ev(() => GW.war.top.map(x => [x.name, x.pts]));
+    if (top[0][0] === ga) await A.ev(() => { enterZone('keep3', 'keep2'); const w = gtWarden(); w.dead = true; w.respawnAt = now + 120; enterZone('keep', 'keep3'); }); // the winners' hall check below expects them upstairs
     await A.ev(() => { openPanel('keep'); panel.querySelector('[data-act="gwadmin"][data-arg="end"]').click(); });
     const winner = top[0][0];
     t.ok((await Promise.all([A, B, C].map(g => logHas(g, `The guild war is over. ${winner} holds Emberkeep`)))).every(Boolean), `the top guild wins the keep (${top.map(x => x.join(' ')).join(', ')})`);

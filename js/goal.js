@@ -5,7 +5,7 @@
    to the person to talk to, the nearest monster you need, or the gate to the region you need. Tap the chip for the
    quest log. Settings → Goal arrow turns both off. */
 const GOAL={t:null,at:0,el:null};
-const goalOn=()=>!(typeof SETS!=='undefined'&&SETS.goal===false);
+const goalOn=()=>!(typeof SETS!=='undefined'&&SETS.goal===false)&&!(running&&typeof wfOn==='function'&&wfOn()&&gwField()); // (v2.3.678) in the war its own arrow leads (js/warfloors.js)
 // regions and the regions next to them (gates both ways)
 const ZGRAPH=(()=>{const g={};const add=(a,b)=>{if(!ZONES[a]||!ZONES[b])return;(g[a]=g[a]||new Set()).add(b);(g[b]=g[b]||new Set()).add(a);};
   for(const z in ZONES){const D=ZONES[z];for(const k in D.links||{})add(z,D.links[k]);if(D.stairs)add(z,D.stairs);}add('town','capital');return g;})();

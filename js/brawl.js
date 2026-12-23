@@ -87,7 +87,7 @@ function brawlKO(o){P.hp=1;BRW.falls++;dlSend(o.id,'fako');addLog(`${o.n} knocke
 
 /* ---- no auto mode in any player fight ---- */
 function pvpNoAuto(){return !!(P&&((typeof DUEL!=='undefined'&&DUEL)||zoneId==='arena'||(typeof AR!=='undefined'&&AR.match)||
-  (zoneId==='keep'&&typeof GW!=='undefined'&&GW.war)));}
+  (zoneId==='keep'&&typeof GW!=='undefined'&&GW.war)||(typeof gwFighting==='function'&&gwFighting())));}
 {let said=-99;const _upNA=update;update=function(dt){_upNA(dt);if(P&&P.auto&&pvpNoAuto()){P.auto=false;const b=document.getElementById('autoBtn');if(b)b.classList.remove('on');
   if(now-said>5){said=now;addLog('Auto mode is off in player fights. Fight by hand!','l-sys');}}};}
 CMD_HELP.forEach(c=>{if(c[0]==='/arena')c[1]='open arena: walk in and fight, up to 20 fighters';});
@@ -105,7 +105,7 @@ const pvpActive=()=>!!((typeof DUEL!=='undefined'&&DUEL)||(typeof AR!=='undefine
 {const _tnBR=targetNearest;targetNearest=function(keep){
   if(!P||P.dead||!running||!pvpActive())return _tnBR(keep);
   if(pvpDowned())return;if(keep&&P.target&&!P.target.dead)return;
-  let best=null,bd=700;for(const e of pvpCands())if(e!==P.target||keep){const d=dist(e,P);if(d<bd){bd=d;best=e;}}
+  let best=null,bd=Z.D.tower?380:700;for(const e of pvpCands())if(e!==P.target||keep){const d=dist(e,P);if(d<bd){bd=d;best=e;}}
   if(best){P.target=best;P.queued=null;P.npcGoal=null;P.sitting=false;return;}
   // nobody to fight nearby: in a field (a duel or the keep) fall back to monsters; in the arena just say so
   if(Z.D.safe){addLog('No opponent nearby.');return;}

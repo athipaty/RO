@@ -65,17 +65,20 @@ PANEL_ACTS.gtchest=()=>{if(!gtIn()||P.dead||P.gtChest>=THDAY())return;P.gtChest=
   return h;};}
 
 /* ---- the top floor's furniture, and the gate on 3F ---- */
-{const _gz=getZone;getZone=function(id){const z=_gz.apply(this,arguments);
-  if(z&&!z._gt){z._gt=1;const T=TILE,put=(x,y,kind,o)=>z.objs.push({x:x*T,y:y*T,kind,v:0,sc:1,...o});
-    if(id==='keep'){for(const [x,y] of [[17.5,7.6],[27.5,7.6],[10.6,12.5],[10.6,22.5]])put(x,y,'gtflag');put(30.5,9.5,'gtfire');put(12.6,9.2,'gtchest');
-      z.npcs.push({name:'Hall Steward Maud',role:'keep',col:'#7a3a2a',hair:'#d8c8a8',x:14.6*T,y:12.2*T});}
+/* (v2.3.678) done each time the region is painted: groundkeeper.js drops the pictures of regions you left and paints them
+   again (with new objects) when you return, and then the low walls, the gate, the chest and the fire were gone */
+{const _rz=renderZone;renderZone=function(z){const r=_rz.apply(this,arguments),id=['keep','keep1','keep2','keep3'].find(k=>ZONES[k]===z.D);
+  if(id){const T=TILE,put=(x,y,kind,o)=>z.objs.push({x:x*T,y:y*T,kind,v:0,sc:1,...o});
+    if(id==='keep'){for(const [x,y] of [[17.5,7.6],[27.5,7.6],[10.6,12.5],[10.6,22.5]])put(x,y,'gtflag');put(30.5,9.5,'gtfire');put(12.6,9.2,'gtchest');}
+    if(id==='keep'&&z.npcs&&!z.npcs.some(n=>n.name==='Hall Steward Maud')){z.npcs.push({name:'Hall Steward Maud',role:'keep',col:'#7a3a2a',hair:'#d8c8a8',x:14.6*T,y:12.2*T});}
     if(id==='keep3'){const p=z.portals.find(p=>p.to==='keep');if(p)put(p.x/T-.9,p.y/T,'gtgate');}
     // the maze: low walls inside so heroes stay in sight, tall pillars only round the outside; a torch on some corners
     if(z.D.tower)for(const o of z.objs)if(o.kind==='pillar'){const x=Math.floor(o.x/T),y=Math.floor(o.y/T);if(z.outer(x,y))continue;
       o.kind=(x-3)%5===0&&(y-3)%5===0?((x*7+y*3)%4===0?'gttorch':'gtpost'):'gtwall';o.sc=1;const W=v=>v===4;o.hl=o.kind==='gtwall'&&W(z.t[(y+1)*z.w+x]);o.hr=o.kind==='gtwall'&&W(z.t[y*z.w+x+1]);} // a side with a wall against it is never seen: not drawn
+    if(z.flag)put(z.flag.x/T,z.flag.y/T,'wfflag'); // a war map (js/warfloors.js)
    }
-  return z;};
- for(const id of ['keep','keep1','keep2','keep3'])if(zoneCache[id])getZone(id);}
+  return r;};}
+ for(const id of ['keep','keep1','keep2','keep3'])if(zoneCache[id])renderZone(zoneCache[id],null);
 function gtFlame(x,y,s,ph){const t=now*7+ph;for(const [c,k] of [['rgba(255,110,30,.85)',1],['rgba(255,190,70,.95)',.66],['#fff2c0',.34]]){const w=5*s*k,h=(15+Math.sin(t)*2.5+Math.sin(t*1.7)*1.5)*s*k,sw=Math.sin(t*.8)*2*s*k;
     ctx.fillStyle=c;ctx.beginPath();ctx.moveTo(x-w,y);ctx.quadraticCurveTo(x-w*1.1,y-h*.5,x+sw,y-h);ctx.quadraticCurveTo(x+w*1.1,y-h*.5,x+w,y);ctx.quadraticCurveTo(x,y+w*.6,x-w,y);ctx.fill();}}
 function gtGlow(x,y,r,c){const g=ctx.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,c);g.addColorStop(1,'rgba(255,120,40,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fill();}

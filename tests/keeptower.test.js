@@ -18,6 +18,9 @@ module.exports = async t => {
     t.ok(mobsOk.keep1.n >= 12 && mobsOk.keep1.lv < mobsOk.keep2.lv && mobsOk.keep3.n === 5 && mobsOk.keep1.near === 0, 'monsters on every floor, stronger higher up, none at the stairs ' + JSON.stringify(mobsOk));
     const gate = await g.ev(() => { enterZone('keep3', 'keep2'); const w = gtWarden(); enterZone('keep', 'keep3'); const shut = zoneId; w.dead = true; w.respawnAt = now + 99; enterZone('keep', 'keep3'); return { shut, open: zoneId, resp: MOBS.gatewarden.respawn }; });
     t.ok(gate.shut === 'keep3' && gate.open === 'keep', 'the stairs stay shut until the Gate Warden falls ' + JSON.stringify(gate));
+    // coming back to a floor whose picture was dropped in between (groundkeeper.js)
+    const again = await g.ev(() => ['keep1', 'keep3', 'keep'].map(id => { const z = getZone(id), n = k => z.objs.filter(o => o.kind === k).length, c = () => [n('gtwall'), n('gtgate'), n('gtchest'), n('pillar'), z.npcs.length].join(); isoGround(z); const a = c(); gkRelease(z); isoGround(z); return [a, c()]; }));
+    t.ok(again.every(([a, b]) => a === b) && +again[0][0].split(',')[0] > 100, 'coming back, the low walls, the gate and the chest are still there ' + JSON.stringify(again));
     // somebody else's hall
     const other = await g.ev(() => { GD.g = null; GW.owner = OWN; enterZone('keep3', 'keep2'); gtWarden().dead = true; enterZone('keep', 'keep3'); const a = zoneId; PANEL_ACTS.gwgo(); return [a, zoneId]; });
     t.ok(other[0] === 'keep3' && other[1] === 'keep1', 'the hall is shut to other guilds, and the herald takes them to 1F ' + other);
