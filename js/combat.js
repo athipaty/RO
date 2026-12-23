@@ -256,8 +256,17 @@ function autoHunt(){
 const AUTOSTAY_R=260;
 
 /* ================= zones & entities ================= */
+// (v2.3.667, owner request) only the weakest monster appears round the spot where new heroes start (new players died in
+// their first seconds to Hoppers and Mossbugs standing there). The server runs the monsters online and has the same
+// rule (routes/embervale/sim.js EASY_START): change both together. No monster's numbers change.
+const EASY_START={meadow:{x:144,y:400,r:620,mob:'sproutling',near:.6}};
+function easyTile(type,zid,z){const E=EASY_START[zid];if(!E)return -1;
+  const inR=i=>Math.hypot((i%z.w+.5)*TILE-E.x,(((i/z.w)|0)+.5)*TILE-E.y)<E.r;
+  if(!z.easyIn){z.easyIn=z.spawnTiles.filter(inR);z.easyOut=z.spawnTiles.filter(i=>!inR(i));}
+  const l=type===E.mob?(Math.random()<E.near?z.easyIn:null):z.easyOut;
+  return l&&l.length?l[Math.floor(Math.random()*l.length)]:-1;}
 function spawnMob(type,m,lead){
-  let i=Z.spawnTiles[Math.floor(Math.random()*Z.spawnTiles.length)];
+  let i=easyTile(type,Z.id,Z);if(i<0)i=Z.spawnTiles[Math.floor(Math.random()*Z.spawnTiles.length)];
   m=m||{};if(lead)m.lead=lead;
   // an escort appears beside its living leader
   const L=m.lead&&mobs.find(o=>o.d&&o.d.id===m.lead&&!o.dead);

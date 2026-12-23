@@ -50,6 +50,7 @@ function jyaHtml(){if(JYA.one)return jyaOneHtml();const d=JYA.data;let h='';
   h+=`<div class="srvtiles">`+tile('New players',d.n,`in ${d.days===1?'the last day':'the last '+d.days+' days'}`)+tile('Left and not back',d.gone,Math.round(d.gone/d.n*100)+'% of them',d.gone/d.n>.6?'bad':'warn')+
     tile('Typical play',jyaMin(d.playMed),'median, all visits')+tile('Typical loading',(d.loadMed/1000).toFixed(1)+' s',d.loadSlow?d.loadSlow+' waited over 15 s':'to the title screen',d.loadMed>10000?'bad':d.loadMed>5000?'warn':'ok')+
     tile('Answered the question',moodN,bad?bad+' said not good':'',bad?'warn':'')+`</div>`;
+  if(d.paired)h+=`<div class="ds muted">${d.paired} opened the link inside a chat app first and then in their browser: counted once (matched by device and time, so a few may be wrong).</div>`;
   h+=`<h3 class="jyah">How far new players got</h3>`+jyaBars(d.funnel.map(f=>({k:f.label,c:f.c})),d.n,null,'fun');
   h+=`<h3 class="jyah">Where the ones who left stopped <span class="muted">(${d.gone} players, the furthest step each reached)</span></h3>`+jyaBars(d.stopAt,d.gone);
   const s=d.signs||{},sg=(l,v)=>`<div class="srvt ${v?'warn':''}"><span>${l}</span><b>${v}</b><em>${d.gone?Math.round(v/d.gone*100)+'% of leavers':''}</em></div>`;
