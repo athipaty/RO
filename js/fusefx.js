@@ -18,10 +18,10 @@ document.head.appendChild(fzxCss);
 function fzxPic(id){const c=document.createElement('canvas');c.width=c.height=192;const g=c.getContext('2d');g.scale(6,6);try{drawItemIcon(g,id);}catch(e){}return c;}
 function fzxGlow(col){const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d'),r=g.createRadialGradient(64,64,0,64,64,64);
   r.addColorStop(0,rgba(col,1));r.addColorStop(.35,rgba(col,.45));r.addColorStop(1,rgba(col,0));g.fillStyle=r;g.fillRect(0,0,128,128);return c;}
-function fzxSndIn(rad,len){fgSnd(t=>{for(let i=0;i<3;i++)tone({type:'sine',f:523*[1,1.25,1.5][i],dur:.35,vol:.07,t:t+i*.09});
-  tone({type:'triangle',f:130,f2:rad?1040:780,slide:len,dur:len,vol:.1,lp:2200,t:t+.2});noise({ft:'bandpass',f:400,f2:3600,dur:len,vol:.12,q:1.4,a:len*.8,t:t+.2});});}
+function fzxSndIn(rad,len){fgSnd(t=>{for(let i=0;i<3;i++)tone({type:'sine',f:523*[1,1.25,1.5][i],dur:.45,vol:.12,t:t+i*.09});
+  tone({type:'triangle',f:130,f2:rad?1040:780,slide:len,dur:len+.12,a:len,vol:.2,lp:2200,t:t+.1});ws2Noise(t+.1,len+.1,'bandpass',400,3600,.3,{q:1.4,swell:.9});});}
 function fzxSndOut(rad){fgSnd(t=>{tone({f:120,f2:42,dur:.4,vol:.4,t});noise({ft:'highpass',f:3000,dur:.3,vol:.14,t});
-  (rad?[784,988,1175,1568,1976]:[659,988,1319]).forEach((f,i)=>tone({type:'sine',f,dur:rad?.9:.55,vol:.08,t:t+.04+i*(rad?.08:.06)}));});}
+  (rad?[784,988,1175,1568,1976]:[659,988,1319]).forEach((f,i)=>{const d=t+.04+i*(rad?.1:.08),l=rad?1.7:1.1;tone({type:'sine',f,dur:l,vol:.17,t:d});tone({type:'triangle',f:f*2,dur:l*.6,vol:.05,t:d});});});}
 function fzxEnd(){const r=FZX.run;if(!r)return;fzxReveal();FZX.run=null;cancelAnimationFrame(r.raf);clearTimeout(r.tm);clearTimeout(r.tm2);const el=r.el;el.classList.remove('on');el.style.pointerEvents='none';setTimeout(()=>el.remove(),180);}
 // the flash: from here the result shows, and the messages that would have given it away are let out
 function fzxReveal(){const r=FZX.run;if(!r||r.out)return;r.out=true;r.tOut=performance.now();r.el.classList.add('show');r.el.querySelector('.fzs').textContent=typeof LANG!=='undefined'&&LANG==='th'?'แตะเพื่อปิด':'Tap to close';for(const a of r.logs)addLog(...a);r.logs=[];fzxSndOut(r.rad);r.tm2=setTimeout(fzxEnd,r.rad?3600:2100);}
