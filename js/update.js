@@ -10,8 +10,9 @@
 const UPD={shown:false,last:0,busy:false};
 const updNum=v=>String(v).split('.').reduce((a,n)=>a*10000+(+n||0),0);
 // the newest lines of every version after `from`, at most `max`
-function updLines(list,from,max){const out=[],f=updNum(from);if(!Array.isArray(list))return out;
-  for(const e of list){if(!Array.isArray(e)||updNum(e[0])<=f)continue;const l=LANG==='th'?e[1]:e[2];if(Array.isArray(l))for(const s of l)if(typeof s==='string'&&out.length<max)out.push(s.slice(0,90));}
+function updLines(list,from,max){const out=[],f=updNum(from),pc=document.body.classList.contains('touchui'); // (v2.3.689) computer-only news stays off phones
+  if(!Array.isArray(list))return out;
+  for(const e of list){if(!Array.isArray(e)||updNum(e[0])<=f)continue;const l=LANG==='th'?e[1]:e[2];if(Array.isArray(l))for(const s of l)if(typeof s==='string'&&out.length<max&&!(pc&&/^(Computers|จอคอม):|^New keys:|^คีย์ลัดใหม่บนคอม/.test(s)))out.push(s.slice(0,90));}
   return out;}
 function updNotes(txt,from){try{const m=/const WHATSNEW=(\[[\s\S]*?\n\]);/.exec(txt);return m?updLines(JSON.parse(m[1]),from,3):[];}catch(e){return [];}}
 async function updCheck(force){
