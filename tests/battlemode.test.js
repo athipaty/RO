@@ -20,6 +20,9 @@ module.exports = async t => {
       buildRows(true); o.lab = [...document.querySelectorAll('#hotrows .slot .k'), ...document.querySelectorAll('#hotbar .slot:not(.edit) .k')].map(e => e.textContent).join(''); o.tags = [...document.querySelectorAll('.dprk')].map(e => e.textContent).join();
       openPanel('settings'); o.set = !!panel.querySelector('[data-act="setbm"].on'); o.saved = localStorage.getItem('embervale.battlemode') === '1';
       panel.querySelector('[data-act="setbm"]').click(); await w(100); closePanel(); take(); o.walk = !!key('w').w; key('q'); o.offAgain = take() === ''; o.lab2 = [...document.querySelectorAll('#hotrows .slot .k')].map(e => e.textContent).join('').startsWith('F1F2') && document.querySelector('#hotbar .slot .k').textContent === '1';
+      BTL.on = false; P.hbRows = 1; buildRows(true); const rows = []; const sh = () => hbRows() + (document.getElementById('hotrows').hidden ? 'h' : 'v');
+      key('-'); rows.push(sh()); key('ข', { code: 'Minus' }); rows.push(sh()); P.hbRows = 2; buildRows(true); key('-'); key('-'); rows.push(sh()); key('='); rows.push(BTL.on); key('-'); rows.push(sh()); key('-'); rows.push(sh()); key('ช', { code: 'Equal' }); rows.push(BTL.on);
+      openChat(); key('-', {}, inp); key('=', {}, inp); rows.push(sh(), BTL.on); inp.value = ''; closeChat(); o.tog = rows.join();
       pressSlot = s0; pressRow = r0; return o; });
     const s = ' ' + JSON.stringify(r);
     t.ok(r.offQuiet, 'off by default: the letters do what they always did' + s);
@@ -32,6 +35,7 @@ module.exports = async t => {
     t.ok(r.auto && r.autoOff && r.ult && r.remap, '0 is auto-hunt, 9 the ultimate, and a remapped letter gives way');
     t.ok(r.lab === 'QWERTYUIASDFGHJKZXCVBNM,' && r.tags === 'Q – I,A – K', 'the slots show their letters');
     t.ok(r.set && r.saved && r.walk && r.offAgain && r.lab2, 'the switch in Settings turns it off and everything is as before');
+    t.ok(r.tog === '0h,1v,2v,true,0h,2v,false,2v,false', '- hides the extra rows and brings back as many as before, = switches battle mode, on a Thai keyboard too, never while typing ' + r.tog);
     t.ok(g.page.errors.length === 0, 'no script errors' + g.page.errors.map(e => ': ' + e).join(''));
   } finally { await g.close(); }
 };

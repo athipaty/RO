@@ -14,10 +14,10 @@ const dpOn=()=>!document.body.classList.contains('touchui');
 const dpT=(en,th)=>typeof LANG!=='undefined'&&LANG==='th'?th:en;
 const DP_MAIN=['items','equip','skills','status','quests','worldmap','mToday'],DP_MORE=['mFriends','guild','mRanks','mPet','mAch','emote','mRide','mRoom','mShot','mSound','mFull','settings','adminBtn','dpClean','mExit'];
 const DP_KEYS={today:['t','Today','mToday'],friends:['f','Friends','mFriends'],ranks:['l','Ranks','mRanks'],pet:['y','Pet','mPet'],equip:['u','Equipment','equip'],
-  sound:['n','Music and sound on / off',''],clean:['v','Clear screen on / off','dpClean']};
+  sound:['n','Music and sound on / off',''],clean:['v','Clear screen on / off','dpClean'],rows:['-','Extra skill rows on / off',''],battle:['=','Battle mode (/bm) on / off','']};
 const dpBtn=id=>document.getElementById(id)||document.querySelector(`#menu .dk[data-open="${id}"]`);
 if(typeof KEY_ACTIONS!=='undefined'){for(const [a,[k,n]] of Object.entries(DP_KEYS))if(!KEY_ACTIONS.some(x=>x[0]===a))KEY_ACTIONS.push([a,k,n]);if(typeof rebuildKeys==='function')rebuildKeys();}
-if(typeof TH!=='undefined')Object.assign(TH,{'Equipment':TH['Equipment']||'อุปกรณ์','Ranks':TH['Ranks']||'อันดับ','Pet':TH['Pet']||'สัตว์เลี้ยง','Music and sound on / off':'เปิด / ปิดเสียงทั้งหมด','Clear screen on / off':'จอโล่ง เปิด / ปิด'});
+if(typeof TH!=='undefined')Object.assign(TH,{'Equipment':TH['Equipment']||'อุปกรณ์','Ranks':TH['Ranks']||'อันดับ','Pet':TH['Pet']||'สัตว์เลี้ยง','Music and sound on / off':'เปิด / ปิดเสียงทั้งหมด','Clear screen on / off':'จอโล่ง เปิด / ปิด','Extra skill rows on / off':'แถวสกิลเสริม เปิด / ปิด','Battle mode (/bm) on / off':'โหมดต่อสู้ (/bm) เปิด / ปิด'});
 
 /* ---- the menu ---- */
 function dpMenu(on){DP.open=!!on;const d=document.getElementById('dock'),b=document.getElementById('dpMenu');if(d)d.classList.toggle('dpopen',DP.open);if(b){b.classList.toggle('on',DP.open);b.setAttribute('aria-expanded',String(DP.open));}}
@@ -44,6 +44,8 @@ addEventListener('keydown',ev=>{if(!running||!P||!dpOn()||ev.repeat||ev.ctrlKey|
   if(t&&(t.tagName==='INPUT'||t.tagName==='TEXTAREA'||t.tagName==='SELECT'||t.isContentEditable))return;const k=ev.key.toLowerCase();
   if(k==='n'){ev.preventDefault();audioInit();const on=AU.music||AU.sfx;setAudio(!on,!on);addLog(on?dpT('Music and sound off (N).','ปิดเสียงแล้ว (N)'):dpT('Music and sound on (N).','เปิดเสียงแล้ว (N)'));return;}
   if(k==='v'){ev.preventDefault();sfx('click');dpClean(!DP.clean);return;}
+  if(k==='-'){ev.preventDefault();sfx('click');dpRowsToggle();return;}
+  if(k==='='&&typeof bmSet==='function'){ev.preventDefault();sfx('click');bmSet(!BTL.on);return;}
   const a=Object.values(DP_KEYS).find(x=>x[0]===k&&x[2]);if(a){const b=dpBtn(a[2]);if(b){ev.preventDefault();b.click();}}});
 // Esc: closes what is open first (the handlers after this one do that); with nothing open it is the menu
 addEventListener('keydown',ev=>{if(ev.key!=='Escape'||!running||!P||!dpOn()||(ev.target&&/^(INPUT|TEXTAREA|SELECT)$/.test(ev.target.tagName)))return;
@@ -75,8 +77,12 @@ function dpPoints(){const e=document.getElementById('dpPts');if(!e||!P)return;co
 
 /* ---- up to three skill rows as one block (owner request): the extra rows line up with the main one, each says which key it
    uses, and everything that sat above the bar (shop button, emotes, chat on a small screen) moves up by itself ---- */
+// one key hides the extra rows and brings back as many as there were (three rows the first time)
+function dpRowsToggle(){const n=hbRows();if(n)try{localStorage.setItem('embervale.rowsWas',n);}catch(e){}
+  let was=2;try{was=clamp(localStorage.getItem('embervale.rowsWas')|0||2,1,2);}catch(e){}
+  P.hbRows=n?0:was;buildRows(true);save();}
 function dpRows(){const box=document.getElementById('hotrows'),hb=document.getElementById('hotbar'),b=document.getElementById('hbRows');if(!hb||!P)return;
-  if(b){const n=`${hbRows()+1}/3`;if(b.dataset.n!==n){b.dataset.n=n;const t=dpT(`Skill rows: ${n} (click for more or fewer)`,`แถวสกิล ${n} (กดเพื่อเพิ่มหรือลดแถว)`);b.title=t;b.setAttribute('aria-label',t);}}
+  if(b){const n=`${hbRows()+1}/3`,kr=keyName(keyOf('rows'));if(b.dataset.n!==n||b.dataset.k!==kr){b.dataset.n=n;b.dataset.k=kr;const t=dpT(`Skill rows: ${n} (click for more or fewer; ${kr} hides and shows them)`,`แถวสกิล ${n} (คลิกเพื่อเพิ่มหรือลดแถว กด ${kr} เพื่อซ่อนหรือแสดง)`);b.title=t;b.setAttribute('aria-label',t);}}
   if(!box||box.hidden)return;
   for(const row of box.children){if(row.querySelector('.dprk'))continue;const s=row.querySelector('.slot');if(!s)continue;const r=+s.dataset.r,e=document.createElement('span');e.className='dprk';e.setAttribute('data-noi18n','');e.textContent=r===1?'Alt + 1–8':'F1–F8';row.appendChild(e);
     row.querySelectorAll('.slot .k').forEach((k,i)=>{k.textContent=(r===1?'A':'F')+(i+1);});}}
@@ -140,7 +146,8 @@ ${D} #logTabs .dpfoldb{margin-left:auto}${D} #log.dpfold{height:auto!important;m
 ${D} #emoteBar{bottom:var(--dpE,100px)!important}${D} #myShopPill{bottom:var(--dpB,100px)!important}
 ${D} #hotrows{transform:none;gap:3px;box-sizing:border-box}${D} #hotrows .hrow{box-sizing:border-box;width:100%;align-items:center;padding:4px 7px;background:rgba(12,16,24,.62);border-color:rgba(255,255,255,.1)}
 ${D} #hotrows .slot{height:42px;min-height:0}${D} #hotrows .dprk{flex:1;text-align:center;white-space:nowrap;font:700 11.5px/1 Inter,var(--ui,system-ui,sans-serif);color:rgba(240,181,74,.95)}
-${D} #hbRows{position:relative}${D} #hbRows::after{content:attr(data-n)!important;position:absolute;right:4px;bottom:3px;font:700 9.5px/1 Inter,sans-serif;color:rgba(240,181,74,.95)}
+${D} #hbRows{position:relative}${D} #hbRows::before{content:attr(data-k);position:absolute;left:4px;top:2px;min-width:13px;padding:0 3px;border-radius:4px;background:rgba(240,181,74,.9);color:#2a1a04;font:800 11px/13px Inter,sans-serif;text-align:center}
+${D} #hbRows::after{content:attr(data-n)!important;position:absolute;right:4px;bottom:3px;font:700 9.5px/1 Inter,sans-serif;color:rgba(240,181,74,.95)}
 ${D}.dpfight :is(#giftPill,#launchPill,#backPill){display:none!important}
 ${D}.dpclean :is(#hud,#minibox,#goalChip,#onlineBadge,#giftPill,#launchPill,#backPill){display:none!important}${D}.dpclean:not(.dpchat) #log{display:none!important}
 ${D}.dpclean #dock:not(.dpopen) #menu{grid-template-columns:repeat(2,58px)}${D}.dpclean #dock:not(.dpopen) #menu .dk:not(#dpMenu):not(#dpClean){display:none!important}${D}.dpclean #dock:not(.dpopen) #menu #dpClean{display:flex!important}
