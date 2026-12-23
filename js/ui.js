@@ -101,7 +101,7 @@ PANEL_ACTS.shopgear=k=>{if(panelKind==='shop'){const was=shopCat==='equip'&&shop
 const INVC={e:null,t:-1e9};
 // rarity colours that read on parchment (the bright ones are made for the dark windows)
 const paperCol=id=>['#3a2410','#1f7a32','#1f5fb8','#7a3aaa','#b0580a'][rarityOf(id)]||'#3a2410';
-const tileName=e=>itemName(e).replace(/\s*\[\d+\]$/,'').replace(/^\+\d+\s+/,'');
+const tileName=e=>ITEMS[e.id].type==='sigil'?sigilTileName(e):itemName(e).replace(/\s*\[\d+\]$/,'').replace(/^\+\d+\s+/,'');
 PANEL_ACTS.invopen=i=>{const e=P.inv[+i];if(!e)return;const t=performance.now(),quick=t-INVC.t<700;INVC.t=t;if(INVC.e===e&&quick)return; /* (v2.3.664) quick taps on the same item keep its card open; a calm tap, or the ✕, closes it */
   INVC.e=INVC.e===e?null:e;sfx('click');refreshPanel();};
 PANEL_ACTS.invclose=()=>{INVC.e=null;refreshPanel();};

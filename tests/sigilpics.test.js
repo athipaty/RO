@@ -29,6 +29,14 @@ module.exports = async t => {
       const t0 = performance.now(); openPanel('storage'); const ms = Math.round(performance.now() - t0); itemIconCanvas = f0; closePanel();
       return { before, after, made, ms }; });
     t.ok(warm.before >= 60 && warm.after === 0 && warm.made === 0, `the pictures of everything in storage are made ahead, so opening it draws none (${warm.before} to make, ${warm.after} left, ${warm.made} drawn on open, ${warm.ms}ms)`);
+    // (v2.3.665) no dark card behind the monster, and every sigil name on one line inside its tile
+    await g.page.setViewport({ width: 390, height: 780, deviceScaleFactor: 1 });
+    const look = await g.ev(async () => { const d = itemIconCanvas('sproutling_sig').getContext('2d').getImageData(0, 0, 128, 128).data, a = (x, y) => d[(y * 128 + x) * 4 + 3];
+      const ids = Object.keys(ITEMS).filter(k => ITEMS[k].type === 'sigil'); P.inv = ids.map(k => ({ id: k, n: 1 })); const out = { corners: [a(6, 8), a(120, 8), a(6, 120)], bad: [], n: 0 };
+      for (const tab of ['sigil', 'all']) { stoTab = tab; openPanel('storage'); await new Promise(r => setTimeout(r, 200)); for (const t of panel.querySelectorAll('.stile .tn')) { const r = t.getBoundingClientRect(), b = t.parentElement.getBoundingClientRect(); out.n++; if (r.height > 24 || r.left < b.left - 1 || r.right > b.right + 1) out.bad.push(tab + ':' + t.textContent); } }
+      closePanel(); return out; });
+    t.ok(look.corners.every(v => v === 0), 'no card behind the monster: the corners are see-through ' + look.corners);
+    t.ok(look.n > 400 && !look.bad.length, `every sigil name is on one line inside its tile (${look.n} tiles) ` + look.bad.slice(0, 5));
     t.ok(g.page.errors.length === 0, 'no script errors' + g.page.errors.map(e => ': ' + e).join(''));
   } finally { await g.close(); }
 };
