@@ -85,7 +85,7 @@ PANELS.guild=()=>{let h='';
     `<button class="btn" data-act="gleave" title="${boss&&g.members.length>1?'The guild passes to an officer, or the longest member':''}">Leave guild</button>`+`</div>`;
   return h;};
 function embPicker(e){const sw=(arr,k,cur)=>arr.map((c,i)=>`<button class="esw${i===cur?' on':''}" data-act="gemb" data-arg="${k}:${i}" style="background:${c}" aria-label="${k===1?'Symbol colour':'Background'} ${i+1}"></button>`).join('');
-  return `<div class="epick"><div class="ds">Symbol</div><div class="erow">${EMB_SHAPES.map((n,i)=>`<button class="btn small${i===e[0]?' on':''}" data-act="gemb" data-arg="0:${i}">${n}</button>`).join('')}</div>`+
+  return `<div class="epick"><div class="ds">Symbol</div><div class="erow">${EMB_SHAPES.map((n,i)=>`<button class="btn small${i===e[0]?' on':''}" data-act="gemb" data-arg="0:${i}">${gfT(n,{Star:"ดาว",Sword:"ดาบ",Crown:"มงกุฎ"}[n]||n)}</button>`).join('')}</div>`+
     `<div class="ds">Symbol colour</div><div class="erow">${sw(EMB_COLS,1,e[1])}</div><div class="ds">Background</div><div class="erow">${sw(EMB_BGS,2,e[2])}</div></div>`;}
 function drawGuildPanel(){const c=document.getElementById('embCv');if(!c)return;const g=c.getContext('2d');g.clearRect(0,0,96,96);
   drawEmblem(g,GD.g?(GD.edit||GD.g.emblem):GD.draft.emblem,48,48,80);}
