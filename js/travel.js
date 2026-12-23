@@ -1,7 +1,7 @@
 "use strict";
 /* ================= #35 more teleport items: Waystone Shard and Kinship Charm ================= */
 // Waystone Shard: travel to any region you have visited (dungeon floors too)
-function waystoneZones(){return Object.keys(ZONES).filter(id=>id!==zoneId&&P.visited.includes(id));}
+function waystoneZones(){return Object.keys(ZONES).filter(id=>id!==zoneId&&id!=='keep'&&!(ZONES[id].tower>1)&&P.visited.includes(id));}
 PANELS.waystone=()=>{const ids=waystoneZones();let h=`<h2>Waystone Shard</h2><div class="sub">Hold the shard and picture the place. It crumbles once it carries you.</div>`;
   if(!ids.length)return h+`<p class="muted">You have not been anywhere else yet.</p>`;
   for(const id of ids){const D=ZONES[id];h+=`<div class="row"><div class="grow"><div class="nm">${D.name}</div><div class="ds">${D.lvl}</div></div><button class="btn small" data-act="waygo" data-arg="${id}">Go</button></div>`;}

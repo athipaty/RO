@@ -17,7 +17,7 @@ function bMake(day){const R=bSeed(day+'|'+P.name+'|'+P.lv),pool=bPool(),out=[],u
     if(i===1&&drops.length){const [it]=drops[Math.floor(R()*drops.length)];const n=m.lv>=30?8:m.lv>=14?10:12;out.push({k:'bring',item:it,mob:m.id,n,have:0});}
     else{const n=m.lv>=30?25:m.lv>=14?30:35;out.push({k:'kill',mob:m.id,n,have:0});}}
   return out;}
-function bWeekly(week){const R=bSeed(week+'|w|'+P.name),bosses=Object.values(MOBS).filter(m=>m.boss&&!m.world&&bMobZone(m.id)&&Math.abs(m.lv-P.lv)<=8);
+function bWeekly(week){const R=bSeed(week+'|w|'+P.name),bosses=Object.values(MOBS).filter(m=>m.boss&&!m.gate&&!m.world&&bMobZone(m.id)&&Math.abs(m.lv-P.lv)<=8);
   if(bosses.length&&R()<.6){const b=bosses[Math.floor(R()*bosses.length)];return {k:'boss',mob:b.id,n:1,have:0,weekly:1};}
   const minLv=Math.max(1,P.lv-6);return {k:'any',minLv,n:150,have:0,weekly:1};}
 function bState(){if(!P)return null;let b=P.bounty;const day=THDAY(),week=THWEEK();

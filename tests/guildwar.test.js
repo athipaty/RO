@@ -43,7 +43,9 @@ module.exports = async t => {
 
     // to the keep; Red takes the crystal
     for (const g of [A, B, C]) await g.ev(() => { openPanel('keep'); panel.querySelector('[data-act="gwgo"]').click(); });
-    t.ok((await Promise.all([A, B, C].map(g => g.ev(() => zoneId === 'keep')))).every(Boolean), 'Go to Emberkeep takes them there');
+    t.ok((await Promise.all([A, B, C].map(g => g.ev(() => zoneId === 'keep1')))).every(Boolean), 'Go to Emberkeep takes them to the foot of the tower');
+    // the climb itself is in keeptower.test.js; here the Gate Warden falls (on each screen) and the stairs let them up
+    t.ok((await Promise.all([A, B, C].map(g => g.ev(() => { enterZone('keep2', 'keep1'); enterZone('keep3', 'keep2'); enterZone('keep', 'keep3'); const shut = zoneId === 'keep3'; const w = gtWarden(); w.dead = true; w.respawnAt = now + 120; enterZone('keep', 'keep3'); return shut && zoneId === 'keep'; })))).every(Boolean), 'the stairs to the crystal open only once the Gate Warden is down');
     await toRing(A);
     t.ok(await logHas(B, `${ga} has taken the Ember Crystal!`, 12000), 'a guild alone in the ring takes the crystal');
     t.ok(await until(C, `() => document.getElementById('gwBar').textContent.includes(${JSON.stringify(ga + ' holds the crystal')})`) && await until(A, `() => GW.war.top[0] && GW.war.top[0].pts >= 2`), 'the holder scores points every second');
@@ -77,6 +79,13 @@ module.exports = async t => {
     const ew = await exp(winG), el = await exp(loseG);
     t.ok(ew.mine && Math.abs(ew.ratio - 1.1) < .01 && !el.mine && el.ratio === 1, `the owners' members get +10% EXP; others don't (${ew.ratio.toFixed(2)} / ${el.ratio.toFixed(2)})`);
     t.ok(await C.ev(n => keepLabel() === n, winner), 'the crystal keeps the owner\'s name after the war');
+    t.ok(await until(loseG, `() => zoneId === 'keep1'`, 14000) && await until(C, `() => zoneId === 'keep1'`, 14000) && await winG.ev(() => zoneId === 'keep'), 'the hall is the winners\' now: everyone else is shown out');
+    t.ok(await winG.ev(() => { const g = P.gold; openPanel('keep'); const b = panel.querySelector('[data-act="gtchest"]'); if (!b) return false; b.click(); return P.gold === g + P.lv * 100; }), 'a winner opens the guild chest');
+    // a new war: the hall empties to the foot of the tower
+    await A.ev(() => { openPanel('keep'); panel.querySelector('[data-act="gwadmin"][data-arg="start"]').click(); });
+    t.ok(await until(winG, `() => zoneId === 'keep1'`), 'when the next war starts the holders climb from the first floor too');
+    await A.ev(() => { openPanel('keep'); panel.querySelector('[data-act="gwadmin"][data-arg="end"]').click(); });
+    t.ok(await until(A, '() => !GW.war'), 'that war is ended');
     t.ok(await B.ev(async () => { const w = ms => new Promise(r => setTimeout(r, ms)); P.target = null; await w(400); return GW.ents.size === 0; }), 'no more fighting once the war is over');
     for (const g of [A, B, C]) t.ok(g.page.errors.length === 0, 'no script errors' + g.page.errors.map(e => ': ' + e).join(''));
     if (process.env.SHOTS) { await C.ev(() => closePanel()); await C.page.screenshot({ path: process.env.SHOTS + '/keep.png' }); }

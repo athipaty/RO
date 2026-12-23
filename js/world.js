@@ -168,8 +168,9 @@ function getZone(id){
     // a few broken pillars to fight around
     for(const [px,py] of [[14,10],[29,10],[14,24],[29,24],[16,17],[28,17]])set(px,py,4);
     set(cx,cy,4); // the crystal stands here
-    zone.portals.push({x:1.5*TILE,y:(cy+.5)*TILE,to:'town',side:'west'});
+    zone.portals.push({x:1.5*TILE,y:(cy+.5)*TILE,to:ZONES.keep3?'keep3':'town',side:'west'}); // (v2.3.672) the top of the tower
     zone.spawn={x:4.5*TILE,y:(cy+.5)*TILE};
+  } else if(D.tower){towerFloor(zone,set); // (v2.3.672) Emberkeep's lower floors (js/keeptower.js)
   } else if(D.theme==='arena'){
     for(const [cx,cy] of ARENA_PITS){
       for(let y=cy-7;y<=cy+7;y++)for(let x=cx-9;x<=cx+9;x++){const q=((x-cx)/9)**2+((y-cy)/6.5)**2;if(q<1)set(x,y,6);else if(q<1.18&&(Math.abs(x-cx)>3)&&(Math.abs(y-cy)>2))set(x,y,4);}}
@@ -234,7 +235,7 @@ function getZone(id){
   while(q.length){const i=q.pop(),x=i%W,yy=(i/W)|0;
     if((t[i]===0||t[i]===7)&&!zone.portals.some(p=>Math.hypot(p.x-(x+.5)*TILE,p.y-(yy+.5)*TILE)<TILE*7))spawnTiles.push(i);
     for(const [dx,dy] of DIRS.slice(0,4)){const nx=x+dx,ny=yy+dy;if(nx<0||ny<0||nx>=W||ny>=H)continue;const ni=ny*W+nx;if(seen[ni]||BLOCK[t[ni]])continue;seen[ni]=1;q.push(ni);}}
-  zone.spawnTiles=spawnTiles; zone.reach=seen;
+  zone.spawnTiles=D.spawnFrom?spawnTiles.filter(i=>i%W>=D.spawnFrom):spawnTiles; zone.reach=seen;
   renderZone(zone, r);
   zoneCache[id]=zone; return zone;
 }

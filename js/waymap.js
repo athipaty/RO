@@ -150,7 +150,7 @@ if(typeof PANELS!=='undefined'&&PANELS.waystone&&typeof WORLD_GRID!=='undefined'
   const ids=ZONE_ORDER.slice(1),best=tcBest(ids.filter(id=>P.visited.includes(id)));
   if(!WSMAP.sel||!ZONES[WSMAP.sel]||!WORLD_GRID[WSMAP.sel])WSMAP.sel=best||(WORLD_GRID[zoneId]?zoneId:'town');
   let h=`<h2>Waystone Shard</h2><div class="say">Hold the shard and picture the place. It crumbles once it carries you.</div>`;
-  const floors=Object.keys(ZONES).filter(id=>!WORLD_GRID[id]&&P.visited.includes(id)&&id!==zoneId);
+  const floors=Object.keys(ZONES).filter(id=>!WORLD_GRID[id]&&P.visited.includes(id)&&id!==zoneId&&id!=='keep'&&!(ZONES[id].tower>1));
   h+=`<div class="wsmw"><div class="wsmcol">`+wsmMapHtml(best)+
     (floors.length?`<div class="wsmfl"><span>Floors below</span>${floors.map(id=>`<button type="button" class="wsmhop" data-act="waygo" data-arg="${id}"><i aria-hidden="true">▼</i> ${esc(ZONES[id].name)}</button>`).join('')}</div>`:'')+`</div>`+
     `<div class="wsdcol"><div class="wshint">Tap a place on the map. The shard takes you to any place you have walked to.</div><div id="wsDet">${wsmDetailHtml(WSMAP.sel,ids,best,true)}</div></div></div>`;

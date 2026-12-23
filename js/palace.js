@@ -14,7 +14,7 @@ const PAL_SHOP=[{id:'radiant',name:'Radiant sigil',desc:'A Radiant sigil from a 
   {id:'glintstone',n:3,seals:2},{id:'emberore',n:3,seals:2}];
 function palMake(week){const R=bSeed(week+'|crown|'+P.name),lv=P.lv,out=[];
   out.push({k:'any',minLv:Math.max(1,lv-5),n:lv>=40?220:lv>=20?180:140,have:0});
-  const bosses=Object.values(MOBS).filter(m=>m.boss&&!m.world&&bMobZone(m.id)).map(m=>({m,d:Math.abs(m.lv-lv)})).sort((a,b)=>a.d-b.d).slice(0,3).map(x=>x.m);
+  const bosses=Object.values(MOBS).filter(m=>m.boss&&!m.gate&&!m.world&&bMobZone(m.id)).map(m=>({m,d:Math.abs(m.lv-lv)})).sort((a,b)=>a.d-b.d).slice(0,3).map(x=>x.m);
   const b=bosses.length?bosses[Math.floor(R()*bosses.length)]:null;
   if(b)out.push({k:'boss',mob:b.id,n:2,have:0});else out.push({k:'any',minLv:Math.max(1,lv),n:60,have:0});
   // a tribute: a material that drops rarely from monsters near your level

@@ -135,7 +135,7 @@ function wsfGroups(){const g=[],used=new Set(),B=typeof WORLD_BRANCH!=='undefine
   add('Other places',Object.keys(ZONES).filter(id=>typeof WORLD_GRID!=='undefined'&&!WORLD_GRID[id]&&id!=='town'));
   return g.filter(([,ids])=>ids.some(id=>P.visited.includes(id)));}
 function wsfTile(id){const D=ZONES[id],here=zoneId===id,seen=P.visited.includes(id)||here,sel=WSF.sel===id,th=THEMES[D.theme]||THEMES.meadow;
-  const lv=typeof worldLowLv==='function'?worldLowLv(id):null,tag=D.dungeon?'B'+D.dungeon:D.isle?'⛵':D.safe?'⚑':'';
+  const lv=typeof worldLowLv==='function'?worldLowLv(id):null,tag=D.tower?D.tower+'F':D.dungeon?'B'+D.dungeon:D.isle?'⛵':D.safe?'⚑':'';
   return `<button type="button" class="wft${here?' here':''}${seen?'':' locked'}${sel?' sel':''}" data-act="wsfsel" data-arg="${id}" style="background:${(th.g||['#555'])[0]}" aria-pressed="${sel}" aria-label="${esc(D.name)}${seen?'':', locked'}">`+
     `<span class="wfk">${tag}</span><b>${lv||''}</b>${D.safe?`<span class="wfn">${esc(D.name)}</span>`:''}${here?'<i class="wfp">📍</i>':''}${seen?'':'<i class="wfl">🔒</i>'}</button>`;}
 function wsfMapHtml(){const gs=wsfGroups();if(!gs.length)return '<div class="ds">No floors yet: walk down a dungeon\'s stairs first.</div>';

@@ -24,11 +24,11 @@ function dcOpen(){const c=dcState();if(!c||c.ready<1||P.dead)return null;const o
 // seven small marks: how far to the Sigil Box
 function dcPips(n){let h='<span class="dcpips">';for(let i=0;i<DCHEST.days;i++)h+=`<i class="${i<n?'on':''}${i===DCHEST.days-1?' last':''}"></i>`;return h+'</span>';}
 const dcLeft=n=>dcTh()?`อีก ${DCHEST.days-n} หีบได้ Sigil Box`:`Sigil Box in ${DCHEST.days-n} chest${DCHEST.days-n>1?'s':''}`;
-function dcPop(got,seven,gear){try{if(typeof bpAnim!=='function')return false;bpStyle();boxPopClose();const th=dcTh(),best=got[got.length-1][0],rare=gear||seven;
+function dcPop(got,seven,gear,opt){try{if(typeof bpAnim!=='function')return false;bpStyle();boxPopClose();const th=dcTh(),best=got[got.length-1][0],rare=gear||seven;
   const el=document.createElement('div');el.id='boxPop';el.className='dcp';el.style.setProperty('--bpc',seven?'180,140,255':'255,196,70');
   el.innerHTML=`<div class="bpFlash"></div><div class="bpWrap"><div class="bpStage"><div class="bpRays"></div><div class="bpGlow"></div><canvas class="bpCv" width="520" height="480"></canvas></div>
-    <div class="bpInfo"><div class="bpName">${th?'หีบเควสรายวัน':'Daily Chest'}</div><div class="dcgot">${got.map(([i,n])=>`<span class="${i.endsWith('box')?'big':''}"><img src="${itemIconURL(i)}" alt=""><b>${esc(ITEMS[i].name)} ×${n}</b></span>`).join('')}</div>
-    ${dcPips(seven?DCHEST.days:P.dchest.n)}<div class="bpSub">${seven?(th?'ครบ 7 หีบแล้ว!':'Seven chests!'):dcLeft(P.dchest.n)}</div></div>
+    <div class="bpInfo"><div class="bpName">${opt?opt.name:th?'หีบเควสรายวัน':'Daily Chest'}</div><div class="dcgot">${got.map(([i,n])=>`<span class="${i.endsWith('box')?'big':''}"><img src="${itemIconURL(i)}" alt=""><b>${esc(ITEMS[i].name)} ×${n}</b></span>`).join('')}</div>
+    ${opt?`<div class="bpSub">${opt.sub}</div>`:`${dcPips(seven?DCHEST.days:P.dchest.n)}<div class="bpSub">${seven?(th?'ครบ 7 หีบแล้ว!':'Seven chests!'):dcLeft(P.dchest.n)}</div>`}</div>
     <div class="bpBtns"><button class="bpOk">${th?'ตกลง':'OK'}</button></div></div>`;
   document.body.appendChild(el);document.body.classList.add('bpOpen');BOXPOP.el=el;BOXPOP.stage=1;BOXPOP.openAt=0;bpAnim(el.querySelector('.bpCv'),seven?'sigil':'gear',rare,itemIconURL(best));
   el.addEventListener('pointerdown',e=>{e.stopPropagation();if(BOXPOP.stage===1)boxPopReveal();else boxPopClose();});el.addEventListener('click',e=>e.stopPropagation());

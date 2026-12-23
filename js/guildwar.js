@@ -43,7 +43,7 @@ function gwBar(){let el=document.getElementById('gwBar');const W=GW.war;
   const mini=typeof zoneId!=='undefined'&&zoneId!=='keep';el.classList.toggle('gwMini',mini);
   if(mini){el.innerHTML=`<span class="t">⚔ Guild war · ${mmss(warLeft())}</span>`;
     /* computer: the chip shares the top centre with the daily gift pill, so it sits just under it while that shows */
-    if(!document.body.classList.contains('touchui')){const g=document.getElementById('giftPill'),gb=g&&!g.hidden&&getComputedStyle(g).display!=="none"?g.getBoundingClientRect():null;
+    if(!document.body.classList.contains('touchui')){const g=['giftPill','launchPill','backPill'].map(i=>document.getElementById(i)).find(e=>e&&e.getClientRects().length),gb=g&&!g.hidden&&getComputedStyle(g).display!=="none"?g.getBoundingClientRect():null;
       el.style.top=gb&&gb.height?Math.round(gb.bottom+6)+'px':'';}
     return;}
   if(!document.body.classList.contains('touchui'))el.style.top='';

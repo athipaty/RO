@@ -21,9 +21,9 @@ const dqZoneOf=id=>Object.keys(ZONES).find(z=>!ZONES[z].safe&&(ZONES[z].mobs||[]
 function dqRand(seed){let h=2166136261;for(const c of seed)h=Math.imul(h^c.charCodeAt(0),16777619);
   return ()=>{h=Math.imul(h^(h>>>15),2246822507);h=Math.imul(h^(h>>>13),3266489909);return ((h^=h>>>16)>>>0)/4294967296;};}
 // monsters to ask for: regular ones within 6 levels (at least the 8 nearest), from regions you can walk to
-function dqPool(lv){const all=Object.values(MOBS).filter(m=>!m.boss&&!m.world&&dqZoneOf(m.id)).map(m=>({m,d:Math.abs(m.lv-lv)})).sort((a,b)=>a.d-b.d);
+function dqPool(lv){const all=Object.values(MOBS).filter(m=>!m.boss&&!m.gate&&!m.world&&dqZoneOf(m.id)).map(m=>({m,d:Math.abs(m.lv-lv)})).sort((a,b)=>a.d-b.d);
   const near=all.filter(x=>x.d<=6);return (near.length>=8?near:all.slice(0,8)).map(x=>x.m);}
-function dqBosses(lv){return Object.values(MOBS).filter(m=>m.boss&&!m.world&&dqZoneOf(m.id)&&m.lv>=lv-6&&m.lv<=lv+8);}
+function dqBosses(lv){return Object.values(MOBS).filter(m=>m.boss&&!m.gate&&!m.world&&dqZoneOf(m.id)&&m.lv>=lv-6&&m.lv<=lv+8);}
 const dqTonics=lv=>lv<25?[['red',8],['orange',2]]:lv<45?[['orange',5],['blue',2]]:lv<70?[['orange',8],['blue',4]]:[['crimson',5],['azure',3]];
 // one quest's recipe (kept in the save so it reads the same after a reload)
 function dqMake(R,lv,used){const pick=a=>a[Math.floor(R()*a.length)],pool=dqPool(lv),roll=R();

@@ -7,7 +7,7 @@ module.exports = async t => {
     await g.page.setViewport({ width: 1536, height: 864 }); await wait(800);
     const a = await g.ev(() => { const c = document.getElementById('hudFace'), r = c && c.getBoundingClientRect(), n = document.getElementById('hName').getBoundingClientRect();
       return { has: !!c, shown: c && getComputedStyle(c).display !== 'none', w: r && Math.round(r.width), px: c && c.width, beside: r && n.left >= r.right, inHud: c && c.parentNode.id === 'hud' }; });
-    t.ok(a.has && a.shown && a.w === 46 && a.px >= 46 && a.beside && a.inHud, 'on a computer the status card shows a round face beside the name ' + JSON.stringify(a));
+    t.ok(a.has && a.shown && a.w === 72 && a.px >= 70 && a.beside && a.inHud, 'on a computer the status card shows a round face beside the name ' + JSON.stringify(a));
     // drawn again straight away when the job changes
     const re = await g.ev(async () => { const s0 = HFACE.sig; P.cls = 'warden'; await new Promise(r => setTimeout(r, 400)); return { changed: HFACE.sig !== s0 && /warden/.test(HFACE.sig) }; });
     t.ok(re.changed, 'the face is drawn again when the job changes');
