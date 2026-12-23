@@ -13,7 +13,7 @@ module.exports = async t => {
       for (const m of mobs) if (m !== near && m !== want) m.x += 5000;
       P.x = near.x - 100; P.y = near.y; P.path = []; P.target = null; want.x = P.x + 300; want.y = P.y;
       // the choice is on the Auto card; the sheet lists this area's monsters
-      $('#autoBtn').click(); await sleep(500); const card = document.getElementById('autoPick'), fo = card.querySelector('.apFo');
+      document.body.classList.add('touchui'); /* the ring is for phones (v2.3.687) */ $('#autoBtn').click(); await sleep(500); const card = document.getElementById('autoPick'), fo = card.querySelector('.apFo');
       out.card = !!fo; fo.click(); await sleep(200);
       const sh = document.getElementById('afSheet');
       out.sheet = !sh.hidden && sh.querySelectorAll('.afM').length >= 2;

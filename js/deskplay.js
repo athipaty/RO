@@ -48,7 +48,7 @@ addEventListener('keydown',ev=>{if(!running||!P||!dpOn()||ev.repeat||ev.ctrlKey|
 // Esc: closes what is open first (the handlers after this one do that); with nothing open it is the menu
 addEventListener('keydown',ev=>{if(ev.key!=='Escape'||!running||!P||!dpOn()||(ev.target&&/^(INPUT|TEXTAREA|SELECT)$/.test(ev.target.tagName)))return;
   if(DP.open){dpMenu(false);ev.stopImmediatePropagation();return;}
-  const busy=!panel.hidden||P.target||['emoteBar','hotInfoBg','autoPick','chatbar','buffCard'].some(i=>{const e=document.getElementById(i);return e&&!e.hidden&&e.getClientRects().length;});
+  const busy=!panel.hidden||P.target||['emoteBar','hotInfoBg','autoPick','autoDesk','chatbar','buffCard'].some(i=>{const e=document.getElementById(i);return e&&!e.hidden&&e.getClientRects().length;});
   if(!busy)setTimeout(()=>{if(panel.hidden)dpMenu(true);},0);},true);
 
 /* ---- HP and SP over the skill bar, auto-hunt beside it, points to spend ---- */
@@ -105,7 +105,7 @@ setTimeout(()=>{try{dpKeys();}catch(e){}},1600);
 #dpVit,#dpAuto,#dpPts,.dponly,#dpLine,.dpfoldb{display:none}
 ${D} #dpVit{display:flex;gap:6px;position:fixed;z-index:4;pointer-events:none}
 ${D} #dpVit>div{position:relative;height:18px;border-radius:9px;overflow:hidden;background:rgba(6,8,14,.74);box-shadow:0 0 0 1px rgba(255,255,255,.16),0 3px 10px rgba(0,0,0,.35)}
-${D} #dpVit .h{flex:3}${D} #dpVit .s{flex:2}
+${D} #dpVit>div{flex:1 1 0;min-width:0} /* (v2.3.687, user request) half and half */
 ${D} #dpVit i{position:absolute;inset:0;transform-origin:left;transition:transform .15s linear;background:linear-gradient(180deg,#ff9a8c 0,#ee5146 42%,#c22d2c 100%)}${D} #dpVit .s i{background:linear-gradient(180deg,#9fd2ff 0,#4a94ee 42%,#2a66c4 100%)}
 ${D} #dpVit b{position:absolute;inset:0;text-align:center;font:700 12px/18px Inter,var(--ui,system-ui,sans-serif);color:#fff;text-shadow:0 1px 2px #000,0 0 3px #000}
 ${D} #dpVit.low .h{animation:dpLow .8s ease-in-out infinite}@keyframes dpLow{50%{box-shadow:0 0 0 2px #ff6a5a,0 0 14px rgba(255,70,50,.8)}}

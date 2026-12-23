@@ -13,7 +13,7 @@ module.exports = async t => {
       const [near, far] = ms; P.x = near.x - 100; P.y = near.y; P.path = []; P.target = null; far.x = P.x + 500; far.y = P.y;
       const home = { x: P.x, y: P.y };
       // the switch is on the Auto card and saved
-      $('#autoBtn').click(); await sleep(500); const card = document.getElementById('autoPick'), sw = card.querySelector('.apSt');
+      document.body.classList.add('touchui'); /* the ring is for phones (v2.3.687) */ $('#autoBtn').click(); await sleep(500); const card = document.getElementById('autoPick'), sw = card.querySelector('.apSt');
       out.card = !!sw && /Roam/.test(sw.textContent); sw.click(); await sleep(100);
       out.toggle = P.autoStay === true && /Stay here/.test(sw.textContent) && !card.hidden && SAVE_EXTRA.includes('autoStay');
       card.querySelector('.apOpt[data-loot="1"]').click(); await sleep(300);

@@ -110,7 +110,7 @@ for(const [id,path] of Object.entries(ICONS)){const b=document.getElementById(id
     addLog(`Auto-hunt on: you fight the nearest monster and drink tonics when HP runs low. Picking up: ${P.autoLoot===false?'only valuable things':'everything'}.`,'l-good');});
   // a tap on Auto while it is off opens the choices; while it is on, it turns off as before
   addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.closest('#autoBtn');
-    if(b){if(!P||!running||P.auto)return;ev.stopImmediatePropagation();ev.preventDefault();if(card.hidden)open();else close();return;}
+    if(b){if(!P||!running||P.auto)return;if(typeof adClick==='function'&&adClick(ev))return; /* computers: js/autodesk.js */ev.stopImmediatePropagation();ev.preventDefault();if(card.hidden)open();else close();return;}
     if(!card.hidden&&!ev.target.closest('#autoPick .apOpt'))close();},true);
   addEventListener('resize',()=>{if(!card.hidden)close();});
   addEventListener('keydown',ev=>{if(ev.key==='Escape'&&!card.hidden){ev.stopImmediatePropagation();close();}},true);})();
