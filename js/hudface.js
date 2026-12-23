@@ -40,7 +40,6 @@ function hfaceDraw(){const c=hfaceMake();if(!c||typeof P==='undefined'||!P||type
   g.fillStyle=sh;g.beginPath();g.arc(px/2,px/2,px/2,0,7);g.fill();
   HFACE.sig=hfaceSig();HFACE.t=typeof now==='number'?now:0;}
 function hfaceTick(){if(!hfaceOn()){return;}const c=hfaceMake();if(!c||typeof P==='undefined'||!P)return;
-  const hud=document.getElementById('hud');if(hud&&hud.classList.contains('mini'))return;
   const sig=hfaceSig(),t=typeof now==='number'?now:0;
   if(sig!==HFACE.sig||t-HFACE.t>1||t<HFACE.t)hfaceDraw();
   // low health: a red ring; down: grey
@@ -63,5 +62,4 @@ body:not(.touchui) #hudFace.down{filter:grayscale(1) brightness(.7)}
 @keyframes hfaceLow{50%{box-shadow:0 0 0 1.5px #0a1020,0 0 4px rgba(255,70,50,.25)}}
 body:not(.touchui) #hud:not(.mini) .name,body:not(.touchui) #hud:not(.mini) .cls{margin-left:54px}
 body:not(.touchui) #hud:not(.mini) .name{padding-top:5px}
-body:not(.touchui) #hud:not(.mini) .cls{margin-bottom:12px}
-body:not(.touchui) #hud.mini #hudFace{display:none}`;document.head.appendChild(st);}
+body:not(.touchui) #hud:not(.mini) .cls{margin-bottom:12px}`;document.head.appendChild(st);}

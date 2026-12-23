@@ -1,9 +1,10 @@
 "use strict";
 /* ================= desktop: a finer status card (v2.3.672, owner request) =================
    The portrait (js/hudface.js) is bigger and HP and SP sit right beside it, under the name and job; levels, gold and
-   weight follow below a thin gold line. Looks only, computers only: phones and the folded card keep their layout. */
+   weight follow below a thin gold line. Looks only, computers only: phones keep their layout.
+   (v2.3.678, owner request) the folded card keeps the face too, a little smaller, beside the name, HP and SP. */
 if(typeof HFACE!=='undefined')HFACE.size=70;
-{const st=document.createElement('style');st.id='hudCardCss';const C='body:not(.touchui)',F=C+' #hud:not(.mini)';st.textContent=`
+{const st=document.createElement('style');st.id='hudCardCss';const C='body:not(.touchui)',F=C+' #hud:not(.mini)',M=C+' #hud.mini';st.textContent=`
 ${C} #hud{width:286px;padding:10px 12px 9px;border-radius:16px;background:linear-gradient(160deg,rgba(30,36,54,.8),rgba(12,16,26,.66) 60%)!important;border-color:rgba(214,176,92,.42)!important;
   box-shadow:0 8px 22px rgba(0,0,0,.36),inset 0 1px 0 rgba(255,236,190,.16)!important}
 ${F} #hudFace{top:11px;left:11px;width:72px;height:72px;border-width:2.5px}
@@ -21,4 +22,9 @@ ${C} #hud .bar.hpb::after{content:'HP'}${C} #hud .bar.spb::after{content:'SP';li
 ${F} .lvrow{margin:11px 0 0;padding-top:7px;gap:12px;border-top:1px solid rgba(214,176,92,.28)}
 ${C} #hud .bar.thin{height:5px;margin-top:2px;background:rgba(4,6,12,.65)}
 ${F} #gold{margin-top:7px;color:#f0d08a}
-${F} #weight{margin-top:1px}`;document.head.appendChild(st);}
+${F} #weight{margin-top:1px}
+${M}{min-height:80px;box-sizing:border-box}
+${M} .lvrow{margin-top:9px}
+${M} #hudFace{display:block!important;top:10px;left:11px;width:58px;height:58px}
+${M} .name,${M} .bar.hpb,${M} .bar.spb{margin-left:70px}
+${M} .name{padding:0 22px 0 0;font-size:15px;line-height:18px;margin-bottom:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}`;document.head.appendChild(st);}
