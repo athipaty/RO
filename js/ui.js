@@ -465,6 +465,7 @@ cv.addEventListener('pointerdown',ev=>{
   audioInit();touchPick=ev.pointerType==='touch';closeChat(true);
   if(!P||P.dead||!running)return;if(npcBusy()){busyHint();return;}const sc=screenAt(ev),w=unproj(sc.x,sc.y);
   P.lootGoal=null;
+  if(TR.vend&&myShopAt(sc)){openPanel('myshop');return;} // (v2.3.680) your own shop: look at it instead of standing up and closing it
   {const sp=shopAt(sc);if(sp){soc('vendView',{peer:sp});return;}}
   const m=mobAt(sc);
   if(!m){const l=lootAt(sc);if(l){if(P.sitting)P.sitting=false;goLoot(l);return;}

@@ -9,7 +9,7 @@
 const DW_TWO=new Set(['library','worldmap','status','fuse','awaken','alchemy']);
 const DW_COLS={settings:2,quests:2,today:2,festival:2,hotbar:2,news:2};
 const DW_SIZE={library:1040,worldmap:1100,warp:1040,waystone:1040,status:820,fuse:940,awaken:760,alchemy:860,settings:900,quests:960,today:900,festival:880,hotbar:940,news:860,
-  items:760,shop:760,smith:760,craft:900,equip:1080,job:860,palace:760,stables:760,stylist:720,gemcut:760,album:1080,ach:940,pet:880,buildguide:1000,market:900,guild:820,keep:640,arena:560,ranks:640,friends:600,vendsetup:900,vendview:760,trade:760,skills:960,storage:920,cart:920};
+  items:760,shop:760,smith:760,craft:900,equip:1080,job:860,palace:760,stables:760,stylist:720,gemcut:760,album:1080,ach:940,pet:880,buildguide:1000,market:900,guild:820,keep:640,arena:560,ranks:640,friends:600,vendsetup:900,vendview:760,myshop:760,trade:760,skills:960,storage:920,cart:920};
 const DW_MQ=matchMedia('(min-width: 1000px)');
 const deskWin=()=>DW_MQ.matches&&!document.body.classList.contains('touchui');
 // a window of sections: each heading and what follows it stays together, and the sections fill the columns

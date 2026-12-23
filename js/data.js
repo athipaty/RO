@@ -1,9 +1,10 @@
 "use strict";
 /* ================= constants & data ================= */
-const VERSION='2.3.679';
+const VERSION='2.3.680';
 // what players read on the update button and in the chat after updating (js/update.js). Newest first, 1-3 short lines a
 // version, strict JSON: [version, [Thai lines], [English lines]]. Players who skipped versions see the newest lines of those too.
 const WHATSNEW=[
+["2.3.680",["ร้านของผู้เล่นอ่านง่ายขึ้น เลือกจำนวนด้วยปุ่ม − + และเห็นยอดรวมก่อนซื้อ","เจ้าของร้านแตะที่ตัวเองเพื่อดูว่าขายอะไรไปแล้ว ได้เงินเท่าไร"],["Player shops are easy to read: pick how many with − and +, and see the total first","Shop owners: tap your own hero to see what has sold and what you earned"]],
 ["2.3.679",["หน้าต่างบนคอมกว้างขึ้น อ่านง่าย และพอดีจอ","จอเล่นโล่งขึ้น: เลขบนปุ่มไม่ขาด แถบเลือดบอสไม่โดนบัง","เดือนธันวาคมเหลือเทศกาลคริสต์มาสอย่างเดียว"],["Windows on a computer are wider, clearer and fit the screen","A tidier play screen: whole numbers on buttons, nothing over the boss bar","December now has one festival: Christmas"]],
 ["2.3.678",["วอร์ใหม่: กำแพงกลางหอคอยเปิดเป็นทางตรง ถึงยอดหอเร็วขึ้นเท่าตัว","ชั้น 1–3 มีธงให้ยึด ได้แต้ม และเป็นจุดเกิดของกิล สู้กันได้ทุกชั้น","มีลูกศรนำทาง และแถบบอกว่ากิลไหนถือชั้นไหน"],["New guild war: the tower’s middle walls fall, so the climb takes half the time","Floors 1–3 have a flag: points, your guild’s return point, and fights on every floor","An arrow shows the way, and a bar shows which guild holds each floor"]],
 ["2.3.677",["แอนิเมชันตีบวกสวยขึ้น คนรอบตัวเห็นแบบย่อ และได้ยินเสียงเบาตามระยะ","ซื้อของ หลอมแร่ หรือคราฟต์แล้ว มีการ์ดบอกว่าได้รับอะไร กี่ชิ้น"],["A prettier refine animation; heroes nearby see a mini one and hear it softly","A card shows what you received when you buy, smelt or craft"]],
