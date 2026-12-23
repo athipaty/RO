@@ -81,7 +81,7 @@ function drawRobe3d(p,B,O){const G=r3Frame(p,B,O),{c,pt,add,mv,raise,slam,angry}
   const R2=[R[0],[1.6,R[0][1]+(R[1][1]-R[0][1])*1.6/R[1][0]],...R.slice(1)];const rings=R2.map(([h,r],i)=>{const t=h/R[R.length-1][0];return{h:base+h,r,ox:lean*t-(trail+sw)*(1-t),dh:i===0?(a,j)=>(B.rag?(j%2?2.4:-.6):0)+Math.sin(now*3+j*1.7)*.7:null};});
   const fw=B.frontW||1;
   G.lathe(rings,{N,rot:true,base:L.robe,alpha:B.alpha,col:(i,j)=>(B.trim&&i===0)?L.trim:(B.trim&&B.front&&(j<fw||j>N-fw))?L.trim:(L.bodice&&i>=R2.length-3)?L.bodice:null,shade:(i,j)=>j%2?-.05:.03,noTop:true,
-    after:(S,P,V)=>{if(B.hemGlow){c.save();c.strokeStyle=B.hemGlow;c.shadowColor=B.hemGlow;c.shadowBlur=window.LITE?0:6;c.lineWidth=1.2;c.beginPath();for(let j=0;j<N;j++){if(!V[0][j])continue;const a=S[0][j],b=S[0][(j+1)%N];c.moveTo(a.x,a.y);c.lineTo(b.x,b.y);}c.stroke();c.restore();}}});
+    after:(S,P,V)=>{if(B.hemGlow){c.save();c.strokeStyle=B.hemGlow;c.shadowColor=B.hemGlow;c.shadowBlur=window.LITE?0:6;c.lineWidth=1.2;c.beginPath();const n=S[0].length;for(let j=0;j<n;j++){if(!V[0][j])continue;const a=S[0][j],b=S[0][(j+1)%n];c.moveTo(a.x,a.y);c.lineTo(b.x,b.y);}c.stroke();c.restore();}}});
   if(B.mist)for(let k=0;k<9;k++){const a=k/9*Math.PI*2+now*.4,r=R[0][1]+1.5+Math.sin(now*1.3+k)*1.2;G.ball([Math.cos(a)*r-trail,Math.sin(a)*r,base+.5+Math.sin(now*2+k)*.8],2.4+Math.sin(k*1.7)*.6,'#e8f2fa',{alpha:.45,ol:false});}
   // the cape, from the shoulders down the back
   if(L.cape){const cx=lean-4.6,cw=6.4;add(pt(cx-1,0,top).d-3,()=>{const n=7,T=[],Bt=[];for(let i=0;i<=n;i++){const b=-cw+i*2*cw/n;T.push(pt(cx,b,top-1));Bt.push(pt(cx-3-trail*1.3-Math.sin(now*2.2+i)*.7,b*1.35,base+(i%2?1.5:0)));}

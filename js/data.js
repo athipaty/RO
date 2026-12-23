@@ -1,9 +1,10 @@
 "use strict";
 /* ================= constants & data ================= */
-const VERSION='2.3.674';
+const VERSION='2.3.675';
 // what players read on the update button and in the chat after updating (js/update.js). Newest first, 1-3 short lines a
 // version, strict JSON: [version, [Thai lines], [English lines]]. Players who skipped versions see the newest lines of those too.
 const WHATSNEW=[
+["2.3.675",["แก้เสา ก้อนหิน และตัวละครหายเมื่ออยู่ใกล้ Ash Wraith หรือ Flame Wraith","ลาวารอบหอคอย Emberkeep ต่อเนื่องเต็มจอแล้ว"],["Pillars, rocks and your hero no longer vanish near an Ash Wraith or Flame Wraith","The lava around the Emberkeep tower now fills the screen"]],
 ["2.3.674",["ก่อตั้งกิลใหม่ต้องเลเวล 40, 500,000 โกลด์ และ Guild Seal จากบอส","หน้ารถเข็นบอกแล้วว่ายังขาดอะไร และทุกอาชีพสร้างได้"],["Founding a guild now takes level 40, 500,000 gold and a Guild Seal","The cart window says what is missing; every job can build one"]],
 ["2.3.673",["กิลวอร์มีแต้มผลงานส่วนตัว แลกของด้วยเหรียญสงคราม แพ้ก็ได้","จบวอร์มีการ์ดดาวเด่น: นักสู้ ฮีล และผู้พิทักษ์คริสตัล","3 นาทีสุดท้ายแต้มคริสตัล x2 และตลาดแยกตามประเภทแล้ว"],["Guild war merit: earn War Medals for what you do, win or lose","A card of the war's stars: top fighter, healer and crystal guard","Double crystal score in the last 3 minutes; the market is sorted by kind"]],
 ["2.3.672",["เอมเบอร์คีปเป็นหอคอยเขาวงกต 4 ชั้น ล้มผู้พิทักษ์แล้วชิงคริสตัล","กิลที่ชนะได้ห้องกิลชั้นบน มีกองไฟและหีบกิลทุกวัน","การ์ดสถานะบนคอมสวยขึ้น ศรวายุผลักผู้เล่นได้"],["Emberkeep is now a 4-floor maze tower: beat the Gate Warden, take the crystal","The winning guild gets a hall on top with a daily guild chest","A finer status card on computers; Gale Shot now pushes players too"]],

@@ -183,6 +183,8 @@ function darkVignette(){const k=VW+'x'+VH;if(DARK_VG&&DARK_VG._k===k)return DARK
 // (v2.3.551) changing the canvas size wipes it. Done from a timer or another animation callback (live quality steps,
 // automatic Performance mode, the size check), the phone could show that wiped canvas for a frame: a black flash, again
 // and again where the quality stepped down and up (by the Chapel). Such changes now wait for the start of the next drawing.
+const CTX_D={n:0,left:0}; // how many ctx.save() are open; left: how many had to be put back (0 when all drawings are well behaved)
+const CTX_MAIN=ctx;{const s=ctx.save,r=ctx.restore,M=ctx;M.save=function(){CTX_D.n++;return s.call(M);};M.restore=function(){if(CTX_D.n>0)CTX_D.n--;return r.call(M);};}
 const PRE_DRAW=[];function beforeDraw(f){if(typeof running!=='undefined'&&running){if(!PRE_DRAW.includes(f))PRE_DRAW.push(f);}else f();}
 function render(){
   while(PRE_DRAW.length){const f=PRE_DRAW.shift();try{f();}catch(e){}}
@@ -235,7 +237,10 @@ function render(){
   for(const ob of Z.objs){const p=proj(ob.x,ob.y);if(p.x>camX-90&&p.x<camX+VW+90&&p.y>camY-30&&p.y<camY+VH+130)items.push({ob,x:ob.x,y:ob.y});}
   const order=drawOrder(items,Z.lvd?Z.buildings.concat(Z.lvd.nodes):Z.buildings);
   const pp=proj(P.x,P.y);
-  const drawItem=it=>{if(it.ob){const op=proj(it.ob.x,it.ob.y);const cover=!P.dead&&it.ob.x+it.ob.y>P.x+P.y&&Math.abs(op.x-pp.x)<34&&op.y-pp.y<95&&op.y>pp.y;
+  // (v2.3.675) one drawing that stops half way (an error caught inside it) used to leave the canvas moved and stretched, so
+  // everything drawn after it, the hero too, went missing. Each thing now puts the canvas back whatever happens in it.
+  const drawItem=it=>{const d0=CTX_D.n;try{drawItem1(it);}finally{while(CTX_D.n>d0){CTX_D.left++;CTX_MAIN.restore();}}};
+  const drawItem1=it=>{if(it.ob){const op=proj(it.ob.x,it.ob.y);const cover=!P.dead&&it.ob.x+it.ob.y>P.x+P.y&&Math.abs(op.x-pp.x)<34&&op.y-pp.y<95&&op.y>pp.y;
       if(cover){ctx.save();ctx.globalAlpha=.4;drawObj(it.ob);ctx.restore();}else drawObj(it.ob);}
     else if(it.l)at(it.l.x,it.l.y,()=>drawLoot(it.l));
     else if(it.pet)at(it.pet.x,it.pet.y,()=>drawPet(it.pet));

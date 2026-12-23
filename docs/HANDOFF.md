@@ -157,6 +157,7 @@ Read this first if you are a new Claude session picking up this project. It cove
 | Last chat line not covered on phones (owner report) | `qkFit` in `js/chateasy.js`, v2.3.673: the open chat ends at the measured top of the chat bar (`--qkbar`, `--qkz`), no fixed heights. Test: `tests/chatfit.test.js`. |
 | Founding a guild is harder (owner OK) | `js/guildfound.js`, `GUILD_COST`/`GUILD_LV` in `js/guild.js`, `SEAL_DROP` in `js/boxes.js` (mini 3%, boss 10%, world 25%), v2.3.674. The server checks and takes the price from the saved hero (`FOUND` in routes/embervale/guild.js). `noAsk` items are never asked for by quests. Old guilds unchanged. |
 | Cart window explains itself | `ccWhy`, `ccNear` in `js/cartcraft.js`, v2.3.674; `/craft` shows the Cart tab, building stays at a smith. |
+| Scenery and hero vanishing near some monsters | The hem glow in `js/robe3d.js` counted more points than a plain robed monster has (Ash Wraith, Flame Wraith), and the hidden error left the canvas moved. Fixed in v2.3.675; `CTX_D` in `js/render.js` also puts the canvas back after every drawing (`CTX_D.left` counts how often it had to). Test: tests/drawleak.test.js |
 | Desktop status card, top-centre cards (owner request) | `js/hudcard.js` (CSS: portrait 72 px with HP and SP beside it; phones unchanged) and `js/topstack.js` (region card and achievement card slide under the gift buttons and each other), v2.3.672. Tests: `tests/hudface.test.js`, `tests/topstack.test.js`. |
 
 **Tried and dropped (they stay 2D)**
