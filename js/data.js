@@ -1,6 +1,14 @@
 "use strict";
 /* ================= constants & data ================= */
-const VERSION='2.3.665';
+const VERSION='2.3.666';
+// what players read on the update button and in the chat after updating (js/update.js). Newest first, 1-3 short lines a
+// version, strict JSON: [version, [Thai lines], [English lines]]. Players who skipped versions see the newest lines of those too.
+const WHATSNEW=[
+["2.3.666",["รูปซิกิลใหม่: ใหญ่ขึ้น ชัดขึ้น ไม่มีพื้นดำ","ชื่อซิกิลอยู่บรรทัดเดียว ช่องในคลังเท่ากันทุกช่อง"],["New sigil pictures: bigger, clearer, no black background","Sigil names on one line, even tiles in Storage"]],
+["2.3.664",["แก้แล้ว: แตะไอเทมแล้วหน้าต่างปิดเอง"],["Fixed: an item's card closed by itself when tapped"]],
+["2.3.663",["เอฟเฟกต์ใหม่ตอนตีบวก ปลุกพลัง และเลเวลอัป"],["New effects for refining, awakening and levelling up"]],
+["2.3.662",["เอฟเฟกต์ใหม่ตอนรวมซิกิล"],["New effect for fusing sigils"]]
+];
 // chance that a normal monster drops its sigil (card); bosses set their own sigChance
 const SIG_CHANCE=.01;
 /* (v1.51.0) one damage for everyone: heroes have 3x the HP they had, and monsters hit 3x as hard, tonics and fixed heals

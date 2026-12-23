@@ -991,6 +991,12 @@ body.touchui #hbEdit.hpEdit:active{transform:scale(.92)}
 #updPill.show{opacity:1;transform:translate(-50%,0)}
 #updPill .ud{font-size:16px;animation:updSpin 2.4s linear infinite}
 #updPill b{font-weight:800}
+/* (v2.3.666) with what is new under it; folds to the pill */
+#updPill .uh{display:flex;align-items:center;gap:8px}#updPill .ul,#updPill .uf{display:none}
+#updPill.notes{flex-direction:column;align-items:stretch;gap:6px;border-radius:16px;padding:9px 12px 10px;width:max-content;max-width:min(360px,calc(100vw - 24px));box-sizing:border-box;text-align:left}
+#updPill.notes .uh{justify-content:space-between}#updPill.notes .uf{display:grid;place-items:center;width:30px;height:30px;margin:-4px -4px -4px 0;border-radius:50%;background:rgba(80,50,10,.18);font-style:normal;font-size:14px}
+#updPill.notes .ul{display:grid;gap:3px;padding-top:7px;border-top:1px solid rgba(90,56,12,.35);white-space:normal;font-weight:600;line-height:1.45}
+#updPill .ul em{font-style:normal;font-weight:800;font-size:12px;color:#6b3a06}#updPill .ul span{padding-left:12px;position:relative}#updPill .ul span::before{content:"•";position:absolute;left:1px}
 @keyframes updSpin{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){#updPill .ud{animation:none}#updPill{transition:none}}
 /* ===== phones sideways: the Equipment window fits on one screen =====

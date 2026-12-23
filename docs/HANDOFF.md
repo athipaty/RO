@@ -9,7 +9,7 @@ Read this first if you are a new Claude session picking up this project. It cove
   - Vercel builds it with `node tools/build.js`, which packs the scripts listed in index.html into `dist/assets/game-<hash>.js`.
   - Run `node tools/build.js` after every edit and commit `dist/` with the change.
 - **Server repo:** `athipaty/center-kitchen-backend`, which runs on Render with no auto-deploy. It holds the world bots in `routes/embervale/worldbots.js`.
-- **Version:** `VERSION` is on line 3 of `js/data.js`. Bump it for each release: `sed -i "3s/2.3.603/2.3.604/" js/data.js`.
+- **Version:** `VERSION` is on line 3 of `js/data.js`. Bump it for each release: `sed -i "3s/2.3.603/2.3.604/" js/data.js`. Also add 1-3 short lines for players (Thai and English) at the top of `WHATSNEW` just below it: the update button and the chat show them. Strict JSON; plain words; no secrets, nothing about the hidden command.
 - **Shared main branch:** another session may also push to RO main. Always `git pull origin main` before you start.
 
 ## Rules the owner gave (keep them)
@@ -142,6 +142,7 @@ Read this first if you are a new Claude session picking up this project. It cove
 | Calmer level up (owner: "มันเยอะไป เอาแต่พอดีแต่ยังดูดี"): js/levelfx.js: one soft light, one ring, a few stars, one label; the older layers rest. Calling changes keep the big pillar. | 663 |
 | Bag card opened and closed on one tap (player video): js/twothumb.js could press a button twice when the phone lost track of a finger; now lost fingers are forgotten and one tap counts once even if the window redraws. Quick repeat taps on a bag item keep its card open (js/ui.js invopen). tests/bagtap.test.js. | 664 |
 | Sigil pictures without the dark card, name on one line (owner request): js/sigilpics.js draws the monster cut out like a sticker (no ground shadow), Radiant in gold rays; js/sigiltiles.js keeps sigil tiles the same size as other items and fits the short name (no "Sigil", no "the ..."; full name on the card). Grouped Storage/cart tiles are equal width again. | 665 |
+| Update button says what is new (owner request): js/update.js + WHATSNEW in js/data.js; folds to the small pill after 15 s; the same lines once in the chat after updating. tests/whatsnew.test.js. | 666 |
 
 **Tried and dropped (they stay 2D)**
 - **Knights:** the boxy `drawGiant3d` body looked like robots, so v2.3.605 gave them a new `knight` kind instead (see the table above).
