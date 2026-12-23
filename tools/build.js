@@ -91,7 +91,11 @@ function copyTree(from, to) {
   const cssTag = `<link rel="stylesheet" href="css/style.css">`;
   if (!html.includes(cssTag)) throw new Error("css/style.css link tag not found");
   html = html.replace(cssTag, ""); // (it moves below the loading screen)
-  html = html.replace("})();</script>\n", `})();</script>\n<link rel="stylesheet" href="${cssName}">\n`);
+  // (v2.3.690) the game's files add their own <style> to the head, which is now ABOVE the stylesheet: old rules in style.css
+  // then beat newer ones on the live game only (big scattered monster pictures on the place cards). Their styles go right
+  // below the stylesheet instead, in the order they are added: the same order as when the files are played unbuilt.
+  const cssOrder = `<script id="cssOrder">{const m=document.getElementById("cssOrder"),h=document.head,add=h.appendChild;h.appendChild=n=>n&&n.nodeName==="STYLE"?m.parentNode.insertBefore(n,m):add.call(h,n);}</script>`;
+  html = html.replace("})();</script>\n", `})();</script>\n<link rel="stylesheet" href="${cssName}">\n${cssOrder}\n`);
 
   fs.writeFileSync(path.join(OUT, "index.html"), html);
   console.log(`built dist/ in ${Date.now() - t0} ms: ${files.length} scripts ${Math.round(srcBytes / 1024)} KB -> ${jsName} ${Math.round(loader.length / 1024)} KB; css ${Math.round(cssSrc.length / 1024)} -> ${Math.round(css.length / 1024)} KB`);

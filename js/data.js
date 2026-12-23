@@ -1,9 +1,10 @@
 "use strict";
 /* ================= constants & data ================= */
-const VERSION='2.3.689';
+const VERSION='2.3.690';
 // what players read on the update button and in the chat after updating (js/update.js). Newest first, 1-3 short lines a
 // version, strict JSON: [version, [Thai lines], [English lines]]. Players who skipped versions see the newest lines of those too.
 const WHATSNEW=[
+["2.3.690",["แก้การ์ดสถานที่ในสถานีเดินทาง: รูปมอนสเตอร์พอดีช่อง เรียงแถวเดียว ไม่ล้นจอ"],["Fixed the travel cards: monster pictures fit in one row again"]],
 ["2.3.689",["มือถือแนวนอน: ขยายกล่องแชทแล้วไม่ทับปุ่มด้านบนอีก"],["Phones held sideways: the big chat box no longer covers the buttons above it"]],
 ["2.3.688",["แก้: ลากสกิลหรือไอเทมในแถบสกิลแล้วย้ายช่องจริง ไม่ซ้ำสองช่องอีก","จอคอม: เลือดและ SP โชว์ที่เดียว พับการ์ดสถานะ (B) แล้วจะย้ายไปเหนือแถบสกิล","จอคอม: ชี้มอนสเตอร์แล้วเมาส์เป็นรูปดาบ ชี้คนในเมืองเป็นรูปคำพูด"],["Fixed: dragging a skill or item on the skill bar moves it, no more copies in two slots","Computers: HP and SP show once; fold the status card (B) to see them above the skill bar","Computers: the mouse turns into a sword over monsters, a speech bubble over people"]],
 ["2.3.687",["จอคอม: กด = (หรือ /bm) ใช้ตัวอักษรกดสกิล 3 แถว กด - ซ่อนหรือแสดงแถวเสริม","จอคอม: กด Enter แล้วพิมพ์ในกรอบแชทได้เลย กด Tab เพื่อเลือกช่อง","จอคอม: คลิกปุ่มอัตโนมัติเพื่อเริ่มล่าทันที ปุ่มตั้งค่าอยู่ด้านบน"],["Computers: = (or /bm) puts 3 skill rows on letter keys; - hides or shows extra rows","Computers: Enter types right inside the chat box; Tab picks the channel","Computers: click Auto to hunt at once; Set up above it has every choice"]],

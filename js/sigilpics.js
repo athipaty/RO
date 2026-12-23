@@ -27,11 +27,14 @@ function sigilMobCanvas(mid){if(SIGMOB[mid])return SIGMOB[mid];const d=MOBS[mid]
     {const h=pic.getContext('2d'),im=h.getImageData(0,0,N,N),q=im.data;for(let i=3;i<q.length;i+=4){const a=q[i];if(a<150)q[i]=a<=105?0:(a-105)*150/45;}h.putImageData(im,0,0);}
     const edge=(col,r)=>{const e=document.createElement('canvas');e.width=e.height=N;const g=e.getContext('2d');for(let i=0;i<16;i++)g.drawImage(pic,Math.cos(i*Math.PI/8)*r,Math.sin(i*Math.PI/8)*r);
       g.globalCompositeOperation='source-in';g.fillStyle=col;g.fillRect(0,0,N,N);return e;};
-    const g=out.getContext('2d');g.drawImage(edge('#4a2c12',6),0,0);g.drawImage(edge('#fffaf0',4),0,0);g.drawImage(pic,0,0);}catch(e){return null;}
+    const g=out.getContext('2d');g.drawImage(edge('#4a2c12',6),0,0);g.drawImage(edge('#fffaf0',4),0,0);g.drawImage(pic,0,0);
+    // (v2.3.690, player picture) a phone short of picture memory can hand back an empty drawing: never keep it, try again next time
+    const z=new Uint32Array(g.getImageData(0,0,N,N).data.buffer);let full=false;for(let i=0;i<z.length;i+=3)if(z[i]>>>24){full=true;break;}
+    sc.width=sc.height=pic.width=pic.height=0;if(!full)return null;}catch(e){return null;}
   return SIGMOB[mid]=out;}
 // the same picture on its own, for the place cards of the Waystation and the world map (v2.3.685, user request)
 const SIGURL={};
-function mobStickerURL(mid){if(SIGURL[mid])return SIGURL[mid];const c=sigilMobCanvas(mid);return c?SIGURL[mid]=c.toDataURL():typeof mobPicURL==='function'?mobPicURL(mid):'';}
+function mobStickerURL(mid){if(SIGURL[mid])return SIGURL[mid];const c=sigilMobCanvas(mid);return c?SIGURL[mid]=typeof blobURL==='function'?blobURL(c.toDataURL()):c.toDataURL():typeof mobPicURL==='function'?mobPicURL(mid):'';}
 // the picture, in the 32x32 icon space: the monster, and a small gold mark in the corner; a Radiant one stands in golden rays
 function drawSigilCard(g,id,mid){const it=ITEMS[id],rad=!!it.radiant,pic=sigilMobCanvas(mid);if(!pic)return false;g.save();
   if(rad){const l=g.createRadialGradient(16,16,2,16,16,16);l.addColorStop(0,'#fff3b0');l.addColorStop(.55,'rgba(255,205,70,.95)');l.addColorStop(1,'rgba(255,170,30,0)');g.fillStyle=l;
