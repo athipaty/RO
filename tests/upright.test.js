@@ -31,7 +31,7 @@ module.exports = async t => {
     t.ok(chat.open && chat.tabs >= 5 && chat.h > 150 && chat.back, `a tap on the strip opens the full chat with its tabs, and it shrinks back after (${JSON.stringify(chat)})`);
     await page.setViewport({ width: 844, height: 390, isMobile: true, hasTouch: true, deviceScaleFactor: 1 }); await wait(1200);
     const side = await ev(() => ({ thumb: document.body.classList.contains('thumbq'), inl: ['menuBtn', 'autoBtn', 'sitBtn'].every(i => !document.getElementById(i).classList.contains('uprTop')), log: document.getElementById('log').getBoundingClientRect().height }));
-    t.ok(!side.thumb && side.inl && side.log > 60, `sideways the old layout comes back (${JSON.stringify(side)})`);
+    t.ok(!side.thumb && side.inl && side.log < 60 && side.log > 20, `sideways the sideways layout comes back, chat as a small strip (v2.3.691) (${JSON.stringify(side)})`);
     t.ok(errors.length === 0, 'no script errors' + errors.map(e => ': ' + e).join(''));
   } finally { await browser.close(); }
 };

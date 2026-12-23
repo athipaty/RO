@@ -11,9 +11,9 @@ module.exports = async t => {
     await page.evaluate(() => { localStorage.clear(); document.getElementById('nameIn').value = 'Fighter'; document.getElementById('newBtn').click(); }); await wait(2500);
     const r = await page.evaluate(async () => { enterZone('meadow'); document.body.classList.add('fightui'); await new Promise(r => setTimeout(r, 600));
       const vis = s => { const e = document.querySelector(s), c = getComputedStyle(e); return +c.opacity > .9 && c.pointerEvents !== 'none'; };
-      const q = document.getElementById('quickL'), b = q.querySelector('button'), br = b.getBoundingClientRect(), hit = document.elementFromPoint(br.left + br.width / 2, br.top + br.height / 2);
-      return { quick: vis('#quickL') && q.contains(hit), map: vis('#minibox'), ring: vis('#hotbar') && vis('#atkBtn') }; });
-    t.ok(r.quick, 'sideways in battle mode the Stats / Skills / Equip / Items buttons stay and can be tapped');
+      const q = document.getElementById('ldpBag'), b = q, br = b.getBoundingClientRect(), hit = document.elementFromPoint(br.left + br.width / 2, br.top + br.height / 2);
+      return { quick: vis('#ldpBag') && q.contains(hit), map: vis('#minibox'), ring: vis('#hotbar') && vis('#atkBtn') }; });
+    t.ok(r.quick, 'sideways in battle mode the Bag button stays and can be tapped (v2.3.691)');
     t.ok(r.map && r.ring, 'the map stays (v2.3.7, tap it for the big map), and the skill ring and Attack stay');
     t.ok(!errors.length, 'no script errors' + (errors.length ? ': ' + errors.join(' | ') : ''));
   } finally { await browser.close(); }

@@ -23,9 +23,9 @@ module.exports = async t => {
     t.ok(fold, 'only the region name shows; tapping it opens the big map, tapping again closes it (v2.3.2)');
     await wait(700);
     const quick = await ev(() => { const q = document.getElementById('quick'), L = document.getElementById('quickL'), r = q.getBoundingClientRect(), mb = document.getElementById('minibox').getBoundingClientRect(), h = document.getElementById('hud').getBoundingClientRect(), lr = L.getBoundingClientRect();
-      L.querySelector('[data-open="skills"]').click(); const k = panelKind; closePanel();
-      return { left: [...L.children].map(c => c.dataset.open || c.id).join(','), rest: [...q.querySelectorAll('.qk')].map(c => c.dataset.open).join(','), beside: r.right <= mb.left + 2 && r.top < 60, onLeft: lr.left <= h.left + 1 && lr.top > h.bottom, k }; });
-    t.ok(quick.left === 'status,skills,equip,items' && quick.onLeft && quick.k === 'skills', `Stats, Skills, Equip and Items sit in a row (Ride is on the right, v2.3.0) on the left under the status box and open their windows (${quick.left})`);
+      const gone = !L.getClientRects().length; document.getElementById('ldpBag').click(); const k = panelKind; closePanel(); const inMenu = ['status', 'skills', 'equip', 'items'].every(k => document.querySelector(`#menu .dk[data-open="${k}"]`));
+      return { gone, inMenu, left: [...L.children].map(c => c.dataset.open || c.id).join(','), rest: [...q.querySelectorAll('.qk')].map(c => c.dataset.open).join(','), beside: r.right <= mb.left + 2 && r.top < 60, onLeft: lr.left <= h.left + 1 && lr.top > h.bottom, k }; });
+    t.ok(quick.gone && quick.inMenu && quick.k === 'items', `the four unnamed buttons on the left are gone, all four are in the menu, and Bag opens the bag (v2.3.691) (${JSON.stringify(quick)})`);
     t.ok(quick.rest === '', 'there is no Quests quick button any more (J, the menu and the quest tracker open quests)');
     const auto = await ev(() => { const a = document.getElementById('autoBtn').getBoundingClientRect(), atk = document.getElementById('atkBtn').getBoundingClientRect(); return { right: a.left > innerWidth * .7, above: a.bottom < atk.top }; });
     t.ok(auto.right && auto.above, 'Auto sits on the right, above the shortcuts');

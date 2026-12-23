@@ -8,7 +8,7 @@ module.exports = async t => {
   const g = await player('Cards', newRoom(), { server: 'http://127.0.0.1:9' });
   try {
     await g.page.setViewport({ width: 390, height: 844, isMobile: true, hasTouch: true }); await wait(2000);
-    await g.ev(() => { if (!running) { const b = [...document.querySelectorAll('button')].find(b => /เล่นต่อ|Continue/.test(b.textContent) && b.offsetParent); if (b) b.click(); } }); await wait(1000);
+    for (let i = 0; i < 20 && !(await g.ev(() => { if (running && P) return true; const b = [...document.querySelectorAll('button')].find(b => /เล่นต่อ|Continue/.test(b.textContent) && b.offsetParent); if (b) b.click(); return false; }).catch(() => false)); i++) await wait(500);
     const o = await g.ev(async () => { const w = ms => new Promise(r => setTimeout(r, ms)), o = {}; P.tut = 'done'; P.lv = 91; P.gold = 1e6; P.visited = Object.keys(ZONES);
       const link = [...document.querySelectorAll('link[rel=stylesheet]')].find(l => /assets\/style-/.test(l.href)); o.order = [...document.querySelectorAll('style')].filter(s => !s.closest('svg') && s.textContent.includes('.tcmobs')).every(s => link.compareDocumentPosition(s) & 4);
       for (const k of ['warp', 'waystone']) { closePanel(); openPanel(k); WSMAP.sel = 'starfall'; refreshPanel(); await w(600); const im = [...panel.querySelectorAll('.tcmob')], r = im.map(e => e.getBoundingClientRect());

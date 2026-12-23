@@ -4,7 +4,7 @@ module.exports = async t => {
   const g = await player('Sideways', newRoom(), { server: 'http://127.0.0.1:9' });
   try {
     await g.page.setViewport({ width: 930, height: 423, isMobile: true, hasTouch: true }); await wait(1800);
-    await g.ev(() => { if (!running) { const b = [...document.querySelectorAll('button')].find(b => /เล่นต่อ|Continue/.test(b.textContent) && b.offsetParent); if (b) b.click(); } }); await wait(1500);
+    for (let i = 0; i < 20 && !(await g.ev(() => { if (running && P) return true; const b = [...document.querySelectorAll('button')].find(b => /เล่นต่อ|Continue/.test(b.textContent) && b.offsetParent); if (b) b.click(); return false; }).catch(() => false)); i++) await wait(500);
     await g.ev(() => { P.tut = 'done'; P.lv = 99; P.jl = 50; P.gold = 2640000; hurtP = () => {}; S = computeStats(); enterZone('town'); });
     const look = () => g.ev(() => { const R = e => e.getBoundingClientRect(), l = R(document.getElementById('log')), bad = []; for (const e of document.querySelectorAll('#hud,#onlineBadge,#quickL>button,#quickL .qk')) { if (!e.getClientRects().length || getComputedStyle(e).visibility === 'hidden') continue; const r = R(e); if (r.width && r.left < l.right - 1 && l.left < r.right - 1 && r.top < l.bottom - 1 && l.top < r.bottom - 1) bad.push(e.id || e.className); }
       const w = document.getElementById('weight'), q = document.querySelector('#quickL>button'); return { bad, h: Math.round(l.height), w: Math.round(l.width), wrap: w.getClientRects().length && w.offsetHeight > 20, btn: !!q && getComputedStyle(q).visibility !== 'hidden' }; });

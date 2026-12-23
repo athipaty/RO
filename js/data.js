@@ -1,9 +1,10 @@
 "use strict";
 /* ================= constants & data ================= */
-const VERSION='2.3.690';
+const VERSION='2.3.691';
 // what players read on the update button and in the chat after updating (js/update.js). Newest first, 1-3 short lines a
 // version, strict JSON: [version, [Thai lines], [English lines]]. Players who skipped versions see the newest lines of those too.
 const WHATSNEW=[
+["2.3.691",["มือถือแนวนอน: สกิลเรียงโค้งรอบปุ่มตี ยาแยกเป็นแถว เลือดกับ SP อยู่กลางล่าง","มือถือแนวนอน: ปุ่มกระเป๋าและเมนูมีชื่อ แชทย่อเล็ก เด้งขึ้นเมื่อมีคนพิมพ์"],["Phones held sideways: skills curve round Attack, potions in a row, HP and SP in the middle","Phones held sideways: named Bag and Menu; a small chat that opens when players write"]],
 ["2.3.690",["แก้การ์ดสถานที่ในสถานีเดินทาง: รูปมอนสเตอร์พอดีช่อง เรียงแถวเดียว ไม่ล้นจอ"],["Fixed the travel cards: monster pictures fit in one row again"]],
 ["2.3.689",["มือถือแนวนอน: ขยายกล่องแชทแล้วไม่ทับปุ่มด้านบนอีก"],["Phones held sideways: the big chat box no longer covers the buttons above it"]],
 ["2.3.688",["แก้: ลากสกิลหรือไอเทมในแถบสกิลแล้วย้ายช่องจริง ไม่ซ้ำสองช่องอีก","จอคอม: เลือดและ SP โชว์ที่เดียว พับการ์ดสถานะ (B) แล้วจะย้ายไปเหนือแถบสกิล","จอคอม: ชี้มอนสเตอร์แล้วเมาส์เป็นรูปดาบ ชี้คนในเมืองเป็นรูปคำพูด"],["Fixed: dragging a skill or item on the skill bar moves it, no more copies in two slots","Computers: HP and SP show once; fold the status card (B) to see them above the skill bar","Computers: the mouse turns into a sword over monsters, a speech bubble over people"]],
