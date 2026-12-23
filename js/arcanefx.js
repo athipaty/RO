@@ -72,7 +72,7 @@ FXK.asStrike=(f,a)=>{const rnd2=seeded(f.seed||83),big=f.big?1.3:1,top=f.y-300;c
   /* (v2.3.500, user request: thinner, more slender bolts) */for(const [w,c,o] of [[6.5*big,'#6a50d0',.3],[3.2*big,'#a890ff',.6],[1.5*big,'#efe8ff',1],[.7*big,'#ffffff',1]]){const r3=seeded(f.seed||83);ctx.strokeStyle=rgba(c,o*al);ctx.lineWidth=w;asFork(f.x+(r3()-.5)*40,top,f.x,f.y,r3,window.LITE?1:3);}
   ctx.shadowBlur=0;
   // the flash: the whole screen for an instant, and a white burst where it lands
-  if(b<.18){const fl=1-b/.18;ctx.save();ctx.setTransform(typeof DPR!=='undefined'?DPR:1,0,0,typeof DPR!=='undefined'?DPR:1,0,0);ctx.fillStyle=rgba('#e8e0ff',(f.big?.32:.16)*fl);ctx.fillRect(0,0,typeof VW!=='undefined'?VW:innerWidth,typeof VH!=='undefined'?VH:innerHeight);ctx.restore();}
+  if(b<.18){const fl=1-b/.18;ctx.save();ctx.setTransform(typeof DPR!=='undefined'?DPR:1,0,0,typeof DPR!=='undefined'?DPR:1,0,0);ctx.fillStyle=rgba('#e8e0ff',(f.big?.09:.05)*fl);ctx.fillRect(0,0,typeof VW!=='undefined'?VW:innerWidth,typeof VH!=='undefined'?VH:innerHeight);ctx.restore();}
   if(b<.35){const fl=1-b/.35,R=(18+b*70)*big;const g=ctx.createRadialGradient(f.x,f.y-6,0,f.x,f.y-6,R);g.addColorStop(0,rgba('#ffffff',.95*fl));g.addColorStop(.4,rgba('#c8b0ff',.6*fl));g.addColorStop(1,rgba('#8a70e0',0));ctx.fillStyle=g;ctx.beginPath();ctx.ellipse(f.x,f.y-6,R,R*.6,0,0,7);ctx.fill();}
   // sparks and bits of ground thrown up
   for(let i=0;i<fxN(14);i++){const an=-rnd2()*3.14,sp=(30+rnd2()*50)*big,x=f.x+Math.cos(an)*sp*b,y=f.y+Math.sin(an)*sp*b*.8+50*b*b;ctx.fillStyle=rgba(i%4?'#efe8ff':'#ffd870',1-b);ctx.fillRect(x-1.4,y-1.4,2.8,2.8);}};

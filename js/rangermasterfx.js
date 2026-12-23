@@ -42,7 +42,7 @@ function dePinHit(t,gold){if(!t)return;fxF({k:'dePin',x:t.x,y:t.y,o:t,h:fxSz(t),
     tone({type:'triangle',f:gold?1760:2637,dur:.5,vol:.13,t:t0+.01,send:true});tone({type:'triangle',f:gold?2637:3520,dur:.35,vol:.06,t:t0+.02,send:true});});}
 
 FXK.deRain=(f,a)=>{const R=f.r||170,dark=a<.15?a/.15:a>.8?(1-a)/.2:1,rnd2=seeded(f.seed||613);
-  ctx.fillStyle=rgba('#14141c',.26*dark);ctx.beginPath();ctx.ellipse(f.x,f.y,R,R*.5,0,0,7);ctx.fill();
+  ctx.fillStyle=rgba('#14141c',.13*dark);ctx.beginPath();ctx.ellipse(f.x,f.y,R,R*.5,0,0,7);ctx.fill();
   const n=fxN(46);for(let i=0;i<n;i++){const ox=(rnd2()-.5)*2*R*.95,oy=(rnd2()-.5)*2*R*.45,st=.05+(i%4)*.1+rnd2()*.08,q=(a-st)/.18;if(Math.abs(ox/R)**2+Math.abs(oy/(R*.5))**2>1)continue;
     const gx=f.x+ox,gy=f.y+oy;if(q<0)continue;
     if(q<1){const y=gy-(1-q)*170,x=gx-(1-q)*60;ctx.strokeStyle=rgba('#3a2a1a',.7);ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x-9,y-26);ctx.stroke();ctx.strokeStyle=rgba('#fff4d0',1);ctx.lineWidth=2.2;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x-9,y-26);ctx.stroke();

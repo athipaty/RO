@@ -1,9 +1,10 @@
 "use strict";
 /* ================= constants & data ================= */
-const VERSION='2.3.668';
+const VERSION='2.3.669';
 // what players read on the update button and in the chat after updating (js/update.js). Newest first, 1-3 short lines a
 // version, strict JSON: [version, [Thai lines], [English lines]]. Players who skipped versions see the newest lines of those too.
 const WHATSNEW=[
+["2.3.669",["ปรับเอฟเฟกต์สกิลทุกอาชีพให้พอดีตา ไม่มีแสงวาบเต็มจออีกแล้ว","สกิลที่เคยมองไม่ค่อยเห็น ชัดขึ้นและสวยขึ้น"],["Skill effects of every job balanced: no more flashes over the whole screen","Skills that were hard to see are clearer and nicer"]],
 ["2.3.668",["ไอคอนสกิลใหม่ทุกอาชีพ ดูออกทันทีว่าสกิลอะไร"],["New skill icons for every job: see at a glance what each skill does"]],
 ["2.3.667",["จุดเริ่มเกมปลอดภัยขึ้น: รอบๆ มีแต่มอนสเตอร์ที่อ่อนที่สุด"],["A safer start: only the weakest monsters near where new heroes begin"]],
 ["2.3.666",["รูปซิกิลใหม่: ใหญ่ขึ้น ชัดขึ้น ไม่มีพื้นดำ","ชื่อซิกิลอยู่บรรทัดเดียว ช่องในคลังเท่ากันทุกช่อง"],["New sigil pictures: bigger, clearer, no black background","Sigil names on one line, even tiles in Storage"]],

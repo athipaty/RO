@@ -8,7 +8,7 @@ Read this first if you are a new Claude session picking up this project. It cove
 - **Game repo:** `athipaty/RO`, live at https://ro-six-bay.vercel.app.
   - Vercel builds it with `node tools/build.js`, which packs the scripts listed in index.html into `dist/assets/game-<hash>.js`.
   - Run `node tools/build.js` after every edit and commit `dist/` with the change.
-- **Server repo:** `athipaty/center-kitchen-backend`, which runs on Render with no auto-deploy. It holds the world bots in `routes/embervale/worldbots.js`.
+- **Server repo:** `athipaty/center-kitchen-backend`. The game is the Render service `embervale-server` (a second service, `center-kitchen-backend`, is the Center Kitchen app). No auto-deploy: press Manual Deploy on `embervale-server`. The GitHub workflow `render-deploy.yml` deploys only the Center Kitchen app. It holds the world bots in `routes/embervale/worldbots.js`.
 - **Version:** `VERSION` is on line 3 of `js/data.js`. Bump it for each release: `sed -i "3s/2.3.603/2.3.604/" js/data.js`. Also add 1-3 short lines for players (Thai and English) at the top of `WHATSNEW` just below it: the update button and the chat show them. Strict JSON; plain words; no secrets, nothing about the hidden command.
 - **Shared main branch:** another session may also push to RO main. Always `git pull origin main` before you start.
 
@@ -146,6 +146,7 @@ Read this first if you are a new Claude session picking up this project. It cove
 | Safer start (owner request): within 620 units of where new heroes start in Greenmoss Meadow only Sproutlings appear; about 6 in 10 of them appear there. The rule is in two places, keep them the same: js/combat.js EASY_START (offline) and the server's routes/embervale/sim.js EASY_START (online). Only places changed, no monster numbers. tests/easystart.test.js. Needs the server deploy to work online. | 667 |
 | New-player report counts a person once (owner request): a link opened in a chat app and then in the browser made two rows. "Open in browser" now carries the id (jy=<id>.<time>, good for 10 minutes, removed from the address at once); a browser that already knew the player marks the chat-app row as no new player; the server pairs the rest by device and time (pairRows in routes/embervale/journey.js). tests/journeyonce.test.js, server tools/embervale-anticheat/journey-test.js. | 667 |
 | Skill icons of every job redrawn (owner request): most were a letter or a sign. js/skillpics.js (tools: sword, shield, flame... and the badge), skillpics1.js (Novice and first callings), skillpics2.js (second and third callings, movement skills). A new skill needs an entry in SKART, or it falls back to the old badge (js/skillicons.js). Looks only. tests/skillpics.test.js. | 668 |
+| Skill effects, balanced | `js/fxbalance.js` (loads last): one table for all jobs. Whole-screen flashes are capped, wide washes are fainter, small skills are drawn larger. Ambush and Savage Volley have their own effect. Looks only. Test: `tests/fxbalance.test.js` |
 
 **Tried and dropped (they stay 2D)**
 - **Knights:** the boxy `drawGiant3d` body looked like robots, so v2.3.605 gave them a new `knight` kind instead (see the table above).
