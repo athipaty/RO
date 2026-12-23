@@ -19,13 +19,13 @@ function ldpMake(){if(ldpE('ldpVit'))return;const mk=(t,id,h)=>{const e=document
   mk('div','ldpNames').setAttribute('aria-hidden','true');}
 const ldpPut=(e,x,y,s)=>{e.style.setProperty('--lx',Math.round(x-s/2)+'px');e.style.setProperty('--ly',Math.round(y-s/2)+'px');e.style.setProperty('--ls',s+'px');};
 // where each slot goes (v2.3.693, owner request): all eight stay together round Attack in the order of the bar; the page strip
-// lies above. (v2.3.694, owner request) one even step of 45 degrees: five from the left over the top to the right, three
-// outside them in the gaps; the pencil is at the bottom right of Attack
+// lies above. (v2.3.694, owner request) one even step of 45 degrees: slots 1-4 on the inner ring, 5-8 on the outer
+// ring in the gaps, from the left over the top to the right; the pencil is at the bottom right of Attack
 function ldpSpots(){const a=ldpE('atkBtn').getBoundingClientRect(),cx=a.left+a.width/2,cy=a.top+a.height/2,s=innerWidth<760||innerHeight<370?46:50,r1=a.width/2+s/2+7,st=45,c=st*Math.PI/360,r2=r1*Math.cos(c)+Math.sqrt(Math.max(0,(s+4)*(s+4)-Math.pow(r1*Math.sin(c),2)));
-  const at=(r,d)=>[cx-r*Math.cos(d*Math.PI/180),cy-r*Math.sin(d*Math.PI/180)],py=cy-r2*Math.sin(67.5*Math.PI/180)-s/2-4-14;
-  return {s,cx,cy,arc:[at(r1,0),at(r1,45),at(r1,90),at(r1,135),at(r1,180),at(r2,22.5),at(r2,67.5),at(r2,112.5)],page:[cx,py],edit:at(a.width/2+25,225),row:cx-a.width/2-24,bottom:innerHeight-Math.max(10,innerHeight-a.bottom-50)};}
+  const at=(r,d)=>[cx-r*Math.cos(d*Math.PI/180),cy-r*Math.sin(d*Math.PI/180)],py=cy-r2-s/2-4-14;
+  return {s,cx,cy,arc:[at(r1,22.5),at(r1,67.5),at(r1,112.5),at(r1,157.5),at(r2,0),at(r2,45),at(r2,90),at(r2,135)],page:[cx,py],edit:at(a.width/2+30,225),row:cx-a.width/2-24,bottom:innerHeight-Math.max(10,innerHeight-a.bottom-50)};}
 function ldpPlace(){const g=ldpSpots();ldpE('hotbar').querySelectorAll('.slot[data-i]').forEach((e,i)=>{const p=g.arc[i];if(p)ldpPut(e,p[0],p[1],g.s);});
-  const pg=ldpE('hotPage'),ed=ldpE('hbEdit');if(pg){pg.style.setProperty('--lx',Math.round(g.page[0]-39)+'px');pg.style.setProperty('--ly',Math.round(g.page[1]-14)+'px');}if(ed)ldpPut(ed,g.edit[0],g.edit[1],34);
+  const pg=ldpE('hotPage'),ed=ldpE('hbEdit');if(pg){pg.style.setProperty('--lx',Math.round(g.page[0]-39)+'px');pg.style.setProperty('--ly',Math.round(g.page[1]-14)+'px');}if(ed)ldpPut(ed,g.edit[0],g.edit[1],44);
   const em=ldpE('emoR'),lg=ldpE('logTabs');if(em&&lg&&!document.body.classList.contains('ldpchat')){const q=lg.getBoundingClientRect();if(q.width){const s=document.body.style;s.setProperty('--ldpEx',Math.round(q.right+8)+'px');s.setProperty('--ldpEy',Math.round(q.top+q.height/2-17)+'px');}}
   // HP and SP: the middle of the screen, moved left when the skills reach it
   const v=ldpE('ldpVit'),w=Math.min(230,Math.max(150,innerWidth*.25));v.style.width=w+'px';v.style.left=Math.min(innerWidth/2,g.row-w/2)-w/2+'px';v.style.bottom=innerHeight-g.bottom+'px';}
@@ -57,10 +57,11 @@ new MutationObserver(m=>{for(const r of m)for(const n of r.addedNodes)if(n.nodeT
 #ldpVit,#ldpBag,#ldpNames{display:none}
 ${L} #atkBtn{position:fixed!important;margin:0!important;left:auto!important;top:auto!important;width:98px!important;height:98px!important;right:max(64px,calc(env(safe-area-inset-right) + 26px))!important;bottom:max(62px,calc(env(safe-area-inset-bottom) + 46px))!important}${L} #atkBtn .aic{width:44px;height:44px}
 @media (max-width:759px),(max-height:369px){${L} #atkBtn{width:92px!important;height:92px!important}}
-@media (max-height:369px){${L} #atkBtn{bottom:max(54px,calc(env(safe-area-inset-bottom) + 40px))!important}}
+@media (max-height:369px){${L} #atkBtn{bottom:max(48px,calc(env(safe-area-inset-bottom) + 34px))!important}}
 ${L} #hotbar{position:fixed!important;inset:0 auto auto 0!important;width:0!important;height:0!important;transform:none!important}
 ${L} #hotbar .slot[data-i],${L} #hbEdit{position:fixed!important;left:var(--lx)!important;top:var(--ly)!important;right:auto!important;bottom:auto!important;width:var(--ls)!important;height:var(--ls)!important;min-width:0!important;transform:none!important;margin:0!important}
 ${L} #hotPage{position:fixed!important;left:var(--lx,-199px)!important;top:var(--ly,-99px)!important;right:auto!important;bottom:auto!important;width:78px!important;height:28px!important;border-radius:14px!important;display:flex!important;flex-direction:row!important;align-items:center;justify-content:center;gap:11px;padding:0!important;margin:0!important;transform:none!important;touch-action:none;overflow:visible}
+${L} #hbEdit{font-size:20px!important;opacity:1!important}
 ${L} #hotPage[hidden],${L}.flCalm #hotPage{display:none!important}${L} #hotPage::after{content:'';position:absolute;inset:-7px -16px;border-radius:22px}
 ${L} #hotPage::before{content:'‹';order:0;font:700 18px/1 system-ui,sans-serif;opacity:.75}${L} #hotPage i.pr{order:3;font:700 18px/1 system-ui,sans-serif;opacity:.75}
 ${L} #hotPage b{order:1;position:static!important;color:#ffcf5a;font-size:17px!important;line-height:1!important;transform:translateX(var(--dx,0))}${L} #hotPage .dots{display:none!important}
