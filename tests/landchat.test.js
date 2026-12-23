@@ -1,11 +1,11 @@
 // Phones held sideways (v2.3.689): the big chat never covers the status card, online badge or round buttons; computer-only news stays off phones
 const { player, newRoom, wait } = require('./helpers');
 module.exports = async t => {
-  const g = await player('Sideways', newRoom(), { server: 'http://127.0.0.1:9' });
+  const g = await player('Sideways', newRoom(), { server: 'http://127.0.0.1:9' }); await g.ev(() => save()); /* saved before touch is switched on, as that reloads the page */
   try {
     await g.page.setViewport({ width: 930, height: 423, isMobile: true, hasTouch: true }); await wait(1800);
-    for (let i = 0; i < 20 && !(await g.ev(() => { if (running && P) return true; const b = [...document.querySelectorAll('button')].find(b => /เล่นต่อ|Continue/.test(b.textContent) && b.offsetParent); if (b) b.click(); return false; }).catch(() => false)); i++) await wait(500);
-    for (let i = 0, ok = 0; i < 60 && ok < 3; i++) { ok = await g.ev(() => !!(running && P)).catch(() => false) ? ok + 1 : 0; await wait(300); }  // the page reloads when touch is switched on
+    // the page reloads when touch is switched on, sometimes late: press Continue whenever it shows, until the hero has stood there for a second
+    for (let i = 0, ok = 0; i < 60 && ok < 4; i++) { ok = await g.ev(() => { if (running && P) return true; const b = [...document.querySelectorAll('button')].find(b => /เล่นต่อ|Continue/.test(b.textContent) && b.offsetParent); if (b) b.click(); return false; }).catch(() => false) ? ok + 1 : 0; await wait(300); }
     await g.ev(() => { P.tut = 'done'; P.lv = 99; P.jl = 50; P.gold = 2640000; hurtP = () => {}; S = computeStats(); enterZone('town'); });
     const look = () => g.ev(() => { const R = e => e.getBoundingClientRect(), l = R(document.getElementById('log')), bad = []; for (const e of document.querySelectorAll('#hud,#onlineBadge,#quickL>button,#quickL .qk')) { if (!e.getClientRects().length || getComputedStyle(e).visibility === 'hidden') continue; const r = R(e); if (r.width && r.left < l.right - 1 && l.left < r.right - 1 && r.top < l.bottom - 1 && l.top < r.bottom - 1) bad.push(e.id || e.className); }
       const w = document.getElementById('weight'), q = document.querySelector('#quickL>button'); return { bad, h: Math.round(l.height), w: Math.round(l.width), wrap: w.getClientRects().length && w.offsetHeight > 20, btn: !!q && getComputedStyle(q).visibility !== 'hidden' }; });

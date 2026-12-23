@@ -1,12 +1,13 @@
 // Phones held sideways (v2.3.690): skills on even arcs, items in a row, HP/SP once at the bottom middle, named Menu and Bag, a small chat strip, nothing on top of anything
 const { player, newRoom, wait } = require('./helpers');
 module.exports = async t => {
-  const g = await player('Thumbs', newRoom(), { server: 'http://127.0.0.1:9' });
+  const g = await player('Thumbs', newRoom(), { server: 'http://127.0.0.1:9' }); await g.ev(() => save()); /* saved before touch is switched on, as that reloads the page */
   const size = (w, h, m = true) => g.page.setViewport({ width: w, height: h, isMobile: m, hasTouch: m, deviceScaleFactor: 2 });
   try {
     await size(930, 423); await wait(2600);
-    for (let i = 0; i < 20 && !(await g.ev(() => { if (running && P) return true; const b = [...document.querySelectorAll('button')].find(b => /เล่นต่อ|Continue/.test(b.textContent) && b.offsetParent); if (b) b.click(); return false; }).catch(() => false)); i++) await wait(500);
-    for (let i = 0, ok = 0; i < 60 && ok < 3; i++) { ok = await g.ev(() => !!(running && P)).catch(() => false) ? ok + 1 : 0; await wait(300); }  // the page reloads when touch is switched on: wait until the hero stands there for good
+    // the page reloads when touch is switched on, sometimes late: press Continue whenever it shows, until the hero has stood there for a second
+    for (let i = 0, ok = 0; i < 60 && ok < 4; i++) { ok = await g.ev(() => { if (running && P) return true; const b = [...document.querySelectorAll('button')].find(b => /เล่นต่อ|Continue/.test(b.textContent) && b.offsetParent); if (b) b.click(); return false; }).catch(() => false) ? ok + 1 : 0; await wait(300); }
+    if (!(await g.ev(() => !!(running && P)).catch(() => false))) t.ok(false, 'the hero is in the game after touch is switched on: ' + await g.ev(() => JSON.stringify({ size: innerWidth + 'x' + innerHeight, body: document.body.className, running, keys: Object.keys(localStorage), title: !document.getElementById('title').hidden, btns: [...document.querySelectorAll('button')].filter(b => b.offsetParent).map(b => b.id + ':' + b.textContent.trim().slice(0, 20)) })).catch(e => e.message) + ' ' + g.page.errors.join());
     await g.ev(() => { P.tut = 'done'; P.kills = 99; P.lv = 60; P.gold = 2640000; hurtP = () => {}; localStorage.setItem('fullask', '1'); giveItem('red', 9); giveItem('blue', 9); enterZone('meadow'); S = computeStats();
       const st = document.createElement('style'); st.textContent = '#achToast,#zoneCard,#lvCard,#tpHand,#fullAsk{display:none!important}'; document.head.appendChild(st);
       for (const k in SKILLS) P.skills[k] = 1; P.cls = Object.keys(CLASSES).sort((a, b) => CLASSES[b].skills.filter(k => SKILLS[k] && SKILLS[k].kind !== 'passive').length - CLASSES[a].skills.filter(k => SKILLS[k] && SKILLS[k].kind !== 'passive').length)[0]; S = computeStats(); window.KS = Object.keys(SKILLS).filter(k => barEntry({ s: k })); window.fill = n => { const ks = KS.slice(0, n); for (const k of ks) P.skills[k] = 1; const its = ['red', 'blue', 'scroll', 'orange', 'red2'].filter(i => ITEMS[i]).map(i => ({ i })); P.bar = [...ks.map(s => ({ s })), ...its].slice(0, 8); while (P.bar.length < 8) P.bar.push(null); rebuildHotbar(); return ks.length; }; });

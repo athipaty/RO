@@ -21,19 +21,19 @@ const ldpPut=(e,x,y,s)=>{e.style.setProperty('--lx',Math.round(x-s/2)+'px');e.st
 // where each slot goes (owner request): all eight stay together round Attack in the order of the bar. (v2.3.694) Slots 1-4 on
 // the inner ring from 25 degrees under the left of Attack, one step of 35 degrees; 5-8 on the outer ring in the gaps; the page
 // strip right above Attack, right of slot 4 and under slot 8; the pencil at the bottom right of Attack
-function ldpSpots(){const a=ldpE('atkBtn').getBoundingClientRect(),cx=a.left+a.width/2,cy=a.top+a.height/2,s=innerWidth<760||innerHeight<370?46:50,gp=innerWidth<760||innerHeight<370?7:8,st=35,r1=(s+gp)/2/Math.sin(st*Math.PI/360),c=st*Math.PI/360,r2=r1*Math.cos(c)+Math.sqrt(Math.max(0,(s+gp)*(s+gp)-Math.pow(r1*Math.sin(c),2)));
+function ldpSpots(){const a=ldpE('atkBtn').getBoundingClientRect(),cx=a.left+a.width/2,cy=a.top+a.height/2,s=innerWidth<760||innerHeight<370?49:54,gp=innerWidth<760||innerHeight<370?6:7,st=35,r1=(s+gp)/2/Math.sin(st*Math.PI/360),c=st*Math.PI/360,r2=r1*Math.cos(c)+Math.sqrt(Math.max(0,(s+gp)*(s+gp)-Math.pow(r1*Math.sin(c),2)));
   const at=(r,d)=>[cx-r*Math.cos(d*Math.PI/180),cy-r*Math.sin(d*Math.PI/180)],py=cy-a.height/2-38;
   return {s,cx,cy,arc:[0,1,2,3,.5,1.5,2.5,3.5].map((k,i)=>at(i<4?r1:r2,k*st-25)),page:[cx+62,py],edit:at(a.width/2+30,225),row:cx-a.width/2-24,bottom:innerHeight-Math.max(10,innerHeight-a.bottom-50)};}
 function ldpPlace(){const g=ldpSpots();ldpE('hotbar').querySelectorAll('.slot[data-i]').forEach((e,i)=>{const p=g.arc[i];if(p)ldpPut(e,p[0],p[1],g.s);});
-  const pg=ldpE('hotPage'),ed=ldpE('hbEdit');if(pg){pg.style.setProperty('--lx',Math.round(g.page[0]-39)+'px');pg.style.setProperty('--ly',Math.round(g.page[1]-14)+'px');}if(ed)ldpPut(ed,g.edit[0],g.edit[1],44);
+  const pg=ldpE('hotPage'),ed=ldpE('hbEdit');if(pg){pg.style.setProperty('--lx',Math.round(g.page[0]-42)+'px');pg.style.setProperty('--ly',Math.round(g.page[1]-15)+'px');}if(ed)ldpPut(ed,g.edit[0],g.edit[1],44);
   const em=ldpE('emoR'),lg=ldpE('logTabs');if(em&&lg&&!document.body.classList.contains('ldpchat')){const q=lg.getBoundingClientRect();if(q.width){const s=document.body.style;s.setProperty('--ldpEx',Math.round(q.right+8)+'px');s.setProperty('--ldpEy',Math.round(q.top+q.height/2-17)+'px');}}
   // HP and SP: the middle of the screen, moved left when the skills reach it
   const v=ldpE('ldpVit'),w=Math.min(230,Math.max(150,innerWidth*.25));v.style.width=w+'px';v.style.left=Math.min(innerWidth/2,g.row-w/2)-w/2+'px';v.style.bottom=innerHeight-g.bottom+'px';}
 // the page strip: drag it left for the next page, right for the one before; a tap still goes on by one
-{const b=ldpE('hotPage');let d=null,ate=0;const end=ev=>{if(!d||ev.pointerId!==d.id)return;const dx=ev.clientX-d.x;d=null;b.style.removeProperty('--dx');b.classList.remove('drag');
+{const b=ldpE('hotPage');let d=null,ate=0;const end=ev=>{if(!d||ev.pointerId!==d.id)return;const dx=ev.clientX-d.x;d=null;b.style.removeProperty('--dx');b.classList.remove('drag','nx','pv');
     if(ev.type==='pointerup'&&Math.abs(dx)>=18){ate=performance.now()+400;ldpPage(dx<0?1:-1);}};
   b.addEventListener('pointerdown',ev=>{if(!LDP.on)return;d={id:ev.pointerId,x:ev.clientX};b.classList.add('drag');try{b.setPointerCapture(ev.pointerId);}catch(e){}});
-  b.addEventListener('pointermove',ev=>{if(d&&ev.pointerId===d.id)b.style.setProperty('--dx',Math.max(-26,Math.min(26,ev.clientX-d.x))+'px');});
+  b.addEventListener('pointermove',ev=>{if(!d||ev.pointerId!==d.id)return;const dx=ev.clientX-d.x;b.style.setProperty('--dx',Math.max(-16,Math.min(16,dx))+'px');b.classList.toggle('nx',dx<=-18);b.classList.toggle('pv',dx>=18);});
   b.addEventListener('pointerup',end);b.addEventListener('pointercancel',end);
   b.addEventListener('click',ev=>{if(performance.now()<ate){ate=0;ev.stopImmediatePropagation();ev.preventDefault();}},true);}
 function ldpPage(n){hpSet(HP.page+n);const h=ldpE('hotbar');h.style.setProperty('--sl',n*22+'px');h.classList.remove('ldpslide');void h.offsetWidth;h.classList.add('ldpslide');clearTimeout(LDP.sl);LDP.sl=setTimeout(()=>h.classList.remove('ldpslide'),220);} // (taken off again, or every redraw of the bar would slide)
@@ -60,12 +60,16 @@ ${L} #atkBtn{position:fixed!important;margin:0!important;left:auto!important;top
 @media (max-height:369px){${L} #atkBtn{bottom:max(48px,calc(env(safe-area-inset-bottom) + 34px))!important}}
 ${L} #hotbar{position:fixed!important;inset:0 auto auto 0!important;width:0!important;height:0!important;transform:none!important}
 ${L} #hotbar .slot[data-i],${L} #hbEdit{position:fixed!important;left:var(--lx)!important;top:var(--ly)!important;right:auto!important;bottom:auto!important;width:var(--ls)!important;height:var(--ls)!important;min-width:0!important;transform:none!important;margin:0!important}
-${L} #hotPage{position:fixed!important;left:var(--lx,-199px)!important;top:var(--ly,-99px)!important;right:auto!important;bottom:auto!important;width:78px!important;height:28px!important;border-radius:14px!important;display:flex!important;flex-direction:row!important;align-items:center;justify-content:center;gap:11px;padding:0!important;margin:0!important;transform:none!important;touch-action:none;overflow:visible}
+${L} #hotPage{position:fixed!important;left:var(--lx,-199px)!important;top:var(--ly,-99px)!important;right:auto!important;bottom:auto!important;width:84px!important;height:30px!important;border-radius:15px!important;display:flex!important;flex-direction:row!important;align-items:center;justify-content:space-between;gap:0;padding:0 9px!important;margin:0!important;transform:none!important;touch-action:none;overflow:visible;
+  border:1.5px solid #c1923f!important;background:linear-gradient(180deg,#3a2c18,#1a130c 55%,#0e0a07)!important;box-shadow:inset 0 1px 0 rgba(255,234,176,.35),inset 0 -5px 8px rgba(0,0,0,.45),0 3px 9px rgba(0,0,0,.5)!important}
 ${L} #hbEdit{font-size:20px!important;opacity:1!important}
-${L} #hotPage[hidden],${L}.flCalm #hotPage{display:none!important}${L} #hotPage::after{content:'';position:absolute;inset:-7px -16px;border-radius:22px}
-${L} #hotPage::before{content:'‹';order:0;font:700 18px/1 system-ui,sans-serif;opacity:.75}${L} #hotPage i.pr{order:3;font:700 18px/1 system-ui,sans-serif;opacity:.75}
-${L} #hotPage b{order:1;position:static!important;color:#ffcf5a;font-size:17px!important;line-height:1!important;transform:translateX(var(--dx,0))}${L} #hotPage .dots{display:none!important}
-${L} #hotPage.drag{filter:brightness(1.3)}
+${L} #hotPage[hidden],${L}.flCalm #hotPage{display:none!important}${L} #hotPage::after{content:'';position:absolute;inset:-7px -12px;border-radius:22px}
+${L} #hotPage::before,${L} #hotPage i.pr{content:'';flex:none;width:10px;height:14px;font-size:0;background:linear-gradient(180deg,#ffeeb4,#e0a63f);opacity:.8;transition:opacity .12s,scale .12s}
+${L} #hotPage::before{order:0;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 16'%3E%3Cpath d='M9 2.5 3.5 8 9 13.5' fill='none' stroke='%23000' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 16'%3E%3Cpath d='M9 2.5 3.5 8 9 13.5' fill='none' stroke='%23000' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat}${L} #hotPage i.pr{order:3;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 16'%3E%3Cpath d='M3 2.5 8.5 8 3 13.5' fill='none' stroke='%23000' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 16'%3E%3Cpath d='M3 2.5 8.5 8 3 13.5' fill='none' stroke='%23000' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat}
+${L} #hotPage.pv::before,${L} #hotPage.nx i.pr{opacity:1;scale:1.35}${L} #hotPage.pv i.pr,${L} #hotPage.nx::before{opacity:.3}
+${L} #hotPage .dots{display:none!important}
+${L} #hotPage b{order:1;position:static!important;flex:none;width:34px;height:34px;box-sizing:border-box;display:grid;place-items:center;border-radius:50%;border:2px solid #fff0bd;background:radial-gradient(circle at 36% 28%,#ffe9a6,#f3bb4b 48%,#b9741d);box-shadow:0 0 0 1.5px #6b430f,0 2px 6px rgba(0,0,0,.55),inset 0 -3px 5px rgba(110,60,5,.45);color:#3b2104!important;text-shadow:0 1px 0 rgba(255,244,200,.7);font-size:18px!important;line-height:1!important;transform:translateX(var(--dx,0))}
+${L} #hotPage.drag b{box-shadow:0 0 0 1.5px #6b430f,0 0 12px rgba(255,207,90,.85)}
 ${L} #hotbar.ldpslide .slot{animation:ldpSl .2s ease-out}@keyframes ldpSl{from{translate:var(--sl,0) 0;opacity:.2}}
 ${L} #ldpVit{display:flex;flex-direction:column;gap:3px;position:fixed;z-index:3;pointer-events:none}
 ${L} #ldpVit>div{position:relative;height:17px;border-radius:9px;overflow:hidden;background:rgba(6,8,14,.74);box-shadow:0 0 0 1px rgba(255,255,255,.18),0 2px 8px rgba(0,0,0,.4)}${L} #ldpVit .s{height:13px}

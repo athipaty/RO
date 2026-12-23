@@ -1,12 +1,12 @@
 // Phones held sideways (v2.3.692): what the buttons OPEN lands on the screen and answers a real tap; party box, shop button and boss bar cover nothing
 const { player, newRoom, wait } = require('./helpers');
 module.exports = async t => {
-  const g = await player('Taps', newRoom(), { server: 'http://127.0.0.1:9' });
+  const g = await player('Taps', newRoom(), { server: 'http://127.0.0.1:9' }); await g.ev(() => save()); /* saved before touch is switched on, as that reloads the page */
   try {
     for (const [w, h] of [[844, 390], [667, 375]]) {
       await g.page.setViewport({ width: w, height: h, isMobile: true, hasTouch: true }); await wait(2200);
-      for (let i = 0; i < 20 && !(await g.ev(() => { if (running && P) return true; const b = [...document.querySelectorAll('button')].find(b => /เล่นต่อ|Continue/.test(b.textContent) && b.offsetParent); if (b) b.click(); return false; }).catch(() => false)); i++) await wait(500);
-      for (let i = 0, ok = 0; i < 60 && ok < 3; i++) { ok = await g.ev(() => !!(running && P)).catch(() => false) ? ok + 1 : 0; await wait(300); }
+      // the page reloads when touch is switched on, sometimes late: press Continue whenever it shows, until the hero has stood there for a second
+      for (let i = 0, ok = 0; i < 60 && ok < 4; i++) { ok = await g.ev(() => { if (running && P) return true; const b = [...document.querySelectorAll('button')].find(b => /เล่นต่อ|Continue/.test(b.textContent) && b.offsetParent); if (b) b.click(); return false; }).catch(() => false) ? ok + 1 : 0; await wait(300); }
       await g.ev(() => { P.tut = 'done'; P.lv = 60; hurtP = () => {}; enterZone('meadow'); mobs.length = 0; P.bar = [{ i: 'red' }, { i: 'blue' }, { i: 'scroll' }, { i: 'orange' }, null, null, null, null]; rebuildHotbar(); if (!window.EM) { window.EM = []; const d = doEmote; doEmote = function (k) { EM.push(k); return d.apply(this, arguments); }; }
         if (!document.getElementById('tst')) { const st = document.createElement('style'); st.id = 'tst'; st.textContent = '#achToast,#zoneCard,#lvCard,#tpHand,#fullAsk,#vcHint{display:none!important}'; document.head.appendChild(st); } }); await wait(1200);
       const mid = s => g.ev(s => { const e = document.querySelector(s), r = e.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2, t = document.elementFromPoint(x, y); return { x, y, on: !!t && e.contains(t) }; }, s);
