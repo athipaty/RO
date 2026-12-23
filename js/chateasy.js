@@ -64,11 +64,18 @@ body.touchui #qkRow::-webkit-scrollbar{display:none}
 #qkRow .qk{flex:none;min-height:36px;padding:0 12px;border-radius:18px;border:1px solid rgba(232,194,90,.45);background:rgba(40,30,16,.85);color:#f3e6c8;
   font:600 14px var(--ui,system-ui);white-space:nowrap;cursor:pointer}
 #qkRow .qk:active,#qkRow .qk.sent{background:#e8c25a;color:#2a1a04}
-body.touchui.chatopen #log{bottom:calc(var(--pckb,0px) + 148px)!important}
-body.thumbq.chatopen #log{bottom:calc(var(--pckb,0px) + 184px)!important}
+body.touchui.chatopen #log,body.touchui.thumbq.chatopen #log{bottom:calc((var(--pckb,0px) + var(--qkbar,184px)) / var(--qkz,1))!important}
 #logTabs [data-tab][hidden]{display:none!important}
 #nmMenu{position:fixed;z-index:70;min-width:170px;background:linear-gradient(#2a1d10,#1a120a);border:1.5px solid #c89a4a;border-radius:12px;padding:6px;box-shadow:0 8px 24px rgba(0,0,0,.6)}
 #nmMenu[hidden]{display:none}
 #nmMenu .nmT{font:800 13px var(--ui,system-ui);color:#ffd77a;padding:4px 8px 6px;border-bottom:1px solid rgba(200,154,74,.3);margin-bottom:4px}
 #nmMenu button{display:block;width:100%;text-align:left;min-height:40px;padding:0 10px;border:0;border-radius:8px;background:none;color:#f3e6c8;font:600 14px var(--ui,system-ui);cursor:pointer}
 #nmMenu button:hover,#nmMenu button:active{background:rgba(255,215,122,.15)}`;document.head.appendChild(st);}
+
+// (v2.3.673, owner report: the bar covered the last chat line) the chat ends where the bar really starts: its height is
+// measured (it differs by phone, text size and the safe area at the bottom), not a fixed number
+function qkFit(){const cb=document.getElementById('chatbar'),lg=document.getElementById('log'),B=document.body;if(!cb||!lg||cb.hidden||!B.classList.contains('chatopen'))return;
+  const h=Math.ceil(cb.getBoundingClientRect().height),z=+getComputedStyle(lg).zoom||1;if(h===qkFit.h&&z===qkFit.z)return;qkFit.h=h;qkFit.z=z;
+  const end=lg.scrollHeight-lg.scrollTop-lg.clientHeight<60;B.style.setProperty('--qkbar',h+'px');B.style.setProperty('--qkz',z);if(end)lg.scrollTop=lg.scrollHeight;}
+{const cb=document.getElementById('chatbar');if(cb&&typeof ResizeObserver!=='undefined')new ResizeObserver(()=>qkFit()).observe(cb,{box:'border-box'});
+  const _oc=openChat;openChat=function(){const r=_oc.apply(this,arguments);requestAnimationFrame(()=>{qkFit();const l=document.getElementById('log');if(l&&document.body.classList.contains('chatopen'))l.scrollTop=l.scrollHeight;});return r;};}
