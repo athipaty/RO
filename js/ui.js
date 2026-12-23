@@ -481,7 +481,8 @@ let hoverNpc=null;
 // hover (desktop mouse): worked out at most once a frame from the latest position, and the cursor is only set when it changes
 const HOVER={ev:null,on:false,cur:''};
 function hoverRun(){HOVER.on=false;const ev=HOVER.ev;if(!ev||!P)return;const sc=screenAt(ev);hoverNpc=null;if(Z)for(const n of Z.npcs){const np=proj(n.x,n.y);if(Math.hypot(np.x-sc.x,np.y-22-sc.y)<26){hoverNpc=n;break;}}hoverMob=mobAt(sc);hoverLoot=hoverMob?null:lootAt(sc);const gh=!hoverMob&&!hoverLoot&&typeof ghostAt==='function'?ghostAt(sc):null;
-  const cur=hoverMob?'crosshair':hoverLoot?'grab':'pointer';if(cur!==HOVER.cur){HOVER.cur=cur;cv.style.cursor=cur;}if(gh)hoverLoot=gh;}
+  const hit=hoverMob&&!(Z.D.safe&&!hoverMob.pvp),k=hit?'sword':hoverLoot?'grab':hoverNpc?'talk':'pointer'; // js/cursors.js draws sword and talk
+  if(typeof AIM!=='undefined'&&AIM)HOVER.cur='';else if(k!==HOVER.cur){HOVER.cur=k;cv.style.cursor=k==='sword'||k==='talk'?cursorFor(k):k;}if(gh)hoverLoot=gh;}
 cv.addEventListener('pointermove',ev=>{if(!P)return;HOVER.ev={clientX:ev.clientX,clientY:ev.clientY};if(!HOVER.on){HOVER.on=true;requestAnimationFrame(hoverRun);}});
 window.addEventListener('keydown',ev=>{
   if(!running||ev.target.tagName==='INPUT')return;const k=ev.key.toLowerCase();
