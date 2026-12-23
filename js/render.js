@@ -833,7 +833,7 @@ function drawFx(){
           ctx.globalAlpha=Math.min(1,(1-a)*1.6);ctx.fillStyle=k%4?f.col:'#fff6c8';ctx.strokeStyle='rgba(20,24,30,.55)';ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(x,y-r);ctx.lineTo(x+r*.8,y);ctx.lineTo(x,y+r);ctx.lineTo(x-r*.8,y);ctx.closePath();ctx.fill();ctx.stroke();}
         ctx.globalAlpha=1;break;}
       case 'poof':for(let k=0;k<8;k++){const ang=k/8*Math.PI*2;ctx.fillStyle=f.col;ctx.globalAlpha=1-a;ctx.beginPath();ctx.arc(f.x+Math.cos(ang)*a*24,f.y-10+Math.sin(ang)*a*16,4*(1-a)+1,0,7);ctx.fill();}ctx.globalAlpha=1;break;
-      case 'lvpillar':{const fade=a<.12?a/.12:a>.7?(1-a)/.3:1,H=460,w=20+Math.sin(now*14)*3;
+      case 'lvpillar':{if(f.dur<3&&typeof lvCalm==='function'){lvCalm(f,a);break;} /* (v2.3.663) a calmer level up (js/levelfx.js) */const fade=a<.12?a/.12:a>.7?(1-a)/.3:1,H=460,w=20+Math.sin(now*14)*3;
         // a warm halo first (normal blending, so it shows on bright ground), then the light itself
         const h=ctx.createLinearGradient(0,f.y-H,0,f.y);h.addColorStop(0,'rgba(255,190,60,0)');h.addColorStop(.5,`rgba(255,190,60,${.22*fade})`);h.addColorStop(1,`rgba(255,170,40,${.45*fade})`);
         ctx.fillStyle=h;ctx.fillRect(f.x-w*1.8,f.y-H,w*3.6,H);ctx.globalCompositeOperation='lighter';
