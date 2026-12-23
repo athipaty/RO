@@ -835,7 +835,9 @@ function boot(hot){
   initCreator();
   resize();setAudio(AU.music,AU.sfx);netConnect();
   document.addEventListener('visibilitychange',()=>{NET.lastSent='';NET.sendT=0;if(P)netTick(0);});
-  $('#onlineBadge').addEventListener('click',()=>{const l=$('#whoList');if(!NET.room)return;l.hidden=!l.hidden;if(!l.hidden)updateWho();});
+  // (v2.3.682, user request) the badge only counts: a tap no longer lists who is online. The list itself is kept for whatever its buttons
+  // become next; until then the same things are on a name in the chat, in the party box, in Friends and as chat commands
+  $('#onlineBadge').addEventListener('click',()=>{const l=$('#whoList');if(!NET.room||!window.WHO_LIST)return;l.hidden=!l.hidden;if(!l.hidden)updateWho();});
   setInterval(()=>{if(!$('#whoList').hidden)updateWho();},1500);
   if(hot&&hot.v===1){startWith(hot);}
   else{refreshTitle();loadCloud();}

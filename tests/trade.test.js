@@ -68,9 +68,23 @@ module.exports = async t => {
     t.ok(await A.ev(() => !!TR.vend && !TR.again && SOCK.connected), 'after a dropped connection the shop opens again by itself');
     await B.ev(() => { closePanel(); TR.view = null; const o = [...NET.others.entries()].find(([, o]) => o.vd); if (o) soc('vendView', { peer: o[0] }); }); await wait(1200);
     t.ok(await B.ev(() => panelKind === 'vendview' && !!TR.view && TR.view.items.length === 1 && TR.view.items[0].e.n === 2), 'a buyer sees the same goods, not "That shop is closed"');
+    // the owner changes the price and the amount while a buyer is looking
+    const e0 = await A.ev(() => { const o = { bag: invFind('red') ? invFind('red').n : 0 }; openPanel('myshop'); PANEL_ACTS.vendEd(TR.vend.items[0].k); TR.ed.p = 25; TR.ed.n = 3; PANEL_ACTS.vendEdSave(); return o; }); await wait(2500);
+    const e1 = await A.ev(() => ({ bag: invFind('red') ? invFind('red').n : 0, left: TR.vend.items[0].left, price: TR.vend.items[0].price, ed: !!TR.ed, form: !!panel.querySelector('.vsform') }));
+    t.ok(e1.bag === e0.bag - 1 && e1.left === 3 && e1.price === 25 && !e1.ed && !e1.form, 'the owner sets a new price and adds one from the bag, the shop stays open ' + JSON.stringify([e0, e1]));
+    const g1 = await B.ev(() => P.gold); await B.ev(() => PANEL_ACTS.vendBuy(TR.view.items[0].k)); await wait(1200);
+    t.ok(await B.ev(g => P.gold === g && TR.view.items[0].price === 25 && TR.view.items[0].e.n === 3, g1), 'a buyer looking at the old price is not charged: the new price is shown first');
+    await A.ev(() => { PANEL_ACTS.vendEd(TR.vend.items[0].k); TR.ed.p = 10; TR.ed.n = 2; PANEL_ACTS.vendEdSave(); }); await wait(2500);
+    t.ok(await A.ev(b => invFind('red').n === b && TR.vend.items[0].left === 2, e0.bag), 'fewer on sale: the rest goes back to the bag');
+    await B.ev(() => { const o = [...NET.others.entries()].find(([, o]) => o.vd); soc('vendView', { peer: o[0] }); }); await wait(1000);
+    await A.ev(() => { openPanel('myshop'); PANEL_ACTS.shopRename('go'); document.getElementById('vsTitle').value = 'Best tonics'; PANEL_ACTS.shopRename('ok'); }); await wait(1500);
+    await B.ev(() => { const o = [...NET.others.entries()].find(([, o]) => o.vd); window.__sign = o && o[1].vd; soc('vendView', { peer: o[0] }); }); await wait(1000);
+    t.ok(await B.ev(() => window.__sign === 'Best tonics' && TR.view.title === 'Best tonics'), 'the shop gets a new name on its sign and in its window, and stays open');
+    await A.ev(() => { window.__rang = 0; const s = sfx; sfx = function (n) { if (n === 'sale') window.__rang++; return s.apply(this, arguments); }; });
     const b1 = await B.ev(() => ({ gold: P.gold, red: invFind('red').n }));
     await B.ev(() => PANEL_ACTS.vendBuy(TR.view.items[0].k)); await wait(1200);
     t.ok(await B.ev(b => P.gold === b.gold - 10 && invFind('red').n === b.red + 1, b1), 'buying 1 costs 10 gold and adds it to the bag');
+    t.ok(await A.ev(() => { const c = document.getElementById('gotCard'); return window.__rang === 1 && c && c.classList.contains('sold') && /10/.test(c.textContent) && /Beta/.test(c.textContent); }), 'the seller hears the sale and sees what was sold, for how much and to whom');
     t.ok(await A.ev(g => TR.vend && TR.vend.items[0].left === 1 && (document.getElementById('log').textContent.includes('Sold 1× Red Tonic to Beta')), g0.a.gold), 'the seller is told and paid');
     await B.ev(() => PANEL_ACTS.vendBuy(TR.view.items[0].k)); await wait(1200);
     t.ok(await A.ev(() => !TR.vend) && (await log(A)).includes('Your shop sold out.'), 'selling the last item closes the shop');
@@ -79,6 +93,10 @@ module.exports = async t => {
     const s0 = await A.ev(() => invFind('scroll').n);
     await A.ev(() => { PANEL_ACTS.vendsetup(); const i = P.inv.findIndex(e => e.id === 'scroll'); PANEL_ACTS.vendPick(i); document.getElementById('vpE').value = 99; PANEL_ACTS.vendList(i); PANEL_ACTS.vendOpen(); });
     await wait(1200);
+    await A.ev(() => { TR.vend.items[0].e.n; PANEL_ACTS.vendEd(TR.vend.items[0].k); PANEL_ACTS.vendEdOff(); }); await wait(2500);
+    t.ok(await A.ev(s => !TR.vend && invFind('scroll').n === s, s0), 'taking the last thing off sale returns it and closes the shop');
+    await A.ev(() => { PANEL_ACTS.vendsetup(); const i = P.inv.findIndex(e => e.id === 'scroll'); PANEL_ACTS.vendPick(i); document.getElementById('vpE').value = 99; PANEL_ACTS.vendList(i); PANEL_ACTS.vendOpen(); });
+    await wait(1500);
     await A.ev(() => { P.sitting = false; }); await wait(800);
     t.ok(await A.ev(s => !TR.vend && invFind('scroll').n === s, s0), 'standing up closes the shop and returns unsold items');
     t.ok(A.page.errors.length === 0 && B.page.errors.length === 0, 'no script errors' + [...A.page.errors, ...B.page.errors].map(e => ': ' + e).join(''));

@@ -9,6 +9,7 @@ const ptBoss=()=>{const b=document.getElementById('bossBar');return !!(b&&!b.hid
 setInterval(()=>{try{const on=ptBoss();if(on!==document.body.classList.contains('ptBoss'))document.body.classList.toggle('ptBoss',on);
   const t=P&&P.target,dup=!!(on&&t&&t.d&&t.d.boss);if(dup!==document.body.classList.contains('ptBossT'))document.body.classList.toggle('ptBossT',dup);}catch(e){}},300);
 {const st=document.createElement('style');st.id='playTidyCss';const T='body.touchui',D='body:not(.touchui)';st.textContent=`
+body #onlineBadge{cursor:default}
 body.ptBossT #target{display:none!important}
 body.ptBoss :is(#giftPill,#launchPill,#backPill,#onlineBadge),${T}.fightui :is(#giftPill,#launchPill,#backPill){display:none!important}
 :is(#giftPill,#launchPill,#backPill){white-space:nowrap}

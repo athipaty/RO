@@ -16,7 +16,7 @@ module.exports = async t => {
     await wait(4000);
     for (const p of [A, B]) await p.evaluate(() => enterZone('meadow'));
     await wait(2500);
-    await A.evaluate(() => document.getElementById('onlineBadge').click()); await wait(400);
+    await A.evaluate(() => (window.WHO_LIST = 1, document.getElementById('onlineBadge').click())); await wait(400);
     await A.evaluate(() => [...document.querySelectorAll('#whoList .wb button')].find(x => x.textContent === 'Invite').click()); await wait(1500);
     await B.evaluate(() => document.getElementById('invYes').click()); await wait(1500);
     t.ok(await A.evaluate(() => !!SOC.party && !!document.getElementById('pVoice')), 'a party has the voice button');

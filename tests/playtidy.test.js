@@ -18,6 +18,7 @@ module.exports = async t => {
     await g.ev(() => { clearInterval(window.__bb); document.getElementById('bossBar').hidden = true; }); await wait(700);
     const back = await g.ev(() => ({ cls: document.body.className, b: getComputedStyle(document.getElementById('onlineBadge')).display, hid: document.getElementById('onlineBadge').hidden, bar: document.getElementById('bossBar').hidden, pill: getComputedStyle(document.getElementById('launchPill')).display }));
     t.ok(!/ptBoss/.test(back.cls) && back.b !== 'none', 'and come back afterwards ' + JSON.stringify(back));
+    t.ok(await g.ev(() => { const r = NET.room; NET.room = NET.room || {}; document.getElementById('onlineBadge').click(); const h = document.getElementById('whoList').hidden; NET.room = r; return h; }), 'tapping the online badge does not list who is online');
     t.ok(g.page.errors.length === 0, 'no script errors' + g.page.errors.map(e => ': ' + e).join(''));
   } finally { await g.close(); }
 };

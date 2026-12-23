@@ -19,6 +19,7 @@ function dwCols(){if(!DW_COLS[panelKind])return;const kids=[...panel.children].f
   if(box.children.length<2)box.classList.add('one');}
 function dwApply(){const on=!!panelKind&&!panel.hidden&&deskWin(),w=on&&DW_SIZE[panelKind];panel.classList.toggle('dw',on);
   if(w)panel.style.setProperty('--dw',w+'px');else panel.style.removeProperty('--dw');if(on)dwCols();
+  if(w&&(panelKind==='vendview'||panelKind==='myshop')&&panel.querySelectorAll('.vscard').length<2)panel.style.setProperty('--dw','440px');
   if(w&&['guild','cart','trade','market'].includes(panelKind)&&panel.scrollHeight<230)panel.style.setProperty('--dw','520px');} // nothing in it yet: a small box
 {const _rp=refreshPanel;refreshPanel=function(){const top=panel.scrollTop,k=panel.dataset.kind,r=_rp.apply(this,arguments);try{dwApply();if(k===panelKind&&top&&!panel.scrollTop)panel.scrollTop=top;}catch(e){}return r;};}
 {const _cp=closePanel;closePanel=function(){const r=_cp.apply(this,arguments);if(panel.hidden)panel.classList.remove('dw');return r;};}

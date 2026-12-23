@@ -116,6 +116,10 @@ function sfx(n){
       noise({ft:'bandpass',f:2500,f2:600,dur:.5,vol:.22,q:1.5,t:t+.28});for(let i=0;i<5;i++)tone({type:'square',f:2600-i*330,dur:.05,vol:.04,lp:5000,t:t+.3+i*.045});
       tone({type:'sawtooth',f:220,f2:70,dur:.7,vol:.14,lp:900,t:t+.32});break;
     case 'rare':[1047,1319,1568,2093,2637].forEach((f,i)=>tone({f,dur:.55,vol:.12,t:t+i*.07}));noise({f:6000,dur:.7,vol:.07});break;
+    // (v2.3.682, user request) a sale in your own shop: a drawer's click, three rising bells and a few coins falling in
+    case 'sale':noise({t,dur:.05,vol:.09,ft:'bandpass',f:1800});tone({type:'triangle',f:220,dur:.07,vol:.12});
+      [1318,1760,2637].forEach((f,i)=>{tone({type:'triangle',f,dur:.5-.05*i,vol:.11,t:t+.07+i*.09});tone({type:'sine',f:f*2.01,dur:.22,vol:.035,t:t+.07+i*.09});});
+      [3140,3520,2960,3730].forEach((f,i)=>tone({type:'square',f,dur:.045,vol:.022,lp:6000,t:t+.4+i*.065}));break;
     case 'coin':tone({type:'square',f:1568,dur:.06,vol:.05,lp:4000});tone({type:'square',f:2093,dur:.16,vol:.05,lp:4000,t:t+.06});break;
     case 'portal':tone({f:200,f2:900,dur:.5,vol:.14});noise({ft:'bandpass',f:400,f2:3000,dur:.5,vol:.12,q:4});break;
     case 'death':[392,330,262,196].forEach((f,i)=>tone({type:'triangle',f,dur:.45,vol:.17,t:t+i*.22}));break;

@@ -15,7 +15,7 @@ function syncNpcFull(){
   if(document.body.classList.contains('npcopen')!==on)document.body.classList.toggle('npcopen',on);}
 // the windows that are a conversation, not a page of lists: shown as a dialogue box at the bottom on phones
 // v1.45.4 the Waystation (travel, rest, stable) fills the screen: it is a page of places, not a few lines of talk
-const NPC_SHEET=new Set(['talk','heal','festival','arena','keep','waystone','rebirth']);
+const NPC_SHEET=new Set(['talk','heal','festival','arena','keep','waystone','rebirth','vendview','myshop']); // (v2.3.682) a player's shop is as tall as what it sells
 // tapping the town above the dialogue box closes it (the tap still walks you there)
 document.addEventListener('pointerdown',e=>{if(!panel.hidden&&panel.classList.contains('npcsheet')&&e.target&&e.target.id==='cv')closePanel();},true);
 const _openNpcFull=openNpc;

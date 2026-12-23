@@ -1,9 +1,10 @@
 "use strict";
 /* ================= constants & data ================= */
-const VERSION='2.3.681';
+const VERSION='2.3.682';
 // what players read on the update button and in the chat after updating (js/update.js). Newest first, 1-3 short lines a
 // version, strict JSON: [version, [Thai lines], [English lines]]. Players who skipped versions see the newest lines of those too.
 const WHATSNEW=[
+["2.3.682",["แก้ราคา จำนวน และชื่อร้านได้โดยไม่ต้องปิดร้าน (หน้าร้านของฉัน)","ขายของได้มีเสียงเงินเข้าและการ์ดบอกยอด หน้าต่างร้านพอดีกับของที่ขาย","ป้ายออนไลน์บอกแค่จำนวนคน ไม่แสดงรายชื่อแล้ว"],["Change prices, amounts and the shop name while it is open (My shop)","A sound and a card when something sells; shop windows fit what they sell","The online badge shows how many are playing, no longer who"]],
 ["2.3.681",["ร้านของผู้เล่นเปิดต่อเองเมื่อเน็ตหลุดแล้วต่อใหม่ ไม่ขึ้นว่าร้านปิดแล้ว"],["Your player shop opens again by itself after the connection drops"]],
 ["2.3.680",["ร้านของผู้เล่นอ่านง่ายขึ้น เลือกจำนวนด้วยปุ่ม − + และเห็นยอดรวมก่อนซื้อ","เจ้าของร้านแตะที่ตัวเองเพื่อดูว่าขายอะไรไปแล้ว ได้เงินเท่าไร"],["Player shops are easy to read: pick how many with − and +, and see the total first","Shop owners: tap your own hero to see what has sold and what you earned"]],
 ["2.3.679",["หน้าต่างบนคอมกว้างขึ้น อ่านง่าย และพอดีจอ","จอเล่นโล่งขึ้น: เลขบนปุ่มไม่ขาด แถบเลือดบอสไม่โดนบัง","เดือนธันวาคมเหลือเทศกาลคริสต์มาสอย่างเดียว"],["Windows on a computer are wider, clearer and fit the screen","A tidier play screen: whole numbers on buttons, nothing over the boss bar","December now has one festival: Christmas"]],
