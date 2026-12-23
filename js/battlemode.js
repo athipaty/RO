@@ -45,4 +45,4 @@ addEventListener('load',()=>{const wrap=f=>function(){const r=f.apply(this,argum
     return h.includes('<h3>Keys</h3>')?h.replace('<h3>Keys</h3>',()=>row+'<h3>Keys</h3>'):h+row;};
   PANEL_ACTS.setbm=()=>{bmSet(!BTL.on);refreshPanel();};bmLabels();});
 {const st=document.createElement('style');st.id='battleModeCss';
-  st.textContent=[...BM_KEYS.join('')].filter(c=>c!==',').map(c=>`body.bmode #menu .dk[data-key="${c.toUpperCase()}"]::after`).join()+'{display:none!important}body.bmode #dpAuto::after{content:"0"!important}';document.head.appendChild(st);}
+  st.textContent=[...BM_KEYS.join('')].filter(c=>c!==',').map(c=>`body.bmode #menu .dk[data-key="${c.toUpperCase()}"]::after`).join()+'{display:none!important}body.bmode #dpAuto::after{content:"0"!important}body.bmode:not(.touchui) :is(#hotbar,#hotrows) .slot:not(.edit) .k{color:#ffd77a!important;opacity:1!important;font-weight:800!important;font-size:12px!important;text-shadow:0 1px 2px #000,0 0 3px #000!important}';document.head.appendChild(st);}

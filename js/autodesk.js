@@ -17,7 +17,7 @@ function adDraw(){if(adEl.hidden||!P)return;const f=afList(),ms=afZoneMobs(),all
   const seg=(k,name,on,a,b)=>`<div class="adR"><span class="adL">${name}</span><div class="adS" role="group" aria-label="${name}">${[[1,a],[0,b]].map(([v,[t,tip]])=>`<button type="button" data-k="${k}" data-v="${v}" class="${on===!!v?'on':''}" aria-pressed="${on===!!v}" title="${tip}">${t}</button>`).join('')}</div></div>`;
   adEl.setAttribute('aria-label',dpT('Auto-hunt','ล่าอัตโนมัติ'));
   adEl.innerHTML=`<div class="adT"><b>${dpT('Auto-hunt','ล่าอัตโนมัติ')}</b><button type="button" class="adX" data-k="x" aria-label="${dpT('Close','ปิด')}">✕</button></div>`+
-    seg('loot',dpT('Pick up','เก็บของ'),all,[dpT('Everything','ทุกอย่าง'),dpT('All drops','ของที่ดรอปทั้งหมด')],[dpT('Valuable','ของมีค่า'),dpT('Gear, sigils, rare items and boss drops','อุปกรณ์ ตราประทับ ของหายาก และของจากบอส')])+
+    seg('loot',dpT('Pick up','เก็บของ'),all,[dpT('Everything','ทุกอย่าง'),dpT('All drops','ของที่ดรอปทั้งหมด')],[dpT('Valuable','ของมีค่า'),dpT('Gear, sigils, rare items and boss drops','อุปกรณ์ ซิกิล ของหายาก และของจากบอส')])+
     seg('stay',dpT('Where','พื้นที่'),!stay,[dpT('Roam','เดินล่า'),dpT('Find monsters nearby','หามอนสเตอร์ใกล้ ๆ')],[dpT('Stay here','อยู่ตรงนี้'),dpT('Fight around this spot','สู้รอบ ๆ จุดนี้')])+
     seg('skill',dpT('Skills','สกิล'),sk,[dpT('Use','ใช้'),dpT('Uses your hotbar skills','ใช้สกิลบนแถบลัด')],[dpT('Off','ไม่ใช้'),dpT('Normal attacks only','โจมตีธรรมดาเท่านั้น')])+
     `<div class="adR adF"><span class="adL">${dpT('Hit first','ตีตัวนี้ก่อน')}</span><span class="adH">${f.length?`<button type="button" class="adC" data-k="any">${dpT('Clear','ล้าง')}</button>`:dpT('any monster','ตัวไหนก็ได้')}</span></div>`+
