@@ -67,7 +67,7 @@ function craftMake(list,idx){const r=list[idx];if(!r)return;const [out,n,mats,go
    with the gold on the pill; the Forge lists its gear kinds down the left side and greys what you can't wear, like the shop */
 function craftHead(title,sub){if(panelKind==='smith')return ''; // inside the Smith window its own tabs are on top
   const th=typeof LANG!=='undefined'&&LANG==='th',tabs=[['brew',th?'ปรุงยา':'Brewing'],['forge',th?'ตีเหล็ก':'Forge']];
-  if(typeof RC_SETS!=='undefined')tabs.push(['region',th?'ชุดประจำแผนที่':'Map Sets']);
+  if(typeof RC_SETS!=='undefined')tabs.push(['region',th?'ชุดประจำแผนที่':'Map Sets']);if(typeof cartCraftHtml==='function')tabs.push(['cart',th?'รถเข็น':'Cart']);
   return `<h2>${title}</h2><div class="sub">${sub}</div><div class="tabs stabs crtabs" role="tablist">`+tabs.map(([k,l])=>`<button class="btn small ${CRAFT.tab===k?'on':''}" role="tab" aria-selected="${CRAFT.tab===k}" data-act="crafttab" data-arg="${k}">${l}</button>`).join('')+
     `<span class="shopstat"><span class="gold">${fmt(P.gold)} gold</span></span></div>`;}
 PANELS.craft=()=>{if(panelArg==='forge'){CRAFT.tab='forge';panelArg=null;}

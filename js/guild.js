@@ -1,6 +1,6 @@
 "use strict";
 /* ================= #49 guilds: name + emblem, ranks, notice, guild chat; saved on the game server for accounts ================= */
-const GUILD_COST=10000;
+const GUILD_COST=500000,GUILD_LV=40; // (v2.3.674, owner request) and one Guild Seal; the server checks all three on the saved hero (routes/embervale/guild.js)
 const EMB_SHAPES=['Star','Sword','Crown','Moon','Flame','Leaf'];
 const EMB_COLS=['#ffcf5a','#f4f0e6','#e0503a','#5aa8f0','#7fd36a','#c58cff','#ff9a3a','#2a2a2a'];
 const EMB_BGS=['#8e2a22','#2e4f8e','#2f6a3a','#4a2e6a','#6a5040','#1e2a38','#a07a22','#e8e0c8'];
@@ -32,7 +32,7 @@ function guildAttach(sock){
     if(was&&!GD.g)addLog('You are no longer in a guild.');
     if(panelKind==='guild')refreshPanel();});
   sock.on('socialError',m=>{if(GD.busy&&m)gSay(clean(m.error,120));});
-  sock.on('guildCreated',m=>{GD.busy=false;GD.msg='';clearTimeout(GD.wait);P.gold=Math.max(0,P.gold-GUILD_COST);sfx('fanfare');fx.push({k:'lvl',x:P.x,y:P.y-30,t0:now,dur:2,txt:'GUILD FOUNDED',col:'#ffcf5a'});
+  sock.on('guildCreated',m=>{GD.busy=false;GD.msg='';clearTimeout(GD.wait);P.gold=Math.max(0,P.gold-GUILD_COST);takeItem('guildseal',1);if(typeof rebuildHotbar==='function')rebuildHotbar();sfx('fanfare');fx.push({k:'lvl',x:P.x,y:P.y-30,t0:now,dur:2,txt:'GUILD FOUNDED',col:'#ffcf5a'});
     addLog(`You founded ${clean(m&&m.name,20)}! Invite players from the online list (the ● online button).`,'l-rare');save(true);});
   sock.on('guildInvite',m=>{if(!m||!m.gid||typeof isMuted==='function'&&isMuted(m.from))return;GD.invite={gid:String(m.gid),guild:clean(m.guild,20),from:clean(m.from,16),emblem:embOk(m.emblem)};showGuildInvite();});
   sock.on('guildChat',m=>{if(!m)return;const from=clean(m.from,16),text=clean(m.text,120);if(!text||(from&&typeof isMuted==='function'&&isMuted(from)))return;logLine('guild',from?`[Guild] ${from}: `:'[Guild] ',text);if(from)sfx('ping');});
@@ -58,11 +58,11 @@ PANELS.guild=()=>{let h='';
   if(!NET.room||!NET.room.server)return `<h2>Guild</h2><p class="muted">Guilds need the game server, which is not reachable right now.</p>`;
   const g=GD.g;
   if(!g){const d=GD.draft;
-    h+=`<h2>Found a guild</h2><div class="sub">Or ask a guild leader or officer to invite you. Founding costs ${fmt(GUILD_COST)} gold.</div>`;
+    h+=`<h2>Found a guild</h2><div class="sub">Or ask a guild leader or officer to invite you: joining is free.</div>${gfNeedHtml()}`;
     h+=`<div class="gform"><canvas id="embCv" width="96" height="96" aria-hidden="true"></canvas><div class="grow"><label class="ds" for="gName">Guild name (3–20 letters)</label>`+
       `<input id="gName" maxlength="20" autocomplete="off" value="${esc(d.name)}" placeholder="e.g. Ember Wardens">${embPicker(d.emblem)}</div></div>`;
     h+=`<div class="ds" style="margin:2px 0 6px">English letters, numbers, spaces, ' and - only.</div>`;
-    h+=`<button class="btn" data-act="gcreate" ${P.gold<GUILD_COST||GD.busy?'disabled':''}>${GD.busy?'Founding…':`Found guild (${fmt(GUILD_COST)} gold)`}</button>${P.gold<GUILD_COST?` <span class="muted">You have ${fmt(P.gold)} gold.</span>`:''}`;
+    h+=`<button class="btn" data-act="gcreate" ${gfMissing().length||GD.busy?'disabled':''}>${GD.busy?'Founding…':`Found guild (${fmt(GUILD_COST)} gold)`}</button>`;
     if(GD.msg)h+=`<div class="gmsg" role="alert">${esc(GD.msg)}</div>`;
     return h;}
   const rk=myGRank(),boss=rk==='leader',staff=boss||rk==='officer',on=g.members.filter(m=>m.on).length;
@@ -99,9 +99,11 @@ PANEL_ACTS.gemb=arg=>{const[k,i]=arg.split(':').map(Number);if(GD.g){GD.edit=[..
 function gSay(msg){GD.msg=msg;GD.busy=false;clearTimeout(GD.wait);addLog(msg,'l-bad');if(panelKind==='guild')refreshPanel();}
 PANEL_ACTS.gcreate=()=>{const name=($('#gName')||{}).value||'';GD.draft.name=name;GD.msg='';
   if(!/^[A-Za-z0-9][A-Za-z0-9 '-]{1,18}[A-Za-z0-9]$/.test(name.trim())){gSay("Guild names are 3-20 English letters, numbers, spaces, ' or - (they must start and end with a letter or number).");return;}
-  if(P.gold<GUILD_COST){gSay(`Founding a guild costs ${fmt(GUILD_COST)} gold.`);return;}
-  if(!gsoc('guildCreate',{name:name.trim(),emblem:GD.draft.emblem})){gSay('The game server is not reachable right now. Try again in a moment.');return;}
-  GD.busy=true;refreshPanel();clearTimeout(GD.wait);GD.wait=setTimeout(()=>{if(GD.busy&&!GD.g)gSay('No answer from the game server. Check your connection and try again.');},8000);};
+  if(gfMissing().length){gSay(gfT('You are missing: ','ยังขาด: ')+gfMissing().join(', '));return;}
+  if(!SOCK||!SOCK.connected){gSay('The game server is not reachable right now. Try again in a moment.');return;}
+  // the server takes the price from the hero it has saved, so the game saves first (like the Market Board)
+  const send={name:name.trim(),emblem:[...GD.draft.emblem],slot:CS.slot|0};mkAfterSave(()=>{if(GD.busy&&!gsoc('guildCreate',send))gSay('The game server is not reachable right now. Try again in a moment.');});
+  GD.busy=true;refreshPanel();clearTimeout(GD.wait);GD.wait=setTimeout(()=>{if(GD.busy&&!GD.g)gSay('No answer from the game server. Check your connection and try again.');},20000);};
 PANEL_ACTS.gnotice=()=>gsoc('guildEdit',{notice:($('#gNotice')||{}).value||''});
 PANEL_ACTS.gemblem=()=>{if(GD.edit)gsoc('guildEdit',{emblem:GD.edit});GD.edit=null;};
 PANEL_ACTS.grank=arg=>{const i=arg.lastIndexOf(':');gsoc('guildRank',{u:arg.slice(0,i),rank:arg.slice(i+1)});};

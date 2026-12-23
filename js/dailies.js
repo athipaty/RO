@@ -30,7 +30,7 @@ function dqMake(R,lv,used){const pick=a=>a[Math.floor(R()*a.length)],pool=dqPool
   const fresh=()=>{let m=pick(pool),t=0;while(used.has(m.id)&&t++<10)m=pick(pool);used.add(m.id);return m;};
   const nKill=m=>Math.round((m.lv>=60?14:m.lv>=30?16:m.lv>=14?18:20)*(.8+R()*.5));
   if(roll<.14&&lv>=12){const bs=dqBosses(lv);if(bs.length){const b=pick(bs);return {k:'boss',mob:b.id};}}
-  if(roll<.42){const m=fresh(),drops=(m.drops||[]).filter(([id,ch])=>ITEMS[id]&&ITEMS[id].type==='etc'&&ch>=.15);
+  if(roll<.42){const m=fresh(),drops=(m.drops||[]).filter(([id,ch])=>ITEMS[id]&&ITEMS[id].type==='etc'&&!ITEMS[id].noAsk&&ch>=.15);
     if(drops.length){const [it,ch]=pick(drops);return {k:'gather',mob:m.id,item:it,n:Math.max(4,Math.round(Math.min(10,6/ch*.45)*(.8+R()*.4)))};}
     return {k:'hunt',mob:m.id,n:nKill(m)};}
   if(roll<.62){const a=fresh(),z=dqZoneOf(a.id),mates=pool.filter(m=>m!==a&&dqZoneOf(m.id)===z&&!used.has(m.id));

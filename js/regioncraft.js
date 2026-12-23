@@ -167,7 +167,7 @@ const RC_MATS={
 const rcMat=s=>'rcmat_'+s.id,rcPid=(s,p)=>'rc_'+s.id+'_'+p[0],rcScroll=pid=>'rcp_'+pid;
 // two everyday drops of the map's monsters go into its recipes too
 function rcZoneDrops(s){const c={};for(const z of s.zones)for(const [mid] of ((ZONES[z]&&ZONES[z].mobs)||[])){const m=MOBS[mid];if(!m||m.boss)continue;
-  for(const [d] of m.drops||[])if(ITEMS[d]&&ITEMS[d].type==='etc'&&!ITEMS[d].keep&&!/^rcmat_/.test(d))c[d]=(c[d]||0)+1;}
+  for(const [d] of m.drops||[])if(ITEMS[d]&&ITEMS[d].type==='etc'&&!ITEMS[d].noAsk&&!ITEMS[d].keep&&!/^rcmat_/.test(d))c[d]=(c[d]||0)+1;}
   return Object.entries(c).sort((a,b)=>b[1]-a[1]).map(e=>e[0]).slice(0,2);}
 for(const s of RC_SETS){for(const z of s.zones)RC_ZONE[z]=s;
   ITEMS[rcMat(s)]={name:s.mat[0],type:'etc',price:Math.round(20+s.lv*3),col:s.mat[2],g:s.mat[3],w:1,keep:false,rcOld:true,
@@ -407,7 +407,7 @@ Object.assign(RCS,{inKill:false,mist:0,gull:false});
 {const _geRC=gainExp;gainExp=function(e,j){try{if(RCS.inKill&&rcHas('bramble',3)){e=Math.round((e||0)*1.1);if(j)j=Math.round(j*1.1);}}catch(err){}return _geRC.call(this,e,j,...[].slice.call(arguments,2));};}
 {const _kmR5=killMob;killMob=function(m){const mine=m&&!m.dead&&(m.myDmg||0)>0&&!m.pvp&&!m.arena;RCS.inKill=!!mine;let r;try{r=_kmR5.apply(this,arguments);}finally{RCS.inKill=false;}
   if(mine&&P&&!P.dead)try{
-    if(rcHas('amber',3)&&Math.random()<.125&&m.d&&Array.isArray(m.d.drops)){const ds=m.d.drops.map(d=>d[0]).filter(id=>ITEMS[id]&&ITEMS[id].type==='etc');
+    if(rcHas('amber',3)&&Math.random()<.125&&m.d&&Array.isArray(m.d.drops)){const ds=m.d.drops.map(d=>d[0]).filter(id=>ITEMS[id]&&ITEMS[id].type==='etc'&&!ITEMS[id].noAsk);
       if(ds.length){dropLoot(m,ds[Math.floor(Math.random()*ds.length)]);floatT(m.x,m.y-34,rcT('Harvest!','เก็บเกี่ยว!'),'#f0a840',12);}}
     if(rcHas('isles',3)&&!RCS.gull){RCS.gull=true;floatT(P.x,P.y-50,rcT("Gull's Grace","สง่านางนวล"),'#7ad8d0',12);}
   }catch(e){}return r;};}

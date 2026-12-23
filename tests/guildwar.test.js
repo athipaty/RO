@@ -13,7 +13,7 @@ async function account(username) {
 const login = (g, a) => g.ev((tok, u) => { ACC.token = tok; ACC.username = u; NET.room.relogin(); }, a.token, a.username);
 const until = (g, src, ms = 8000) => g.ev(async (src, ms) => { const f = eval(src); const end = Date.now() + ms; while (Date.now() < end) { try { if (f()) return true; } catch (e) {} await new Promise(r => setTimeout(r, 200)); } return false; }, src, ms);
 const logHas = (g, s, ms) => until(g, `() => document.getElementById('log').textContent.includes(${JSON.stringify(s)})`, ms);
-const found = (g, name) => g.ev(async n => { const w = ms => new Promise(r => setTimeout(r, ms)); for (let i = 0; i < 10 && !GD.g; i++) await w(200); if (GD.g) return GD.g.name; P.gold = 20000; openPanel('guild'); await w(300);
+const found = (g, name) => g.ev(async n => { const w = ms => new Promise(r => setTimeout(r, ms)); for (let i = 0; i < 10 && !GD.g; i++) await w(200); if (GD.g) return GD.g.name; P.lv = 40; if (!invFind('guildseal')) giveItem('guildseal', 1); P.gold = 520000; openPanel('guild'); await w(300);
   document.getElementById('gName').value = n; panel.querySelector('[data-act="gcreate"]').click(); for (let i = 0; i < 30 && !GD.g; i++) await w(200); closePanel(); return GD.g && GD.g.name; }, name);
 const toRing = (g, dx = 0) => g.ev(d => { P.x = (KEEP_C[0] + .5) * TILE + d; P.y = (KEEP_C[1] + 1.5) * TILE; P.path = []; NET.lastSent = ''; NET.sendT = 0; }, dx);
 const away = g => g.ev(() => { P.x = Z.spawn.x; P.y = Z.spawn.y; P.path = []; NET.lastSent = ''; NET.sendT = 0; });

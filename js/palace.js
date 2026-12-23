@@ -19,7 +19,7 @@ function palMake(week){const R=bSeed(week+'|crown|'+P.name),lv=P.lv,out=[];
   if(b)out.push({k:'boss',mob:b.id,n:2,have:0});else out.push({k:'any',minLv:Math.max(1,lv),n:60,have:0});
   // a tribute: a material that drops rarely from monsters near your level
   const near=Object.values(MOBS).filter(m=>!m.boss&&!m.world&&bMobZone(m.id)&&Math.abs(m.lv-lv)<=8);
-  const rare=[];for(const m of near)for(const [id,ch] of m.drops||[])if(ITEMS[id]&&ITEMS[id].type==='etc'&&ch<.3&&ch>=.03)rare.push({id,m:m.id});
+  const rare=[];for(const m of near)for(const [id,ch] of m.drops||[])if(ITEMS[id]&&ITEMS[id].type==='etc'&&!ITEMS[id].noAsk&&ch<.3&&ch>=.03)rare.push({id,m:m.id});
   const t=rare.length?rare[Math.floor(R()*rare.length)]:null;
   if(t)out.push({k:'bring',item:t.id,mob:t.m,n:lv>=30?6:5,have:0});else out.push({k:'any',minLv:Math.max(1,lv-2),n:100,have:0});
   return out;}

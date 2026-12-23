@@ -29,14 +29,14 @@ module.exports = async t => {
     t.ok(back.every(Boolean), 'all three reconnect with their accounts');
     await wait(1500);
 
-    const made = await A.ev(async n => { const w = ms => new Promise(r => setTimeout(r, ms)); P.gold = 20000; const logN = document.querySelectorAll('#log div').length; openPanel('guild');
+    const made = await A.ev(async n => { const w = ms => new Promise(r => setTimeout(r, ms)); P.lv = 40; giveItem('guildseal', 1); P.gold = 520000; const logN = document.querySelectorAll('#log div').length; openPanel('guild');
       document.getElementById('gName').value = n; panel.querySelector('[data-act="gemb"][data-arg="0:2"]').click(); panel.querySelector('[data-act="gemb"][data-arg="2:3"]').click();
       panel.querySelector('[data-act="gcreate"]').click(); await w(1500); const s = panel.textContent; closePanel();
       // (v2.3.374) founding a guild can also earn an achievement with its own gold: leave that out
       const achGold = [...document.querySelectorAll('#log div')].slice(logN).reduce((a, d) => { const m = /Achievement:.*\+([\d,]+) gold/.exec(d.textContent); return a + (m ? +m[1].replace(/,/g, '') : 0); }, 0);
       return { g: GD.g && GD.g.name, emb: GD.g && GD.g.emblem.join(), rank: myGRank(), gold: P.gold - achGold, panel: s }; }, gname);
     t.ok(made.g === gname && made.rank === 'leader', 'a logged-in player founds a guild and leads it');
-    t.ok(made.emb === '2,0,3' && made.gold === 10000, 'the chosen emblem is kept and 10,000 gold is paid');
+    t.ok(made.emb === '2,0,3' && made.gold === 20000, 'the chosen emblem is kept and 500,000 gold is paid');
     await wait(1200);
     t.ok(await B.ev(n => [...NET.others.values()].some(o => o.n === 'Alba' && o.guild && o.guild.n === n), gname), "other players see the guild name under the founder's name");
 
