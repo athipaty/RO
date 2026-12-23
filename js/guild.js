@@ -1,6 +1,6 @@
 "use strict";
 /* ================= #49 guilds: name + emblem, ranks, notice, guild chat; saved on the game server for accounts ================= */
-const GUILD_COST=500000,GUILD_LV=40; // (v2.3.674, owner request) and one Guild Seal; the server checks all three on the saved hero (routes/embervale/guild.js)
+const GUILD_COST=500000,GUILD_LV=40; // (v2.3.674, owner request) and one Guild Stone; the server checks all three on the saved hero (routes/embervale/guild.js)
 const EMB_SHAPES=['Star','Sword','Crown','Moon','Flame','Leaf'];
 const EMB_COLS=['#ffcf5a','#f4f0e6','#e0503a','#5aa8f0','#7fd36a','#c58cff','#ff9a3a','#2a2a2a'];
 const EMB_BGS=['#8e2a22','#2e4f8e','#2f6a3a','#4a2e6a','#6a5040','#1e2a38','#a07a22','#e8e0c8'];

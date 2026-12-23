@@ -68,8 +68,7 @@ function craftMake(list,idx){const r=list[idx];if(!r)return;const [out,n,mats,go
 function craftHead(title,sub){if(panelKind==='smith')return ''; // inside the Smith window its own tabs are on top
   const th=typeof LANG!=='undefined'&&LANG==='th',tabs=[['brew',th?'ปรุงยา':'Brewing'],['forge',th?'ตีเหล็ก':'Forge']];
   if(typeof RC_SETS!=='undefined')tabs.push(['region',th?'ชุดประจำแผนที่':'Map Sets']);if(typeof cartCraftHtml==='function')tabs.push(['cart',th?'รถเข็น':'Cart']);
-  return `<h2>${title}</h2><div class="sub">${sub}</div><div class="tabs stabs crtabs" role="tablist">`+tabs.map(([k,l])=>`<button class="btn small ${CRAFT.tab===k?'on':''}" role="tab" aria-selected="${CRAFT.tab===k}" data-act="crafttab" data-arg="${k}">${l}</button>`).join('')+
-    `<span class="shopstat"><span class="gold">${fmt(P.gold)} gold</span></span></div>`;}
+  return `<h2>${title}</h2><div class="sub">${sub}</div><div class="smpurse"><span class="gold">${fmt(P.gold)} gold</span></div><div class="tabs stabs crtabs" role="tablist">`+tabs.map(([k,l])=>`<button class="btn small ${CRAFT.tab===k?'on':''}" role="tab" aria-selected="${CRAFT.tab===k}" data-act="crafttab" data-arg="${k}">${l}</button>`).join('')+`</div>`;} // (v2.3.676) the gold sits above the tabs, as in the Smith window: with four tabs it covered them on phones
 PANELS.craft=()=>{if(panelArg==='forge'){CRAFT.tab='forge';panelArg=null;}
   const forge=CRAFT.tab==='forge',list=forge?FORGES:BREWS;
   let h=craftHead(forge?'Forge':'Brewing',forge?'Brannoc turns monster materials into gear. Forging works at the Smithy in Hearthvale.':'Brew tonics and battle brews from monster materials, anywhere.');
