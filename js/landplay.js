@@ -18,12 +18,12 @@ function ldpMake(){if(ldpE('ldpVit'))return;const mk=(t,id,h)=>{const e=document
   const bag=mk('button','ldpBag','🎒');bag.type='button';bag.setAttribute('aria-label',ldpT('Bag','กระเป๋า'));bag.addEventListener('click',ev=>{ev.stopPropagation();if(!P||!running)return;sfx('click');togglePanel('items');});
   mk('div','ldpNames').setAttribute('aria-hidden','true');}
 const ldpPut=(e,x,y,s)=>{e.style.setProperty('--lx',Math.round(x-s/2)+'px');e.style.setProperty('--ly',Math.round(y-s/2)+'px');e.style.setProperty('--ls',s+'px');};
-// where each slot goes (v2.3.693, owner request): all eight stay together round Attack in the order of the bar; the page strip
-// lies above, over slot 8 (over slot 7 it touched the name of the Menu button). (v2.3.694, owner request) slots 1-4 on the inner ring at the angles of the upright phone (-5, 28, 62,
-// 95), 5-8 on the outer ring in the gaps, the same step; the pencil is at the bottom right of Attack
-function ldpSpots(){const a=ldpE('atkBtn').getBoundingClientRect(),cx=a.left+a.width/2,cy=a.top+a.height/2,s=innerWidth<760||innerHeight<370?44:48,st=100/3,r1=(s+3)/2/Math.sin(st*Math.PI/360),c=st*Math.PI/360,r2=r1*Math.cos(c)+Math.sqrt(Math.max(0,(s+3)*(s+3)-Math.pow(r1*Math.sin(c),2)));
-  const at=(r,d)=>[cx-r*Math.cos(d*Math.PI/180),cy-r*Math.sin(d*Math.PI/180)],py=cy-r2*Math.sin(111.7*Math.PI/180)-s/2-4-14;
-  return {s,cx,cy,arc:[0,1,2,3,.5,1.5,2.5,3.5].map((k,i)=>at(i<4?r1:r2,k*st-5)),page:[cx+62,py],edit:at(a.width/2+30,225),row:cx-a.width/2-24,bottom:innerHeight-Math.max(10,innerHeight-a.bottom-50)};}
+// where each slot goes (owner request): all eight stay together round Attack in the order of the bar. (v2.3.694) Slots 1-4 on
+// the inner ring from 25 degrees under the left of Attack, one step of 35 degrees; 5-8 on the outer ring in the gaps; the page
+// strip right above Attack, right of slot 4 and under slot 8; the pencil at the bottom right of Attack
+function ldpSpots(){const a=ldpE('atkBtn').getBoundingClientRect(),cx=a.left+a.width/2,cy=a.top+a.height/2,s=innerWidth<760||innerHeight<370?46:50,gp=innerWidth<760||innerHeight<370?7:8,st=35,r1=(s+gp)/2/Math.sin(st*Math.PI/360),c=st*Math.PI/360,r2=r1*Math.cos(c)+Math.sqrt(Math.max(0,(s+gp)*(s+gp)-Math.pow(r1*Math.sin(c),2)));
+  const at=(r,d)=>[cx-r*Math.cos(d*Math.PI/180),cy-r*Math.sin(d*Math.PI/180)],py=cy-a.height/2-38;
+  return {s,cx,cy,arc:[0,1,2,3,.5,1.5,2.5,3.5].map((k,i)=>at(i<4?r1:r2,k*st-25)),page:[cx+62,py],edit:at(a.width/2+30,225),row:cx-a.width/2-24,bottom:innerHeight-Math.max(10,innerHeight-a.bottom-50)};}
 function ldpPlace(){const g=ldpSpots();ldpE('hotbar').querySelectorAll('.slot[data-i]').forEach((e,i)=>{const p=g.arc[i];if(p)ldpPut(e,p[0],p[1],g.s);});
   const pg=ldpE('hotPage'),ed=ldpE('hbEdit');if(pg){pg.style.setProperty('--lx',Math.round(g.page[0]-39)+'px');pg.style.setProperty('--ly',Math.round(g.page[1]-14)+'px');}if(ed)ldpPut(ed,g.edit[0],g.edit[1],44);
   const em=ldpE('emoR'),lg=ldpE('logTabs');if(em&&lg&&!document.body.classList.contains('ldpchat')){const q=lg.getBoundingClientRect();if(q.width){const s=document.body.style;s.setProperty('--ldpEx',Math.round(q.right+8)+'px');s.setProperty('--ldpEy',Math.round(q.top+q.height/2-17)+'px');}}
