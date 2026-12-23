@@ -62,7 +62,7 @@ PANELS.market=()=>{const b=MK.board;const th=typeof LANG!=='undefined'&&LANG==='
   if(MK.tab==='browse'){
     h+=`<div class="mksearch"><input id="mkQ" type="search" placeholder="Search items" value="${esc(MK.q)}" aria-label="Search items"></div>`;
     const q=MK.q.trim().toLowerCase(),list=b.items.filter(l=>!q||itemName(l.e).toLowerCase().includes(q));
-    h+=list.length?`<div class="glist mkgrid">`+list.map(mkTile).join('')+`</div>`:`<p class="muted">${q?'Nothing matches.':'Nothing is for sale yet. Be the first: open Sell.'}</p>`;
+    h+=mkcBrowse(list); // by kind (js/marketcats.js)
     h+=mkCard(list.find(l=>l.k===MK.peek));}
   else if(MK.tab==='sell'){
     if(!b.account)return h+`<p class="muted">Selling on the market needs an account, so your items are kept safe while they wait for a buyer. Log in from the title screen.</p>`;
@@ -76,10 +76,9 @@ PANELS.market=()=>{const b=MK.board;const th=typeof LANG!=='undefined'&&LANG==='
         `<div class="trchips mkpq"><button class="btn small trq" data-act="mkpq" data-arg="m10">−10%</button><button class="btn small trq" data-act="mkpq" data-arg="store">Store ${fmt(base)}</button>`+
         (low?`<button class="btn small trq" data-act="mkpq" data-arg="low">Match ${fmt(low.each*n)}</button>`:'')+`<button class="btn small trq" data-act="mkpq" data-arg="p10">+10%</button></div>`+
         `<div class="tbtns"><button class="btn trmain" data-act="mkpost">List for sale</button><button class="btn" data-act="mkunsel">Back</button></div>`;}
-    else{const cats=[['all','All'],['equip','Equip'],['use','Use'],['etc','Etc']],cat=MK.cat||'all';
-      const inCat=e=>{const t=ITEMS[e.id].type;return cat==='all'||(cat==='equip'?GEAR_TYPES.includes(t):cat==='use'?t==='use':!GEAR_TYPES.includes(t)&&t!=='use');};
+    else{const cat=MK.cat||'all',inCat=e=>mkcIs(e,cat);
       h+=`<h3 class="trbagh">Your bag <span class="muted">· tap an item to sell (${nMine}/${b.max} listed)</span></h3>`+
-        `<div class="trchips mkcats">${cats.map(([k,l])=>`<button class="btn small trq${cat===k?' on':''}" data-act="mkcat" data-arg="${k}">${l}</button>`).join('')}</div><div class="trbag">`+
+        mkcTabs(P.inv,cat,'mkcat')+`<div class="trbag">`+
       (P.inv.map((e,i)=>inCat(e)?`<button class="stile bag" data-act="mksel" data-arg="${i}" title="${esc(itemName(e))}">${mkPic(e.id)}${e.n!==undefined&&e.n>1?`<b class="cnt">${fmt(e.n)}</b>`:''}${e.r?`<b class="rf">+${e.r}</b>`:''}<span class="tn" style="color:${paperCol(e.id)}">${esc(tileName(e))}</span>${mkLowest(e.id)?'<span class="mkdot" title="Others are selling this"></span>':''}</button>`:'').join('')||'<p class="muted">Nothing here in your bag.</p>')+`</div>`;}}
   else{
     if(!b.account)return h+`<p class="muted">Log in to sell on the market.</p>`;

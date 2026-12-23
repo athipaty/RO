@@ -65,6 +65,9 @@ module.exports = async t => {
     t.ok(await A.ev(b => Math.hypot(P.x - Z.spawn.x, P.y - Z.spawn.y) < 5 && Math.hypot(P.x - b.x, P.y - b.y) > 200 && !P.dead && P.hp > 1, before), 'and sent back to the gate, alive');
     t.ok(await logHas(B, `${gb} has taken the Ember Crystal!`, 12000), 'with the ring to themselves, Blue takes the crystal');
 
+    // merit points: the server counted the knock-out, the ring and nothing for the guest
+    t.ok(await until(B, '() => WMR.me >= 10'), 'the one who knocked a rival out has merit points ' + await B.ev(() => WMR.me));
+    t.ok(await until(A, '() => WMR.me >= 1') && await C.ev(() => WMR.me === 0), 'time in the ring counts; a guest has none');
     // the admin ends the war: the guild with the most points owns the keep
     await wait(1500);
     const top = await A.ev(() => GW.war.top.map(x => [x.name, x.pts]));
@@ -80,6 +83,13 @@ module.exports = async t => {
     t.ok(ew.mine && Math.abs(ew.ratio - 1.1) < .01 && !el.mine && el.ratio === 1, `the owners' members get +10% EXP; others don't (${ew.ratio.toFixed(2)} / ${el.ratio.toFixed(2)})`);
     t.ok(await C.ev(n => keepLabel() === n, winner), 'the crystal keeps the owner\'s name after the war');
     t.ok(await until(loseG, `() => zoneId === 'keep1'`, 14000) && await until(C, `() => zoneId === 'keep1'`, 14000) && await winG.ev(() => zoneId === 'keep'), 'the hall is the winners\' now: everyone else is shown out');
+    const res = await Promise.all([A, B, C].map(g => g.ev(() => ({ card: !!document.getElementById('gwCard'), m: P.gwMedals || 0, txt: (document.getElementById('gwCard') || {}).textContent || '', n: (P.gwRes || []).length }))));
+    t.ok(res[0].card && res[1].card && !res[2].card && res[1].m >= 6 && res[1].n === 1, 'fighters of both sides get the stars card and medals, a guest does not ' + JSON.stringify(res.map(r => r.m)));
+    t.ok(/Top fighter.*Vale/.test(res[0].txt) && /Crystal guard/.test(res[0].txt), 'the card names the top fighter');
+    if (process.env.SHOTS) await B.page.screenshot({ path: process.env.SHOTS + '/gwcard.png' });
+    await B.ev(() => { GW.sock.emit('gwInfo'); wmClose(); }); await A.ev(() => wmClose()); await wait(800);
+    t.ok(await B.ev(m => P.gwMedals === m, res[1].m), 'a war is paid once');
+    t.ok(await B.ev(() => { P.gwMedals = 12; openPanel('keep'); panel.querySelector('[data-act="gwbuy"][data-arg="emberore"]').click(); const ok = P.gwMedals === 7 && !!invFind('emberore') && panel.querySelector('[data-act="gwbuy"][data-arg="gearbox"]').disabled; closePanel(); return ok; }), 'medals buy things at the herald');
     t.ok(await winG.ev(() => { const g = P.gold; openPanel('keep'); const b = panel.querySelector('[data-act="gtchest"]'); if (!b) return false; b.click(); return P.gold === g + P.lv * 100; }), 'a winner opens the guild chest');
     // a new war: the hall empties to the foot of the tower
     await A.ev(() => { openPanel('keep'); panel.querySelector('[data-act="gwadmin"][data-arg="start"]').click(); });
