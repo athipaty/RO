@@ -44,7 +44,7 @@ const frHere=name=>{if(typeof NET==='undefined')return null;for(const o of NET.o
 PANELS.friends=()=>{const th=rtTh(),list=P.friends||[];
   let h=`<h2>${th?'เพื่อน':'Friends'}</h2><div class="sub">${th?`${list.length}/50 คน · เห็นเมื่อเพื่อนออนไลน์`:`${list.length}/50 · see who is online`}</div>`;
   h+=`<div class="fradd"><input id="frName" maxlength="16" placeholder="${th?'ชื่อเพื่อน':'Friend\'s name'}" autocomplete="off"><button class="btn small" data-act="fradd">${th?'เพิ่ม':'Add'}</button></div>`;
-  if(!list.length)return h+`<p class="muted">${th?'ยังไม่มีเพื่อน เพิ่มชื่อด้านบน หรือกด + Friend ในรายชื่อคนออนไลน์':'No friends yet. Add a name above, or tap + Friend in the online list.'}</p>`;
+  if(!list.length)return h+`<p class="muted">${th?'ยังไม่มีเพื่อน เพิ่มชื่อด้านบน หรือแตะตัวผู้เล่นแล้วกดเพิ่มเพื่อน':'No friends yet. Add a name above, or tap a player and choose Add friend.'}</p>`;
   const rows=list.map(n=>{const here=frHere(n),on=!!here||(FR.on?FR.on.has(n.toLowerCase()):null);return {n,here,on};}).sort((a,b)=>(b.on===true)-(a.on===true)||a.n.localeCompare(b.n));
   for(const {n,here,on} of rows){const st=on===true?(th?'ออนไลน์':'Online'):on===false?(th?'ออฟไลน์':'Offline'):(th?'กำลังตรวจ…':'Checking…');
     const info=here?`${CLASSES[here.cls]?CLASSES[here.cls].name:''} Lv ${here.lv||1} · ${ZONES[here.z]?ZONES[here.z].name:''}`:'';

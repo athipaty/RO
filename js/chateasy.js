@@ -35,6 +35,7 @@ const qkLang=()=>typeof LANG!=='undefined'&&LANG==='th'?'th':'en';
     ev.stopImmediatePropagation();ev.preventDefault();
     const pr=peerOf(name),peer=pr&&pr[0],o=pr&&pr[1],th=qkLang()==='th';
     const items=[['w',th?'💬 กระซิบ':'💬 Whisper']];
+    if(peer&&!(o&&o.bot)&&typeof plOpen==='function')items.unshift(['c',th?'👤 แลกของ ดวล และอื่น ๆ':'👤 Trade, duel and more']); // (v2.3.696) the player card
     if(peer&&!(o&&o.bot)&&typeof inParty==='function'&&!inParty(peer)&&(!SOC.party||(typeof selfPeer==='function'&&SOC.party.leader===selfPeer())))items.push(['p',th?'🤝 ชวนเข้าปาร์ตี้':'🤝 Invite to party']);
     if(P.friends&&!P.friends.some(f=>f.toLowerCase()===name.toLowerCase())&&typeof friendToggle==='function')items.push(['f',th?'⭐ เพิ่มเพื่อน':'⭐ Add friend']);
     if(typeof isMuted==='function'&&typeof muteToggle==='function')items.push(['m',isMuted(name)?(th?'🔊 เลิกปิดเสียง':'🔊 Unmute'):(th?'🔇 ปิดเสียง':'🔇 Mute')]);
@@ -44,6 +45,7 @@ const qkLang=()=>typeof LANG!=='undefined'&&LANG==='th'?'th':'en';
     mn.style.left=Math.max(8,Math.min(innerWidth-w-8,r.left))+'px';mn.style.top=(r.top-h-6>8?r.top-h-6:Math.min(innerHeight-h-8,r.bottom+6))+'px';},true);
   mn.addEventListener('click',ev=>{const b=ev.target.closest('[data-k]');if(!b)return;ev.stopPropagation();const name=mn.dataset.name,peer=mn.dataset.peer;shut();sfx('click');
     if(b.dataset.k==='w'){openChat();const i=$('#chatIn');i.value=`/w ${name} `;i.focus();i.setSelectionRange(i.value.length,i.value.length);}
+    else if(b.dataset.k==='c'&&peer)plOpen(peer);
     else if(b.dataset.k==='p'&&peer){soc('partyInvite',{peer});addLog(qkLang()==='th'?`ส่งคำชวนเข้าปาร์ตี้ถึง ${name} แล้ว`:`Party invite sent to ${name}.`,'l-sys');}
     else if(b.dataset.k==='f')friendToggle(name,true);
     else if(b.dataset.k==='m')muteToggle(name,!isMuted(name));});

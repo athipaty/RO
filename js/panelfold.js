@@ -46,7 +46,7 @@ function pfFold(){
   // the open row's choices come right under the buttons
   if(openRow)bar.insertAdjacentElement('afterend',openRow);}
 function pfTwo(){if(!pfSide()||!PF_TWO.includes(panelKind)){panel.classList.remove('pftwo');return;}
-  const kids=[...panel.children];const ps=PF_START[panelKind];let start=typeof ps==='function'?kids.indexOf(ps(kids)):kids.findIndex(e=>e.matches(ps||'.row, .cxlist, .gxlist, .bxlist, p.muted, .cards, .bxgrid'));
+  const kids=[...panel.children];const ps=PF_START[panelKind];let start=typeof ps==='function'?kids.indexOf(ps(kids)):kids.findIndex(e=>e.matches(ps||'.row, .cxlist, .gxlist, .bxlist, p.muted, .cards, .bxgrid, .rcset, .rcgrp'));
   if(start<0&&panelKind==='status')start=kids.length; // (v2.3.295) no Equipment list any more: everything starts left, Combat moves right below
   if(start<0){panel.classList.remove('pftwo');return;}
   // a section heading right before the list ("Weapon 4") goes with it, on the right

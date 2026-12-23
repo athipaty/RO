@@ -77,6 +77,8 @@ function lbBuild(){if(panelKind!=='library'||!P)return;const tab=lbTab(),tabs=pa
     a.innerHTML=picked.map(({b},i)=>`<button type="button" data-lb="unpick" data-i="${i}" aria-label="${esc(lbT('Remove ','เอาออก ')+lbWords(b))}">${esc(lbWords(b))} <b>✕</b></button>`).join('')+(picked.length>1?`<button type="button" class="lbclrall" data-lb="clear">${lbT('Clear all','ล้างทั้งหมด')}</button>`:'');
     a._picked=picked;at.after(a);at=a;}
   const cnt=document.createElement('div');cnt.className='lbcnt';at.after(cnt);
+  // Sets, two columns: the sort and ability buttons first, the notes under them
+  if(side&&tab==='rcsets'){const l=panel.querySelector('.pfl');if(l)l.querySelectorAll(':scope > .sub, :scope > .rcluck').forEach(e=>l.appendChild(e));}
   lbFilter();}
 // Clear: every filter of this tab back to All (the sort stays)
 function lbClear(){const tab=lbTab();
@@ -158,6 +160,13 @@ if(typeof TH_PAT!=='undefined'){const tw=s=>typeof thText==='function'?thText(s)
 #panel.lbon .lbpick button b{color:#ffd977}
 #panel.lbon .lbpick .lbclrall{background:none;border:0;color:#f3c552;text-decoration:underline}
 #panel.lbon .lbcnt{color:#c9b08a;font-size:13px;margin:2px 0 4px}
+/* (v2.3.696, user request) Sets, sideways and on computers: filters on the left and the sets on the right, like the other tabs */
+#panel.lbon.pftwo .pfl .rcsort,#panel.lbon.pftwo .pfl .rcabil{display:flex;flex-wrap:wrap;gap:4px;margin:0}
+#panel.lbon.pftwo .pfl :is(.rcsort,.rcabil) .btn{flex:none;margin:0;padding:3px 9px;min-height:30px;font-size:12px}
+#panel.lbon.pftwo .pfl>:is(.sub,.rcluck){font-size:12px;line-height:1.4;margin:4px 0}
+#panel.lbon.pftwo .lbhd{flex-wrap:nowrap;padding-right:0}#panel.lbon.pftwo .lbhd h2{white-space:nowrap}
+#panel.lbon.pftwo .cxtabs{grid-template-columns:repeat(4,auto);gap:5px}#panel.lbon.pftwo .cxtabs .btn{font-size:12.5px;padding-left:3px;padding-right:3px}
+#panel.lbon.pftwo .pfr>.rcgrp:first-child,#panel.lbon.pftwo .pfr>.rcset:first-child{margin-top:0}
 #panel.lbon .lbempty{text-align:center;padding:18px 6px}
 #panel.lbon .rcgrp[hidden],#panel.lbon [hidden].bxcard,#panel.lbon [hidden].cxcard,#panel.lbon [hidden].rcset{display:none!important}
 `;document.head.appendChild(st);}

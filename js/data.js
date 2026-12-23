@@ -1,9 +1,10 @@
 "use strict";
 /* ================= constants & data ================= */
-const VERSION='2.3.695';
+const VERSION='2.3.696';
 // what players read on the update button and in the chat after updating (js/update.js). Newest first, 1-3 short lines a
 // version, strict JSON: [version, [Thai lines], [English lines]]. Players who skipped versions see the newest lines of those too.
 const WHATSNEW=[
+["2.3.696",["แตะตัวผู้เล่นอื่นเพื่อแลกของ ดวล ชวนปาร์ตี้ กระซิบ เพิ่มเพื่อน และอื่น ๆ","เมนู > เพื่อน > ออนไลน์ตอนนี้: ดูว่าใครออนไลน์อยู่บ้าง","อันดับไม่โชว์จำนวนเงินแล้ว และหน้าชุดในหอสมุดจัดพอดีจอแนวนอน"],["Tap another player to trade, duel, invite to your party, whisper, add a friend and more","Menu > Friends > Online now: see who is playing","Ranks no longer shows players' gold; the Library's Sets page fits sideways phones"]],
 ["2.3.695",["แก้: มือถือแนวนอนกดปุ่มตีแล้วแถบสถานะ ป้ายออนไลน์ และเควสไม่ขยับแล้ว"],["Fixed: phones sideways, the status box, online badge and quest no longer move as you hit"]],
 ["2.3.694",["มือถือแนวนอน: สกิลวงใน 4 วงนอก 4 รอบปุ่มตี ปุ่มแก้ไขใหญ่ขึ้น อยู่ล่างขวา","มือถือแนวนอน: แถบเปลี่ยนหน้าแบบใหม่ เหรียญทองบอกเลขหน้า ลากซ้ายขวาได้"],["Phones sideways: four slots inside, four outside round Attack; bigger edit, bottom right","Phones sideways: a new page strip with a gold coin; drag it left or right"]],
 ["2.3.693",["มือถือแนวนอน: สกิลและยารวมกันรอบปุ่มตีที่ใหญ่ขึ้น ลากแถบเหนือปุ่มซ้ายขวาเพื่อเปลี่ยนหน้า"],["Phones sideways: skills and potions round a bigger Attack; drag the strip to change page"]],

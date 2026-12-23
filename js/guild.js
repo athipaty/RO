@@ -33,7 +33,7 @@ function guildAttach(sock){
     if(panelKind==='guild')refreshPanel();});
   sock.on('socialError',m=>{if(GD.busy&&m)gSay(clean(m.error,120));});
   sock.on('guildCreated',m=>{GD.busy=false;GD.msg='';clearTimeout(GD.wait);P.gold=Math.max(0,P.gold-GUILD_COST);takeItem('guildseal',1);if(typeof rebuildHotbar==='function')rebuildHotbar();sfx('fanfare');fx.push({k:'lvl',x:P.x,y:P.y-30,t0:now,dur:2,txt:'GUILD FOUNDED',col:'#ffcf5a'});
-    addLog(`You founded ${clean(m&&m.name,20)}! Invite players from the online list (the ● online button).`,'l-rare');save(true);});
+    addLog(`You founded ${clean(m&&m.name,20)}! Tap a player, then More, To guild, to invite them.`,'l-rare');save(true);});
   sock.on('guildInvite',m=>{if(!m||!m.gid||typeof isMuted==='function'&&isMuted(m.from))return;GD.invite={gid:String(m.gid),guild:clean(m.guild,20),from:clean(m.from,16),emblem:embOk(m.emblem)};showGuildInvite();});
   sock.on('guildChat',m=>{if(!m)return;const from=clean(m.from,16),text=clean(m.text,120);if(!text||(from&&typeof isMuted==='function'&&isMuted(from)))return;logLine('guild',from?`[Guild] ${from}: `:'[Guild] ',text);if(from)sfx('ping');});
 }
@@ -79,7 +79,7 @@ PANELS.guild=()=>{let h='';
       h+=`<button class="btn small" data-act="grank" data-arg="${esc(m.u)}:leader" title="Hand the guild to ${esc(m.c)}">Make leader</button>`;}
     if(!me&&staff&&order[m.rank]>order[rk])h+=`<button class="btn small" data-act="gkick" data-arg="${esc(m.u)}" aria-label="Remove ${esc(m.c)} from the guild">Remove</button>`;
     h+=`</div>`;}
-  h+=`<div class="ds" style="margin:8px 0">${canInvite()?'Invite players from the online list (the ● online button at the top). ':''}Chat with the guild with /g message or the Guild tab.</div>`;
+  h+=`<div class="ds" style="margin:8px 0">${canInvite()?'Tap a player, then More, To guild, to invite them. ':''}Chat with the guild with /g message or the Guild tab.</div>`;
   if(staff)h+=`<details><summary class="ds">Change emblem</summary>${embPicker(g.emblem)}<button class="btn small" data-act="gemblem">Save emblem</button></details>`;
   h+=`<div class="tbtns">`+(boss?`<button class="btn" data-act="gdisband">${GD.armDisband?'Really disband? Tap again':'Disband guild'}</button>`:'')+
     `<button class="btn" data-act="gleave" title="${boss&&g.members.length>1?'The guild passes to an officer, or the longest member':''}">Leave guild</button>`+`</div>`;
