@@ -47,5 +47,6 @@ body.touchui #minibox.sidemap #miniSize{top:3px;right:4px;width:22px;height:22px
 function edgeSync(){const hud=$('#hud'),log=$('#log'),atk=$('#atkBtn');if(!hud)return;
   const set=(e,v)=>{if(!e)return;if(v===null){if(e.style.getPropertyValue('left'))e.style.removeProperty('left');return;}if(e.style.getPropertyValue('left')!==v)e.style.setProperty('left',v,'important');};
   if(!mapSideways()||!atk||!atk.getClientRects().length){set(hud,null);set(log,null);return;}
-  const gap=Math.max(4,Math.round(innerWidth-atk.getBoundingClientRect().right))+'px';set(hud,gap);set(log,gap);}
+  // (v2.3.692) Attack sits further in now (js/landplay.js: max(68, notch + 30) from the edge): the left column keeps the plain edge gap
+  let g0=Math.round(innerWidth-atk.getBoundingClientRect().right);if(document.body.classList.contains('ldp'))g0=g0<=68?10:g0-30;const gap=Math.max(4,g0)+'px';set(hud,gap);set(log,gap);}
 setInterval(edgeSync,500);addEventListener('resize',()=>setTimeout(edgeSync,120));

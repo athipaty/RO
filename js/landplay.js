@@ -21,13 +21,15 @@ const ldpPut=(e,x,y,s)=>{e.style.setProperty('--lx',Math.round(x-s/2)+'px');e.st
 // where each slot goes: skills (and empty slots) on the arcs, the first three nearest; up to four items in the row
 function ldpSpots(){const a=ldpE('atkBtn').getBoundingClientRect(),cx=a.left+a.width/2,cy=a.top+a.height/2,W=innerWidth,tight=W<760||innerHeight<370,s=tight?46:52,r1=a.width/2+s/2+(tight?6:9),r2=r1+s+(tight?4:6);
   const at=(r,d)=>[cx-r*Math.cos(d*Math.PI/180),cy-r*Math.sin(d*Math.PI/180)];
-  return {s,cx,cy,r2,arc:[at(r1,0),at(r1,45),at(r1,90),at(r2,22.5),at(r2,67.5),at(r2,45),at(r2,0),at(r2,90)],page:at(r2+s/2+30,33),edit:at(r2+s/2+28,57),row:cx-r2-s/2-8,bottom:Math.max(cy+s/2,a.bottom)};}
+  // (v2.3.692, owner request) Attack sits further in, under the thumb, so skills go round it on the right side too; the page
+  // button and the pencil close the outer curve. The item row keeps to the bottom edge of the screen
+  return {s,cx,cy,r2,arc:[at(r1,0),at(r1,45),at(r1,90),at(r1,135),at(r2,45),at(r2,22.5),at(r2,67.5),at(r2,90)],page:at(r2,114),edit:at(r2-11,133),row:cx-r1-s/2-8,bottom:innerHeight-Math.max(10,innerHeight-a.bottom-38)};}
 function ldpPlace(){const g=ldpSpots(),hb=ldpE('hotbar'),sl=[...hb.querySelectorAll('.slot[data-i]')],q=hotSlots(),items=[],arc=[];
   sl.forEach((e,i)=>{const it=q[i]&&q[i].item;(it&&items.length<4?items:arc).push(e);});
   const is=g.s-4,gap=5,yy=g.bottom-is/2;items.forEach((e,i)=>{ldpPut(e,g.row-is/2-i*(is+gap),yy,is);e.classList.add('ldpitem');});
   arc.sort((a,b)=>(a.classList.contains('empty')?1:0)-(b.classList.contains('empty')?1:0)).forEach((e,i)=>{ldpPut(e,g.arc[i][0],g.arc[i][1],g.s);e.classList.remove('ldpitem');});
   const pg=ldpE('hotPage'),ed=ldpE('hbEdit');if(pg)ldpPut(pg,g.page[0],g.page[1],38);if(ed)ldpPut(ed,g.edit[0],g.edit[1],32);
-  const em=ldpE('emoR'),lg=ldpE('logTabs');if(em&&lg&&!document.body.classList.contains('ldpchat')){const q=lg.getBoundingClientRect();if(q.width)ldpPut(em,q.right+8+17,q.top+q.height/2,34);}
+  const em=ldpE('emoR'),lg=ldpE('logTabs');if(em&&lg&&!document.body.classList.contains('ldpchat')){const q=lg.getBoundingClientRect();if(q.width){const s=document.body.style;s.setProperty('--ldpEx',Math.round(q.right+8)+'px');s.setProperty('--ldpEy',Math.round(q.top+q.height/2-17)+'px');}}
   // HP and SP: the middle of the screen, moved left when the items reach it
   const v=ldpE('ldpVit'),n=items.length,left=n?g.row-n*(is+gap):g.row,w=Math.min(230,Math.max(150,innerWidth*.25)),room=left-8-w/2,mid=innerWidth/2,up=room<mid-40;
   v.style.width=w+'px';v.style.left=(up?Math.min(mid,g.row-w/2):Math.min(mid,room))-w/2+'px';v.style.bottom=innerHeight-g.bottom+(up?is+8:0)+'px';}
@@ -40,6 +42,7 @@ function ldpTick(){const on=ldpUp(),B=document.body;if(on!==LDP.on){LDP.on=on;LD
   if(!on)return;const t=performance.now();
   const talk=!!LDP.talk&&t-LDP.talk<9000;B.classList.toggle('ldpchat',LOGUI.big||talk);B.classList.toggle('ldptalk',talk&&!LOGUI.big);B.classList.toggle('ldpbusy',!panel.hidden||ldpE('dock').classList.contains('open'));
   ldpPlace();ldpNames();ldpVit();
+  {const y=innerHeight-Math.round(ldpE('ldpVit').getBoundingClientRect().top)+8+'px';if(LDP.y!==y){LDP.y=y;B.style.setProperty('--ldpY',y);}}
   // the open chat is as wide as the room left of the bars and the item row
   if(B.classList.contains('ldpchat')){const lg=ldpE('log'),R=[ldpE('ldpVit'),...document.querySelectorAll('#hotbar .ldpitem')].map(e=>e.getBoundingClientRect().left),w=Math.round(Math.max(150,Math.min(300,Math.min(...R)-8-lg.getBoundingClientRect().left)-22))+'px';
     if(lg.style.getPropertyValue('--lw')!==w){lg.style.setProperty('--lw',w);}if(talk&&LDP.end!==LDP.talk){LDP.end=LDP.talk;lg.scrollTop=lg.scrollHeight;}}}
@@ -48,6 +51,7 @@ ldpMake();setInterval(()=>{try{ldpTick();}catch(e){}},250);addEventListener('res
 new MutationObserver(m=>{for(const r of m)for(const n of r.addedNodes)if(n.nodeType===1&&/\bl-(chat|party|whisper|guild|room)\b/.test(n.className)&&!/\bme\b/.test(n.className)){LDP.talk=performance.now();return;}}).observe(ldpE('log'),{childList:true});
 {const st=document.createElement('style');st.id='landPlayCss';const L='html body.touchui.ldp';st.textContent=`
 #ldpVit,#ldpBag,#ldpNames{display:none}
+${L} #atkBtn{position:fixed!important;margin:0!important;left:auto!important;top:auto!important;right:max(68px,calc(env(safe-area-inset-right) + 30px))!important;bottom:max(50px,calc(env(safe-area-inset-bottom) + 34px))!important}
 ${L} #hotbar{position:fixed!important;inset:0 auto auto 0!important;width:0!important;height:0!important;transform:none!important}
 ${L} #hotbar .slot[data-i],${L} #hotPage,${L} #hbEdit{position:fixed!important;left:var(--lx)!important;top:var(--ly)!important;right:auto!important;bottom:auto!important;width:var(--ls)!important;height:var(--ls)!important;min-width:0!important;transform:none!important;margin:0!important}
 ${L} #hotbar .slot.ldpitem{border-radius:13px!important}
@@ -69,6 +73,9 @@ ${L}.ldpchat:not(.chatopen) #log{width:var(--lw)!important}${L}.ldpchat #logTabs
 /* opened by a player's line: only what players wrote, so the line is not pushed away by game news */
 ${L}.ldptalk:not(.chatopen) #log>:not(#logTabs):not(.l-chat):not(.l-party):not(.l-whisper):not(.l-guild):not(.l-room){display:none!important}
 ${L} #logSay{overflow:visible!important}${L} #logSay .pcn{left:auto!important;right:-5px!important;top:-9px!important;bottom:auto!important;min-width:15px!important;width:auto!important;height:15px!important;padding:0 3px!important;box-sizing:border-box;font-size:9.5px!important;line-height:15px!important;transform:none!important}
-${L} #emoR{left:var(--lx,-99px)!important;top:var(--ly,-99px)!important;right:auto!important;bottom:auto!important;width:var(--ls,34px)!important;height:var(--ls,34px)!important;font-size:19px!important}${L}.ldpchat #emoR,${L}.chatopen #emoR{display:none!important}
+${L} #myShopPill{top:auto!important;bottom:var(--ldpY,90px)!important}${L}.chatopen :is(#ldpVit,#myShopPill,.ldpitem){visibility:hidden!important}
+${L} #bossBar{max-width:calc(100vw - 420px)}
+${L} #emoteBar{gap:3px!important;padding:5px!important}${L} #emoteBar button{width:36px!important;height:36px!important}${L} #emoteBar img{width:27px!important;height:27px!important}${L} #emoteBar .more{padding:0!important;font-size:0!important}${L} #emoteBar .more::before{content:'⋯';font-size:20px;color:#e8dcc0}
+${L} #emoR{left:var(--ldpEx,-99px)!important;top:var(--ldpEy,-99px)!important;right:auto!important;bottom:auto!important;width:34px!important;height:34px!important;font-size:19px!important}${L}.ldpchat #emoR,${L}.chatopen #emoR{display:none!important}
 ${L} #topBars,${L} #hudToggle{display:none!important}
 ${L}.ldpbusy #fullAsk,${L}.ldpbusy :is(#ldpBag,#ldpNames,#ldpVit){visibility:hidden!important}`;document.head.appendChild(st);}

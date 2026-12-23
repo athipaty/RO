@@ -1,9 +1,10 @@
 "use strict";
 /* ================= constants & data ================= */
-const VERSION='2.3.691';
+const VERSION='2.3.692';
 // what players read on the update button and in the chat after updating (js/update.js). Newest first, 1-3 short lines a
 // version, strict JSON: [version, [Thai lines], [English lines]]. Players who skipped versions see the newest lines of those too.
 const WHATSNEW=[
+["2.3.692",["แก้: มือถือแนวนอนกดปุ่มอีโมต 😊 ได้แล้ว และกล่องปาร์ตี้ไม่ทับป้ายออนไลน์","มือถือแนวนอน: ปุ่มตีขยับเข้ามาพอดีนิ้วโป้ง สกิลเรียงโอบรอบ"],["Fixed on phones held sideways: the 😊 emotes open again; party box clear of the badge","Phones held sideways: Attack moved in under your thumb, skills curve round it"]],
 ["2.3.691",["มือถือแนวนอน: สกิลเรียงโค้งรอบปุ่มตี ยาแยกเป็นแถว เลือดกับ SP อยู่กลางล่าง","มือถือแนวนอน: ปุ่มกระเป๋าและเมนูมีชื่อ แชทย่อเล็ก เด้งขึ้นเมื่อมีคนพิมพ์"],["Phones held sideways: skills curve round Attack, potions in a row, HP and SP in the middle","Phones held sideways: named Bag and Menu; a small chat that opens when players write"]],
 ["2.3.690",["แก้การ์ดสถานที่ในสถานีเดินทาง: รูปมอนสเตอร์พอดีช่อง เรียงแถวเดียว ไม่ล้นจอ"],["Fixed the travel cards: monster pictures fit in one row again"]],
 ["2.3.689",["มือถือแนวนอน: ขยายกล่องแชทแล้วไม่ทับปุ่มด้านบนอีก"],["Phones held sideways: the big chat box no longer covers the buttons above it"]],
