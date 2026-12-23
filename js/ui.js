@@ -21,7 +21,7 @@ function updateHud(){
     const g=document.body.classList.contains('touchui')&&!P.heavy&&!glShown?`${goldShort(P.gold)} gold`:'',key=wt+'|'+g;
     if(hudCache.weight!==key){hudCache.weight=key;const el=document.getElementById('weight');el.textContent=wt;if(g){const s=document.createElement('span');s.className='wgold';s.textContent=g;el.appendChild(s);}}}
   {const we=$('#weight'),hv=!!P.heavy;if(we.classList.contains('heavy')!==hv)we.classList.toggle('heavy',hv);}
-  setT('gold',`${goldShort(P.gold)} gold`+(P.statPts?` · ${P.statPts} stat pts`:'')+(P.skillPts?` · ${P.skillPts} skill pts`:'')+(isRested()?` · ${restedText()}`:''));
+  setT('gold',`${goldShort(P.gold)} gold`+(P.statPts&&document.body.classList.contains('touchui')?` · ${P.statPts} stat pts`:'')+(P.skillPts&&document.body.classList.contains('touchui')?` · ${P.skillPts} skill pts`:'')+(isRested()?` · ${restedText()}`:''));
   const pc=partyCount();const pe=$('#party');if(pe.hidden!==!pc)pe.hidden=!pc;if(pc)setT('party',`Party: ${SOC.party.mode==='share'?'sharing EXP':'+25% EXP each'} · ${pc} member${pc>1?'s':''} here`);
   const qe=$('#quest');if(qe.hidden!==!P.quest)qe.hidden=!P.quest;if(P.quest)setT('quest',`Contract: ${MOBS[P.quest.mob].name} ${P.quest.have}/${P.quest.need}`);
   const t=P.target&&!P.target.dead?P.target:null;const te=$('#target');

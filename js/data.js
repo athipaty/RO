@@ -1,9 +1,10 @@
 "use strict";
 /* ================= constants & data ================= */
-const VERSION='2.3.685';
+const VERSION='2.3.686';
 // what players read on the update button and in the chat after updating (js/update.js). Newest first, 1-3 short lines a
 // version, strict JSON: [version, [Thai lines], [English lines]]. Players who skipped versions see the newest lines of those too.
 const WHATSNEW=[
+["2.3.686",["จอคอม: เลือดและ SP อยู่เหนือแถบสกิล ปุ่มล่าอัตโนมัติใหญ่ขึ้น","จอคอม: เมนูสั้นลง (Esc ดูทั้งหมด) พับแผนที่และแชทได้ เปิดแถวสกิล 3 แถวไม่ทับกันแล้ว","คีย์ลัดใหม่บนคอม: T วันนี้ F เพื่อน L อันดับ Y สัตว์เลี้ยง U สวมใส่ N เสียง V จอโล่ง"],["Computers: HP and SP above the skill bar, a bigger Auto-hunt button","Computers: shorter menu (Esc shows all), foldable map and chat, 3 tidy skill rows","New keys: T Today, F Friends, L Ranks, Y Pet, U Equip, N sound, V clear screen"]],
 ["2.3.685",["การ์ดสถานที่ในสถานีเดินทาง: รูปมอนสเตอร์ใหญ่ขึ้น ชัดขึ้น และข้อความน้อยลง","ร้านของผู้เล่นโชว์เป็นไอคอนกับจำนวน แตะเพื่อซื้อ หรือแก้ราคาในร้านตัวเอง"],["Travel cards: bigger, clearer monster pictures and less text","Player shops show icons with amounts: tap one to buy, or to edit your own"]],
 ["2.3.684",["แก้ของชนิดเดียวกันขึ้นสองช่องในกระเป๋า หลังเข้าเกมใหม่ตอนร้านเปิดอยู่"],["Fixed the same item showing twice in the bag after logging in with a shop open"]],
 ["2.3.683",["เพิ่มของชนิดใหม่ในร้านได้เลย ไม่ต้องปิดร้าน (หน้าร้านของฉัน)"],["Put more things on sale while your shop is open (My shop)"]],
