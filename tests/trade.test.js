@@ -93,6 +93,13 @@ module.exports = async t => {
     const s0 = await A.ev(() => invFind('scroll').n);
     await A.ev(() => { PANEL_ACTS.vendsetup(); const i = P.inv.findIndex(e => e.id === 'scroll'); PANEL_ACTS.vendPick(i); document.getElementById('vpE').value = 99; PANEL_ACTS.vendList(i); PANEL_ACTS.vendOpen(); });
     await wait(1200);
+    // one more thing goes on sale while the shop is open
+    const a0 = await A.ev(() => { giveItem('blue', 5); openPanel('myshop'); PANEL_ACTS.shopAdd('go'); const n = invFind('blue').n; PANEL_ACTS.shopAdd(P.inv.indexOf(invFind('blue'))); TR.add.p = 33; TR.add.n = 2; PANEL_ACTS.shopAdd('ok'); return n; }); await wait(2500);
+    await B.ev(() => { const o = [...NET.others.entries()].find(([, o]) => o.vd); soc('vendView', { peer: o[0] }); }); await wait(1000);
+    t.ok(await A.ev(n => TR.vend && TR.vend.items.length === 2 && invFind('blue').n === n - 2 && !TR.add, a0) && await B.ev(() => TR.view.items.some(x => x.e.id === 'blue' && x.e.n === 2 && x.price === 33)), 'a new thing goes on sale while the shop stays open, and buyers see it');
+    const c0 = await B.ev(() => ({ g: P.gold, n: (invFind('blue') || { n: 0 }).n })); await B.ev(() => PANEL_ACTS.vendBuy(TR.view.items.find(x => x.e.id === 'blue').k)); await wait(1500);
+    t.ok(await B.ev(c => P.gold === c.g - 33 && invFind('blue').n === c.n + 1, c0) && await A.ev(() => TR.vend.items[1].left === 1), 'and it can be bought');
+    await A.ev(() => { PANEL_ACTS.vendEd(TR.vend.items[1].k); PANEL_ACTS.vendEdOff(); }); await wait(2500);
     await A.ev(() => { TR.vend.items[0].e.n; PANEL_ACTS.vendEd(TR.vend.items[0].k); PANEL_ACTS.vendEdOff(); }); await wait(2500);
     t.ok(await A.ev(s => !TR.vend && invFind('scroll').n === s, s0), 'taking the last thing off sale returns it and closes the shop');
     await A.ev(() => { PANEL_ACTS.vendsetup(); const i = P.inv.findIndex(e => e.id === 'scroll'); PANEL_ACTS.vendPick(i); document.getElementById('vpE').value = 99; PANEL_ACTS.vendList(i); PANEL_ACTS.vendOpen(); });
