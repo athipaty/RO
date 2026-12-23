@@ -559,7 +559,7 @@ function snapshot(){if(!P)return null;
   // where you stand, and buffs still running (as seconds left: the game clock restarts with every page)
   o.pos={x:Math.round(P.x),y:Math.round(P.y)};
   o.savedBuffs={};for(const k in P.buffs){const f=P.buffs[k];if(k.startsWith('__')||!f||!(f.until-now>1))continue;o.savedBuffs[k]={name:f.name,left:Math.round(f.until-now),b:f.b,from:f.from};}
-  if(typeof pendingEscrow==='function'){const ex=pendingEscrow();if(ex.items.length||ex.gold){o.inv=[...P.inv,...ex.items];o.gold=P.gold+ex.gold;}}
+  if(typeof pendingEscrow==='function'){const ex=pendingEscrow();if(ex.items.length||ex.gold){o.inv=bagTidy([...P.inv,...ex.items]);o.gold=P.gold+ex.gold;}}
   return {v:1,p:JSON.parse(JSON.stringify(o))};}
 function save(force){if(CS.stale)return;const s=snapshot();if(!s)return;
   if(ACC.token){ACC.cloud=s;return cloudSave(force);}
@@ -693,7 +693,7 @@ $('#acImport').addEventListener('click',async()=>{let gst=guestStorage(),first=-
 function startWith(data){
   P=newPlayer(data?data.p.name:($('#nameIn').value.trim()||'Wanderer'));
   setTimeout(()=>{if(typeof syncAutoLootBtn==='function')syncAutoLootBtn();},0);
-  if(data){Object.assign(P,data.p);uid=Math.max(uid,data.p.uid||1);if(!('head' in P.eq))P.eq.head=null;if(!('face' in P.eq))P.eq.face=null;if(!('mouth' in P.eq))P.eq.mouth=null;if(!('shoes' in P.eq))P.eq.shoes=null;if(!('acc2' in P.eq))P.eq.acc2=null;P.look=lookDecode(lookCode(P.look))&&P.look;}
+  if(data){Object.assign(P,data.p);if(Array.isArray(P.inv))P.inv=bagTidy(P.inv);uid=Math.max(uid,data.p.uid||1);if(!('head' in P.eq))P.eq.head=null;if(!('face' in P.eq))P.eq.face=null;if(!('mouth' in P.eq))P.eq.mouth=null;if(!('shoes' in P.eq))P.eq.shoes=null;if(!('acc2' in P.eq))P.eq.acc2=null;P.look=lookDecode(lookCode(P.look))&&P.look;}
   else P.look={...newLook};
   // storage: shared by every character of the account (or of this device for guests)
   CS.shared=!(ACC.token&&CS.legacy);CS.oldSt=null;

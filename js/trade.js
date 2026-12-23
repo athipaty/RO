@@ -13,6 +13,10 @@ function validEntry(e,forView){if(!e||typeof e!=='object'||typeof e.id!=='string
   while(s.length<ns)s.push(null);
   const out={id:e.id,s,r:clamp(Math.floor(fin(e.r)),0,10)};if(!forView)out.uid=uid++;return out;}
 function bagAdd(e){if(e.n!==undefined){const st=invFind(e.id);if(st&&st.n!==undefined)st.n+=e.n;else P.inv.push({id:e.id,n:e.n});}else P.inv.push(e);}
+// one stack per kind (v2.3.684, player report): what was on sale is saved next to the bag, so logging in again with the shop open
+// showed the same thing twice, the unsold part beside the rest. Amounts are added up, gear is left alone, the list passed in is not changed
+function bagTidy(inv){const at=new Map(),out=[];for(const e of inv){if(!e||!Number.isInteger(e.n)||!(e.n>0)){out.push(e);continue;}
+  const o=at.get(e.id);if(o)o.n+=e.n;else{const c={...e};at.set(e.id,c);out.push(c);}}return out;}
 function bagTake(i,n){const e=P.inv[i];if(!e)return null;if(e.n===undefined){P.inv.splice(i,1);return e;}
   n=clamp(Math.floor(n)||e.n,1,e.n);e.n-=n;if(e.n<=0)P.inv.splice(i,1);return {id:e.id,n};}
 const wireEntry=e=>e.n!==undefined?{id:e.id,n:e.n}:{id:e.id,s:e.s,r:e.r||0};

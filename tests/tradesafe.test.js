@@ -22,6 +22,15 @@ module.exports = async t => {
       return out; });
     t.ok(r.guest, 'a guest is told trading needs an account, and nothing is sent');
     t.ok(r.confirm, 'pressing Trade saves first and sends the hero slot');
+    // logging in again while the shop is open: the unsold part joins the rest of the stack, and nothing is gained or lost
+    const d = await A.ev(() => { const keep = P.inv, sum = (l, id) => l.filter(e => e.id === id).reduce((n, e) => n + e.n, 0), cnt = (l, id) => l.filter(e => e.id === id).length;
+      P.inv = [{ id: 'waystone', n: 5 }, { id: 'club', uid: 901, s: [] }, { id: 'club', uid: 902, s: [] }]; TR.vend = { title: 'x', items: [{ k: 1, e: { id: 'waystone', n: 17 }, price: 9, left: 12, got: 45 }] };
+      const s = snapshot().p.inv, bag = P.inv[0].n, left = TR.vend.items[0].left; TR.vend = null;
+      const old = snapshot(); old.p.inv = [{ id: 'waystone', n: 5 }, { id: 'club', uid: 901, s: [] }, { id: 'club', uid: 902, s: [] }, { id: 'waystone', n: 12 }]; startWith(old);
+      const o = { save: [cnt(s, 'waystone'), sum(s, 'waystone'), cnt(s, 'club')], same: bag === 5 && left === 12, load: [cnt(P.inv, 'waystone'), sum(P.inv, 'waystone'), cnt(P.inv, 'club')] };
+      P.inv = keep; return o; });
+    t.ok(d.same && String(d.save) === '1,17,2', `with a shop open the save holds one stack with everything (${d.save})`);
+    t.ok(String(d.load) === '1,17,2', `an older save with two stacks of one thing loads as one, gear untouched (${d.load})`);
     // the closed-shop sale goes through the real socket handler
     const s = await A.ev(() => {
       const hs = {}; tradeAttach({ on: (e, f) => hs[e] = f }); const g0 = P.gold, n0 = invFind('red').n;
