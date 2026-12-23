@@ -23,7 +23,7 @@ function mkAttach(s){if(!s||s.__mk||typeof s.on!=='function')return;s.__mk=1;
   s.on('mkError',m=>{const r=m&&m.ref,e=r&&MK.pend[r];if(e){delete MK.pend[r];bagAdd(e);afterItemsChanged();}MK.busy=false;
     addLog(clean(m&&m.error,140)||'The market could not do that.','l-bad');if(panelKind==='market')refreshPanel();});
   s.on('mkBought',m=>{const e=validEntry(m&&m.e);if(!e)return;const price=clamp(Math.floor(fin(m.price)),0,1e9);P.gold=Math.max(0,P.gold-price);bagAdd(e);
-    addLog(`Bought ${entryLabel(e)} from ${clean(m.seller,16)||'the market'} for ${fmt(price)} gold.`,'l-loot');sfx('coin');afterItemsChanged();});
+    addLog(`Bought ${entryLabel(e)} from ${clean(m.seller,16)||'the market'} for ${fmt(price)} gold.`,'l-loot');sfx('coin');gotCard(e,e.n||1,'buy',price);afterItemsChanged();});
   s.on('mkReturned',m=>{const e=validEntry(m&&m.e);if(!e)return;bagAdd(e);addLog(`${entryLabel(e)} is back in your bag.`,'l-good');afterItemsChanged();});
   s.on('mkClaimed',m=>{const g=clamp(Math.floor(fin(m&&m.gold)),0,1e12);if(!g)return;P.gold+=g;addLog(`Collected ${fmt(g)} gold from your market sales.`,'l-loot');sfx('coin');afterItemsChanged();});
   s.on('mkSold',m=>{const e=validEntry(m&&m.e,true);if(!e)return;addLog(`★ ${clean(m.buyer,16)} bought your ${entryLabel(e)} for ${fmt(clamp(Math.floor(fin(m.price)),0,1e9))} gold. Collect it at the Market Board.`,'l-rare');sfx('coin');});}

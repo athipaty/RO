@@ -30,7 +30,7 @@ function oreStock(){if(!P)return {};
 function oreGuestSave(g){try{localStorage.setItem(ORE_GUEST_KEY,JSON.stringify(g));}catch(e){}}
 function oreLeft(id){return Math.max(0,ORE_DAILY-(oreStock()[id]||0));}
 if(typeof SAVE_EXTRA!=='undefined')SAVE_EXTRA.push('oreNote');
-const oreGive=(id)=>{const it=ITEMS[id];P.gold-=it.price;giveItem(id,1);sfx('coin');addLog(`Bought ${it.name} (${oreLeft(id)} left today).`,'l-loot');refreshPanel();save();};
+const oreGive=(id)=>{const it=ITEMS[id];P.gold-=it.price;giveItem(id,1);sfx('coin');addLog(`Bought ${it.name} (${oreLeft(id)} left today).`,'l-loot');gotCard({id},1,'buy',it.price);refreshPanel();save();};
 const oreNoMore=it=>addLog(`Brannoc: "That is all the ${it.name} I can spare today. Try the monsters that carry it, or smelt your own iron."`,'l-bad');
 PANEL_ACTS.buyore=id=>{if(id!=='emberore'&&id!=='glintstone')return;const it=ITEMS[id];
   if(oreLeft(id)<=0){oreNoMore(it);return;}

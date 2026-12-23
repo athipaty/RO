@@ -65,7 +65,7 @@ function tradeAttach(sock){
       items:(Array.isArray(m.items)?m.items:[]).slice(0,12).map(x=>({k:clamp(Math.floor(fin(x&&x.k)),0,1e6),e:validEntry(x&&x.e,true),price:clamp(Math.floor(fin(x&&x.price)),1,1e9)})).filter(x=>x.e)};
     if(panelKind!=='vendview')openPanel('vendview');else refreshPanel();});
   sock.on('vendBought',m=>{if(!m)return;const e=validEntry(m.e);if(!e)return;const gold=clamp(Math.floor(fin(m.gold)),0,1e9);
-    P.gold=Math.max(0,P.gold-gold);bagAdd(e);addLog(`Bought ${entryLabel(e)} from ${clean(m.seller,16)} for ${fmt(gold)} gold.`,'l-loot');sfx('coin');afterItemsChanged();});
+    P.gold=Math.max(0,P.gold-gold);bagAdd(e);addLog(`Bought ${entryLabel(e)} from ${clean(m.seller,16)} for ${fmt(gold)} gold.`,'l-loot');sfx('coin');gotCard(e,e.n||1,'buy',gold);afterItemsChanged();});
 }
 
 /* ---- trading ---- */
