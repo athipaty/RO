@@ -50,7 +50,12 @@ function tradeAttach(sock){
     addLog(`Trade with ${t.name} complete. You received: ${[...got.map(entryLabel),...(gold?[fmt(gold)+' gold']:[])].join(', ')||'nothing'}.`,'l-good');sfx('coin');
     if(panelKind==='trade')closePanel();afterItemsChanged();});
   sock.on('tradeClosed',m=>{if(!TR.trade)return;returnTrade();if(panelKind==='trade')closePanel();addLog(clean(m&&m.reason,120)||'The trade was cancelled.','l-bad');afterItemsChanged();});
+  // (v2.3.681, owner report) the server keeps a shop by its connection: after a dropped one (a phone put away, a weak signal,
+  // a server restart) the sign was still up but buyers read "That shop is closed". The shop is now opened again by itself.
+  sock.on('joined',()=>{if(TR.vend){TR.again={n:0,at:0};vendAgain();}});
   sock.on('vendOpened',m=>{const keys=Array.isArray(m&&m.keys)?m.keys:[];
+    if(TR.again){const ls=TR.again.items||[];TR.again=null;if(!TR.vend){soc('vendClose',{});return;}
+      ls.forEach((l,j)=>{l.k=keys[j];});NET.lastSent='';addLog(vsT('Connection is back: your shop is open again.','ต่อกลับมาแล้ว ร้านของคุณเปิดต่อให้แล้ว'),'l-good');if(panelKind==='myshop')refreshPanel();return;}
     TR.vend={title:TR.pendingTitle,items:TR.draft.map((d,j)=>({k:keys[j],e:d.e,price:d.price,left:d.e.n!==undefined?d.e.n:1}))};TR.draft=[];
     P.sitting=true;P.path=[];P.target=null;closePanel();NET.lastSent='';
     addLog('Your shop is open. Other players can click your sign to buy. Stand up (X or Sit) to close it.','l-good');sfx('coin');save(true);});
@@ -120,7 +125,12 @@ PANEL_ACTS.tradeCancel=()=>soc('tradeCancel',{});
 PANEL_CLOSE.trade=()=>{if(TR.trade)soc('tradeCancel',{});};
 
 /* ---- player shops ---- */
-function returnShop(){const v=TR.vend;TR.vend=null;if(!v)return;if(typeof panelKind!=='undefined'&&panelKind==='myshop')closePanel();for(const l of v.items)if(l.left>0)bagAdd(l.e.n!==undefined?{id:l.e.id,n:l.left}:l.e);}
+function vendAgain(){const a=TR.again;if(!a||!TR.vend||!(typeof SOCK!=='undefined'&&SOCK&&SOCK.connected)||performance.now()-a.at<5000&&a.n)return;
+  if(a.n>=5){TR.again=null;closeShop();return;} // it cannot be opened again: the items go back to the bag
+  a.n++;a.at=performance.now();const ls=TR.vend.items.filter(l=>l.left>0),items=ls.map(l=>({e:wireEntry(l.e.n!==undefined?{...l.e,n:l.left}:l.e),price:l.price})),title=TR.vend.title;
+  trAfterSave(()=>{if(TR.again!==a||!TR.vend)return;a.items=ls;soc('vendOpen',{title,items,slot:trSlot()});});}
+setInterval(()=>{if(TR.again)vendAgain();},1000);
+function returnShop(){const v=TR.vend;TR.vend=null;TR.again=null;if(!v)return;if(typeof panelKind!=='undefined'&&panelKind==='myshop')closePanel();for(const l of v.items)if(l.left>0)bagAdd(l.e.n!==undefined?{id:l.e.id,n:l.left}:l.e);}
 function returnDraft(){for(const d of TR.draft)bagAdd(d.e);TR.draft=[];}
 function closeShop(){if(!TR.vend)return;soc('vendClose',{});returnShop();addLog('Your shop is closed. Unsold items are back in your bag.');afterItemsChanged();}
 setInterval(()=>{if(TR.vend&&(!P||!P.sitting||P.dead||!running))closeShop();},300);
@@ -220,7 +230,7 @@ PANEL_ACTS.vendBuy=k=>{const v=TR.view;if(!v)return;const x=v.items.find(i=>i.k=
 const myShopAt=sc=>{const p=proj(P.x,P.y);return Math.abs(p.x-sc.x)<70&&sc.y>p.y-90&&sc.y<p.y+4;};
 PANELS.myshop=()=>{const v=TR.vend;if(!v)return `<p class="muted">${vsT('Your shop is closed.','ร้านของคุณปิดอยู่')}</p>`;
   const got=v.items.reduce((a,l)=>a+(l.got||0),0);
-  return `<h2 data-noi18n>${esc(v.title)}</h2><div class="sub vssub" data-noi18n><span>${vsT('Your shop is open. Standing up closes it.','ร้านของคุณเปิดอยู่ ถ้าลุกหรือเดิน ร้านจะปิด')}</span><b class="gold">${vsT(`Earned ${fmt(got)} gold`,`ขายได้แล้ว ${fmt(got)} โกลด์`)}</b></div>`+
+  return `<h2 data-noi18n>${esc(v.title)}</h2><div class="sub vssub" data-noi18n><span>${TR.again?vsT('Connecting again: your shop reopens in a moment.','กำลังต่อใหม่ เดี๋ยวร้านจะเปิดต่อให้เอง'):vsT('Your shop is open. Standing up closes it.','ร้านของคุณเปิดอยู่ ถ้าลุกหรือเดิน ร้านจะปิด')}</span><b class="gold">${vsT(`Earned ${fmt(got)} gold`,`ขายได้แล้ว ${fmt(got)} โกลด์`)}</b></div>`+
     '<div class="vsgrid">'+v.items.map(l=>{const all=l.e.n!==undefined?l.e.n:1,sold=all-l.left;
       return `<div class="vscard${l.left?'':' vsout'}" data-noi18n><div class="vstop">${icon(ITEMS[l.e.id])}<div class="grow"><div class="nm" style="color:${rarityCol(l.e.id)}">${esc(itemName(l.e))}</div><div class="gold vseach">${vsT(`${fmt(l.price)} gold each`,`ชิ้นละ ${fmt(l.price)} โกลด์`)}</div></div></div>`+
         `<div class="vsbar"><i style="width:${Math.round(sold/Math.max(1,all)*100)}%"></i></div><div class="vsline"><span>${l.left?vsT(`Sold ${fmt(sold)} of ${fmt(all)}`,`ขายแล้ว ${fmt(sold)} จาก ${fmt(all)}`):vsT('Sold out','ขายหมดแล้ว')}</span><b class="gold">${l.got?'+'+fmt(l.got):''}</b></div></div>`;}).join('')+'</div>'+

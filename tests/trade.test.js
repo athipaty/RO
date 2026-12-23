@@ -63,6 +63,11 @@ module.exports = async t => {
     t.ok(await B.ev(() => [...NET.others.values()].some(o => o.vd === 'Cheap tonics')), 'other players see the shop sign');
     await B.ev(() => soc('vendView', { peer: [...NET.others.keys()][0] })); await wait(1000);
     t.ok(await B.ev(() => panelKind === 'vendview' && /Cheap tonics/.test(panel.textContent)), 'clicking the shop shows its items and prices');
+    // the seller's connection drops and comes back: the shop is open again and can be bought from
+    await A.ev(() => SOCK.io.engine.close()); await wait(9000);
+    t.ok(await A.ev(() => !!TR.vend && !TR.again && SOCK.connected), 'after a dropped connection the shop opens again by itself');
+    await B.ev(() => { closePanel(); TR.view = null; const o = [...NET.others.entries()].find(([, o]) => o.vd); if (o) soc('vendView', { peer: o[0] }); }); await wait(1200);
+    t.ok(await B.ev(() => panelKind === 'vendview' && !!TR.view && TR.view.items.length === 1 && TR.view.items[0].e.n === 2), 'a buyer sees the same goods, not "That shop is closed"');
     const b1 = await B.ev(() => ({ gold: P.gold, red: invFind('red').n }));
     await B.ev(() => PANEL_ACTS.vendBuy(TR.view.items[0].k)); await wait(1200);
     t.ok(await B.ev(b => P.gold === b.gold - 10 && invFind('red').n === b.red + 1, b1), 'buying 1 costs 10 gold and adds it to the bag');
