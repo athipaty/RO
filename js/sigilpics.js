@@ -29,6 +29,9 @@ function sigilMobCanvas(mid){if(SIGMOB[mid])return SIGMOB[mid];const d=MOBS[mid]
       g.globalCompositeOperation='source-in';g.fillStyle=col;g.fillRect(0,0,N,N);return e;};
     const g=out.getContext('2d');g.drawImage(edge('#4a2c12',6),0,0);g.drawImage(edge('#fffaf0',4),0,0);g.drawImage(pic,0,0);}catch(e){return null;}
   return SIGMOB[mid]=out;}
+// the same picture on its own, for the place cards of the Waystation and the world map (v2.3.685, user request)
+const SIGURL={};
+function mobStickerURL(mid){if(SIGURL[mid])return SIGURL[mid];const c=sigilMobCanvas(mid);return c?SIGURL[mid]=c.toDataURL():typeof mobPicURL==='function'?mobPicURL(mid):'';}
 // the picture, in the 32x32 icon space: the monster, and a small gold mark in the corner; a Radiant one stands in golden rays
 function drawSigilCard(g,id,mid){const it=ITEMS[id],rad=!!it.radiant,pic=sigilMobCanvas(mid);if(!pic)return false;g.save();
   if(rad){const l=g.createRadialGradient(16,16,2,16,16,16);l.addColorStop(0,'#fff3b0');l.addColorStop(.55,'rgba(255,205,70,.95)');l.addColorStop(1,'rgba(255,170,30,0)');g.fillStyle=l;

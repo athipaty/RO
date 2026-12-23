@@ -1,9 +1,10 @@
 "use strict";
 /* ================= constants & data ================= */
-const VERSION='2.3.684';
+const VERSION='2.3.685';
 // what players read on the update button and in the chat after updating (js/update.js). Newest first, 1-3 short lines a
 // version, strict JSON: [version, [Thai lines], [English lines]]. Players who skipped versions see the newest lines of those too.
 const WHATSNEW=[
+["2.3.685",["การ์ดสถานที่ในสถานีเดินทาง: รูปมอนสเตอร์ใหญ่ขึ้น ชัดขึ้น และข้อความน้อยลง"],["Travel cards: bigger, clearer monster pictures and less text"]],
 ["2.3.684",["แก้ของชนิดเดียวกันขึ้นสองช่องในกระเป๋า หลังเข้าเกมใหม่ตอนร้านเปิดอยู่"],["Fixed the same item showing twice in the bag after logging in with a shop open"]],
 ["2.3.683",["เพิ่มของชนิดใหม่ในร้านได้เลย ไม่ต้องปิดร้าน (หน้าร้านของฉัน)"],["Put more things on sale while your shop is open (My shop)"]],
 ["2.3.682",["แก้ราคา จำนวน และชื่อร้านได้โดยไม่ต้องปิดร้าน (หน้าร้านของฉัน)","ขายของได้มีเสียงเงินเข้าและการ์ดบอกยอด หน้าต่างร้านพอดีกับของที่ขาย","ป้ายออนไลน์บอกแค่จำนวนคน ไม่แสดงรายชื่อแล้ว"],["Change prices, amounts and the shop name while it is open (My shop)","A sound and a card when something sells; shop windows fit what they sell","The online badge shows how many are playing, no longer who"]],

@@ -36,16 +36,12 @@ document.addEventListener('scroll',ev=>{const sc=ev.target;if(sc&&sc.classList&&
 // ---- each monster's element on the cards ----
 function elBadge(m){const el=m.el||'neutral';if(el==='neutral'||!EL_ICON[el])return '';const col=typeof ELEM!=='undefined'&&ELEM[el]?ELEM[el].col:'#ccc';
   return `<i class="tcel" style="--ec:${col}" title="${esc(elName(el))}">${EL_ICON[el]}</i>`;}
-// "💧 Water: weak to 🌪 Wind" for each element living there (bosses included)
-function elWeakLine(ms){const els=[...new Set(ms.map(m=>m.el||'neutral'))].filter(e=>e!=='neutral'&&typeof weakTo==='function');if(!els.length)return '';
-  const th=typeof LANG!=='undefined'&&LANG==='th';
-  return `<div class="tcels">`+els.map(e=>{const w=weakTo(e);return `<span class="tcelw" style="--ec:${ELEM[e].col}">${EL_ICON[e]} ${esc(elName(e))}${w.length?`<b>${th?'แพ้':'weak to'} ${w.map(x=>`${EL_ICON[x]} ${esc(elName(x))}`).join(', ')}</b>`:''}</span>`;}).join('')+`</div>`;}
 {const _tcc=tcCardHtml;tcCardHtml=function(id){let h=_tcc.apply(this,arguments);const D=ZONES[id];if(!D||!D.mobs||!P.visited.includes(id))return h;
   const ms=[...new Set(D.mobs.map(([m])=>m))].map(m=>MOBS[m]).filter(m=>m&&!m.world);
   // badge each picture (its title starts with the monster's name)
   h=h.replace(/<img class="tcmob([^"]*)" src="([^"]*)" alt="" title="([^"·]+) · ([^"]*)">/g,(all,cls,src,name,rest)=>{const m=ms.find(x=>x.name===name.trim());if(!m)return all;
     return `<span class="tcmobw"><img class="tcmob${cls}" src="${src}" alt="" title="${name}· ${elName(m.el||'neutral')} · ${rest}">${elBadge(m)}</span>`;});
-  return h.replace('</div><div class="tcmarks">',`</div>${elWeakLine(ms)}<div class="tcmarks">`).replace(/(<div class="tcmobs">(?:(?!<\/div>).)*<\/div>)(?!<div class="tcels">)/,(m0)=>m0+(h.includes('class="tcels"')?'':elWeakLine(ms)));};}
+  return h;};}
 (()=>{const st=document.createElement('style');st.textContent=`
 #panel .wsmbar{display:flex;align-items:center;gap:8px;margin:2px 0 0}
 #panel .wsmwrap{position:relative}
@@ -80,16 +76,14 @@ function elWeakLine(ms){const els=[...new Set(ms.map(m=>m.el||'neutral'))].filte
 #panel .wsmscroll.big .wsm::before{display:none}
 #panel .wsmscroll.big .wsmt b{font-size:16px}
 #panel .wsmscroll.big .wsmt i{font-size:13px}
-#panel .tcmobw{position:relative;display:inline-block}
+#panel .tcmobw{position:relative;display:block}
 /* (v1.64.2) bigger monster pictures, so each one is easy to make out */
-#panel .tcmobs{gap:8px}
-#panel .tcmob{width:52px;height:52px;border-radius:10px}
+/* (v2.3.685, user request) the monsters as big as they fit, the sigil's cut-out picture, no box around them */
+#panel .tcmobs{display:grid;grid-template-columns:repeat(5,minmax(0,84px));gap:6px;width:100%}
+#panel .tcmobw .tcmob,#panel .tcmob{display:block;width:100%;height:auto;aspect-ratio:1;border:0;background:none;box-shadow:none;border-radius:0}#panel .tcmob.boss{filter:drop-shadow(0 0 5px rgba(255,80,70,.95))}
 #panel .tcel{width:20px;height:20px;font-size:12px}
 #panel .tcel{position:absolute;right:-4px;bottom:-4px;width:16px;height:16px;border-radius:50%;display:flex;align-items:center;justify-content:center;
   font-style:normal;font-size:10px;line-height:1;background:#141a24;border:1.5px solid var(--ec);box-shadow:0 0 4px var(--ec);pointer-events:none}
-#panel .tcels{display:flex;flex-wrap:wrap;gap:4px 10px;margin:6px 0 2px;font-size:12px}
-#panel .tcelw{color:var(--ec);font-weight:700}
-#panel .tcelw b{color:#e8e2d4;font-weight:500;margin-left:5px}
 `;document.head.appendChild(st);})();
 /* ---- (v1.64.2) the World map window (M): the same bigger squares in a box you drag, centred on where you are ---- */
 {const _wgh=worldGridHtml;worldGridHtml=function(){let h=_wgh.apply(this,arguments);const cut=h.indexOf('<div class="wkey');
@@ -230,8 +224,7 @@ PANEL_ACTS.wmfsel=id=>{if(!ZONES[id])return;WSF.msel=id;for(const b of panel.que
   ${K} .wsdcol{max-height:calc(100dvh - 100px);overflow:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;border-radius:14px}
   ${K} .tcban{height:46px}${K} .tcban b{font-size:14px}
   ${K} .tcbody{gap:4px;padding:6px 9px 0}
-  ${K} .tcmobs{gap:6px}${K} .tcmob{width:40px;height:40px}
-  ${K} .tcels{margin:2px 0 0;font-size:11.5px}
+  ${K} .tcmobs{gap:4px}
   ${K} .tccard{overflow:visible}${K} .tcban{border-radius:13px 13px 0 0;overflow:hidden}
   ${K} #wsDet [data-act="waygo"]{position:sticky;bottom:0;z-index:3;margin-top:4px;box-shadow:0 -6px 12px rgba(14,21,31,.85)}
 }`;document.head.appendChild(st);})();

@@ -1,5 +1,5 @@
 // v1.64.1: the world map opens big in a box you drag (one button for the whole world), a compass sits in its corner
-// instead of letters by the roads' ends, and each monster picture on a place's card shows its element and what it is weak to
+// instead of letters by the roads' ends, and each monster picture on a place's card shows its element
 const { player, wait, newRoom } = require('./helpers');
 module.exports = async t => {
   const g = await player('Mapper', newRoom(), { server: 'http://127.0.0.1:9' });
@@ -10,7 +10,7 @@ module.exports = async t => {
       const sc = panel.querySelector('.wsmscroll'), tile = panel.querySelector('.wsmt[data-arg="meadow"]');
       out.big = !!sc && sc.classList.contains('big'); out.tileW = tile ? Math.round(tile.getBoundingClientRect().width) : 0;
       out.compass = panel.querySelectorAll('.wsmrose').length; out.letters = panel.querySelectorAll('.wsmc').length;
-      const card = panel.querySelector('#wsDet'); out.badges = card.querySelectorAll('.tcel').length; out.weak = (card.querySelector('.tcels') || {}).textContent || '';
+      const card = panel.querySelector('#wsDet'); out.badges = card.querySelectorAll('.tcel').length; out.weak = /weak to/.test(card.textContent); out.far = /regions from/.test(card.textContent); out.pic = Math.round(card.querySelector('.tcmob').getBoundingClientRect().width);
       // (v1.80.1) no direction pad: the squares stand apart, big enough to tap
       const ts = [...panel.querySelectorAll('.wsmscroll.big .wsmt')].map(e => e.getBoundingClientRect()); const near = (a, b) => Math.hypot(a.left - b.left, a.top - b.top);
       let minStep = 1e9; for (let i = 0; i < ts.length; i++) for (let j = i + 1; j < ts.length; j++) minStep = Math.min(minStep, near(ts[i], ts[j]));
@@ -26,7 +26,7 @@ module.exports = async t => {
     t.ok(r.dn, 'a region with stairs down to a dungeon carries a ▼ sign');
     t.ok(r.toggle, 'one ⇄ button, named for the view you are on, switches between the world map and the floors');
     t.ok(r.compass === 1 && r.letters === 0, 'one compass in the corner, no letters by the roads');
-    t.ok(r.badges >= 4 && /Earth/.test(r.weak) && /weak to/.test(r.weak), `monster pictures carry their element (${r.badges}) and the card says what they are weak to: ${r.weak}`);
+    t.ok(r.badges >= 4 && !r.weak && !r.far && r.pic >= 48, `monster pictures are big (${r.pic}px) and carry their element (${r.badges}); no weakness or distance lines`);
     // (v1.64.3) the Waystone Shard: a Floors below tab, a map of floors, a tap shows the card with Go (no instant travel)
     const f = await g.ev(async () => { const w = ms => new Promise(r => setTimeout(r, ms)); enterZone('town'); P.visited = [...Object.keys(WORLD_GRID), 'deep1', 'isles', 'grotto1'];
       giveItem('waystone', 1); openPanel('waystone'); await w(150); const tab = panel.querySelector('[data-act="wsview"][data-arg="floors"]'); if (!tab) return { tab: false };

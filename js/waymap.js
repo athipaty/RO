@@ -53,8 +53,7 @@ function wsmMapHtml(best){WSMAP.pinz=wsmPinZone();const ids=Object.keys(WORLD_GR
   for(const id of ids)h+=wsmTile(id,best,box);
   return h+`</div><div class="wsmkey"><span>⭐ best for you</span><span>📍 you</span><span>📌 pinned quest</span><span>📜 quest</span><span>👑 world boss</span><span>grey: walk there first</span><span>numbers: lowest monster level</span></div>`;}
 function wsmDetailHtml(id,ids,best,shard){const D=ZONES[id],here=zoneId===id,seen=P.visited.includes(id)||here,L=D.links||{};
-  const road=wsmRoad(id),ring=WORLD_GRID[id]?worldRing(id):0;
-  let x=`<div class="wsmwhere">${road?`${road} · ${ring===1?'next to the city':`${ring} regions from the city`}`:(id==='capital'?'The capital, west of Hearthvale':'Home: the middle of the world')}</div>`;
+  let x=`${(w=>w?`<div class="wsmwhere">${w}</div>`:'')(id==='capital'?'The capital, west of Hearthvale':id==='town'?'Home: the middle of the world':'')}`;
   // (v1.64.2) the "Roads to" buttons are gone: the map itself shows the roads
   if(typeof WORLD_BRANCH!=='undefined'&&WORLD_BRANCH[id]){const fl=WORLD_BRANCH[id].filter(z=>ZONES[z]);if(fl.length)x+=`<div class="wsmdown">▼ Stairs down inside: ${fl.map(z=>esc(ZONES[z].name)).join(' → ')}</div>`;}
   if(!seen){const g=wsmGate(id);x+=`<div class="wsmgate">🚶 ${g?`Walk out of the ${g.d} gate of <b>${esc(ZONES[g.n].name)}</b> to get here.`:'Walk there along the roads from a place you know.'}</div>`;}

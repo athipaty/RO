@@ -43,6 +43,4 @@ const elSign=el=>{const s=EL_SIGN[el];return s?`<svg class="elsg" viewBox="-6.6 
 if(typeof EL_ICON!=='undefined')for(const k in EL_SIGN)EL_ICON[k]=elSign(k);
 {const st=document.createElement('style');st.textContent=`
 #panel .tcel{background:none!important;border:0!important;box-shadow:none!important;width:18px!important;height:18px!important;right:-5px;bottom:-5px;filter:drop-shadow(0 1px 1px rgba(0,0,0,.6))}
-#panel .tcel .elsg{width:18px;height:18px;display:block}
-#panel .tcelw .elsg{width:15px;height:15px;vertical-align:-3px;margin-right:1px}
-#panel .tcelw b .elsg{margin-left:2px}`;document.head.appendChild(st);}
+#panel .tcel .elsg{width:18px;height:18px;display:block}`;document.head.appendChild(st);}

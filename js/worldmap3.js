@@ -33,8 +33,8 @@ function wm3Map(){const best=wm3Best(),keep=WSMAP.sel;WSMAP.sel=WM3.sel;let h;tr
   return h.replace('<span>numbers: lowest monster level</span>','<span>numbers: lowest monster level</span><span class="wm3k">gold line: the way there</span>');}
 // the card of the picked place
 function wm3Card(id){const D=ZONES[id];if(!D)return '';const here=zoneId===id,seen=P.visited.includes(id)||here;
-  let x='';const road=typeof wsmRoad==='function'?wsmRoad(id):'',ring=WORLD_GRID[id]&&typeof worldRing==='function'?worldRing(id):0;
-  x+=`<div class="wsmwhere">${road?`${road} · ${ring===1?'next to the city':`${ring} regions from the city`}`:(id==='capital'?'The capital, west of Hearthvale':id==='town'?'Home: the middle of the world':'')}</div>`;
+  let x='';
+  x+=`${(w=>w?`<div class="wsmwhere">${w}</div>`:'')(id==='capital'?'The capital, west of Hearthvale':id==='town'?'Home: the middle of the world':'')}`;
   if(typeof WORLD_BRANCH!=='undefined'&&WORLD_BRANCH[id]){const fl=WORLD_BRANCH[id].filter(z=>ZONES[z]);if(fl.length)x+=`<div class="wsmdown">▼ Stairs down inside: ${fl.map(z=>esc(ZONES[z].name)).join(' → ')}</div>`;}
   const pp=wm3Ppl(id),pals=pp.filter(p=>p.party);
   if(pp.length)x+=`<div class="wm3who">☺ ${pp.length===1?'1 player here':`${pp.length} players here`}${pals.length?` · <b>Party: ${pals.map(p=>esc(p.n)).join(', ')}</b>`:''}</div>`;
