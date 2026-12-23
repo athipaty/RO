@@ -26,7 +26,8 @@ function getBar(){
   if(!Array.isArray(P.bar)){const sk=hotSkills();P.bar=[...sk.map(s=>s?{s}:null),{i:'red'},{i:'orange'},{i:'blue'},{i:'scroll'}];}
   let b=P.bar.slice(0,BAR_N).map(barEntry);while(b.length<BAR_N)b.push(null);
   // a new job's skills: if no skill is on the bar at all, put the class's first skills in the empty skill slots
-  if(!b.some(x=>x&&x.s)){const sk=CLASSES[P.cls].skills.slice(0,4);let k=0;for(let i=0;i<4&&k<sk.length;i++)if(!b[i])b[i]={s:sk[k++]};}
+  // (v2.3.688) not when they were moved to the extra rows
+  if(!b.some(x=>x&&x.s)&&!(Array.isArray(P.bars)&&P.bars.some(q=>Array.isArray(q)&&q.some(x=>{const e=barEntry(x);return e&&e.s;})))){const sk=CLASSES[P.cls].skills.slice(0,4);let k=0;for(let i=0;i<4&&k<sk.length;i++)if(!b[i])b[i]={s:sk[k++]};}
   P.bar=b;return b;}
 // the game reads the bar through these
 hotSlots=function(){return getBar().map(e=>e?(e.s?{skill:e.s}:{item:e.i}):null);};
