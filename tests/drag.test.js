@@ -10,9 +10,9 @@ module.exports = async t => {
     const title = () => g.ev(() => { const r = panel.querySelector('h2').getBoundingClientRect(); return { x: r.left + 30, y: r.top + r.height / 2 }; });
     await g.ev(() => openPanel('items'));
     const b0 = await box(), h = await title();
-    await g.page.mouse.move(h.x, h.y); await g.page.mouse.down(); await g.page.mouse.move(h.x - 250, h.y + 80, { steps: 8 }); await g.page.mouse.up();
+    await g.page.mouse.move(h.x, h.y); await g.page.mouse.down(); await g.page.mouse.move(h.x - 120, h.y + 60, { steps: 8 }); await g.page.mouse.up();
     const b1 = await box();
-    t.ok(Math.abs(b1.x - (b0.x - 250)) < 4 && Math.abs(b1.y - (b0.y + 80)) < 4, `dragging the title moves the window (${b0.x},${b0.y} → ${b1.x},${b1.y})`);
+    t.ok(Math.abs(b1.x - (b0.x - 120)) < 4 && Math.abs(b1.y - (b0.y + 60)) < 4, `dragging the title moves the window (${b0.x},${b0.y} → ${b1.x},${b1.y})`);
     await g.ev(() => { closePanel(); openPanel('status'); }); const other = await box();
     await g.ev(() => { closePanel(); openPanel('items'); }); const back = await box();
     t.ok(Math.abs(other.x - b0.x) < 40 && Math.abs(back.x - b1.x) < 2 && Math.abs(back.y - b1.y) < 2, 'each window remembers its own place (others stay centred)');

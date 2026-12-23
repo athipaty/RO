@@ -1,10 +1,10 @@
-// v2.3.467 Christmas (Dec 20-31 on top of Frostfall): Candy Canes from kills, Pim's hat and cookie, a gift once a day, the tree
+// v2.3.467 Christmas (Dec 20-31 December's only festival): Candy Canes from kills, Pim's hat and cookie, a gift once a day, the tree
 const { player, newRoom } = require('./helpers');
 module.exports = async t => {
   const A = await player('Jolly', newRoom(), { server: 'http://127.0.0.1:9' });
   try {
     const cal = await A.ev(() => { const at = (m, d) => Date.UTC(2026, m, d, 5); return [xmasNow(at(11, 19)), xmasNow(at(11, 20)), xmasNow(at(11, 31)), xmasNow(at(0, 2)), festNow(at(11, 24))].join(','); });
-    t.ok(cal === 'false,true,true,false,snow', 'Christmas runs December 20-31 and Frostfall stays on: ' + cal);
+    t.ok(cal === 'false,true,true,false,', 'Christmas runs December 20-31, on its own: ' + cal);
     const drop = await A.ev(() => { enterZone('meadow'); const real = xmasNow; const kill = () => { const m = mobs.find(x => !x.dead); m.myDmg = 5; const n0 = loot.filter(l => l.id === 'candytok').length; const r = Math.random; Math.random = () => .001; killMob(m); Math.random = r; return loot.filter(l => l.id === 'candytok').length - n0; };
       xmasNow = () => true; const got = kill(); xmasNow = () => false; const after = kill(); xmasNow = real; return { got, after }; });
     t.ok(drop.got === 1 && drop.after === 0, 'Candy Canes drop only during Christmas ' + JSON.stringify(drop));

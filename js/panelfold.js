@@ -11,7 +11,8 @@ const PF={open:null,scroll:0,lscroll:0,kind:null};
 const pfPhone=()=>document.body.classList.contains('touchui');
 // (v2.3.29) asked through a media query: reading innerWidth right after the window is drawn forced a full layout
 const PF_MQ=matchMedia('(orientation: landscape) and (max-height: 520px)');
-const pfSide=()=>pfPhone()&&PF_MQ.matches;
+const pfDesk=()=>typeof deskWin==='function'&&deskWin()&&DW_TWO.has(panelKind); // (v2.3.678) computers: js/deskwins.js
+const pfSide=()=>pfPhone()?PF_MQ.matches:pfDesk();
 // (v2.3.30, user request) most townsfolk windows split too: who they are and what they say on the left, what you can do on the right.
 // The value says where the right side starts (the first part that matches).
 const PF_START={shop:'.sboard, h3.fsec, .glist, .row, p.muted',storage:'.sboard', // (v2.3.480) storage's board too
@@ -103,7 +104,7 @@ panel.addEventListener('scroll',ev=>{const box=ev.target;if(box!==panel&&!box.cl
   // (v2.3.7, user request) the left side (filters) keeps its place too when you pick a job or a sort
   const oldL=panel.querySelector('.pfl');if(oldL)PF.lscroll=oldL.scrollTop;const pTop=panel.scrollTop;
   const r=_rp.apply(this,arguments);
-  try{if(panelKind&&pfPhone()){pfTwo();pfFold();if(pfSide())pfWide();}else panel.classList.remove('pftwo');
+  try{if(panelKind&&pfPhone()){pfTwo();pfFold();if(pfSide())pfWide();}else if(panelKind&&typeof deskWin==='function'&&deskWin()){pfTwo();pfWide();}else panel.classList.remove('pftwo');
     if(!panel.classList.contains('pftwo')&&pTop>0&&pfLists().some(l=>l._pfRest&&l._pfRest.length)){pfFill(pTop);panel.scrollTop=pTop;}
     PF.kind=panelKind+'|'+(typeof shopTab!=='undefined'?shopTab:'');}catch(e){}
   return r;};}
