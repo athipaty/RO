@@ -4,7 +4,7 @@ module.exports = async t => {
   const g = await player('Thumbs', newRoom(), { server: 'http://127.0.0.1:9' });
   const size = (w, h, m = true) => g.page.setViewport({ width: w, height: h, isMobile: m, hasTouch: m, deviceScaleFactor: 2 });
   try {
-    await size(930, 423); await wait(1800);
+    await size(930, 423); await wait(2600);
     for (let i = 0; i < 20 && !(await g.ev(() => { if (running && P) return true; const b = [...document.querySelectorAll('button')].find(b => /เล่นต่อ|Continue/.test(b.textContent) && b.offsetParent); if (b) b.click(); return false; }).catch(() => false)); i++) await wait(500);
     await g.ev(() => { P.tut = 'done'; P.kills = 99; P.lv = 60; P.gold = 2640000; hurtP = () => {}; localStorage.setItem('fullask', '1'); giveItem('red', 9); giveItem('blue', 9); enterZone('meadow'); S = computeStats();
       const st = document.createElement('style'); st.textContent = '#achToast,#zoneCard,#lvCard,#tpHand,#fullAsk{display:none!important}'; document.head.appendChild(st);

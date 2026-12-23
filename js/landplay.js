@@ -18,13 +18,14 @@ function ldpMake(){if(ldpE('ldpVit'))return;const mk=(t,id,h)=>{const e=document
   const bag=mk('button','ldpBag','🎒');bag.type='button';bag.setAttribute('aria-label',ldpT('Bag','กระเป๋า'));bag.addEventListener('click',ev=>{ev.stopPropagation();if(!P||!running)return;sfx('click');togglePanel('items');});
   mk('div','ldpNames').setAttribute('aria-hidden','true');}
 const ldpPut=(e,x,y,s)=>{e.style.setProperty('--lx',Math.round(x-s/2)+'px');e.style.setProperty('--ly',Math.round(y-s/2)+'px');e.style.setProperty('--ls',s+'px');};
-// where each slot goes (v2.3.693, owner request): all eight stay together round Attack in the order of the bar, six on one even
-// ring and two outside it on the left; the page strip lies right above Attack
-function ldpSpots(){const a=ldpE('atkBtn').getBoundingClientRect(),cx=a.left+a.width/2,cy=a.top+a.height/2,s=innerWidth<760||innerHeight<370?46:50,r1=a.width/2+s/2+7,st=40,c=st*Math.PI/360,r2=r1*Math.cos(c)+Math.sqrt(Math.max(0,(s+4)*(s+4)-Math.pow(r1*Math.sin(c),2)));
-  const at=(r,d)=>[cx-r*Math.cos(d*Math.PI/180),cy-r*Math.sin(d*Math.PI/180)],py=cy-r1-s/2-6-17;
-  return {s,cx,cy,arc:[at(r1,0),at(r1,40),at(r1,80),at(r1,120),at(r1,-40),at(r1,160),at(r2,20),at(r2,60)],page:[cx+19,py],edit:[cx+19+52+5+15,py],row:cx-r1*Math.cos(st*Math.PI/180)-s/2-8,bottom:innerHeight-Math.max(10,innerHeight-a.bottom-50)};}
+// where each slot goes (v2.3.693, owner request): all eight stay together round Attack in the order of the bar; the page strip
+// lies above. (v2.3.694, owner request) one even step of 45 degrees: five from the left over the top to the right, three
+// outside them in the gaps; the pencil is at the bottom right of Attack
+function ldpSpots(){const a=ldpE('atkBtn').getBoundingClientRect(),cx=a.left+a.width/2,cy=a.top+a.height/2,s=innerWidth<760||innerHeight<370?46:50,r1=a.width/2+s/2+7,st=45,c=st*Math.PI/360,r2=r1*Math.cos(c)+Math.sqrt(Math.max(0,(s+4)*(s+4)-Math.pow(r1*Math.sin(c),2)));
+  const at=(r,d)=>[cx-r*Math.cos(d*Math.PI/180),cy-r*Math.sin(d*Math.PI/180)],py=cy-r2*Math.sin(67.5*Math.PI/180)-s/2-4-14;
+  return {s,cx,cy,arc:[at(r1,0),at(r1,45),at(r1,90),at(r1,135),at(r1,180),at(r2,22.5),at(r2,67.5),at(r2,112.5)],page:[cx,py],edit:at(a.width/2+25,225),row:cx-a.width/2-24,bottom:innerHeight-Math.max(10,innerHeight-a.bottom-50)};}
 function ldpPlace(){const g=ldpSpots();ldpE('hotbar').querySelectorAll('.slot[data-i]').forEach((e,i)=>{const p=g.arc[i];if(p)ldpPut(e,p[0],p[1],g.s);});
-  const pg=ldpE('hotPage'),ed=ldpE('hbEdit');if(pg){pg.style.setProperty('--lx',Math.round(g.page[0]-52)+'px');pg.style.setProperty('--ly',Math.round(g.page[1]-17)+'px');}if(ed)ldpPut(ed,g.edit[0],g.edit[1],30);
+  const pg=ldpE('hotPage'),ed=ldpE('hbEdit');if(pg){pg.style.setProperty('--lx',Math.round(g.page[0]-39)+'px');pg.style.setProperty('--ly',Math.round(g.page[1]-14)+'px');}if(ed)ldpPut(ed,g.edit[0],g.edit[1],34);
   const em=ldpE('emoR'),lg=ldpE('logTabs');if(em&&lg&&!document.body.classList.contains('ldpchat')){const q=lg.getBoundingClientRect();if(q.width){const s=document.body.style;s.setProperty('--ldpEx',Math.round(q.right+8)+'px');s.setProperty('--ldpEy',Math.round(q.top+q.height/2-17)+'px');}}
   // HP and SP: the middle of the screen, moved left when the skills reach it
   const v=ldpE('ldpVit'),w=Math.min(230,Math.max(150,innerWidth*.25));v.style.width=w+'px';v.style.left=Math.min(innerWidth/2,g.row-w/2)-w/2+'px';v.style.bottom=innerHeight-g.bottom+'px';}
@@ -35,7 +36,7 @@ function ldpPlace(){const g=ldpSpots();ldpE('hotbar').querySelectorAll('.slot[da
   b.addEventListener('pointermove',ev=>{if(d&&ev.pointerId===d.id)b.style.setProperty('--dx',Math.max(-26,Math.min(26,ev.clientX-d.x))+'px');});
   b.addEventListener('pointerup',end);b.addEventListener('pointercancel',end);
   b.addEventListener('click',ev=>{if(performance.now()<ate){ate=0;ev.stopImmediatePropagation();ev.preventDefault();}},true);}
-function ldpPage(n){hpSet(HP.page+n);const h=ldpE('hotbar');h.style.setProperty('--sl',n*22+'px');h.classList.remove('ldpslide');void h.offsetWidth;h.classList.add('ldpslide');}
+function ldpPage(n){hpSet(HP.page+n);const h=ldpE('hotbar');h.style.setProperty('--sl',n*22+'px');h.classList.remove('ldpslide');void h.offsetWidth;h.classList.add('ldpslide');clearTimeout(LDP.sl);LDP.sl=setTimeout(()=>h.classList.remove('ldpslide'),220);} // (taken off again, or every redraw of the bar would slide)
 function ldpNames(){const box=ldpE('ldpNames'),b=ldpE('menuBtn'),bag=ldpE('ldpBag'),r=b&&b.getBoundingClientRect();if(r&&r.width){bag.style.left=r.left-8-42+'px';bag.style.top=r.top+'px';}
   const L=[['menuBtn',ldpT('Menu','เมนู')],['ldpBag',ldpT('Bag','กระเป๋า')],['sitBtn',P.sitting?ldpT('Stand','ลุก'):ldpT('Sit','นั่ง')],['autoBtn',ldpT('Auto','ออโต้')],['rideBtn',ldpT('Ride','ขี่')]];
   const h=L.map(([id,n])=>{const e=ldpE(id);if(!e||e.hidden||!e.getClientRects().length)return '';const c=e.getBoundingClientRect();return c.width&&c.top<innerHeight*.3?`<span style="left:${Math.round(c.left+c.width/2)}px;top:${Math.round(c.bottom+2)}px">${n}</span>`:'';}).join('');if(box._h!==h){box._h=h;box.innerHTML=h;}}
@@ -56,12 +57,13 @@ new MutationObserver(m=>{for(const r of m)for(const n of r.addedNodes)if(n.nodeT
 #ldpVit,#ldpBag,#ldpNames{display:none}
 ${L} #atkBtn{position:fixed!important;margin:0!important;left:auto!important;top:auto!important;width:98px!important;height:98px!important;right:max(64px,calc(env(safe-area-inset-right) + 26px))!important;bottom:max(62px,calc(env(safe-area-inset-bottom) + 46px))!important}${L} #atkBtn .aic{width:44px;height:44px}
 @media (max-width:759px),(max-height:369px){${L} #atkBtn{width:92px!important;height:92px!important}}
+@media (max-height:369px){${L} #atkBtn{bottom:max(54px,calc(env(safe-area-inset-bottom) + 40px))!important}}
 ${L} #hotbar{position:fixed!important;inset:0 auto auto 0!important;width:0!important;height:0!important;transform:none!important}
 ${L} #hotbar .slot[data-i],${L} #hbEdit{position:fixed!important;left:var(--lx)!important;top:var(--ly)!important;right:auto!important;bottom:auto!important;width:var(--ls)!important;height:var(--ls)!important;min-width:0!important;transform:none!important;margin:0!important}
-${L} #hotPage{position:fixed!important;left:var(--lx,-199px)!important;top:var(--ly,-99px)!important;right:auto!important;bottom:auto!important;width:104px!important;height:34px!important;border-radius:17px!important;display:flex!important;flex-direction:row!important;align-items:center;justify-content:center;gap:8px;padding:0!important;margin:0!important;transform:none!important;touch-action:none;overflow:visible}
-${L} #hotPage[hidden],${L}.flCalm #hotPage{display:none!important}${L} #hotPage::after{content:'';position:absolute;inset:-6px -4px;border-radius:22px}
+${L} #hotPage{position:fixed!important;left:var(--lx,-199px)!important;top:var(--ly,-99px)!important;right:auto!important;bottom:auto!important;width:78px!important;height:28px!important;border-radius:14px!important;display:flex!important;flex-direction:row!important;align-items:center;justify-content:center;gap:11px;padding:0!important;margin:0!important;transform:none!important;touch-action:none;overflow:visible}
+${L} #hotPage[hidden],${L}.flCalm #hotPage{display:none!important}${L} #hotPage::after{content:'';position:absolute;inset:-7px -16px;border-radius:22px}
 ${L} #hotPage::before{content:'‹';order:0;font:700 18px/1 system-ui,sans-serif;opacity:.75}${L} #hotPage i.pr{order:3;font:700 18px/1 system-ui,sans-serif;opacity:.75}
-${L} #hotPage b{order:1;position:static!important;font-size:15px!important;line-height:1!important;transform:translateX(var(--dx,0))}${L} #hotPage .dots{order:2;position:static!important;display:flex;gap:4px;transform:translateX(var(--dx,0))}${L} #hotPage .dots i{width:6px!important;height:6px!important}
+${L} #hotPage b{order:1;position:static!important;color:#ffcf5a;font-size:17px!important;line-height:1!important;transform:translateX(var(--dx,0))}${L} #hotPage .dots{display:none!important}
 ${L} #hotPage.drag{filter:brightness(1.3)}
 ${L} #hotbar.ldpslide .slot{animation:ldpSl .2s ease-out}@keyframes ldpSl{from{translate:var(--sl,0) 0;opacity:.2}}
 ${L} #ldpVit{display:flex;flex-direction:column;gap:3px;position:fixed;z-index:3;pointer-events:none}
