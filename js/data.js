@@ -1,9 +1,10 @@
 "use strict";
 /* ================= constants & data ================= */
-const VERSION='2.3.694';
+const VERSION='2.3.695';
 // what players read on the update button and in the chat after updating (js/update.js). Newest first, 1-3 short lines a
 // version, strict JSON: [version, [Thai lines], [English lines]]. Players who skipped versions see the newest lines of those too.
 const WHATSNEW=[
+["2.3.695",["แก้: มือถือแนวนอนกดปุ่มตีแล้วแถบสถานะ ป้ายออนไลน์ และเควสไม่ขยับแล้ว"],["Fixed: phones sideways, the status box, online badge and quest no longer move as you hit"]],
 ["2.3.694",["มือถือแนวนอน: สกิลวงใน 4 วงนอก 4 รอบปุ่มตี ปุ่มแก้ไขใหญ่ขึ้น อยู่ล่างขวา","มือถือแนวนอน: แถบเปลี่ยนหน้าแบบใหม่ เหรียญทองบอกเลขหน้า ลากซ้ายขวาได้"],["Phones sideways: four slots inside, four outside round Attack; bigger edit, bottom right","Phones sideways: a new page strip with a gold coin; drag it left or right"]],
 ["2.3.693",["มือถือแนวนอน: สกิลและยารวมกันรอบปุ่มตีที่ใหญ่ขึ้น ลากแถบเหนือปุ่มซ้ายขวาเพื่อเปลี่ยนหน้า"],["Phones sideways: skills and potions round a bigger Attack; drag the strip to change page"]],
 ["2.3.692",["แก้: มือถือแนวนอนกดปุ่มอีโมต 😊 ได้แล้ว และกล่องปาร์ตี้ไม่ทับป้ายออนไลน์","มือถือแนวนอน: ปุ่มตีขยับเข้ามาพอดีนิ้วโป้ง สกิลเรียงโอบรอบ"],["Fixed on phones held sideways: the 😊 emotes open again; party box clear of the badge","Phones held sideways: Attack moved in under your thumb, skills curve round it"]],

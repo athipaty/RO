@@ -44,9 +44,12 @@ body.touchui #minibox.sidemap #miniSize{top:3px;right:4px;width:22px;height:22px
 /* ---- (v2.3.2, user request) sideways, the boxes on the left keep the same gap from the left edge as the buttons on the
    right keep from the right edge: the status box and the chat move; the online badge, the left buttons and the party
    box line up under the status box by themselves (js/controls.js, js/quickleft.js) ---- */
+// where a button lies at rest: a held button is drawn smaller (:active scales it round its middle), and what is placed by it
+// must not move with every press (v2.3.695)
+function restRect(e){const r=e.getBoundingClientRect(),w=e.offsetWidth||r.width,h=e.offsetHeight||r.height,left=r.left+r.width/2-w/2,top=r.top+r.height/2-h/2;return {left,top,width:w,height:h,right:left+w,bottom:top+h};}
 function edgeSync(){const hud=$('#hud'),log=$('#log'),atk=$('#atkBtn');if(!hud)return;
   const set=(e,v)=>{if(!e)return;if(v===null){if(e.style.getPropertyValue('left'))e.style.removeProperty('left');return;}if(e.style.getPropertyValue('left')!==v)e.style.setProperty('left',v,'important');};
   if(!mapSideways()||!atk||!atk.getClientRects().length){set(hud,null);set(log,null);return;}
   // (v2.3.692) Attack sits further in now (js/landplay.js: max(64, notch + 26) from the edge): the left column keeps the plain edge gap
-  let g0=Math.round(innerWidth-atk.getBoundingClientRect().right);if(document.body.classList.contains('ldp'))g0=g0<=64?10:g0-26;const gap=Math.max(4,g0)+'px';set(hud,gap);set(log,gap);}
+  let g0=Math.round(innerWidth-restRect(atk).right);if(document.body.classList.contains('ldp'))g0=g0<=64?10:g0-26;const gap=Math.max(4,g0)+'px';set(hud,gap);set(log,gap);}
 setInterval(edgeSync,500);addEventListener('resize',()=>setTimeout(edgeSync,120));

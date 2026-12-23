@@ -21,7 +21,7 @@ const ldpPut=(e,x,y,s)=>{e.style.setProperty('--lx',Math.round(x-s/2)+'px');e.st
 // where each slot goes (owner request): all eight stay together round Attack in the order of the bar. (v2.3.694) Slots 1-4 on
 // the inner ring from 25 degrees under the left of Attack, one step of 35 degrees; 5-8 on the outer ring in the gaps; the page
 // strip right above Attack, right of slot 4 and under slot 8; the pencil at the bottom right of Attack
-function ldpSpots(){const a=ldpE('atkBtn').getBoundingClientRect(),cx=a.left+a.width/2,cy=a.top+a.height/2,s=innerWidth<760||innerHeight<370?49:54,gp=innerWidth<760||innerHeight<370?6:7,st=35,r1=(s+gp)/2/Math.sin(st*Math.PI/360),c=st*Math.PI/360,r2=r1*Math.cos(c)+Math.sqrt(Math.max(0,(s+gp)*(s+gp)-Math.pow(r1*Math.sin(c),2)));
+function ldpSpots(){const a=restRect(ldpE('atkBtn')),cx=a.left+a.width/2,cy=a.top+a.height/2,s=innerWidth<760||innerHeight<370?49:54,gp=innerWidth<760||innerHeight<370?6:7,st=35,r1=(s+gp)/2/Math.sin(st*Math.PI/360),c=st*Math.PI/360,r2=r1*Math.cos(c)+Math.sqrt(Math.max(0,(s+gp)*(s+gp)-Math.pow(r1*Math.sin(c),2)));
   const at=(r,d)=>[cx-r*Math.cos(d*Math.PI/180),cy-r*Math.sin(d*Math.PI/180)],py=cy-a.height/2-38;
   return {s,cx,cy,arc:[0,1,2,3,.5,1.5,2.5,3.5].map((k,i)=>at(i<4?r1:r2,k*st-25)),page:[cx+62,py],edit:at(a.width/2+30,225),row:cx-a.width/2-24,bottom:innerHeight-Math.max(10,innerHeight-a.bottom-50)};}
 function ldpPlace(){const g=ldpSpots();ldpE('hotbar').querySelectorAll('.slot[data-i]').forEach((e,i)=>{const p=g.arc[i];if(p)ldpPut(e,p[0],p[1],g.s);});
