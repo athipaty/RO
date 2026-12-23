@@ -1,9 +1,10 @@
 "use strict";
 /* ================= constants & data ================= */
-const VERSION='2.3.670';
+const VERSION='2.3.671';
 // what players read on the update button and in the chat after updating (js/update.js). Newest first, 1-3 short lines a
 // version, strict JSON: [version, [Thai lines], [English lines]]. Players who skipped versions see the newest lines of those too.
 const WHATSNEW=[
+["2.3.671",["ทำเควสรายวันครบ 5 เควส รับหีบ: แร่ตีบวกทุกครั้ง ลุ้น Gear Box","เปิดครบ 7 หีบได้ Sigil Box ขาดวันไม่ต้องเริ่มใหม่"],["Finish all 5 daily quests for a chest: refining ore every time, maybe a Gear Box","Every 7th chest holds a Sigil Box. Missing a day is fine"]],
 ["2.3.670",["บอสทุกตัวมีฉากล้มแบบของตัวเอง สลายเป็นน้ำแข็ง เศษหิน ใบไม้ หรือดวงวิญญาณ"],["Every boss now falls in its own way: into ice, rubble, leaves or a fading soul"]],
 ["2.3.669",["ปรับเอฟเฟกต์สกิลทุกอาชีพให้พอดีตา ไม่มีแสงวาบเต็มจออีกแล้ว","สกิลใหม่: ศรวายุ (สาย Ranger) และ ตรีรูน (Runelord)","สกิลที่เคยมองไม่ค่อยเห็น ชัดขึ้นและสวยขึ้น"],["Skill effects of every job balanced: no more flashes over the whole screen","New skills: Gale Shot (Ranger family) and Trinity Runes (Runelord)","Skills that were hard to see are clearer and nicer"]],
 ["2.3.668",["ไอคอนสกิลใหม่ทุกอาชีพ ดูออกทันทีว่าสกิลอะไร"],["New skill icons for every job: see at a glance what each skill does"]],
