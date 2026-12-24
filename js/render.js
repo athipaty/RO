@@ -243,7 +243,7 @@ function render(){
   const others=[];for(const o of NET.others.values())if(o.z===zoneId){if(!o.dead)others.push(o);if(onScr(o.rx,o.ry))items.push({o,x:o.rx,y:o.ry});
     if(typeof ghostLoot==='function')for(const l of ghostLoot(o))if(now>=l.t0&&onScr(l.x,l.y))items.push({l,x:l.x,y:l.y});}
   if(typeof petItems==='function')for(const it of petItems())if(onScr(it.x,it.y))items.push(it);
-  for(const ob of Z.objs){const p=proj(ob.x,ob.y);if(ob.kind==='lwg'&&(p.x<camX-34||p.x>camX+VW+34||p.y<camY-8||p.y>camY+VH+44))continue; /* a tuft of grass is small */if(p.x>camX-90&&p.x<camX+VW+90&&p.y>camY-30&&p.y<camY+VH+130)items.push({ob,x:ob.x,y:ob.y});}
+  for(const ob of (typeof standObjs==="function"?standObjs(Z):Z.objs)){const p=proj(ob.x,ob.y);if(ob.kind==='lwg'&&(p.x<camX-34||p.x>camX+VW+34||p.y<camY-8||p.y>camY+VH+44))continue; /* a tuft of grass is small */if(p.x>camX-90&&p.x<camX+VW+90&&p.y>camY-30&&p.y<camY+VH+130)items.push({ob,x:ob.x,y:ob.y});}
   const order=drawOrder(items,Z.lvd?Z.buildings.concat(Z.lvd.nodes):Z.buildings);
   const pp=proj(P.x,P.y);
   // (v2.3.675) one drawing that stops half way (an error caught inside it) used to leave the canvas moved and stretched, so

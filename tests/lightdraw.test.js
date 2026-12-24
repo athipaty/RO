@@ -1,0 +1,31 @@
+// The pose book and light drawing (v2.3.700): on for phones that struggle, off for the rest, and nothing goes missing
+const { player, newRoom, wait } = require('./helpers');
+module.exports = async t => {
+  const g = await player('Light', newRoom(), { server: 'http://127.0.0.1:9' });
+  try {
+    await wait(500); await g.ev(() => { P.tut = 'done'; P.lv = 30; P.jrHi = 1; localStorage.setItem('fullask', '1'); hurtP = () => {}; window.__bsForce = 0; window.__pbForce = false; enterZone('meadow'); P.auto = false; P.path = []; }); await wait(800);
+    const setup = () => { const near = mobs.filter(m => !m.dead && !m.d.boss && MOB3D[m.d.id]).slice(0, 6); near.forEach((m, i) => { m.x = P.x + 50 + i * 20; m.y = P.y - 40 + i * 15; m.lunge = 0; m.hitF = -9; }); return near; };
+    const run = on => g.ev(async (on, setup) => { eval('(' + setup + ')()'); window.__pbForce = on; render(); PB.stamped = 0; for (let i = 0; i < 10; i++) render(); return { n: PB.stamped, sheets: PB.sheets.size, baked: !!(Z._iso && Z._iso._ld === 2), objs: standObjs(Z).length, all: Z.objs.length }; }, on, setup.toString());
+    const off = await run(false), on = await run(true);
+    t.ok(off.n === 0 && !off.baked && off.objs === off.all, 'a device that keeps up draws everything live ' + JSON.stringify(off));
+    t.ok(on.n >= 40 && on.sheets > 0, 'a struggling one stamps its monsters ' + JSON.stringify(on));
+    t.ok(on.baked && on.objs < on.all, 'the grass is in the ground picture there');
+    const back = await run(false); t.ok(!back.baked && back.objs === back.all, 'and comes back when it is switched off');
+    // every kind: a pose is there, not cut off, in every heading
+    const cut = await g.ev(() => { window.__pbForce = true; const out = [], q = document.createElement('canvas'), x = q.getContext('2d', { willReadFrequently: true }); let n = 0;
+      for (const id in MOB3D) { const B = MOB3D[id], d0 = MOBS[id]; if (!d0 || d0.boss || d0.world || BOSS3D[id] || !(B.bug || B.shag || B.robe || M3_RIG[B.rig])) continue; const d = { ...d0, id }, k = B.k * Math.max(.8, (d.size || 14) / 14); n++; let e = 0, fill = 0;
+        for (const hd of [0, 2, 11, 14]) for (const go of [true, false]) { PB.f++; const s = pbSheet(d, B, k, hd, go, true, 0); for (const i of [0, 4]) if (!pbPose(__pbBase, d, s, i)) { out.push(id + ' none'); }
+          q.width = s.w; q.height = s.h; x.drawImage(s.c, 0, 0, s.w, s.h, 0, 0, s.w, s.h); const D = x.getImageData(0, 0, s.w, s.h).data; for (let i = 3; i < D.length; i += 4) if (D[i] > 40) { fill++; const p = (i - 3) / 4, X = p % s.w, Y = (p / s.w) | 0; if (!X || !Y || X === s.w - 1 || Y === s.h - 1) e++; } }
+        if (e > 24) out.push(id + ' cut ' + e); if (fill < 200) out.push(id + ' empty'); } return { n, out }; });
+    t.ok(cut.n > 100 && !cut.out.length, cut.n + ' kinds fit their pictures ' + cut.out.join());
+    // memory stays inside its limit however many kinds go by, and leaving the switch gives it back
+    const mem = await g.ev(() => { let max = 0; const ids = Object.keys(MOB3D).filter(i => MOBS[i]); for (let r = 0; r < 700; r++) { PB.f += 4; const id = ids[r % ids.length], B = MOB3D[id]; if (!(B.bug || B.shag || B.robe || M3_RIG[B.rig])) continue; pbSheet({ ...MOBS[id], id }, B, B.k, r % 16, true, !!(r & 1), 0); max = Math.max(max, PB.bytes); } const real = [...PB.sheets.values()].reduce((s, e) => s + e.c.width * e.c.height * 4, 0); pbClear(); return { max, budget: PB.BUDGET, real, left: PB.bytes }; });
+    t.ok(mem.max <= mem.budget && mem.real <= mem.budget && mem.left === 0, 'the pictures stay inside their memory limit ' + JSON.stringify(mem));
+    // it shows a hit, and the walk follows the ground
+    const hit = await g.ev(() => { window.__pbForce = true; const m = mobs.find(m => !m.dead && !m.d.boss && MOB3D[m.d.id]); m.x = P.x + 50; m.y = P.y; let c = 0; const o = pbFlash; pbFlash = function () { c++; return o.apply(this, arguments); }; m.hitF = now; render(); pbFlash = o; const h = c; m.hitF = -9; return { h }; });
+    t.ok(hit.h > 0, 'a hit still flashes white');
+    const hero = await g.ev(async () => { P.casting = null; P.riding = null; LD.reused = 0; for (let i = 0; i < 8; i++) render(); const r = LD.reused; const f = P.face; P.face = -f; const at = LD.hero && LD.hero.at; render(); return { r, turned: LD.hero && LD.hero.at !== at }; });
+    t.ok(hero.r >= 3 && hero.turned, 'the hero keeps a picture for a frame and turns at once ' + JSON.stringify(hero));
+    t.ok(g.page.errors.length === 0, 'no script errors ' + g.page.errors.join());
+  } finally { await g.close(); }
+};
