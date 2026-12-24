@@ -28,7 +28,8 @@ const JY=(()=>{
     body:JSON.stringify({id:from,v:typeof VERSION!=='undefined'?VERSION:'',ev:[{k:'old',t:Date.now()}]}),keepalive:true}).catch(()=>{});}catch(e){}}
   if(!st&&!had&&from){st={id:from,t0:Date.now(),s:0,play:0,kills:0,deaths:0,errs:0};save();}
   if(!st||typeof st!=='object'){st=had?{off:1}:{id:rid(),t0:Date.now(),s:0,play:0,kills:0,deaths:0,errs:0};save();}
-  const J={on:!st.off&&!!st.id&&Date.now()-st.t0<DAYS*864e5,st};
+  let out=false;try{out=localStorage.getItem('embervale.nostats')==='1';}catch(e){} // Settings -> Share play summary is off (js/playstats.js)
+  const J={on:!out&&!st.off&&!!st.id&&Date.now()-st.t0<DAYS*864e5,st};
   if(!J.on)return J;
   st.s=(st.s||0)+1;save();
   const Q=[],last=[];let devSent=false,loadSent=false,stopped=false,mood='',reasons=null;
@@ -57,6 +58,7 @@ const JY=(()=>{
     save();
     try{fetch(server()+'/api/embervale/journey',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b),keepalive:true}).then(r=>r.json()).then(r=>{if(r&&r.done){stopped=true;st.off=1;save();}}).catch(()=>{});}catch(e){}}
   J.flush=flush;
+  J.halt=()=>{Q.length=0;stopped=true;st.off=1;save();};
   ev('open',st.s);
   // errors (errlog.js sends the details; here only that one happened)
   addEventListener('error',e=>{if(stopped)return;st.errs=(st.errs||0)+1;if(st.errs<=5)ev('err',String(e.message||'').slice(0,70));});
@@ -87,7 +89,7 @@ const JY=(()=>{
     const wrap=(name,fn)=>{try{const o=window[name];if(typeof o!=='function')return;window[name]=fn(o);}catch(e){}};
     wrap('startWith',o=>function(data){handed=false;const r=o.apply(this,arguments);try{
       if(!data){st.made=1;ev('start',{new:1,acct:typeof ACC!=='undefined'&&ACC.token?1:0});}
-      else{if(!st.made&&!st.started&&P&&P.lv>=5){ev('old',P.lv);flush('old');stopped=true;st.off=1;save();return r;}ev('start',{new:0,lv:P&&P.lv,acct:typeof ACC!=='undefined'&&ACC.token?1:0});}
+      else{if(!st.made&&!st.started&&P&&P.lv>=5){ev('old',P.lv);flush('old');stopped=true;st.off=1;st.old=1;save();return r;}ev('start',{new:0,lv:P&&P.lv,acct:typeof ACC!=='undefined'&&ACC.token?1:0});}
       st.started=1;save();}catch(e){}return r;});
     wrap('enterZone',o=>function(id){const z0=typeof zoneId!=='undefined'?zoneId:'';const r=o.apply(this,arguments);try{if(zoneId!==z0||!running)ev('zone',zoneId);}catch(e){}return r;});
     let pk=null,pt=0;
