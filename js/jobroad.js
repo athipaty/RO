@@ -37,6 +37,9 @@ const jrGoal=()=>P&&JOB_FIRST.includes(P.jobGoal)?P.jobGoal:null;
 function jrLine(){const n=jrLeft(),g=jrGoal(),c=g&&CLASSES[g].name;
   return c?jrT(`${n} more job level${n>1?'s':''} to become ${/^[AEIOU]/.test(c)?'an':'a'} ${c}`,`อีก ${n} เลเวลอาชีพ จะได้เป็น ${c}`):jrT(`${n} more job level${n>1?'s':''} to choose your job`,`อีก ${n} เลเวลอาชีพ จะได้เลือกอาชีพ`);}
 
+// the goal line is narrow on a phone: "Ranger: 4 job levels"
+function jrShort(){const n=jrLeft(),g=jrGoal(),c=g?CLASSES[g].name:jrT('First job','อาชีพแรก');return jrT(`${c}: ${n} job level${n>1?'s':''} left`,`${c}: อีก ${n} เลเวลอาชีพ`);}
+
 /* ---- the window ---- */
 const JR_SK={warden:['whirl','cleave','endure'],arcanist:['emberbolt','frostnova','arcstorm'],ranger:['arrowrain','twinshot','thornsnare'],cleric:['smite','mend','blessing'],shade:['twinfang','smokestep','venomedge'],forgehand:['anvildrop','hew','forgefire']};
 const jrSk=c=>(JR_SK[c]||CLASSES[c].skills).filter(id=>SKILLS[id]),jrIcon=id=>typeof skillIconURL==='function'?`<img src="${skillIconURL(id)}" alt="">`:'';
@@ -64,7 +67,7 @@ const jrBtn=()=>`<button type="button" class="jrstrip" data-act="jropen" data-no
 
 /* ---- the goal line ---- */
 {const _gw=goalWhat;goalWhat=function(){const w=_gw.apply(this,arguments);try{if(jrOn()&&P.lv>=JR_FROM&&(!w||(!w.npc&&!w.mob&&!w.place&&!Object.keys(QS().active).length)))
-    return {zone:w&&w.zone||null,text:jrLine(),road:1};}catch(e){}return w;};}
+    return {zone:w&&w.zone||null,text:jrShort(),road:1};}catch(e){}return w;};}
 addEventListener('click',ev=>{const el=ev.target.closest&&ev.target.closest('#goalChip');if(el&&GOAL.t&&GOAL.t.road){ev.stopPropagation();sfx('click');PANEL_ACTS.jropen();}},true);
 // a word at each job level, and once at Lv 5
 {const _ge=gainExp;gainExp=function(){const jl=P&&P.jl,r=_ge.apply(this,arguments);try{if(jrOn()&&P.jl>jl&&P.jl>=3)addLog(jrLine()+'.','l-rare');}catch(e){}return r;};}

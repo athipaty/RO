@@ -24,7 +24,7 @@ module.exports = async t => {
     t.ok(await g.ev(() => ['jr1', 'jr2', 'jr3'].every(k => QS().done.includes(k)) && !qAvailable('jr1')), 'all three done once ' + JSON.stringify(e0));
     // the goal line when there is no quest
     await setup(8, 7); await g.ev(() => { QS().done.push('jr1', 'jr2', 'jr3'); P.jobGoal = 'arcanist'; goalChip(); }); const w1 = await g.ev(() => goalWhat());
-    t.ok(w1 && w1.road && /3 more job levels to become an Arcanist/.test(w1.text), 'no quest: the goal line counts the job levels ' + JSON.stringify(w1)); await wait(300); await shot('goal');
+    t.ok(w1 && w1.road && /^Arcanist: 3 job levels left$/.test(w1.text), 'no quest: the goal line counts the job levels ' + JSON.stringify(w1)); await wait(300); await shot('goal');
     await g.ev(() => document.getElementById('goalChip').click()); await wait(100); t.ok(await g.ev(() => panelKind === 'jobpeek'), 'a tap on it opens the job window');
     await g.ev(() => { closePanel(); openPanel('quests'); }); await wait(200); await shot('log'); t.ok(await act('.jrstrip') && await g.ev(() => panelKind === 'jobpeek'), 'the quest log leads to it');
     await g.ev(() => { closePanel(); openPanel('job'); }); await wait(100); t.ok(await g.ev(() => !!panel.querySelector('.jrstrip')), 'so does Corvin\'s hall'); await g.ev(() => closePanel());
