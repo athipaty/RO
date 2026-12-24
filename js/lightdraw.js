@@ -9,7 +9,7 @@
    Devices that keep up draw everything as before. window.__ldOff = true switches this file off (comparing). */
 const LD={f:0,on:false,baked:0,boss:new Map(),reused:0};
 const ldOn=()=>!window.__ldOff&&slowDevice();
-{const _r=render;render=function(){LD.f++;const on=ldOn();if(on!==LD.on){LD.on=on;if(Z)Z._gkBad=true;}return _r.apply(this,arguments);};}
+{const _r=render;render=function(){LD.f++;const on=ldOn();if(on!==LD.on){LD.on=on;if(Z&&!on)Z._gkBad=true;}return _r.apply(this,arguments);};}
 
 /* ---- 1. grass and land in the ground picture ---- */
 if(typeof isoGround==='function'){const _ig=isoGround;isoGround=function(z){let c=_ig.apply(this,arguments);if(!c||!c.width||!z)return c;

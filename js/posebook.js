@@ -14,7 +14,8 @@ const PB_BOX={hopper:[18,42,10],greylupe:[30,48,12],dunejackal:[28,46,10],graveh
 const slowDevice=(()=>{const KEY='embervale.slowdev';let on=false,low=0;try{const t=+localStorage.getItem(KEY)||0;on=Date.now()-t<7*864e5&&Date.now()>=t;}catch(e){}
   setInterval(()=>{if(on||typeof running==='undefined'||!running||document.hidden||typeof BS==='undefined'||typeof window.__bsForce==='number')return;
     low=BS.level>=1?low+1:Math.max(0,low-1);if(low>=4){on=true;try{localStorage.setItem(KEY,String(Date.now()));}catch(e){}}},1000);
-  return ()=>typeof window.__pbForce==='boolean'?window.__pbForce:on||(typeof window.__bsForce==='number'&&window.__bsForce>=2)||!!(typeof SETS!=='undefined'&&SETS&&SETS.lite);})();
+  // once on it stays on until the game is opened again: going back repaints the whole ground, a pause of a second or two on a phone
+  return ()=>{if(typeof window.__pbForce==='boolean')return window.__pbForce;if(!on&&((typeof window.__bsForce==='number'&&window.__bsForce>=2)||(typeof SETS!=='undefined'&&SETS&&SETS.lite)))on=true;return on;};})();
 function pbDrop(k){const s=PB.sheets.get(k);if(!s)return;PB.bytes-=s.b;freePic(s.c);PB.sheets.delete(k);}
 function pbClear(){for(const s of PB.sheets.values())freePic(s.c);PB.sheets.clear();PB.bytes=0;}
 // how a kind's walk repeats: by the ground it covers (four legs), or by the clock (bugs, ghosts, shaggy ones)
