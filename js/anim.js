@@ -37,11 +37,8 @@ drawPlayer=function(p,wid){
   // into a small picture, tinted red there with a plain fill, and pasted back: a few cheap steps, the same look.
   try{hurtTint(p,wid,h);}catch(e){_drawPlayerAnim(p,wid);}finally{ctx.restore();}};
 const HURT={cv:null,g:null,W:240,H:270,OX:120,OY:205};
-function hurtTint(p,wid,h){
-  // (v2.3.700) already being drawn into the hero's own kept picture (js/lightdraw.js): the red goes straight onto it
-  if(ctx._ldp){_drawPlayerAnim(p,wid);ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.globalCompositeOperation='source-atop';ctx.fillStyle=`rgba(255,72,40,${(.5*h).toFixed(3)})`;ctx.fillRect(0,0,ctx.canvas.width,ctx.canvas.height);ctx.restore();return;}
-  if(!HURT.cv){HURT.cv=document.createElement('canvas');HURT.g=HURT.cv.getContext('2d');}
-  const tr=ctx.getTransform(),sc=Math.min(3,Math.max(1,Math.round((Math.hypot(tr.a,tr.b)||1)*4)/4)),w=Math.ceil(HURT.W*sc),hh=Math.ceil(HURT.H*sc),g=HURT.g;
+function hurtTint(p,wid,h){if(!HURT.cv){HURT.cv=document.createElement('canvas');HURT.g=HURT.cv.getContext('2d');}
+  const tr=ctx.getTransform(),sc=Math.min(3,Math.max(typeof LD!=='undefined'&&LD.on?.5:1,Math.round((Math.hypot(tr.a,tr.b)||1)*4)/4)),w=Math.ceil(HURT.W*sc),hh=Math.ceil(HURT.H*sc),g=HURT.g;
   if(HURT.cv.width!==w||HURT.cv.height!==hh){HURT.cv.width=w;HURT.cv.height=hh;}
   g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='source-over';g.globalAlpha=1;g.clearRect(0,0,w,hh);
   g.setTransform(sc,0,0,sc,(HURT.OX-p.x)*sc,(HURT.OY-p.y)*sc);

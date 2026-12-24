@@ -24,8 +24,8 @@ module.exports = async t => {
     // it shows a hit, and the walk follows the ground
     const hit = await g.ev(() => { window.__pbForce = true; const m = mobs.find(m => !m.dead && !m.d.boss && MOB3D[m.d.id]); m.x = P.x + 50; m.y = P.y; let c = 0; const o = pbFlash; pbFlash = function () { c++; return o.apply(this, arguments); }; m.hitF = now; render(); pbFlash = o; const h = c; m.hitF = -9; return { h }; });
     t.ok(hit.h > 0, 'a hit still flashes white');
-    const hero = await g.ev(async () => { P.casting = null; P.riding = null; LD.reused = 0; for (let i = 0; i < 8; i++) render(); const r = LD.reused; const f = P.face; P.face = -f; const at = LD.hero && LD.hero.at; render(); return { r, turned: LD.hero && LD.hero.at !== at }; });
-    t.ok(hero.r >= 3 && hero.turned, 'the hero keeps a picture for a frame and turns at once ' + JSON.stringify(hero));
+    const boss = await g.ev(() => { window.__ldOff = false; const b = mobs.find(m => !m.dead && m.d.boss && BOSS3D[m.d.id]); if (!b) return { none: 1 }; b.x = P.x + 70; b.y = P.y - 60; LD.reused = 0; const T = ctx.getTransform; for (let i = 0; i < 9; i++) render(); const e = LD.boss.get(b); return { r: LD.reused, w: e && e.c.width, need: 210 * B3_K(b.d) * DPR }; });
+    t.ok(boss.none || (boss.r >= 4 && boss.w >= boss.need), 'a boss keeps its picture for a few frames, at least as sharp as shown ' + JSON.stringify(boss));
     t.ok(g.page.errors.length === 0, 'no script errors ' + g.page.errors.join());
   } finally { await g.close(); }
 };

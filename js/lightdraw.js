@@ -4,10 +4,10 @@
    1. Tall grass (up to 170 tufts a screen) and the shape of the land are painted once into the region's ground picture
       instead of one by one on every frame. The grass no longer sways there.
    2. Trees, bushes and small plants are copied straight from their pictures, without the sway.
-   3. Your hero and a boss keep their picture for one frame in two (they still move on every frame).
+   3. A boss keeps its picture for two or three frames (it still moves on every one). Your hero is always live.
    4. Layout checks that keep buttons in place run a little less often, and the weather is looked up once a frame.
    Devices that keep up draw everything as before. window.__ldOff = true switches this file off (comparing). */
-const LD={f:0,on:false,baked:0,hero:null,boss:new Map(),reused:0,HB:[240,270,120,205]}; // HB: the hero's picture, as in js/anim.js hurtTint
+const LD={f:0,on:false,baked:0,boss:new Map(),reused:0};
 const ldOn=()=>!window.__ldOff&&slowDevice();
 {const _r=render;render=function(){LD.f++;const on=ldOn();if(on!==LD.on){LD.on=on;if(Z)Z._gkBad=true;}return _r.apply(this,arguments);};}
 
@@ -33,19 +33,15 @@ if(typeof drawObj==='function'){const _do=drawObj;drawObj=function(o){
   else if(LW_SWAY[o.kind]){const w=window.LW_OFF;window.LW_OFF=true;try{return _do.apply(this,arguments);}finally{window.LW_OFF=w;}}
   if(!s)return _do.apply(this,arguments);k=o.sc||1;const p=proj(o.x,o.y);ctx.drawImage(s.c,p.x-s.ax*k,p.y-s.ay*k,s.w*k,s.h*k);};}
 
-/* ---- 3. the hero and bosses, a new picture every second frame ---- */
+/* ---- 3. bosses: a new picture every second or third frame ---- */
 // e: the kept picture; W,H its size and ox,oy where the feet are in it; x,y the feet on the canvas now
-function ldKeep(e,every,W,H,ox,oy,x,y,draw){const dp=DPR;if(!e.c)e.c=document.createElement('canvas');const w=Math.ceil(W*dp),h=Math.ceil(H*dp);
+function ldKeep(e,every,W,H,ox,oy,x,y,draw){const T=ctx.getTransform(),dp=Math.min(4,Math.ceil(Math.hypot(T.a,T.b)*4-.2)/4)||1; // as sharp as it is shown: big bosses are drawn enlarged
+  if(!e.c)e.c=document.createElement('canvas');const w=Math.ceil(W*dp),h=Math.ceil(H*dp);
   if(e.c.width!==w||e.c.height!==h){e.c.width=w;e.c.height=h;e.at=-9;}
   if(LD.f-e.at>=every||LD.f<e.at){const g=e.c.getContext('2d'),main=ctx;g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.globalCompositeOperation='source-over';g.clearRect(0,0,w,h);g.setTransform(dp,0,0,dp,(ox-x)*dp,(oy-y)*dp);
-    g.save();g._ldp=1;ctx=g;try{e.r=draw();}finally{ctx=main;g.restore();}e.at=LD.f;}
+    g.save();ctx=g;try{e.r=draw();}finally{ctx=main;g.restore();}e.at=LD.f;}
   else LD.reused++;
   if(e.r!==false)ctx.drawImage(e.c,x-ox,y-oy,W,H);return e.r;}
-{const _dp=drawPlayer;drawPlayer=function(p,wid){
-  // dashes, jumps, casts and riding reach far past the hero: those are drawn in full
-  if(!LD.on||p!==P||ctx!==CTX_MAIN||P.dead||P.casting||P.riding||P.mvJ||(typeof FD!=='undefined'&&FD.j)||(typeof CREL!=='undefined'&&CREL.length)||now-(P.leapT||-9)<1)return _dp.apply(this,arguments);
-  const e=LD.hero||(LD.hero={at:-9});const a=arguments,f=P.face+'|'+(P.atkT||P.swing||0)+'|'+!!P.sitting;if(e.f!==f){e.f=f;e.at=-9;} // turned or struck: at once
-  return ldKeep(e,2,LD.HB[0],LD.HB[1],LD.HB[2],LD.HB[3],p.x,p.y,()=>_dp.apply(this,a));};}
 if(typeof drawBoss3d==='function'){const _db=drawBoss3d;drawBoss3d=function(m,o){
   if(!LD.on||ctx!==CTX_MAIN||m.dying||m._icon||!mobs||mobs[m.idx]!==m)return _db.apply(this,arguments);
   let e=LD.boss.get(m);if(!e)LD.boss.set(m,e={at:-9});const k=B3_K(m.d)*1.05,a=arguments;
@@ -57,4 +53,4 @@ if(typeof weatherNow==='function'){const _wn=weatherNow;let f=-1,z=null,v='clear
 function ldPace(fn,ms){let last=-1e9;return function(){if(LD.on){const t=performance.now();if(t-last<ms)return;last=t;}return fn.apply(this,arguments);};}
 if(typeof uprPlace==='function'){const _u=uprPlace,slow=ldPace(_u,1200);let w=0,h=0;uprPlace=function(){if(w!==innerWidth||h!==innerHeight){w=innerWidth;h=innerHeight;return _u();}return slow();};}
 if(typeof bossBar==='function')bossBar=ldPace(bossBar,350);
-if(typeof gkClearCaches==='function'){const _g=gkClearCaches;gkClearCaches=function(){try{if(LD.hero)LD.hero.at=-9;for(const e of LD.boss.values())e.at=-9;}catch(e){}return _g.apply(this,arguments);};}
+if(typeof gkClearCaches==='function'){const _g=gkClearCaches;gkClearCaches=function(){try{for(const e of LD.boss.values())e.at=-9;}catch(e){}return _g.apply(this,arguments);};}

@@ -46,7 +46,7 @@ function pbFlash(s,sx,sy){const c=pbWhite||(pbWhite=document.createElement('canv
   const g=c.getContext('2d');g.globalCompositeOperation='copy';g.drawImage(s.c,sx,sy,s.w,s.h,0,0,s.w,s.h);g.globalCompositeOperation='source-atop';g.fillStyle='rgba(255,255,255,.82)';g.fillRect(0,0,s.w,s.h);return c;}
 if(typeof drawMob3d==='function'){const _dmP=window.__pbBase=drawMob3d;
   {const _r=render;render=function(){PB.f=(PB.f||0)+1;PB.on=slowDevice();PB.left=PB.f&1;
-    if(PB.on){const dp=Math.min(1.25,Math.round(bsBase()*8)/8);if(Math.abs(dp-PB.DP)>.1){pbClear();PB.DP=dp;}}
+    if(PB.on){const dp=Math.min(1.5,Math.round(bsBase()*10)/8);if(Math.abs(dp-PB.DP)>.1){pbClear();PB.DP=dp;}}
     else if(PB.sheets.size&&!(PB.f%120))pbClear();return _r.apply(this,arguments);};}
   drawMob3d=function(m,o){const d=m&&m.d,B=d&&MOB3D[d.id];
     if(!PB.on||ctx!==CTX_MAIN||!B||window.MOB3D_OFF||m._icon||d.boss||d.world||!(B.bug||B.shag||B.robe||M3_RIG[B.rig])||(m._b3atk!=null&&now-m._b3atk<1))return _dmP.apply(this,arguments);
