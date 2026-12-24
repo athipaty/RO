@@ -146,8 +146,9 @@ function plFill(){PLC.q=[...document.querySelectorAll('#panel .plo canvas')].map
 #plCard .plb:hover{background:rgba(255,215,122,.2)}#plCard .plb:active,#plCard .pl-more.on{background:rgba(255,207,90,.28);border-color:#ffcf5a}
 #plCard .pl-report{border-color:rgba(230,110,100,.4)}#plCard .pl-report span{color:#ffb8ae}#plCard .pln{margin:0;color:#c9b991;font-size:13.5px}
 @media (max-height:520px) and (orientation:landscape){#plCard{width:min(480px,calc(100vw - 24px));padding:12px}#plCard .plm{grid-template-columns:repeat(6,1fr);gap:7px}#plCard .plr{grid-template-columns:repeat(5,1fr)}#plCard .plb span{font-size:12px}#plCard .plh canvas{width:62px;height:62px}#plCard .plh{margin-bottom:10px}}
-/* the full screen question waits while a window or the card is open */
-body:has(#panel:not([hidden])) #fullAsk,body:has(#plCard:not([hidden])) #fullAsk{display:none!important}
+/* the full screen question waits while a window or the card is open. (v2.3.698) plain neighbours, never body:has(): with
+   body:has() every shown or hidden thing in the game made a slow phone work out the look of the whole page again */
+#panel:not([hidden])~#fullAsk,#plCard:not([hidden])~#fullAsk{display:none!important}
 #panel .pltabs{display:flex;gap:6px;margin:4px 0 8px}#panel .pltabs .btn{flex:1;min-height:38px}
 #panel .ploL{display:flex;flex-direction:column;gap:6px;margin-top:8px}
 #panel .plo{display:flex;align-items:center;gap:10px;width:100%;box-sizing:border-box;min-height:54px;padding:5px 12px 5px 7px;text-align:left;border-radius:12px;border:1px solid rgba(232,194,90,.2);background:rgba(255,236,190,.05);color:inherit;font-family:inherit}

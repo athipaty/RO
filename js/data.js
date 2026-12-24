@@ -1,9 +1,10 @@
 "use strict";
 /* ================= constants & data ================= */
-const VERSION='2.3.697';
+const VERSION='2.3.698';
 // what players read on the update button and in the chat after updating (js/update.js). Newest first, 1-3 short lines a
 // version, strict JSON: [version, [Thai lines], [English lines]]. Players who skipped versions see the newest lines of those too.
 const WHATSNEW=[
+["2.3.698",["เกมลื่นขึ้นบนมือถือที่เคยช้า โดยเฉพาะตอนมีมอนสเตอร์เยอะ ๆ"],["Smoother on slower phones, most of all with many monsters around"]],
 ["2.3.697",["โนวิสเลเวล 5 ขึ้นไป: ดูอาชีพทั้งหก ชุด และสกิลได้ แล้วตั้งอาชีพที่อยากเป็น","เควสใหม่ 3 เควสกับคอร์วิน พาไปถึงอาชีพแรกเร็วขึ้น"],["Novices from Lv 5 can see all six jobs, their outfits and skills, and pick a goal","Three new quests with Corvin lead you to your first job sooner"]],
 ["2.3.696",["แตะตัวผู้เล่นอื่นเพื่อแลกของ ดวล ชวนปาร์ตี้ กระซิบ เพิ่มเพื่อน และอื่น ๆ","เมนู > เพื่อน > ออนไลน์ตอนนี้: ดูว่าใครออนไลน์อยู่บ้าง","อันดับไม่โชว์จำนวนเงินแล้ว และหน้าชุดในหอสมุดจัดพอดีจอแนวนอน"],["Tap another player to trade, duel, invite to your party, whisper, add a friend and more","Menu > Friends > Online now: see who is playing","Ranks no longer shows players' gold; the Library's Sets page fits sideways phones"]],
 ["2.3.695",["แก้: มือถือแนวนอนกดปุ่มตีแล้วแถบสถานะ ป้ายออนไลน์ และเควสไม่ขยับแล้ว"],["Fixed: phones sideways, the status box, online badge and quest no longer move as you hit"]],

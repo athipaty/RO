@@ -25,7 +25,7 @@ function updateHud(){
   const pc=partyCount();const pe=$('#party');if(pe.hidden!==!pc)pe.hidden=!pc;if(pc)setT('party',`Party: ${SOC.party.mode==='share'?'sharing EXP':'+25% EXP each'} · ${pc} member${pc>1?'s':''} here`);
   const qe=$('#quest');if(qe.hidden!==!P.quest)qe.hidden=!P.quest;if(P.quest)setT('quest',`Contract: ${MOBS[P.quest.mob].name} ${P.quest.have}/${P.quest.need}`);
   const t=P.target&&!P.target.dead?P.target:null;const te=$('#target');
-  if(!!t===te.hidden)te.hidden=!t;
+  {const want=typeof tgtBoxWant==='function'?tgtBoxWant(t):!!t;if(te.hidden===want)te.hidden=!want;} // (v2.3.698) decided once: it was shown here and hidden again right after, 16 times a second
   if(t&&t.pvp){setT('tDrops',t.arena?'Arena: fall to 1 HP and you are out':t.gw?'Guild war: knock them back to the gate':'Duel: first to fall to 1 HP loses');setT('tName',t.d.name);setT('tLv',`Lv ${t.d.lv} · player`);setW('tI',t.hp/100);setT('tT',`${Math.round(t.hp)}%`);}
   else if(t){setT('tDrops','Drops: '+dropText(t.d));setT('tName',t.d.name);setT('tLv',`Lv ${t.d.lv} · ${ELEM[t.d.el||'neutral'].name}`+(typeof mobRace==='function'?` · ${SIZES[mobSize(t.d)].name} ${RACES[mobRace(t.d)].name}`:t.d.undead?' · undead':'')+(t.d.boss?' · boss':''));setW('tI',t.hp/t.d.hp);setT('tT',`${fmt(t.hp)} / ${fmt(t.d.hp)}`);}
   // hotbar cooldowns & counts

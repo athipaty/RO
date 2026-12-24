@@ -25,6 +25,13 @@ const unprojFlat=(sx,sy)=>{const a=sx/ISO,b=2*sy/ISO;return{x:(a+b)/2,y:(b-a)/2}
 const unproj=(sx,sy)=>Z&&Z.lvd?lvUnproj(sx,sy):unprojFlat(sx,sy);
 // draw something written in world coordinates at its isometric screen spot, standing upright
 function faceTo(e,dx,dy){if(Math.abs(dx-dy)>.5)e.face=sface(dx,dy);if(Math.abs(dx+dy)>.5)e.back=(dx+dy)<0;}
+// (v2.3.698) one bold mark (a star, a "!") from a small picture. Setting ctx.font on the game's canvas makes the browser work
+// out the page's styles there and then, which on a slow phone cost more than the monster under the mark
+const MARK_PICS=new Map();
+function markPic(txt,col,ol,px,x,y,k){const key=txt+col+ol+px;let c=MARK_PICS.get(key);const W=px*2,q=3;
+  if(!c||!c.width){c=document.createElement('canvas');c.width=c.height=W*q;const g=c.getContext('2d');g.scale(q,q);g.font=`bold ${px}px sans-serif`;g.textAlign='center';g.textBaseline='middle';
+    if(ol){g.lineWidth=3;g.strokeStyle=ol;g.strokeText(txt,W/2,W/2);}g.fillStyle=col;g.fillText(txt,W/2,W/2);if(MARK_PICS.size>40)MARK_PICS.clear();MARK_PICS.set(key,c);}
+  const w=W*(k||1);ctx.drawImage(c,x-w/2,y-w/2,w,w);}
 function at(x,y,fn){const s=proj(x,y);ctx.save();ctx.translate(s.x-x,s.y-y);fn();ctx.restore();}
 const sface=(dx,dy)=>(dx-dy)<0?-1:1;
 function poly(pts,fill,stroke){ctx.beginPath();ctx.moveTo(pts[0].x,pts[0].y);for(let i=1;i<pts.length;i++)ctx.lineTo(pts[i].x,pts[i].y);ctx.closePath();if(fill){ctx.fillStyle=fill;ctx.fill();}if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=1.5;ctx.stroke();}}
@@ -229,12 +236,14 @@ function render(){
   // everything that stands up, sorted back-to-front (x+y is depth in this view)
   // only what is on screen (with room for names, bubbles and big bosses) is drawn
   const onScr=(x,y)=>{const p=proj(x,y);return p.x>camX-140&&p.x<camX+VW+140&&p.y>camY-40&&p.y<camY+VH+190;};
-  const items=[];for(const m of mobs)if(!m.dead&&onScr(m.x,m.y))items.push({e:m,x:m.x,y:m.y});for(const n of Z.npcs)if(onScr(n.x,n.y))items.push({e:n,x:n.x,y:n.y});items.push({e:P,x:P.x,y:P.y});
+  // (v2.3.698) an ordinary monster has no big parts: a smaller margin, so a phone does not draw the ones it cannot show
+  const onScrM=m=>{if(m.d.boss||m.d.world||m.dying||(m.d.size||14)>30)return onScr(m.x,m.y);const p=proj(m.x,m.y),r=(m.d.size||14)*3+34;return p.x>camX-r&&p.x<camX+VW+r&&p.y>camY-36&&p.y<camY+VH+r+30;};
+  const items=[];for(const m of mobs)if(!m.dead&&onScrM(m))items.push({e:m,x:m.x,y:m.y});for(const n of Z.npcs)if(onScr(n.x,n.y))items.push({e:n,x:n.x,y:n.y});items.push({e:P,x:P.x,y:P.y});
   for(const l of loot)if(now>=l.t0&&onScr(l.x,l.y))items.push({l,x:l.x,y:l.y});
   const others=[];for(const o of NET.others.values())if(o.z===zoneId){if(!o.dead)others.push(o);if(onScr(o.rx,o.ry))items.push({o,x:o.rx,y:o.ry});
     if(typeof ghostLoot==='function')for(const l of ghostLoot(o))if(now>=l.t0&&onScr(l.x,l.y))items.push({l,x:l.x,y:l.y});}
   if(typeof petItems==='function')for(const it of petItems())if(onScr(it.x,it.y))items.push(it);
-  for(const ob of Z.objs){const p=proj(ob.x,ob.y);if(p.x>camX-90&&p.x<camX+VW+90&&p.y>camY-30&&p.y<camY+VH+130)items.push({ob,x:ob.x,y:ob.y});}
+  for(const ob of Z.objs){const p=proj(ob.x,ob.y);if(ob.kind==='lwg'&&(p.x<camX-34||p.x>camX+VW+34||p.y<camY-8||p.y>camY+VH+44))continue; /* a tuft of grass is small */if(p.x>camX-90&&p.x<camX+VW+90&&p.y>camY-30&&p.y<camY+VH+130)items.push({ob,x:ob.x,y:ob.y});}
   const order=drawOrder(items,Z.lvd?Z.buildings.concat(Z.lvd.nodes):Z.buildings);
   const pp=proj(P.x,P.y);
   // (v2.3.675) one drawing that stops half way (an error caught inside it) used to leave the canvas moved and stretched, so

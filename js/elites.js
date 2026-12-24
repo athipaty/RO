@@ -55,7 +55,7 @@ function eliteSeen(m){if(!P||!m||m.dead||Math.hypot(m.x-P.x,m.y-P.y)>520)return;
   ctx.fillStyle=g;ctx.beginPath();ctx.ellipse(m.x,m.y-s*.6,s*1.9,s*1.5,0,0,7);ctx.fill();
   ctx.strokeStyle=rgba(e.col,.7);ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(m.x,m.y,s*1.25+3*p,s*.55+1.5*p,0,0,7);ctx.stroke();ctx.restore();
   const r=_dmEL.apply(this,arguments);
-  ctx.save();const y=m.y-s*2-14;ctx.font='bold 13px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineWidth=3;ctx.strokeStyle='#1a1208';ctx.strokeText('★',m.x,y);ctx.fillStyle=e.col;ctx.fillText('★',m.x,y);ctx.restore();
+  markPic('★',e.col,'#1a1208',13,m.x,m.y-s*2-14,1);
   return r;};}
 
 /* ---------- 2. kills charge the ultimate (the kill streak banner was removed in v2.3.84, user request) ---------- */
