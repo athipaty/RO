@@ -50,11 +50,14 @@ function noise(o){const c=AU.ctx,t=o.t??c.currentTime;const s=c.createBufferSour
   if(o.f2)f.frequency.exponentialRampToValueAtTime(o.f2,t+o.dur);f.Q.value=o.q||.7;const g=c.createGain();g.gain.setValueAtTime(o.vol??.3,t);g.gain.exponentialRampToValueAtTime(.0001,t+o.dur);
   s.connect(f);f.connect(g);g.connect(o.dest||AU.fx);s.start(t,Math.random()*.5);s.stop(t+o.dur+.02);}
 function musicPlay(id){AU.want=id;if(!AU.ctx||AU.song===SONGS[id])return;const c=AU.ctx;
-  AU.song=SONGS[id];AU.step=0;AU.next=c.currentTime+.12;
+  AU.song=SONGS[id];AU.step=0;AU.next=Math.max(AU.next,c.currentTime+.12);
   if(AU.music){AU.mus.gain.cancelScheduledValues(c.currentTime);AU.mus.gain.setValueAtTime(0,c.currentTime);AU.mus.gain.linearRampToValueAtTime(musGain(),c.currentTime+.8);}}
+// (v2.3.701, user report) another app in front: the browser wakes a hidden page only about once a second, so the notes for the
+// next 3 seconds are laid down ahead, from the moment the game is hidden. A new song waits for the notes already laid down.
+document.addEventListener('visibilitychange',()=>{if(AU.ctx)schedMusic();});
 function schedMusic(){const c=AU.ctx,s=AU.song;if(!c||!s||!AU.music)return;const sd=60/s.bpm/2;
   if(AU.next<c.currentTime)AU.next=c.currentTime+.02;
-  while(AU.next<c.currentTime+.15){musicStep(s,AU.step,AU.next,sd);AU.next+=sd;AU.step=(AU.step+1)%s.len;}}
+  const ahead=document.hidden?3:.15;while(AU.next<c.currentTime+ahead){musicStep(s,AU.step,AU.next,sd);AU.next+=sd;AU.step=(AU.step+1)%s.len;}}
 function musicStep(s,i,t,sd){
   const pos=i%s.spb,ch=s.ch[Math.floor(i/s.spb)%s.ch.length],m=s.notes[i],half=s.spb===6?3:4;
   if(m)tone({dest:AU.mus,type:s.lead,f:mf(m.n),dur:m.len*sd*.95+.06,vol:.15*s.lv,a:.012,lp:s.lp,t,send:true});
@@ -135,6 +138,6 @@ function sfx(n){
   }
 }
 function setAudio(music,fxOn){AU.music=music;AU.sfx=fxOn;saveAudio();
-  if(AU.ctx){applyVolumes();if(music){AU.next=AU.ctx.currentTime+.05;}}
+  if(AU.ctx){applyVolumes();if(music){AU.next=Math.max(AU.next,AU.ctx.currentTime+.05);}}
   $('#muteBtn').classList.toggle('on',music||fxOn);$('#muteBtn').textContent=(music||fxOn)?'♪':'×';}
 

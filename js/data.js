@@ -1,9 +1,10 @@
 "use strict";
 /* ================= constants & data ================= */
-const VERSION='2.3.700';
+const VERSION='2.3.701';
 // what players read on the update button and in the chat after updating (js/update.js). Newest first, 1-3 short lines a
 // version, strict JSON: [version, [Thai lines], [English lines]]. Players who skipped versions see the newest lines of those too.
 const WHATSNEW=[
+["2.3.701",["แก้: สลับไปแอปอื่นแล้วเพลงในเกมไม่ขาดเป็นช่วง ๆ แล้ว"],["Fixed: the game music no longer breaks up while another app is open"]],
 ["2.3.700",["เครื่องที่เคยกระตุก: วาดมอนสเตอร์เบาลงมาก ตอนสู้ลื่นขึ้น","ทุกแผนที่เบาลง หญ้า ต้นไม้ และบอสหน้าตาเหมือนเดิม"],["Phones that stuttered: monsters are much lighter, fights run smoother","Every map is lighter; grass, trees and bosses look the same"]],
  ["2.3.699",["เกมส่งสรุปการเล่นรายวันแบบไม่มีชื่อ เพื่อช่วยปรับปรุงเกม","ปิดได้ที่ ตั้งค่า → บัญชี และอัปเดตหน้าความเป็นส่วนตัวแล้ว"],["The game sends a small daily play summary, without names, to help improve it","Turn it off in Settings → Account. The privacy page is updated too"]],
 ["2.3.698",["เกมลื่นขึ้นบนมือถือที่เคยช้า โดยเฉพาะตอนมีมอนสเตอร์เยอะ ๆ"],["Smoother on slower phones, most of all with many monsters around"]],
