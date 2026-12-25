@@ -30,6 +30,9 @@ module.exports = async t => {
     t.ok(!same.twice.length && !same.kin.length && !same.names.length && !same.noLand.length, 'no two regions share a landmark, a place name or a lie of the land ' + JSON.stringify(same));
     const seenBig = await A.ev(async () => { hurtPlayer = () => {}; enterZone('steppe'); const p = Z.places.find(p => p.kind === 'big'); P.x = (p.x + 3) * TILE; P.y = (p.y + 3) * TILE; await new Promise(r => setTimeout(r, 900)); return Z.objs.filter(o => o.kind === 'bmbig' || o.pic === p.pic).length; });
     t.ok(seenBig >= 1, 'the landmark stands on the map');
+    // (v2.3.704) leaving a region frees its ground picture; coming back draws it again, landmark and all
+    const back = await A.ev(() => { const n = () => Z.objs.filter(o => o.kind === 'bmbig').length, out = []; for (const id of ['woods', 'fen', 'farms']) { enterZone(id); isoGround(Z); const a = n(); enterZone('town'); gkRelease(getZone(id)); enterZone(id); isoGround(Z); out.push([a, n()]); } return out; });
+    t.ok(back.every(([a, b]) => a === 1 && b === 1), 'and it is still there after leaving and coming back ' + JSON.stringify(back));
     t.ok(!A.page.errors.length, 'no script errors ' + A.page.errors.join(' | '));
   } finally { await A.close(); }
 };
