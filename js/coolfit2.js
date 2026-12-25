@@ -17,6 +17,8 @@ Object.assign(FIT3,{
   tempestsage:{fam:'fit3',job:'tempestsage',legs:1,body:'#f2f5fa',sleeve:'#26366a',c:'#f6f9fd',cs:'#c2cedf',c2:'#26366a',c3:'#16203f',gold:'#ffd24a',gold2:'#b07e18',gem:'#58d4ff',gem2:'#d8f8ff',lea:'#16203f',pant:'#1e2a50',boot:'#e0b048',handc:'#f0c65a',tall:1},
   voidcaller:{fam:'fit3',job:'voidcaller',legs:1,body:'#2a1c4a',sleeve:'#1a1130',c:'#35235e',c2:'#160e2a',c3:'#0c0718',em:'#b070ff',em2:'#e6d0ff',teal:'#4af0d0',sil:'#d6cfe6',sil2:'#8f86a8',lea:'#0c0718',pant:'#1a1130',boot:'#4a3a70',handc:'#8f86a8',tall:1}});
 for(const j of ['arcanist','stormcaller','hexweaver','tempestsage','voidcaller']){const K=FIT3[j];if(typeof OUTFITS==='undefined')break;OUTFITS.arcanist=OUTFITS.arcanist||{};Object.defineProperty(K,'old',{value:OUTFITS.arcanist[j],enumerable:false});OUTFITS.arcanist[j]=K;}
+}
+// (the helpers stand outside the block: the next families' files use them too)
 // a fitted jacket: a bright panel in front between two lapels, shaded on the far side
 const f3coat=(v,K,o)=>{const {x,by,f,bk}=v,w=7.7,q=5.9;
   f3(o.c,[[x-w,by-13.8],[x,by-12,x+w,by-13.8],[x+w,by-8],[x+q,by-1.6],[x,by-.6],[x-q,by-1.6],[x-w,by-8]],1.3);
@@ -34,6 +36,7 @@ const f3star=(c,x,y,r,lw=.8)=>f3(c,[[x,y-r],[x+r*.28,y-r*.28],[x+r,y],[x+r*.28,y
 const f3bolt=(c,x,y,s,k,lw=.8)=>f3(c,[[x+k*.8*s,y-3*s],[x-k*1.5*s,y+.5*s],[x-k*.1*s,y+.4*s],[x-k*.9*s,y+3*s],[x+k*1.7*s,y-.7*s],[x+k*.3*s,y-.6*s]],lw);
 // one long ribbon streaming behind from the shoulder, waving
 const f3ribbon=(v,x0,y0,len,w,c,ph,s,drop=.72)=>{const t=now*3+ph,ex=x0+s*len*.78+v.sway,ey=y0+len*drop+Math.sin(t)*1.6,mx=x0+s*len*.5,my=y0+len*.14+Math.sin(t+1)*1.4;f3(c,[[x0,y0-w*.5],[mx,my-w*.5,ex,ey-w*.6],[ex-s*1.4,ey+w*.3],[ex+s*.6,ey+w*1.1],[mx-s*1,my+w*1.1,x0,y0+w*.7]],1.1);return [ex,ey];};
+if(typeof FIT3_DRAW!=='undefined'){
 Object.assign(FIT3_DRAW,{
   arcanist:{
     back(v,K){const H=[[1,1],[.52,-1.8],[.14,1.6],[0,-4.4],[-.14,1.6],[-.52,-1.8],[-1,1]];f3cape(v,K.lin2,13.6,5.8,H,{sh:7});f3cape(v,K.c,12.2,4.8,H,{sh:7,lw:.9});const P=f3cape(v,'rgba(0,0,0,0)',11.4,3.6,H,{sh:7,lw:0});f3l(K.gold,P.slice(2,-1).map(p=>p.slice(-2)),1.1);

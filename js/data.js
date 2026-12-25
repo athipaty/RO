@@ -1,9 +1,10 @@
 "use strict";
 /* ================= constants & data ================= */
-const VERSION='2.3.717';
+const VERSION='2.3.718';
 // what players read on the update button and in the chat after updating (js/update.js). Newest first, 1-3 short lines a
 // version, strict JSON: [version, [Thai lines], [English lines]]. Players who skipped versions see the newest lines of those too.
 const WHATSNEW=[
+["2.3.718",["ชุดใหม่ของสาย Ranger ทั้ง 5 อาชีพ: ผ้าคลุมใบไม้ โค้ทนักแม่นธนู และปีกขนนก"],["New outfits for all 5 Ranger jobs: leaf cloaks, sharpshooter coats and feathered wings"]],
 ["2.3.717",["ชุดใหม่ของสาย Arcanist ทั้ง 5 อาชีพ: เสื้อโค้ทยาว ไหล่เด่น ชายผ้าพลิ้ว"],["New outfits for all 5 Arcanist jobs: open long coats, bold shoulders, flowing tails"]],
 ["2.3.716",["ชุดใหม่ของสาย Warden ทั้ง 5 อาชีพ: เกราะคมขึ้น ไหล่เด่นขึ้น ผ้าคลุมพลิ้ว"],["New outfits for all 5 Warden jobs: sharper armour, bolder shoulders, flowing capes"]],
 ["2.3.715",["แก้เลือกตัวแล้วเหมือนเกมค้าง: มีหน้ากำลังเข้าเกม และกดลองใหม่ได้เมื่อเซิร์ฟเวอร์ไม่ตอบ","Emberdrake วิ่งเห็นขาก้าวชัดแล้ว ไม่ลอยเหมือนเดิม"],["Picking a character no longer looks frozen, and you can retry if the server is silent","The Emberdrake now runs on its legs instead of seeming to float"]],
