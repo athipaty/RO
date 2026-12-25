@@ -567,12 +567,19 @@ function save(force){if(CS.stale)return;const s=snapshot();if(!s)return;
   else{try{localStorage.setItem(slotKey(CS.slot),JSON.stringify(s));}catch(e){}if(CS.shared&&!CS.oldSt)writeGuestStorage(P.storage);}}
 
 /* ---- talking to the game server ---- */
+const API_WAIT={ms:20000};
 async function api(method,path,body,keepalive){
-  const r=await fetch(SERVER+'/api/embervale'+path,{method,keepalive:!!keepalive,
+  // (v2.3.715) a read the server never answers gives up after 20 s, so the start screen cannot stay on "Loading" for good
+  const late=()=>Object.assign(new Error(typeof LANG!=='undefined'&&LANG==='th'?'เซิร์ฟเวอร์ยังไม่ตอบ ลองแตะอีกครั้งในอีกสักครู่':'The server did not answer. Try again in a moment.'),{timeout:true});
+  const ac=method==='GET'&&typeof AbortController==='function'?new AbortController():null,tm=ac&&setTimeout(()=>ac.abort(),API_WAIT.ms);
+  try{
+  const r=await fetch(SERVER+'/api/embervale'+path,{method,keepalive:!!keepalive,...(ac?{signal:ac.signal}:{}),
     headers:{'Content-Type':'application/json',...(ACC.token?{Authorization:'Bearer '+ACC.token}:{})},body:body?JSON.stringify(body):undefined});
-  const j=await r.json().catch(()=>({}));
+  const j=await r.json().catch(()=>{if(ac&&ac.signal.aborted)throw late();return {};});
   if(!r.ok)throw Object.assign(new Error(j.error||'The server did not answer. Try again in a moment.'),{status:r.status,body:j});
   return j;}
+  catch(e){if(ac&&ac.signal.aborted&&!e.status)throw late();throw e;}
+  finally{clearTimeout(tm);}}
 let cloudT=0,cloudTimer=null,cloudWarned=false;
 function cloudSave(force){
   if(!ACC.token||!ACC.cloud)return;const wait=10000-(Date.now()-cloudT);
