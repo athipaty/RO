@@ -26,7 +26,7 @@ function qcWhere(id){const x=qcRec(id),z=x&&dqZoneOf(x.mob);if(!z)return '';cons
   return `<span class="qcwh">${from}<i aria-hidden="true">📍</i>${qcNm(ZONES[z].name)} · Lv ${MOBS[x.mob].lv}</span>`;}
 // the rewards as pictures; EXP only while it still counts (see rewardBits)
 function qcRewards(r,words){const c=[];if(r.gold)c.push(`<span class="qcg" title="${qcT('Gold','โกลด์')}"><i class="qccoin" aria-hidden="true"></i>${fmt(r.gold)}${words?`<u> ${qcT('gold','โกลด์')}</u>`:''}</span>`);
-  if(r.exp&&qExpUseful())c.push(`<span class="qcx">EXP +${fmt(r.exp)}</span>`);if(r.jexp&&qJobUseful())c.push(`<span class="qcx">${qcT('Job','อาชีพ')} +${fmt(r.jexp)}</span>`);
+  if(r.exp&&qExpUseful())c.push(`<span class="qcx" translate="no">EXP +${fmt(r.exp)}</span>`);if(r.jexp&&qJobUseful())c.push(`<span class="qcx">${qcT('Job','อาชีพ')} +${fmt(r.jexp)}</span>`);
   for(const [i,n] of r.items||[])c.push(`<span title="${esc(ITEMS[i].name)}"><img src="${itemIconURL(i)}" alt="${esc(ITEMS[i].name)}">×${n}</span>`);
   return `<span class="qcrew">${c.join('')}</span>`;}
 function qcBars(id){return QUESTS[id].obj.map(o=>{const h=objHave(id,o),n=objNeed(o);return `<span class="qcbar"><i style="width:${Math.round(h/Math.max(1,n)*100)}%"></i><b>${h}/${n}</b></span>`;}).join('');}
