@@ -34,6 +34,7 @@ ${K} .wsdcol>.wsnL{order:2;display:inline!important;font-size:12px}
 ${K} .wsdcol>#wsDet{order:4;flex:1 1 100%;margin-top:4px}
 ${K} .wsmscroll.big{height:clamp(210px,calc(100dvh - 520px - env(safe-area-inset-top) - env(safe-area-inset-bottom)),620px);max-height:none}
 }
+@media (orientation:portrait){#panel[data-kind="waystone"] .wsmscroll.big{height:clamp(170px,calc(100dvh - 585px - env(safe-area-inset-top) - env(safe-area-inset-bottom)),560px);max-height:none}}
 @media (orientation:portrait) and (max-height:720px){${K} .wsmscroll.big{height:clamp(170px,calc(100dvh - 484px),620px)}${K} .wsmcard .tcban{height:44px!important}}
 @media (orientation:landscape) and (max-height:520px){${K} .wshint{display:none}${K} .wsmcard .tcban{height:44px!important}${K} .wsmscroll.big{height:calc(100dvh - 92px);max-height:none}}
 ${K} .wsmkey{gap:1px 9px;font-size:11px;line-height:1.45;margin:2px auto 4px}

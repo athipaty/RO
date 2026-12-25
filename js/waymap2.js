@@ -23,6 +23,7 @@ const elName=el=>typeof LANG!=='undefined'&&LANG==='th'?(EL_TH[el]||el):(typeof 
 function wsmCentre(){const sc=panel&&panel.querySelector('.wsmscroll.big');if(!sc)return;const t=sc.querySelector('.wsmt.sel')||sc.querySelector('.wsmt.here');if(!t)return;
   const key=(t.dataset.arg||'')+'|'+panelKind+'|'+sc.clientWidth+'x'+sc.clientHeight;const keep=WSZ.centred===key&&WSZ.pos;if(keep){sc.scrollLeft=WSZ.pos[0];sc.scrollTop=WSZ.pos[1];return;}
   // (v2.3.705) you and the place you picked both in view when they fit; else the place you picked
+  if(sc.classList.contains('waf')){sc.scrollLeft=parseFloat(t.style.left)-sc.clientWidth/2;sc.scrollTop=parseFloat(t.style.top)-sc.clientHeight/2-12;WSZ.centred=key;WSZ.pos=[sc.scrollLeft,sc.scrollTop];return;}
   const [x,y]=waPos(t.dataset.arg);let cx=x,cy=y-12;if(WORLD_GRID[zoneId]){const [hx,hy]=waPos(zoneId);if(Math.abs(hx-x)<sc.clientWidth-110&&Math.abs(hy-y)<sc.clientHeight-125){cx=(x+hx)/2;cy=(y+hy)/2-12;}}
   sc.scrollLeft=cx-sc.clientWidth/2;sc.scrollTop=cy-sc.clientHeight/2;
   WSZ.centred=key;WSZ.pos=[sc.scrollLeft,sc.scrollTop];}
@@ -121,12 +122,36 @@ function wsfGroups(){const g=[],used=new Set(),B=typeof WORLD_BRANCH!=='undefine
   for(const k in B)if(!['woods','caldera','isles'].includes(k))add(`Under ${ZONES[k]?ZONES[k].name:k}`,B[k]);
   add('Other places',Object.keys(ZONES).filter(id=>typeof WORLD_GRID!=='undefined'&&!WORLD_GRID[id]&&id!=='town'));
   return g.filter(([,ids])=>ids.some(id=>P.visited.includes(id)));}
-function wsfTile(id){const D=ZONES[id],here=zoneId===id,seen=P.visited.includes(id)||here,sel=WSF.sel===id,th=THEMES[D.theme]||THEMES.meadow;
-  const lv=typeof worldLowLv==='function'?worldLowLv(id):null,tag=D.tower?D.tower+'F':D.dungeon?'B'+D.dungeon:D.isle?'⛵':D.safe?'⚑':'';
-  return `<button type="button" class="wft${here?' here':''}${seen?'':' locked'}${sel?' sel':''}" data-act="wsfsel" data-arg="${id}" style="background:${(th.g||['#555'])[0]}" aria-pressed="${sel}" aria-label="${esc(D.name)}${seen?'':', locked'}">`+
-    `<span class="wfk">${tag}</span><b>${lv||''}</b>${D.safe?`<span class="wfn">${esc(D.name)}</span>`:''}${here?'<i class="wfp">📍</i>':''}${seen?'':'<i class="wfl">🔒</i>'}</button>`;}
-function wsfMapHtml(){const gs=wsfGroups();if(!gs.length)return '<div class="ds">No floors yet: walk down a dungeon\'s stairs first.</div>';
-  return `<div class="wsfmap">`+gs.map(([t,ids])=>`<div class="wfg"><div class="wfgt">${esc(t)}</div><div class="wfrow">${ids.map((id,i)=>(i&&t!=='Other places'?'<span class="wfa" aria-hidden="true">▸</span>':'')+wsfTile(id)).join('')}</div></div>`).join('')+`</div>`;}
+/* (v2.3.706, user request) The floors drawn like the world map: a cut through the ground. The regions with stairs stand on top,
+   their floors hang below one under another, joined by the stairs from the real way down to the real way in; the Keep
+   stands above ground. Same tiles, landmarks, names and level colours. A tap on a region on top goes to it on the world map. */
+const WAF={DX:108,DY:122,X:64,Y:96};
+function wafCols(noOther){const by=wsfGroups().filter(([t])=>!noOther||t!=='Other places').map(([t,ids])=>ids),out=[],B=typeof WORLD_BRANCH!=='undefined'?WORLD_BRANCH:{};
+  for(const ids of by){const par=Object.keys(B).find(k=>B[k].includes(ids[0]));
+    if(par&&WORLD_GRID[par]){out.push([par,...ids]);continue;}if(ids[0]==='isles'){out.push(ids);continue;}
+    for(const id of [...['keep1','keep2','keep3','keep'].filter(id=>ids.includes(id)),...ids.filter(id=>!/^keep/.test(id))])out.push([id]);} // the Keep stands above ground: its floors side by side, the way you fight through them
+  return out;}
+function wafAt(p,f){return [p[0]+(f[0]-f[1])*WAM.HW,p[1]+(f[0]+f[1]-1)*WAM.HH];}
+function wsfTile(id,x,y,act){const D=ZONES[id],here=zoneId===id,seen=P.visited.includes(id)||here,sel=WSF.sel===id,up=!!WORLD_GRID[id],fit=!up&&typeof tcBadge==='function'?(tcBadge(id)||{}).k||'':'',lv=typeof worldLowLv==='function'?worldLowLv(id):null;
+  return `<button type="button" class="wsmt ${up?'wfup':'wft'}${here?' here':''}${seen?'':' locked'}${sel?' sel':''}${fit?' fit-'+fit:''}" data-act="${up?'wsfup':act||'wsfsel'}" data-arg="${id}" style="left:${x}px;top:${y}px" ${up?'':`aria-pressed="${sel}" `}aria-label="${esc(D.name)}${up?': on the world map':''}${seen?'':', locked'}">`+
+    `<span class="waart" aria-hidden="true" style="${waCell(WA_IDS.indexOf(id))}"></span>`+(seen?'':`<span class="waart wacloud" aria-hidden="true" style="${waCell(WA_IDS.length)}"></span>`)+
+    (up?'':`<b>${lv||(D.safe?'⚑':'★')}</b>`)+`<span class="waname" translate="no">${esc(WA_SHORT[id]||D.name)}</span></button>`;}
+function wsfMapHtml(act,noOther){const cols=wafCols(noOther);if(!cols.length)return '<div class="ds">No floors yet: walk down a dungeon\'s stairs first.</div>';
+  const rows=Math.max(...cols.map(c=>c.length)),W=WAF.X*2+(cols.length-1)*WAF.DX,H=WAF.Y+(rows-1)*WAF.DY+62,known=id=>P.visited.includes(id)||zoneId===id;let land='',st='',bt='',pin='';
+  cols.forEach((c,i)=>{const pos=c.map((id,k)=>[WAF.X+i*WAF.DX+(k?(k%2?7:-7):0),WAF.Y+k*WAF.DY]);
+    if(/^keep/.test(c[0])&&i&&/^keep/.test(cols[i-1][0])){const a=wafAt([pos[0][0]-WAF.DX,WAF.Y],WA_LAND[cols[i-1][0]].out||[1,.5]),b=wafAt(pos[0],WA_LAND[c[0]].in||[0,.5]),d=`M${waN(a)}C${waN([a[0]+16,a[1]+8])} ${waN([b[0]-16,b[1]-8])} ${waN(b)}`;st+=`<path d="${d}" class="war rb ok"/><path d="${d}" class="war ok"/>`;}
+    c.forEach((id,k)=>{const [x,y]=pos[k];land+=`<span class="waland${known(id)?'':' dim'}" style="left:${x}px;top:${y}px;${waCell(WA_IDS.indexOf(id),1)}"></span>`;bt+=wsfTile(id,x,y,act);
+      if(id===zoneId&&Z){const q=wafAt([x,y],[clamp(P.x/(Z.w*TILE),.06,.94),clamp(P.y/(Z.h*TILE),.06,.94)]);pin=`<i class="wapin" style="left:${q[0].toFixed(1)}px;top:${q[1].toFixed(1)}px" aria-hidden="true"></i>`;}
+      if(!k)return;const up=WA_LAND[c[k-1]]||{},dn=WA_LAND[id]||{},a=wafAt(pos[k-1],up.down||up.out||[.5,.5]),b=wafAt(pos[k],dn.in||[.5,.5]);
+      // the regions on top: the stairs come out under the slab, right below the real way down; the floors: from gate to gate
+      if(k===1){const o=a[0]-pos[0][0];a[1]=pos[0][1]+WAM.HH*(1-Math.abs(o)/WAM.HW)+5;}
+      const d=`M${waN(a)}C${waN([a[0]+(k===1?0:16),a[1]+42])} ${waN([b[0]-20,b[1]-46])} ${waN(b)}`,ok=known(c[k-1])&&known(id)?'':' dim';
+      st+=`<path d="${d}" class="wst0${ok}"/><path d="${d}" class="wst1${ok}"/>`;});});
+  return `<div class="wsmwrap wafwrap"><div class="wsmscroll big waf"><div class="wafm" style="width:${W}px;height:${H}px" role="group" aria-label="Floors below"><div aria-hidden="true">${land}</div>`+
+    `<svg class="wsmr" viewBox="0 0 ${W} ${H}" aria-hidden="true">${st}</svg>${bt}${pin}</div></div></div><div class="wsmkey"><span class="kf kf-easy">Easy</span><span class="kf kf-right">Right for you</span><span class="kf kf-danger">Dangerous</span><span>☁ not visited yet</span></div>`;}
+PANEL_ACTS.wsfup=id=>{if(!WORLD_GRID[id])return;WSF.view=WSF.tview=WSF.mview='world';WSMAP.sel=id;if(typeof WM3!=='undefined')WM3.sel=id;WSZ.centred=null;sfx('click');refreshPanel();};
+if(typeof TH!=='undefined')Object.assign(TH,{'▼ Floors below':'▼ ชั้นใต้ดิน','Waystone Shard':'ศิลาเดินทาง','“Hold the shard and picture the place. It crumbles once it carries you.”':'“ถือศิลาไว้แล้วนึกถึงที่ที่จะไป มันจะแตกสลายเมื่อพาคุณไปถึง”','Hold the shard and picture the place. It crumbles once it carries you.':'ถือศิลาไว้แล้วนึกถึงที่ที่จะไป มันจะแตกสลายเมื่อพาคุณไปถึง','⛵ By boat from Willowmere Farms':'⛵ นั่งเรือจาก Willowmere Farms'});
+if(typeof TH_PAT!=='undefined')TH_PAT.unshift([/^▼ Down the stairs in (.+)$/,(m,a)=>'▼ ลงบันไดใน '+a]);
 function wsfDetail(id){const D=ZONES[id];if(!D)return '';const known=P.visited.includes(id),here=zoneId===id;
   const btn=here?'<div class="tclock">📍 You are here</div>':known?`<button class="btn tctravel primary" data-act="waygo" data-arg="${id}">✦ Go · the shard crumbles</button>`:'<div class="tclock">🔒 Walk there once first</div>';
   const par=Object.keys(typeof WORLD_BRANCH!=='undefined'?WORLD_BRANCH:{}).find(k=>WORLD_BRANCH[k].includes(id));
@@ -143,7 +168,7 @@ if(typeof PANELS!=='undefined'&&PANELS.waystone){const _pwF=PANELS.waystone;PANE
   return h.slice(0,start)+tabs+col+h.slice(b);};}
 // (v1.64.5) one button switches between the world map and the floors: ⇄ on its left, the view you are on as its name
 function wsfToggle(view,act,n){const fl=view==='floors',next=fl?'world':'floors';
-  return `<div class="wsftabs${fl?'':' over'}"><button type="button" class="btn wsftog${fl?' fl':''}" data-act="${act}" data-arg="${next}" aria-label="${fl?'Floors below: switch to the world map':'World map: switch to the floors below'}">`+
+  return `<div class="wsftabs over"><button type="button" class="btn wsftog${fl?' fl':''}" data-act="${act}" data-arg="${next}" aria-label="${fl?'Floors below: switch to the world map':'World map: switch to the floors below'}">`+
     `<span class="wsfarr" aria-hidden="true">⇄</span>${fl?`▼ Floors below <span class="wsn">${n}</span>`:'🗺 World map'}</button></div>`;}
 PANEL_ACTS.wsview=v=>{WSF.view=v==='floors'?'floors':'world';sfx('click');refreshPanel();};
 PANEL_ACTS.wsfsel=id=>{if(!ZONES[id])return;WSF.sel=id;sfx('click');refreshPanel();try{const d=panel.querySelector('#wsDet');if(d){const r=d.getBoundingClientRect();if(r.top>innerHeight-120)d.scrollIntoView({block:'nearest',behavior:'smooth'});}}catch(e){}};
@@ -153,18 +178,12 @@ if(typeof TH!=='undefined')Object.assign(TH,{'🗺 World map':'🗺 แผนท
 #panel .wsftabs.over{position:relative;height:0;margin:0;z-index:7}#panel .wsftabs.over .wsftog{position:absolute;left:8px;top:14px;margin:0;min-height:34px;padding:3px 12px 3px 5px;font-size:13px;background:rgba(16,26,38,.86);border:1px solid rgba(232,194,90,.6);color:#ffe9a8;box-shadow:none}
 #panel .wsftog{display:inline-flex;align-items:center;gap:8px;padding:6px 14px 6px 8px;min-height:38px;border-radius:20px;font-weight:800}
 #panel .wsftog .wsfarr{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;background:rgba(232,194,90,.22);color:#ffd77a;font-size:15px}
-#panel .wsfmap{display:flex;flex-direction:column;gap:12px;padding:12px;border-radius:14px;background:#0e151f;border:1px solid rgba(232,194,90,.28);margin:4px 0 8px}
-#panel .wfgt{font:700 12px var(--ui,system-ui);color:#e8c25a;margin:0 0 6px}
-#panel .wfrow{display:flex;align-items:center;flex-wrap:wrap;gap:6px}
-#panel .wfa{color:#c9b07a;font-size:14px}
-#panel .wft{position:relative;width:64px;height:64px;border-radius:10px;border:1px solid rgba(0,0,0,.55);padding:0;cursor:pointer;color:#fff;
-  display:flex;flex-direction:column;align-items:center;justify-content:center;text-shadow:0 1px 2px #000,0 0 3px #000;font:800 15px var(--ui,system-ui)}
-#panel .wft .wfk{font-size:11px;opacity:.95}
-#panel .wft .wfn{font-size:10px;font-weight:700;line-height:1.1;padding:0 3px;text-align:center}
-#panel .wft.locked{filter:grayscale(.85) brightness(.6);cursor:default}
-#panel .wft.sel{outline:3px solid #ffd77a;outline-offset:2px}
-#panel .wft.here{box-shadow:0 0 0 2px var(--exp) inset}
-#panel .wft i{position:absolute;font-style:normal;font-size:12px;line-height:1}#panel .wft .wfp{right:3px;top:3px}#panel .wft .wfl{right:3px;bottom:3px}
+#panel .wsmscroll.waf{background:linear-gradient(#4a86a4,#7fb0c0 118px,#5f8a48 118px,#4c7238 127px,#3a2a1c 127px,#6a5442 131px,#54463c 300px,#3d3634 520px) local #3d3634}
+#panel .wafm{position:relative;margin:0 auto;overflow:hidden}
+#panel .wsmscroll.waf{overflow:auto}
+#panel .wsmr .wst0{stroke:#1c120a;stroke-width:9px;stroke-linecap:butt}#panel .wsmr .wst1{stroke:#c9a878;stroke-width:6px;stroke-linecap:butt;stroke-dasharray:3 2}
+#panel .wsmr .wst0.dim{stroke:none}#panel .wsmr .wst1.dim{stroke:#a8a29a;stroke-width:4px;stroke-dasharray:2 6}
+#panel .wfup .waname{color:#e6f2ea}
 `;document.head.appendChild(st);})();
 /* ---- (v1.64.4) the Waystation (Tobin) gets the Floors below tab too ----
    Tobin's fare for a place in the travel list is 60 gold per place along it. A floor costs the fare of the region it
@@ -182,7 +201,7 @@ function warpFare(id){const i=ZONE_ORDER.indexOf(id);if(i>=0)return i*60;const D
   const a=h.indexOf('<div class="wsmwrap">'),b=h.indexOf('</div><div class="wsdcol">');if(a<0||b<0)return h;
   if(v!=='floors')return h.slice(0,a)+tabs+h.slice(a);
   const all=gs.flatMap(([,ids])=>ids);if(!WSF.tsel||!all.includes(WSF.tsel))WSF.tsel=all.find(id=>P.visited.includes(id)&&id!==zoneId)||all[0];
-  const keepSel=WSF.sel;WSF.sel=WSF.tsel;const map=`<div class="wsfmap">`+gs.map(([t,ids])=>`<div class="wfg"><div class="wfgt">${esc(t)}</div><div class="wfrow">${ids.map((id,i)=>(i?'<span class="wfa" aria-hidden="true">▸</span>':'')+wsfTile(id).replace('data-act="wsfsel"','data-act="wstsel"')).join('')}</div></div>`).join('')+`</div>`;WSF.sel=keepSel;
+  const keepSel=WSF.sel;WSF.sel=WSF.tsel;const map=wsfMapHtml('wstsel',1);WSF.sel=keepSel;
   h=h.slice(0,a)+tabs+map+h.slice(b);
   return h.replace(/<div id="wsDet">[\s\S]*<\/div><\/div><\/div>$/,`<div id="wsDet">${wstDetail(WSF.tsel)}</div></div></div>`);};}
 function wstDetail(id){const D=ZONES[id];if(!D)return '';const known=P.visited.includes(id),here=zoneId===id,cost=warpFare(id),poor=P.gold<cost;
@@ -200,7 +219,7 @@ PANEL_ACTS.wstsel=id=>{if(!ZONES[id])return;WSF.tsel=id;sfx('click');refreshPane
   const gs=wsfGroups().filter(([t])=>t!=='Other places');if(!gs.length){WSF.mview='world';return h;}
   const n=gs.reduce((a,[,ids])=>a+ids.filter(id=>P.visited.includes(id)).length,0),v=WSF.mview==='floors'?'floors':'world',tog=wsfToggle(v,'wmview',n);
   if(v!=='floors')return tog+h;
-  const keep=WSF.sel;WSF.sel=WSF.msel;const map=`<div class="wsfmap">`+gs.map(([t,ids])=>`<div class="wfg"><div class="wfgt">${esc(t)}</div><div class="wfrow">${ids.map((id,i)=>(i?'<span class="wfa" aria-hidden="true">▸</span>':'')+wsfTile(id).replace('data-act="wsfsel"','data-act="wmfsel"')).join('')}</div></div>`).join('')+`</div>`;WSF.sel=keep;
+  const keep=WSF.sel;WSF.sel=WSF.msel;const map=wsfMapHtml('wmfsel',1);WSF.sel=keep;
   return tog+map;};}
 PANEL_ACTS.wmview=v=>{WSF.mview=v==='floors'?'floors':'world';sfx('click');refreshPanel();};
 PANEL_ACTS.wmfsel=id=>{if(!ZONES[id])return;WSF.msel=id;for(const b of panel.querySelectorAll('.wft'))b.classList.toggle('sel',b.dataset.arg===id);PANEL_ACTS.wmgo(id);};
@@ -210,7 +229,6 @@ PANEL_ACTS.wmfsel=id=>{if(!ZONES[id])return;WSF.msel=id;for(const b of panel.que
 (()=>{const st=document.createElement('style');const K='body.touchui #panel.npcfull[data-kind="waystone"]';st.textContent=`
 @media (orientation:landscape) and (max-height:520px){
   ${K}>h2{margin-bottom:6px}
-  ${K} .wsftabs{position:fixed;top:max(14px,env(safe-area-inset-top));right:calc(max(12px,env(safe-area-inset-right)) + 62px);margin:0;z-index:6}
   ${K} .wshint{display:none}
   ${K} .wsmscroll.big{max-height:calc(100dvh - 100px);margin:0}
   ${K} .wsmcol{top:0}

@@ -52,7 +52,7 @@ module.exports = async t => {
     // (v1.64.6) the World map window (M) has the same toggle
     const wm = await g.ev(async () => { const w = ms => new Promise(r => setTimeout(r, ms)); enterZone('town'); P.visited = [...Object.keys(WORLD_GRID), 'deep1', 'isles', 'grotto1'];
       openPanel('worldmap'); await w(150); const tog = panel.querySelector('.wsftog[data-act="wmview"]'); if (!tog) return { tog: false };
-      const grid = !!panel.querySelector('.wsm'); tog.click(); await w(150); const tiles = panel.querySelectorAll('.wft').length, noGrid = !panel.querySelector('.wsm');
+      const grid = !!panel.querySelector('.wsm'); tog.click(); await w(150); const tiles = panel.querySelectorAll('.wft').length, noGrid = !panel.querySelector('.wsm') && panel.querySelectorAll('.wst1').length >= 3;
       panel.querySelector('.wft[data-arg="grotto1"]').click(); await w(150); const picked = panel.querySelector('.wnode.pick')?.dataset.zone;
       panel.querySelector('.wsftog[data-act="wmview"]').click(); await w(150); const back = !!panel.querySelector('.wsm'); closePanel();
       return { tog: true, grid, tiles, noGrid, picked, back }; });
