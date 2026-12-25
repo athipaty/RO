@@ -20,7 +20,7 @@ function lyBounty(){const f=panel.querySelector('.bty');if(!f)return;const top=[
   const at=document.createComment('');f.before(at);at.after(...top);at.remove();}
 function lyAfter(){if(!panel||panel.hidden)return;lyX();if(panelKind==='job')lyBounty();
   // on phones there is no Alt+C
-  if(panelKind==='chatroom'&&document.body.classList.contains('touchui'))for(const p of panel.querySelectorAll('p.muted'))p.innerHTML=p.innerHTML.replace(/,? or press Alt\+C to open your own/,', or use Menu → Room to open your own').replace(/หรือกด Alt\+C เพื่อเปิดห้องของคุณเอง/,'หรือเปิดห้องของคุณเองจากเมนู');}
+  if(panelKind==='chatroom'&&document.body.classList.contains('touchui'))for(const p of panel.querySelectorAll('p.muted'))if(/Alt\+C/.test(p.textContent))p.textContent=lyTh()?'คุณยังไม่ได้อยู่ในห้องแชท แตะป้ายแชทเหนือหัวคนอื่นเพื่อเข้าร่วม หรือเปิดห้องของคุณเองจากเมนู → ห้อง':"You are not in a chat room. Tap a chat bubble over someone's head to join, or open your own from Menu → Room.";}
 {const _rp=refreshPanel;refreshPanel=function(){const r=_rp.apply(this,arguments);try{lyAfter();}catch(e){}return r;};}
 
 /* ---- the full screen question: in a town, no window open, nobody targeted; gone when you leave ---- */
@@ -48,6 +48,7 @@ html ${T}[data-kind="job"]:not(#x) .row:has(.trease) .ds{display:block!important
 #panel .qcard.lucky:has(.qclucky){margin-top:14px}#panel .qclucky{top:-14px!important}
 #panel .pltit{display:flex;gap:6px;overflow-x:auto;padding:2px 0 8px;margin-bottom:4px}body:not(.touchui) #panel .pltit{flex-wrap:wrap}#panel .pltit>.cxchip{flex:none;white-space:nowrap}
 ${T}[data-kind="stylist"] .tbtns{position:sticky;bottom:-12px;z-index:3;margin:6px 0 0;padding:10px 0 12px;background:linear-gradient(180deg,rgba(40,23,13,0),#28170d 12px);display:flex;flex-flow:row nowrap;gap:8px}${T}[data-kind="stylist"] .tbtns .btn{flex:1 1 0;width:auto;min-width:0;margin:0;padding:6px;font-size:13px;line-height:1.3}
+body:not(.touchui) #panel[data-kind="settings"]{padding-right:60px}
 #panel .stile .tn{text-overflow:ellipsis;max-width:100%}
 #panel #eqCv{background:radial-gradient(circle at 50% 60%,rgba(255,205,120,.2),rgba(24,14,8,.7) 72%)!important;border-color:rgba(222,180,100,.45)!important}
 #zoneCard b{font-size:11px!important}#zoneCard .zck{font-size:11px!important}
@@ -58,6 +59,7 @@ ${L}{
 ${T}[data-kind="items"]>h2{float:left;margin:0 14px 0 0!important;padding-right:0;line-height:40px}${T}[data-kind="items"]>.ibar{padding-right:56px;min-height:48px;align-items:center}${T}[data-kind="items"]>.sboard{clear:both;margin-top:4px}
 ${T}.pftwo[data-kind="quests"]{grid-template-columns:minmax(0,1.45fr) minmax(0,1fr)!important}
 ${T}[data-kind="job"] .advlist{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}${T}[data-kind="job"] .advlist>.advcard{flex-direction:column;align-items:center;text-align:center;margin:0;padding:8px;gap:4px;justify-content:flex-start}${T}[data-kind="job"] .advlist .advtxt{width:100%;min-width:0}${T}[data-kind="job"] .advlist>.advcard :is(img,canvas){width:80px!important;height:92px!important}
+${T}[data-kind="skills"] .skpright .snode>.ds{padding-right:40px}
 ${T}[data-kind="market"] h2,${T}[data-kind="market"] h2+*{padding-right:56px}
 ${T}.pftwo[data-kind="craft"] .pfl .stabs>.btn{flex:1 1 40%!important;white-space:nowrap;border-radius:10px!important;margin:0!important;text-overflow:clip;border-bottom:1px solid rgba(200,150,62,.7)!important}${T}.pftwo[data-kind="craft"] .pfl .stabs{margin-bottom:10px;gap:6px}
 ${T}[data-kind="stylist"] button:not(.btn):not(:has(*)):empty{width:26px;height:26px}

@@ -20,6 +20,8 @@ module.exports = async t => {
         openPanel('ach'); await w(200); { const b = panel.querySelector('.pltit .cxchip'), r = b.getBoundingClientRect(); out.title = r.bottom < innerHeight; const id = b.dataset.arg; b.click(); await w(80); out.title = out.title && achData().title === id; }
         openPanel('stylist'); await w(mobile ? 480 : 200); { const r = panel.querySelector('[data-act="stybuy"]').getBoundingClientRect(); out.buy = r.bottom <= innerHeight + 1; }
         { const s = bState(); s.d[1].k = 'kill'; s.d[1].mob = s.d[1].mob || 'sproutling'; s.d[1].have = s.d[1].n; s.d[1].claimed = 0; openPanel('job'); await w(200); const f = panel.querySelector('.bty'), i = f && f.querySelector('[data-act="bclaim"]'); out.bounty = !!i && !i.disabled; }
+        openPanel('chatroom'); await w(200); out.room = T !== /Alt\+C/.test(panel.textContent);
+        openPanel('settings'); await w(200); panel.scrollTop = 1e6; await w(80); { const x = panel.querySelector('.x').getBoundingClientRect(); out.set = T || ![...panel.querySelectorAll('.btn:not(.x)')].some(b => { const r = b.getBoundingClientRect(); return r.width && r.left < x.right && r.right > x.left && r.top < x.bottom && r.bottom > x.top; }); }
         closePanel();
         // the pointing hand goes away with the tips even when it stood at the edge of the screen
         tpPlace(5, 5, 26, true); tpHide(); out.hand = TP.hand.hidden && TP.ring.hidden;
@@ -31,6 +33,8 @@ module.exports = async t => {
       t.ok(r.title, `${name}: a title you own is one tap away, no scrolling`);
       t.ok(r.buy, `${name}: the stylist's button shows without scrolling`);
       t.ok(r.bounty, `${name}: a finished bounty comes first`);
+      t.ok(r.room, `${name}: the chat room text suits the screen`);
+      t.ok(r.set, `${name}: the close button does not sit on a key button in Settings`);
       t.ok(r.hand, `${name}: the pointing hand does not stay behind`);
       t.ok(r.calm && r.fight, `${name}: the full screen question waits while you fight`);
       t.ok(!g.page.errors.length, `${name}: no script errors ` + g.page.errors.join(' | '));

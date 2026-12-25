@@ -4,7 +4,7 @@ const VERSION='2.3.713';
 // what players read on the update button and in the chat after updating (js/update.js). Newest first, 1-3 short lines a
 // version, strict JSON: [version, [Thai lines], [English lines]]. Players who skipped versions see the newest lines of those too.
 const WHATSNEW=[
-["2.3.713",["แก้รูปมอนสเตอร์ว่างในการ์ดเควส ถ้ามือถือยังวาดไม่ได้ จะลองใหม่เอง"],["Fixed empty monster pictures on quest cards: they now fill in by themselves"]],
+["2.3.713",["แก้รูปมอนสเตอร์ว่างในการ์ดเควส ถ้ามือถือยังวาดไม่ได้ จะลองใหม่เอง","หน้าห้องแชทบนมือถือเป็นภาษาไทยแล้ว และ ✕ ไม่บังปุ่มกับข้อความ"],["Fixed empty monster pictures on quest cards: they now fill in by themselves","The ✕ no longer covers buttons and text in Settings and Skills"]],
 ["2.3.712",["กดน้อยลง: วิธีเล่นเปิดอ่านได้ทันที ฉายาที่มีเลือกได้จากด้านบน","รางวัลค่าหัวที่รับได้แล้วขึ้นมาอยู่บนสุด"],["Fewer presses: Help opens fully, titles you own can be worn from the top","Bounty rewards you can collect now come first"]],
 ["2.3.711",["โบสถ์: แตะซิสเตอร์แล้วฟื้น HP และ SP ทันที ไม่มีบทพูด"],["Chapel: tap the Sister to be healed at once, no talking"]],
 ["2.3.710",["จัดหน้าต่างใหม่ให้พอดีทุกจอ: มือถือ แนวนอน และคอม ปุ่มใหญ่ขึ้น กดง่ายขึ้น","ปุ่มปิดและแถบหมวดของอยู่กับที่เวลาเลื่อน","ป้ายถามเต็มจอไม่บังตอนสู้ และมือชี้ไม่ค้างบนจอแล้ว"],["Windows fit every screen: phone, sideways and computer, with bigger buttons","The close button and item kinds stay in place while you scroll","The full screen question no longer covers a fight; the pointing hand no longer sticks"]],
