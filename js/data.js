@@ -1,9 +1,10 @@
 "use strict";
 /* ================= constants & data ================= */
-const VERSION='2.3.713';
+const VERSION='2.3.714';
 // what players read on the update button and in the chat after updating (js/update.js). Newest first, 1-3 short lines a
 // version, strict JSON: [version, [Thai lines], [English lines]]. Players who skipped versions see the newest lines of those too.
 const WHATSNEW=[
+["2.3.714",["แผนที่โลกซูมได้แล้ว: ใช้สองนิ้ว หรือปุ่ม + − เห็นทั้งโลกในหน้าเดียว","จอคอม: หมุนล้อเมาส์เพื่อซูม กดค้างแล้วลากเพื่อเลื่อนแผนที่"],["Zoom the world map with two fingers or + and −, out to the whole world","Computers: the mouse wheel zooms the map, hold and drag to move it"]],
 ["2.3.713",["แก้รูปมอนสเตอร์ว่างในการ์ดเควส ถ้ามือถือยังวาดไม่ได้ จะลองใหม่เอง","หน้าห้องแชทบนมือถือเป็นภาษาไทยแล้ว และ ✕ ไม่บังปุ่มกับข้อความ"],["Fixed empty monster pictures on quest cards: they now fill in by themselves","The ✕ no longer covers buttons and text in Settings and Skills"]],
 ["2.3.712",["กดน้อยลง: วิธีเล่นเปิดอ่านได้ทันที ฉายาที่มีเลือกได้จากด้านบน","รางวัลค่าหัวที่รับได้แล้วขึ้นมาอยู่บนสุด"],["Fewer presses: Help opens fully, titles you own can be worn from the top","Bounty rewards you can collect now come first"]],
 ["2.3.711",["โบสถ์: แตะซิสเตอร์แล้วฟื้น HP และ SP ทันที ไม่มีบทพูด"],["Chapel: tap the Sister to be healed at once, no talking"]],

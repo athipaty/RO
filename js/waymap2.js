@@ -24,10 +24,10 @@ function wsmCentre(){const sc=panel&&panel.querySelector('.wsmscroll.big');if(!s
   const key=(t.dataset.arg||'')+'|'+panelKind+'|'+sc.clientWidth+'x'+sc.clientHeight;const keep=WSZ.centred===key&&WSZ.pos;if(keep){sc.scrollLeft=WSZ.pos[0];sc.scrollTop=WSZ.pos[1];return;}
   // (v2.3.705) you and the place you picked both in view when they fit; else the place you picked
   if(sc.classList.contains('waf')){sc.scrollLeft=parseFloat(t.style.left)-sc.clientWidth/2;sc.scrollTop=parseFloat(t.style.top)-sc.clientHeight/2-12;WSZ.centred=key;WSZ.pos=[sc.scrollLeft,sc.scrollTop];return;}
-  const [x,y]=waPos(t.dataset.arg);let cx=x,cy=y-12;if(WORLD_GRID[zoneId]){const [hx,hy]=waPos(zoneId);if(Math.abs(hx-x)<sc.clientWidth-110&&Math.abs(hy-y)<sc.clientHeight-125){cx=(x+hx)/2;cy=(y+hy)/2-12;}}
+  const mz=typeof mzZ==='function'?mzZ():1,[x,y]=waPos(t.dataset.arg).map(v=>v*mz);let cx=x,cy=y-12;if(WORLD_GRID[zoneId]){const [hx,hy]=waPos(zoneId).map(v=>v*mz);if(Math.abs(hx-x)<sc.clientWidth-110&&Math.abs(hy-y)<sc.clientHeight-125){cx=(x+hx)/2;cy=(y+hy)/2-12;}}
   sc.scrollLeft=cx-sc.clientWidth/2;sc.scrollTop=cy-sc.clientHeight/2;
   WSZ.centred=key;WSZ.pos=[sc.scrollLeft,sc.scrollTop];}
-PANEL_ACTS.wajump=id=>{const sc=panel.querySelector('.wsmscroll.big');if(!sc||!WORLD_GRID[id])return;const [x,y]=waPos(id);sfx('click');sc.scrollTo({left:x-sc.clientWidth/2,top:y-12-sc.clientHeight/2,behavior:'smooth'});};
+PANEL_ACTS.wajump=id=>{const sc=panel.querySelector('.wsmscroll.big');if(!sc||!WORLD_GRID[id])return;const [x,y]=waPos(id).map(v=>v*(typeof mzZ==='function'?mzZ():1));sfx('click');sc.scrollTo({left:x-sc.clientWidth/2,top:y-12-sc.clientHeight/2,behavior:'smooth'});};
 {const _rpW=refreshPanel;refreshPanel=function(){const sc=panel&&panel.querySelector('.wsmscroll.big');if(sc&&WSZ.centred)WSZ.pos=[sc.scrollLeft,sc.scrollTop];
   const r=_rpW.apply(this,arguments);try{if(panel.querySelector('.wsmscroll.big'))requestAnimationFrame(wsmCentre);}catch(e){}return r;};}
 document.addEventListener('scroll',ev=>{const sc=ev.target;if(sc&&sc.classList&&sc.classList.contains('wsmscroll')&&WSZ.centred)WSZ.pos=[sc.scrollLeft,sc.scrollTop];},true);
