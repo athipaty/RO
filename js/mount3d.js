@@ -41,9 +41,14 @@ const M3_RIG={
   emberdrake:{up:21,stride:9,lift:5,spine:[[-18,8,0],[-10,10,0],[-2,11,0],[6,11,.5],[13,10.5,1]],hips:[-12,10],hw:6.5,thigh:[8,7],shin:4.4,seat:-5},
   hopper:{up:20,stride:0,lift:0,spine:[[-9,12,0],[0,13,1],[8,11,2]],hips:[-8,9],hw:6,thigh:[6,4.6],shin:4.6,seat:-1}};
 
+// (v2.3.715, user report: "the red mount does not walk, it floats") the Emberdrake you ride: its short legs were hidden
+// under the belly and went round once every 4 to 5 pictures at 30 a second, too fast to see. Longer legs, a slimmer body, wider
+// steps lifted higher, and a calmer beat (cad: the stride the beat is counted by). Bosses and monsters on this body keep theirs.
+const M3_RIDE={emberdrake:{up:27,stride:14,cad:20,lift:10,spine:[[-18,7,0],[-10,9,0],[-2,9.6,0],[6,9.8,.5],[13,9.8,1]],hips:[-13,12],hw:6,thigh:[7.4,6.4],shin:4.2,seat:-5}};
+
 // (v2.3.446) O: a boss drawn on a mount's body (js/boss3d.js): its own look (L, OL), no saddle, its own key, a stride scaled
 // to its size (k), and decorations (deco) added in depth order with the rest
-function drawMount3d(p,k,O){const L=(O&&O.L)||MOUNT_LOOK[k],R=O&&O.R&&M3_RIG[k]?Object.assign({},M3_RIG[k],O.R):M3_RIG[k];if(!L||!R)return 0;
+function drawMount3d(p,k,O){const L=(O&&O.L)||MOUNT_LOOK[k],R=O&&O.R&&M3_RIG[k]?Object.assign({},M3_RIG[k],O.R):!O&&M3_RIDE[k]||M3_RIG[k];if(!L||!R)return 0;
   const key=(O&&O.key)||(p===P?'me':(p.name||'?')),c=ctx,x=p.x,y=p.y,th=m3Heading(key,p);let mv=!!p.moving;
   // (v2.3.518) how fast it goes (px/s, smoothed), how much of a gallop that is (0 walk .. 1 full gallop) and how fast it turns
   const LV=M3.live.get(key)||{x,y,t:now,v:0,a:th,w:0,steps:[0,0,0,0],ear:0};{const dt=Math.max(.001,Math.min(.1,now-LV.t)),d=Math.hypot(x-LV.x,y-LV.y);
@@ -58,7 +63,7 @@ function drawMount3d(p,k,O){const L=(O&&O.L)||MOUNT_LOOK[k],R=O&&O.R&&M3_RIG[k]?
   // (v2.3.587) O.run: an ordinary monster on a mount's body (js/mob3d.js) walks while it wanders and breaks into a run
   // when it chases (O.run is how far it may go into the gallop, 0..1)
   const gal=mv&&!walk?Math.max(0,Math.min(O&&O.run?O.run:1,(LV.v-55)/95)):0;
-  const ph0=mountPhase(key,p,k)/((O&&O.k)||1)+(LV.tph||0),ph=ph0*(M3_PER[k]||66)/(4*(R.stride||16.5)); // so the planted foot moves with the ground
+  const ph0=mountPhase(key,p,k)/((O&&O.k)||1)+(LV.tph||0),ph=ph0*(M3_PER[k]||66)/(4*(R.cad||R.stride||16.5)); // so the planted foot moves with the ground
   const cs=Math.cos(th),sn=Math.sin(th),OL=O&&O.OL?O.OL:k==='emberdrake'?'#2a0c08':k==='aurelstag'?'#3a2a1a':'#2a1c14';
   const Z=1.12,pt=(a,b,h)=>{a*=Z;b*=Z;h*=Z;const wx=a*cs-b*sn,wy=a*sn+b*cs;return{x:x+(wx-wy)/Math.SQRT2,y:y+(wx+wy)/(2*Math.SQRT2)-h,d:wx+wy};};
   const sideD=b=>pt(0,b,0).d-pt(0,0,0).d; // >0: that side faces the camera
