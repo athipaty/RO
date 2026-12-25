@@ -1,9 +1,10 @@
 "use strict";
 /* ================= constants & data ================= */
-const VERSION='2.3.704';
+const VERSION='2.3.705';
 // what players read on the update button and in the chat after updating (js/update.js). Newest first, 1-3 short lines a
 // version, strict JSON: [version, [Thai lines], [English lines]]. Players who skipped versions see the newest lines of those too.
 const WHATSNEW=[
+["2.3.705",["แผนที่โลกใหม่: แต่ละที่มีจุดเด่นของตัวเอง พร้อมชื่อและเลเวล","ถนนต่อกันตรงตามประตูจริง เส้นทองพาไปที่ที่เลือก","ที่ที่ยังไม่เคยไปมีเมฆบังอยู่"],["A new world map: every place shows its own landmark, name and level","Roads join at the real gates; a gold line leads to the place you pick","Clouds hide the places you have not walked to"]],
 ["2.3.704",["แก้: จุดเด่นของแผนที่ เช่น ต้นไม้ยักษ์ ไม่หายไปแล้วเวลากลับเข้าแผนที่เดิม"],["Fixed: a region's landmark no longer vanishes when you come back to it"]],
 ["2.3.703",["แผนที่กลางแจ้ง 31 แห่งกว้างขึ้น มอนสเตอร์แน่นเท่าเดิม","แต่ละแผนที่มีภูมิประเทศของตัวเอง และมีจุดเด่นใหม่ให้เดินไปดู","เข้าแผนที่เร็วขึ้น และส่งข้อมูลมอนสเตอร์น้อยลง"],["31 open regions are larger, with just as many monsters for their size","Every region has a land shape of its own, and new places to visit","Regions open faster, and monsters use less data"]],
 ["2.3.702",["ตอนตัวละครล้มดูดีขึ้น: ทรุดเข่า ล้มลง อาวุธหลุดมือ แล้วมีดวงแสงลอยขึ้น","หน้าต่างพ่ายแพ้ขึ้นช้าลงนิดหนึ่ง และไม่บังตัวละครแล้ว"],["A better fall when your hero is defeated: knees, weapon slipping, a rising light","The defeat window comes a moment later and no longer covers your hero"]],

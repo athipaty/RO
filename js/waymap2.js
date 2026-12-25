@@ -11,25 +11,22 @@ const EL_TH={fire:'ไฟ',water:'น้ำ',wind:'ลม',earth:'ดิน',hol
 const elName=el=>typeof LANG!=='undefined'&&LANG==='th'?(EL_TH[el]||el):(typeof ELEM!=='undefined'&&ELEM[el]?ELEM[el].name:el);
 // ---- the map in a box you can drag ----
 {const _wmm=wsmMapHtml;wsmMapHtml=function(best){const h=_wmm.apply(this,arguments),cut=h.indexOf('<div class="wsmkey">');
-  const ids=Object.keys(WORLD_GRID).filter(id=>ZONES[id]),us=ids.map(id=>wsmIso(id)[0]),U=Math.max(...us)-Math.min(...us)+2;
-  // the N/E/S/W letters that sat beside the last square of each road give way to one compass in the map's corner
-  const map=(cut<0?h:h.slice(0,cut)).replace(/<span class="wsmc wsmc-[NESW]"[^>]*>[NESW]<\/span>/g,''),key=cut<0?'':h.slice(cut);
+  const map=cut<0?h:h.slice(0,cut),key=cut<0?'':h.slice(cut);
   const compass=`<div class="wsmrose" aria-hidden="true"><svg viewBox="-30 -30 60 60"><circle r="27" class="rr"/><path d="M0-4 L15-15 L4 0 L15 15 L0 4 L-15 15 L-4 0 L-15-15Z" class="rp"/>`+
     `<path d="M2-2 L15-15 L-2 2Z" class="rn"/><text x="20" y="-17">N</text><text x="20" y="23">E</text><text x="-20" y="23">S</text><text x="-20" y="-17">W</text></svg></div>`;
   // (v1.64.5) a region with stairs down to a dungeon carries a ▼ sign on its square
   let mapD=map;for(const k of Object.keys(typeof WORLD_BRANCH!=='undefined'?WORLD_BRANCH:{})){const at=mapD.indexOf(`data-arg="${k}"`);if(at<0)continue;
     const end=mapD.indexOf('</button>',at);if(end>0)mapD=mapD.slice(0,end)+'<i class="wsmdn" aria-hidden="true">▼</i>'+mapD.slice(end);}
-  // (v1.65.2) a direction pad in the bottom-left corner: step the pick to the next region along a road
-  const L=(WSMAP.sel&&ZONES[WSMAP.sel]&&ZONES[WSMAP.sel].links)||{},pad=[['north','↗','N'],['east','↘','E'],['south','↙','S'],['west','↖','W']].map(([d,a,k])=>{const to=L[d];
-    return `<button type="button" class="wsmpd wsmpd-${k}" ${to&&WORLD_GRID[to]?`data-act="wsmsel" data-arg="${to}" aria-label="${k}: ${esc(ZONES[to].name)}" title="${esc(ZONES[to].name)}"`:`disabled aria-label="${k}: no road"`}><i aria-hidden="true">${a}</i><b>${k}</b></button>`;}).join('');
-  /* (v1.80.0) no direction pad: the squares are spread out and big enough to tap, and the pad took room from the map */
-  return `<div class="wsmwrap"><div class="wsmscroll big" style="--U:${U}">${mapD}</div>${compass}</div>`+
-    key.replace('<span>numbers: lowest monster level</span>','<span>numbers: lowest monster level</span><span>▼ dungeon below</span>');};}
+  return `<div class="wsmwrap"><div class="wsmscroll big">${mapD}</div>${compass}<div class="wajump">${WORLD_GRID[zoneId]?`<button type="button" data-act="wajump" data-arg="${zoneId}" aria-label="Where you are"><i class="wapin"></i></button>`:''}${best?`<button type="button" data-act="wajump" data-arg="${best}" aria-label="The best place for you">⭐</button>`:''}</div></div>`+
+    key.replace('<span>☁ not','<span>▼ dungeon below</span><span>☁ not');};}
 // centre the picked square once each time the pick changes (not on every refresh, so a drag is not undone)
 function wsmCentre(){const sc=panel&&panel.querySelector('.wsmscroll.big');if(!sc)return;const t=sc.querySelector('.wsmt.sel')||sc.querySelector('.wsmt.here');if(!t)return;
-  const key=(WSMAP.sel||'')+'|'+panelKind;const keep=WSZ.centred===key&&WSZ.pos;if(keep){sc.scrollLeft=WSZ.pos[0];sc.scrollTop=WSZ.pos[1];return;}
-  const a=sc.getBoundingClientRect(),b=t.getBoundingClientRect();sc.scrollLeft+=b.left+b.width/2-(a.left+a.width/2);sc.scrollTop+=b.top+b.height/2-(a.top+a.height/2);
+  const key=(t.dataset.arg||'')+'|'+panelKind+'|'+sc.clientWidth+'x'+sc.clientHeight;const keep=WSZ.centred===key&&WSZ.pos;if(keep){sc.scrollLeft=WSZ.pos[0];sc.scrollTop=WSZ.pos[1];return;}
+  // (v2.3.705) you and the place you picked both in view when they fit; else the place you picked
+  const [x,y]=waPos(t.dataset.arg);let cx=x,cy=y-12;if(WORLD_GRID[zoneId]){const [hx,hy]=waPos(zoneId);if(Math.abs(hx-x)<sc.clientWidth-110&&Math.abs(hy-y)<sc.clientHeight-125){cx=(x+hx)/2;cy=(y+hy)/2-12;}}
+  sc.scrollLeft=cx-sc.clientWidth/2;sc.scrollTop=cy-sc.clientHeight/2;
   WSZ.centred=key;WSZ.pos=[sc.scrollLeft,sc.scrollTop];}
+PANEL_ACTS.wajump=id=>{const sc=panel.querySelector('.wsmscroll.big');if(!sc||!WORLD_GRID[id])return;const [x,y]=waPos(id);sfx('click');sc.scrollTo({left:x-sc.clientWidth/2,top:y-12-sc.clientHeight/2,behavior:'smooth'});};
 {const _rpW=refreshPanel;refreshPanel=function(){const sc=panel&&panel.querySelector('.wsmscroll.big');if(sc&&WSZ.centred)WSZ.pos=[sc.scrollLeft,sc.scrollTop];
   const r=_rpW.apply(this,arguments);try{if(panel.querySelector('.wsmscroll.big'))requestAnimationFrame(wsmCentre);}catch(e){}return r;};}
 document.addEventListener('scroll',ev=>{const sc=ev.target;if(sc&&sc.classList&&sc.classList.contains('wsmscroll')&&WSZ.centred)WSZ.pos=[sc.scrollLeft,sc.scrollTop];},true);
@@ -68,14 +65,10 @@ function elBadge(m){const el=m.el||'neutral';if(el==='neutral'||!EL_ICON[el])ret
 #panel .wsmrose text{font:900 10px var(--ui,system-ui);fill:#e8c25a;text-anchor:middle;dominant-baseline:middle}
 #panel .wsmbar .ds{font-size:11px;opacity:.75}
 #panel .wsmscroll.big{overflow:auto;max-height:min(62vh,520px);border-radius:14px;touch-action:pan-x pan-y;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;margin:6px 0 4px;
-  background:#0e151f;border:1px solid rgba(232,194,90,.28)}
-#panel .wsmscroll.big .wsm{width:calc(var(--U) * 52px);max-width:none!important;margin:34px 34px 40px 34px}
-/* (v1.80.0) the squares spread out (52 px a step instead of 36) and drawn a little smaller than the step, so each one stands
-   apart with a clear gap round it and is still bigger than before: easy to tap */
-#panel .wsmscroll.big .wsmt{scale:.58}#panel .wsmscroll.big .wsmt b{font-size:16px}
-#panel .wsmscroll.big .wsm::before{display:none}
-#panel .wsmscroll.big .wsmt b{font-size:16px}
-#panel .wsmscroll.big .wsmt i{font-size:13px}
+  background:radial-gradient(circle at 50% 45%,#34627c,#1b3a50) #24465c;border:1px solid rgba(232,194,90,.28)}
+#panel .wajump{position:absolute;left:8px;bottom:14px;display:flex;gap:6px;z-index:6}
+#panel .wajump button{width:42px;height:42px;padding:0;border-radius:21px;border:1px solid rgba(232,194,90,.6);background:rgba(16,26,38,.86);font-size:18px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center}
+#panel .wajump .wapin{position:static;margin:0;width:16px;height:22px;animation:none}
 #panel .tcmobw{position:relative;display:block}
 /* (v1.64.2) bigger monster pictures, so each one is easy to make out */
 /* (v2.3.685, user request) the monsters as big as they fit, the sigil's cut-out picture, no box around them */
@@ -150,16 +143,16 @@ if(typeof PANELS!=='undefined'&&PANELS.waystone){const _pwF=PANELS.waystone;PANE
   return h.slice(0,start)+tabs+col+h.slice(b);};}
 // (v1.64.5) one button switches between the world map and the floors: ⇄ on its left, the view you are on as its name
 function wsfToggle(view,act,n){const fl=view==='floors',next=fl?'world':'floors';
-  return `<div class="wsftabs"><button type="button" class="btn wsftog${fl?' fl':''}" data-act="${act}" data-arg="${next}" aria-label="${fl?'Floors below: switch to the world map':'World map: switch to the floors below'}">`+
+  return `<div class="wsftabs${fl?'':' over'}"><button type="button" class="btn wsftog${fl?' fl':''}" data-act="${act}" data-arg="${next}" aria-label="${fl?'Floors below: switch to the world map':'World map: switch to the floors below'}">`+
     `<span class="wsfarr" aria-hidden="true">⇄</span>${fl?`▼ Floors below <span class="wsn">${n}</span>`:'🗺 World map'}</button></div>`;}
 PANEL_ACTS.wsview=v=>{WSF.view=v==='floors'?'floors':'world';sfx('click');refreshPanel();};
 PANEL_ACTS.wsfsel=id=>{if(!ZONES[id])return;WSF.sel=id;sfx('click');refreshPanel();try{const d=panel.querySelector('#wsDet');if(d){const r=d.getBoundingClientRect();if(r.top>innerHeight-120)d.scrollIntoView({block:'nearest',behavior:'smooth'});}}catch(e){}};
 if(typeof TH!=='undefined')Object.assign(TH,{'🗺 World map':'🗺 แผนที่โลก','Other places':'ที่อื่น ๆ','▼ dungeon below':'▼ มีดันเจี้ยนด้านล่าง'});
 (()=>{const st=document.createElement('style');st.textContent=`
 #panel .wsftabs{display:flex;gap:6px;margin:4px 0 6px}
+#panel .wsftabs.over{position:relative;height:0;margin:0;z-index:7}#panel .wsftabs.over .wsftog{position:absolute;left:8px;top:14px;margin:0;min-height:34px;padding:3px 12px 3px 5px;font-size:13px;background:rgba(16,26,38,.86);border:1px solid rgba(232,194,90,.6);color:#ffe9a8;box-shadow:none}
 #panel .wsftog{display:inline-flex;align-items:center;gap:8px;padding:6px 14px 6px 8px;min-height:38px;border-radius:20px;font-weight:800}
 #panel .wsftog .wsfarr{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;background:rgba(232,194,90,.22);color:#ffd77a;font-size:15px}
-#panel .wsmt .wsmdn{position:absolute;right:22%;bottom:22%;font-style:normal;font-size:12px;color:#ffcf8a;z-index:4;filter:drop-shadow(0 1px 1px #000)}
 #panel .wsfmap{display:flex;flex-direction:column;gap:12px;padding:12px;border-radius:14px;background:#0e151f;border:1px solid rgba(232,194,90,.28);margin:4px 0 8px}
 #panel .wfgt{font:700 12px var(--ui,system-ui);color:#e8c25a;margin:0 0 6px}
 #panel .wfrow{display:flex;align-items:center;flex-wrap:wrap;gap:6px}

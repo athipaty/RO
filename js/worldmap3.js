@@ -22,15 +22,10 @@ function wm3Ppl(id){try{return typeof zonePeople==='function'?zonePeople(id):[];
 // the map: the Waystation's, with this window's pick, a gold route and the player counts
 function wm3Map(){const best=wm3Best(),keep=WSMAP.sel;WSMAP.sel=WM3.sel;let h;try{h=wsmMapHtml(best);}finally{WSMAP.sel=keep;}
   h=h.replace(/data-act="wsmsel"/g,'data-act="wm3sel"');
-  const ids=Object.keys(WORLD_GRID).filter(id=>ZONES[id]),iso=ids.map(wsmIso),u0=Math.min(...iso.map(p=>p[0])),v0=Math.min(...iso.map(p=>p[1]));
-  const path=(wm3Path(zoneId,WM3.sel)||[]).filter(id=>WORLD_GRID[id]);
-  // (v2.3.613) the way there: gold bridges between the squares along it (the roads are drawn on top of the land now)
-  if(path.length>1){let seg='';for(let i=1;i<path.length;i++){const [ua,va]=wsmIso(path[i-1]),[ub,vb]=wsmIso(path[i]),f=0;
-      seg+=`<line class="wm3route" x1="${ua-u0+1+(ub-ua)*f}" y1="${va-v0+1+(vb-va)*f}" x2="${ub-u0+1-(ub-ua)*f}" y2="${vb-v0+1-(vb-va)*f}"/>`;}
-    h=h.replace('</svg>',seg+'</svg>');}
+  const ids=waIds(); // (v2.3.705) the gold route is drawn with the map itself (waRoute, js/waymap.js)
   for(const id of ids){const pp=wm3Ppl(id);if(!pp.length)continue;const at=h.indexOf(`data-arg="${id}"`);if(at<0)continue;const end=h.indexOf('</button>',at);if(end<0)continue;
     h=h.slice(0,end)+`<i class="wm3ppl${pp.some(p=>p.party)?' pal':''}" aria-label="${pp.length} here">☺${pp.length}</i>`+h.slice(end);}
-  return h.replace('<span>numbers: lowest monster level</span>','<span>numbers: lowest monster level</span><span class="wm3k">gold line: the way there</span>');}
+  return h;}
 // the card of the picked place
 function wm3Card(id){const D=ZONES[id];if(!D)return '';const here=zoneId===id,seen=P.visited.includes(id)||here;
   let x='';
@@ -82,22 +77,15 @@ if(typeof TH!=='undefined'){Object.assign(TH,{'Tap a place to see it. The gold l
   'Every place, road by road':'ทุกสถานที่ ตามถนนแต่ละสาย','gold line: the way there':'เส้นทอง = ทางไป','🧭 Show the way':'🧭 นำทางไป','✓ Showing the way · tap to stop':'✓ กำลังนำทาง · แตะเพื่อหยุด',
   'Next door':'อยู่ติดกัน','1 player here':'มีผู้เล่น 1 คน','North':'เหนือ','East':'ตะวันออก','South':'ใต้','West':'ตะวันตก',
   'Turn on the goal arrow in Settings to see the way':'เปิดลูกศรเป้าหมายในการตั้งค่าเพื่อดูทาง'});
-  if(typeof TH_PAT!=='undefined')TH_PAT.unshift([/^Walk to (.+)$/,(m,a)=>'เดินไป '+thText(a)],[/^Follow the arrow to (.+)$/,(m,a)=>'ตามลูกศรไป '+thText(a)],[/^You have arrived: (.+)$/,(m,a)=>'ถึงแล้ว: '+thText(a)],
+  if(typeof TH_PAT!=='undefined')TH_PAT.unshift([/^ ?· ((?:North|East|South|West|[▼▲→])(?: ▸ (?:North|East|South|West|[▼▲→]))*)$/,(m,a)=>'· '+a.split(' ▸ ').map(d=>TH[d]||d).join(' ▸ ')],[/^Walk to (.+)$/,(m,a)=>'เดินไป '+thText(a)],[/^Follow the arrow to (.+)$/,(m,a)=>'ตามลูกศรไป '+thText(a)],[/^You have arrived: (.+)$/,(m,a)=>'ถึงแล้ว: '+thText(a)],
     [/^(\d+) regions away$/,(m,a)=>`ห่าง ${a} ภูมิภาค`],[/^(\d+) players here$/,(m,a)=>`มีผู้เล่น ${a} คน`],[/^Party: (.+)$/,(m,a)=>'ปาร์ตี้: '+a]);}
 (()=>{const st=document.createElement('style'),K='#panel[data-kind="worldmap"]';st.textContent=`
-/* (v2.3.571, user request) every picture map (Waystation, Waystone Shard, World map): no place names on the tiles (the card
-   names the place), and the tiles stand farther apart: a 64 px step instead of 52, each tile drawn the same size as before */
-#panel .wsmscroll.big .wsm{width:calc(var(--U) * 92px)}
-#panel .wsmscroll.big .wsmt{scale:.58}
-#panel .wsm .wsmtag,#panel .wsm .wsmcity{display:none!important}
-#panel .wsmscroll.big .wsmt b{font-size:19px}#panel .wsmscroll.big .wsmt i{font-size:16px}#panel .wsmscroll.big .wm3ppl{font-size:12px}
 ${K} .wm3map .wsmscroll.big{max-height:min(52vh,440px)}
 ${K} .wsmkey{gap:1px 9px;font-size:11px;line-height:1.45;margin:2px auto 6px}
-#panel .wsmr .wm3route{fill:none;stroke:#ffd23a;stroke-width:5px;vector-effect:non-scaling-stroke;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:9 7;
-  filter:drop-shadow(0 0 3px rgba(255,200,60,.9));animation:wm3dash 1.1s linear infinite}
+#panel .wsmr .wm3route{stroke-dasharray:9 7;animation:wm3dash 1.1s linear infinite}
 @keyframes wm3dash{to{stroke-dashoffset:-16}}
 @media (prefers-reduced-motion:reduce){#panel .wsmr .wm3route{animation:none}}
-#panel .wm3ppl{position:absolute;left:50%;bottom:-6px;transform:translateX(-50%);z-index:5;font:800 9.5px var(--ui,system-ui);font-style:normal;line-height:1;padding:2px 5px;border-radius:8px;
+#panel .wm3ppl{position:absolute;left:64px;top:36px;z-index:5;font:800 11px var(--ui,system-ui);font-style:normal;line-height:1;padding:2px 5px;border-radius:8px;
   background:#16233a;color:#bfe0ff;border:1px solid #6d93c8;text-shadow:none;pointer-events:none;white-space:nowrap}
 #panel .wm3ppl.pal{background:#163a22;color:#9fe8a8;border-color:#5fbf78}
 ${K} .wm3det{margin:6px 0 4px}

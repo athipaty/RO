@@ -20,38 +20,52 @@ function wsmGate(id){const L=ZONES[id].links||{};let best=null;
 function wsmIso(id){const [x,y]=WORLD_GRID[id];return [x-y,x+y];}
 // (v2.0.18) the region the pinned quest wants you in gets a 📌 and a glow, so the map shows where to travel
 function wsmPinZone(){if(!P||!P.track||typeof goalWhat!=='function')return null;try{const w=goalWhat();return w&&w.zone||null;}catch(e){return null;}}
-function wsmTile(id,best,box){const D=ZONES[id],here=zoneId===id,seen=P.visited.includes(id)||here,city=!!D.safe,sel=WSMAP.sel===id;
+/* (v2.3.705, user request) The map drawn from the real regions: each place is its own land laid flat, with its landmark
+   standing on it, its name and level under it, and roads that leave through its real gates and arrive at the next
+   region's. The pictures come ready-made in one sheet (img/world.webp) and the gates in js/worldart-data.js, both made
+   by tools/export-worldart.js, so opening the map draws nothing. Three layers: land, roads, landmarks. */
+const WAM={DX:78,DY:53,HW:50,HH:25,PAD:[64,92,64,62]}; // one step on the map in px; half a tile; room round the edges (left, top, right, bottom)
+if(typeof TH!=='undefined')Object.assign(TH,{'☁ not visited yet':'☁ ยังไม่เคยไป'});
+const WA_SHORT={heights:'Windwhistle',ridge:'Pinewatch',frost:'Frostpeak',glacier:'Skyreach',peaks:'Stormcrown',meadow:'Greenmoss',woods:'Whispering',jungle:'Thornveil',fen:'Mirelight',farms:'Willowmere',dunes:'Ashen',
+  crypt:'Cinder Crypt',coast:'Saltspray',caldera:'Cinderpeak',downs:'Goldleaf',ruins:'Aurel Ruins',steppe:'Crystal',dusk:'Duskwood',bramble:'Bramblewind',amber:'Amberfield',mist:'Mistfall',thornmere:'Thornmere',
+  crags:'Eaglecrest',glen:'Hollowbrook',marsh:'Reedwater',orchard:'Old Orchard',canyon:'Redrock',barrens:'Ashfall',quarry:'Rustvein',moor:'Hollowmoor',starfall:'Starfall'};
+const waIds=()=>Object.keys(WORLD_GRID).filter(id=>ZONES[id]);
+let WA_BOX=null;function waBox(){if(WA_BOX)return WA_BOX;const iso=waIds().map(wsmIso),u=iso.map(p=>p[0]),v=iso.map(p=>p[1]),u0=Math.min(...u),v0=Math.min(...v);
+  return WA_BOX={u0,v0,w:(Math.max(...u)-u0)*WAM.DX+WAM.PAD[0]+WAM.PAD[2],h:(Math.max(...v)-v0)*WAM.DY+WAM.PAD[1]+WAM.PAD[3]};}
+function waPos(id){const b=waBox(),[u,v]=wsmIso(id);return [(u-b.u0)*WAM.DX+WAM.PAD[0],(v-b.v0)*WAM.DY+WAM.PAD[1]];}
+// a spot inside a region (0 to 1 across, 0 to 1 down) on its tile
+function waAt(id,fx,fy){const [x,y]=waPos(id);return [x+(fx-fy)*WAM.HW,y+(fx+fy-1)*WAM.HH];}
+const WA_OUT={east:[2,1],west:[-2,-1],south:[-2,1],north:[2,-1]},waN=p=>p[0].toFixed(1)+' '+p[1].toFixed(1);
+// the road across the gap, from a's gate to b's: straight out of each gate, with one easy bend between
+function waRoad(a,b){const A=(WA_LAND[a]||{gates:{}}).gates[b],B=(WA_LAND[b]||{gates:{}}).gates[a];
+  const p=A?waAt(a,A[1],A[2]):waPos(a),q=B?waAt(b,B[1],B[2]):waPos(b),k=Math.max(3,Math.hypot(q[0]-p[0],q[1]-p[1])*.18),u=A?WA_OUT[A[0]]:[0,0],w=B?WA_OUT[B[0]]:[0,0];
+  return {p,q,c:`C${waN([p[0]+u[0]*k,p[1]+u[1]*k])} ${waN([q[0]+w[0]*k,q[1]+w[1]*k])} ${waN(q)}`};}
+// the way across a region, along its own road
+function waInside(id,from,to){const R=(WA_LAND[id]||{roads:{}}).roads;let l=R[from+'>'+to];if(!l){l=R[to+'>'+from];if(l)l=[...l].reverse();}return (l||[]).map(q=>'L'+waN(waAt(id,q[0],q[1]))).join('');}
+function waHere(){if(!Z||!P||!WORLD_GRID[zoneId])return null;const T=TILE;return [clamp(P.x/(Z.w*T),.06,.94),clamp(P.y/(Z.h*T),.06,.94)];}
+function waRoute(to){if(!to||to===zoneId||typeof wm3Path!=='function')return '';const l=(wm3Path(zoneId,to)||[]).filter(id=>WORLD_GRID[id]);if(l.length<2)return '';
+  const h=waHere();let d='M'+waN(h&&l[0]===zoneId?waAt(zoneId,h[0],h[1]):waPos(l[0]));
+  for(let i=1;i<l.length;i++){const r=waRoad(l[i-1],l[i]);d+='L'+waN(r.p)+r.c;if(i+1<l.length)d+=waInside(l[i],l[i-1],l[i+1]);}
+  return `<path d="${d}" class="wm3rb"/><path d="${d}" class="wm3route"/>`;}
+function waCell(i,land){const [w,h,sr]=WA_SHEET;return land?`background-position:${-(i%8)*104}px ${-Math.floor(i/8)*62}px`:`background-position:${-(i%7)*112}px ${-(sr*62+Math.floor(i/7)*100)}px`;}
+function wsmTile(id,best){const D=ZONES[id],here=zoneId===id,seen=P.visited.includes(id)||here,city=!!D.safe,sel=WSMAP.sel===id;
   const lv=typeof worldLowLv==='function'?worldLowLv(id):null,mk=seen&&typeof tcMarks==='function'?tcMarks(id):[];
-  const boss=mk.some(m=>m[2]==='w'),quest=mk.some(m=>m[2]==='q');
-  const pinq=WSMAP.pinz===id;
-  const cls=['wsmt',here?'here':'',pinq?'pinq':'',seen?'':'locked',city?'city':'',id===best?'best':'',sel?'sel':''].filter(Boolean).join(' ');
-  const bg=typeof tcBanner==='function'?`background-image:url(${tcBanner(id)});`:'';
-  const [u,v]=wsmIso(id),X=(u-box.u0+1)/box.U*100,Y=(v-box.v0+1)/box.V*100;
-  return `<button type="button" class="${cls}" data-act="wsmsel" data-arg="${id}" style="left:${X.toFixed(3)}%;top:${Y.toFixed(3)}%;width:${(200/box.U).toFixed(3)}%;height:${(200/box.V).toFixed(3)}%" aria-pressed="${sel}" aria-label="${esc(D.name)}${lv?`, level ${lv} and up`:''}${seen?'':', locked'}">`+
-    `<span class="wsmo" aria-hidden="true"></span><span class="wsmd" aria-hidden="true" style="${bg}background-color:${((THEMES[D.theme]||THEMES.meadow).g||['#555'])[0]}"></span>`+
-    `<b>${city?(id==='capital'?'♛':'⌂'):(lv||'')}</b>`+
-    (here?'<i class="wsmpin">📍</i>':id===best?'<i class="wsmbest">⭐</i>':'')+(boss?'<i class="wsmwb">👑</i>':quest?'<i class="wsmq">📜</i>':'')+(pinq?'<i class="wsmpq">📌</i>':'')+
-    (sel?`<span class="wsmtag">${esc(D.name)}</span>`:city?`<span class="wsmcity wsmcity-${id}">${esc(D.name)}</span>`:'')+`</button>`;}
-// (v2.3.613, user request: "the map looks not connected", then "more space between them") the squares sit further apart and
-// each road runs from square to square with a dark edge, so every link shows plainly across the gap
-function wsmBridge(x1,y1,x2,y2,cls){const f=0,a=[x1+(x2-x1)*f,y1+(y2-y1)*f],b=[x2-(x2-x1)*f,y2-(y2-y1)*f],c=`x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}"`;
-  return `<line ${c} class="rb ${cls}"/><line ${c} class="${cls}"/>`;}
-function wsmMapHtml(best){WSMAP.pinz=wsmPinZone();const ids=Object.keys(WORLD_GRID).filter(id=>ZONES[id]),iso=ids.map(wsmIso);
-  const u0=Math.min(...iso.map(p=>p[0])),u1=Math.max(...iso.map(p=>p[0])),v0=Math.min(...iso.map(p=>p[1])),v1=Math.max(...iso.map(p=>p[1]));
-  const box={u0,v0,U:u1-u0+2,V:v1-v0+2};
-  // roads: a line between every two neighbours; dashed while one end is still unknown
-  const known=id=>P.visited.includes(id)||zoneId===id;let roads='';
-  for(const a of ids){const L=ZONES[a].links||{};for(const d of ['east','south']){const b=L[d];if(!b||!ZONES[b]||!WORLD_GRID[b])continue;
-    const [ua,va]=wsmIso(a),[ub,vb]=wsmIso(b),ok=known(a)&&known(b);
-    roads+=wsmBridge(ua-u0+1,va-v0+1,ub-u0+1,vb-v0+1,ok?'ok':'dim');}}
-  let h=`<div class="wsm" style="--ar:${box.U}/${box.V/2}" role="group" aria-label="World map">`+
-    `<svg class="wsmr" viewBox="0 0 ${box.U} ${box.V}" preserveAspectRatio="none" aria-hidden="true">${roads}</svg>`;
-  // compass letters at the far end of each road
-  const arm=(dir,lbl)=>{const end=ids.filter(id=>wsmRoad(id)===dir).sort((a,b)=>worldRing(b)-worldRing(a))[0];if(!end)return '';
-    const [u,v]=wsmIso(end),X=(u-u0+1)/box.U*100,Y=(v-v0+1)/box.V*100;return `<span class="wsmc wsmc-${lbl}" style="left:${X.toFixed(2)}%;top:${Y.toFixed(2)}%" aria-hidden="true">${lbl}</span>`;};
-  h+=arm('North road','N')+arm('East road','E')+arm('South road','S')+arm('West road','W');
-  for(const id of ids)h+=wsmTile(id,best,box);
-  return h+`</div><div class="wsmkey"><span>⭐ best for you</span><span>📍 you</span><span>📌 pinned quest</span><span>📜 quest</span><span>👑 world boss</span><span>grey: walk there first</span><span>numbers: lowest monster level</span></div>`;}
+  const boss=mk.some(m=>m[2]==='w'),quest=mk.some(m=>m[2]==='q'),pinq=WSMAP.pinz===id,fit=!city&&typeof tcBadge==='function'?(tcBadge(id)||{}).k||'':'';
+  const cls=['wsmt',here?'here':'',pinq?'pinq':'',seen?'':'locked',city?'city':'',id===best?'best':'',sel?'sel':'',fit?'fit-'+fit:''].filter(Boolean).join(' '),[X,Y]=waPos(id);
+  return `<button type="button" class="${cls}" data-act="wsmsel" data-arg="${id}" style="left:${X}px;top:${Y}px" aria-pressed="${sel}" aria-label="${esc(D.name)}${lv?`, level ${lv} and up`:''}${seen?'':', locked'}">`+
+    `<span class="waart" aria-hidden="true" style="${waCell(WA_IDS.indexOf(id))}"></span>`+(seen?'':`<span class="waart wacloud" aria-hidden="true" style="${waCell(WA_IDS.length)}"></span>`)+
+    `<b>${city?(id==='capital'?'♛':'⌂'):(lv||'')}</b><span class="waname" translate="no">${esc(WA_SHORT[id]||D.name)}</span>`+
+    (id===best?'<i class="wsmbest">⭐</i>':'')+(boss?'<i class="wsmwb">👑</i>':quest?'<i class="wsmq">📜</i>':'')+(pinq?'<i class="wsmpq">📌</i>':'')+
+    (sel?`<span class="wsmtag">${esc(D.name)}</span>`:'')+`</button>`;}
+function wsmMapHtml(best){WSMAP.pinz=wsmPinZone();const ids=waIds(),b=waBox(),known=id=>P.visited.includes(id)||zoneId===id;let roads='',land='';
+  for(const id of ids){const [x,y]=waPos(id);land+=`<span class="waland${known(id)?'':' dim'}${WSMAP.sel===id?' sel':''}" style="left:${x}px;top:${y}px;${waCell(WA_IDS.indexOf(id),1)}"></span>`;}
+  for(const a of ids)for(const d of ['east','south']){const n=(ZONES[a].links||{})[d];if(!n||!WORLD_GRID[n]||!ZONES[n])continue;const r=waRoad(a,n),k=known(a)&&known(n)?'ok':'dim',dd=`d="M${waN(r.p)}${r.c}"`;
+    roads+=`<path ${dd} class="war rb ${k}"/><path ${dd} class="war ${k}"/>`;}
+  const h=waHere(),me=h?waAt(zoneId,h[0],h[1]):null;
+  return `<div class="wsm" style="width:${b.w}px;height:${b.h}px" role="group" aria-label="World map"><div aria-hidden="true">${land}</div>`+
+    `<svg class="wsmr" viewBox="0 0 ${b.w} ${b.h}" aria-hidden="true">${roads}${waRoute(WSMAP.sel)}</svg>`+ids.map(id=>wsmTile(id,best)).join('')+
+    (me?`<i class="wapin" style="left:${me[0].toFixed(1)}px;top:${me[1].toFixed(1)}px" aria-hidden="true"></i>`:'')+
+    `</div><div class="wsmkey"><span class="kf kf-easy">Easy</span><span class="kf kf-right">Right for you</span><span class="kf kf-danger">Dangerous</span><span>☁ not visited yet</span></div>`;}
 function wsmDetailHtml(id,ids,best,shard){const D=ZONES[id],here=zoneId===id,seen=P.visited.includes(id)||here,L=D.links||{};
   let x=`${(w=>w?`<div class="wsmwhere">${w}</div>`:'')(id==='capital'?'The capital, west of Hearthvale':id==='town'?'Home: the middle of the world':'')}`;
   // (v1.64.2) the "Roads to" buttons are gone: the map itself shows the roads
@@ -83,36 +97,30 @@ PANEL_ACTS.wsmsel=id=>{if(!ZONES[id])return;WSMAP.sel=id;sfx('click');refreshPan
   try{const d=panel.querySelector('#wsDet');if(d){const r=d.getBoundingClientRect();if(r.top>innerHeight-120||r.bottom<60)d.scrollIntoView({block:'nearest',behavior:'smooth'});}}catch(e){}};
 
 (()=>{const st=document.createElement('style');st.textContent=`
-#panel .wsm{position:relative;width:calc(100% - 20px);max-width:520px;aspect-ratio:var(--ar);margin:22px auto 16px;box-sizing:border-box}
-#panel .wsm::before{content:'';position:absolute;inset:-16px -10px;border-radius:14px;z-index:0;
-  background:radial-gradient(ellipse at 50% 50%,rgba(120,150,110,.18),transparent 70%),#121a26;border:1px solid rgba(232,194,90,.28);box-shadow:inset 0 0 24px rgba(0,0,0,.5)}
-#panel .wsmr{position:absolute;inset:0;width:100%;height:100%;z-index:1;overflow:visible}
-#panel .wsmr{pointer-events:none}
-#panel .wsmr line{stroke:#e2c88c;stroke-width:4px;vector-effect:non-scaling-stroke;stroke-linecap:round}
-#panel .wsmr line.rb{stroke:#2a1c0c;stroke-width:7px}
-#panel .wsmr line.dim{stroke:#9a8a68;stroke-width:3.5px;stroke-dasharray:3 3;stroke-linecap:butt}#panel .wsmr line.rb.dim{stroke:#1a140c;stroke-width:6.5px;stroke-dasharray:none}
-#panel .wsmc{position:absolute;z-index:1;transform:translate(-50%,-50%);font:900 11px var(--ui,system-ui);color:#e8c25a;opacity:.85;pointer-events:none}
-#panel .wsmc-N{margin:-12px 0 0 20px}#panel .wsmc-E{margin:12px 0 0 20px}#panel .wsmc-S{margin:12px 0 0 -20px}#panel .wsmc-W{margin:-12px 0 0 -20px}
-#panel .wsmt{position:absolute;transform:translate(-50%,-50%);z-index:2;padding:0;margin:0;border:0;background:none;cursor:pointer;
-  display:flex;align-items:center;justify-content:center;color:#fff;font:800 11px var(--ui,system-ui);text-shadow:0 1px 2px #000,0 0 4px #000;transition:transform .12s}
-#panel .wsmo,#panel .wsmd{position:absolute;clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%)}
-#panel .wsmo{inset:0;background:rgba(0,0,0,.7)}
-#panel .wsmd{inset:2px 4px;background-size:cover;background-position:center 70%}
-#panel .wsmt b{position:relative;z-index:3;line-height:1}
-#panel .wsmt.city{z-index:5}#panel .wsmt.city .wsmo{background:#ffd77a}#panel .wsmt.city b{font-size:14px;color:#ffe9a8}
-#panel .wsmt.locked .wsmd{filter:grayscale(.9) brightness(.55)}#panel .wsmt.locked b{color:#b8bfcc}
-#panel .wsmt.best .wsmo{background:#ffd76a}#panel .wsmt.best{filter:drop-shadow(0 0 5px rgba(255,210,100,.7))}
-#panel .wsmt.here .wsmo{background:#8ff0ff}
-#panel .wsmt.sel{transform:translate(-50%,-50%) scale(1.3);z-index:6;filter:drop-shadow(0 0 6px rgba(255,200,90,.9))}#panel .wsmt.sel .wsmo{background:#fff3c4}#panel .wsmt.sel .wsmd{filter:none}
-#panel .wsmt i{position:absolute;font-style:normal;line-height:1;font-size:9px;z-index:4;filter:drop-shadow(0 1px 1px #000)}
-#panel .wsmpin,#panel .wsmbest{left:2px;top:-5px}#panel .wsmwb,#panel .wsmq{right:2px;top:-5px}#panel .wsmlock{right:4px;bottom:-4px;font-size:8px}
-#panel .wsmt i.wsmpq{left:50%;bottom:-8px;transform:translateX(-50%);font-size:15px;animation:wsmpqb 1.2s ease-in-out infinite}
-#panel .wsmt.pinq .wsmo{background:#ff7a9a}#panel .wsmt.pinq{filter:drop-shadow(0 0 6px rgba(255,110,150,.85))}
-@keyframes wsmpqb{0%,100%{margin-bottom:0}50%{margin-bottom:3px}}
-#panel .wsmtag,#panel .wsmcity{position:absolute;bottom:calc(100% + 2px);left:50%;transform:translateX(-50%);white-space:nowrap;padding:1px 6px;border-radius:8px;font:800 10px var(--ui,system-ui);text-shadow:none;pointer-events:none;z-index:5}
-#panel .wsmtag{background:#2a1a04;color:#ffe08a;border:1px solid #e0a83a;font-size:8.5px}
-#panel .wsmcity-town{bottom:auto;top:calc(100% + 2px)}#panel .wsmcity-capital{left:auto;right:55%;transform:none}
-#panel .wsmcity{background:rgba(20,16,8,.85);color:#ffe9a8;border:1px solid rgba(255,215,122,.6)}
+#panel .wsm{position:relative;margin:0;flex:none}
+#panel .waland{position:absolute;width:104px;height:62px;margin:-27px 0 0 -52px;background:url(img/world.webp) no-repeat;background-size:832px 810px;pointer-events:none}
+#panel .waland.dim{opacity:.4}
+#panel .wsmr{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+#panel .wsmr path{fill:none;stroke-linecap:round;stroke-linejoin:round}
+#panel .wsmr .war{stroke:#dcc08c;stroke-width:4px}#panel .wsmr .war.rb{stroke:#3a2814;stroke-width:7px}
+#panel .wsmr .war.dim{stroke:#8d9aa6;stroke-width:3px;stroke-dasharray:1 6}#panel .wsmr .war.rb.dim{stroke:none}
+#panel .wsmr .wm3rb{stroke:#4a2c08;stroke-width:7px}#panel .wsmr .wm3route{stroke:#ffd23a;stroke-width:4px}
+#panel .wsmt{position:absolute;width:100px;height:84px;margin:-46px 0 0 -50px;padding:0;border:0;background:none;box-shadow:none;cursor:pointer;transform:none!important;translate:none!important;scale:none!important;color:#fff;font:800 12px var(--ui,system-ui)}
+#panel .waart{position:absolute;left:-6px;top:-38px;width:112px;height:100px;background:url(img/world.webp) no-repeat;background-size:832px 810px;pointer-events:none;transition:transform .15s;transform-origin:50% 88%}
+#panel .wsmt.sel .waart{transform:scale(1.16)}#panel .wsmt.locked .waart{opacity:.3}#panel .wsmt.locked .wacloud{opacity:.95;top:-14px}
+#panel .wsmt>b{position:absolute;left:50%;top:61px;transform:translateX(-50%);min-width:26px;box-sizing:border-box;padding:2px 6px;border-radius:9px;line-height:13px;font-size:12px;text-align:center;background:#5b6470;border:1px solid rgba(0,0,0,.55);z-index:2}
+#panel .wsmt.fit-easy>b{background:#5d6b58}#panel .wsmt.fit-right>b{background:#2f8a46}#panel .wsmt.fit-danger>b{background:#a8432f}#panel .wsmt.city>b{background:#2f659a}
+#panel .waname{position:absolute;left:50%;top:80px;transform:translateX(-50%);white-space:nowrap;font-size:12px;line-height:13px;color:#f6ecd2;text-shadow:0 1px 2px #0a1420,0 -1px 2px #0a1420,1px 0 2px #0a1420,-1px 0 2px #0a1420;pointer-events:none}
+#panel .wsmt.locked .waname{color:#b9c4cf}#panel .wsmt.sel .waname{color:#ffe08a}#panel .wsmt.sel>b{border-color:#ffd23a;box-shadow:0 0 0 1px #ffd23a}
+#panel .wsmt.sel{z-index:3}
+#panel .wsmt i{position:absolute;font-style:normal;line-height:1;font-size:16px;z-index:4;filter:drop-shadow(0 1px 1px #000)}
+#panel .wsmbest{left:12px;top:20px}#panel .wsmwb,#panel .wsmq{right:12px;top:20px}
+#panel .wsmt i.wsmpq{left:50%;top:-22px;transform:translateX(-50%);font-size:18px}
+#panel .wsmt .wsmdn{left:calc(50% + 17px);top:62px;color:#ffcf8a;font-size:12px}
+#panel .wsm .wsmtag{display:none}
+#panel .wapin{position:absolute;width:20px;height:27px;margin:-27px 0 0 -10px;z-index:5;pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 27'%3E%3Cpath d='M10 26C4 17 1 14 1 9.500a9 9 0 0 1 18 0C19 14 16 17 10 26Z' fill='%23e8473a' stroke='%23fff' stroke-width='1.600'/%3E%3Ccircle cx='10' cy='9.500' r='3.600' fill='%23fff'/%3E%3C/svg%3E") center/contain no-repeat;animation:wapin 1.3s ease-in-out infinite}
+@keyframes wapin{50%{transform:translateY(-4px)}}@media (prefers-reduced-motion:reduce){#panel .wapin{animation:none}}
+#panel .kf::before{content:'';display:inline-block;width:10px;height:10px;border-radius:5px;margin-right:4px;vertical-align:-1px;background:#5d6b58;border:1px solid rgba(255,255,255,.35);box-sizing:border-box}#panel .kf-right::before{background:#2f8a46}#panel .kf-danger::before{background:#a8432f}
 #panel .wsmkey{display:flex;flex-wrap:wrap;justify-content:center;gap:3px 10px;font-size:11px;color:var(--muted);margin:2px auto 8px;max-width:440px}
 #panel .wsmwhere{font-size:12px;color:#c9d2e4;font-weight:600}
 #panel .wsmroads{display:flex;flex-wrap:wrap;align-items:center;gap:5px}#panel .wsmroads>span{font-size:11.5px;color:var(--muted);margin-right:2px}
@@ -122,7 +130,7 @@ PANEL_ACTS.wsmsel=id=>{if(!ZONES[id])return;WSMAP.sel=id;sfx('click');refreshPan
 #panel .wsmdown{font-size:12px;color:#ffcf8a}
 #panel .wsmgate{font-size:12.5px;color:#cfe8ff;background:rgba(120,170,255,.1);border:1px solid rgba(120,170,255,.3);border-radius:9px;padding:6px 9px}
 #panel .wsmcard{animation:wsmIn .18s ease-out}@keyframes wsmIn{from{opacity:.4;transform:translateY(4px)}to{opacity:1;transform:none}}
-#panel[data-kind="warp"] .wsmcard .tcban{height:70px}
+
 #panel .wsdcol .wsgold{margin-bottom:6px}#panel .wsnL{display:none}
 /* phone held sideways: the map on the left, as tall as the screen allows; the details beside it */
 @media (orientation:landscape) and (max-height:520px){
@@ -132,7 +140,6 @@ PANEL_ACTS.wsmsel=id=>{if(!ZONES[id])return;WSMAP.sel=id;sfx('click');refreshPan
   body.touchui #panel.npcfull[data-kind="warp"] .wsmcol h3{display:none}
   body.touchui #panel.npcfull[data-kind="warp"]>.wsjump{position:fixed;top:max(14px,env(safe-area-inset-top));right:calc(max(12px,env(safe-area-inset-right)) + 62px);margin:0;z-index:6;flex-wrap:nowrap}
   body.touchui #panel.npcfull[data-kind="warp"] .wsmw{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)}
-  body.touchui #panel.npcfull[data-kind="warp"] .wsm{max-width:none;margin:22px auto 12px}
   body.touchui #panel.npcfull[data-kind="warp"] .wsmkey{display:none}
   body.touchui #panel.npcfull[data-kind="warp"] .wsdcol{padding-top:4px}
   body.touchui #panel.npcfull[data-kind="warp"] .wsnL{display:inline}
