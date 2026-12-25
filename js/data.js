@@ -1,9 +1,10 @@
 "use strict";
 /* ================= constants & data ================= */
-const VERSION='2.3.722';
+const VERSION='2.3.723';
 // what players read on the update button and in the chat after updating (js/update.js). Newest first, 1-3 short lines a
 // version, strict JSON: [version, [Thai lines], [English lines]]. Players who skipped versions see the newest lines of those too.
 const WHATSNEW=[
+["2.3.723",["อาชีพ Master ทั้ง 12 กลับมาใส่ชุดเต็มพร้อมผ้าคลุมแล้ว"],["All 12 master jobs wear their full outfits with the cape again"]],
 ["2.3.722",["ทุกอาชีพมีทรงชุดของตัวเองแล้ว: ชุดคลุมยาว ฮากามะ หางงู หมัดหินยักษ์ และอื่นๆ"],["Every job has its own shape now: long robes, wide trousers, a snake tail, a stone fist"]],
 ["2.3.721",["ชุดใหม่ของสาย Forgehand ทั้ง 5 อาชีพ: ค้อนยักษ์ หินรูน ลาวา และเหรียญทอง"],["New outfits for all 5 Forgehand jobs: great hammers, rune stone, molten leather and gold"]],
 ["2.3.720",["ชุดใหม่ของสาย Shade ทั้ง 5 อาชีพ: ดาบไขว้หลัง เคียวยมทูต เขี้ยวงู และเมือกพิษ"],["New outfits for all 5 Shade jobs: crossed blades, a scythe, viper fangs and toxic slime"]],
