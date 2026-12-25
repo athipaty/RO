@@ -53,7 +53,8 @@ function drawSitFx(p,S,ly){const x=p.x,y=p.y-ly,t=typeof now==='number'?now:0,f=
       const h=t*1.5;ctx.strokeStyle='rgba(255,240,190,.9)';ctx.beginPath();ctx.moveTo(x,y-10);ctx.lineTo(x+Math.cos(h)*10,y-10+Math.sin(h)*3.6);ctx.stroke();break;}
     case 'runes':for(let i=0;i<3;i++){const a=t*1.2+i*2.09,rx=x+Math.cos(a)*15,ry=y-12+Math.sin(a)*5;ctx.strokeStyle='rgba(122,208,255,.9)';ctx.lineWidth=1;
       ctx.beginPath();ctx.moveTo(rx-2,ry-2.5);ctx.lineTo(rx+2,ry-2.5);ctx.lineTo(rx,ry+2.5);ctx.closePath();ctx.stroke();}break;
-    case 'shield':{const sx=x-f*15,sy=p.y-3;ctx.fillStyle='#9aa0aa';ctx.strokeStyle='#2a1c14';ctx.lineWidth=1.5;ctx.beginPath();ctx.roundRect(sx-6,sy-18,12,18,3);ctx.fill();ctx.stroke();
+    case 'shield':if(OUTFITS.warden&&OUTFITS.warden[p.cls]&&OUTFITS.warden[p.cls].fam==='fit3'&&!window.FIT3_OFF)break; // (v2.3.716) the Bulwark's new shield is drawn with the body; the Aegis Lord carries none
+    {const sx=x-f*15,sy=p.y-3;ctx.fillStyle='#9aa0aa';ctx.strokeStyle='#2a1c14';ctx.lineWidth=1.5;ctx.beginPath();ctx.roundRect(sx-6,sy-18,12,18,3);ctx.fill();ctx.stroke();
       ctx.fillStyle='#e8c25a';ctx.beginPath();ctx.arc(sx,sy-9,2.4,0,7);ctx.fill();break;}
     case 'halo':{const g=ctx.createRadialGradient(x,y-20,2,x,y-20,20);g.addColorStop(0,'rgba(255,250,220,.35)');g.addColorStop(1,'rgba(255,250,220,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y-20,20,0,7);ctx.fill();break;}
     case 'calm':{const k=(Math.sin(t*1.5)+1)/2;ctx.strokeStyle=`rgba(255,200,140,${.25+k*.25})`;ctx.lineWidth=1.2;ctx.beginPath();ctx.ellipse(x,p.y,14+k*3,4.5+k,0,0,7);ctx.stroke();break;}}
