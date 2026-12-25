@@ -192,6 +192,13 @@ function darkVignette(){const k=VW+'x'+VH;if(DARK_VG&&DARK_VG._k===k)return DARK
 // and again where the quality stepped down and up (by the Chapel). Such changes now wait for the start of the next drawing.
 const CTX_D={n:0,left:0}; // how many ctx.save() are open; left: how many had to be put back (0 when all drawings are well behaved)
 const CTX_MAIN=ctx;{const s=ctx.save,r=ctx.restore,M=ctx;M.save=function(){CTX_D.n++;return s.call(M);};M.restore=function(){if(CTX_D.n>0)CTX_D.n--;return r.call(M);};}
+// (v2.3.703) a region holds up to three thousand trees, rocks and tufts of grass. Which of them are anywhere near the screen
+// is worked out again only after the camera has moved 160 px, or the list itself changed; each frame looks at those alone
+const NEAR={src:null,n:0,x:0,y:0,w:0,h:0,l:[]};
+function nearObjs(){const a=typeof standObjs==='function'?standObjs(Z):Z.objs,N=NEAR;
+  if(N.src!==a||N.n!==a.length||N.w!==VW||N.h!==VH||Math.abs(camX-N.x)>160||Math.abs(camY-N.y)>160){N.src=a;N.n=a.length;N.w=VW;N.h=VH;N.x=camX;N.y=camY;
+    N.l=a.filter(o=>{const x=(o.x-o.y)*ISO-camX,y=(o.x+o.y)*ISO/2-camY;return x>-360&&x<VW+360&&y>-290&&y<VH+460;});}
+  return N.l;}
 const PRE_DRAW=[];function beforeDraw(f){if(typeof running!=='undefined'&&running){if(!PRE_DRAW.includes(f))PRE_DRAW.push(f);}else f();}
 function render(){
   while(PRE_DRAW.length){const f=PRE_DRAW.shift();try{f();}catch(e){}}
@@ -238,12 +245,12 @@ function render(){
   const onScr=(x,y)=>{const p=proj(x,y);return p.x>camX-140&&p.x<camX+VW+140&&p.y>camY-40&&p.y<camY+VH+190;};
   // (v2.3.698) an ordinary monster has no big parts: a smaller margin, so a phone does not draw the ones it cannot show
   const onScrM=m=>{if(m.d.boss||m.d.world||m.dying||(m.d.size||14)>30)return onScr(m.x,m.y);const p=proj(m.x,m.y),r=(m.d.size||14)*3+34;return p.x>camX-r&&p.x<camX+VW+r&&p.y>camY-36&&p.y<camY+VH+r+30;};
-  const items=[];for(const m of mobs)if(!m.dead&&onScrM(m))items.push({e:m,x:m.x,y:m.y});for(const n of Z.npcs)if(onScr(n.x,n.y))items.push({e:n,x:n.x,y:n.y});items.push({e:P,x:P.x,y:P.y});
+  const items=[];for(const m of mobs)if(!m.dead&&Math.abs((m.x-m.y)*ISO-camX-VW/2)<VW/2+420&&onScrM(m))items.push({e:m,x:m.x,y:m.y});for(const n of Z.npcs)if(onScr(n.x,n.y))items.push({e:n,x:n.x,y:n.y});items.push({e:P,x:P.x,y:P.y});
   for(const l of loot)if(now>=l.t0&&onScr(l.x,l.y))items.push({l,x:l.x,y:l.y});
   const others=[];for(const o of NET.others.values())if(o.z===zoneId){if(!o.dead)others.push(o);if(onScr(o.rx,o.ry))items.push({o,x:o.rx,y:o.ry});
     if(typeof ghostLoot==='function')for(const l of ghostLoot(o))if(now>=l.t0&&onScr(l.x,l.y))items.push({l,x:l.x,y:l.y});}
   if(typeof petItems==='function')for(const it of petItems())if(onScr(it.x,it.y))items.push(it);
-  for(const ob of (typeof standObjs==="function"?standObjs(Z):Z.objs)){const p=proj(ob.x,ob.y);if(ob.kind==='lwg'&&(p.x<camX-34||p.x>camX+VW+34||p.y<camY-8||p.y>camY+VH+44))continue; /* a tuft of grass is small */if(p.x>camX-90&&p.x<camX+VW+90&&p.y>camY-30&&p.y<camY+VH+130)items.push({ob,x:ob.x,y:ob.y});}
+  for(const ob of nearObjs()){/* far outside the screen by plain arithmetic first: proj looks up the land's height */const ax=(ob.x-ob.y)*ISO,ay=(ob.x+ob.y)*ISO/2;if(ax<camX-200||ax>camX+VW+200||ay<camY-130||ay>camY+VH+300)continue;const p=proj(ob.x,ob.y);if(ob.kind==='lwg'&&(p.x<camX-34||p.x>camX+VW+34||p.y<camY-8||p.y>camY+VH+44))continue; /* a tuft of grass is small */const big=ob.kind==='bmbig'?90:0;if(p.x>camX-90-big&&p.x<camX+VW+90+big&&p.y>camY-30&&p.y<camY+VH+130+big)items.push({ob,x:ob.x,y:ob.y});}
   const order=drawOrder(items,Z.lvd?Z.buildings.concat(Z.lvd.nodes):Z.buildings);
   const pp=proj(P.x,P.y);
   // (v2.3.675) one drawing that stops half way (an error caught inside it) used to leave the canvas moved and stretched, so
