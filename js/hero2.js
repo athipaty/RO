@@ -8,6 +8,7 @@
    hairstyles (6 Braid, 7 Short). */
 /* HERO2_HI: set while a big portrait is drawn (portrait.js): extra detail that only shows at large size */
 let HERO2_HI=false;
+let HERO_DOWN=false; // (v2.3.702, js/herofall.js) a fallen hero: eyes shut, no smile
 const HERO2_STYLE_NAMES=['Spiky','Long','Ponytail','Twin tails','Bob','Curly','Braid','Short','Top bun','Mohawk','Side sweep','Wavy'];
 const HERO2_DRESS={
   npc:{pant:'#4a3a2e',boot:'#3a2a20',trim:'#e8d8b0',belt:'#6b4423'},
@@ -488,6 +489,7 @@ function drawHuman2(x,y,body,hair,face,walk,opt={}){
   else{ctx.fillStyle=L.skin;ctx.beginPath();ctx.ellipse(x,hy,12.5,12,0,0,7);fs();}
   if(!bk){const ex=x+f*2.6,ey=hy+2.5,blink=((now+sd)%4.2)<.12;
     for(const k of [-1,1]){const cx=ex+k*4.8,far=k===-sf,w=far?2:2.5;
+      if(HERO_DOWN){ctx.strokeStyle=OL;ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(cx,ey-1,2.6,Math.PI*.12,Math.PI*.88);ctx.stroke();continue;}
       if(opt.sit||blink){ctx.strokeStyle=OL;ctx.lineWidth=1.4;ctx.beginPath();if(opt.sit)ctx.arc(cx,ey+1,2.3,Math.PI*1.15,Math.PI*1.85);else{ctx.moveTo(cx-w,ey);ctx.lineTo(cx+w,ey);}ctx.stroke();continue;}
       ctx.fillStyle='#fff';ctx.beginPath();ctx.ellipse(cx,ey,w+.6,4,0,0,7);ctx.fill();
       ctx.fillStyle=L.eye;ctx.beginPath();ctx.ellipse(cx+f*.4,ey+.5,w,3.6,0,0,7);ctx.fill();
@@ -498,7 +500,7 @@ function drawHuman2(x,y,body,hair,face,walk,opt={}){
         ctx.fillStyle='rgba(255,255,255,.55)';ctx.beginPath();ctx.ellipse(cx+f*.6,ey+2.1,w*.55,.55,0,0,7);ctx.fill();}
       if((L.body|0)===2||(L.body|0)===4){const o=k===sf?1:-1;ctx.lineWidth=1.1;ctx.beginPath();ctx.moveTo(cx+o*(w+.4),ey-2.6);ctx.lineTo(cx+o*(w+2),ey-4);ctx.moveTo(cx+o*(w+.6),ey-1.4);ctx.lineTo(cx+o*(w+2.3),ey-2.2);ctx.stroke();}}
     ctx.fillStyle='rgba(240,120,120,.35)';for(const k of [-1,1]){ctx.beginPath();ctx.ellipse(ex+k*6.5,hy+6.5,2.2,1.2,0,0,7);ctx.fill();}
-    ctx.strokeStyle='#7a3a2a';ctx.lineWidth=1.1;ctx.beginPath();ctx.arc(ex,hy+7,1.4,.2,Math.PI-.2);ctx.stroke();
+    ctx.strokeStyle='#7a3a2a';ctx.lineWidth=1.1;ctx.beginPath();if(HERO_DOWN)ctx.arc(ex,hy+8.6,1.4,Math.PI+.35,-.35);else ctx.arc(ex,hy+7,1.4,.2,Math.PI-.2);ctx.stroke();
     // fringe: zig-zag bangs swept to the facing side (Short: a neat, even fringe)
     ctx.fillStyle=hair;ctx.strokeStyle=OL;ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(x-13,hy+2);
     if(st===7){ctx.lineTo(x-12,hy-4);ctx.quadraticCurveTo(x+f*2,hy-6.5,x+12,hy-4);}

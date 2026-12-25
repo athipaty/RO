@@ -125,7 +125,8 @@ function sfx(n){
       [3140,3520,2960,3730].forEach((f,i)=>tone({type:'square',f,dur:.045,vol:.022,lp:6000,t:t+.4+i*.065}));break;
     case 'coin':tone({type:'square',f:1568,dur:.06,vol:.05,lp:4000});tone({type:'square',f:2093,dur:.16,vol:.05,lp:4000,t:t+.06});break;
     case 'portal':tone({f:200,f2:900,dur:.5,vol:.14});noise({ft:'bandpass',f:400,f2:3000,dur:.5,vol:.12,q:4});break;
-    case 'death':[392,330,262,196].forEach((f,i)=>tone({type:'triangle',f,dur:.45,vol:.17,t:t+i*.22}));break;
+    case 'death':tone({f:105,f2:42,dur:.26,vol:.5,t:t+.8});noise({ft:'lowpass',f:700,f2:180,dur:.2,vol:.3,t:t+.8}); // (v2.3.702) the body lands (js/herofall.js)
+      [392,330,262,196].forEach((f,i)=>tone({type:'triangle',f,dur:.45,vol:.17,t:t+i*.22}));break;
     case 'ping':tone({f:1175,dur:.15,vol:.07});tone({f:1568,dur:.25,vol:.06,t:t+.08});break;
     case 'click':tone({type:'triangle',f:660,dur:.04,vol:.05});break;
     case 'pop':tone({f:520,f2:1100,dur:.09,vol:.12});tone({type:'triangle',f:1320,dur:.08,vol:.05,t:t+.05});break;

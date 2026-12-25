@@ -25,7 +25,7 @@ function pvpStandUp(){const f=PDOWN.then;PDOWN.until=0;PDOWN.then=null;PDOWN.are
 {const _baPD=basicAttack;basicAttack=function(){if(pvpDowned())return;return _baPD.apply(this,arguments);};
   const _usPD=useSkill;useSkill=function(){if(pvpDowned())return;return _usPD.apply(this,arguments);};}
 // draw myself lying down
-{const _dpPD=drawPlayer;drawPlayer=function(p,wid){if(p===P&&pvpDowned())return _dpPD({...P,dead:true,deadT:PDOWN.t},wid);return _dpPD(p,wid);};}
+{const _dpPD=drawPlayer;drawPlayer=function(p,wid){if(p===P&&pvpDowned())return _dpPD({...P,dead:true,ko:true,deadT:PDOWN.t},wid);return _dpPD(p,wid);};}
 
 // the three ways to lose a player fight
 {const _endD=duelEnd;duelEnd=function(msg,cls){const lost=!!DUEL&&cls==='l-bad'&&P&&!P.dead&&P.hp<=1;_endD(msg,cls);if(lost)pvpDown(4);};}
