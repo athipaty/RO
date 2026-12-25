@@ -30,7 +30,8 @@ function f3l(col,pts,lw=1){ctx.strokeStyle=col;ctx.lineWidth=lw;ctx.beginPath();
 function f3dot(col,x,y,r,lw=.8){ctx.fillStyle=col;ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fill();if(lw){ctx.strokeStyle=F3_OL;ctx.lineWidth=lw;ctx.stroke();}}
 function f3glow(col,x,y,r,a){const g=ctx.globalAlpha;ctx.fillStyle=col;ctx.globalAlpha=g*a*.4;ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fill();ctx.globalAlpha=g*a*.6;ctx.beginPath();ctx.arc(x,y,r*.6,0,7);ctx.fill();ctx.globalAlpha=g;}
 /* cloth hanging from the shoulders and streaming back: list of [u across -1..1, extra length] for the hem, from one side to the other */
-function f3cape(v,col,w,len,hem,o={}){const {x,by,f,bk,sway}=v,bx=bk?0:-f*(o.back===undefined?3:o.back),t=now*(o.q||2.4),P=[[x-(o.sh||8),by-15],[x+(o.sh||8),by-15]],n=hem.length;
+const F3CUT={cape:0,tail:0,hammer:0,collar:0}; // set by js/coolfit7.js while a job without that piece is drawn
+function f3cape(v,col,w,len,hem,o={}){if(F3CUT.cape)return Array(hem.length+4).fill([NaN,NaN]);const {x,by,f,bk,sway}=v,bx=bk?0:-f*(o.back===undefined?3:o.back),t=now*(o.q||2.4),P=[[x-(o.sh||8),by-15],[x+(o.sh||8),by-15]],n=hem.length;
   hem.forEach(([u,e],i)=>{const px=x+bx+u*w+sway*(.6+.25*Math.abs(u)),py=by+len+e+Math.sin(t+i*1.4)*.55;P.push(i===0?[x+(o.sh||8)+(w-8)*.75+bx*.5,by-6,px,py]:[px,py]);});
   const l=P.pop();P.push(l,[x-(o.sh||8)-(w-8)*.75+bx*.5,by-6,x-(o.sh||8),by-15]);f3(col,P,o.lw===undefined?1.3:o.lw);return P;}
 // a tapered breastplate with a lit half, a shaded half and a bright edge

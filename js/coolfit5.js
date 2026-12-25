@@ -51,7 +51,7 @@ Object.assign(FIT3_DRAW,{
       // the collar: a cobra's hood flared behind the neck
       f3(K.c2,[[x-6,by-10],[x-17.4,by-11,x-17.4,by-18.6],[x-16,by-24,x-9,by-25],[x+9,by-25],[x+16,by-24,x+17.4,by-18.6],[x+17.4,by-11,x+6,by-10]],1.3);for(const k of [-1,1]){f3(K.c,[[x+k*7,by-11],[x+k*15.8,by-12.4,x+k*15.8,by-18.6],[x+k*14.4,by-22.6,x+k*9,by-23.6]],0);for(const [a,b] of [[-14.6,14.2],[-17.8,15],[-21,13.8]])f3l(K.em,[[x+k*(b-3.4),by+a+.8],[x+k*b,by+a]],1.1);}
       if(!v.bk)F();f3cape(v,K.v2,13.6,5.4,H,{sh:7});f3cape(v,K.c,12.4,4.2,H,{sh:7,lw:.8});
-      if(v.bk){for(let r=0;r<4;r++)for(let i=0;i<=r+1;i++){const px=x+(i-(r+1)/2)*4.4+v.sway*.2,py=by-7.4+r*3.3;f3l(K.c2,[[px-1.9,py],[px,py+3,px+1.9,py]],1);}F();}},
+      if(v.bk){for(let r=0;r<(F3CUT.cape?2:4);r++)for(let i=0;i<=r+1;i++){const px=x+(i-(r+1)/2)*4.4+v.sway*.2,py=by-7.4+r*3.3;f3l(K.c2,[[px-1.9,py],[px,py+3,px+1.9,py]],1);}F();}},
     leg(v,K){f3cuffboot(v,K.v,K.em);},
     arm(v,K){f3vamb(v,K.lea,K.em,{w:.4});const {sx,sy,x}=v,o=sx-x>0?1:-1;
       // two fangs under a scaled plate
@@ -74,7 +74,7 @@ Object.assign(FIT3_DRAW,{
       if(k===-f){// the skull on the shoulder
         const X=sx+o*5.4,Y=sy-1.8;f3(K.bone,[[X-5,Y-.4],[X-5,Y-6,X,Y-6.2],[X+5,Y-6,X+5,Y-.4],[X+4,Y+2],[X+2.8,Y+2],[X+2.6,Y+4.6],[X-2.6,Y+4.6],[X-2.8,Y+2],[X-4,Y+2]],1.3);for(const q of [-1,1]){f3dot(K.c2,X+q*2.2,Y-.6,1.6,0);f3dot(K.em,X+q*2.2,Y-.6,.75,0);}f3(K.c2,[[X-.7,Y+1.8],[X+.7,Y+1.8],[X,Y+.6]],0);for(const q of [-1,.2,1.4])f3l(K.c2,[[X+q-.2,Y+3],[X+q-.2,Y+4.4]],.7);}
       else{f3(K.bone,[[sx+o*3,sy-3],[sx+o*7.4,sy-5.4,sx+o*8.8,sy-11],[sx+o*12,sy-5,sx+o*8.4,sy-.6]],1.1);f3(K.bone,[[sx+o*7.6,sy-1],[sx+o*11.6,sy-1.6,sx+o*14.6,sy-5],[sx+o*14,sy+1.6,sx+o*7.6,sy+2.6]],1.1);f3(K.c,[[sx-o*4,sy+2],[sx-o*3,sy-4,sx+o*2.6,sy-4.4],[sx+o*8.4,sy-3.4,sx+o*8.8,sy+2.6],[sx+o*3,sy+1,sx-o*4,sy+2]],1.3);f3l(K.red,[[sx-o*3,sy+.9],[sx+o*3,sy,sx+o*7.8,sy+1.3]],1.1);}},
-    torso(v,K){const {x,by,f,bk}=v,s=v.sway*.2;for(const k of [-1,1]){f3tail(v,k,K.red2,0,{len:7.8,w:.8});f3(k===f?K.cs:K.c,[[x+k*1.6,by-1],[x+k*6.4,by-1.2],[x+k*9.6,by+2,x+k*11.4+s,by+6.2],[x+k*9+s,by+3.6],[x+k*8+s,by+6.6],[x+k*6.2+s,by+3.4],[x+k*4.8+s,by+5.6],[x+k*3.4,by+2.2]],1.2);}
+    torso(v,K){const {x,by,f,bk}=v,s=v.sway*.2;if(!F3CUT.tail)for(const k of [-1,1]){f3tail(v,k,K.red2,0,{len:7.8,w:.8});f3(k===f?K.cs:K.c,[[x+k*1.6,by-1],[x+k*6.4,by-1.2],[x+k*9.6,by+2,x+k*11.4+s,by+6.2],[x+k*9+s,by+3.6],[x+k*8+s,by+6.6],[x+k*6.2+s,by+3.4],[x+k*4.8+s,by+5.6],[x+k*3.4,by+2.2]],1.2);}
       f3coat(v,K,{c:K.c,cs:K.cs,in:K.c2,lap:K.c,edge:K.red});if(!bk)for(let i=0;i<3;i++)for(const k of [-1,1])f3l(K.bone,[[x+k*.7,by-3.4-i*2.5],[x+k*(2.6+i*.5),by-3.8-i*2.5,x+k*(3+i*.6),by-5.2-i*2.5]],1.2);
       f3(K.red,[[x-7.6,by-2.8],[x,by-1.6,x+7.6,by-2.8],[x+7.6,by],[x,by+1.2,x-7.6,by]],1.1);if(!bk){f3dot(K.bone,x,by-.8,2,.9);f3dot(K.em,x,by-.8,.9,0);}}},
   plaguelord:{
@@ -90,7 +90,7 @@ Object.assign(FIT3_DRAW,{
       // slime running down over it
       f3(K.em3,[[sx-o*4,sy+.4],[sx-o*3,sy-5,sx+o*2.6,sy-5.2],[sx+o*8.4,sy-4.6,sx+o*9.4,sy+.6],[sx+o*9.4,sy+4.4+q,sx+o*8,sy+4+q],[sx+o*6.8,sy+3,sx+o*6.4,sy+.8],[sx+o*5.6,sy+.4,sx+o*5,sy+2],[sx+o*4.6,sy+6.4-q,sx+o*3.2,sy+6-q],[sx+o*2,sy+5,sx+o*1.8,sy+1.4],[sx-o*0,sy+.2,sx-o*1,sy+2.4],[sx-o*3,sy+3.6,sx-o*4,sy+.4]],1.2);
       f3(K.em,[[sx-o*3,sy-.8],[sx-o*2,sy-4,sx+o*2.6,sy-4.2],[sx+o*7.4,sy-3.8,sx+o*8.2,sy-.4],[sx+o*5,sy-1.4,sx+o*3.4,sy+.6],[sx+o*1,sy-1,sx-o*3,sy-.8]],0);f3l(K.em2,[[sx-o*.4,sy-3],[sx+o*2.6,sy-3.4,sx+o*4.6,sy-2.8]],1.1);},
-    torso(v,K){const {x,by,f,bk}=v,s=v.sway*.2;for(const k of [-1,1]){const P=[[x+k*11.4+s,by+6.4],[x+k*9+s,by+3.8],[x+k*7.8+s,by+6.8],[x+k*6+s,by+3.4],[x+k*4.8+s,by+5.4]];f3(k===f?K.cs:K.c,[[x+k*1.6,by-1],[x+k*6.4,by-1.2],[x+k*9.6,by+2,P[0][0],P[0][1]],...P.slice(1),[x+k*3.4,by+2.2]],1.2);f3l(K.em,P.map(p=>[p[0]-k*.4,p[1]-1.3]),1.1);}
+    torso(v,K){const {x,by,f,bk}=v,s=v.sway*.2;if(!F3CUT.tail)for(const k of [-1,1]){const P=[[x+k*11.4+s,by+6.4],[x+k*9+s,by+3.8],[x+k*7.8+s,by+6.8],[x+k*6+s,by+3.4],[x+k*4.8+s,by+5.4]];f3(k===f?K.cs:K.c,[[x+k*1.6,by-1],[x+k*6.4,by-1.2],[x+k*9.6,by+2,P[0][0],P[0][1]],...P.slice(1),[x+k*3.4,by+2.2]],1.2);f3l(K.em,P.map(p=>[p[0]-k*.4,p[1]-1.3]),1.1);}
       f3coat(v,K,{c:K.c,cs:K.cs,in:K.c2,lap:K.c,edge:K.em});f3belt(v,K,0);if(bk)return;f3vial(x-4.6,by-.2,K.em,K.gold);f3vial(x+4.6,by-.2,K.vi,K.gold);const p=.6+.4*Math.sin(now*2.6);f3glow(K.em,x,by-1,4,p*.8);f3dot(K.gold,x,by-.6,2.6,1);f3dot(K.em,x,by-.6,1.5,0);
       f3l(K.em,[[x-1.6,by-9.4],[x+1.2,by-7.4],[x-1,by-5.4],[x+.8,by-3.6]],1.2);}}});
 }

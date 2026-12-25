@@ -27,11 +27,11 @@ const f3coat=(v,K,o)=>{const {x,by,f,bk}=v,w=7.7,q=5.9;
   f3(o.in,[[x-4.4,by-13],[x,by-12,x+4.4,by-13],[x+1.9,by-1],[x-1.9,by-1]],1);
   for(const k of [-1,1]){f3(o.lap,[[x+k*3,by-13.4],[x+k*6.6,by-13.2],[x+k*6,by-8.6],[x+k*1.9,by-1.2]],.9);if(o.edge)f3l(o.edge,[[x+k*3.4,by-12.4],[x+k*1.9,by-1.6]],.9);}};
 // one front tail of the coat, falling beside the leg and pointed outward; k -1 left, 1 right
-const f3tail=(v,k,c,edge,o={})=>{const {x,by}=v,s=v.sway*.2,L=o.len||6.4,w=o.w||0;f3(c,[[x+k*1.6,by-1],[x+k*6.4,by-1.2],[x+k*(9.6+w),by+2.4,x+k*(11.4+w)+s,by+L],[x+k*(7.6+w)+s,by+L-1.6],[x+k*5+s,by+L+.4],[x+k*3.4,by+2.6]],1.2);
+const f3tail=(v,k,c,edge,o={})=>{if(F3CUT.tail)return;const {x,by}=v,s=v.sway*.2,L=o.len||6.4,w=o.w||0;f3(c,[[x+k*1.6,by-1],[x+k*6.4,by-1.2],[x+k*(9.6+w),by+2.4,x+k*(11.4+w)+s,by+L],[x+k*(7.6+w)+s,by+L-1.6],[x+k*5+s,by+L+.4],[x+k*3.4,by+2.6]],1.2);
   if(edge)f3l(edge,[[x+k*(10.2+w)+s,by+L-1.3],[x+k*(7.6+w)+s,by+L-2.6],[x+k*5+s,by+L-.9],[x+k*3.7,by+2.4]],1.1);};
 const f3bell=(v,c,lin,edge,w=0)=>{const {sx,sy,hx,hy2}=v,a=Math.atan2(hy2-sy,hx-sx),L=Math.hypot(hx-sx,hy2-sy);ctx.save();ctx.translate(sx,sy);ctx.rotate(a);
   f3(lin,[[L*.66,-3.6],[L*.96,-4.9-w],[L*1.02,0],[L*.96,4.9+w],[L*.66,3.6]],1);f3(c,[[L*.1,-3.3],[L*.5,-3.4],[L*.86,-5-w],[L*.8,0],[L*.86,5+w],[L*.5,3.4],[L*.1,3.3]],1.1);if(edge)f3l(edge,[[L*.8,-4-w*.8],[L*.74,0],[L*.8,4+w*.8]],1.1);ctx.restore();};
-const f3collar=(v,c,edge,h=6,sp=4)=>{const {x,by}=v;for(const k of [-1,1]){f3(c,[[x+k*4,by-12],[x+k*10,by-13],[x+k*(10+sp),by-15-h],[x+k*8,by-15.4,x+k*4,by-13]],1.2);if(edge)f3l(edge,[[x+k*9.6,by-13.8],[x+k*(9.4+sp),by-13.8-h]],1);}};
+const f3collar=(v,c,edge,h=6,sp=4)=>{if(F3CUT.collar)return;const {x,by}=v;for(const k of [-1,1]){f3(c,[[x+k*4,by-12],[x+k*10,by-13],[x+k*(10+sp),by-15-h],[x+k*8,by-15.4,x+k*4,by-13]],1.2);if(edge)f3l(edge,[[x+k*9.6,by-13.8],[x+k*(9.4+sp),by-13.8-h]],1);}};
 const f3star=(c,x,y,r,lw=.8)=>f3(c,[[x,y-r],[x+r*.28,y-r*.28],[x+r,y],[x+r*.28,y+r*.28],[x,y+r],[x-r*.28,y+r*.28],[x-r,y],[x-r*.28,y-r*.28]],lw);
 const f3bolt=(c,x,y,s,k,lw=.8)=>f3(c,[[x+k*.8*s,y-3*s],[x-k*1.5*s,y+.5*s],[x-k*.1*s,y+.4*s],[x-k*.9*s,y+3*s],[x+k*1.7*s,y-.7*s],[x+k*.3*s,y-.6*s]],lw);
 // one long ribbon streaming behind from the shoulder, waving

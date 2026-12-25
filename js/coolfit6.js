@@ -19,10 +19,10 @@ Object.assign(FIT3,{
 if(typeof OUTFITS!=='undefined'){OUTFITS.forgehand=OUTFITS.forgehand||{};for(const j of ['forgehand','runesmith','coinbreaker','forgemaster','goldlord']){const K=FIT3[j];Object.defineProperty(K,'old',{value:OUTFITS.forgehand[j],enumerable:false});OUTFITS.forgehand[j]=K;}}
 }
 // a great hammer across the back, its head standing off beside the far shoulder; deco draws on the head (12 wide, 18 long, middle 0,0)
-const f3hammer=(v,c,c2,wood,band,deco,L=29)=>{const {x,by,f}=v;ctx.save();ctx.translate(x-f*14.4,by-18.6);ctx.scale(-f*.92,.92);ctx.rotate(.72);f3(wood,[[-1.6,4],[1.6,4],[1.6,L],[-1.6,L]],1.2);f3dot(band,0,L,2.2,1);
+const f3hammer=(v,c,c2,wood,band,deco,L=29)=>{if(F3CUT.hammer)return;const {x,by,f}=v;ctx.save();ctx.translate(x-f*14.4,by-18.6);ctx.scale(-f*.92,.92);ctx.rotate(.72);f3(wood,[[-1.6,4],[1.6,4],[1.6,L],[-1.6,L]],1.2);f3dot(band,0,L,2.2,1);
   f3(c,[[-9.4,-5],[-7.4,-6.8],[7.4,-6.8],[9.4,-5],[9.4,4.6],[7.4,6.4],[-7.4,6.4],[-9.4,4.6]],1.5);f3(c2,[[-8.6,1.4],[8.6,1.4],[8.6,4.4],[7,5.7],[-7,5.7],[-8.6,4.4]],0);f3(band,[[-2.4,-7.4],[2.4,-7.4],[2.4,7],[-2.4,7]],1);if(deco)deco();ctx.restore();};
 // a coin seen at an angle (w 1 = facing us), with the family's G when it is big enough
-const f3coin=(K,x,y,r,w=1,g=0)=>{ctx.save();ctx.translate(x,y);ctx.scale(Math.max(.18,Math.abs(w)),1);f3dot(K.gold,0,0,r,1);ctx.strokeStyle=K.gold2;ctx.lineWidth=.9;ctx.beginPath();ctx.arc(0,0,r*.72,0,7);ctx.stroke();if(g){ctx.lineWidth=r*.24;ctx.beginPath();ctx.arc(0,0,r*.4,-.75,-Math.PI*2+.1,true);ctx.lineTo(0,.2);ctx.stroke();}ctx.restore();};
+const f3coin=(K,x,y,r,w=1,g=0)=>{if(!(x===x))return;ctx.save();ctx.translate(x,y);ctx.scale(Math.max(.18,Math.abs(w)),1);f3dot(K.gold,0,0,r,1);ctx.strokeStyle=K.gold2;ctx.lineWidth=.9;ctx.beginPath();ctx.arc(0,0,r*.72,0,7);ctx.stroke();if(g){ctx.lineWidth=r*.24;ctx.beginPath();ctx.arc(0,0,r*.4,-.75,-Math.PI*2+.1,true);ctx.lineTo(0,.2);ctx.stroke();}ctx.restore();};
 const f3rune=(c,x,y,s,n,lw=1.2)=>f3l(c,[[[-.6,2],[-.6,-2],[.9,-.6],[-.6,.4]],[[-1.2,-2],[0,0],[1.2,-2]],[[0,2],[0,-2],[1.2,-.8]],[[-1.1,1.8],[0,-1.8],[1.1,1.8]]][n%4].map(p=>[x+p[0]*s,y+p[1]*s]),lw);
 if(typeof FIT3_DRAW!=='undefined'){
 Object.assign(FIT3_DRAW,{
@@ -51,7 +51,7 @@ Object.assign(FIT3_DRAW,{
         ctx.globalAlpha=p;f3glow(K.em,sx+o*4,sy-2.4,4.6,.5);f3rune(K.em,sx+o*1.6,sy-2,1.1,2,1.4);f3rune(K.em,sx+o*6.4,sy-2.4,1.1,1,1.4);ctx.globalAlpha=1;}
       else{f3(K.c,[[sx-o*3.4,sy+2.4],[sx-o*2.4,sy-3.6,sx+o*2.6,sy-3.8],[sx+o*7.4,sy-3,sx+o*8.6,sy+3.2],[sx+o*2,sy+1.4,sx-o*3.4,sy+2.4]],1.2);f3l(K.cop,[[sx-o*2.4,sy+1.1],[sx+o*2,sy+.2,sx+o*7.4,sy+1.8]],1.3);ctx.globalAlpha=p;f3rune(K.em,sx+o*3.4,sy-1.6,.75,3,1.2);ctx.globalAlpha=1;}},
     torso(v,K){const {x,by,f,bk}=v,p=.65+.35*Math.sin(now*2.2);for(const k of [-1,1])f3tail(v,k,k===f?K.cs:K.c,K.cop,{len:6.6});f3coat(v,K,{c:K.c,cs:K.cs,in:K.lea2,lap:K.c,edge:K.cop});
-      f3belt(v,K,0);if(bk)return;ctx.globalAlpha=p;for(const k of [-1,1])f3rune(K.em,x+k*7.4+v.sway*.15,by+2.4,.75,k+2,1.1);ctx.globalAlpha=1;
+      f3belt(v,K,0);if(bk)return;ctx.globalAlpha=p;if(!F3CUT.tail)for(const k of [-1,1])f3rune(K.em,x+k*7.4+v.sway*.15,by+2.4,.75,k+2,1.1);ctx.globalAlpha=1;
       f3(K.sto,[[x-3,by-9.4],[x+3,by-9.4],[x+3.2,by-4.4],[x,by-2],[x-3.2,by-4.4]],1.1);ctx.globalAlpha=p;f3rune(K.em,x,by-5.4,1,3,1.4);ctx.globalAlpha=1;f3dot(K.cop,x,by-.6,2,.9);f3dot(K.em,x,by-.6,.9,0);}},
   coinbreaker:{
     back(v,K){const {x,by,f}=v,H=[[1,1.6],[.6,2.6],[.2,-.4],[0,-5.6],[-.2,-.4],[-.6,2.6],[-1,1.6]];f3cape(v,K.c2,12.8,5.4,H,{sh:7});f3cape(v,K.c,11.6,4.4,H,{sh:7,lw:.8});const P=f3cape(v,'rgba(0,0,0,0)',10.8,3.2,H,{sh:7,lw:0});f3l(K.gold,P.slice(2,-1).map(q=>q.slice(-2)),1.2);f3collar(v,K.c,K.gold,6.6,3.8);
