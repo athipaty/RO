@@ -5,17 +5,28 @@
    pinned tracker in the status box. Pictures are drawn once and cached. */
 const QPIC={};
 function picCanvas(key,draw,w=44,h=44){if(QPIC[key])return QPIC[key];const c=document.createElement('canvas');c.width=w*2;c.height=h*2;const g=c.getContext('2d',{willReadFrequently:true});g.scale(2,2);
-  const main=ctx;ctx=g;try{draw(g);}catch(e){}finally{ctx=main;}return QPIC[key]=typeof blobURL==='function'?blobURL(c.toDataURL()):c.toDataURL();}
+  const main=ctx;let ok=true;ctx=g;try{ok=draw(g)!==false;}catch(e){}finally{ctx=main;}if(!ok){c.width=c.height=0;return '';}return QPIC[key]=typeof blobURL==='function'?blobURL(c.toDataURL()):c.toDataURL();}
 // v1.36.4: the monster is drawn big on a scratch canvas first, its real outline is measured, and the whole of it is then
 // fitted in the middle of the picture with a little room around it, so no monster is cut off at any side
+/* (v2.3.713, player picture: some quest cards had an empty picture) a phone short of picture memory hands back an empty drawing.
+   It was kept for good. Now an empty one is never kept: a paw print stands in, and the monster is tried again until it is there. */
+const MOBW={n:new Map(),art:"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 44'%3E%3Cg fill='%23c89a5a' fill-opacity='.7'%3E%3Cellipse cx='22' cy='28' rx='9' ry='7.5'/%3E%3Cellipse cx='10.5' cy='20' rx='3.6' ry='4.8'/%3E%3Cellipse cx='17.5' cy='13' rx='3.6' ry='5'/%3E%3Cellipse cx='26.5' cy='13' rx='3.6' ry='5'/%3E%3Cellipse cx='33.5' cy='20' rx='3.6' ry='4.8'/%3E%3C/g%3E%3C/svg%3E"};
+const mobWait=id=>MOBW.art+'#mobw:'+id;
+// one monster at a time, only while its card is on the page; slower after the first tries
+setInterval(()=>{if(document.hidden)return;const im=document.querySelector('img[src*="#mobw:"]');if(!im)return;
+  const seen=new Set();for(const e of document.querySelectorAll('img[src*="#mobw:"]')){const id=e.src.split('#mobw:')[1];if(seen.has(id))continue;seen.add(id);
+    const w=MOBW.n.get(id)||{n:0,at:0};MOBW.n.set(id,w);if(performance.now()<w.at)continue;w.n++;w.at=performance.now()+(w.n<8?500:5000);
+    const u=typeof mobStickerURL==='function'?mobStickerURL(id):mobPicURL(id);if(!u||u.includes('#'))return;
+    MOBW.n.delete(id);for(const x of document.querySelectorAll('img[src*="#mobw:"]'))if(x.src.endsWith('#mobw:'+id))x.src=u;return;}},350);
 function mobPicURL(id){const d=MOBS[id];if(!d)return '';
   return picCanvas('m:'+id,g=>{const S=520,sc=document.createElement('canvas');sc.width=sc.height=S;const s2=sc.getContext('2d',{willReadFrequently:true});
     s2.translate(S/2,S*.68);s2.scale(2,2);const prev=ctx;ctx=s2;
     try{drawMob({d,x:0,y:0,face:1,ph:0,hp:d.hp,dead:false,hitF:-9,lunge:0,kbT:0,state:'idle',moving:false,slowUntil:0});}finally{ctx=prev;}
     const px=s2.getImageData(0,0,S,S).data;let x0=S,y0=S,x1=-1,y1=-1;
     for(let y=0;y<S;y++)for(let x=0;x<S;x++)if(px[(y*S+x)*4+3]>10){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;}
-    if(x1<0)return;const bw=x1-x0+1,bh=y1-y0+1,out=g.canvas.width,pad=out*.07,k=Math.min((out-pad*2)/bw,(out-pad*2)/bh,1.6);
-    g.setTransform(1,0,0,1,0,0);g.imageSmoothingQuality='high';g.drawImage(sc,x0,y0,bw,bh,(out-bw*k)/2,(out-bh*k)/2,bw*k,bh*k);});}
+    if(x1<0){sc.width=sc.height=0;return false;}const bw=x1-x0+1,bh=y1-y0+1,out=g.canvas.width,pad=out*.07,k=Math.min((out-pad*2)/bw,(out-pad*2)/bh,1.6);
+    g.setTransform(1,0,0,1,0,0);g.imageSmoothingQuality='high';g.drawImage(sc,x0,y0,bw,bh,(out-bw*k)/2,(out-bh*k)/2,bw*k,bh*k);sc.width=sc.height=0;
+    const z=g.getImageData(0,0,out,out).data;for(let i=3;i<z.length;i+=16)if(z[i]>10)return;return false;})||mobWait(id);}
 function npcPicURL(key){
   let n=QNPC[key]?{name:QNPC[key].name,col:QNPC[key].col,hair:QNPC[key].hair}:null;
   if(!n)for(const z of ['town','capital']){const Zc=typeof getZone==='function'?getZone(z):null;const f=Zc&&Zc.npcs.find(x=>NPC_KEY[x.name]===key);if(f){n=f;break;}}

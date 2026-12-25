@@ -20,14 +20,14 @@ function sigilMobCanvas(mid){if(SIGMOB[mid])return SIGMOB[mid];const d=MOBS[mid]
     const px=new Uint32Array(s2.getImageData(0,0,S,S).data.buffer);let x0=S,y0=-1,x1=-1,y1=-1;
     for(let y=0;y<S;y++){const r=y*S;let any=false;for(let x=0;x<S;x++)if((px[r+x]>>>24)>=125){any=true;if(x<x0)x0=x;break;} // faint glows and shadows do not count
       if(any){if(y0<0)y0=y;y1=y;for(let x=S-1;x>x1;x--)if((px[r+x]>>>24)>=125){x1=x;break;}}}
-    if(y0<0||x1<0)return null; // nothing drawn (the game still starting): try again later, never keep a blank picture
+    if(y0<0||x1<0){sc.width=sc.height=0;return null;} // nothing drawn (the game still starting): try again later, never keep a blank picture
     const M=8,bw=x1-x0+1,bh=y1-y0+1,k=Math.min((N-M*2)/bw,(N-M*2)/bh,6),pic=document.createElement('canvas');pic.width=pic.height=N;
     sigilMobRaw(d,pic.getContext('2d',{willReadFrequently:true}),k,N/2-((x0+x1+1)/2-S/2)*k,N/2-((y0+y1+1)/2-S*.68)*k);
     // faint things (shadows on the ground, glows, puffs of smoke) are cleaned away, or the pale edge would turn them into a grey plate
     {const h=pic.getContext('2d'),im=h.getImageData(0,0,N,N),q=im.data;for(let i=3;i<q.length;i+=4){const a=q[i];if(a<150)q[i]=a<=105?0:(a-105)*150/45;}h.putImageData(im,0,0);}
     const edge=(col,r)=>{const e=document.createElement('canvas');e.width=e.height=N;const g=e.getContext('2d');for(let i=0;i<16;i++)g.drawImage(pic,Math.cos(i*Math.PI/8)*r,Math.sin(i*Math.PI/8)*r);
       g.globalCompositeOperation='source-in';g.fillStyle=col;g.fillRect(0,0,N,N);return e;};
-    const g=out.getContext('2d');g.drawImage(edge('#4a2c12',6),0,0);g.drawImage(edge('#fffaf0',4),0,0);g.drawImage(pic,0,0);
+    const g=out.getContext('2d');for(const [col,r] of [['#4a2c12',6],['#fffaf0',4]]){const e=edge(col,r);g.drawImage(e,0,0);e.width=e.height=0;}g.drawImage(pic,0,0); // (v2.3.713) freed at once: each picture left two behind
     // (v2.3.690, player picture) a phone short of picture memory can hand back an empty drawing: never keep it, try again next time
     const z=new Uint32Array(g.getImageData(0,0,N,N).data.buffer);let full=false;for(let i=0;i<z.length;i+=3)if(z[i]>>>24){full=true;break;}
     sc.width=sc.height=pic.width=pic.height=0;if(!full)return null;}catch(e){return null;}
