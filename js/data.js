@@ -1,9 +1,10 @@
 "use strict";
 /* ================= constants & data ================= */
-const VERSION='2.3.709';
+const VERSION='2.3.710';
 // what players read on the update button and in the chat after updating (js/update.js). Newest first, 1-3 short lines a
 // version, strict JSON: [version, [Thai lines], [English lines]]. Players who skipped versions see the newest lines of those too.
 const WHATSNEW=[
+["2.3.710",["จัดหน้าต่างใหม่ให้พอดีทุกจอ: มือถือ แนวนอน และคอม ปุ่มใหญ่ขึ้น กดง่ายขึ้น","ปุ่มปิดและแถบหมวดของอยู่กับที่เวลาเลื่อน","ป้ายถามเต็มจอไม่บังตอนสู้ และมือชี้ไม่ค้างบนจอแล้ว"],["Windows fit every screen: phone, sideways and computer, with bigger buttons","The close button and item kinds stay in place while you scroll","The full screen question no longer covers a fight; the pointing hand no longer sticks"]],
 ["2.3.709",["วิธีเล่น อารีน่า และ Emberkeep: อ่านสั้นลง มีรูป แตะเพื่อเปิดดูทีละหัวข้อ","หน้าสกิลและคู่มือสายอาชีพ: อ่านง่ายขึ้นและเป็นภาษาไทย","แก้สัญญาล่าที่โผล่ในทุกแท็บของหอกิลด์"],["How to play, Arena and Emberkeep: shorter, with pictures, tap a subject to open it","Skills and Build guide are easier to read","Fixed hunting contracts showing under every tab of the Guild Hall"]],
 ["2.3.708",["หน้าวันนี้ หอกิลด์ พระราชวัง และความสำเร็จ: เห็นรูป เป้าหมาย และรางวัลทันที","อุปกรณ์ สัตว์เลี้ยง สมุดซิกิล และรายชื่อแผนที่ มีรูปแทนจุดและเครื่องหมาย ?","แปลคำอังกฤษที่ยังหลงเหลือในหลายหน้าเป็นไทย"],["Today, Guild Hall, Palace, Achievements: picture, goal and rewards at a glance","Equipment, pets, sigil album and map list show pictures, not dots and ?","Leftover English in many windows is now in Thai"]],
 ["2.3.707",["เควสรายวันแบบการ์ด: เห็นรูป เป้าหมาย สถานที่ และรางวัลทันที กดรับได้เลย","ปุ่มรับทั้งหมด และปุ่มนำทางไปหาเป้าหมาย"],["Daily quests as cards: picture, goal, place and rewards at a glance","Accept all at once, and Show the way to each goal"]],

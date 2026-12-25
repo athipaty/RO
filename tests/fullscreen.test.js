@@ -16,7 +16,10 @@ module.exports = async t => {
     // (v2.3.307) not during a new player's first steps: it waits until they are done
     await wait(3000); const early = await ev(() => document.getElementById('fullAsk') && document.getElementById('fullAsk').classList.contains('show'));
     t.ok(!early, 'it is not offered during the first steps');
+    // (v2.3.710) and only in a town with nobody targeted, never over a hunt
     await ev(() => { P.tut = 'done'; }); await wait(7000);
+    const hunt = await ev(() => { const c = document.getElementById('fullAsk'); return !ZONES[zoneId].safe && !!c && c.classList.contains('show'); }); t.ok(!hunt, 'it does not cover the hunting ground');
+    await ev(() => { enterZone('town'); P.target = null; }); await wait(3500);
     const card = await ev(() => { const c = document.getElementById('fullAsk'), b = c && c.querySelector('[data-fa="go"]'); if (!b || !c.classList.contains('show')) return null; const r = b.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; });
     const inMenu = await ev(() => { document.getElementById('menuBtn').click(); const b = document.getElementById('mFull'); const v = !!(b && b.getClientRects().length); document.getElementById('menuBtn').click(); return v; });
     t.ok(card && !inMenu, 'joining offers full screen on a small card, and the menu has no Full screen button');

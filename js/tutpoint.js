@@ -54,7 +54,7 @@ function tpEls(){if(TP.ring)return;
   TP.ring=document.createElement('div');TP.ring.id='tpRing';TP.ring.hidden=true;
   TP.hand=document.createElement('div');TP.hand.id='tpHand';TP.hand.hidden=true;TP.hand.innerHTML='<span>👆</span>';
   document.body.append(TP.ring,TP.hand);}
-function tpHide(){if(TP.ring&&!TP.ring.hidden){TP.ring.hidden=true;TP.hand.hidden=true;}TP.k='';}
+function tpHide(){if(TP.ring&&!(TP.ring.hidden&&TP.hand.hidden)){TP.ring.hidden=true;TP.hand.hidden=true;}TP.k='';}
 // place the circle (radius r, or none) on (x,y) and the hand next to it, its finger toward the point
 function tpPlace(x,y,r,off,drag,bw,bh){tpEls();const W=innerWidth,H=innerHeight,m=34;let cx=x,cy=y,dx,dy;
   if(off){cx=Math.max(m,Math.min(W-m,x));cy=Math.max(m+40,Math.min(H-m-40,y));dx=W/2-cx;dy=H/2-cy;}
