@@ -29,7 +29,7 @@ bRow=function(x,i){const r=bReward(x),done=bDone(x),z=x.mob?bMobZone(x.mob):null
 function pglContracts(){const H=panel.querySelector('[data-act="qtake"],[data-act="qdrop"]');if(!H)return;
   for(const b of panel.querySelectorAll('[data-act="qtake"],[data-act="qdrop"]')){const row=b.closest('.row'),drop=b.dataset.act==='qdrop',o=drop?P.quest:contractOffers().find(o=>o.mob===b.dataset.arg);if(!row||!o||!MOBS[o.mob])continue;
     const z=bMobZone(o.mob),d=document.createElement('div');d.innerHTML=pglCard(pglPic(qcMob(o.mob)),pglGoal({k:'kill',mob:o.mob,n:o.need}),`${pglAt(z)} · Lv ${MOBS[o.mob].lv}`,drop?pglBar(o.have,o.need):'',pglRew(o),
-      drop?`<button class="btn small" data-act="qdrop">${qcT('Abandon','ยกเลิก')}</button>`:`<button class="btn small qcgo" data-act="qtake" data-arg="${o.mob}">${qcT('Accept','รับงาน')}</button>`,'row');row.replaceWith(d.firstChild);}}
+      drop?`<button class="btn small" data-act="qdrop">${qcT('Abandon','ยกเลิก')}</button>`:`<button class="btn small qcgo" data-act="qtake" data-arg="${o.mob}">${qcT('Accept','รับงาน')}</button>`,'row'+(row.classList.contains('ptoff')?' ptoff':''));row.replaceWith(d.firstChild);}}
 
 /* ---- the palace: decrees ---- */
 {const _pp=PANELS.palace;PANELS.palace=function(){let h=_pp.apply(this,arguments);try{if(PAL.tab!=='decree')return h;const s=palState();let i=0;
