@@ -36,14 +36,14 @@ function pl2Skills(){for(const box of panel.querySelectorAll('.bgcard .bgskills'
   const kids=[...box.children];kids.forEach((e,i)=>{if(!e.classList.contains('bgtier'))return;let any=false;for(let j=i+1;j<kids.length&&!kids[j].classList.contains('bgtier');j++)if(!kids[j].hidden)any=true;e.hidden=!any;});
   let last='';for(const e of kids)if(e.classList.contains('bgtier')&&!e.hidden){if(e.textContent===last)e.hidden=true;last=e.textContent;}}}
 
-/* ---- how to play: a subject a line, tap to open ---- */
+/* ---- how to play: everything open, as before; tap a subject to fold it (v2.3.712: no tap needed to read) ---- */
 const PL2_HELP={'Moving and fighting':'⚔️','Keyboard':'⌨️','Auto-hunt':'🔄','Healing':'❤️','Levels, stats and skills':'📈','Quests':'❗','The world':'🌍','Travel':'🧭','Dungeons and the island':'🕳️','Gear, forging and refining':'🔨','Map Sets':'🥾','Sigils':'✨','Party and voice':'🎙️','Duels, arena and guilds':'🏆','World bosses':'🐉','The screen':'📱','Saving':'💾'};
-const PL2={help:'0'};
+const PL2={shut:new Set()};
 function pl2Help(){const es=helpEntries(),l=[...panel.querySelectorAll('.helpph .hph')];
   l.forEach((e,i)=>{e.dataset.ic=PL2_HELP[es[i]&&es[i][0]]||'•';e.dataset.pl2=''+i;});
   let n=0;for(const h of panel.querySelectorAll('h3')){const s=h.nextElementSibling;if(!s||!s.classList.contains('sub'))continue;h.dataset.pl2='s'+n++;h.classList.add('pl2h');}
-  for(const e of panel.querySelectorAll('[data-pl2]')){const on=PL2.help===e.dataset.pl2;e.classList.toggle('open',on);const hd=e.classList.contains('pl2h')?e:e.querySelector('b');hd.setAttribute('role','button');hd.tabIndex=0;hd.setAttribute('aria-expanded',on);if(e.classList.contains('pl2h'))e.nextElementSibling.hidden=!on;}}
-const pl2Tap=ev=>{if(panelKind!=='help'||ev.type==='keydown'&&ev.key!=='Enter'&&ev.key!==' ')return;const hd=ev.target.closest('.hph>b,.pl2h');if(!hd)return;const e=hd.closest('[data-pl2]');if(!e)return;ev.preventDefault();sfx('click');PL2.help=PL2.help===e.dataset.pl2?null:e.dataset.pl2;pl2Help();};
+  for(const e of panel.querySelectorAll('[data-pl2]')){const on=!PL2.shut.has(e.dataset.pl2);e.classList.toggle('open',on);const hd=e.classList.contains('pl2h')?e:e.querySelector('b');hd.setAttribute('role','button');hd.tabIndex=0;hd.setAttribute('aria-expanded',on);if(e.classList.contains('pl2h'))e.nextElementSibling.hidden=!on;}}
+const pl2Tap=ev=>{if(panelKind!=='help'||ev.type==='keydown'&&ev.key!=='Enter'&&ev.key!==' ')return;const hd=ev.target.closest('.hph>b,.pl2h');if(!hd)return;const e=hd.closest('[data-pl2]');if(!e)return;ev.preventDefault();sfx('click');const k=e.dataset.pl2;if(!PL2.shut.delete(k))PL2.shut.add(k);pl2Help();};
 panel.addEventListener('click',pl2Tap);panel.addEventListener('keydown',pl2Tap);
 
 /* ---- windows with nothing in them yet ---- */

@@ -1,9 +1,10 @@
 "use strict";
 /* ================= constants & data ================= */
-const VERSION='2.3.711';
+const VERSION='2.3.712';
 // what players read on the update button and in the chat after updating (js/update.js). Newest first, 1-3 short lines a
 // version, strict JSON: [version, [Thai lines], [English lines]]. Players who skipped versions see the newest lines of those too.
 const WHATSNEW=[
+["2.3.712",["กดน้อยลง: วิธีเล่นเปิดอ่านได้ทันที ฉายาที่มีเลือกได้จากด้านบน","รางวัลค่าหัวที่รับได้แล้วขึ้นมาอยู่บนสุด"],["Fewer presses: Help opens fully, titles you own can be worn from the top","Bounty rewards you can collect now come first"]],
 ["2.3.711",["โบสถ์: แตะซิสเตอร์แล้วฟื้น HP และ SP ทันที ไม่มีบทพูด"],["Chapel: tap the Sister to be healed at once, no talking"]],
 ["2.3.710",["จัดหน้าต่างใหม่ให้พอดีทุกจอ: มือถือ แนวนอน และคอม ปุ่มใหญ่ขึ้น กดง่ายขึ้น","ปุ่มปิดและแถบหมวดของอยู่กับที่เวลาเลื่อน","ป้ายถามเต็มจอไม่บังตอนสู้ และมือชี้ไม่ค้างบนจอแล้ว"],["Windows fit every screen: phone, sideways and computer, with bigger buttons","The close button and item kinds stay in place while you scroll","The full screen question no longer covers a fight; the pointing hand no longer sticks"]],
 ["2.3.709",["วิธีเล่น อารีน่า และ Emberkeep: อ่านสั้นลง มีรูป แตะเพื่อเปิดดูทีละหัวข้อ","หน้าสกิลและคู่มือสายอาชีพ: อ่านง่ายขึ้นและเป็นภาษาไทย","แก้สัญญาล่าที่โผล่ในทุกแท็บของหอกิลด์"],["How to play, Arena and Emberkeep: shorter, with pictures, tap a subject to open it","Skills and Build guide are easier to read","Fixed hunting contracts showing under every tab of the Guild Hall"]],

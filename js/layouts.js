@@ -15,7 +15,10 @@ const lyTh=()=>typeof LANG!=='undefined'&&LANG==='th';
 function lyX(){const x=panel.querySelector(':scope>.x');if(!x)return;const t=panel.scrollTop,want=t>0&&getComputedStyle(x).position==='absolute'?`0 ${t}px`:'';if((x._ly||'')!==want){x._ly=want;x.style.translate=want;}x.classList.toggle('lyfloat',!!want);}
 panel.addEventListener('scroll',lyX,{passive:true});
 
-function lyAfter(){if(!panel||panel.hidden)return;lyX();
+// bounties: what can be collected now comes first, then the rest (v2.3.712)
+function lyBounty(){const f=panel.querySelector('.bty');if(!f)return;const top=[panel.querySelector('.bgift'),...panel.querySelectorAll('.bty.ready'),panel.querySelector('.bpts')].filter(e=>e&&e.parentNode===f.parentNode);
+  const at=document.createComment('');f.before(at);at.after(...top);at.remove();}
+function lyAfter(){if(!panel||panel.hidden)return;lyX();if(panelKind==='job')lyBounty();
   // on phones there is no Alt+C
   if(panelKind==='chatroom'&&document.body.classList.contains('touchui'))for(const p of panel.querySelectorAll('p.muted'))p.innerHTML=p.innerHTML.replace(/,? or press Alt\+C to open your own/,', or use Menu → Room to open your own').replace(/หรือกด Alt\+C เพื่อเปิดห้องของคุณเอง/,'หรือเปิดห้องของคุณเองจากเมนู');}
 {const _rp=refreshPanel;refreshPanel=function(){const r=_rp.apply(this,arguments);try{lyAfter();}catch(e){}return r;};}
@@ -43,6 +46,8 @@ ${T}[data-kind="stylist"] button:not(.btn):not(:has(*)):empty{width:28px;height:
 #panel .rbdv{grid-template-columns:minmax(0,1fr)!important;gap:4px}#panel .rbdv>div{gap:14px}#panel .rbdv>div>span:first-child{flex:none}#panel .rbdv>div>span:last-child{text-align:right}
 html ${T}[data-kind="job"]:not(#x) .row:has(.trease) .ds{display:block!important;-webkit-line-clamp:none!important;overflow:visible!important;max-height:none!important;font-size:12px;line-height:1.4}
 #panel .qcard.lucky:has(.qclucky){margin-top:14px}#panel .qclucky{top:-14px!important}
+#panel .pltit{display:flex;gap:6px;overflow-x:auto;padding:2px 0 8px;margin-bottom:4px}body:not(.touchui) #panel .pltit{flex-wrap:wrap}#panel .pltit>.cxchip{flex:none;white-space:nowrap}
+${T}[data-kind="stylist"] .tbtns{position:sticky;bottom:-12px;z-index:3;margin:6px 0 0;padding:10px 0 12px;background:linear-gradient(180deg,rgba(40,23,13,0),#28170d 12px);display:flex;flex-flow:row nowrap;gap:8px}${T}[data-kind="stylist"] .tbtns .btn{flex:1 1 0;width:auto;min-width:0;margin:0;padding:6px;font-size:13px;line-height:1.3}
 #panel .stile .tn{text-overflow:ellipsis;max-width:100%}
 #panel #eqCv{background:radial-gradient(circle at 50% 60%,rgba(255,205,120,.2),rgba(24,14,8,.7) 72%)!important;border-color:rgba(222,180,100,.45)!important}
 #zoneCard b{font-size:11px!important}#zoneCard .zck{font-size:11px!important}

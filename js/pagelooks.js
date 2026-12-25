@@ -66,6 +66,8 @@ PANELS.ach=function(){const a=achData(),th=qcTh(),L=ACH.map(x=>{let v=0;try{v=x[
       (x.got?(a.title===x.id?`<span class="pldone">${qcT('Wearing','ใช้อยู่')}</span>`:`<button class="btn small" data-act="achwear" data-arg="${x.id}">${qcT('Wear','ใช้ฉายา')}</button>`):'')+`</div>`;};
   return `<h2>${qcT('Achievements','ความสำเร็จ')}</h2><div class="sub">${qcT(`${got.length} of ${L.length} done. Each one unlocks a title to wear under your name.`,`สำเร็จแล้ว ${got.length} จาก ${L.length} แต่ละข้อให้ฉายาไว้โชว์ใต้ชื่อ`)}</div>`+
     `<div class="plwear"><span>${qcT('Wearing','ฉายาตอนนี้')}: <b class="gold" translate="no">${a.title?esc(achTitle(a.title)):qcT('no title','ยังไม่ใช้')}</b></span>${a.title?`<button class="btn small" data-act="achwear" data-arg="">${qcT('Take it off','ถอด')}</button>`:''}</div>`+
+    // titles you own, one tap to wear, without scrolling down to them (v2.3.712)
+    (got.some(x=>x.id!==a.title)?`<div class="pltit" role="group" aria-label="${qcT('Titles you own','ฉายาที่มี')}">${got.filter(x=>x.id!==a.title).map(x=>`<button class="cxchip" translate="no" data-act="achwear" data-arg="${x.id}">${esc(x.title)}</button>`).join('')}</div>`:'')+
     (todo.length?`<h3>${qcT('Next up','ใกล้สำเร็จ')}</h3><div class="achlist qclist">${todo.map(card).join('')}</div>`:'')+(got.length?`<h3>${qcT('Done','สำเร็จแล้ว')}</h3><div class="achlist qclist">${got.map(card).join('')}</div>`:'');};
 
 /* ---- pet guide, sigil album, equipment, world map list ---- */
