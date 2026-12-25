@@ -1,9 +1,10 @@
 "use strict";
 /* ================= constants & data ================= */
-const VERSION='2.3.706';
+const VERSION='2.3.707';
 // what players read on the update button and in the chat after updating (js/update.js). Newest first, 1-3 short lines a
 // version, strict JSON: [version, [Thai lines], [English lines]]. Players who skipped versions see the newest lines of those too.
 const WHATSNEW=[
+["2.3.707",["เควสรายวันแบบการ์ด: เห็นรูป เป้าหมาย สถานที่ และรางวัลทันที กดรับได้เลย","ปุ่มรับทั้งหมด และปุ่มนำทางไปหาเป้าหมาย"],["Daily quests as cards: picture, goal, place and rewards at a glance","Accept all at once, and Show the way to each goal"]],
 ["2.3.706",["ชั้นใต้ดินในแผนที่วาดใหม่: เห็นดันเจี้ยนไล่ลงไปทีละชั้นใต้แผนที่จริง"],["The floors below are drawn anew: each dungeon hangs floor by floor under its region"]],
 ["2.3.705",["แผนที่โลกใหม่: แต่ละที่มีจุดเด่นของตัวเอง พร้อมชื่อและเลเวล","ถนนต่อกันตรงตามประตูจริง เส้นทองพาไปที่ที่เลือก","ที่ที่ยังไม่เคยไปมีเมฆบังอยู่"],["A new world map: every place shows its own landmark, name and level","Roads join at the real gates; a gold line leads to the place you pick","Clouds hide the places you have not walked to"]],
 ["2.3.704",["แก้: จุดเด่นของแผนที่ เช่น ต้นไม้ยักษ์ ไม่หายไปแล้วเวลากลับเข้าแผนที่เดิม"],["Fixed: a region's landmark no longer vanishes when you come back to it"]],
