@@ -22,7 +22,7 @@ module.exports = async t => {
       const ws = [...panel.querySelector('.eqslot[data-slot="weapon"]').querySelectorAll('.sigslot')].map(e => e.getBoundingClientRect()), wr = panel.querySelector('.eqslot[data-slot="weapon"]').getBoundingClientRect();
       o.sigs = ws.length === 4 && ws.every(r => Math.abs(r.top - ws[0].top) < 2) && ws[3].right <= wr.right; delete P.eq.weapon;
       P.cls = 'warden'; P.lv = Math.max(P.lv, 12); S = computeStats(); /* (v2.3.374) novices get no daily quests since v2.3.317: show a hero with a job */ openPanel('quests'); await sleep(250); const qL = panel.querySelector('.pfl'), qR = panel.querySelector('.pfr');
-      o.quests = !!qL && !!qR && qR.getBoundingClientRect().left < qL.getBoundingClientRect().left && qR.offsetWidth < qL.offsetWidth && /Today|daily/i.test(qR.textContent) && /Quest log/.test(qL.textContent);
+      o.quests = !!qL && !!qR && qR.getBoundingClientRect().left < qL.getBoundingClientRect().left && qR.offsetWidth > qL.offsetWidth && /Today|daily/i.test(qR.textContent) && /Quest log/.test(qL.textContent);
       openPanel('settings'); await sleep(200); o.settings = !panel.classList.contains('pftwo');
       openPanel('ach'); await sleep(200); o.ach = getComputedStyle(panel.querySelector('.achlist')).gridTemplateColumns.split(' ').length === 2;
       openPanel('album'); await sleep(200); o.album = !!panel.querySelector('.pfgrid2') && getComputedStyle(panel.querySelector('.pfgrid2')).gridTemplateColumns.split(' ').length === 2;
@@ -31,7 +31,7 @@ module.exports = async t => {
     t.ok(r.status, 'sideways Stats: the stat list is one full-width column on the left');
     t.ok(r.equip, 'sideways Equipment: the hero in the middle, 4 slots two by two on each side, picture in the top-left corner');
     t.ok(r.sigs, 'sideways Equipment: the sigils in a piece of gear sit on one line, all 4 visible');
-    t.ok(r.quests, 'sideways Quests: the daily quests on the smaller left side, the quest log and story on the right');
+    t.ok(r.quests, 'sideways Quests: the daily quests on the wider left side (v2.3.708), the quest log and story on the right');
     t.ok(r.settings, 'sideways Settings: one column');
     t.ok(r.ach && r.album, 'sideways Achievements and Sigil album: two by two');
     t.ok(r.bag, 'bag pictures are about 42px (tiles: 46px)');
