@@ -23,7 +23,7 @@ const elName=el=>typeof LANG!=='undefined'&&LANG==='th'?(EL_TH[el]||el):(typeof 
 function wsmCentre(){const sc=panel&&panel.querySelector('.wsmscroll.big');if(!sc)return;const t=sc.querySelector('.wsmt.sel')||sc.querySelector('.wsmt.here');if(!t)return;
   const key=(t.dataset.arg||'')+'|'+panelKind+'|'+sc.clientWidth+'x'+sc.clientHeight;const keep=WSZ.centred===key&&WSZ.pos;if(keep){sc.scrollLeft=WSZ.pos[0];sc.scrollTop=WSZ.pos[1];return;}
   // (v2.3.705) you and the place you picked both in view when they fit; else the place you picked
-  if(sc.classList.contains('waf')){sc.scrollLeft=parseFloat(t.style.left)-sc.clientWidth/2;sc.scrollTop=parseFloat(t.style.top)-sc.clientHeight/2-12;WSZ.centred=key;WSZ.pos=[sc.scrollLeft,sc.scrollTop];return;}
+  if(sc.classList.contains('waf')){const fz=typeof mzFz==='function'?mzFz(sc):1;sc.scrollLeft=parseFloat(t.style.left)*fz-sc.clientWidth/2;sc.scrollTop=parseFloat(t.style.top)*fz-sc.clientHeight/2-12;WSZ.centred=key;WSZ.pos=[sc.scrollLeft,sc.scrollTop];return;}
   const mz=typeof mzZ==='function'?mzZ():1,[x,y]=waPos(t.dataset.arg).map(v=>v*mz);let cx=x,cy=y-12;if(WORLD_GRID[zoneId]){const [hx,hy]=waPos(zoneId).map(v=>v*mz);if(Math.abs(hx-x)<sc.clientWidth-110&&Math.abs(hy-y)<sc.clientHeight-125){cx=(x+hx)/2;cy=(y+hy)/2-12;}}
   sc.scrollLeft=cx-sc.clientWidth/2;sc.scrollTop=cy-sc.clientHeight/2;
   WSZ.centred=key;WSZ.pos=[sc.scrollLeft,sc.scrollTop];}
@@ -125,7 +125,7 @@ function wsfGroups(){const g=[],used=new Set(),B=typeof WORLD_BRANCH!=='undefine
 /* (v2.3.706, user request) The floors drawn like the world map: a cut through the ground. The regions with stairs stand on top,
    their floors hang below one under another, joined by the stairs from the real way down to the real way in; the Keep
    stands above ground. Same tiles, landmarks, names and level colours. A tap on a region on top goes to it on the world map. */
-const WAF={DX:108,DY:122,X:64,Y:96};
+const WAF={DX:108,DY:122,X:64,Y:140}; // Y: room in the sky for the buttons over the map
 function wafCols(noOther){const by=wsfGroups().filter(([t])=>!noOther||t!=='Other places').map(([t,ids])=>ids),out=[],B=typeof WORLD_BRANCH!=='undefined'?WORLD_BRANCH:{};
   for(const ids of by){const par=Object.keys(B).find(k=>B[k].includes(ids[0]));
     if(par&&WORLD_GRID[par]){out.push([par,...ids]);continue;}if(ids[0]==='isles'){out.push(ids);continue;}
@@ -178,7 +178,7 @@ if(typeof TH!=='undefined')Object.assign(TH,{'🗺 World map':'🗺 แผนท
 #panel .wsftabs.over{position:relative;height:0;margin:0;z-index:7}#panel .wsftabs.over .wsftog{position:absolute;left:8px;top:14px;margin:0;min-height:34px;padding:3px 12px 3px 5px;font-size:13px;background:rgba(16,26,38,.86);border:1px solid rgba(232,194,90,.6);color:#ffe9a8;box-shadow:none}
 #panel .wsftog{display:inline-flex;align-items:center;gap:8px;padding:6px 14px 6px 8px;min-height:38px;border-radius:20px;font-weight:800}
 #panel .wsftog .wsfarr{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;background:rgba(232,194,90,.22);color:#ffd77a;font-size:15px}
-#panel .wsmscroll.waf{background:linear-gradient(#4a86a4,#7fb0c0 118px,#5f8a48 118px,#4c7238 127px,#3a2a1c 127px,#6a5442 131px,#54463c 300px,#3d3634 520px) local #3d3634}
+#panel .wsmscroll.waf{background:linear-gradient(#4a86a4,#7fb0c0 calc(162px*var(--waz,1)),#5f8a48 calc(162px*var(--waz,1)),#4c7238 calc(171px*var(--waz,1)),#3a2a1c calc(171px*var(--waz,1)),#6a5442 calc(175px*var(--waz,1)),#54463c calc(344px*var(--waz,1)),#3d3634 calc(564px*var(--waz,1))) local #3d3634}
 #panel .wafm{position:relative;margin:0 auto;overflow:hidden}
 #panel .wsmscroll.waf{overflow:auto}
 #panel .wsmr .wst0{stroke:#1c120a;stroke-width:9px;stroke-linecap:butt}#panel .wsmr .wst1{stroke:#c9a878;stroke-width:6px;stroke-linecap:butt;stroke-dasharray:3 2}

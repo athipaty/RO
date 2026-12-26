@@ -30,6 +30,15 @@ module.exports = async t => {
       if (mobile) await p.page.touchscreen.tap(q.x, q.y); else await p.page.mouse.click(q.x, q.y);
       await new Promise(r => setTimeout(r, 900)); const e = await st();
       t.ok(e.sel === q.id && Math.abs(e.z - q.z) < .01, `${name}: a tap picks that place and keeps the zoom (${e.sel})`);
+      // Floors below (v2.3.724): opens with the floors in view, its own zoom, the world map's zoom untouched
+      const f = await p.ev(async () => { const w = ms => new Promise(r => setTimeout(r, ms)); P.visited.push('deep1', 'deep2', 'deep3', 'molten1', 'isles'); localStorage.removeItem(MZ.fkey); MZ.fz = 0; WSF.tview = 'floors'; closePanel(); openPanel('warp'); await w(500);
+        const s = mzBox(), z0 = mzOf(s), world = mzZ(), r = s.getBoundingClientRect(), all = s.scrollHeight <= s.clientHeight + 2 && s.scrollWidth <= s.clientWidth + 2, h = s.clientHeight, btn = d => panel.querySelector('[data-mz="' + d + '"]');
+        btn(1).click(); await w(400); const z1 = mzOf(mzBox()), saved = +localStorage.getItem(MZ.fkey), h1 = mzBox().clientHeight; for (let i = 0; i < 9 && !btn(-1).disabled; i++) btn(-1).click(); await w(200);
+        const e = panel.querySelector('.wft[data-arg="deep2"]'); e.scrollIntoView({ block: 'nearest' }); const q = e.getBoundingClientRect();
+        return { z0, z1, zmin: mzOf(mzBox()), saved, all, h, h1, inScreen: r.bottom <= innerHeight, same: mzZ() === world, x: q.left + q.width / 2, y: q.top + q.height * .45 }; });
+      t.ok((f.all || name === 'sideways') && f.inScreen && f.z1 > f.z0 && f.zmin <= f.z0 && Math.abs(f.saved - f.z1) < .01 && f.h === f.h1 && f.same, `${name}: the floors open in view and zoom on their own (${JSON.stringify(f)})`);
+      if (mobile) await p.page.touchscreen.tap(f.x, f.y); else await p.page.mouse.click(f.x, f.y);
+      await new Promise(r => setTimeout(r, 600)); const fs = await p.ev(() => WSF.tsel); t.ok(fs === 'deep2', `${name}: a tap picks that floor (${fs})`);
       t.ok(!p.page.errors.length, `${name}: no script errors ` + p.page.errors.slice(0, 2).join('|'));
     } finally { await p.close(); }
   }
