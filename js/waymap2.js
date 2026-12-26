@@ -121,7 +121,10 @@ function wsfGroups(){const g=[],used=new Set(),B=typeof WORLD_BRANCH!=='undefine
   if(ZONES.isles)add('Across the sea · Tidewater Isle',['isles',...(B.isles||[])]);
   for(const k in B)if(!['woods','caldera','isles'].includes(k))add(`Under ${ZONES[k]?ZONES[k].name:k}`,B[k]);
   add('Other places',Object.keys(ZONES).filter(id=>typeof WORLD_GRID!=='undefined'&&!WORLD_GRID[id]&&id!=='town'));
-  return g.filter(([,ids])=>ids.some(id=>P.visited.includes(id)));}
+  // (v2.3.727, user request: "why can't I find it on the map?") every dungeon's floors show from the start, the ones not
+  // visited yet dimmed under ☁, so a bounty or quest in Barrow Deeps can be found before the first trip down; only
+  // 'Other places' still waits until one of them is visited
+  return g.filter(([t,ids])=>t!=='Other places'||ids.some(id=>P.visited.includes(id)));}
 /* (v2.3.706, user request) The floors drawn like the world map: a cut through the ground. The regions with stairs stand on top,
    their floors hang below one under another, joined by the stairs from the real way down to the real way in; so do the
    Keep's floors, in the order you fight through them. Same tiles, landmarks, names and level colours. A tap on a region on top goes to it on the world map. */
