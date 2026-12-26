@@ -37,6 +37,16 @@ module.exports = async t => {
       o.kept = P.inv[i] && P.inv[i].bd === 1 && P.gold === g0; o.take = bagTake(i) === null; o.bulk = !sbCatList('gear').some(e => e.bd);
       const saved = JSON.parse(JSON.stringify(P.inv[i])); o.saved = saved.bd === 1;
       got('spireInfo', { ...info, title: 0 }); o.titleGone = !achData().got.spire1; mkAfterSave = saveLater;
+      // (v2.3.732) the shop's card and slots, special floors, drops, the fighting blessings and the boss chest
+      got('spireInfo', { ...info, coins: 210, chest: [5], chestMax: 50 }); openPanel('spire'); PANEL_ACTS.sptab('shop'); o.slots = /slot|ช่อง/.test(panel.querySelector('[data-arg="geodebulwark"]').textContent);
+      panel.querySelector('.spit[data-arg="geodebulwark"]').click(); { const c = document.getElementById('itemCard'), b = c.getBoundingClientRect(), e = document.elementFromPoint(b.x + b.width / 2, b.y + 30); o.card = !c.hidden && !!e && c.contains(e); } hideItemCard();
+      PANEL_ACTS.sptab('tower'); o.chests = panel.querySelectorAll('.spch span').length >= 6 && panel.querySelectorAll('.spch .o').length === 1; closePanel();
+      got('spireFloor', { ...floor(3), kind: 'champ', mobs: [{ ...mob, c: 1 }, mob, mob], bless: { blast: 1, storm: 1, blades: 1 } }); await w(300); o.kind = /Champion|แชมเปี้ยน/.test(document.getElementById('spH').textContent) && mobs[0].spChamp === 1;
+      const n9 = P.inv.reduce((a, e) => a + (e.n || 1), 0), x9 = P.exp; serverLoot(mobs[1], { l: ['glintstone', 'emberore'], g: 50 }); await w(1500); o.drops = P.inv.reduce((a, e) => a + (e.n || 1), 0) - n9; o.dropsExp = P.exp === x9;
+      const hits = []; const hm = hurtMob; hurtMob = m => hits.push(m); for (const m of mobs) { m.x = P.x + 40; m.y = P.y; } mobs[1].myDmg = 5; killMob(mobs[1]); o.blast = hits.length; hits.length = 0; SP.stormT = 0; spStorm(); o.storm = hits.length; hits.length = 0; SP.bladeT = 0; spBlades(); o.blades = hits.length; hurtMob = hm;
+      const g9 = invFind('glintstone').n; got('spireClear', { floor: 5, coins: 10, week: 36, max: 100, picks: ['swift', 'keen', 'time'], bless: {}, ms: 40000, chest: [{ r: 'c1', id: 'glintstone', n: 2 }, { r: 'c2', id: 'mirefang', n: 1, b: 1 }] }); await w(1700);
+      o.chest = !!document.getElementById('boxPop') && !document.getElementById('spP'); o.chestGot = invFind('glintstone').n - g9; o.chestBound = P.inv.some(e => e.id === 'mirefang' && e.bd === 1); o.chestAck = sent.filter(x => x[0] === 'spireGot' && /^c[12]$/.test(x[1].r)).length;
+      boxPopClose(); await w(400); o.afterChest = document.querySelectorAll('#spP .c').length; got('spireInfo', { ...info, pend: [{ r: 'c1', id: 'glintstone', n: 2 }] }); o.chestOnce = invFind('glintstone').n - g9; got('spireEnd', { why: 'left', floor: 6, cleared: 1, coins: 10 });
       // another climber is not in your room
       o.other = Object.keys(ZONES).includes('spire_'); return o;
     });
@@ -47,6 +57,8 @@ module.exports = async t => {
     E('cards', 3, 'three blessings'); E('pick', '["spirePick",{"k":"swift"}]', 'the choice is sent'); T('gone', 'the choice closes'); T('f2', 'next floor'); T('exp', 'falling costs no EXP'); T('msg', 'and says so'); T('down', 'the server hears of it');
     E('back', 'town', 'back in town'); E('panel', 'spire', 'at the Spire\'s window'); T('result', 'with the result'); T('alive', 'and well'); E('timeout', 'townspire', 'time out leads there too'); T('left', 'walking away ends the climb'); T('hudGone', 'the bar goes away');
     T('sure', 'the shop asks first'); E('once', 1, 'an item comes once'); E('thanks', 3, 'each delivery is answered'); T('bound', 'a boss relic is bound'); t.ok(/Bound|ผูก/.test(r.desc), 'and says so: ' + r.desc); T('kept', 'it cannot be sold or traded'); T('take', 'nor leave the bag'); T('bulk', 'nor go with Sell all'); t.ok(!r.err, 'no errors ' + r.err); T('titleGone', 'the title goes after its week'); t.ok(!r.other, 'the stand-in place is not a region');
+    T('slots', 'the shop shows slots'); T('card', 'a tap opens the item card, on top'); T('chests', 'today\'s chests are listed'); T('kind', 'a champion floor'); E('drops', 2, 'drops come to the hero'); T('dropsExp', 'without EXP');
+    E('blast', 2, 'a kill explodes on the others'); E('storm', 2, 'lightning strikes two'); E('blades', 2, 'blades cut the near ones'); T('chest', 'the chest opens before the blessings'); E('chestGot', 2, 'with its ore'); T('chestBound', 'a relic from it is bound'); E('chestAck', 2, 'both answered'); E('afterChest', 3, 'then the blessings'); E('chestOnce', 2, 'never twice');
     t.ok(!g.page.errors.length, 'no page errors ' + g.page.errors.join(' | '));
   } finally { await g.close(); }
 };

@@ -1,9 +1,10 @@
 "use strict";
 /* ================= constants & data ================= */
-const VERSION='2.3.731';
+const VERSION='2.3.732';
 // what players read on the update button and in the chat after updating (js/update.js). Newest first, 1-3 short lines a
 // version, strict JSON: [version, [Thai lines], [English lines]]. Players who skipped versions see the newest lines of those too.
 const WHATSNEW=[
+["2.3.732",["หอคอยซิกิลมันส์ขึ้น: ฝูงมอนสเตอร์ แชมเปี้ยน ห้องสมบัติ และพรใหม่ 3 อย่าง","มอนสเตอร์ในหอคอยดรอปของแล้ว และมีหีบบอสชั้นละ 1 หีบทุกวัน","ร้านแลกเหรียญ: แตะที่ของเพื่อดูรายละเอียดและจำนวนช่อง"],["The Spire is livelier: hordes, champions, treasure rooms and 3 new blessings","Monsters in the Spire drop items now, and each boss floor has a daily chest","Coin shop: tap an item to see its details and slots"]],
 ["2.3.731",["หอคอยซิกิลมีตัวตึกใน Hearthvale แล้ว! มองหายอดคริสตัลข้างลานน้ำพุ แตะที่ตึกได้เลย"],["The Sigil Spire now has its own tower in Hearthvale: look for the crystal, tap the tower"]],
 ["2.3.730",["ใหม่: หอคอยซิกิล! ปีนทีละชั้น เลือกพร สู้บอส เข้าได้ตั้งแต่ Lv 30 ที่เมนู หอคอย","เหรียญหอคอยแลกอุปกรณ์ที่ยังขาดได้ อันดับ 1-3 ของสัปดาห์ได้ฉายา"],["New: the Sigil Spire! Climb floor by floor, pick blessings, fight bosses (Lv 30+)","Trade Spire Coins for gear you are missing. The week's top 3 earn a title"]],
 ["2.3.729",["แตะสถานที่ 📍 ในค่าหัวหรือสัญญาล่า แผนที่จะเปิดไปที่นั่น มีปุ่มนำทางให้","เปิดแผนที่ในดันเจี้ยนจะเห็นชั้นที่คุณอยู่เลย ชั้นใต้ดินใช้ชื่อเต็มแล้ว"],["Tap the 📍 place on a bounty or contract to see it on the map and get the way there","In a dungeon the map opens on your floor, and floors show their full names"]],

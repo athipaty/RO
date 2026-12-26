@@ -6,7 +6,10 @@
    the Spire's shop trades them for the gear a hero is missing, and the week's three best wear a title the week after.
    The game server picks and runs the monsters, keeps the clock, and alone keeps coins, prices and ranks
    (routes/embervale/spire.js); the game shows them and works out the hero's own fighting, as everywhere else.
-   In here: no EXP, no drops, no quests, no auto mode. Relics bought here are bound (e.bd): they cannot be sold on. */
+   (v2.3.732, owner request: more exciting, and worth it) monsters drop their ordinary items (rolled by the server, and
+   gathered for you), a boss floor's chest opens once a day (floors 5-50), some floors are special (a horde, a champion, a
+   treasure room), three blessings fight beside you, and a tap on anything in the shop opens its card.
+   In here: no EXP, no quests, no auto mode. Relics bought here are bound (e.bd): they cannot be sold on. */
 const SP={sock:null,info:null,infoAt:0,run:null,end:null,tab:'tower',arm:null,err:'',sh:0,shMax:0,wait:0,buying:0};
 const spTh=()=>typeof LANG!=='undefined'&&LANG==='th',spT=(en,th)=>spTh()?th:en;
 const spIn=()=>zoneId==='spire'&&!!SP.run;
@@ -22,8 +25,15 @@ const SP_BLESS={
   keen:['Hawk\'s Eye','ตาเหยี่ยว','#ffe07a','Critical chance +8','โอกาสคริติคอล +8'],
   guard:['Stone Skin','ผิวศิลา','#c8c0b0','Take 8% less damage','รับความเสียหายน้อยลง 8%'],
   focus:['Clear Mind','จิตสงบ','#a0a8ff','Every kill gives back 8% of your SP','คืน SP 8% ทุกครั้งที่ล้มมอนสเตอร์'],
-  time:['Slow Sands','ทรายเวลา','#f0c890','15 more seconds on every floor','ได้เวลาเพิ่ม 15 วินาทีทุกชั้น']};
-const SP_ART={fury:'<path d="M32 8c3 12 15 15 15 31a15 15 0 0 1-30 0c0-7 4-11 7-16 1 5 3 7 5 8 1-8 0-15 3-23z" fill="#ff8a3a"/><path d="M32 32c2 6 7 8 7 14a7 7 0 0 1-14 0c0-5 5-8 7-14z" fill="#ffe08a"/>',
+  time:['Slow Sands','ทรายเวลา','#f0c890','15 more seconds on every floor','ได้เวลาเพิ่ม 15 วินาทีทุกชั้น'],
+  blast:['Bursting Star','ดาวระเบิด','#ffb03a','Monsters you kill explode and hurt those nearby','มอนสเตอร์ที่ล้มจะระเบิดใส่ตัวรอบ ๆ'],
+  storm:['Storm Call','เรียกสายฟ้า','#9fc4ff','Every 3 seconds lightning strikes monsters near you','ทุก 3 วินาที สายฟ้าฟาดมอนสเตอร์ใกล้ตัว'],
+  blades:['Spirit Blades','ดาบวิญญาณ','#d0a8ff','Glowing blades circle you and cut what comes close','ดาบแสงหมุนรอบตัว ฟันทุกตัวที่เข้าใกล้']};
+// the special floors: name and what to do
+const SP_KIND={horde:['Horde!','ฝูงมอนสเตอร์!','Many at once, but weak','มาเป็นฝูง แต่ไม่อึด'],champ:['Champion!','แชมเปี้ยน!','Beat it for better drops','ล้มแล้วลุ้นของดีกว่าปกติ'],loot:['Treasure room!','ห้องสมบัติ!','Grab what you can in 30 seconds','เก็บให้ทันใน 30 วินาที']};
+const SP_ART={blast:'<path d="M32 4l6 15 15-6-6 15 13 6-13 6 6 14-15-5-6 13-6-13-15 5 6-14-13-6 13-6-6-15 15 6z" fill="#ff8a2a"/><circle cx="32" cy="33" r="10" fill="#fff0b0"/>',
+  storm:'<path d="M14 26a10 10 0 0 1 10-13 13 13 0 0 1 24 4 9 9 0 0 1 2 17H20a8 8 0 0 1-6-8z" fill="#7f94c8"/><path d="M35 28l-12 17h9l-4 14 15-20h-9l5-11z" fill="#ffe25a" stroke="#6a5210" stroke-width="1.500"/>',
+  blades:'<circle cx="32" cy="32" r="20" fill="none" stroke="#7a5ab8" stroke-width="2.500" stroke-dasharray="6 6"/><path d="M32 4l5 10-5 14-5-14zM56 46l-11 1-10-11 14 2zM8 46l7-8 14-2-10 11z" fill="#ead8ff" stroke="#7a5ab8" stroke-width="1.500"/>',fury:'<path d="M32 8c3 12 15 15 15 31a15 15 0 0 1-30 0c0-7 4-11 7-16 1 5 3 7 5 8 1-8 0-15 3-23z" fill="#ff8a3a"/><path d="M32 32c2 6 7 8 7 14a7 7 0 0 1-14 0c0-5 5-8 7-14z" fill="#ffe08a"/>',
   leech:'<path d="M32 54C14 41 10 32 10 24a11 11 0 0 1 22-4 11 11 0 0 1 22 4c0 8-4 17-22 30z" fill="#4fc06a"/><path d="M32 24v18M23 33h18" stroke="#fff" stroke-width="6" stroke-linecap="round"/>',
   shield:'<path d="M32 7l20 7v15c0 14-9 23-20 28C21 52 12 43 12 29V14z" fill="#3f9fd0"/><path d="M32 14l13 5v11c0 9-6 16-13 20z" fill="#a8e4ff"/>',
   swift:'<path d="M8 24h30a7 7 0 1 0-7-7M8 34h40a7 7 0 1 1-7 7M8 44h20a6 6 0 1 1-6 6" fill="none" stroke="#a8f0cc" stroke-width="5" stroke-linecap="round"/>',
@@ -57,24 +67,48 @@ const spRedraw=()=>{if(panelKind==='spire'&&!panel.hidden)refreshPanel();};
 /* ---- a floor ---- */
 const spCentre=()=>({x:Z.w/2*TILE,y:Z.h/2*TILE});
 function spFloor(m){if(!P||!Array.isArray(m.mobs))return;const first=!SP.run;
-  const t=Date.now();SP.run={floor:m.floor|0,boss:!!m.boss,lv:m.lv|0,goAt:t+fin(m.intro),endAt:t+fin(m.ms),of:fin(m.of),bless:m.bless||{},from:m.from|0,mobs:m.mobs.length,lost:0};
+  spSweep(true);const t=Date.now();SP.run={kind:SP_KIND[m.kind]?m.kind:'',floor:m.floor|0,boss:!!m.boss,lv:m.lv|0,goAt:t+fin(m.intro),endAt:t+fin(m.ms),of:fin(m.of),bless:m.bless||{},from:m.from|0,mobs:m.mobs.length,lost:0};
   SP.end=null;spPickHide();if(P.dead){P.dead=false;$('#death').hidden=true;}
   if(zoneId!=='spire'){closePanel();enterZone('spire');}
   P.path=[];P.target=null;P.queued=null;P.npcGoal=null;P.casting=null;P.sitting=false;fx=[];shots=[];loot=[];NET.hits=[];NET.srv=null;NET.evSeen.clear();
   if(!m.back){P.x=Z.spawn.x;P.y=Z.spawn.y;P.back=true;}
   const c=spCentre();
-  mobs=m.mobs.slice(0,16).filter(s=>MOBS[s.t]).map((s,i)=>{const o=spawnMob(s.t);o.d={...MOBS[s.t],lv:s.l|0,hp:fin(s.h),atk:fin(s.a),drops:[],exp:0,jexp:0,respawn:9e9};o.hp=o.d.hp;o.idx=i;o.spire=1;o.spNew=1;o.elite=0;o.x=o.sx=c.x;o.y=o.sy=c.y;return o;});
+  mobs=m.mobs.slice(0,24).filter(s=>MOBS[s.t]).map((s,i)=>{const o=spawnMob(s.t);o.d={...MOBS[s.t],lv:s.l|0,hp:fin(s.h),atk:fin(s.a),drops:[],exp:0,jexp:0,respawn:9e9};o.hp=o.d.hp;o.idx=i;o.spire=1;o.spNew=1;o.elite=0;o.x=o.sx=c.x;o.y=o.sy=c.y;if(s.c){o.spChamp=1;o.d.size=Math.round(o.d.size*1.4);o.d.name=spT(`Champion ${o.d.name}`,`แชมเปี้ยน ${o.d.name}`);}return o;});
   S=computeStats();if(first&&!m.back){P.hp=S.maxhp;P.sp=S.maxsp;P.cd={};} // every climb begins rested
   if(!m.back)SP.shMax=SP.sh=Math.round(S.maxhp*.2*spN('shield'));NET.lastSent='';NET.sendT=0;
-  const b=m.boss&&mobs[0];showBanner(spT(`Floor ${m.floor}`,`ชั้น ${m.floor}`),b?`👑 ${b.d.name}`:`Lv ${m.lv}`);sfx(b?'levelup':'portal');spHud();}
+  const b=m.boss&&mobs[0];showBanner(spT(`Floor ${m.floor}`,`ชั้น ${m.floor}`),b?`👑 ${b.d.name}`:SP.run.kind?spT(SP_KIND[m.kind][0]+' '+SP_KIND[m.kind][2],SP_KIND[m.kind][1]+' '+SP_KIND[m.kind][3]):`Lv ${m.lv}`);sfx(b||SP.run.kind?'levelup':'portal');SP.stormT=now+4;spHud();}
 {const _mt=mobsTick;mobsTick=function(dt){if(zoneId!=='spire')return _mt.apply(this,arguments);
   if(!serverSim())return; // between floors, or the connection is away: nobody else runs these monsters
   for(let i=0;i<mobs.length;i++){const m=mobs[i],s=NET.srv.mb&&NET.srv.mb[i];if(m.spNew&&s){m.spNew=0;m.x=fin(s[0]);m.y=fin(s[1]);}}
   return _mt.apply(this,arguments);};}
-// a kill in here is only a kill: no EXP, drops, quests, bounties or achievements (everything else asks whose hit it was)
-{const _km=killMob;killMob=function(m){if(!m||!m.spire)return _km.apply(this,arguments);const was=m.dead;m.myDmg=0;const r=_km.apply(this,arguments);m.respawnAt=1e12;
-  if(!was&&P&&!P.dead&&S){killFx(m);sfx('kill');const l=spN('leech'),f=spN('focus');if(l)P.hp=Math.min(S.maxhp,P.hp+S.maxhp*.03*l);if(f)P.sp=Math.min(S.maxsp,P.sp+S.maxsp*.08*f);spHud();}
+// a kill in here is only a kill: no EXP, quests, bounties or achievements (everything else asks whose hit it was). Its
+// drops come from the server by themselves (serverLoot).
+{const _km=killMob;killMob=function(m){if(!m||!m.spire)return _km.apply(this,arguments);const was=m.dead,hit=(m.myDmg||0)>0;m.myDmg=0;const r=_km.apply(this,arguments);m.respawnAt=1e12;
+  if(!was&&P&&!P.dead&&S){killFx(m);sfx('kill');const l=spN('leech'),f=spN('focus');if(l)P.hp=Math.min(S.maxhp,P.hp+S.maxhp*.03*l);if(f)P.sp=Math.min(S.maxsp,P.sp+S.maxsp*.08*f);if(hit)spBlast(m);spHud();}
   return r;};}
+/* ---- the blessings that fight beside you ---- */
+const spPow=()=>Math.max(S.atk||0,S.matk||0),spNear=(x,y,r)=>mobs.filter(m=>m.spire&&!m.dead&&!m.dying&&Math.hypot(m.x-x,m.y-y)<r+m.d.size*.5);
+function spBlast(m){const n=spN('blast');if(!n)return;const r=100+n*15;fx.push({k:'ring',x:m.x,y:m.y,r,col:'#ffb03a',t0:now,dur:.45});(SP.booms=SP.booms||[]).push({x:m.x,y:m.y,r,t0:now,a:Math.random()*6});shakeUntil=Math.max(shakeUntil,now+.1);
+  for(const o of spNear(m.x,m.y,r))if(o!==m)hurtMob(o,Math.round(spPow()*1.2*n*rnd(.9,1.1)),false,'mag');}
+// the burst: a ball of fire that swells and breaks into sparks (half a second, no blur, at most eight at once)
+function spBoom(b){const a=(now-b.t0)/.5,p=proj(b.x,b.y),R=b.r*(.35+.6*Math.sqrt(a)),y=p.y-14,g=ctx.createRadialGradient(p.x,y,R*.08,p.x,y,R);ctx.save();ctx.globalAlpha=1-a*a;
+  g.addColorStop(0,'rgba(255,250,215,.95)');g.addColorStop(.35,'rgba(255,196,70,.8)');g.addColorStop(.7,'rgba(255,110,30,.45)');g.addColorStop(1,'rgba(200,40,10,0)');ctx.fillStyle=g;ctx.beginPath();ctx.ellipse(p.x,y,R,R*.72,0,0,7);ctx.fill();
+  ctx.lineCap='round';ctx.strokeStyle='#ffe08a';ctx.lineWidth=3*(1-a)+.5;ctx.beginPath();for(let i=0;i<10;i++){const q=b.a+i*.628,l=R*(.75+(i%3)*.16),c=Math.cos(q),s=Math.sin(q)*.72;ctx.moveTo(p.x+c*l,y+s*l);ctx.lineTo(p.x+c*(l+12*(1-a)),y+s*(l+12*(1-a)));}ctx.stroke();ctx.restore();}
+function spStorm(){const n=spN('storm');if(!n||now<(SP.stormT||0))return;const l=spNear(P.x,P.y,340);if(!l.length)return;SP.stormT=now+3;l.sort(()=>Math.random()-.5);
+  for(const m of l.slice(0,n+1)){for(let i=0;i<2;i++)fx.push({k:'bolt',x:m.x+i*4,y:m.y,t0:now+i*.07,dur:.32});fx.push({k:'ring',x:m.x,y:m.y,r:34,col:'#9fc4ff',t0:now,dur:.35});hurtMob(m,Math.round(spPow()*2.2*rnd(.9,1.1)),false,'mag');}}
+const spBladeAt=(i,k)=>{const a=now*3.2+i*Math.PI*2/k;return{a,x:P.x+Math.cos(a)*66,y:P.y+Math.sin(a)*66};};
+function spBlades(){const n=spN('blades');if(!n||now<(SP.bladeT||0))return;SP.bladeT=now+.5;for(const m of spNear(P.x,P.y,88))hurtMob(m,Math.round(spPow()*(.35+.25*n)*rnd(.9,1.1)),false);}
+{const _up=update;update=function(dt){const r=_up.apply(this,arguments);try{if(spIn()&&!P.dead&&S&&!SP.run.pick&&!SP.run.lost&&Date.now()>SP.run.goAt&&serverSim()){spStorm();spBlades();}if(zoneId==='spire')spSweep();}catch(e){}return r;};}
+{const _df=drawFx;drawFx=function(){const r=_df.apply(this,arguments);try{if(!spIn())return r;
+    for(const m of mobs)if(m.spChamp&&!m.dead){const p=proj(m.x,m.y),q=.5+.5*Math.sin(now*4);ctx.save();ctx.strokeStyle=`rgba(255,205,80,${.55+.4*q})`;ctx.lineWidth=2.5;ctx.beginPath();ctx.ellipse(p.x,p.y,m.d.size*1.5+q*3,m.d.size*.75+q*1.5,0,0,7);ctx.stroke();ctx.restore();}
+    if(SP.booms&&SP.booms.length){SP.booms=SP.booms.filter(b=>now-b.t0<.5&&now>=b.t0).slice(-8);for(const b of SP.booms)spBoom(b);}
+    const n=spN('blades');if(n&&!P.dead){const k=n+1;for(let i=0;i<k;i++){const b=spBladeAt(i,k),p=proj(b.x,b.y),q=proj(P.x+Math.cos(b.a+.25)*66,P.y+Math.sin(b.a+.25)*66),an=Math.atan2(q.y-p.y,q.x-p.x);ctx.save();ctx.translate(p.x,p.y-20);ctx.rotate(an);
+      ctx.globalAlpha=.3;ctx.fillStyle='#b48cff';ctx.beginPath();ctx.ellipse(-12,0,20,5,0,0,7);ctx.fill();ctx.globalAlpha=1;ctx.fillStyle='#f4ecff';ctx.strokeStyle='#7a4fc0';ctx.lineWidth=1.4;ctx.beginPath();ctx.moveTo(17,0);ctx.lineTo(4,-5);ctx.lineTo(-12,-2.500);ctx.lineTo(-12,2.500);ctx.lineTo(4,5);ctx.closePath();ctx.fill();ctx.stroke();ctx.fillStyle='#e8c25a';ctx.fillRect(-14,-5,3,10);ctx.restore();}}}catch(e){}return r;};}
+/* ---- the clock does not stop, so drops come to you by themselves ---- */
+function spSweep(all){if(!P||zoneId!=='spire')return;for(const l of [...loot]){if(!all&&(now-l.t0<.9||l.tooHeavy))continue;l.tooHeavy=false;pickUp(l);}}
+/* ---- a boss floor's chest ---- */
+function spChest(list,floor){const got=[];for(const p of list){if(ITEMS[p.id]&&spGive(p,true))got.push([p.id,p.n||1]);}if(!got.length)return;
+  const big=list.some(p=>p.b||/_sig$|sigilbox/.test(p.id));if(typeof dcPop!=='function'||!dcPop(got,false,big,{name:spT(`Floor ${floor} chest`,`หีบบอสชั้น ${floor}`),sub:spT('One chest per boss floor each day','ชั้นบอสละ 1 หีบต่อวัน')}))sfx('fanfare');}
 /* ---- what the blessings do ---- */
 {const _cs=computeStats;computeStats=function(){const s=_cs.apply(this,arguments);if(!s||zoneId!=='spire'||!SP.run)return s;let n;
   if(n=spN('fury')){s.atk=Math.round(s.atk*(1+.12*n));s.matk=Math.round(s.matk*(1+.12*n));}
@@ -86,15 +120,15 @@ function spFloor(m){if(!P||!Array.isArray(m.mobs))return;const first=!SP.run;
   return _hp.call(this,d,src);};}
 /* ---- falling: the run ends, nothing is lost ---- */
 {const _die=die;die=function(){if(zoneId!=='spire')return _die.apply(this,arguments);const e=P.exp,fl=SP.run?SP.run.floor:0,r=_die.apply(this,arguments);if(!P.dead)return r;P.exp=e;
-  $('#deathMsg').textContent=spT(`You fell on floor ${fl}. No EXP and no coins are lost.`,`คุณล้มที่ชั้น ${fl} ไม่เสีย EXP และไม่เสียเหรียญ`);SP.fell=1;spSend('spireDown');return r;};}
+  $('#deathMsg').textContent=spT(`You fell on floor ${fl}. No EXP and no coins are lost.`,`คุณล้มที่ชั้น ${fl} ไม่เสีย EXP และไม่เสียเหรียญ`);SP.fell=1;spSweep(true);spSend('spireDown');return r;};}
 document.getElementById('reviveBtn').addEventListener('click',()=>{if(!SP.fell)return;SP.fell=0;spRest();setTimeout(()=>openPanel('spire'),60);});
 function spRest(){if(!P)return;S=computeStats();P.hp=S.maxhp;P.sp=S.maxsp;}
 function spEnd(m){const r=SP.run;SP.run=null;spPickHide();spHud();SP.end={why:String(m.why||''),floor:m.floor|0,cleared:m.cleared|0,coins:m.coins|0};if(!r&&m.why!=='down')return;
   if(m.why==='again')return;
   if(P&&P.dead){spRedraw();return;} // the "You have fallen" window leads back
-  if(zoneId==='spire'){enterZone('town');spRest();save();openPanel('spire');}}
+  if(zoneId==='spire'){spSweep(true);enterZone('town');spRest();save();openPanel('spire');}}
 // leaving any other way (a scroll, a waystone, the title screen) ends the run; the room cannot be entered without one
-{const _ez=enterZone;enterZone=function(id,from){if(id==='spire'&&!SP.run)id='town';const leave=zoneId==='spire'&&id!=='spire'&&SP.run;
+{const _ez=enterZone;enterZone=function(id,from){if(id==='spire'&&!SP.run)id='town';const leave=zoneId==='spire'&&id!=='spire'&&SP.run;if(zoneId==='spire'&&id!=='spire')spSweep(true);
   const r=_ez.call(this,id,id==='town'&&zoneId==='spire'?undefined:from);if(P&&P.visited){const i=P.visited.indexOf('spire');if(i>=0)P.visited.splice(i,1);}
   if(leave){SP.run=null;spPickHide();spSend('spireLeave');SP.info=null;}spHud();return r;};}
 {const _na=pvpNoAuto;pvpNoAuto=function(){return zoneId==='spire'||_na.apply(this,arguments);};}
@@ -104,7 +138,7 @@ function spHud(){let el=document.getElementById('spH');const r=SP.run,on=!!(r&&z
   if(!el){el=document.createElement('div');el.id='spH';el.setAttribute('data-noi18n','');el.innerHTML='<div class="r"><b></b><span class="k"></span><span class="t" role="timer"></span><span class="n"></span><button type="button" class="x"></button></div><div class="u"></div>';document.body.appendChild(el);
     el.querySelector('.x').addEventListener('click',()=>{const x=el.querySelector('.x');if(!x.dataset.arm){x.dataset.arm='1';spHud();setTimeout(()=>{delete x.dataset.arm;spHud();},3000);return;}delete x.dataset.arm;if(!P||P.dead)return;const run=SP.run;SP.end=run?{why:'left',floor:run.floor,cleared:run.floor-run.from,coins:run.coins||0}:null;enterZone('town');spRest();save();openPanel('spire');});}
   el.hidden=false;const t=Date.now(),pick=!!r.pick,ms=pick?0:Math.max(0,r.endAt-Math.max(t,r.goAt)),s=Math.ceil(ms/1000),left=mobs.filter(m=>m.spire&&!m.dead).length,x=el.querySelector('.x'),set=(q,v)=>{const e=el.querySelector(q);if(e.textContent!==v)e.textContent=v;};
-  set('b',spT(`Floor ${r.floor}`,`ชั้น ${r.floor}`));set('.k',r.boss?spT('👑 Boss','👑 บอส'):'');set('.t',r.lost?spT('Reconnecting…','กำลังต่อใหม่…'):`⏱ ${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`);set('.n',spT(`${left} left`,`เหลือ ${left}`));
+  set('b',spT(`Floor ${r.floor}`,`ชั้น ${r.floor}`));set('.k',r.boss?spT('👑 Boss','👑 บอส'):r.kind?spT(SP_KIND[r.kind][0],SP_KIND[r.kind][1]):'');set('.t',r.lost?spT('Reconnecting…','กำลังต่อใหม่…'):pick?'⏱ –':`⏱ ${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`);set('.n',spT(`${left} left`,`เหลือ ${left}`));
   el.querySelector('.t').classList.toggle('low',!pick&&!r.lost&&s<=15);set('.x',x.dataset.arm?spT('Leave?','ออก?'):'✕');x.setAttribute('aria-label',spT('Leave the Spire','ออกจากหอคอย'));
   const u=el.querySelector('.u'),h=Object.keys(r.bless).map(k=>SP_BLESS[k]?`<span title="${esc(spT(SP_BLESS[k][0],SP_BLESS[k][1]))}">${spPic(k)}${r.bless[k]>1?`<i>${r.bless[k]}</i>`:''}</span>`:'').join('')+(SP.sh>0?`<em>🛡 ${fmt(SP.sh)}</em>`:'');if(u._h!==h){u._h=h;u.innerHTML=h;}
   // under the boss's bar when there is one
@@ -114,14 +148,15 @@ setInterval(()=>{try{if(SP.run){spHud();if(SP.run.lost&&Date.now()-SP.run.lost>5
 /* ---- a floor cleared: one of three ---- */
 function spClear(m){const r=SP.run;if(!r)return;r.lost=0;r.bless=m.bless||r.bless;r.pick=1;r.coins=(r.coins||0)+(m.coins|0);if(SP.info){SP.info.got=m.week|0;}
   P.path=[];P.target=null;const ks=(Array.isArray(m.picks)?m.picks:[]).filter(k=>SP_BLESS[k]);if(!m.back)sfx('jobup');if(!ks.length)return;
-  setTimeout(()=>{if(SP.run!==r||!r.pick)return;spPickHide();const d=document.createElement('div');d.id='spP';d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');d.setAttribute('data-noi18n','');
+  const chest=Array.isArray(m.chest)?m.chest:[],t1=Date.now();if(chest.length){if(SP.info&&SP.info.chest)SP.info.chest.push(m.floor);setTimeout(()=>{spSweep(true);spChest(chest,m.floor);},1300);}
+  const show=()=>{if(SP.run!==r||!r.pick)return;if(document.getElementById('boxPop')){setTimeout(show,150);return;}spPickHide();r.pick=1;const d=document.createElement('div');d.id='spP';d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');d.setAttribute('data-noi18n','');
     const owned=Object.values(r.bless).reduce((a,b)=>a+b,0);
     d.innerHTML=`<div class="in"><h2>${spT(`Floor ${m.floor} cleared!`,`ผ่านชั้น ${m.floor}!`)}</h2>`+(m.coins>0?`<div class="co">${SP_COIN}+${m.coins} <small>${spT(`this week ${m.week}/${m.max}`,`สัปดาห์นี้ ${m.week}/${m.max}`)}</small></div>`:'')+
       `<p>${spT('Pick one. It lasts until this climb ends.','เลือกพร 1 อย่าง ใช้ได้จนจบรอบนี้')}</p>`+ks.map(k=>{const b=SP_BLESS[k],n=r.bless[k]|0;return `<button type="button" class="c" data-k="${k}" style="--c:${b[2]}">${spPic(k)}<span><b>${spT(b[0],b[1])}${n?` <i>${spT(`you have ${n}`,`มีแล้ว ${n}`)}</i>`:''}</b>${spT(b[3],b[4])}</span></button>`;}).join('')+
       `<p class="f">${spT(`Next: floor ${m.floor+1}`,`ชั้นต่อไป ${m.floor+1}`)}${(m.floor+1)%5?'':' 👑'} · <u></u></p></div>`;
-    document.body.appendChild(d);const end=Date.now()+fin(m.ms),f=()=>{const u=d.querySelector('u');if(!u||!d.isConnected)return;u.textContent=spT(`${Math.max(0,Math.ceil((end-Date.now())/1000))} s`,`${Math.max(0,Math.ceil((end-Date.now())/1000))} วิ`);setTimeout(f,300);};f();
+    document.body.appendChild(d);const end=t1+fin(m.ms),f=()=>{const u=d.querySelector('u');if(!u||!d.isConnected)return;u.textContent=spT(`${Math.max(0,Math.ceil((end-Date.now())/1000))} s`,`${Math.max(0,Math.ceil((end-Date.now())/1000))} วิ`);setTimeout(f,300);};f();
     d.addEventListener('click',ev=>{const c=ev.target.closest('.c');if(!c||d.dataset.done)return;d.dataset.done='1';c.classList.add('on');sfx('click');if(!spSend('spirePick',{k:c.dataset.k}))delete d.dataset.done;});
-  },m.back?0:900);}
+  };setTimeout(show,m.back?0:chest.length?1500:900);}
 function spPickHide(){const d=document.getElementById('spP');if(d)d.remove();if(SP.run)SP.run.pick=0;}
 
 /* ---- the week's three best wear a title the week after ---- */
@@ -130,10 +165,10 @@ function spTitle(n){if(!P||typeof achData!=='function')return;const a=achData();
 
 /* ---- the shop ---- */
 // what was bought is given once: the server keeps it until the game says it is saved
-function spGive(m){if(!P||!m||!ITEMS[m.id]||typeof m.r!=='string')return;const got=P.spGot=Array.isArray(P.spGot)?P.spGot:[];
-  if(!got.includes(m.r)){got.push(m.r);while(got.length>40)got.shift();const n0=P.inv.length;giveItem(m.id,1,true);const e=P.inv.slice(n0).find(x=>x.id===m.id);const sh=SP.info&&SP.info.shop&&SP.info.shop[m.id];if(e&&e.n===undefined&&(m.b||sh&&sh.b))e.bd=1;
-    if(typeof gotCard==='function')gotCard(e||{id:m.id},1,'spire',0);sfx('coin');}
-  const done=()=>spSend('spireGot',{r:m.r});if(typeof mkAfterSave==='function')mkAfterSave(done);else{save(true);done();}}
+function spGive(m,quiet){if(!P||!m||!ITEMS[m.id]||typeof m.r!=='string')return false;let gave=false;const cnt=Math.max(1,Math.min(9,m.n|0)),got=P.spGot=Array.isArray(P.spGot)?P.spGot:[];
+  if(!got.includes(m.r)){got.push(m.r);while(got.length>60)got.shift();gave=true;const n0=P.inv.length;giveItem(m.id,cnt,true);const e=P.inv.slice(n0).find(x=>x.id===m.id);const sh=SP.info&&SP.info.shop&&SP.info.shop[m.id];if(e&&e.n===undefined&&(m.b||sh&&sh.b))e.bd=1;
+    if(!quiet){if(typeof gotCard==='function')gotCard(e||{id:m.id},cnt,'spire',0);sfx('coin');}}
+  const done=()=>spSend('spireGot',{r:m.r});if(typeof mkAfterSave==='function')mkAfterSave(done);else{save(true);done();}return gave;}
 const spGear=it=>it.type==='weapon'||it.type==='armor';
 function spOwned(id){const has=l=>Array.isArray(l)&&l.some(e=>e&&e.id===id);return has(P.inv)||has(P.storage)||has(P.cart)||Object.values(P.eq||{}).some(e=>e&&e.id===id);}
 function spStock(){const shop=SP.info&&SP.info.shop||{},ids=Object.keys(shop).filter(id=>ITEMS[id]),ok=id=>{const it=ITEMS[id];return it.type!=='weapon'||CLASSES[P.cls].weapons.includes(it.wt);};
@@ -163,18 +198,21 @@ PANELS.spire=()=>{const I=SP.info,W=h=>`<div data-noi18n class="spw">${h}</div>`
   if(!I)return W(h+`<div class="sp1">${spTower()}<div class="t"><small>${spT('A private climb: one floor after another','หอคอยส่วนตัว ขึ้นไปทีละชั้น')}</small></div></div><p>${err||spT('Loading…','กำลังโหลด…')}</p>`+(err&&SP.err!=='login'?`<div class="sprow"><button class="btn" data-act="spretry">${spT('Try again','ลองใหม่')}</button></div>`:''));
   h+=`<div class="sptabs" role="tablist">${[['tower',spT('Climb','ปีนหอคอย')],['shop',spT('Coin shop','ร้านแลกเหรียญ')]].map(([k,n])=>`<button class="btn small${SP.tab===k?' primary':''}" role="tab" aria-selected="${SP.tab===k}" data-act="sptab" data-arg="${k}">${n}</button>`).join('')}</div>`;
   if(SP.tab==='shop'){const s=spStock(),row=id=>{const it=ITEMS[id],c=I.shop[id].c,can=I.coins>=c,own=spGear(it)&&spOwned(id);
-      return `<div class="spc"><img src="${itemIconURL(id)}" alt=""><div class="g"><b>${esc(it.name)}</b><span>${spGear(it)?`${it.atk||it.matk?`${it.atk?`ATK ${it.atk} `:''}${it.matk?`MATK ${it.matk} `:''}`:`DEF ${it.def} `}· Lv ${it.lv}${it.lv>P.lv?spT(' (later)',' (ยังใส่ไม่ได้)'):''}${I.shop[id].b?spT(' · boss relic, bound',' · ของบอส ขายต่อไม่ได้'):''}${own?`<i>${spT(' · you own one',' · มีแล้ว')}</i>`:''}`:SP_USE[id]?spT(...SP_USE[id]):''}</span></div><button class="btn${can?' primary':''}" data-act="spbuy" data-arg="${id}" ${can&&!SP.buying?'':'disabled'}>${SP.arm===id?spT('Sure?','แน่ใจ?'):SP_COIN+c}</button></div>`;};
-    return W(h+`<div class="spc spme"><div class="g">${SP_COIN}${spT('Your coins','เหรียญของคุณ')}</div><b class="big">${fmt(I.coins)}</b></div><div class="sph">${spT('Gear for your job','อุปกรณ์สำหรับอาชีพคุณ')}</div>${s.gear.map(row).join('')}<div class="sph">${spT('Supplies','ของใช้')}</div>${s.use.map(row).join('')}`);}
+      return `<div class="spc"><button type="button" class="spit" data-act="spitem" data-arg="${id}" aria-label="${esc(it.name)}"><img src="${itemIconURL(id)}" alt=""><div class="g"><b>${esc(it.name)}</b><span>${spGear(it)?`${it.atk||it.matk?`${it.atk?`ATK ${it.atk} `:''}${it.matk?`MATK ${it.matk} `:''}`:`DEF ${it.def} `}· Lv ${it.lv} · ${it.slots?spT(`${it.slots} slot${it.slots>1?'s':''} `,`${it.slots} ช่อง `)+'<s>'+'◇'.repeat(it.slots)+'</s>':spT('no slots','ไม่มีช่อง')}${it.lv>P.lv?spT(' (later)',' (ยังใส่ไม่ได้)'):''}${I.shop[id].b?spT(' · boss relic, bound',' · ของบอส ขายต่อไม่ได้'):''}${own?`<i>${spT(' · you own one',' · มีแล้ว')}</i>`:''}`:SP_USE[id]?spT(...SP_USE[id]):''}</span></div></button><button class="btn${can?' primary':''}" data-act="spbuy" data-arg="${id}" ${can&&!SP.buying?'':'disabled'}>${SP.arm===id?spT('Sure?','แน่ใจ?'):SP_COIN+c}</button></div>`;};
+    return W(h+`<div class="spc spme"><div class="g">${SP_COIN}${spT('Your coins','เหรียญของคุณ')}</div><b class="big">${fmt(I.coins)}</b></div><p class="spn">${spT('Tap an item to see everything about it.','แตะที่ของเพื่อดูรายละเอียดทั้งหมด')}</p><div class="sph">${spT('Gear for your job','อุปกรณ์สำหรับอาชีพคุณ')}</div>${s.gear.map(row).join('')}<div class="sph">${spT('Supplies','ของใช้')}</div>${s.use.map(row).join('')}`);}
   const E=SP.end,nb=(Math.floor(I.best/5)+1)*5;
   if(E&&E.why!=='again')h+=`<div class="spc spres"><div class="g"><b>${spWhy(E)}${E.floor?` · ${spT(`floor ${E.floor}`,`ชั้น ${E.floor}`)}`:''}</b><span>${spT(`Floors cleared: ${E.cleared}`,`ผ่านไป ${E.cleared} ชั้น`)}</span></div><b class="big">${SP_COIN}+${E.coins}</b></div>`;
   h+=`<div class="sp1">${spTower()}<div class="t"><small>${spT('Your best floor','ชั้นสูงสุดของคุณ')}</small><b>${I.best?spT(`Floor ${I.best}`,`ชั้น ${I.best}`):'—'}</b><small>${I.rank?spT(`This week · rank ${I.rank}`,`สัปดาห์นี้ · อันดับ ${I.rank}`):spT('This week · not climbed yet','สัปดาห์นี้ · ยังไม่ได้ปีน')}</small><small>${spT(`Next boss: floor ${nb}`,`บอสตัวต่อไป: ชั้น ${nb}`)}</small></div></div>`;
   h+=P.lv<I.minLv?`<p>${spT('The Spire opens at level 30.','หอคอยเข้าได้ตั้งแต่ Lv 30')}</p>`:`<div class="sprow">${[...I.starts].reverse().map((f,i)=>`<button class="btn${i?'':' primary'}" data-act="spgo" data-arg="${f}">${spT(`Start at floor ${f}`,`เริ่มจากชั้น ${f}`)}${f>1?`<small>${spT(`with ${(f-1)/5*3} blessings`,`ได้พร ${(f-1)/5*3} อย่าง`)}</small>`:''}</button>`).join('')}</div>`;
   if(err)h+=`<p class="bad">${err}</p>`;
+  if(Array.isArray(I.chest)){const cp=Math.max(30,Math.min(I.chestMax||50,nb)),fl=[];for(let f=5;f<=cp;f+=5)fl.push(f);
+    h+=`<div class="sph">${spT('Boss chests today','หีบบอสวันนี้')} <small>${spT('one a day on each boss floor','ชั้นบอสละ 1 หีบต่อวัน')}</small></div><div class="spch">${fl.map(f=>{const o=I.chest.includes(f);return `<span class="${o?'o':f<=I.best+5?'r':''}"><img src="${itemIconURL('gearbox')}" alt=""><b>${o?'✓':f}</b></span>`;}).join('')}</div><p class="spn">${spT('Refining ore every time, a Gear Box on floors 10, 20, 30…, and a chance of a Sigil Box, the boss\'s sigil or, from floor 15, a boss relic. Monsters drop their usual items too.','ได้แร่ตีบวกทุกหีบ ชั้น 10, 20, 30… ได้ Gear Box แน่นอน ลุ้น Sigil Box ซิกิลบอส และของบอส (ชั้น 15 ขึ้นไป) มอนสเตอร์ดรอปของตามปกติด้วย')}</p>`;}
   const days=Math.max(0,I.ends-(Date.now()-SP.infoAt)),left=days>864e5?spT(`${Math.floor(days/864e5)} d`,`${Math.floor(days/864e5)} วัน`):spT(`${Math.ceil(days/36e5)} h`,`${Math.ceil(days/36e5)} ชม.`);
   h+=`<div class="spcap"><span>${SP_COIN}${spT('Coins this week','เหรียญสัปดาห์นี้')}</span><b>${I.got} / ${I.max}</b></div><div class="spbar"><i style="width:${Math.min(100,I.got/I.max*100)}%"></i></div><p class="spn">${spT('Each floor pays once a week: 2 coins, a boss floor 10.','แต่ละชั้นให้เหรียญสัปดาห์ละครั้ง: ชั้นละ 2 ชั้นบอส 10')}</p>`;
   if(I.title){const id='spire'+I.title,on=achData().title===id;h+=`<div class="spc spme"><div class="g"><b>★ ${achTitle(id)}</b><span>${spT(`You were number ${I.title} last week. The title is yours this week.`,`สัปดาห์ก่อนคุณได้อันดับ ${I.title} ใช้ฉายานี้ได้ตลอดสัปดาห์นี้`)}</span></div><button class="btn small" data-act="achwear" data-arg="${on?'':id}">${on?spT('Take off','ถอด'):spT('Wear','ใส่')}</button></div>`;}
   h+=`<div class="sph">${spT('This week','อันดับสัปดาห์นี้')} <small>${spT(`ends in ${left}`,`เหลือ ${left}`)}</small></div>`+(I.top.length?I.top.map((x,i)=>`<div class="spc${x.me?' spme':''}"><span class="sprk">${i+1}</span><div class="g"><b>${esc(clean(x.n,16))}</b><span>${x.me?spT('You · ','คุณ · '):''}${esc(CLASSES[x.c]?CLASSES[x.c].name:'')} · Lv ${x.l|0}</span></div><b class="fl">${spT(`Floor ${x.f|0}`,`ชั้น ${x.f|0}`)}</b></div>`).join(''):`<p>${spT('Nobody has climbed yet. Be the first!','ยังไม่มีใครปีน มาเป็นคนแรกกัน!')}</p>`);
   return W(h+`<p class="spn">${spT('Falling costs no EXP and no coins. The three best wear a title next week. Auto mode is off in here.','ล้มแล้วไม่เสีย EXP และไม่เสียเหรียญ อันดับ 1–3 ได้ฉายาในสัปดาห์ถัดไป ในหอคอยใช้โหมดออโต้ไม่ได้')}</p>`);};
+PANEL_ACTS.spitem=id=>{sfx('click');if(typeof showItemCard==='function')showItemCard(id);};
 PANEL_ACTS.sptab=k=>{SP.tab=k;SP.arm=null;sfx('click');refreshPanel();panel.scrollTop=0;};
 PANEL_ACTS.spretry=()=>{spAsk();refreshPanel();};
 PANEL_ACTS.spgo=f=>{if(SP.run||!P||P.dead)return;if(typeof DUEL!=='undefined'&&DUEL||typeof AR!=='undefined'&&AR.match||typeof TR!=='undefined'&&(TR.vend||TR.trade)){addLog(spT('Finish your duel, match, trade or shop first.','จบการดวล แมตช์ การแลกเปลี่ยน หรือปิดร้านก่อน'),'l-bad');return;}
@@ -212,6 +250,9 @@ if(typeof offMapLook==='function'){const _ol=offMapLook;offMapLook=function(){if
 .spw .spcap{display:flex;justify-content:space-between;font-size:14.5px;margin:12px 0 5px}.spw .spbar{height:12px;border-radius:6px;background:rgba(0,0,0,.45);overflow:hidden;border:1px solid rgba(255,225,170,.25)}.spw .spbar i{display:block;height:100%;background:linear-gradient(#8fe4f6,#3f9fbe)}
 .spw .spn{font-size:13px;color:#d9c7a4;margin:6px 0}.spw .bad{color:#ffb09a}.spw .sph{font-weight:800;color:#ffe08a;font-size:16px;margin:14px 0 6px}.spw .sph small{font-weight:500;color:#d9c7a4;font-size:13px}
 .spw .spc{display:flex;align-items:center;gap:10px;padding:8px 10px;margin:6px 0;border-radius:12px;background:linear-gradient(180deg,rgba(24,14,8,.62),rgba(16,9,5,.74));border:1px solid rgba(255,225,170,.2);color:#fff4dc}
+body #itemCard{z-index:50}
+.spw .spit{display:flex;align-items:center;gap:10px;flex:1;min-width:0;min-height:48px;background:none;border:0;padding:0;margin:0;color:inherit;font:inherit;text-align:left;cursor:pointer}.spw .spit s{text-decoration:none;color:#c9a4ff;letter-spacing:1px}
+.spw .spch{display:flex;gap:6px;flex-wrap:wrap}.spw .spch span{flex:1 1 44px;max-width:64px;text-align:center;padding:5px 2px;border-radius:11px;background:rgba(16,9,5,.7);border:1px solid rgba(255,225,170,.2)}.spw .spch img{width:32px;height:32px;display:block;margin:0 auto;opacity:.5}.spw .spch .r{border-color:#ffd23a}.spw .spch .r img{opacity:1}.spw .spch .o{border-color:#6fbf7a}.spw .spch b{font-size:14px;color:#ffe08a}.spw .spch .o b{color:#9fe0a0}
 .spw .spc img{width:46px;height:46px;object-fit:contain;flex:none}.spw .spc .g{flex:1;min-width:0}.spw .spc .g b{display:block;color:#fff4dc;font-size:15px;overflow-wrap:anywhere}.spw .spc .g span{font-size:13px;color:#d9c7a4}.spw .spc .g i{font-style:normal;color:#9fe0a0}.spw .spc .btn{min-height:44px;min-width:84px;flex:none}
 .spw .spme{border-color:#ffd23a}.spw .spres{border-color:#8fe4f6}.spw .big{font-size:20px;color:#8fe4f6}.spw .sprk{width:26px;text-align:center;font-weight:900;color:#ffdc6e;font-size:17px}.spw .fl{color:#ffe08a;white-space:nowrap}
 .spic{width:64px;height:64px;padding:6px;box-sizing:border-box;border-radius:12px;border:1.5px solid var(--c);background:#1b1626;flex:none}

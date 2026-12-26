@@ -15,7 +15,7 @@ function sheetMarkActs(){if(typeof panel==='undefined'||!panel||!panel.classList
   // the row that holds the box's last button (Accept trial, Turn in, Goodbye ...), when it is a short row
   const btns=[...panel.querySelectorAll('button.btn')].filter(x=>!x.classList.contains('x')&&x.offsetParent),lb=btns[btns.length-1];
   let last=lb&&(lb.closest('.tbtns')||(lb.parentElement&&[...lb.parentElement.children].every(c=>c.tagName==='BUTTON')?lb.parentElement:null)); // only a row of buttons
-  if(last&&(last===panel||last.closest('.vscard')||last.querySelector('[data-act="myShopClose"]')||!last.classList.contains('sheetacts')&&last.offsetHeight>130))last=null; // measured before it is pinned (pinning adds padding)
+  if(last&&(last===panel||last.closest('.vscard')||last.closest('.spc')||last.querySelector('[data-act="myShopClose"]')||!last.classList.contains('sheetacts')&&last.offsetHeight>130))last=null; // measured before it is pinned (pinning adds padding)
   // (v2.0.19) pin it only when nothing comes after it: a row in the middle (Valen's "Be reborn", with the Trial of
   // Ascension under it) covered the text below it
   if(last){const shown=e=>e.offsetHeight>0&&!e.classList.contains('sheetacts');
