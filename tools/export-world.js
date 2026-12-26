@@ -20,7 +20,7 @@ const out = { version: VERSION, tile: TILE, pr: PR, block: BLOCK, zones: {}, mob
 for (const id of Object.keys(ZONES)) {
   const D = ZONES[id]; if (!D.mobs) continue;
   const z = getZone(id);
-  out.zones[id] = { w: z.w, h: z.h, t: Buffer.from(z.t).toString('base64'), spawnTiles: z.spawnTiles, mobs: D.mobs, safe: !!D.safe };
+  out.zones[id] = { w: z.w, h: z.h, t: Buffer.from(z.t).toString('base64'), spawnTiles: z.spawnTiles, mobs: D.mobs, safe: !!D.safe || id === 'spire' };
   if (D.tower) { TOWER_WAR.on = true; delete zoneCache[id]; const w = getZone(id); TOWER_WAR.on = false; delete zoneCache[id]; // (v2.3.678) the same floor during a guild war, and its flag
     out.zones[id].tw = Buffer.from(w.t).toString('base64'); out.zones[id].flag = w.flag; }
 }

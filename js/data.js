@@ -1,9 +1,10 @@
 "use strict";
 /* ================= constants & data ================= */
-const VERSION='2.3.726';
+const VERSION='2.3.727';
 // what players read on the update button and in the chat after updating (js/update.js). Newest first, 1-3 short lines a
 // version, strict JSON: [version, [Thai lines], [English lines]]. Players who skipped versions see the newest lines of those too.
 const WHATSNEW=[
+["2.3.727",["ใหม่: หอคอยซิกิล! ปีนทีละชั้น เลือกพร สู้บอส เข้าได้ตั้งแต่ Lv 30 ที่เมนู หอคอย","เหรียญหอคอยแลกอุปกรณ์ที่ยังขาดได้ อันดับ 1-3 ของสัปดาห์ได้ฉายา"],["New: the Sigil Spire! Climb floor by floor, pick blessings, fight bosses (Lv 30+)","Trade Spire Coins for gear you are missing. The week's top 3 earn a title"]],
 ["2.3.726",["ศิลาเดินทาง: ชั้นของ Emberkeep เรียงลงมาข้างล่าง เห็นครบในจอเดียว ไม่ต้องเลื่อนไปขวา"],["Waystone: the floors of Emberkeep now go downward, so everything fits on one screen"]],
 ["2.3.725",["รถเข็นทั้ง 3 ระดับมีทรงของตัวเองแล้ว: รถฟางชาวไร่ รถพ่อค้ามีกันสาด และรถม้าขอบทอง"],["Each of the 3 carts has its own look: a hay barrow, a merchant's stall, a golden carriage"]],
 ["2.3.724",["แผนที่ชั้นใต้ดินเปิดมาเห็นครบทุกชั้น ซูมด้วยสองนิ้วหรือปุ่ม + − ได้แล้ว"],["Floors below opens with every floor in view, and zooms with two fingers or + and −"]],
@@ -262,6 +263,8 @@ const ZONES={
   // Stage 6 arena: four pits for ranked matches (js/arena.js); reached from the Arena Master in Hearthvale
   // Stage 6 guild war: the Ember Crystal sits in a ring at the centre (js/guildwar.js); reached from the Keep Herald in Hearthvale
   keep:{name:'Emberkeep',w:44,h:34,theme:'keep',music:'crypt',safe:true,lvl:'Guild war',links:{}},
+  // (v2.3.727) the Sigil Spire's one private room (js/spire.js); the game server brings the monsters
+  spire:{name:'Sigil Spire',w:28,h:28,theme:'spire',music:'crypt',dungeon:-9,lvl:'Lv 30+',mobs:[],links:{}},
   arena:{name:'Ember Arena',w:48,h:34,theme:'arena',music:'boss',safe:true,lvl:'Open PvP',links:{}},
   frost:{name:'Frostpeak Pass',w:64,h:44,theme:'frost',seed:67,density:.08,ponds:3,lvl:'Lv 42–55',mobs:[['rimestalker',12],['frostwisp',11],['snowhulk',9],['frostmatron',1],['rimestalker',3,'frostmatron'],['iceimp',4],['glacierbeetle',3]],links:{west:'crypt',east:'fen'}},
   // v1.7.0 Mirelight Fen: many ponds, willow-dark trees and green fireflies
@@ -279,6 +282,7 @@ const THEMES={
   frost:{g:['#e6edf2','#edf2f6','#e1e9ef'],path:'#b7c6d2',canopy:['#9fb8c8','#f5f9fc'],water:'#8fc0dc'},
   cave:{g:['#3b3530','#3f3833','#37312c'],path:'#55493e',rock:['#2c2622','#4d443b'],water:'#2a5f6a',dark:true},
   keep:{g:['#5d5a62','#615e66','#59565e'],path:'#c9a24a',cob:'#7a7480',rock:['#3e3a44','#5a5560'],water:'#d4521f',lava:true},
+  spire:{g:['#57507a','#5c5580','#524b74'],path:'#7a6aa8',cob:'#8a7cb8',rock:['#4a3f74','#7d6fa6'],water:'#15122e',lava:true,tex:'keep',rockKind:'pillar',rocky:true},
   arena:{g:['#d2b483','#d6b98a','#cdae7c'],path:'#b8925e',cob:'#8f8375',rock:['#6e5a48','#8a735c'],water:'#3ea0b0'},
   crypt:{g:['#3a3842','#3d3b46','#37353f'],path:'#55505e',rock:['#26242c','#4a4654'],water:'#d4521f',lava:true},
 };

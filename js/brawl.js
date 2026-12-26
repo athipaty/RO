@@ -89,7 +89,7 @@ function brawlKO(o){P.hp=1;BRW.falls++;dlSend(o.id,'fako');addLog(`${o.n} knocke
 function pvpNoAuto(){return !!(P&&((typeof DUEL!=='undefined'&&DUEL)||zoneId==='arena'||(typeof AR!=='undefined'&&AR.match)||
   (zoneId==='keep'&&typeof GW!=='undefined'&&GW.war)||(typeof gwFighting==='function'&&gwFighting())));}
 {let said=-99;const _upNA=update;update=function(dt){_upNA(dt);if(P&&P.auto&&pvpNoAuto()){P.auto=false;const b=document.getElementById('autoBtn');if(b)b.classList.remove('on');
-  if(now-said>5){said=now;addLog('Auto mode is off in player fights. Fight by hand!','l-sys');}}};}
+  if(now-said>5){said=now;addLog(zoneId==='spire'?(typeof LANG!=='undefined'&&LANG==='th'?'ในหอคอยใช้โหมดออโต้ไม่ได้ สู้ด้วยมือเอง!':'Auto mode is off in the Spire. Fight by hand!'):'Auto mode is off in player fights. Fight by hand!','l-sys');}}};}
 CMD_HELP.forEach(c=>{if(c[0]==='/arena')c[1]='open arena: walk in and fight, up to 20 fighters';});
 
 /* ---- (v1.49.3) the Attack button, Tab and skills go for the nearest opponent in any player fight ----

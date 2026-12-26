@@ -112,7 +112,7 @@ function ingest(p){
   const s=p.presence||{};if(s.v!==1)return;
   let o=NET.others.get(p.peer);const fresh=!o;
   if(!o){o={peer:p.peer,rx:fin(s.x),ry:fin(s.y),seen:0,bubble:null,walkT:0};NET.others.set(p.peer,o);}
-  o.n=clean(s.n,16)||'Traveller';o.cls=CLASSES[s.c]?s.c:'novice';o.z=ZONES[s.z]?s.z:'town';
+  o.n=clean(s.n,16)||'Traveller';o.cls=CLASSES[s.c]?s.c:'novice';o.z=s.z==='spire'?'spire_':ZONES[s.z]?s.z:'town';
   // their walk (v1.19.6): speed, direction and the next points of a tapped path, so we can show where they are now
   o.mvNew=s.sp!==undefined;o.sp=clamp(fin(s.sp),0,800);o.vx=clamp(fin(s.vx),-800,800);o.vy=clamp(fin(s.vy),-800,800);o.mvOn=!!s.mv;
   o.wp=Array.isArray(s.wp)?s.wp.slice(0,4).map(w=>Array.isArray(w)?[clamp(fin(w[0]),0,4000),clamp(fin(w[1]),0,4000)]:null).filter(Boolean):null;
