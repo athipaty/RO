@@ -128,7 +128,7 @@ function wsfGroups(){const g=[],used=new Set(),B=typeof WORLD_BRANCH!=='undefine
 /* (v2.3.706, user request) The floors drawn like the world map: a cut through the ground. The regions with stairs stand on top,
    their floors hang below one under another, joined by the stairs from the real way down to the real way in; so do the
    Keep's floors, in the order you fight through them. Same tiles, landmarks, names and level colours. A tap on a region on top goes to it on the world map. */
-const WAF={DX:108,DY:122,X:64,Y:140}; // Y: room in the sky for the buttons over the map
+const WAF={DX:108,DY:134,X:64,Y:140}; // Y: room in the sky for the buttons over the map
 function wafCols(noOther){const by=wsfGroups().filter(([t])=>!noOther||t!=='Other places').map(([t,ids])=>ids),out=[],B=typeof WORLD_BRANCH!=='undefined'?WORLD_BRANCH:{};
   for(const ids of by){const par=Object.keys(B).find(k=>B[k].includes(ids[0]));
     if(par&&WORLD_GRID[par]){out.push([par,...ids]);continue;}if(ids[0]==='isles'){out.push(ids);continue;}
@@ -141,7 +141,7 @@ function wsfTile(id,x,y,act){const D=ZONES[id],here=zoneId===id,seen=P.visited.i
     `<span class="waart" aria-hidden="true" style="${waCell(WA_IDS.indexOf(id))}"></span>`+(seen?'':`<span class="waart wacloud" aria-hidden="true" style="${waCell(WA_IDS.length)}"></span>`)+
     (up?'':`<b>${lv||(D.safe?'⚑':'★')}</b>`)+`<span class="waname" translate="no">${esc(WA_SHORT[id]||D.name)}</span></button>`;}
 function wsfMapHtml(act,noOther){const cols=wafCols(noOther);if(!cols.length)return '<div class="ds">No floors yet: walk down a dungeon\'s stairs first.</div>';
-  const rows=Math.max(...cols.map(c=>c.length)),W=WAF.X*2+(cols.length-1)*WAF.DX,H=WAF.Y+(rows-1)*WAF.DY+62,known=id=>P.visited.includes(id)||zoneId===id;let land='',st='',bt='',pin='';
+  const rows=Math.max(...cols.map(c=>c.length)),W=WAF.X*2+(cols.length-1)*WAF.DX,H=WAF.Y+(rows-1)*WAF.DY+74,known=id=>P.visited.includes(id)||zoneId===id;let land='',st='',bt='',pin='';
   cols.forEach((c,i)=>{const pos=c.map((id,k)=>[WAF.X+i*WAF.DX+(k?(k%2?7:-7):0),WAF.Y+k*WAF.DY]);
     c.forEach((id,k)=>{const [x,y]=pos[k];land+=`<span class="waland${known(id)?'':' dim'}" style="left:${x}px;top:${y}px;${waCell(WA_IDS.indexOf(id),1)}"></span>`;bt+=wsfTile(id,x,y,act);
       if(id===zoneId&&Z){const q=wafAt([x,y],[clamp(P.x/(Z.w*TILE),.06,.94),clamp(P.y/(Z.h*TILE),.06,.94)]);pin=`<i class="wapin" style="left:${q[0].toFixed(1)}px;top:${q[1].toFixed(1)}px" aria-hidden="true"></i>`;}
@@ -186,6 +186,7 @@ if(typeof TH!=='undefined')Object.assign(TH,{'🗺 World map':'🗺 แผนท
 #panel .wsftog .wsfarr{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;background:rgba(232,194,90,.22);color:#ffd77a;font-size:15px}
 #panel .wsmscroll.waf{background:linear-gradient(#4a86a4,#7fb0c0 calc(162px*var(--waz,1)),#5f8a48 calc(162px*var(--waz,1)),#4c7238 calc(171px*var(--waz,1)),#3a2a1c calc(171px*var(--waz,1)),#6a5442 calc(175px*var(--waz,1)),#54463c calc(344px*var(--waz,1)),#3d3634 calc(564px*var(--waz,1))) local #3d3634}
 #panel .wafm{position:relative;margin:0 auto;overflow:hidden}
+#panel .wafm .wft .waname{white-space:normal;text-wrap:balance;text-align:center;width:106px}
 #panel .wsmscroll.waf{overflow:auto}
 #panel .wsmr .wst0{stroke:#1c120a;stroke-width:9px;stroke-linecap:butt}#panel .wsmr .wst1{stroke:#c9a878;stroke-width:6px;stroke-linecap:butt;stroke-dasharray:3 2}
 #panel .wsmr .wst0.dim{stroke:none}#panel .wsmr .wst1.dim{stroke:#a8a29a;stroke-width:4px;stroke-dasharray:2 6}

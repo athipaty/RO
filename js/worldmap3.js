@@ -54,8 +54,18 @@ function wm3Card(id){const D=ZONES[id];if(!D)return '';const here=zoneId===id,se
 // the card sits at the top of the list part (beside the map on a phone held sideways)
 {const _pw=PANELS.worldmap;PANELS.worldmap=function(){let h=_pw.apply(this,arguments);
   h=h.replace(/<div class="sub">[\s\S]*?<\/div>/,'<div class="sub">Tap a place to see it. The gold line shows the way from where you are.</div>');
-  if(WSF.mview==='floors'&&typeof wsfGroups==='function'&&wsfGroups().some(([t])=>t!=='Other places'))return h;
+  // (v2.3.729, user request) the floors view has the place's card too, with "Show the way"
+  if(WSF.mview==='floors'&&wm3Floors().length){if(!wm3Floors().includes(WSF.msel))return h;
+    return h.replace('<div class="wroad">',()=>`<div class="wroad"><div id="wsDet" class="wm3det">${wm3Card(WSF.msel)}</div><h3 class="warm wm3all">Every place, road by road</h3>`);}
   return h.replace('<div class="wroad">',`<div class="wroad"><div id="wsDet" class="wm3det">${wm3Card(WM3.sel)}</div><h3 class="warm wm3all">Every place, road by road</h3>`);};}
+// every place on the floors view (dungeon floors and the island)
+function wm3Floors(){return typeof wsfGroups==='function'?wsfGroups().filter(([t])=>t!=='Other places').flatMap(([,ids])=>ids):[];}
+function wm3Pick(id){if(wm3Floors().includes(id)){WSF.mview='floors';WSF.msel=id;}else{WSF.mview='world';if(WORLD_GRID[id])WM3.sel=id;}}
+// open the map at a place (the 📍 on a bounty, a contract or a decree)
+function wm3Look(id){if(!ZONES[id])return;openPanel('worldmap');wm3Pick(id);if(typeof WSZ!=='undefined')WSZ.centred=null;refreshPanel();}
+PANEL_ACTS.wmfsel=id=>{if(!ZONES[id])return;WSF.msel=id;sfx('click');refreshPanel();
+  const n=panel.querySelector(`.wnode[data-zone="${id}"]`);if(n)n.classList.add('pick');
+  try{const d=panel.querySelector('#wsDet');if(d){const r=d.getBoundingClientRect();if(r.top>innerHeight-140)d.scrollIntoView({block:'nearest',behavior:'smooth'});}}catch(e){}};
 PANEL_ACTS.wm3sel=id=>{if(!ZONES[id])return;WM3.sel=id;sfx('click');refreshPanel();
   try{const d=panel.querySelector('#wsDet');if(d){const r=d.getBoundingClientRect();if(r.top>innerHeight-140)d.scrollIntoView({block:'nearest',behavior:'smooth'});}}catch(e){}};
 PANEL_ACTS.wm3guide=id=>{if(!ZONES[id])return;if(WM3.guide===id){WM3.guide=null;sfx('click');refreshPanel();return;}
@@ -72,7 +82,8 @@ document.addEventListener('click',ev=>{if(typeof panelKind==='undefined'||panelK
   const id=n.dataset.zone;if(!WORLD_GRID[id]||WM3.sel===id)return;WM3.sel=id;WSZ.centred=null;refreshPanel();
   try{const sc=panel.querySelector('.wsmscroll.big');if(sc)sc.scrollIntoView({block:'nearest',behavior:'smooth'});}catch(e){}});
 // a fresh look at the map centres on you
-{const _op=openPanel;openPanel=function(k){if(k==='worldmap'&&(typeof panelKind==='undefined'||panelKind!=='worldmap')){WM3.sel=null;if(typeof WSZ!=='undefined')WSZ.centred=null;}return _op.apply(this,arguments);};}
+{const _op=openPanel;openPanel=function(k){if(k==='worldmap'&&(typeof panelKind==='undefined'||panelKind!=='worldmap')){WM3.sel=null;if(typeof WSZ!=='undefined')WSZ.centred=null;
+    wm3Pick(zoneId);} /* (v2.3.729, user request) down in a dungeon the map opens on the floors, at the floor you are on */return _op.apply(this,arguments);};}
 if(typeof TH!=='undefined'){Object.assign(TH,{'Tap a place to see it. The gold line shows the way from where you are.':'แตะสถานที่เพื่อดูรายละเอียด เส้นสีทองคือทางจากที่คุณอยู่',
   'Every place, road by road':'ทุกสถานที่ ตามถนนแต่ละสาย','gold line: the way there':'เส้นทอง = ทางไป','🧭 Show the way':'🧭 นำทางไป','✓ Showing the way · tap to stop':'✓ กำลังนำทาง · แตะเพื่อหยุด',
   'Next door':'อยู่ติดกัน','1 player here':'มีผู้เล่น 1 คน','North':'เหนือ','East':'ตะวันออก','South':'ใต้','West':'ตะวันตก',
@@ -93,6 +104,7 @@ ${K} .tccard{display:flex;flex-direction:column}
 ${K} .tcban{height:56px}${K} .tcban b{font-size:15px}
 ${K} .tcbody{flex:1;display:flex;flex-direction:column;align-items:stretch;gap:6px;padding:8px 10px 10px}
 ${K} .tccard.locked .tcban{filter:grayscale(.85) brightness(.7)}
+${K} .wm3det .tccard.locked{opacity:1}
 ${K} .wm3way{font-size:12.5px;line-height:1.4;color:#ffe3a0}${K} .wm3way b{color:#ffd23a}
 ${K} .wm3who{font-size:12.5px;color:#bfe0ff}${K} .wm3who b{color:#9fe8a8;font-weight:700}
 ${K} .wm3go{min-height:40px}

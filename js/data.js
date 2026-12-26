@@ -1,11 +1,12 @@
 "use strict";
 /* ================= constants & data ================= */
-const VERSION='2.3.728';
+const VERSION='2.3.729';
 // what players read on the update button and in the chat after updating (js/update.js). Newest first, 1-3 short lines a
 // version, strict JSON: [version, [Thai lines], [English lines]]. Players who skipped versions see the newest lines of those too.
 const WHATSNEW=[
-["2.3.728",["สัญญาล่าที่ Corvin สุ่มเปลี่ยนทุกวันแล้ว จากมอนสเตอร์ที่เลเวลใกล้คุณ และไม่ซ้ำกับสัญญาที่เพิ่งทำจบ"],["Hunting contracts at Corvin change every day, from monsters near your level, never the one you just finished"]],
-["2.3.727",["สมุดเควสมีรูปแล้ว: รูปมอนสเตอร์ในสัญญาล่าพร้อมหลอดความคืบหน้า บทเนื้อเรื่องและภารกิจรายวันเป็นรูปเรียงกัน","เปิดเก็บเข้ารถอัตโนมัติไว้ ล็อกอินใหม่แล้วของจะย้ายเข้ารถเองทันที ไม่ต้องปิดแล้วเปิดใหม่","แผนที่ชั้นใต้ดินแสดงทุกดันเจี้ยนแล้ว ที่ยังไม่เคยไปเป็นเมฆจางๆ เช่น Barrow Deeps ใต้ Hollowmoor"],["The quest log has pictures: the hunted monster with a progress bar, story chapters and daily quests as picture tiles","With cart Auto-loot on, logging in now moves things into the cart right away, no need to switch it off and on","The floors map shows every dungeon, unvisited ones under clouds, like Barrow Deeps under Hollowmoor"]],
+["2.3.729",["แตะสถานที่ 📍 ในค่าหัวหรือสัญญาล่า แผนที่จะเปิดไปที่นั่น มีปุ่มนำทางให้","เปิดแผนที่ในดันเจี้ยนจะเห็นชั้นที่คุณอยู่เลย ชั้นใต้ดินใช้ชื่อเต็มแล้ว"],["Tap the 📍 place on a bounty or contract to see it on the map and get the way there","In a dungeon the map opens on your floor, and floors show their full names"]],
+["2.3.728",["สัญญาล่าของ Corvin เปลี่ยนใหม่ทุกวัน และไม่ซ้ำกับงานที่เพิ่งทำจบ"],["Corvin's hunting contracts change every day and never repeat the one just finished"]],
+["2.3.727",["สมุดเควสมีรูปแล้ว ทั้งสัญญาล่า บทเนื้อเรื่อง และภารกิจรายวัน","เปิดเก็บเข้ารถอัตโนมัติไว้ ล็อกอินแล้วของย้ายเข้ารถเอง","แผนที่ชั้นใต้ดินแสดงทุกดันเจี้ยน ที่ยังไม่เคยไปเป็นเมฆ"],["The quest log has pictures for contracts, story chapters and daily quests","With cart Auto-loot on, logging in moves things into the cart by itself","The floors map shows every dungeon, unvisited ones under clouds"]],
 ["2.3.726",["ศิลาเดินทาง: ชั้นของ Emberkeep เรียงลงมาข้างล่าง เห็นครบในจอเดียว ไม่ต้องเลื่อนไปขวา"],["Waystone: the floors of Emberkeep now go downward, so everything fits on one screen"]],
 ["2.3.725",["รถเข็นทั้ง 3 ระดับมีทรงของตัวเองแล้ว: รถฟางชาวไร่ รถพ่อค้ามีกันสาด และรถม้าขอบทอง"],["Each of the 3 carts has its own look: a hay barrow, a merchant's stall, a golden carriage"]],
 ["2.3.724",["แผนที่ชั้นใต้ดินเปิดมาเห็นครบทุกชั้น ซูมด้วยสองนิ้วหรือปุ่ม + − ได้แล้ว"],["Floors below opens with every floor in view, and zooms with two fingers or + and −"]],

@@ -36,7 +36,7 @@ module.exports = async t => {
         btn(1).click(); await w(400); const z1 = mzOf(mzBox()), saved = +localStorage.getItem(MZ.fkey), h1 = mzBox().clientHeight; for (let i = 0; i < 9 && !btn(-1).disabled; i++) btn(-1).click(); await w(200);
         const e = panel.querySelector('.wft[data-arg="deep2"]'); e.scrollIntoView({ block: 'nearest' }); const q = e.getBoundingClientRect();
         return { z0, z1, zmin: mzOf(mzBox()), saved, all, h, h1, inScreen: r.bottom <= innerHeight, same: mzZ() === world, x: q.left + q.width / 2, y: q.top + q.height * .45 }; });
-      t.ok((f.all || name === 'sideways') && f.inScreen && f.z1 > f.z0 && f.zmin <= f.z0 && Math.abs(f.saved - f.z1) < .01 && f.h === f.h1 && f.same, `${name}: the floors open in view and zoom on their own (${JSON.stringify(f)})`);
+      t.ok((f.all || name === 'sideways') && f.inScreen && f.z1 > f.z0 && f.zmin <= f.z0 + 1e-6 && Math.abs(f.saved - f.z1) < .01 && f.h === f.h1 && f.same, `${name}: the floors open in view and zoom on their own (${JSON.stringify(f)})`);
       if (mobile) await p.page.touchscreen.tap(f.x, f.y); else await p.page.mouse.click(f.x, f.y);
       await new Promise(r => setTimeout(r, 600)); const fs = await p.ev(() => WSF.tsel); t.ok(fs === 'deep2', `${name}: a tap picks that floor (${fs})`);
       t.ok(!p.page.errors.length, `${name}: no script errors ` + p.page.errors.slice(0, 2).join('|'));

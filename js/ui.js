@@ -364,9 +364,10 @@ function refreshPanel(){
       h+=`</div>`;}
     h+=respecHtml();
     h+=`<h3>Hunting contracts</h3>`;
+    const hitNote=`<div class="ds" style="margin-bottom:4px">Only monsters that you or your pet hit are counted.</div>`; // (v2.3.729, user request)
     const mobZone=id=>(Object.values(ZONES).find(z=>(z.mobs||[]).some(x=>x[0]===id))||{}).name||'';
-    if(P.quest){const q=P.quest,m=MOBS[q.mob];h+=`<div class="row">${mobChip(q.mob,q.need,q.have)}<div class="grow"><div class="nm">Defeat ${q.need} ${m.name}</div><div class="ds">Progress ${q.have}/${q.need}</div><div class="ds">Reward ${fmt(q.exp)} EXP, ${fmt(q.gold)} gold</div><div class="ds muted">${mobZone(q.mob)}</div></div><button class="btn small" data-act="qdrop">Abandon</button></div>`;}
-    else{h+=`<div class="ds" style="margin-bottom:4px">Take one contract at a time. It completes automatically wherever you are.</div>`;
+    if(P.quest){const q=P.quest,m=MOBS[q.mob];h+=hitNote+`<div class="row">${mobChip(q.mob,q.need,q.have)}<div class="grow"><div class="nm">Defeat ${q.need} ${m.name}</div><div class="ds">Progress ${q.have}/${q.need}</div><div class="ds">Reward ${fmt(q.exp)} EXP, ${fmt(q.gold)} gold</div><div class="ds muted">${mobZone(q.mob)}</div></div><button class="btn small" data-act="qdrop">Abandon</button></div>`;}
+    else{h+=`<div class="ds" style="margin-bottom:4px">Take one contract at a time. It completes automatically wherever you are.</div>`+hitNote;
       for(const o of contractOffers()){const m=MOBS[o.mob];h+=`<div class="row">${mobChip(o.mob,o.need,null)}<div class="grow"><div class="nm">Defeat ${o.need} ${m.name} <span class="muted">Lv ${m.lv}</span></div><div class="ds">Reward ${fmt(o.exp)} EXP, ${fmt(o.jexp)} job EXP, ${fmt(o.gold)} gold</div><div class="ds muted">${mobZone(o.mob)}</div></div><button class="btn small" data-act="qtake" data-arg="${o.mob}">Accept</button></div>`;}}
   }
   else if(panelKind==='emote'){
