@@ -602,6 +602,14 @@ body.ui-s #hotrows{zoom:.88}body.ui-l #hotrows{zoom:1.15}
 .qpic{width:24px;height:24px;object-fit:contain;flex:none;border-radius:6px;background:rgba(255,255,255,.05);vertical-align:middle}
 .qfrom{color:var(--muted);font-size:.92em}.qfrom .qpic{width:18px;height:18px;margin:0 2px 0 4px;background:none}
 .qwait{color:var(--muted)}
+.qbig{width:56px;height:56px;object-fit:contain;flex:none;border-radius:10px;background:rgba(0,0,0,.22);border:1px solid rgba(255,214,140,.18);margin-right:10px;align-self:center}
+.qbar{height:6px;border-radius:3px;background:rgba(0,0,0,.35);margin:4px 0 3px;max-width:180px;overflow:hidden}.qbar i{display:block;height:100%;background:linear-gradient(90deg,#e0a83a,#ffd66a);border-radius:3px}
+.qchap{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 4px}
+.qch{position:relative;width:40px;height:40px;border-radius:9px;background:rgba(0,0,0,.25);border:1px solid rgba(255,214,140,.14);display:flex;align-items:center;justify-content:center}
+.qch img{width:34px;height:34px;object-fit:contain;filter:grayscale(1) brightness(.6);opacity:.55}
+.qch b{position:absolute;right:-3px;bottom:-3px;min-width:15px;height:15px;padding:0 2px;border-radius:8px;font-size:10px;line-height:15px;text-align:center;background:#3a2a1a;color:#d8c8a8;border:1px solid rgba(255,214,140,.3)}
+.qch.done img,.qch.on img{filter:none;opacity:1}.qch.done b{background:#3f7a3a;color:#fff;border-color:#8ad070}
+.qch.on{border-color:#ffd66a;box-shadow:0 0 8px rgba(255,214,106,.45)}
 #qtrack{white-space:normal}#qtrack .qo{gap:4px}#qtrack .qpic{width:20px;height:20px}#qtrack .qfrom .qpic{width:15px;height:15px}
 /* ===== a cleaner game screen ===== */
 /* region banner: smaller, higher, quicker, so it never sits on top of you */
