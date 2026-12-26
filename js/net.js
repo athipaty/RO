@@ -184,7 +184,11 @@ function netMobsMsg(m){if(!m||typeof m.z!=='string')return;let mb=null;
         if(Array.isArray(m.mm)&&m.mm.length<=360)for(let k=0;k+2<m.mm.length;k+=3){const i=m.mm[k]|0,o=mb[i];if(Array.isArray(o)&&i>=0)mb[i]=[fin(o[0])+fin(m.mm[k+1]),fin(o[1])+fin(m.mm[k+2]),...o.slice(2)];}}
       if(!mb)return;
       // (v2.3.128, dz:2) en:1: the events are only the new ones, so keep the earlier ones too (two messages can come in one frame)
-      const keep=m.en===1&&NET.srv&&NET.srv.z===m.z?NET.srv.ev:[],ev=Array.isArray(m.ev)?(m.en===1?[...keep,...m.ev]:m.ev).slice(-40):keep;
+      // (v2.3.734, player report: "only candy" from bosses) after a server restart the region counts its events from 1 again.
+      // A hero who stayed in the region still remembered the old, higher number and skipped every event, the loot too.
+      let anew=false;if(m.z===zoneId&&Array.isArray(m.ev)&&m.ev.length){const top=Math.max(0,...m.ev.map(e=>fin(e&&e.i))),had=Math.max(fin(NET.evSeen.get('server')),...(NET.srv&&NET.srv.z===m.z?NET.srv.ev:[]).map(e=>fin(e&&e.i)));
+        if(top<had){anew=true;NET.evSeen.set('server',0);}}
+      const keep=!anew&&m.en===1&&NET.srv&&NET.srv.z===m.z?NET.srv.ev:[],ev=Array.isArray(m.ev)?(m.en===1?[...keep,...m.ev]:m.ev).slice(-40):keep;
       NET.srv={id:'server',z:m.z,mb,ev,at:now,wb:m.wb&&typeof m.wb==='object'?m.wb:null};}
 function sendChat(raw){
   const txt=clean(raw,120);if(!txt||!P)return;

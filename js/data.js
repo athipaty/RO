@@ -1,9 +1,10 @@
 "use strict";
 /* ================= constants & data ================= */
-const VERSION='2.3.733';
+const VERSION='2.3.734';
 // what players read on the update button and in the chat after updating (js/update.js). Newest first, 1-3 short lines a
 // version, strict JSON: [version, [Thai lines], [English lines]]. Players who skipped versions see the newest lines of those too.
 const WHATSNEW=[
+["2.3.734",["แก้แล้ว: บอสและมอนสเตอร์ดรอปแค่ลูกกวาดหลังเซิร์ฟเวอร์รีสตาร์ท"],["Fixed: bosses and monsters dropped only candy after a server restart"]],
 ["2.3.733",["ใหม่! มอนสเตอร์บุก Hearthvale ทุกวัน 12:30, 18:30 และ 21:00 น.","สู้ด้วยกันได้ทุกเลเวลตั้งแต่ Lv 10 ปกป้องหัวใจเมือง 5 ระลอก","ทุกคนที่ช่วยได้หีบ ยิ่งช่วยมากหีบยิ่งดี"],["New! Monsters attack Hearthvale daily at 12:30, 18:30 and 21:00 (Thai time)","Any level from Lv 10 can fight together: protect the Heart for 5 waves","Everyone who helps gets a chest, and helping more earns a better one"]],
 ["2.3.732",["หอคอยซิกิลมันส์ขึ้น: ฝูงมอนสเตอร์ แชมเปี้ยน ห้องสมบัติ และพรใหม่ 3 อย่าง","มอนสเตอร์ในหอคอยดรอปของแล้ว และมีหีบบอสชั้นละ 1 หีบทุกวัน","ร้านแลกเหรียญ: แตะที่ของเพื่อดูรายละเอียดและจำนวนช่อง"],["The Spire is livelier: hordes, champions, treasure rooms and 3 new blessings","Monsters in the Spire drop items now, and each boss floor has a daily chest","Coin shop: tap an item to see its details and slots"]],
 ["2.3.731",["หอคอยซิกิลมีตัวตึกใน Hearthvale แล้ว! มองหายอดคริสตัลข้างลานน้ำพุ แตะที่ตึกได้เลย"],["The Sigil Spire now has its own tower in Hearthvale: look for the crystal, tap the tower"]],
