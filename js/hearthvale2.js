@@ -17,7 +17,7 @@
 if(typeof CITY_SPOTS!=='undefined')CITY_SPOTS.town={
   'Elder Hollis':[3.8,26.8],            // greets new heroes where they arrive
   'Captain Brega':[33.6,10.6],          // by the training dummies
-  'Magister Ondine':[13.6,10.0],'Nyx of the Veil':[15.2,4.4],   // Lantern Lane
+  'Magister Ondine':[13.2,11.4],'Nyx of the Veil':[17.4,3.7],   // Lantern Lane
   'Forgemistress Hilde':[34.6,26.6]};   // across the square from the Smithy
 if(typeof FB_SPOT!=='undefined'){FB_SPOT[0]=16.8;FB_SPOT[1]=21.4;} // Wren, on the square where the heroes walk in
 // the story givers' records, so quest arrows and pictures agree

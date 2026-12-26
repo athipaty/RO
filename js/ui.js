@@ -476,6 +476,7 @@ cv.addEventListener('pointerdown',ev=>{
   if(m){if(Z.D.safe&&!m.pvp)return;P.target=m;P.queued=null;P.npcGoal=null;P.sitting=false;if(P.holdPos)P.path=[];return;}
   for(const n of Z.npcs){const np=proj(n.x,n.y);if(Math.hypot(np.x-sc.x,np.y-22-sc.y)<(touchPick?34:26)){P.target=null;P.npcGoal=n;if(dist(P,n)<48){openNpc(n);P.npcGoal=null;}else pathTo(n.x,n.y+14,true);return;}}
   if(P.sitting||ev.shiftKey){faceTo(P,w.x-P.x,w.y-P.y);return;}
+  {const n=typeof spTowerTap==='function'&&spTowerTap(sc);if(n){P.target=null;P.queued=null;P.npcGoal=n;if(dist(P,n)<48){openNpc(n);P.npcGoal=null;}else pathTo(n.x,n.y+14,true);return;}}
   P.target=null;P.queued=null;P.npcGoal=null;clickMark={x:w.x,y:w.y,t:now};pathTo(w.x,w.y,true);
 });
 let hoverNpc=null;

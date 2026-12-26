@@ -6,6 +6,7 @@ module.exports = async t => {
   try {
     const r = await g.ev(async () => {
       const w = ms => new Promise(q => setTimeout(q, ms)), o = {}, sent = [], on = {};
+      { const b = Z.buildings.find(b => b.name === 'Sigil Spire'), n = Z.npcs.filter(n => n.role === 'spire'), G = b && spTwGeo(b); o.tower = !!b && n.length === 1 && canStand(n[0].x, n[0].y + 14, 10) && spTowerTap(TB_P(G.cx, G.cy, 90)) === n[0] && !spTowerTap(TB_P(G.cx + 200, G.cy - 200, 90)); }
       const sock = { connected: true, on: (e, f) => (on[e] = on[e] || []).push(f), off() {}, emit: (e, d) => sent.push([e, d]) }, got = (e, m) => (on[e] || []).forEach(f => f(m));
       arenaAttach(sock); const saveLater = mkAfterSave; mkAfterSave = f => f(); ACC.token = 'x';
       P.lv = 60; P.st.vit = 40; S = computeStats(); P.hp = S.maxhp; P.exp = 50;
@@ -40,7 +41,7 @@ module.exports = async t => {
       o.other = Object.keys(ZONES).includes('spire_'); return o;
     });
     const T = (k, n) => t.ok(r[k], n + ' (' + JSON.stringify(r[k]) + ')'), E = (k, v, n) => t.ok(r[k] === v, n + ' (' + JSON.stringify(r[k]) + ')');
-    T('ask', 'the window asks the server'); T('win', 'and shows'); E('starts', 2, 'two floors to start from'); T('title', 'last week\'s best get their title'); t.ok(r.noRoom !== 'spire', 'no way in without a climb');
+    T('tower', 'its tower stands in Hearthvale and a tap on it leads to its keeper'); T('ask', 'the window asks the server'); T('win', 'and shows'); E('starts', 2, 'two floors to start from'); T('title', 'last week\'s best get their title'); t.ok(r.noRoom !== 'spire', 'no way in without a climb');
     E('zone', 'spire', 'a floor opens the room'); E('mobs', 2, 'with the server\'s monsters'); E('lv', 55, 'at the server\'s level'); t.ok(Math.abs(r.vital - 1.15) < .01, 'Giant\'s Heart gives 15% HP'); T('fury', 'Fighter\'s Fire adds attack'); T('shield', 'the shield is up'); T('absorbed', 'and takes the hit');
     t.ok(/1/.test(r.hud) && /2/.test(r.hud), 'floor and monsters left are shown: ' + r.hud); T('stand', 'the hero stands on the floor'); T('noVisit', 'the room is no waystone place'); T('autoOff', 'auto mode goes off'); T('noReward', 'a kill gives nothing'); T('leech', 'Life Drinker heals'); T('dead', 'the monster fell');
     E('cards', 3, 'three blessings'); E('pick', '["spirePick",{"k":"swift"}]', 'the choice is sent'); T('gone', 'the choice closes'); T('f2', 'next floor'); T('exp', 'falling costs no EXP'); T('msg', 'and says so'); T('down', 'the server hears of it');

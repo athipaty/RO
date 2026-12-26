@@ -120,7 +120,7 @@ function getZone(id){
     fill(0,13,W-1,16,1);fill(18,0,21,H-1,1);                                     // the two roads, gate to gate
     for(let y=8;y<=21;y++)for(let x=13;x<=26;x++)if(Math.hypot(x+.5-20,(y+.5-15)*1.1)<6.2)set(x,y,6); // the fountain square (paved)
     // Lantern Lane: trees on the far side, a dark corner for Nyx
-    for(const [x,y] of [[2,8],[2,9],[9,2],[14,2],[16,2],[16,3]])set(x,y,2);
+    for(const [x,y] of [[2,8],[2,9],[9,2],[16,2],[16,3]])set(x,y,2);
     fill(5,7,15,8,1);fill(11,9,12,12,1);                                         // a lane past the parlour to the road
     // Travellers' Rest: a forecourt in front of the Waystation and the Chapel (the arrival spot), a walk to the tent, a pond
     fill(2,24,15,26,6);fill(15,17,16,24,6);fill(11,27,12,27,1);
@@ -138,6 +138,7 @@ function getZone(id){
              {x:32,y:2,w:7,h:5,name:'Arena',roof:'#a8323a',npc:{name:'Arena Master Vexa',role:'arena',col:'#a8323a',hair:'#1c1c1c'}},
              {x:40,y:2,w:5,h:5,name:'Keep Tower',roof:'#5a3a8a',npc:{name:'Keep Herald Orrin',role:'keep',col:'#5a3a8a',hair:'#d8b060'}},
              {x:4,y:3,w:6,h:4,name:'Stylist',roof:'#d86a9a',npc:{name:'Lune the Stylist',role:'stylist',col:'#d86a9a',hair:'#7a4fb0'}},
+             {x:11,y:2,w:5,h:5,name:'Sigil Spire',roof:'#6a5c94',npc:{name:'Spire Keeper Ondra',role:'spire',col:'#5a4a94',hair:'#cfe8f4'}}, // (v2.3.731, owner request) js/spiretower.js
              {x:10,y:28,w:5,h:4,name:'Festival Tent',roof:'#e07ab0',npc:{name:'Festival Keeper Pim',role:'festival',col:'#e07ab0',hair:'#f0c040'}}];
     for(const b of B){fill(b.x,b.y,b.x+b.w-1,b.y+b.h-1,5);
       zone.buildings.push(b);

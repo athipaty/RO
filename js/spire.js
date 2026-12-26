@@ -183,8 +183,7 @@ PANEL_ACTS.spgo=f=>{if(SP.run||!P||P.dead)return;if(typeof DUEL!=='undefined'&&D
 {const _pc=PANEL_CLOSE.spire;PANEL_CLOSE.spire=()=>{SP.end=null;if(_pc)_pc();};}
 
 /* ---- the way in: Keeper Ondra in Hearthvale, and the menu ---- */
-const SP_NPC={name:'Spire Keeper Ondra',role:'spire',col:'#5a4a94',hair:'#cfe8f4'},SP_SPOT=[36.4,16.2];
-{const _gz=getZone;getZone=function(id){const z=_gz.apply(this,arguments);try{if(id==='town'&&z&&z.npcs&&!z.npcs.some(n=>n.role==='spire'))z.npcs.push({...SP_NPC,x:SP_SPOT[0]*TILE,y:SP_SPOT[1]*TILE});}catch(e){}return z;};}
+// (v2.3.731) Ondra stands at the door of the Spire's own tower (js/world.js, js/spiretower.js)
 if(typeof NPC_PANELS!=='undefined'&&!NPC_PANELS.includes('spire'))NPC_PANELS.push('spire');if(typeof NPC_SHEET!=='undefined')NPC_SHEET.add('spire');
 if(typeof TH!=='undefined')Object.assign(TH,{'Spire Keeper Ondra':'ออนดรา ผู้เฝ้าหอคอย','Sigil Spire':'หอคอยซิกิล','Spire Champion':'แชมป์หอคอย','Spire Challenger':'ผู้ท้าชิงหอคอย','Spire Climber':'นักปีนหอคอย'});
 (()=>{const m=document.getElementById('menu'),a=document.getElementById('mRanks')||document.getElementById('mAch');if(!m||!a||document.getElementById('mSpire'))return;const b=document.createElement('button');b.className='dk';b.id='mSpire';b.type='button';b.title=spT('Sigil Spire: challenge tower','หอคอยซิกิล: หอคอยท้าทาย');
