@@ -34,14 +34,14 @@ button:disabled{opacity:.6;cursor:default}
 <body>
 <div class="wrap">
 <header><img src="img/icon-192.png" alt=""><h1>Sigilheart: privacy</h1></header>
-<p class="muted">Last updated 7 December 2026 · <a href="./">Play Sigilheart</a></p>
+<p class="muted">Last updated 24 December 2026 · <a href="./">Play Sigilheart</a></p>
 <div class="lang"><a href="#en">English</a><a href="#th">ภาษาไทย</a><a href="#delete">Delete my account · ลบบัญชี</a></div>
 
 <section id="en">
 <h2>What Sigilheart keeps</h2>
-<p>Sigilheart is a free online game. We keep only what the game needs to run. We do not show ads, we do not sell data and we do not use tracking or analytics tools.</p>
+<p>Sigilheart is a free online game. We keep what the game needs to run, and simple play statistics that help us improve it (see <b>How we improve the game</b>). We do not show ads, we do not sell data and we do not use analytics tools from other companies.</p>
 <h3>If you play as a guest</h3>
-<p>Your heroes are saved only on your own device (in the browser's storage). Nothing about them is kept on our server.</p>
+<p>Your heroes are saved only on your own device (in the browser's storage), not on our server. Play statistics are collected from guests too, without your hero's name.</p>
 <h3>If you make an account</h3>
 <ul>
 <li><b>Username and password.</b> The password is stored only as a secure hash; nobody can read it. We do not ask for your email, phone number or real name.</li>
@@ -54,15 +54,24 @@ button:disabled{opacity:.6;cursor:default}
 <li><b>Chat and position.</b> What you say in chat and where your hero is are sent to players near you. Chat is not stored, except the recent lines attached when someone reports a player, which moderators read.</li>
 <li><b>Voice chat</b> (only if you switch it on in a party) goes straight between party members' devices. When a direct link is not possible it is relayed by Cloudflare. It is never recorded.</li>
 <li><b>Error reports.</b> When the game hits a script error it sends the error message, the game version, your device's browser name and your username if signed in, so we can fix bugs. Only the newest reports are kept.</li>
+<li><b>Reports and notes you send.</b> A report about a player, or a note on the feedback board, is kept with your hero name and username. Notes on the feedback board can be read by other players, and Google Cloud Translation may translate them.</li>
+<li><b>Cheating checks.</b> A save that looks impossible or unusual is noted with the username and hero name, for the game team to look at.</li>
 </ul>
+<h3>How we improve the game</h3>
+<p>The game makes random ids on your device and sends play statistics to our own server under them. They are not joined to your account, and they hold no hero name, username, chat or location.</p>
+<ul>
+<li><b>Play summary</b> (everyone, one row a day): minutes played, level, job, which features and windows were used and how often, how smoothly the game ran, the game version, and the kind of device (phone or computer, system, memory, app or browser). Kept for 90 days.</li>
+<li><b>First days</b> (new players, first 3 days): what you did in the game and when: areas visited, monsters defeated, deaths, quests, loading time, script errors, connection problems, screen size, browser and language, and your answer if you tap the short "How's the game so far?" question. Kept for 30 days.</li>
+</ul>
+<p>You can turn this off in <b>Menu → Settings → Account → Share play summary</b>. That also deletes the statistics this device has sent.</p>
 <h3>If you sign up to test the Android app</h3>
 <p>Only if you choose to: the email of your Google account and the name you type, so we can add you to the test on Google Play. Only the game team can see it. It is used for nothing else and is deleted after the test. To be removed sooner, use <b>Report</b> in the game.</p>
 <h3>Services we use</h3>
-<p>The game is served by Vercel. The game server runs on Render with a MongoDB database. Fonts come from Google Fonts, Sign in with Google is run by Google, and voice chat uses Google's and Cloudflare's connection helpers. These services see your IP address the way any website does.</p>
+<p>The game is served by Vercel. The game server runs on Render with a MongoDB database. Fonts come from Google Fonts, Sign in with Google is run by Google, and voice chat uses Google's and Cloudflare's connection helpers. When someone makes an account, the game team gets a phone notice with the username through ntfy. These services see your IP address the way any website does.</p>
 <h3>Children</h3>
 <p>Sigilheart has open chat with other players and is meant for players aged 13 and over.</p>
 <h3>How long we keep it</h3>
-<p>Account data is kept until you delete the account. Deleting it removes it straight away.</p>
+<p>Account data is kept until you delete the account. Deleting it removes it straight away. Play statistics are not joined to the account: they delete themselves after 30 or 90 days, or at once when you turn them off in Settings.</p>
 <h3>Deleting your account</h3>
 <p>In the game: open <b>Menu → Settings</b>, scroll to <b>Account</b> and tap <b>Delete account</b>. Or use the form below. Deleting removes your account, every hero on it, the shared storage, your market listings and unclaimed sales, and your place in your guild. It cannot be undone. Guest heroes are deleted by clearing the game's site data on your device.</p>
 <h3>Questions</h3>
@@ -71,9 +80,9 @@ button:disabled{opacity:.6;cursor:default}
 
 <section id="th">
 <h2>ข้อมูลที่ Sigilheart เก็บ</h2>
-<p>Sigilheart เป็นเกมออนไลน์ฟรี เราเก็บเฉพาะข้อมูลที่เกมจำเป็นต้องใช้ ไม่มีโฆษณา ไม่ขายข้อมูล และไม่ใช้เครื่องมือติดตามหรือวิเคราะห์ใด ๆ</p>
+<p>Sigilheart เป็นเกมออนไลน์ฟรี เราเก็บข้อมูลที่เกมจำเป็นต้องใช้ และสถิติการเล่นอย่างง่ายเพื่อปรับปรุงเกม (ดูหัวข้อ <b>เราปรับปรุงเกมอย่างไร</b>) ไม่มีโฆษณา ไม่ขายข้อมูล และไม่ใช้เครื่องมือวิเคราะห์ของบริษัทอื่น</p>
 <h3>เล่นแบบผู้เยี่ยมชม</h3>
-<p>ตัวละครถูกบันทึกไว้ในเครื่องของคุณเท่านั้น เซิร์ฟเวอร์ไม่เก็บข้อมูลใด ๆ</p>
+<p>ตัวละครถูกบันทึกไว้ในเครื่องของคุณเท่านั้น ไม่ได้เก็บบนเซิร์ฟเวอร์ ส่วนสถิติการเล่นเก็บจากผู้เยี่ยมชมด้วย แต่ไม่มีชื่อตัวละคร</p>
 <h3>เมื่อสร้างบัญชี</h3>
 <ul>
 <li><b>ชื่อผู้ใช้และรหัสผ่าน</b> รหัสผ่านถูกเก็บแบบเข้ารหัสทางเดียว ไม่มีใครอ่านได้ เราไม่ขออีเมล เบอร์โทร หรือชื่อจริง</li>
@@ -86,15 +95,24 @@ button:disabled{opacity:.6;cursor:default}
 <li><b>แชทและตำแหน่ง</b> ส่งให้ผู้เล่นที่อยู่ใกล้ ไม่มีการเก็บแชท ยกเว้นข้อความล่าสุดที่แนบมากับการรายงานผู้เล่น ซึ่งผู้ดูแลจะอ่าน</li>
 <li><b>แชทเสียง</b> (เมื่อเปิดในปาร์ตี้) ส่งตรงระหว่างเครื่องของสมาชิก หากเชื่อมตรงไม่ได้จะส่งผ่าน Cloudflare ไม่มีการบันทึกเสียง</li>
 <li><b>รายงานข้อผิดพลาด</b> เมื่อเกมเกิดข้อผิดพลาด จะส่งข้อความผิดพลาด เวอร์ชันเกม ชื่อเบราว์เซอร์ และชื่อผู้ใช้ (ถ้าเข้าสู่ระบบ) เพื่อใช้แก้บั๊ก เก็บไว้เฉพาะรายการล่าสุด</li>
+<li><b>รายงานและข้อความที่คุณส่ง</b> การรายงานผู้เล่นและข้อความบนกระดานความคิดเห็นจะเก็บพร้อมชื่อตัวละครและชื่อผู้ใช้ ข้อความบนกระดานความคิดเห็นผู้เล่นอื่นอ่านได้ และอาจแปลด้วย Google Cloud Translation</li>
+<li><b>ตรวจการโกง</b> เซฟที่ดูเป็นไปไม่ได้หรือผิดปกติจะถูกบันทึกพร้อมชื่อผู้ใช้และชื่อตัวละคร ให้ทีมงานตรวจดู</li>
 </ul>
+<h3>เราปรับปรุงเกมอย่างไร</h3>
+<p>เกมจะสุ่มรหัสขึ้นมาในเครื่องของคุณ แล้วส่งสถิติการเล่นภายใต้รหัสนั้นไปยังเซิร์ฟเวอร์ของเราเอง ไม่ผูกกับบัญชี ไม่มีชื่อตัวละคร ชื่อผู้ใช้ แชท หรือตำแหน่งที่อยู่ของคุณ</p>
+<ul>
+<li><b>สรุปการเล่น</b> (ผู้เล่นทุกคน วันละหนึ่งแถว) เวลาที่เล่น เลเวล อาชีพ ระบบและหน้าต่างที่ใช้และใช้บ่อยแค่ไหน ความลื่นของเกม เวอร์ชันเกม และชนิดของเครื่อง (มือถือหรือคอม ระบบ หน่วยความจำ แอปหรือเบราว์เซอร์) เก็บ 90 วัน</li>
+<li><b>ช่วงวันแรก</b> (ผู้เล่นใหม่ 3 วันแรก) สิ่งที่ทำในเกมพร้อมเวลา เช่น พื้นที่ที่ไป มอนสเตอร์ที่ปราบ การตาย เควส เวลาโหลด ข้อผิดพลาด ปัญหาการเชื่อมต่อ ขนาดจอ เบราว์เซอร์ ภาษา และคำตอบของคุณถ้าแตะตอบคำถามสั้น ๆ "เกมเป็นยังไงบ้าง?" เก็บ 30 วัน</li>
+</ul>
+<p>ปิดได้ที่ <b>เมนู → ตั้งค่า → บัญชี → แชร์สรุปการเล่น</b> เมื่อปิดแล้ว สถิติที่เครื่องนี้เคยส่งจะถูกลบด้วย</p>
 <h3>เมื่อสมัครทดสอบแอป Android</h3>
 <p>เฉพาะเมื่อคุณเลือกสมัคร: อีเมลบัญชี Google และชื่อที่คุณพิมพ์ เพื่อเพิ่มคุณเข้าการทดสอบบน Google Play มีแค่ทีมงานที่เห็น ไม่นำไปใช้อย่างอื่น และจะลบหลังจบการทดสอบ ถ้าต้องการให้ลบก่อน ใช้ปุ่ม <b>รายงาน</b> ในเกม</p>
 <h3>บริการที่ใช้</h3>
-<p>เกมเปิดผ่าน Vercel เซิร์ฟเวอร์เกมอยู่บน Render และฐานข้อมูล MongoDB ฟอนต์จาก Google Fonts การเข้าสู่ระบบด้วย Google ให้บริการโดย Google แชทเสียงใช้ตัวช่วยเชื่อมต่อของ Google และ Cloudflare บริการเหล่านี้เห็นที่อยู่ IP เหมือนเว็บไซต์ทั่วไป</p>
+<p>เกมเปิดผ่าน Vercel เซิร์ฟเวอร์เกมอยู่บน Render และฐานข้อมูล MongoDB ฟอนต์จาก Google Fonts การเข้าสู่ระบบด้วย Google ให้บริการโดย Google แชทเสียงใช้ตัวช่วยเชื่อมต่อของ Google และ Cloudflare เมื่อมีคนสร้างบัญชี ทีมงานจะได้รับแจ้งเตือนชื่อผู้ใช้บนมือถือผ่าน ntfy บริการเหล่านี้เห็นที่อยู่ IP เหมือนเว็บไซต์ทั่วไป</p>
 <h3>เด็ก</h3>
 <p>Sigilheart มีแชทกับผู้เล่นอื่น เหมาะสำหรับผู้เล่นอายุ 13 ปีขึ้นไป</p>
 <h3>ระยะเวลาเก็บ</h3>
-<p>เก็บข้อมูลบัญชีจนกว่าคุณจะลบบัญชี เมื่อลบแล้วข้อมูลจะหายทันที</p>
+<p>เก็บข้อมูลบัญชีจนกว่าคุณจะลบบัญชี เมื่อลบแล้วข้อมูลจะหายทันที สถิติการเล่นไม่ได้ผูกกับบัญชี จะลบตัวเองใน 30 หรือ 90 วัน หรือลบทันทีเมื่อคุณปิดในตั้งค่า</p>
 <h3>การลบบัญชี</h3>
 <p>ในเกม: เปิด <b>เมนู → ตั้งค่า</b> เลื่อนลงไปที่ <b>บัญชี</b> แล้วแตะ <b>ลบบัญชี</b> หรือใช้แบบฟอร์มด้านล่าง การลบจะลบบัญชี ตัวละครทุกตัว คลัง ของที่ลงขายในตลาดและเงินที่ยังไม่ได้รับ และตำแหน่งในกิลด์ ไม่สามารถกู้คืนได้ ตัวละครแบบผู้เยี่ยมชมลบได้โดยล้างข้อมูลเว็บไซต์ของเกมในเครื่อง</p>
 <h3>ติดต่อ</h3>

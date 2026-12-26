@@ -13,11 +13,11 @@ function bPool(){const near=Object.values(MOBS).filter(m=>!m.boss&&!m.world&&bMo
   return near.filter(x=>x.d<=7).map(x=>x.m).concat(near.slice(0,6).map(x=>x.m)).filter((m,i,a)=>a.indexOf(m)===i);}
 function bMake(day){const R=bSeed(day+'|'+P.name+'|'+P.lv),pool=bPool(),out=[],used=new Set();
   for(let i=0;i<3&&pool.length;i++){let m=pool[Math.floor(R()*pool.length)],tries=0;while(used.has(m.id)&&tries++<8)m=pool[Math.floor(R()*pool.length)];used.add(m.id);
-    const drops=(m.drops||[]).filter(([id,ch])=>ITEMS[id]&&ITEMS[id].type==='etc'&&ch>=.15);
+    const drops=(m.drops||[]).filter(([id,ch])=>ITEMS[id]&&ITEMS[id].type==='etc'&&!ITEMS[id].noAsk&&ch>=.15);
     if(i===1&&drops.length){const [it]=drops[Math.floor(R()*drops.length)];const n=m.lv>=30?8:m.lv>=14?10:12;out.push({k:'bring',item:it,mob:m.id,n,have:0});}
     else{const n=m.lv>=30?25:m.lv>=14?30:35;out.push({k:'kill',mob:m.id,n,have:0});}}
   return out;}
-function bWeekly(week){const R=bSeed(week+'|w|'+P.name),bosses=Object.values(MOBS).filter(m=>m.boss&&!m.world&&bMobZone(m.id)&&Math.abs(m.lv-P.lv)<=8);
+function bWeekly(week){const R=bSeed(week+'|w|'+P.name),bosses=Object.values(MOBS).filter(m=>m.boss&&!m.gate&&!m.world&&bMobZone(m.id)&&Math.abs(m.lv-P.lv)<=8);
   if(bosses.length&&R()<.6){const b=bosses[Math.floor(R()*bosses.length)];return {k:'boss',mob:b.id,n:1,have:0,weekly:1};}
   const minLv=Math.max(1,P.lv-6);return {k:'any',minLv,n:150,have:0,weekly:1};}
 function bState(){if(!P)return null;let b=P.bounty;const day=THDAY(),week=THWEEK();

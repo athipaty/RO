@@ -1,5 +1,5 @@
 // v1.64.1: the world map opens big in a box you drag (one button for the whole world), a compass sits in its corner
-// instead of letters by the roads' ends, and each monster picture on a place's card shows its element and what it is weak to
+// instead of letters by the roads' ends, and each monster picture on a place's card shows its element
 const { player, wait, newRoom } = require('./helpers');
 module.exports = async t => {
   const g = await player('Mapper', newRoom(), { server: 'http://127.0.0.1:9' });
@@ -10,7 +10,7 @@ module.exports = async t => {
       const sc = panel.querySelector('.wsmscroll'), tile = panel.querySelector('.wsmt[data-arg="meadow"]');
       out.big = !!sc && sc.classList.contains('big'); out.tileW = tile ? Math.round(tile.getBoundingClientRect().width) : 0;
       out.compass = panel.querySelectorAll('.wsmrose').length; out.letters = panel.querySelectorAll('.wsmc').length;
-      const card = panel.querySelector('#wsDet'); out.badges = card.querySelectorAll('.tcel').length; out.weak = (card.querySelector('.tcels') || {}).textContent || '';
+      const card = panel.querySelector('#wsDet'); out.badges = card.querySelectorAll('.tcel').length; out.weak = /weak to/.test(card.textContent); out.far = /regions from/.test(card.textContent); out.pic = Math.round(card.querySelector('.tcmob').getBoundingClientRect().width);
       // (v1.80.1) no direction pad: the squares stand apart, big enough to tap
       const ts = [...panel.querySelectorAll('.wsmscroll.big .wsmt')].map(e => e.getBoundingClientRect()); const near = (a, b) => Math.hypot(a.left - b.left, a.top - b.top);
       let minStep = 1e9; for (let i = 0; i < ts.length; i++) for (let j = i + 1; j < ts.length; j++) minStep = Math.min(minStep, near(ts[i], ts[j]));
@@ -26,7 +26,7 @@ module.exports = async t => {
     t.ok(r.dn, 'a region with stairs down to a dungeon carries a ▼ sign');
     t.ok(r.toggle, 'one ⇄ button, named for the view you are on, switches between the world map and the floors');
     t.ok(r.compass === 1 && r.letters === 0, 'one compass in the corner, no letters by the roads');
-    t.ok(r.badges >= 4 && /Earth/.test(r.weak) && /weak to/.test(r.weak), `monster pictures carry their element (${r.badges}) and the card says what they are weak to: ${r.weak}`);
+    t.ok(r.badges >= 4 && !r.weak && !r.far && r.pic >= 48, `monster pictures are big (${r.pic}px) and carry their element (${r.badges}); no weakness or distance lines`);
     // (v1.64.3) the Waystone Shard: a Floors below tab, a map of floors, a tap shows the card with Go (no instant travel)
     const f = await g.ev(async () => { const w = ms => new Promise(r => setTimeout(r, ms)); enterZone('town'); P.visited = [...Object.keys(WORLD_GRID), 'deep1', 'isles', 'grotto1'];
       giveItem('waystone', 1); openPanel('waystone'); await w(150); const tab = panel.querySelector('[data-act="wsview"][data-arg="floors"]'); if (!tab) return { tab: false };
@@ -37,6 +37,15 @@ module.exports = async t => {
     t.ok(f.tab && f.tiles >= 6 && f.old === 0, `the shard has a Floors below tab with a map of ${f.tiles} squares instead of a row of buttons`);
     t.ok(f.stay && f.go && f.badges >= 3, 'tapping a floor shows its card (monsters with their element) and a Go button, and does not travel by itself');
     t.ok(f.world, 'the World map tab brings the map back');
+    // (v2.3.726) the Keep's floors go down in one column; the arena and the Keep above 1F are shown without a Go button
+    const kp = await g.ev(async () => { const w = ms => new Promise(r => setTimeout(r, ms)); enterZone('town'); P.visited = Object.keys(ZONES); giveItem('waystone', 1); WSF.view = 'floors'; openPanel('waystone'); await w(150);
+      const sc = mzBox(), fits = sc.scrollWidth <= sc.clientWidth + 1; const xy = id => { const e = panel.querySelector('.wft[data-arg="' + id + '"]'); return [parseFloat(e.style.left), parseFloat(e.style.top)]; }, k = ['keep1', 'keep2', 'keep3', 'keep'].map(xy), go = {};
+      for (const id of ['arena', 'keep1', 'keep2', 'keep3', 'keep']) { PANEL_ACTS.wsfsel(id); await w(60); go[id] = !!panel.querySelector('#wsDet [data-act="waygo"]'); }
+      const n = invFind('waystone').n; PANEL_ACTS.waygo('arena'); const still = zoneId === 'town' && invFind('waystone').n === n; WSF.view = 'world'; closePanel();
+      return { down: k.every((p, i) => !i || p[1] > k[i - 1][1] && Math.abs(p[0] - k[0][0]) < 12), go, still, fits }; });
+    t.ok(kp.fits, 'every column fits the width of the map');
+    t.ok(kp.down, 'the floors of Emberkeep stand one under another');
+    t.ok(kp.go.keep1 && !kp.go.arena && !kp.go.keep2 && !kp.go.keep3 && !kp.go.keep && kp.still, 'the arena and the upper Keep are only shown: no Go button, no shard lost ' + JSON.stringify(kp));
     // (v1.64.4) Tobin's Waystation has the Floors below tab too, with fares that grow a floor at a time
     const tb = await g.ev(async () => { const w = ms => new Promise(r => setTimeout(r, ms)); enterZone('town'); P.visited = [...Object.keys(WORLD_GRID), 'deep1', 'deep2', 'isles', 'grotto1']; P.gold = 100000;
       openPanel('warp'); await w(150); const tab = panel.querySelector('[data-act="wstview"][data-arg="floors"]'); if (!tab) return { tab: false };
@@ -52,7 +61,7 @@ module.exports = async t => {
     // (v1.64.6) the World map window (M) has the same toggle
     const wm = await g.ev(async () => { const w = ms => new Promise(r => setTimeout(r, ms)); enterZone('town'); P.visited = [...Object.keys(WORLD_GRID), 'deep1', 'isles', 'grotto1'];
       openPanel('worldmap'); await w(150); const tog = panel.querySelector('.wsftog[data-act="wmview"]'); if (!tog) return { tog: false };
-      const grid = !!panel.querySelector('.wsm'); tog.click(); await w(150); const tiles = panel.querySelectorAll('.wft').length, noGrid = !panel.querySelector('.wsm');
+      const grid = !!panel.querySelector('.wsm'); tog.click(); await w(150); const tiles = panel.querySelectorAll('.wft').length, noGrid = !panel.querySelector('.wsm') && panel.querySelectorAll('.wst1').length >= 3;
       panel.querySelector('.wft[data-arg="grotto1"]').click(); await w(150); const picked = panel.querySelector('.wnode.pick')?.dataset.zone;
       panel.querySelector('.wsftog[data-act="wmview"]').click(); await w(150); const back = !!panel.querySelector('.wsm'); closePanel();
       return { tog: true, grid, tiles, noGrid, picked, back }; });

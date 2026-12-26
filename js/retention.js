@@ -30,7 +30,7 @@ PANEL_ACTS.wbclaim=()=>wbClaim();
 function backPill(){let el=document.getElementById('backPill');const on=!!(P&&running&&P.wbGift);document.body.classList.toggle('wbgift',on);
   if(!on){if(el)el.hidden=true;return;}
   if(!el){el=document.createElement('button');el.id='backPill';el.type='button';document.body.appendChild(el);el.addEventListener('click',ev=>{ev.stopPropagation();wbClaim();});}
-  const t=rtTh()?'🎁 ของขวัญต้อนรับกลับ · แตะเพื่อรับ':'🎁 Welcome back! Tap for your gift';if(el.textContent!==t)el.textContent=t;el.hidden=false;
+  const small=document.body.classList.contains('touchui'),t=rtTh()?(small?'🎁 รับของขวัญ':'🎁 ของขวัญต้อนรับกลับ · แตะเพื่อรับ'):small?'🎁 Claim gift':'🎁 Welcome back! Tap for your gift';if(el.textContent!==t)el.textContent=t;el.hidden=false;
   let top='';if(innerHeight>innerWidth&&document.body.classList.contains('touchui')){let b=0;for(const id of ['hud','minibox','goalChip']){const e=document.getElementById(id);if(e&&e.getClientRects().length)b=Math.max(b,e.getBoundingClientRect().bottom);}top=Math.round(b+8)+'px';}
   if(el.style.top!==top)el.style.top=top;}
 setInterval(()=>{try{backPill();}catch(e){}},1000);
@@ -44,7 +44,7 @@ const frHere=name=>{if(typeof NET==='undefined')return null;for(const o of NET.o
 PANELS.friends=()=>{const th=rtTh(),list=P.friends||[];
   let h=`<h2>${th?'เพื่อน':'Friends'}</h2><div class="sub">${th?`${list.length}/50 คน · เห็นเมื่อเพื่อนออนไลน์`:`${list.length}/50 · see who is online`}</div>`;
   h+=`<div class="fradd"><input id="frName" maxlength="16" placeholder="${th?'ชื่อเพื่อน':'Friend\'s name'}" autocomplete="off"><button class="btn small" data-act="fradd">${th?'เพิ่ม':'Add'}</button></div>`;
-  if(!list.length)return h+`<p class="muted">${th?'ยังไม่มีเพื่อน เพิ่มชื่อด้านบน หรือกด + Friend ในรายชื่อคนออนไลน์':'No friends yet. Add a name above, or tap + Friend in the online list.'}</p>`;
+  if(!list.length)return h+`<p class="muted">${th?'ยังไม่มีเพื่อน เพิ่มชื่อด้านบน หรือแตะตัวผู้เล่นแล้วกดเพิ่มเพื่อน':'No friends yet. Add a name above, or tap a player and choose Add friend.'}</p>`;
   const rows=list.map(n=>{const here=frHere(n),on=!!here||(FR.on?FR.on.has(n.toLowerCase()):null);return {n,here,on};}).sort((a,b)=>(b.on===true)-(a.on===true)||a.n.localeCompare(b.n));
   for(const {n,here,on} of rows){const st=on===true?(th?'ออนไลน์':'Online'):on===false?(th?'ออฟไลน์':'Offline'):(th?'กำลังตรวจ…':'Checking…');
     const info=here?`${CLASSES[here.cls]?CLASSES[here.cls].name:''} Lv ${here.lv||1} · ${ZONES[here.z]?ZONES[here.z].name:''}`:'';

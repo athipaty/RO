@@ -33,7 +33,9 @@ function pqEmoPlace(){const b=pqEmoBtn(),phone=document.body.classList.contains(
 // the emote bar opens beside the button: upright to its left, sideways under it
 function pqBarPlace(){const bar=document.getElementById('emoteBar'),b=PQE.el;if(!bar||bar.hidden||!b||b.hidden)return;
   const q=b.getBoundingClientRect(),land=innerWidth>innerHeight;bar.classList.add('byEmoR');
-  if(land){bar.style.maxWidth=Math.round(q.right-12)+'px';const w=bar.offsetWidth;bar.style.left=Math.max(8,Math.round(q.right-w))+'px';bar.style.top=Math.round(q.bottom+8)+'px';bar.style.bottom='auto';}
+  // (v2.3.692, owner report) sideways the button is at the bottom left now: the bar opens above it, on the screen (it opened below the edge)
+  if(land&&q.top>innerHeight/2){const v=document.getElementById('ldpVit'),t=v&&v.getClientRects().length?Math.min(q.top,v.getBoundingClientRect().top):q.top;bar.style.maxWidth=Math.round(Math.min(innerWidth*.62,...[...document.querySelectorAll('#hotbar .slot')].map(e=>e.getBoundingClientRect()).filter(r=>r.width).map(r=>r.left-32)))+'px';bar.style.left='10px';bar.style.bottom='auto';bar.style.top=Math.round(t-8-bar.offsetHeight)+'px';}
+  else if(land){bar.style.maxWidth=Math.round(q.right-12)+'px';const w=bar.offsetWidth;bar.style.left=Math.max(8,Math.round(q.right-w))+'px';bar.style.top=Math.round(q.bottom+8)+'px';bar.style.bottom='auto';}
   else{bar.style.maxWidth=Math.round(Math.min(q.left-18,310))+'px';const w=bar.offsetWidth,h=bar.offsetHeight;bar.style.left=Math.max(8,Math.round(q.left-8-w))+'px';
     bar.style.top=Math.max(8,Math.min(innerHeight-h-8,Math.round(q.bottom-h)))+'px';bar.style.bottom='auto';}}
 // opened any other way (E, the full list): its usual place

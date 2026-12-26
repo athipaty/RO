@@ -168,8 +168,9 @@ function getZone(id){
     // a few broken pillars to fight around
     for(const [px,py] of [[14,10],[29,10],[14,24],[29,24],[16,17],[28,17]])set(px,py,4);
     set(cx,cy,4); // the crystal stands here
-    zone.portals.push({x:1.5*TILE,y:(cy+.5)*TILE,to:'town',side:'west'});
+    zone.portals.push({x:1.5*TILE,y:(cy+.5)*TILE,to:ZONES.keep3?'keep3':'town',side:'west'}); // (v2.3.672) the top of the tower
     zone.spawn={x:4.5*TILE,y:(cy+.5)*TILE};
+  } else if(D.tower){towerFloor(zone,set); // (v2.3.672) Emberkeep's lower floors (js/keeptower.js)
   } else if(D.theme==='arena'){
     for(const [cx,cy] of ARENA_PITS){
       for(let y=cy-7;y<=cy+7;y++)for(let x=cx-9;x<=cx+9;x++){const q=((x-cx)/9)**2+((y-cy)/6.5)**2;if(q<1)set(x,y,6);else if(q<1.18&&(Math.abs(x-cx)>3)&&(Math.abs(y-cy)>2))set(x,y,4);}}
@@ -227,6 +228,7 @@ function getZone(id){
         let inner=0;for(const k of c){const x=k%W,y=(k/W)|0;if(x>0&&y>0&&x<W-1&&y<H-1&&t[k-1]===3&&t[k+1]===3&&t[k-W]===3&&t[k+W]===3)inner++;}
         if(c.length<10||inner<2)for(const k of c)t[k]=0;}}
   }
+  if(typeof bgmLand==='function')bgmLand(zone,obst); // bigger regions and their places (js/bigmaps.js)
   roadEnds(zone);
   // reachable spawn tiles
   const seen=new Uint8Array(W*H), q=[]; const sx=Math.floor(zone.spawn.x/TILE), sy=Math.floor(zone.spawn.y/TILE);
@@ -234,7 +236,7 @@ function getZone(id){
   while(q.length){const i=q.pop(),x=i%W,yy=(i/W)|0;
     if((t[i]===0||t[i]===7)&&!zone.portals.some(p=>Math.hypot(p.x-(x+.5)*TILE,p.y-(yy+.5)*TILE)<TILE*7))spawnTiles.push(i);
     for(const [dx,dy] of DIRS.slice(0,4)){const nx=x+dx,ny=yy+dy;if(nx<0||ny<0||nx>=W||ny>=H)continue;const ni=ny*W+nx;if(seen[ni]||BLOCK[t[ni]])continue;seen[ni]=1;q.push(ni);}}
-  zone.spawnTiles=spawnTiles; zone.reach=seen;
+  zone.spawnTiles=D.spawnFrom?spawnTiles.filter(i=>i%W>=D.spawnFrom):spawnTiles; zone.reach=seen;
   renderZone(zone, r);
   zoneCache[id]=zone; return zone;
 }
@@ -296,7 +298,13 @@ function renderZone(z, r){
    on its own layer, then cut out by a small mask (4 cells per tile, a ragged fringe of part-see-through cells round the
    path) stretched smoothly to full size, so the dirt fades into the grass over a few pixels */
 function softLayer(g,W,H,cells,step,salt,paint,lo=.32){const T=TILE,S=4,mw=W*S,mh=H*S;
-  const lay=document.createElement('canvas');lay.width=W*T;lay.height=H*T;const lg=lay.getContext('2d');
+  const lay=softLayer.cv||(softLayer.cv=document.createElement('canvas'));if(lay.width!==W*T||lay.height!==H*T){lay.width=W*T;lay.height=H*T;}const lg=lay.getContext('2d');
+  /* (v2.3.703) all five layers share one picture, and only the parts near the path or water are cleared, cut and copied:
+     strips 4 tiles high, joined sideways. The rest of the map was see-through anyway */
+  const B=4,bw=Math.ceil(W/B),bh=Math.ceil(H/B),on=new Uint8Array(bw*bh),strips=[];
+  for(let k=0;k<cells.length;k+=step){const tx=cells[k]/T,ty=cells[k+1]/T;for(let j=Math.max(0,Math.floor((ty-2)/B));j<=Math.min(bh-1,Math.floor((ty+3)/B));j++)for(let i=Math.max(0,Math.floor((tx-2)/B));i<=Math.min(bw-1,Math.floor((tx+3)/B));i++)on[j*bw+i]=1;}
+  for(let j=0;j<bh;j++)for(let i=0;i<bw;i++)if(on[j*bw+i]){let e=i;while(e<bw&&on[j*bw+e])e++;strips.push([i*B*T,j*B*T,Math.min(W,e*B)*T-i*B*T,Math.min(H,j*B+B)*T-j*B*T]);i=e;}
+  lg.setTransform(1,0,0,1,0,0);lg.globalCompositeOperation='source-over';for(const s of strips)lg.clearRect(...s);
   const m=document.createElement('canvas');m.width=mw;m.height=mh;const mg=m.getContext('2d'),id=mg.createImageData(mw,mh),a=new Uint8Array(mw*mh);
   paint(lg); /* the colour reaches half a tile past each cell, under the fringe */
   for(let k=0;k<cells.length;k+=step){const tx=cells[k]/T,ty=cells[k+1]/T;for(let yy=0;yy<S;yy++)for(let xx=0;xx<S;xx++)a[(ty*S+yy)*mw+tx*S+xx]=255;}
@@ -313,8 +321,10 @@ function softLayer(g,W,H,cells,step,salt,paint,lo=.32){const T=TILE,S=4,mw=W*S,m
   for(let y=0;y<mh;y++)for(let x=0;x<mw;x++){const i=y*mw+x,e=f[i]+(noise(x,y)-.5)*.35;
     const k=Math.min(1,Math.max(0,(e-lo)/.3));a[i]=(k*k*(3-2*k)*255)|0;}
   for(let i=0;i<a.length;i++)id.data[i*4+3]=a[i];mg.putImageData(id,0,0);
-  lg.globalCompositeOperation='destination-in';lg.imageSmoothingEnabled=true;lg.imageSmoothingQuality='high';lg.drawImage(m,0,0,lay.width,lay.height);
-  g.drawImage(lay,0,0);lay.width=lay.height=0;}
+  lg.globalCompositeOperation='destination-in';lg.imageSmoothingEnabled=true;lg.imageSmoothingQuality='high';
+  for(const s of strips){lg.save();lg.beginPath();lg.rect(...s);lg.clip();const u=T/S,x0=Math.max(0,s[0]/u-3),y0=Math.max(0,s[1]/u-3),x1=Math.min(mw,(s[0]+s[2])/u+3),y1=Math.min(mh,(s[1]+s[3])/u+3);lg.drawImage(m,x0,y0,x1-x0,y1-y0,x0*u,y0*u,(x1-x0)*u,(y1-y0)*u);lg.restore();}
+  for(const s of strips)g.drawImage(lay,...s,...s);} /* a second round: copying from a picture still being drawn on makes the browser copy all of it each time */
+function softLayerDone(){const c=softLayer.cv;if(c){c.width=c.height=0;softLayer.cv=null;}}
 
 /* ================= collision & pathfinding ================= */
 function blockedT(x,y){return x<0||y<0||x>=Z.w||y>=Z.h||BLOCK[Z.t[y*Z.w+x]];}

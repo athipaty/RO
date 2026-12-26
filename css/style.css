@@ -151,8 +151,14 @@ button{font:inherit;color:inherit}
 .sw{display:flex;flex-wrap:wrap;gap:4px}.sw button{width:18px;height:18px;border-radius:50%;border:1px solid #000;padding:0;cursor:pointer}
 .sw button.on{outline:2px solid var(--exp);outline-offset:1px}
 #lkRand{align-self:flex-start}
-#death .card{padding:22px 26px;text-align:center}
-#death h2{font-family:var(--display);font-size:38px;margin:0 0 6px;color:var(--hp)}
+#death h2{font-family:var(--display);font-size:34px;margin:0 0 6px;color:var(--hp)}
+/* (v2.3.702) the fall is seen first: the screen darkens around the hero, then the window comes in below it (it cannot be tapped before) */
+#death{align-items:flex-end;padding-bottom:max(9vh,14px);background:radial-gradient(ellipse at 50% 46%,rgba(10,12,20,0) 18%,rgba(8,10,18,.5) 52%,rgba(4,5,9,.88));animation:hfDark 1.1s .3s ease-out both}
+#death .card{padding:18px 26px;text-align:center;animation:hfCard .4s 1.3s ease-out both}
+@media (max-height:500px){#death{justify-content:flex-start;align-items:center;padding:12px 12px 12px max(20px,env(safe-area-inset-left))}#death .card{max-width:min(300px,38vw);padding:14px 18px}#death h2{font-size:28px}}
+@keyframes hfDark{from{opacity:0}to{opacity:1}}
+@keyframes hfCard{from{opacity:0;visibility:hidden;transform:translateY(16px)}to{opacity:1;visibility:visible;transform:none}}
+
 #confirm .card{padding:18px 22px;text-align:center;max-width:320px}
 /* phone-friendly action buttons + chat */
 #actions{position:fixed;right:max(10px,env(safe-area-inset-right));bottom:calc(max(10px,env(safe-area-inset-bottom)) + 70px);display:flex;flex-direction:column;gap:8px;align-items:center}
@@ -171,6 +177,8 @@ button{font:inherit;color:inherit}
   .act{width:44px;height:44px}.act.big{width:60px;height:60px}
 }
 @media (prefers-reduced-motion:reduce){.bar i{transition:none}}
+/* (v2.3.698) phones: a sliding width makes the browser lay the page out on every frame while HP or SP refills */
+.touchui .bar i,.touchui #topBars i,.touchui #expEdge .b,.touchui #expEdge .j{transition:none}
 .srow{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.snode .srow .btn{align-self:auto}
 .hotpick{display:flex;gap:3px;margin-left:auto}.hotpick .hk{min-width:24px;height:24px;padding:0;border:1px solid var(--edge-dim);border-radius:4px;background:#1a2029;color:var(--muted);font:700 11px inherit;cursor:pointer}
 .hotpick .hk.on{border-color:var(--edge);background:#3a3020;color:#ffcf5a}
@@ -999,6 +1007,12 @@ body.touchui #hbEdit.hpEdit:active{transform:scale(.92)}
 #updPill.show{opacity:1;transform:translate(-50%,0)}
 #updPill .ud{font-size:16px;animation:updSpin 2.4s linear infinite}
 #updPill b{font-weight:800}
+/* (v2.3.666) with what is new under it; folds to the pill */
+#updPill .uh{display:flex;align-items:center;gap:8px}#updPill .ul,#updPill .uf{display:none}
+#updPill.notes{flex-direction:column;align-items:stretch;gap:6px;border-radius:16px;padding:9px 12px 10px;width:max-content;max-width:min(360px,calc(100vw - 24px));box-sizing:border-box;text-align:left}
+#updPill.notes .uh{justify-content:space-between}#updPill.notes .uf{display:grid;place-items:center;width:30px;height:30px;margin:-4px -4px -4px 0;border-radius:50%;background:rgba(80,50,10,.18);font-style:normal;font-size:14px}
+#updPill.notes .ul{display:grid;gap:3px;padding-top:7px;border-top:1px solid rgba(90,56,12,.35);white-space:normal;font-weight:600;line-height:1.45}
+#updPill .ul em{font-style:normal;font-weight:800;font-size:12px;color:#6b3a06}#updPill .ul span{padding-left:12px;position:relative}#updPill .ul span::before{content:"•";position:absolute;left:1px}
 @keyframes updSpin{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){#updPill .ud{animation:none}#updPill{transition:none}}
 /* ===== phones sideways: the Equipment window fits on one screen =====
@@ -2437,7 +2451,8 @@ body.touchui #panel[data-kind="library"] .cxcard .cxmob.cxleft>img:first-child{w
 #panel.bagwood .invback{display:none}
 #panel.bagwood .invcard{position:sticky;left:auto;top:auto;bottom:4px;transform:none;width:auto;max-height:none;margin:10px 0 0;z-index:5;padding:10px 12px 12px;animation:sdockIn .16s ease-out}
 #panel.bagwood .invcard .qdesc{max-height:7.5em;overflow-y:auto}
-#panel.bagwood .invcard .invx{top:-10px;right:-6px}
+#panel.bagwood .invcard .invx{top:6px;right:6px;width:38px;height:38px} /* (v2.3.664) whole and easy to hit: it was half cut off */
+#panel.bagwood .invcard .qhead{padding-right:42px}
 /* a phone held sideways: the card stands at the right of the board instead of over it */
 @media (orientation:landscape) and (max-height:520px){
   #panel.bagwood:has(>.invcard){display:grid;grid-template-columns:minmax(0,1fr) minmax(250px,40%);column-gap:12px;align-content:start;align-items:start}

@@ -1,6 +1,6 @@
 "use strict";
 /* ================= Christmas (v2.3.467, user request: "add the Christmas event") =================
-   December 20 – 31 (Thailand time), on top of Frostfall, which keeps its snow and Frost Ribbons all December:
+   December 20 – 31 (Thailand time), December's only festival since v2.3.678 (Frostfall was taken out; the snow stays):
    - every monster you help defeat has a 1% chance to drop a Candy Cane (bosses always drop 3)
    - Festival Keeper Pim trades 30 Candy Canes for a Christmas Hat and 5 for a Gingerbread Cookie (a 5-minute treat)
    - once a day Pim has a gift for you under the tree: 3 Candy Canes and a cookie
@@ -16,7 +16,7 @@ Object.assign(ITEMS,{
   xmashat:{name:'Christmas Hat',type:'head',def:2,b:{luk:3,maxhp:120},price:3000,lv:1,slots:0,col:'#e84a4a',g:'^',desc:'Christmas prize. LUK +3 · Max HP +120.'},
   gingercookie:{name:'Gingerbread Cookie',type:'use',price:40,col:'#c8803a',g:'G',brew:{id:'gingercookie',s:300,b:{str:4,atk:15}},desc:'For 5 minutes: +4 STR, +15 ATK.'},
 });
-// the calendar shows it after Frostfall
+// the calendar shows it last
 if(typeof FESTS!=='undefined'){FESTS.xmas={name:'Christmas',when:'December 20 – 31',tok:XMAS.tok,prize:XMAS.prize,col:'#ff8a8a',treat:XMAS.treat};if(!FEST_ORDER.includes('xmas'))FEST_ORDER.push('xmas');}
 
 // the hat on the hero: a red cap with white fur trim that flops back, a white bobble at the tip
@@ -45,7 +45,7 @@ if(typeof FESTS!=='undefined'){FESTS.xmas={name:'Christmas',when:'December 20 �
     g.fillStyle='#ffffff';g.beginPath();g.roundRect(3,22,26,6,3);g.fill();g.stroke();g.beginPath();g.arc(27.5,17,3.4,0,7);g.fill();g.stroke();g.restore();return;}
   return _di.apply(this,arguments);};}
 
-// Candy Canes from monsters during Christmas (the Frost Ribbons keep dropping as well)
+// Candy Canes from monsters during Christmas
 {const _km=killMob;killMob=function(m){const mine=!m.dead&&(m.myDmg||0)>0;const r=_km.apply(this,arguments);
   try{if(mine&&xmasNow()&&m.d&&(m.d.boss||Math.random()<.01))for(let i=0;i<(m.d.boss?3:1);i++)dropLoot(m,XMAS.tok);}catch(e){}return r;};}
 
@@ -59,7 +59,8 @@ if(typeof SAVE_EXTRA!=='undefined')SAVE_EXTRA.push('xmasGift');
     `<div class="fhave"><div class="cms">${itemHaveChip(XMAS.tok)}</div><div class="sub">${th?'มอนสเตอร์ดรอป Candy Cane 1% บอสดรอป 3 อันเสมอ':'Monsters drop Candy Canes 1% of the time; bosses always drop 3.'}</div></div>`+
     `<div class="row">${icon({id:XMAS.prize})}<div class="grow"><div class="nm" style="color:#ff8a8a">${pr.name}</div><div class="ds">${th?'รางวัลคริสต์มาส · LUK +3 · HP สูงสุด +120':pr.desc}</div><div class="cms">${itemChip(XMAS.tok,PRIZE_COST)}</div></div><button class="btn small" data-act="xmasbuy" data-arg="prize" ${n>=PRIZE_COST?'':'disabled'}>Trade</button></div>`+
     `<div class="row">${icon({id:XMAS.treat})}<div class="grow"><div class="nm">${tr.name}</div><div class="ds">${tr.desc}</div><div class="cms">${itemChip(XMAS.tok,TREAT_COST)}</div></div><button class="btn small" data-act="xmasbuy" data-arg="treat" ${n>=TREAT_COST?'':'disabled'}>Trade</button></div></div>`;
-  // after Pim's greeting; Frostfall's trades stay below
+  h=h.replace(/<div class="say">[\s\S]*?<\/div>/,`<div class="say" data-noi18n>${th?'"สุขสันต์วันคริสต์มาส! เอา Candy Cane จากมอนสเตอร์มาแลกของกับฉันได้เลย"':'"Merry Christmas! Bring me Candy Canes from the monsters you defeat and pick a present."'}</div>`);
+  h=h.replace(/<div class="fct"( title="[^"]*Christmas Hat")/,'<div class="fct on"$1');
   const at=h.indexOf('</div>',h.indexOf('class="say"'));return at<0?x+h:h.slice(0,at+6)+x+h.slice(at+6);};}
 PANEL_ACTS.xmasbuy=k=>{if(!xmasNow())return;const cost=k==='prize'?PRIZE_COST:TREAT_COST,id=k==='prize'?XMAS.prize:XMAS.treat;
   if(tokCount(XMAS.tok)<cost)return;takeItem(XMAS.tok,cost);giveItem(id,1,true);sfx('fanfare');addLog(xmTh()?`พิมยื่น ${ITEMS[id].name} ให้คุณ สุขสันต์วันคริสต์มาส!`:`Pim hands you a ${ITEMS[id].name}. Merry Christmas!`,'l-rare');save();refreshPanel();};

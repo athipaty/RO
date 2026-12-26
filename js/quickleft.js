@@ -47,8 +47,8 @@
       gw.style.left=L+'px';gw.style.maxWidth=Math.round(stop-L)+'px';gw.style.top=Math.round(below+6)+'px';}}
   function stackSideways(hr){placeSit(true);placeGW(true);
     const pb=document.getElementById('partyBox'),log=document.getElementById('log'),bf=document.getElementById('buffs');
-    const above=vis(row)?row.getBoundingClientRect().bottom:hr.bottom;
-    if(pb){const top=Math.round(above+8),lt=vis(log)?log.getBoundingClientRect().top:innerHeight;pb.style.width='';pb.style.top=top+'px';pb.style.left=Math.round(hr.left)+'px';
+    const obp=document.getElementById('onlineBadge'),above=vis(row)?row.getBoundingClientRect().bottom:vis(obp)?obp.getBoundingClientRect().bottom:hr.bottom; // (v2.3.692) the row may be gone (js/landplay.js): then under the badge
+    if(pb){const top=Math.round(above+8),hv=document.getElementById('ldpVit'),lt=Math.min(vis(log)?log.getBoundingClientRect().top:innerHeight,vis(hv)&&hv.getBoundingClientRect().left<hr.left+pb.getBoundingClientRect().width+6?hv.getBoundingClientRect().top:innerHeight);pb.style.width='';pb.style.top=top+'px';pb.style.left=Math.round(hr.left)+'px';
       pb.style.maxHeight=Math.max(30,Math.round(lt-top-8))+'px';pb.style.overflowY='auto';}
     if(bf){const tops=['menuBtn'].map(id=>document.getElementById(id)).filter(vis).map(menuSpot);
       bf.style.flexDirection='row';bf.style.right='auto';

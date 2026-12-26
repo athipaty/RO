@@ -31,7 +31,8 @@ function tutDone(i){const s=TUT_STEPS[i];if(!s||!P)return false;
   if(s.k==='talk')return typeof QS==='function'&&(Object.keys(QS().active||{}).length>0||(QS().done||[]).length>0);
   if(s.k==='meadow')return typeof zoneId!=='undefined'&&zoneId!=='town'&&zoneId!=='capital';
   if(s.k==='kill')return TUT.kill;
-  if(s.k==='loot')return TUT.loot;
+  // (v2.3.659) nothing dropped (a Sproutling drops something about half the time): do not leave the tip asking for it
+  if(s.k==='loot'){if(TUT.loot)return true;if(loot.some(l=>!l.dropped)){TUT.noLoot=0;return false;}if(!TUT.noLoot)TUT.noLoot=Date.now();return Date.now()-TUT.noLoot>5000;}
   if(s.k==='stats')return TUT.pts!=null&&P.statPts<TUT.pts;
   if(s.k==='points')return (P.statPts|0)===0||(TUT.pts!=null&&P.statPts<TUT.pts);
   return false;}
@@ -56,6 +57,20 @@ function tutShow(text,last){let el=TUT.el;
   let b=0;for(const id of ['hud','minibox','goalChip','giftPill']){const e=document.getElementById(id);if(e&&!e.hidden&&e.getClientRects().length){const r=e.getBoundingClientRect();if(r.left<innerWidth*.75&&r.right>innerWidth*.25||id==='hud')b=Math.max(b,r.bottom);}}
   el.style.top=Math.round(Math.min(innerHeight*.45,b+8))+'px';el.hidden=!!(panelKind&&!panel.hidden);}
 setInterval(()=>{try{tutTick();}catch(e){}},300);
+// (v2.3.659) the first fight is the weakest monster around, not just the nearest: a level 4 Hopper beat a level 1 hero
+// who did what the tips said (2 of 4 tries). The hand, the goal chip and the red sword button all go by this.
+function tutEasy(){let b=null,bs=1e9;for(const m of mobs){if(m.dead||m.dying||m.d.boss||m.d.mini||m.d.elite)continue;
+  const d=Math.hypot(m.x-P.x,m.y-P.y),s=m.d.lv*1e5+(d<600?d:600+d/100);if(s<bs){bs=s;b=m;}}return b;}
+if(typeof targetNearest==='function'){const _tnT=targetNearest;targetNearest=function(keep){
+  if(P&&running&&!P.dead&&typeof P.tut==='number'&&TUT_STEPS[P.tut]&&TUT_STEPS[P.tut].k==='kill'&&!(P.target&&!P.target.dead)){const m=tutEasy();
+    if(m&&Math.hypot(m.x-P.x,m.y-P.y)<460){P.target=m;P.queued=null;P.npcGoal=null;P.sitting=false;return;}}
+  return _tnT.apply(this,arguments);};}
+// (v2.3.659) the screens a new player sees first, in Thai
+if(typeof TH!=='undefined')Object.assign(TH,{'Melee ATK, carry weight':'พลังโจมตีระยะใกล้, น้ำหนักที่แบกได้','Attack speed, FLEE':'ความเร็วโจมตี, หลบหลีก (FLEE)',
+  'Max HP, DEF, regen':'HP สูงสุด, ป้องกัน, ฟื้นฟู','MATK, Max SP':'พลังเวท (MATK), SP สูงสุด','HIT, bow ATK':'ความแม่น (HIT), พลังธนู','Critical hits':'คริติคอล','Stat points:':'แต้มสถานะ:','First Steps':'ก้าวแรก','Fledgling':'มือใหม่',
+  'Your home town, safe from monsters.':'เมืองของคุณ ปลอดภัยจากมอนสเตอร์','Gentle hills and slow monsters. A good place to learn to fight.':'เนินเขาเตี้ยกับมอนสเตอร์เชื่องช้า เหมาะสำหรับฝึกต่อสู้'});
+if(typeof TH_PAT!=='undefined')TH_PAT.unshift([/^(.+) · Base Lv (\d+) · Job Lv (\d+)$/,(m,a,b,c)=>`${a} · เลเวล ${b} · เลเวลอาชีพ ${c}`],
+  [/^Title unlocked: (.+?)( · \+[\d,]+ gold)?$/,(m,a,g)=>`ปลดล็อกฉายา: ${a}${g?g.replace('gold','โกลด์'):''}`]);
 // what happened since the last check
 {const _qkT=questKill;questKill=function(){TUT.kill=true;return _qkT.apply(this,arguments);};}
 {const _puT=pickUp;pickUp=function(){TUT.loot=true;return _puT.apply(this,arguments);};}

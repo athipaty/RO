@@ -1,35 +1,48 @@
 "use strict";
 /* ================= sigils show their monster (v2.3.71, user request) =================
    "instead of showing the static image, show the monster image: it makes it easier for the player".
-   Every monster sigil (and its Radiant version) is drawn as a small gold-framed card with the monster that drops it
-   inside, everywhere an item picture is shown: bag, shop, storage, the sigil slots under gear, loot on the ground.
+   Every monster sigil (and its Radiant version) is drawn as the monster that drops it, everywhere an item picture is shown: bag, shop, storage, the sigil slots under gear, loot on the ground.
    Sigils that no monster drops (the element sigils) keep their old picture. */
 // the monster a sigil comes from, or null
 function sigilMob(id){const it=ITEMS[id];if(!it||it.type!=='sigil')return null;
   const base=it.base||id;const m=String(base).replace(/_sig$/,'');return base!==m&&MOBS[m]?m:null;}
-// the monster drawn big once, its real outline measured, then fitted into a 128px square (cached)
-const SIGMOB={};
-function sigilMobCanvas(mid){if(SIGMOB[mid])return SIGMOB[mid];const d=MOBS[mid],out=document.createElement('canvas');out.width=out.height=128;
+// the monster drawn big once, its real outline measured, then fitted into a square (cached)
+/* (v2.3.665, owner: "why the black background? it is hard to see; make it bigger") no dark card any more: the monster itself
+   fills the picture, cut out like a sticker with a pale edge and a thin brown line, so it reads on parchment and on dark
+   windows alike. Its shadow on the ground is left out (it was measured too and made the monster smaller), and it is drawn
+   a second time at its final size, so small monsters are sharp instead of blown up. */
+const SIGMOB={},SIGPX=144;
+function sigilMobRaw(d,c2,k,px,py){const prev=ctx,sh=shadow;c2.setTransform(k,0,0,k,px,py);ctx=c2;shadow=function(){};
+  try{drawMob({d,x:0,y:0,face:1,ph:0,hp:d.hp,dead:false,hitF:-9,lunge:0,kbT:0,state:'idle',moving:false,slowUntil:0});}finally{ctx=prev;shadow=sh;c2.setTransform(1,0,0,1,0,0);}}
+function sigilMobCanvas(mid){if(SIGMOB[mid])return SIGMOB[mid];const d=MOBS[mid],N=SIGPX,out=document.createElement('canvas');out.width=out.height=N;
   // (v2.3.73) a 260px scratch at 1x (was 520px at 2x: 4x the pixels to scan) and a 32-bit scan of the alpha: ~5x faster
-  try{const S=260,sc=document.createElement('canvas');sc.width=sc.height=S;const s2=sc.getContext('2d',{willReadFrequently:true});s2.translate(S/2,S*.68);
-    const prev=ctx;ctx=s2;try{drawMob({d,x:0,y:0,face:1,ph:0,hp:d.hp,dead:false,hitF:-9,lunge:0,kbT:0,state:'idle',moving:false,slowUntil:0});}finally{ctx=prev;}
-    const px=new Uint32Array(s2.getImageData(0,0,S,S).data.buffer),A=0x0b000000;let x0=S,y0=-1,x1=-1,y1=-1;
-    for(let y=0;y<S;y++){const r=y*S;let any=false;for(let x=0;x<S;x++)if((px[r+x]>>>0)>=A){any=true;if(x<x0)x0=x;break;}
-      if(any){if(y0<0)y0=y;y1=y;for(let x=S-1;x>x1;x--)if((px[r+x]>>>0)>=A){x1=x;break;}}}
-    if(y0<0||x1<0)return null; // nothing drawn (the game still starting): try again later, never keep a blank picture
-    const bw=x1-x0+1,bh=y1-y0+1,k=Math.min(128/bw,128/bh,4.4),g=out.getContext('2d');g.imageSmoothingQuality='high';
-    g.drawImage(sc,x0,y0,bw,bh,(128-bw*k)/2,(128-bh*k)/2,bw*k,bh*k);}catch(e){return null;}
+  try{const S=260,sc=document.createElement('canvas');sc.width=sc.height=S;const s2=sc.getContext('2d',{willReadFrequently:true});sigilMobRaw(d,s2,1,S/2,S*.68);
+    const px=new Uint32Array(s2.getImageData(0,0,S,S).data.buffer);let x0=S,y0=-1,x1=-1,y1=-1;
+    for(let y=0;y<S;y++){const r=y*S;let any=false;for(let x=0;x<S;x++)if((px[r+x]>>>24)>=125){any=true;if(x<x0)x0=x;break;} // faint glows and shadows do not count
+      if(any){if(y0<0)y0=y;y1=y;for(let x=S-1;x>x1;x--)if((px[r+x]>>>24)>=125){x1=x;break;}}}
+    if(y0<0||x1<0){sc.width=sc.height=0;return null;} // nothing drawn (the game still starting): try again later, never keep a blank picture
+    const M=8,bw=x1-x0+1,bh=y1-y0+1,k=Math.min((N-M*2)/bw,(N-M*2)/bh,6),pic=document.createElement('canvas');pic.width=pic.height=N;
+    sigilMobRaw(d,pic.getContext('2d',{willReadFrequently:true}),k,N/2-((x0+x1+1)/2-S/2)*k,N/2-((y0+y1+1)/2-S*.68)*k);
+    // faint things (shadows on the ground, glows, puffs of smoke) are cleaned away, or the pale edge would turn them into a grey plate
+    {const h=pic.getContext('2d'),im=h.getImageData(0,0,N,N),q=im.data;for(let i=3;i<q.length;i+=4){const a=q[i];if(a<150)q[i]=a<=105?0:(a-105)*150/45;}h.putImageData(im,0,0);}
+    const edge=(col,r)=>{const e=document.createElement('canvas');e.width=e.height=N;const g=e.getContext('2d');for(let i=0;i<16;i++)g.drawImage(pic,Math.cos(i*Math.PI/8)*r,Math.sin(i*Math.PI/8)*r);
+      g.globalCompositeOperation='source-in';g.fillStyle=col;g.fillRect(0,0,N,N);return e;};
+    const g=out.getContext('2d');for(const [col,r] of [['#4a2c12',6],['#fffaf0',4]]){const e=edge(col,r);g.drawImage(e,0,0);e.width=e.height=0;}g.drawImage(pic,0,0); // (v2.3.713) freed at once: each picture left two behind
+    // (v2.3.690, player picture) a phone short of picture memory can hand back an empty drawing: never keep it, try again next time
+    const z=new Uint32Array(g.getImageData(0,0,N,N).data.buffer);let full=false;for(let i=0;i<z.length;i+=3)if(z[i]>>>24){full=true;break;}
+    sc.width=sc.height=pic.width=pic.height=0;if(!full)return null;}catch(e){return null;}
   return SIGMOB[mid]=out;}
-// the card, in the 32x32 icon space
-function drawSigilCard(g,id,mid){const it=ITEMS[id],rad=!!it.radiant,pic=sigilMobCanvas(mid);if(!pic)return false;
-  const rr=(x,y,w,h,r)=>{g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath();};
-  const bg=g.createLinearGradient(0,1,0,31);bg.addColorStop(0,rad?'#4a3a10':'#2a2f3c');bg.addColorStop(1,rad?'#2a1e06':'#161a22');
-  g.save();if(rad){g.shadowColor='rgba(255,226,122,.8)';g.shadowBlur=4;}rr(2,1,28,30,4);g.fillStyle=bg;g.fill();g.restore();
-  g.save();rr(2,1,28,30,4);g.clip();g.drawImage(pic,4,3,24,24);g.restore();
-  rr(2,1,28,30,4);g.lineWidth=rad?2:1.5;g.strokeStyle=rad?'#ffe27a':'#d8b04a';g.stroke();
+// the same picture on its own, for the place cards of the Waystation and the world map (v2.3.685, user request)
+const SIGURL={};
+function mobStickerURL(mid){if(SIGURL[mid])return SIGURL[mid];const c=sigilMobCanvas(mid);return c?SIGURL[mid]=typeof blobURL==='function'?blobURL(c.toDataURL()):c.toDataURL():typeof mobPicURL==='function'?mobPicURL(mid):'';}
+// the picture, in the 32x32 icon space: the monster, and a small gold mark in the corner; a Radiant one stands in golden rays
+function drawSigilCard(g,id,mid){const it=ITEMS[id],rad=!!it.radiant,pic=sigilMobCanvas(mid);if(!pic)return false;g.save();
+  if(rad){const l=g.createRadialGradient(16,16,2,16,16,16);l.addColorStop(0,'#fff3b0');l.addColorStop(.55,'rgba(255,205,70,.95)');l.addColorStop(1,'rgba(255,170,30,0)');g.fillStyle=l;
+    g.beginPath();for(let i=0;i<24;i++){const a=i*Math.PI/12,r=i%2?11:16;g.lineTo(16+Math.cos(a)*r,16+Math.sin(a)*r);}g.closePath();g.fill();}
+  g.imageSmoothingQuality='high';const z=rad?29:32;g.drawImage(pic,(32-z)/2,(32-z)/2,z,z);
   // the sigil mark in the corner, so it still reads as a sigil
-  g.fillStyle=rad?'#fff2b0':'#ffcf5a';g.font='bold 9px sans-serif';g.textAlign='center';g.textBaseline='middle';
-  g.strokeStyle='rgba(0,0,0,.75)';g.lineWidth=2;g.strokeText('✦',25.5,26.5);g.fillText('✦',25.5,26.5);return true;}
+  const star=(r,c)=>{g.fillStyle=c;g.beginPath();g.moveTo(27,27-r);g.quadraticCurveTo(27,27,27+r,27);g.quadraticCurveTo(27,27,27,27+r);g.quadraticCurveTo(27,27,27-r,27);g.quadraticCurveTo(27,27,27,27-r);g.fill();};
+  g.lineJoin='round';g.lineWidth=2;g.strokeStyle='#4a2c12';star(4.4,'#4a2c12');g.stroke();star(4.4,rad?'#fff2b0':'#ffc93c');g.restore();return true;}
 {const _diSP=drawItemIcon;drawItemIcon=function(g,id){const mid=sigilMob(id);if(!mid)return _diSP.apply(this,arguments);
   let ok=false;try{ok=drawSigilCard(g,id,mid);}catch(e){}
   if(!ok){_diSP.apply(this,arguments);const n=(SIG_TRIES.get(id)||0)+1;SIG_TRIES.set(id,n);if(n<=5)SIG_RETRY.add(id);}};} // at most 5 tries

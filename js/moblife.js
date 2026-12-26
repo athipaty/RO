@@ -52,7 +52,9 @@ function mlLife(m){const d=m.d,s=d.size||12,t=now,out={sx:1,sy:1,skew:0,dy:0,rot
   // 6. a little hop now and then, for small monsters waiting about
   if(!m.moving&&!m.aggroed&&s<=13&&!mlFlies(d)){const c=(t*.23+ph*.37)%1;if(c<.07){const k=c/.07;out.dy-=Math.sin(Math.PI*k)*s*.45;out.sy*=1+Math.sin(Math.PI*k)*.1;out.sx*=1-Math.sin(Math.PI*k)*.06;}}
   // 7. dying: tip over
-  if(m.dying){const k=Math.min(1,(t-m.dying)/.4);out.rot=(m.face>0?1:-1)*k*k*1.25;out.sy*=1-k*.15;}
+  // (v2.3.670) a boss does not tip over while the server confirms the kill: it shudders, then its own scene plays (js/bossfall.js)
+  if(m.dying&&typeof BOSS3D!=='undefined'&&BOSS3D[d.id]&&!window.B3_OFF)out.rot=Math.sin(t*70)*.012;
+  else if(m.dying){const k=Math.min(1,(t-m.dying)/.4);out.rot=(m.face>0?1:-1)*k*k*1.25;out.sy*=1-k*.15;}
   return out;}
 if(typeof drawMob==='function'){const _dmML=drawMob;drawMob=function(m){if(!m||!m.d||window.ML_OFF)return _dmML.apply(this,arguments);
   // steady facing: a monster only turns once the new way has held a moment, so chasing up or down the screen

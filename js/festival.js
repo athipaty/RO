@@ -1,11 +1,12 @@
 "use strict";
 /* ================= #57 seasonal events =================
-   Five festivals through the year (Thailand time, like the other events):
+   Four festivals through the year, and Christmas (js/xmas.js) (Thailand time, like the other events):
      Blossom Festival  February       petals over Hearthvale        token: Blossom Petal
      Splash Days       April 10-20    water droplets                token: Splash Shell
      Harvest Moon      October        drifting leaves               token: Harvest Gourd
      Lantern Nights    November       (existing lanterns)           token: Lantern Wick
-     Frostfall         December       (existing snow)               token: Frost Ribbon
+   (v2.3.678, owner request) Frostfall (all December, Frost Ribbons) is gone: it ran at the same time as Christmas. The
+   snow stays, its items stay, and Pim still takes the ribbons somebody has left (festbuy 'old...').
    During a festival, every monster you defeat has a 1% chance (bosses 100%; 3% until v2.3.321) to drop the festival's token.
    Festival Keeper Pim at the Festival Tent in Travellers' Rest trades tokens for that festival's limited hat or face item and a treat.
    Outside festivals Pim shows the calendar. Tokens and prizes are ordinary items (trade, store, sell). */
@@ -16,11 +17,12 @@ const FESTS={
   lanterns:{name:'Lantern Nights',when:'all of November',tok:'wicktok',prize:'lanternhat',col:'#ffb347',treat:'lanterncake'},
   snow:{name:'Frostfall',when:'all of December',tok:'ribbontok',prize:'frostscarf',col:'#bfe6ff',treat:'cocoa'},
 };
-const FEST_ORDER=['blossom','splash','harvest','lanterns','snow'];
+const FEST_ORDER=['blossom','splash','harvest','lanterns'];
 const PRIZE_COST=30,TREAT_COST=5;
 // which festival is on (or null); extends the existing season() which already covers November and December
 function festNow(t=Date.now()){const d=evLocal(t),m=d.getUTCMonth(),day=d.getUTCDate();
-  return m===1?'blossom':m===3&&day>=10&&day<=20?'splash':m===9?'harvest':m===10?'lanterns':m===11?'snow':null;}
+  return m===1?'blossom':m===3&&day>=10&&day<=20?'splash':m===9?'harvest':m===10?'lanterns':null;}
+const snowNow=(t=Date.now())=>evLocal(t).getUTCMonth()===11; // Hearthvale is white all December
 
 Object.assign(ITEMS,{
   petaltok:{name:'Blossom Petal',type:'etc',price:5,col:'#ffb3d0',g:'✿',keep:true,desc:'A festival token. Trade it with Festival Keeper Pim (never sold by "Sell all loot").'},
@@ -80,15 +82,19 @@ PANELS.festival=()=>{const fe=festNow();
   // (v2.3.466, user request: make it fit) the calendar is a grid of small cards, two to a row; the festival on now is ringed
   h+=`<h3>Festival calendar</h3><div class="fcal">`+FEST_ORDER.map(k=>`<div class="fct${k===fe?' on':''}" title="Prize: ${esc(ITEMS[FESTS[k].prize].name)}">${icon({id:FESTS[k].prize})}<div class="grow"><div class="nm" style="color:${FESTS[k].col}">${FESTS[k].name}</div><div class="ds">${FESTS[k].when}</div><div class="ds fpz">🎁 ${ITEMS[FESTS[k].prize].name}</div></div></div>`).join('')+`</div>`;
   return h;};
-PANEL_ACTS.festbuy=k=>{const fe=festNow();if(!fe)return;const F=FESTS[fe],cost=k==='prize'?PRIZE_COST:TREAT_COST,id=k==='prize'?F.prize:F.treat;
+// Frost Ribbons from before Frostfall was taken out: the same trades for as long as you have some
+{const _pfOld=PANELS.festival;PANELS.festival=function(){let h=_pfOld.apply(this,arguments);const F=FESTS.snow,n=tokCount(F.tok);if(!n)return h;const th=typeof LANG!=='undefined'&&LANG==='th';
+  const row=(id,k,c)=>`<div class="row">${icon({id})}<div class="grow"><div class="nm">${ITEMS[id].name}</div><div class="ds">${ITEMS[id].desc}</div><div class="cms">${itemChip(F.tok,c)}</div></div><button class="btn small" data-act="festbuy" data-arg="${k}" ${n>=c?'':'disabled'}>Trade</button></div>`;
+  const box=`<h3 data-noi18n>${th?'แลก Frost Ribbon ที่เหลือ':'Your leftover Frost Ribbons'}</h3>`+row(F.prize,'oldprize',PRIZE_COST)+row(F.treat,'oldtreat',TREAT_COST),at=h.indexOf('<h3>Festival calendar');return at<0?h+box:h.slice(0,at)+box+h.slice(at);};}
+PANEL_ACTS.festbuy=k=>{const old=/^old/.test(k);if(old)k=k.slice(3);const fe=old?'snow':festNow();if(!fe)return;const F=FESTS[fe],cost=k==='prize'?PRIZE_COST:TREAT_COST,id=k==='prize'?F.prize:F.treat;
   if(tokCount(F.tok)<cost)return;takeItem(F.tok,cost);giveItem(id,1,true);sfx('fanfare');addLog(`Pim hands you a ${ITEMS[id].name}. Happy ${F.name}!`,'l-rare');save();refreshPanel();};
 
 /* ---- the town dresses up: petals, droplets and leaves join the existing lanterns and snow ---- */
 const _seasonF=season;
-season=function(t){return festNow(t);};
+season=function(t){return festNow(t)||(snowNow(t)?'snow':null);};
 const FEST2={parts:[],kind:null};
 const _drawSeasonF=drawSeason;
-drawSeason=function(){const s=festNow();if(s==='lanterns'||s==='snow'||!s)return _drawSeasonF();
+drawSeason=function(){const s=season();if(s==='lanterns'||s==='snow'||!s)return _drawSeasonF();
   if(!Z||!P||zoneId!=='town')return;const W=VW,H=VH,t=performance.now()/1000;
   const n=window.LITE?18:36;if(FEST2.kind!==s){FEST2.kind=s;FEST2.parts=[];}
   while(FEST2.parts.length<n)FEST2.parts.push({x:Math.random(),y:Math.random(),v:.03+Math.random()*.04,r:1.5+Math.random()*2,p:Math.random()*7});

@@ -30,14 +30,19 @@ function iconBoot(g,it){const c=it.col||'#8a6a3a',dk=shade(c,-.38),lt=shade(c,.3
   g.restore();}
 {const prev=drawItemIcon;
   // the boot: only where the plain two-block picture was drawn (shoes.js), every boot with its own art keeps it
-  const SH_BASE=new Set();try{for(const id in ITEMS)if(ITEMS[id].type==='shoes'){const a=document.createElement('canvas');a.width=a.height=64;const b=document.createElement('canvas');b.width=b.height=64;
+  // (v2.3.661) asked the first time a pair of boots is drawn, not for every pair while the game starts (it cost a
+  // quarter of a second on a slow phone)
+  const SH_BASE=new Map();
+  const plainBoot=id=>{if(SH_BASE.has(id))return SH_BASE.get(id);let plain=false;try{if(ITEMS[id]&&ITEMS[id].type==='shoes'){
+      const a=document.createElement('canvas');a.width=a.height=64;const b=document.createElement('canvas');b.width=b.height=64;
       const ga=a.getContext('2d'),gb=b.getContext('2d');ga.scale(2,2);gb.scale(2,2);prev(ga,id);
       // the plain picture, drawn as shoes.js draws it
       const it=ITEMS[id];gb.lineJoin='round';gb.lineWidth=1.6;gb.strokeStyle='#2a1c14';const sh=it.tall?13:8,dk=typeof mlShade==='function'?mlShade(it.col,-.3):'#3a2a20';
       for(const [ox,al] of [[-4,.75],[3,1]]){gb.globalAlpha=al;gb.fillStyle=it.col;gb.beginPath();gb.roundRect(10+ox,22-sh,8,sh,2);gb.fill();gb.stroke();gb.beginPath();gb.roundRect(8+ox,19,14,6,3);gb.fill();gb.stroke();gb.fillStyle=dk;gb.fillRect(9+ox,23.5,12,1.6);}
-      if(a.toDataURL()===b.toDataURL())SH_BASE.add(id);}}catch(e){}
+      plain=a.toDataURL()===b.toDataURL();}}catch(e){}
+    SH_BASE.set(id,plain);return plain;};
   drawItemIcon=function(g,id){const it=ITEMS[id];
-    if(it&&SH_BASE.has(id)&&!window.ICONPLUS_OFF){iconBoot(g,it);return;}
+    if(it&&it.type==='shoes'&&!window.ICONPLUS_OFF&&plainBoot(id)){iconBoot(g,it);return;}
     if(it&&it.rcLearn&&ITEMS[it.rcLearn]&&!window.ICONPLUS_OFF){
       g.save();g.translate(1,0);g.scale(.84,.84);drawItemIcon(g,it.rcLearn);g.restore();
       // a small rolled scroll in the corner

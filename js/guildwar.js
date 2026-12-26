@@ -11,7 +11,7 @@ const GW_REACH=450,GW_EXP=.10;
 const gwGuild=x=>x&&typeof x==='object'?{id:clean(x.id||x.guildId,40),name:clean(x.name,20),emblem:typeof embOk==='function'?embOk(x.emblem):[0,0,0]}:null;
 function gwWar(m){if(!m||typeof m!=='object'||!m.on)return null;
   return {left:clamp(fin(m.left),0,7200),at:now,holder:gwGuild(m.holder),capture:m.capture&&typeof m.capture==='object'?{id:clean(m.capture.id,40),name:clean(m.capture.name,20),pct:clamp(fin(m.capture.pct),0,100)}:null,
-    contested:!!m.contested,top:Array.isArray(m.top)?m.top.slice(0,5).map(x=>({id:clean(x.id,40),name:clean(x.name,20),emblem:typeof embOk==='function'?embOk(x.emblem):[0,0,0],pts:Math.max(0,Math.floor(fin(x.pts)))})):[]};}
+    fl:typeof wfRead==='function'?wfRead(m.fl):null,contested:!!m.contested,top:Array.isArray(m.top)?m.top.slice(0,5).map(x=>({id:clean(x.id,40),name:clean(x.name,20),emblem:typeof embOk==='function'?embOk(x.emblem):[0,0,0],pts:Math.max(0,Math.floor(fin(x.pts)))})):[]};}
 
 function guildwarAttach(sock){GW.sock=sock;
   sock.on('connect',()=>setTimeout(()=>{if(sock.connected)sock.emit('gwInfo');},1500));
@@ -40,10 +40,10 @@ function gwBar(){let el=document.getElementById('gwBar');const W=GW.war;
   if(!el){el=document.createElement('div');el.id='gwBar';el.setAttribute('role','status');document.body.appendChild(el);el.addEventListener('click',()=>openPanel('keep'));}
   el.hidden=false;const mine=n=>GD.g&&GD.g.name===n;
   /* outside Emberkeep only a small timer chip (user: the full banner blocked the screen); tap it for the war window */
-  const mini=typeof zoneId!=='undefined'&&zoneId!=='keep';el.classList.toggle('gwMini',mini);
+  const mini=typeof zoneId!=='undefined'&&!gwField();el.classList.toggle('gwMini',mini);
   if(mini){el.innerHTML=`<span class="t">⚔ Guild war · ${mmss(warLeft())}</span>`;
     /* computer: the chip shares the top centre with the daily gift pill, so it sits just under it while that shows */
-    if(!document.body.classList.contains('touchui')){const g=document.getElementById('giftPill'),gb=g&&!g.hidden&&getComputedStyle(g).display!=="none"?g.getBoundingClientRect():null;
+    if(!document.body.classList.contains('touchui')){const g=['giftPill','launchPill','backPill'].map(i=>document.getElementById(i)).find(e=>e&&e.getClientRects().length),gb=g&&!g.hidden&&getComputedStyle(g).display!=="none"?g.getBoundingClientRect():null;
       el.style.top=gb&&gb.height?Math.round(gb.bottom+6)+'px':'';}
     return;}
   if(!document.body.classList.contains('touchui'))el.style.top='';
@@ -68,12 +68,13 @@ PANEL_ACTS.gwadmin=act=>{if(GW.sock&&GW.sock.connected){GW.sock.emit('gwAdmin',{
 PANEL_ACTS.gwhome=()=>{closePanel();enterZone('town','keep');save();};
 
 /* ---- fighting in the keep during the war ---- */
-const gwFighting=()=>!!(GW.war&&GD.g&&zoneId==='keep'&&P&&!P.dead);
-const gwFoe=o=>o&&o.z==='keep'&&o.guild&&o.guild.n&&GD.g&&o.guild.n!==GD.g.name&&!o.dead&&!o.kd;
+const gwField=()=>zoneId==='keep'||typeof wfFloor==='function'&&wfFloor()>0; // (v2.3.678) the floors with flags too
+const gwFighting=()=>!!(GW.war&&GD.g&&gwField()&&P&&!P.dead);
+const gwFoe=o=>o&&o.z===zoneId&&o.guild&&o.guild.n&&GD.g&&o.guild.n!==GD.g.name&&!o.dead&&!o.kd;
 function gwClear(){for(const e of GW.ents.values())if(P&&P.target===e)P.target=null;GW.ents.clear();}
 function gwKnockout(by){P.hp=1;P.target=null;P.casting=null;P.path=[];
-  const z=Z;P.x=z.spawn.x;P.y=z.spawn.y;S=computeStats();P.hp=Math.round(S.maxhp*.6);
-  fx.push({k:'ring',x:P.x,y:P.y,r:30,col:'#ff9a3a',t0:now,dur:.6});sfx('hurt');addLog(`${by} knocked you out! You are back at the gate.`,'l-bad');NET.lastSent='';NET.sendT=0;}
+  const wf=typeof wfRespawn==='function'&&wfRespawn();if(!wf){P.x=Z.spawn.x;P.y=Z.spawn.y;}S=computeStats();P.hp=Math.round(S.maxhp*.6);
+  fx.push({k:'ring',x:P.x,y:P.y,r:30,col:'#ff9a3a',t0:now,dur:.6});sfx('hurt');addLog(`${by} knocked you out!${wf?'':' You are back at the gate.'}`,'l-bad');NET.lastSent='';NET.sendT=0;}
 // my attacks on a rival's stand-in: send the damage instead of applying it
 const _hurtMobGW=hurtMob;
 hurtMob=function(m,dmg,crit,kind){if(!m||!m.gw)return _hurtMobGW(m,dmg,crit,kind);

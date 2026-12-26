@@ -8,6 +8,7 @@
    hairstyles (6 Braid, 7 Short). */
 /* HERO2_HI: set while a big portrait is drawn (portrait.js): extra detail that only shows at large size */
 let HERO2_HI=false;
+let HERO_DOWN=false; // (v2.3.702, js/herofall.js) a fallen hero: eyes shut, no smile
 const HERO2_STYLE_NAMES=['Spiky','Long','Ponytail','Twin tails','Bob','Curly','Braid','Short','Top bun','Mohawk','Side sweep','Wavy'];
 const HERO2_DRESS={
   npc:{pant:'#4a3a2e',boot:'#3a2a20',trim:'#e8d8b0',belt:'#6b4423'},
@@ -30,6 +31,8 @@ const HERO2_CLOTH={
   cleric:{sk:.085,lag:1.3,drag:.02,tw:.008,lift:.012},
   shade:{sk:.07,lag:.8,drag:.03,tw:.02,lift:.01}};
 const HERO2_SCARF={novice:'#c8402a',cleric:'#e8c25a',shade:'#8a1a2a'};
+// (v2.3.716) the look worn: with window.FIT3_OFF the one before js/coolfit1.js, for comparing
+function fitLook(K){return K&&K.fam==='fit3'&&window.FIT3_OFF?K.old||null:K;}
 function hero2Shade(hex,a){if(typeof mlShade==='function')return mlShade(hex,a);return hex;}
 // the Warden's full outfit (v1.22 preview): big shoulder guards, a crest, a long tabard, gauntlets and greaves
 var WARDEN_V2=true;
@@ -123,7 +126,7 @@ function drawHuman2(x,y,body,hair,face,walk,opt={}){
   const L=opt.look||{style:0,eye:'#5a3a22',skin:'#f6d6b8',seed:0};hair=L.hair||hair;
   const SHO=opt.shoes&&typeof ITEMS!=='undefined'&&ITEMS[opt.shoes]&&ITEMS[opt.shoes].type==='shoes'?ITEMS[opt.shoes]:null; // (v1.53.0) worn shoes colour the boots
   const f=HW_TURN!==null&&!opt.ride&&!opt.sit?HW_TURN:face<0?-1:1,sf=f<0?-1:1,out=HERO2_DRESS[opt.outfit]?opt.outfit:'npc',D=HERO2_DRESS[out],OL='#2a1c14',st=L.style|0,bk=!!opt.back,sd=L.seed||0;
-  const WV=(out==='warden'||out==='ranger'||out==='arcanist')&&WARDEN_V2?WARDEN_LOOKS[opt.cls]||null:null,wv2=!!WV,KN=wv2&&WV.kit==='knight',SW=wv2&&WV.kit==='sword',SWF=SW&&!WV.male&&((L.body|0)===2||(L.body|0)===4),FORT=wv2&&WV.kit==='fort',BERS=wv2&&WV.kit==='bers',RUNE=wv2&&WV.kit==='rune',WZ=wv2&&WV.kit==='wiz',GOLD=WV?WV.trim:'',STEEL=WV?WV.steel:'',STEEL2=WV?WV.steel2:'',RED=WV?WV.cloth:'';
+  const WV=(out==='warden'||out==='ranger'||out==='arcanist')&&WARDEN_V2?WARDEN_LOOKS[opt.cls]||(window.FIT3_OFF&&opt.cls==='warbringer'&&WARDEN_LOOKS.warbringer_v2)||null:null,wv2=!!WV,KN=wv2&&WV.kit==='knight',SW=wv2&&WV.kit==='sword',SWF=SW&&!WV.male&&((L.body|0)===2||(L.body|0)===4),FORT=wv2&&WV.kit==='fort',BERS=wv2&&WV.kit==='bers',RUNE=wv2&&WV.kit==='rune',WZ=wv2&&WV.kit==='wiz',GOLD=WV?WV.trim:'',STEEL=WV?WV.steel:'',STEEL2=WV?WV.steel2:'',RED=WV?WV.cloth:'';
   const glow=(fn)=>{if(WV&&WV.glow){ctx.save();ctx.shadowColor=WV.trim;ctx.shadowBlur=6;fn();ctx.restore();}else fn();};
   const G=(WALK2&&WALK_JOB&&walk&&HW_GAIT)||opt.gait||{leg:1,bob:1,arm:1}, /* (v2.3.563) the job's own walk wins over the older family gait (js/hitstyle.js WALK_GAIT), which hid it */GC=(walk&&G.crouch?G.crouch*HW_AMP:0)+(HW_ATK&&!opt.sit&&!opt.ride?HW_ATK.crouch:0),wk=walk?Math.sin(walk*12):0,bob=walk?(WALK2?(1-Math.abs(wk))*2.2*HW_AMP:Math.abs(wk)*1.4)*G.bob:0,br=walk||opt.sit?0:Math.sin(now*2.2+sd),sit=opt.sit?7:0;
   /* (v2.3.358) scarves and capes stream back from the way the hero really walks: walking down or up the screen they
@@ -133,7 +136,7 @@ function drawHuman2(x,y,body,hair,face,walk,opt={}){
   const breath=opt.sit?Math.sin(now*2.2+sd)*.3:br*.5;
   const by=y-9-bob+GC+(opt.sit&&opt.sitPose&&opt.sitPose.hip!==undefined?opt.sitPose.hip+1:sit)-breath,hy=by-20-Math.sin(now*2.2+sd-.6)*.2,robe=(out==='arcanist'||out==='cleric')&&!(WV&&WV.kit==='sword')&&!(WARDEN_V2&&typeof OUTFITS!=='undefined'&&OUTFITS[out]&&OUTFITS[out][opt.cls]&&OUTFITS[out][opt.cls].legs),bw=BUILD_W[L.body|0]||1;LAST_HY=hy;
   // the Arcanist family's outfits are drawn by js/outfits.js (outfitPart); V hands it what it needs
-  const AK=WARDEN_V2&&typeof OUTFITS!=='undefined'&&OUTFITS[out]?OUTFITS[out][opt.cls]||null:null;
+  const AK=WARDEN_V2&&typeof OUTFITS!=='undefined'&&OUTFITS[out]?fitLook(OUTFITS[out][opt.cls])||null:null;
   const top=AK?(AK.robe||AK.body):SW?WV.shirt:WZ?WV.robe:out==='cleric'?'#f4efe2':body,dark=hero2Shade(top,-38),lite=hero2Shade(top,30);
   if(!HERO2_HI)shadow(x,y,12);ctx.lineJoin='round';ctx.lineCap='round';ctx.lineWidth=1.5;ctx.strokeStyle=OL;
   const fs=()=>{ctx.fill();ctx.stroke();};
@@ -297,7 +300,8 @@ function drawHuman2(x,y,body,hair,face,walk,opt={}){
   // ---- outfit details ----
   const belt=(col,yy)=>{ctx.fillStyle=col;ctx.strokeStyle=OL;ctx.lineWidth=1.2;ctx.beginPath();ctx.roundRect(x-7.6,yy-1.6,15.2,3.2,1);fs();
     if(!bk){ctx.fillStyle='#e8c25a';ctx.beginPath();ctx.roundRect(x-1.8,yy-2,3.6,4,.8);fs();}};
-  if(bk){ctx.fillStyle='rgba(0,0,0,.14)';ctx.fillRect(x-7.5,by-3,15,3);}
+  if(bk&&AK&&AK.fam==='fit3')outfitPart(AK,'torso',{x,y,by,hip,f,bk,sway,bw,OL,fs,top,dark,lite,skin:L.skin}); // (v2.3.716) the new outfits have a back to them
+  else if(bk){ctx.fillStyle='rgba(0,0,0,.14)';ctx.fillRect(x-7.5,by-3,15,3);}
   else if(SW&&WV.sniper){const shorts=()=>{ctx.fillStyle=WV.pant;ctx.strokeStyle=OL;ctx.lineWidth=1.3;ctx.beginPath();ctx.moveTo(x-7.6,by-2);ctx.lineTo(x+7.6,by-2);ctx.lineTo(x+8.2,hip+2.6);ctx.lineTo(x+.8,hip+2.6);ctx.lineTo(x,hip);ctx.lineTo(x-.8,hip+2.6);ctx.lineTo(x-8.2,hip+2.6);ctx.closePath();fs();};
     const sk=WV.skirt,sk2=hero2Shade(sk,30);ctx.strokeStyle=OL;ctx.lineWidth=1.3;if(!SWF)shorts();else{
     ctx.fillStyle=sk;ctx.beginPath();ctx.moveTo(x-7.4,by-1.6);ctx.lineTo(x+7.4,by-1.6);ctx.lineTo(x+10.6,hip+4.6);ctx.quadraticCurveTo(x,hip+6.4,x-10.6,hip+4.6);ctx.closePath();fs();
@@ -488,6 +492,7 @@ function drawHuman2(x,y,body,hair,face,walk,opt={}){
   else{ctx.fillStyle=L.skin;ctx.beginPath();ctx.ellipse(x,hy,12.5,12,0,0,7);fs();}
   if(!bk){const ex=x+f*2.6,ey=hy+2.5,blink=((now+sd)%4.2)<.12;
     for(const k of [-1,1]){const cx=ex+k*4.8,far=k===-sf,w=far?2:2.5;
+      if(HERO_DOWN){ctx.strokeStyle=OL;ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(cx,ey-1,2.6,Math.PI*.12,Math.PI*.88);ctx.stroke();continue;}
       if(opt.sit||blink){ctx.strokeStyle=OL;ctx.lineWidth=1.4;ctx.beginPath();if(opt.sit)ctx.arc(cx,ey+1,2.3,Math.PI*1.15,Math.PI*1.85);else{ctx.moveTo(cx-w,ey);ctx.lineTo(cx+w,ey);}ctx.stroke();continue;}
       ctx.fillStyle='#fff';ctx.beginPath();ctx.ellipse(cx,ey,w+.6,4,0,0,7);ctx.fill();
       ctx.fillStyle=L.eye;ctx.beginPath();ctx.ellipse(cx+f*.4,ey+.5,w,3.6,0,0,7);ctx.fill();
@@ -498,7 +503,7 @@ function drawHuman2(x,y,body,hair,face,walk,opt={}){
         ctx.fillStyle='rgba(255,255,255,.55)';ctx.beginPath();ctx.ellipse(cx+f*.6,ey+2.1,w*.55,.55,0,0,7);ctx.fill();}
       if((L.body|0)===2||(L.body|0)===4){const o=k===sf?1:-1;ctx.lineWidth=1.1;ctx.beginPath();ctx.moveTo(cx+o*(w+.4),ey-2.6);ctx.lineTo(cx+o*(w+2),ey-4);ctx.moveTo(cx+o*(w+.6),ey-1.4);ctx.lineTo(cx+o*(w+2.3),ey-2.2);ctx.stroke();}}
     ctx.fillStyle='rgba(240,120,120,.35)';for(const k of [-1,1]){ctx.beginPath();ctx.ellipse(ex+k*6.5,hy+6.5,2.2,1.2,0,0,7);ctx.fill();}
-    ctx.strokeStyle='#7a3a2a';ctx.lineWidth=1.1;ctx.beginPath();ctx.arc(ex,hy+7,1.4,.2,Math.PI-.2);ctx.stroke();
+    ctx.strokeStyle='#7a3a2a';ctx.lineWidth=1.1;ctx.beginPath();if(HERO_DOWN)ctx.arc(ex,hy+8.6,1.4,Math.PI+.35,-.35);else ctx.arc(ex,hy+7,1.4,.2,Math.PI-.2);ctx.stroke();
     // fringe: zig-zag bangs swept to the facing side (Short: a neat, even fringe)
     ctx.fillStyle=hair;ctx.strokeStyle=OL;ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(x-13,hy+2);
     if(st===7){ctx.lineTo(x-12,hy-4);ctx.quadraticCurveTo(x+f*2,hy-6.5,x+12,hy-4);}

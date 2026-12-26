@@ -27,8 +27,9 @@ function hfaceDraw(){const c=hfaceMake();if(!c||typeof P==='undefined'||!P||type
   g.fillStyle=bg;g.fillRect(0,0,px,px);
   g.save();g.beginPath();g.arc(px/2,px/2,px/2,0,7);g.clip();
   /* the hero, standing still and facing right, its head in the middle: feet at (0,0), the head about 30 world px up
-     (hero2.js); about 26 world px across shows the whole head with room for a hat, and the shoulders */
-  const k=px/26,hx=px*.47,hy=px*.5+k*31;
+     (hero2.js); (v2.3.672, owner request) about 37 world px across, a step back from 26: the whole head with air round
+     it, and the shoulders */
+  const k=px/37,hx=px*.48,hy=px*.47+k*31;
   const me={...P,x:0,y:0,face:1,back:false,moving:false,sitting:false,_rider:null,riding:null,casting:null,swingT:0,swingDur:0,lungeT:0,hurtT:0,bowT:0,held:null,dead:false,deadT:0,target:null};
   const main=ctx;ctx=g;
   try{g.translate(hx,hy);g.scale(k,k);drawPlayerBody(me,me.eq&&me.eq.weapon&&me.eq.weapon.id);}catch(e){}
@@ -39,7 +40,6 @@ function hfaceDraw(){const c=hfaceMake();if(!c||typeof P==='undefined'||!P||type
   g.fillStyle=sh;g.beginPath();g.arc(px/2,px/2,px/2,0,7);g.fill();
   HFACE.sig=hfaceSig();HFACE.t=typeof now==='number'?now:0;}
 function hfaceTick(){if(!hfaceOn()){return;}const c=hfaceMake();if(!c||typeof P==='undefined'||!P)return;
-  const hud=document.getElementById('hud');if(hud&&hud.classList.contains('mini'))return;
   const sig=hfaceSig(),t=typeof now==='number'?now:0;
   if(sig!==HFACE.sig||t-HFACE.t>1||t<HFACE.t)hfaceDraw();
   // low health: a red ring; down: grey
@@ -62,5 +62,4 @@ body:not(.touchui) #hudFace.down{filter:grayscale(1) brightness(.7)}
 @keyframes hfaceLow{50%{box-shadow:0 0 0 1.5px #0a1020,0 0 4px rgba(255,70,50,.25)}}
 body:not(.touchui) #hud:not(.mini) .name,body:not(.touchui) #hud:not(.mini) .cls{margin-left:54px}
 body:not(.touchui) #hud:not(.mini) .name{padding-top:5px}
-body:not(.touchui) #hud:not(.mini) .cls{margin-bottom:12px}
-body:not(.touchui) #hud.mini #hudFace{display:none}`;document.head.appendChild(st);}
+body:not(.touchui) #hud:not(.mini) .cls{margin-bottom:12px}`;document.head.appendChild(st);}

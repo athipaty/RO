@@ -66,7 +66,7 @@ PANEL_ACTS.sellt=i=>{const e=P.inv[+i];if(!e)return;const it=ITEMS[e.id],each=sb
   qtyAsk({id:e.id,name:itemName(e),max,def:max,verb:sbT('Sell'),unit:each,gain:true,priceFn:n=>sellFor(e,n),card:{kind:typeof qtyKind==='function'?qtyKind(it):'',desc,warn}},n=>{const k=P.inv.indexOf(e);if(k>=0)PANEL_ACTS.sell(k,n);});};
 // (v2.3.480, user request) the smith's refining ores stay out of Sell all (one at a time they still sell)
 const SB_KEEP_ORE=new Set(['emberore','glintstone']);
-const sbLootOk=e=>ITEMS[e.id].type==='etc'&&!ITEMS[e.id].keep&&!SB_KEEP_ORE.has(e.id);
+const sbLootOk=e=>ITEMS[e.id].type==='etc'&&!ITEMS[e.id].keep&&!ITEMS[e.id].noAsk&&!SB_KEEP_ORE.has(e.id);
 const sbLoot=()=>P.inv.filter(sbLootOk);
 PANEL_ACTS.sellall=()=>{const list=sbLoot();if(!list.length)return;const tot=list.reduce((a,e)=>a+sellFor(e,e.n),0);
   const go=()=>{let g=0;P.inv=P.inv.filter(e=>{if(sbLootOk(e)){g+=sellFor(e,e.n);sellRecord(e,e.n);return false;}return true;});

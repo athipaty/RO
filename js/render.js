@@ -25,6 +25,13 @@ const unprojFlat=(sx,sy)=>{const a=sx/ISO,b=2*sy/ISO;return{x:(a+b)/2,y:(b-a)/2}
 const unproj=(sx,sy)=>Z&&Z.lvd?lvUnproj(sx,sy):unprojFlat(sx,sy);
 // draw something written in world coordinates at its isometric screen spot, standing upright
 function faceTo(e,dx,dy){if(Math.abs(dx-dy)>.5)e.face=sface(dx,dy);if(Math.abs(dx+dy)>.5)e.back=(dx+dy)<0;}
+// (v2.3.698) one bold mark (a star, a "!") from a small picture. Setting ctx.font on the game's canvas makes the browser work
+// out the page's styles there and then, which on a slow phone cost more than the monster under the mark
+const MARK_PICS=new Map();
+function markPic(txt,col,ol,px,x,y,k){const key=txt+col+ol+px;let c=MARK_PICS.get(key);const W=px*2,q=3;
+  if(!c||!c.width){c=document.createElement('canvas');c.width=c.height=W*q;const g=c.getContext('2d');g.scale(q,q);g.font=`bold ${px}px sans-serif`;g.textAlign='center';g.textBaseline='middle';
+    if(ol){g.lineWidth=3;g.strokeStyle=ol;g.strokeText(txt,W/2,W/2);}g.fillStyle=col;g.fillText(txt,W/2,W/2);if(MARK_PICS.size>40)MARK_PICS.clear();MARK_PICS.set(key,c);}
+  const w=W*(k||1);ctx.drawImage(c,x-w/2,y-w/2,w,w);}
 function at(x,y,fn){const s=proj(x,y);ctx.save();ctx.translate(s.x-x,s.y-y);fn();ctx.restore();}
 const sface=(dx,dy)=>(dx-dy)<0?-1:1;
 function poly(pts,fill,stroke){ctx.beginPath();ctx.moveTo(pts[0].x,pts[0].y);for(let i=1;i<pts.length;i++)ctx.lineTo(pts[i].x,pts[i].y);ctx.closePath();if(fill){ctx.fillStyle=fill;ctx.fill();}if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=1.5;ctx.stroke();}}
@@ -183,6 +190,15 @@ function darkVignette(){const k=VW+'x'+VH;if(DARK_VG&&DARK_VG._k===k)return DARK
 // (v2.3.551) changing the canvas size wipes it. Done from a timer or another animation callback (live quality steps,
 // automatic Performance mode, the size check), the phone could show that wiped canvas for a frame: a black flash, again
 // and again where the quality stepped down and up (by the Chapel). Such changes now wait for the start of the next drawing.
+const CTX_D={n:0,left:0}; // how many ctx.save() are open; left: how many had to be put back (0 when all drawings are well behaved)
+const CTX_MAIN=ctx;{const s=ctx.save,r=ctx.restore,M=ctx;M.save=function(){CTX_D.n++;return s.call(M);};M.restore=function(){if(CTX_D.n>0)CTX_D.n--;return r.call(M);};}
+// (v2.3.703) a region holds up to three thousand trees, rocks and tufts of grass. Which of them are anywhere near the screen
+// is worked out again only after the camera has moved 160 px, or the list itself changed; each frame looks at those alone
+const NEAR={src:null,n:0,x:0,y:0,w:0,h:0,l:[]};
+function nearObjs(){const a=typeof standObjs==='function'?standObjs(Z):Z.objs,N=NEAR;
+  if(N.src!==a||N.n!==a.length||N.w!==VW||N.h!==VH||Math.abs(camX-N.x)>160||Math.abs(camY-N.y)>160){N.src=a;N.n=a.length;N.w=VW;N.h=VH;N.x=camX;N.y=camY;
+    N.l=a.filter(o=>{const x=(o.x-o.y)*ISO-camX,y=(o.x+o.y)*ISO/2-camY;return x>-360&&x<VW+360&&y>-290&&y<VH+460;});}
+  return N.l;}
 const PRE_DRAW=[];function beforeDraw(f){if(typeof running!=='undefined'&&running){if(!PRE_DRAW.includes(f))PRE_DRAW.push(f);}else f();}
 function render(){
   while(PRE_DRAW.length){const f=PRE_DRAW.shift();try{f();}catch(e){}}
@@ -227,15 +243,20 @@ function render(){
   // everything that stands up, sorted back-to-front (x+y is depth in this view)
   // only what is on screen (with room for names, bubbles and big bosses) is drawn
   const onScr=(x,y)=>{const p=proj(x,y);return p.x>camX-140&&p.x<camX+VW+140&&p.y>camY-40&&p.y<camY+VH+190;};
-  const items=[];for(const m of mobs)if(!m.dead&&onScr(m.x,m.y))items.push({e:m,x:m.x,y:m.y});for(const n of Z.npcs)if(onScr(n.x,n.y))items.push({e:n,x:n.x,y:n.y});items.push({e:P,x:P.x,y:P.y});
+  // (v2.3.698) an ordinary monster has no big parts: a smaller margin, so a phone does not draw the ones it cannot show
+  const onScrM=m=>{if(m.d.boss||m.d.world||m.dying||(m.d.size||14)>30)return onScr(m.x,m.y);const p=proj(m.x,m.y),r=(m.d.size||14)*3+34;return p.x>camX-r&&p.x<camX+VW+r&&p.y>camY-36&&p.y<camY+VH+r+30;};
+  const items=[];for(const m of mobs)if(!m.dead&&Math.abs((m.x-m.y)*ISO-camX-VW/2)<VW/2+420&&onScrM(m))items.push({e:m,x:m.x,y:m.y});for(const n of Z.npcs)if(onScr(n.x,n.y))items.push({e:n,x:n.x,y:n.y});items.push({e:P,x:P.x,y:P.y});
   for(const l of loot)if(now>=l.t0&&onScr(l.x,l.y))items.push({l,x:l.x,y:l.y});
   const others=[];for(const o of NET.others.values())if(o.z===zoneId){if(!o.dead)others.push(o);if(onScr(o.rx,o.ry))items.push({o,x:o.rx,y:o.ry});
     if(typeof ghostLoot==='function')for(const l of ghostLoot(o))if(now>=l.t0&&onScr(l.x,l.y))items.push({l,x:l.x,y:l.y});}
   if(typeof petItems==='function')for(const it of petItems())if(onScr(it.x,it.y))items.push(it);
-  for(const ob of Z.objs){const p=proj(ob.x,ob.y);if(p.x>camX-90&&p.x<camX+VW+90&&p.y>camY-30&&p.y<camY+VH+130)items.push({ob,x:ob.x,y:ob.y});}
+  for(const ob of nearObjs()){/* far outside the screen by plain arithmetic first: proj looks up the land's height */const ax=(ob.x-ob.y)*ISO,ay=(ob.x+ob.y)*ISO/2;if(ax<camX-200||ax>camX+VW+200||ay<camY-130||ay>camY+VH+300)continue;const p=proj(ob.x,ob.y);if(ob.kind==='lwg'&&(p.x<camX-34||p.x>camX+VW+34||p.y<camY-8||p.y>camY+VH+44))continue; /* a tuft of grass is small */const big=ob.kind==='bmbig'?90:0;if(p.x>camX-90-big&&p.x<camX+VW+90+big&&p.y>camY-30&&p.y<camY+VH+130+big)items.push({ob,x:ob.x,y:ob.y});}
   const order=drawOrder(items,Z.lvd?Z.buildings.concat(Z.lvd.nodes):Z.buildings);
   const pp=proj(P.x,P.y);
-  const drawItem=it=>{if(it.ob){const op=proj(it.ob.x,it.ob.y);const cover=!P.dead&&it.ob.x+it.ob.y>P.x+P.y&&Math.abs(op.x-pp.x)<34&&op.y-pp.y<95&&op.y>pp.y;
+  // (v2.3.675) one drawing that stops half way (an error caught inside it) used to leave the canvas moved and stretched, so
+  // everything drawn after it, the hero too, went missing. Each thing now puts the canvas back whatever happens in it.
+  const drawItem=it=>{const d0=CTX_D.n;try{drawItem1(it);}finally{while(CTX_D.n>d0){CTX_D.left++;CTX_MAIN.restore();}}};
+  const drawItem1=it=>{if(it.ob){const op=proj(it.ob.x,it.ob.y);const cover=!P.dead&&it.ob.x+it.ob.y>P.x+P.y&&Math.abs(op.x-pp.x)<34&&op.y-pp.y<95&&op.y>pp.y;
       if(cover){ctx.save();ctx.globalAlpha=.4;drawObj(it.ob);ctx.restore();}else drawObj(it.ob);}
     else if(it.l)at(it.l.x,it.l.y,()=>drawLoot(it.l));
     else if(it.pet)at(it.pet.x,it.pet.y,()=>drawPet(it.pet));
@@ -511,7 +532,7 @@ function drawHat(id,x,hy,f){
   ctx.restore();
 }
 function drawOther(o){const atk=o.atkFaceT&&now-o.atkFaceT<.4;
-  drawPlayer({name:o.n,look:o.look,x:o.rx,y:o.ry,cls:o.cls,face:atk?o.atkFace:o.face,moving:o.moving,walkT:o.walkT,sitting:o.sitting,hat:o.hat,fc:o.fc,mo:o.mo,shoes:o.sh||null,armor:o.ar||null,back:o.back,swingT:o.swingT,swingDur:o.swingDur,lungeT:o.lungeT,lgX:o.lgX,lgY:o.lgY,casting:o.cs,act:o.act,...(o.act&&o.act.bowT?{bowT:o.act.bowT,bowDur:o.act.bowDur}:{}),hurtT:o.hurtT,dead:o.dead||!!o.kd,deadT:o.dead?o.deadT:o.kd?o.kdT:o.deadT},o.wid);}
+  drawPlayer({name:o.n,look:o.look,x:o.rx,y:o.ry,cls:o.cls,face:atk?o.atkFace:o.face,moving:o.moving,walkT:o.walkT,sitting:o.sitting,hat:o.hat,fc:o.fc,mo:o.mo,shoes:o.sh||null,armor:o.ar||null,back:o.back,swingT:o.swingT,swingDur:o.swingDur,lungeT:o.lungeT,lgX:o.lgX,lgY:o.lgY,casting:o.cs,act:o.act,...(o.act&&o.act.bowT?{bowT:o.act.bowT,bowDur:o.act.bowDur}:{}),hurtT:o.hurtT,ko:!o.dead&&!!o.kd,dead:o.dead||!!o.kd,deadT:o.dead?o.deadT:o.kd?o.kdT:o.deadT},o.wid);}
 // where a melee swing is at: p from 0 (start) to 1 (end), or -1 when not swinging; follow-through runs a little past 1
 function swingPhase(P){const sd=P.swingDur||.22;return P.swingT&&now-P.swingT<sd*1.25?(now-P.swingT)/sd:-1;}
 const ease3=k=>k*k*(3-2*k),easeOut=k=>1-(1-k)**3;
@@ -671,7 +692,8 @@ function drawPlayerBody(P,wid){
   const by=drawHuman(P.x,P.y,c.col,c.hair,P.face,P.moving?gaitWalk(P):0,{gait:typeof walkGait==='function'?walkGait(P.cls):null,...(SP?{sitPose:SP,hands:SP.hands}:{}),...(RP?{hands:RP.hands}:{}),sit:P.sitting,ride:!!P._rider,cast:(!!P.casting||!!(P._rel&&now-P._rel.t<.32))&&!BOWH,rel:P._rel&&!P.casting&&now-P._rel.t<.32?1-(now-P._rel.t)/.32:0,...(BOWH?{hands:BOWH}:{}),hat,fc,mo,shoes:P.shoes!==undefined?P.shoes:(P.eq&&P.eq.shoes?P.eq.shoes.id:null),look:lookOf(P.name,P.look),outfit:baseOf(P.cls),cls:P.cls,back:!!P.back,armor:P.armor!==undefined?P.armor:(P.eq&&P.eq.armor?P.eq.armor.id:null)});
   drawJobMantle(c,P.x,P.y+(P.sitting?6:0),P.face,!!P.back);
   // the hand shield: with the new Warden outfits (js/hero2.js WARDEN_V2) only the Bulwark carries one; the Warden is a plain swordsman
-  if(baseOf(P.cls)==='warden'&&(typeof WARDEN_V2==='undefined'||!WARDEN_V2||P.cls==='bulwark')){ctx.fillStyle='#9aa0aa';ctx.strokeStyle='#2a1c14';ctx.lineWidth=1.5;ctx.beginPath();ctx.roundRect(P.x-P.face*13-5,by-14,10,14,3);ctx.fill();ctx.stroke();ctx.fillStyle='#e8c25a';ctx.beginPath();ctx.arc(P.x-P.face*13,by-7,2,0,7);ctx.fill();}
+  if(P.cls==='bulwark'&&typeof f3shield==='function'&&!window.FIT3_OFF){if(!P._rider)f3shield(P.x,by,P.face<0?-1:1,!!P.back);}
+  else if(baseOf(P.cls)==='warden'&&(typeof WARDEN_V2==='undefined'||!WARDEN_V2||P.cls==='bulwark')){ctx.fillStyle='#9aa0aa';ctx.strokeStyle='#2a1c14';ctx.lineWidth=1.5;ctx.beginPath();ctx.roundRect(P.x-P.face*13-5,by-14,10,14,3);ctx.fill();ctx.stroke();ctx.fillStyle='#e8c25a';ctx.beginPath();ctx.arc(P.x-P.face*13,by-7,2,0,7);ctx.fill();}
   if(sheath&&P.back)drawSlung(P,w);
   if(!w||sheath)return;
   if(W.behind)return;
@@ -833,7 +855,7 @@ function drawFx(){
           ctx.globalAlpha=Math.min(1,(1-a)*1.6);ctx.fillStyle=k%4?f.col:'#fff6c8';ctx.strokeStyle='rgba(20,24,30,.55)';ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(x,y-r);ctx.lineTo(x+r*.8,y);ctx.lineTo(x,y+r);ctx.lineTo(x-r*.8,y);ctx.closePath();ctx.fill();ctx.stroke();}
         ctx.globalAlpha=1;break;}
       case 'poof':for(let k=0;k<8;k++){const ang=k/8*Math.PI*2;ctx.fillStyle=f.col;ctx.globalAlpha=1-a;ctx.beginPath();ctx.arc(f.x+Math.cos(ang)*a*24,f.y-10+Math.sin(ang)*a*16,4*(1-a)+1,0,7);ctx.fill();}ctx.globalAlpha=1;break;
-      case 'lvpillar':{const fade=a<.12?a/.12:a>.7?(1-a)/.3:1,H=460,w=20+Math.sin(now*14)*3;
+      case 'lvpillar':{if(f.dur<3&&typeof lvCalm==='function'){lvCalm(f,a);break;} /* (v2.3.663) a calmer level up (js/levelfx.js) */const fade=a<.12?a/.12:a>.7?(1-a)/.3:1,H=460,w=20+Math.sin(now*14)*3;
         // a warm halo first (normal blending, so it shows on bright ground), then the light itself
         const h=ctx.createLinearGradient(0,f.y-H,0,f.y);h.addColorStop(0,'rgba(255,190,60,0)');h.addColorStop(.5,`rgba(255,190,60,${.22*fade})`);h.addColorStop(1,`rgba(255,170,40,${.45*fade})`);
         ctx.fillStyle=h;ctx.fillRect(f.x-w*1.8,f.y-H,w*3.6,H);ctx.globalCompositeOperation='lighter';

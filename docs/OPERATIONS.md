@@ -7,7 +7,7 @@ How to keep an eye on the game, back it up, and what it costs to host. Last revi
 | Part | Where | Notes |
 |---|---|---|
 | The game (HTML/JS) | Vercel, https://ro-six-bay.vercel.app | Pushing the game repo's branch deploys it. Static files only. |
-| Game server | Render web service `center-kitchen-backend` (Singapore, Standard plan: 1 CPU, 2 GB) | Shared with the Center Kitchen app. Auto-deploy is off: merge, then deploy. |
+| Game server | Render web service `embervale-server` | Same repo as the Center Kitchen app, which is a separate service (`center-kitchen-backend`; the workflow `render-deploy.yml` deploys only that one). Auto-deploy is off: merge, then deploy. |
 | Database | MongoDB from `MONGO_URI` | Sigilheart uses its own collections: `ember_accounts`, `ember_guilds`, `ember_reports`, `ember_keeps`, `ember_errors`. |
 | Backup chat | broker.emqx.io (public MQTT) | Only used when the game server can't be reached. |
 

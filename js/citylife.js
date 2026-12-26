@@ -24,7 +24,13 @@ if(typeof QNPC!=='undefined')for(const k in QNPC){const q=QNPC[k],s=CITY_SPOTS[q
 /* ---- 1. past the edge of the map ---- */
 // (v2.3.147) the ground picture is read in the background (js/pixcheck.js): reading it straight away froze region changes
 // for ~0.1 s. Until the answer comes (a frame or two) the edge is plain dark.
-function offMapLook(){if(Z._off)return Z._off;const o={col:'#0b0d12',pat:null};Z._off=o;
+// (v2.3.675, player report "map not load") the tower floors stand in a lake of lava: it goes on past the map's edge
+// instead of stopping at a plain brown field. One small tile, repeated, scrolling with the world.
+function offLavaTile(){const W=240,H=160,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d'),r=seeded(41),th=THEMES[Z.D.theme];g.fillStyle=th.water;g.fillRect(0,0,W,H);
+  const each=(x,y,f)=>{for(const ox of [-W,0,W])for(const oy of [-H,0,H]){g.save();g.translate(x+ox,y+oy);f();g.restore();}};
+  for(let i=0;i<22;i++){const x=r()*W,y=r()*H;each(x,y,()=>{g.transform(ISO,ISO/2,-ISO,ISO/2,0,0);g.fillStyle='rgba(255,200,80,.35)';g.fillRect(0,0,8,2);});}
+  return {pat:g.createPattern(c,'repeat'),w:W,h:H};}
+function offMapLook(){if(Z._off)return Z._off;if(Z.D.tower)try{return Z._off={col:THEMES[Z.D.theme].water,pat:offLavaTile()};}catch(e){}const o={col:'#0b0d12',pat:null};Z._off=o;
   try{const g=typeof isoGround==='function'?isoGround(Z):null;if(!g||!g.width||!g.height)return o;const nT=(Z.objs||[]).filter(t=>t.kind==='tree').length,nP=(Z.objs||[]).filter(t=>t.kind==='pine').length,trees=nP>nT?'pine':nT>0?'tree':false;
     const W=120,H=Math.max(30,Math.round(120*g.height/g.width));
     pixRead([{src:g,x:0,y:0,w:g.width,h:g.height,ow:W,oh:H}]).then(px=>offMapPaint(o,px[0],W,H,trees)).catch(()=>{});}catch(e){}

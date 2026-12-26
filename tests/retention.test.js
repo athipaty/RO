@@ -18,7 +18,7 @@ module.exports = async t => {
     t.ok(wb.paid && wb.gone, 'tapping it pays gold and a long EXP blessing, then the pill goes away');
     t.ok(wb.none && wb.seen, 'an hour away gives no gift, and the last-played time is kept');
     // ---- friends window
-    const fr = await g.ev(async () => { P.friends = []; const btn = !!document.getElementById('mFriends'); openPanel('friends'); const empty = /No friends yet/.test(panel.textContent);
+    const fr = await g.ev(async () => { P.friends = []; const btn = !!document.getElementById('mFriends'); PLC.tab = 'mine'; openPanel('friends'); const empty = /No friends yet/.test(panel.textContent);
       panel.querySelector('#frName').value = 'Mira'; panel.querySelector('[data-act="fradd"]').click(); const added = P.friends.includes('Mira') && panel.querySelectorAll('.frrow').length === 1;
       FR.wait = true; frGot({ online: ['mira'] }); const on = !!panel.querySelector('.frdot.on') && !!panel.querySelector('[data-act="frwhisper"]');
       FR.wait = true; frGot({ online: [] }); const off = !!panel.querySelector('.frdot.off') && !panel.querySelector('[data-act="frwhisper"]');

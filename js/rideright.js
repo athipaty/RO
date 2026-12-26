@@ -14,6 +14,8 @@
     const side=innerWidth>innerHeight,size=side?38:40,gap=8;let x,y;
     const sit=document.getElementById('sitBtn'),pg=document.getElementById('hotPage');
     if(side&&vis(sit)){const c=sit.getBoundingClientRect();x=c.left-gap-size;y=c.top+(c.height-size)/2;}
+    // (v2.3.693) sideways with Sit and Auto still hidden (a brand new hero): Menu keeps to the top row, under the map name
+    else if(side){const mb=document.getElementById('minibox');x=innerWidth-size-12;y=(vis(mb)&&!mb.classList.contains('big')?mb.getBoundingClientRect().bottom:36)+8;}
     else if(vis(pg)){const c=pg.getBoundingClientRect();x=c.left+(c.width-size)/2;y=c.top-gap-size;}
     else{x=innerWidth-size-12;y=innerHeight*.5;}
     const k=[Math.round(x),Math.round(y),size].join();if(k!==last){last=k;box.style.left=Math.round(x)+'px';box.style.top=Math.round(y)+'px';box.style.setProperty('--rs',size+'px');}

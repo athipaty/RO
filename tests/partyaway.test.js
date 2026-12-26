@@ -9,7 +9,7 @@ module.exports = async t => {
   const A = await player('Partya', room, { zone: 'meadow' }), B = await player('Partyb', room, { zone: 'meadow' });
   try {
     await wait(3500);
-    await A.ev(() => document.getElementById('onlineBadge').click()); await wait(300);
+    await A.ev(() => (window.WHO_LIST = 1, document.getElementById('onlineBadge').click())); await wait(300);
     await A.ev(() => [...document.querySelectorAll('#whoList .wb button')].find(b => b.textContent === 'Invite').click()); await wait(1200);
     await B.ev(() => document.getElementById('invYes').click()); await wait(1500);
     t.ok(await A.ev(() => SOC.party && SOC.party.members.length === 2) && await B.ev(() => !!SOC.party), 'the two are in a party');

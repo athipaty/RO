@@ -63,7 +63,7 @@ module.exports = async t => {
         for (let k = 0; k < 10; k++) { m.state = 'chase'; await sleep(100); } out.wardOnce = !P.cd.stoneward && zonesAt('stoneward', P.x, P.y).length === n0; }
       P.auto = false; await sleep(200);
       // the switch sits on the Auto card and does not close it
-      enterZone('meadow'); await sleep(200); P.auto = false; $('#autoBtn').click(); await sleep(500);
+      enterZone('meadow'); await sleep(200); P.auto = false; document.body.classList.add('touchui'); /* the ring is for phones (v2.3.687) */ $('#autoBtn').click(); await sleep(500);
       const card = document.getElementById('autoPick'), sw = card.querySelector('.apSk');
       out.card = !!sw && !card.hidden && sw.classList.contains('on');
       sw.click(); await sleep(150); out.toggle = P.autoSkill === false && !card.hidden && !sw.classList.contains('on') && /off/.test(sw.textContent);

@@ -38,7 +38,7 @@ addEventListener('resize',()=>setTimeout(()=>{try{hbMapMeasure()&&hbMap();}catch
 {const _hbPM=PANELS.hotbar;PANELS.hotbar=()=>{let h=_hbPM();const m=hbMap();if(!m)return h;
   // a single straight row: the plain grid already matches it
   const flat=m.pos.every(p=>Math.abs(p.y-m.pos[0].y)<4)&&!m.atk;if(flat)return h;
-  const land=innerWidth>innerHeight&&innerHeight<=540,W=land?Math.min(300,innerWidth*.42):Math.min(300,(window.innerWidth||360)-60),k=Math.min(1,W/m.w,land?innerHeight*.62/m.h:9),H=Math.round(m.h*k);
+  const land=innerWidth>innerHeight&&innerHeight<=540,W=land?Math.min(300,innerWidth*.42):Math.min(300,(window.innerWidth||360)-60),k=Math.min(1,W/m.w,land?innerHeight*.49/m.h:9),H=Math.round(m.h*k);
   let i=0;h=h.replace(/<div class="hbslots"/,`<div class="hbslots hbmap" style="height:${H}px;width:${Math.round(m.w*k)}px"`);
   h=h.replace(/<button class="hbs/g,s=>{const p=m.pos[i++];if(!p)return s;return `<button style="left:${Math.round(p.x*k)}px;top:${Math.round(p.y*k)}px;width:${Math.round(p.s*k)}px;height:${Math.round(p.s*k)}px" class="hbs`;});
   if(m.atk)h=h.replace(/(<div class="hbslots hbmap"[^>]*>)/,`$1<span class="hbatk" aria-hidden="true" style="left:${Math.round(m.atk.x*k)}px;top:${Math.round(m.atk.y*k)}px;width:${Math.round(m.atk.s*k)}px;height:${Math.round(m.atk.s*k)}px">⚔</span>`);

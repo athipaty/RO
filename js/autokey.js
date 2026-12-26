@@ -8,8 +8,8 @@ function autoKeyToggle(){if(!P||!running||P.dead)return;const b=document.getElem
   const card=document.getElementById('autoPick');if(card&&!card.hidden){card.classList.remove('show');card.hidden=true;}
   P.auto=true;b.classList.add('on');sfx('click');
   const th=typeof LANG!=='undefined'&&LANG==='th';
-  addLog(th?`เปิดล่าอัตโนมัติ (${keyName(keyOf('auto'))} เพื่อปิด) เก็บของ: ${P.autoLoot===false?'เฉพาะของมีค่า':'ทุกอย่าง'}`:
-    `Auto-hunt on (${keyName(keyOf('auto'))} to stop). Picking up: ${P.autoLoot===false?'only valuable things':'everything'}.`,'l-good');}
+  addLog(th?`เปิดล่าอัตโนมัติ (${adKey()} เพื่อปิด) เก็บของ: ${P.autoLoot===false?'เฉพาะของมีค่า':'ทุกอย่าง'}`:
+    `Auto-hunt on (${adKey()} to stop). Picking up: ${P.autoLoot===false?'only valuable things':'everything'}.`,'l-good');}
 window.addEventListener('keydown',ev=>{if(!running||!P||ev.repeat||ev.ctrlKey||ev.metaKey||ev.altKey)return;
   const t=ev.target;if(t&&(t.tagName==='INPUT'||t.tagName==='TEXTAREA'||t.isContentEditable))return;
   if(ev.key.toLowerCase()!=='z')return; // the remapped key arrives here as z (js/keybinds.js)

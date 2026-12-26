@@ -21,6 +21,7 @@ module.exports = async t => {
       const x = b.d.find(x => x.k === 'kill'); for (let i = 0; i < x.n; i++) { const m = { d: MOBS[x.mob], dead: false, myDmg: 5, x: P.x, y: P.y, hp: 1 }; mobs.push(m); m.idx = mobs.length - 1; killMob(m); }
       out.done = bDone(x); refreshPanel(); const i = b.d.indexOf(x), lv0 = P.lv, g0 = P.gold;
       panel.querySelector(`[data-act="bclaim"][data-arg="${i}"]`).click(); out.claimed = x.claimed === 1 && P.gold > g0 && b.pts === 1;
+      await sleep(700); // (v2.3.712) the next finished one slides into its place: js/clickguard.js ignores a second tap in the same moment
       // a bring bounty takes the items
       const y = b.d.find(z => z.k === 'bring'); if (y) { giveItem(y.item, y.n); refreshPanel(); panel.querySelector(`[data-act="bclaim"][data-arg="${b.d.indexOf(y)}"]`).click(); out.bring = y.claimed === 1 && !invFind(y.item); } else out.bring = true;
       // chest at 10 points

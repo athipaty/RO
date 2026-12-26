@@ -17,7 +17,7 @@ function fpTrail(z){const th=THEMES[z.D.theme],W=z.w,H=z.h,t=z.t,T=TILE,isR=(x,y
   // one line through them with no loops (where the road shifts or widens, joining every neighbour drew a lattice):
   // a tree grown out from the gates, then its short spurs trimmed away
   const N8=[[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]],par=new Int32Array(W*H).fill(-2),deg=new Uint8Array(W*H);
-  const anchor=i=>{const x=i%W,y=(i/W)|0;return x<=2||y<=2||x>=W-3||y>=H-3||(z.portals||[]).some(p=>Math.hypot(p.x-(x+.5)*T,p.y-(y+.5)*T)<T*2.5);};
+  const anchor=i=>{const x=i%W,y=(i/W)|0;return x<=2||y<=2||x>=W-3||y>=H-3||(z.portals||[]).some(p=>Math.hypot(p.x-(x+.5)*T,p.y-(y+.5)*T)<T*2.5)||(z.places||[]).some(p=>{const e=p.trail[p.trail.length-1];return Math.hypot(e[0]-x,e[1]-y)<1.5;});};
   const starts=[];for(let i=0;i<W*H;i++)if(mid[i]&&anchor(i))starts.push(i);for(let i=0;i<W*H;i++)if(mid[i])starts.push(i);
   for(const s0 of starts){if(par[s0]!==-2)continue;par[s0]=-1;const q=[s0];
     for(let k=0;k<q.length;k++){const i=q[k],x=i%W,y=(i/W)|0;for(const [dx,dy] of N8){const nx=x+dx,ny=y+dy;if(nx<0||ny<0||nx>=W||ny>=H)continue;const j=ny*W+nx;
@@ -26,6 +26,9 @@ function fpTrail(z){const th=THEMES[z.D.theme],W=z.w,H=z.h,t=z.t,T=TILE,isR=(x,y
   for(let pass=0;pass<4;pass++){const cut=[];for(let i=0;i<W*H;i++)if(mid[i]&&!gone[i]&&deg[i]<=1&&!anchor(i))cut.push(i);
     for(const i of cut){gone[i]=1;deg[i]=0;if(par[i]>=0&&!gone[par[i]])deg[par[i]]--;for(let j=0;j<W*H;j++)if(par[j]===i&&!gone[j])deg[j]--;}}
   const segs=[];for(let i=0;i<W*H;i++)if(mid[i]&&!gone[i]&&par[i]>=0&&!gone[par[i]])segs.push([P(i%W,(i/W)|0),P(par[i]%W,(par[i]/W)|0)]);
+  // the trail is eased into soft bends (a line from tile to tile zigzags wherever it runs aslant)
+  {const nb=new Map(),add=(a,b)=>{let l=nb.get(a);if(!l)nb.set(a,l=[]);l.push(b);};for(const [a,b] of segs){add(a,b);add(b,a);}
+    for(let k=0;k<4;k++){const mv=[];for(const [a,l] of nb)if(l.length>1){let x=0,y=0;for(const b of l){x+=b[0];y+=b[1];}mv.push([a,a[0]*.4+x/l.length*.6,a[1]*.4+y/l.length*.6]);}for(const [a,x,y] of mv){a[0]=x;a[1]=y;}}}
   const stroke=(w,c)=>{g.strokeStyle=c;g.lineWidth=w;g.lineCap='round';g.lineJoin='round';g.beginPath();for(const [a,b] of segs){g.moveTo(a[0],a[1]);g.lineTo(b[0],b[1]);}g.stroke();};
   stroke(15,'rgba(120,100,60,.16)');          // the worn edge
   stroke(9,fpMix(th.path,'#000000',.06));      // the dirt

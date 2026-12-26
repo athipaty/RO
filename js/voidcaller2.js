@@ -61,7 +61,10 @@ vcDrainHit=function(t){if(!t||!P)return;const seed=(Math.random()*1e6)|0;fxF({k:
     ctx.strokeStyle=`rgba(190,140,230,${.6*al*(1-ph)})`;ctx.lineWidth=1.6;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+Math.cos(an)*12,y+Math.sin(an)*5+8*ph);ctx.stroke();
     ctx.fillStyle=i%3?`rgba(80,60,70,${al})`:`rgba(200,150,240,${al})`;ctx.fillRect(x-1.8,y-1.8,3.6,3.6);}
   // the tear itself, much bigger
-  ctx.save();ctx.translate(f.x,cy);ctx.scale(1.9,1.9);ctx.translate(-f.x,-cy);_tr(f,a);ctx.restore();
+  // (v2.3.669) 1.45 times (was 1.9), and its dark patch stays on the ground at the skill's true size (it was drawn
+  // twice too wide and off to one side)
+  ctx.save();ctx.translate(f.x,cy);ctx.scale(1.45,1.45);ctx.translate(-f.x,-cy);_tr(f,a,true);ctx.restore();
+  ctx.fillStyle=rgba('#1a0a28',.26*al);ctx.beginPath();ctx.ellipse(f.x,f.y,R,R*.42,0,0,7);ctx.fill();ctx.strokeStyle=rgba('#7a3aaa',.8*al);ctx.lineWidth=2;ctx.stroke();
   if(open>0){const W=84*open;
     // shards of broken space hanging round it
     for(let i=0;i<fxN(10);i++){const an=i/10*6.283+a*.8,d=W*(1+.25*Math.sin(i*1.7)),x=f.x+Math.cos(an)*d,y=cy+Math.sin(an)*d*.45,s=5+((i*7)%5);

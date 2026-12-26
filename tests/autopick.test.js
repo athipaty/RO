@@ -3,7 +3,7 @@ const { player, newRoom } = require('./helpers');
 module.exports = async t => {
   const A = await player('Picker', newRoom(), { server: 'http://127.0.0.1:9' });
   try {
-    const r = await A.ev(async () => { const w = ms => new Promise(r => setTimeout(r, ms)); enterZone('meadow'); P.auto = false;
+    const r = await A.ev(async () => { const w = ms => new Promise(r => setTimeout(r, ms)); enterZone('meadow'); P.auto = false; document.body.classList.add("touchui"); /* the ring is for phones (v2.3.687) */
       document.getElementById('autoBtn').click(); await w(250); const card = document.getElementById('autoPick'); const shown = !card.hidden && card.classList.contains('show'), stillOff = !P.auto;
       const linked = [...card.querySelectorAll('.apLine')].every(p => (p.getAttribute('d') || '').startsWith('M') && getComputedStyle(p).strokeDashoffset === '0px');
       card.querySelector('[data-loot="0"]').click(); await w(250); const on = P.auto, best = P.autoLoot === false, gone = card.hidden;

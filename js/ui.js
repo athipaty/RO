@@ -18,14 +18,14 @@ function updateHud(){
        on a slow phone that was most of the HUD's cost, ~16 times a second. Once a second is plenty. */
     const ht=performance.now();if(!(ht-(hudCache.glT||0)<1000&&ht>=(hudCache.glT||0))){hudCache.glT=ht;const gl=document.getElementById('gold');hudCache.glShown=!!(gl&&gl.getClientRects().length&&getComputedStyle(gl).display!=='none');}
     const glShown=hudCache.glShown;
-    const g=document.body.classList.contains('touchui')&&!P.heavy&&!glShown?`${goldShort(P.gold)} gold`:'',key=wt+'|'+g;
+    const g=document.body.classList.contains('touchui')&&!P.heavy&&!glShown?goldShort(P.gold)+(innerWidth>innerHeight?'':' gold'):'',key=wt+'|'+g;
     if(hudCache.weight!==key){hudCache.weight=key;const el=document.getElementById('weight');el.textContent=wt;if(g){const s=document.createElement('span');s.className='wgold';s.textContent=g;el.appendChild(s);}}}
   {const we=$('#weight'),hv=!!P.heavy;if(we.classList.contains('heavy')!==hv)we.classList.toggle('heavy',hv);}
-  setT('gold',`${goldShort(P.gold)} gold`+(P.statPts?` · ${P.statPts} stat pts`:'')+(P.skillPts?` · ${P.skillPts} skill pts`:'')+(isRested()?` · ${restedText()}`:''));
+  setT('gold',`${goldShort(P.gold)} gold`+(P.statPts&&document.body.classList.contains('touchui')?` · ${P.statPts} stat pts`:'')+(P.skillPts&&document.body.classList.contains('touchui')?` · ${P.skillPts} skill pts`:'')+(isRested()?` · ${restedText()}`:''));
   const pc=partyCount();const pe=$('#party');if(pe.hidden!==!pc)pe.hidden=!pc;if(pc)setT('party',`Party: ${SOC.party.mode==='share'?'sharing EXP':'+25% EXP each'} · ${pc} member${pc>1?'s':''} here`);
   const qe=$('#quest');if(qe.hidden!==!P.quest)qe.hidden=!P.quest;if(P.quest)setT('quest',`Contract: ${MOBS[P.quest.mob].name} ${P.quest.have}/${P.quest.need}`);
   const t=P.target&&!P.target.dead?P.target:null;const te=$('#target');
-  if(!!t===te.hidden)te.hidden=!t;
+  {const want=typeof tgtBoxWant==='function'?tgtBoxWant(t):!!t;if(te.hidden===want)te.hidden=!want;} // (v2.3.698) decided once: it was shown here and hidden again right after, 16 times a second
   if(t&&t.pvp){setT('tDrops',t.arena?'Arena: fall to 1 HP and you are out':t.gw?'Guild war: knock them back to the gate':'Duel: first to fall to 1 HP loses');setT('tName',t.d.name);setT('tLv',`Lv ${t.d.lv} · player`);setW('tI',t.hp/100);setT('tT',`${Math.round(t.hp)}%`);}
   else if(t){setT('tDrops','Drops: '+dropText(t.d));setT('tName',t.d.name);setT('tLv',`Lv ${t.d.lv} · ${ELEM[t.d.el||'neutral'].name}`+(typeof mobRace==='function'?` · ${SIZES[mobSize(t.d)].name} ${RACES[mobRace(t.d)].name}`:t.d.undead?' · undead':'')+(t.d.boss?' · boss':''));setW('tI',t.hp/t.d.hp);setT('tT',`${fmt(t.hp)} / ${fmt(t.d.hp)}`);}
   // hotbar cooldowns & counts
@@ -98,11 +98,12 @@ PANEL_ACTS.invgear=k=>{invGear=k;invTab='equip';try{localStorage.setItem('emberv
 let shopJobOpen=false; // (v2.3.475) the Job list under Weapon in the shop's side list: tap Weapon to open it, again to fold it
 PANEL_ACTS.shopgear=k=>{if(panelKind==='shop'){const was=shopCat==='equip'&&shopGear===k;shopCat='equip';shopJobOpen=k==='weapon'&&(was?!shopJobOpen:true);}shopGear=k;try{localStorage.setItem('embervale.shopGear',k);}catch(e){}sfx('click');refreshPanel();};
 /* (v2.3.461) the bag's open item card */
-const INVC={e:null};
+const INVC={e:null,t:-1e9};
 // rarity colours that read on parchment (the bright ones are made for the dark windows)
 const paperCol=id=>['#3a2410','#1f7a32','#1f5fb8','#7a3aaa','#b0580a'][rarityOf(id)]||'#3a2410';
-const tileName=e=>itemName(e).replace(/\s*\[\d+\]$/,'').replace(/^\+\d+\s+/,'');
-PANEL_ACTS.invopen=i=>{const e=P.inv[+i];if(!e)return;INVC.e=INVC.e===e?null:e;sfx('click');refreshPanel();};
+const tileName=e=>ITEMS[e.id].type==='sigil'?sigilTileName(e):itemName(e).replace(/\s*\[\d+\]$/,'').replace(/^\+\d+\s+/,'');
+PANEL_ACTS.invopen=i=>{const e=P.inv[+i];if(!e)return;const t=performance.now(),quick=t-INVC.t<700;INVC.t=t;if(INVC.e===e&&quick)return; /* (v2.3.664) quick taps on the same item keep its card open; a calm tap, or the ✕, closes it */
+  INVC.e=INVC.e===e?null:e;sfx('click');refreshPanel();};
 PANEL_ACTS.invclose=()=>{INVC.e=null;refreshPanel();};
 PANEL_ACTS.invtab=k=>{invTab=k;INVC.e=null;try{localStorage.setItem('embervale.invTab',k);}catch(e){}refreshPanel();};
 const NPC_PANELS=['talk','shop','smith','storage','job','heal','warp'];
@@ -464,6 +465,7 @@ cv.addEventListener('pointerdown',ev=>{
   audioInit();touchPick=ev.pointerType==='touch';closeChat(true);
   if(!P||P.dead||!running)return;if(npcBusy()){busyHint();return;}const sc=screenAt(ev),w=unproj(sc.x,sc.y);
   P.lootGoal=null;
+  if(TR.vend&&myShopAt(sc)){openPanel('myshop');return;} // (v2.3.680) your own shop: look at it instead of standing up and closing it
   {const sp=shopAt(sc);if(sp){soc('vendView',{peer:sp});return;}}
   const m=mobAt(sc);
   if(!m){const l=lootAt(sc);if(l){if(P.sitting)P.sitting=false;goLoot(l);return;}
@@ -479,14 +481,15 @@ let hoverNpc=null;
 // hover (desktop mouse): worked out at most once a frame from the latest position, and the cursor is only set when it changes
 const HOVER={ev:null,on:false,cur:''};
 function hoverRun(){HOVER.on=false;const ev=HOVER.ev;if(!ev||!P)return;const sc=screenAt(ev);hoverNpc=null;if(Z)for(const n of Z.npcs){const np=proj(n.x,n.y);if(Math.hypot(np.x-sc.x,np.y-22-sc.y)<26){hoverNpc=n;break;}}hoverMob=mobAt(sc);hoverLoot=hoverMob?null:lootAt(sc);const gh=!hoverMob&&!hoverLoot&&typeof ghostAt==='function'?ghostAt(sc):null;
-  const cur=hoverMob?'crosshair':hoverLoot?'grab':'pointer';if(cur!==HOVER.cur){HOVER.cur=cur;cv.style.cursor=cur;}if(gh)hoverLoot=gh;}
+  const hit=hoverMob&&!(Z.D.safe&&!hoverMob.pvp),k=hit?'sword':hoverLoot?'grab':hoverNpc?'talk':'pointer'; // js/cursors.js draws sword and talk
+  if(typeof AIM!=='undefined'&&AIM)HOVER.cur='';else if(k!==HOVER.cur){HOVER.cur=k;cv.style.cursor=k==='sword'||k==='talk'?cursorFor(k):k;}if(gh)hoverLoot=gh;}
 cv.addEventListener('pointermove',ev=>{if(!P)return;HOVER.ev={clientX:ev.clientX,clientY:ev.clientY};if(!HOVER.on){HOVER.on=true;requestAnimationFrame(hoverRun);}});
 window.addEventListener('keydown',ev=>{
   if(!running||ev.target.tagName==='INPUT')return;const k=ev.key.toLowerCase();
   // classic MMO desktop shortcuts (the single-letter keys below keep working too)
   if(ev.altKey){const pn={e:'items',q:'equip',s:'skills',a:'status',l:'emote',h:'help',u:'quests',g:'guild'}[k];
     if(pn){ev.preventDefault();togglePanel(pn);return;}
-    if(k==='v'){ev.preventDefault();$('#hud').hidden=!$('#hud').hidden;return;}}
+    if(k==='v'){ev.preventDefault();if(typeof dpCardKey==='function'&&dpCardKey())return;$('#hud').hidden=!$('#hud').hidden;return;}}
   if(k==='b'&&!ev.altKey){hudMini(!$('#hud').classList.contains('mini'));return;}
   if(/^f[1-9]$/.test(k)){ev.preventDefault();const i=+k.slice(1)-1;if(i<8)pressSlot(i);return;}
   if(k==='f12'){ev.preventDefault();$('#hotbar').hidden=!$('#hotbar').hidden;return;}
@@ -557,19 +560,26 @@ function snapshot(){if(!P)return null;
   // where you stand, and buffs still running (as seconds left: the game clock restarts with every page)
   o.pos={x:Math.round(P.x),y:Math.round(P.y)};
   o.savedBuffs={};for(const k in P.buffs){const f=P.buffs[k];if(k.startsWith('__')||!f||!(f.until-now>1))continue;o.savedBuffs[k]={name:f.name,left:Math.round(f.until-now),b:f.b,from:f.from};}
-  if(typeof pendingEscrow==='function'){const ex=pendingEscrow();if(ex.items.length||ex.gold){o.inv=[...P.inv,...ex.items];o.gold=P.gold+ex.gold;}}
+  if(typeof pendingEscrow==='function'){const ex=pendingEscrow();if(ex.items.length||ex.gold){o.inv=bagTidy([...P.inv,...ex.items]);o.gold=P.gold+ex.gold;}}
   return {v:1,p:JSON.parse(JSON.stringify(o))};}
 function save(force){if(CS.stale)return;const s=snapshot();if(!s)return;
   if(ACC.token){ACC.cloud=s;return cloudSave(force);}
   else{try{localStorage.setItem(slotKey(CS.slot),JSON.stringify(s));}catch(e){}if(CS.shared&&!CS.oldSt)writeGuestStorage(P.storage);}}
 
 /* ---- talking to the game server ---- */
+const API_WAIT={ms:20000};
 async function api(method,path,body,keepalive){
-  const r=await fetch(SERVER+'/api/embervale'+path,{method,keepalive:!!keepalive,
+  // (v2.3.715) a read the server never answers gives up after 20 s, so the start screen cannot stay on "Loading" for good
+  const late=()=>Object.assign(new Error(typeof LANG!=='undefined'&&LANG==='th'?'เซิร์ฟเวอร์ยังไม่ตอบ ลองแตะอีกครั้งในอีกสักครู่':'The server did not answer. Try again in a moment.'),{timeout:true});
+  const ac=method==='GET'&&typeof AbortController==='function'?new AbortController():null,tm=ac&&setTimeout(()=>ac.abort(),API_WAIT.ms);
+  try{
+  const r=await fetch(SERVER+'/api/embervale'+path,{method,keepalive:!!keepalive,...(ac?{signal:ac.signal}:{}),
     headers:{'Content-Type':'application/json',...(ACC.token?{Authorization:'Bearer '+ACC.token}:{})},body:body?JSON.stringify(body):undefined});
-  const j=await r.json().catch(()=>({}));
+  const j=await r.json().catch(()=>{if(ac&&ac.signal.aborted)throw late();return {};});
   if(!r.ok)throw Object.assign(new Error(j.error||'The server did not answer. Try again in a moment.'),{status:r.status,body:j});
   return j;}
+  catch(e){if(ac&&ac.signal.aborted&&!e.status)throw late();throw e;}
+  finally{clearTimeout(tm);}}
 let cloudT=0,cloudTimer=null,cloudWarned=false;
 function cloudSave(force){
   if(!ACC.token||!ACC.cloud)return;const wait=10000-(Date.now()-cloudT);
@@ -691,7 +701,7 @@ $('#acImport').addEventListener('click',async()=>{let gst=guestStorage(),first=-
 function startWith(data){
   P=newPlayer(data?data.p.name:($('#nameIn').value.trim()||'Wanderer'));
   setTimeout(()=>{if(typeof syncAutoLootBtn==='function')syncAutoLootBtn();},0);
-  if(data){Object.assign(P,data.p);uid=Math.max(uid,data.p.uid||1);if(!('head' in P.eq))P.eq.head=null;if(!('face' in P.eq))P.eq.face=null;if(!('mouth' in P.eq))P.eq.mouth=null;if(!('shoes' in P.eq))P.eq.shoes=null;if(!('acc2' in P.eq))P.eq.acc2=null;P.look=lookDecode(lookCode(P.look))&&P.look;}
+  if(data){Object.assign(P,data.p);if(Array.isArray(P.inv))P.inv=bagTidy(P.inv);uid=Math.max(uid,data.p.uid||1);if(!('head' in P.eq))P.eq.head=null;if(!('face' in P.eq))P.eq.face=null;if(!('mouth' in P.eq))P.eq.mouth=null;if(!('shoes' in P.eq))P.eq.shoes=null;if(!('acc2' in P.eq))P.eq.acc2=null;P.look=lookDecode(lookCode(P.look))&&P.look;}
   else P.look={...newLook};
   // storage: shared by every character of the account (or of this device for guests)
   CS.shared=!(ACC.token&&CS.legacy);CS.oldSt=null;
@@ -833,7 +843,9 @@ function boot(hot){
   initCreator();
   resize();setAudio(AU.music,AU.sfx);netConnect();
   document.addEventListener('visibilitychange',()=>{NET.lastSent='';NET.sendT=0;if(P)netTick(0);});
-  $('#onlineBadge').addEventListener('click',()=>{const l=$('#whoList');if(!NET.room)return;l.hidden=!l.hidden;if(!l.hidden)updateWho();});
+  // (v2.3.682, user request) the badge only counts: a tap no longer lists who is online. The list itself is kept for whatever its buttons
+  // become next; until then the same things are on a name in the chat, in the party box, in Friends and as chat commands
+  $('#onlineBadge').addEventListener('click',()=>{const l=$('#whoList');if(!NET.room||!window.WHO_LIST)return;l.hidden=!l.hidden;if(!l.hidden)updateWho();});
   setInterval(()=>{if(!$('#whoList').hidden)updateWho();},1500);
   if(hot&&hot.v===1){startWith(hot);}
   else{refreshTitle();loadCloud();}

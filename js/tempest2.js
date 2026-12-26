@@ -129,7 +129,7 @@ tsTempest=ts2Tempest;
 // ---------------- Time Stop ----------------
 {const _clk=FXK.tsClock;FXK.tsClock=(f,a)=>{const R=f.r||150,al=a<.12?a/.12:a>.78?(1-a)/.22:1,stop=.55,r=seeded(f.seed||601);
   // a pale, glassy dome where time stands still
-  const g=ctx.createLinearGradient(0,f.y-R*.9,0,f.y);g.addColorStop(0,`rgba(235,240,255,${.22*al})`);g.addColorStop(1,`rgba(210,220,240,${.32*al})`);ctx.fillStyle=g;
+  const g=ctx.createLinearGradient(0,f.y-R*.9,0,f.y);g.addColorStop(0,`rgba(235,240,255,${.13*al})`);g.addColorStop(1,`rgba(210,220,240,${.18*al})`);ctx.fillStyle=g;
   ctx.beginPath();ctx.ellipse(f.x,f.y,R,R*.9,0,Math.PI,0);ctx.ellipse(f.x,f.y,R,R*.42,0,0,Math.PI);ctx.fill();
   ctx.strokeStyle=`rgba(255,246,200,${.6*al})`;ctx.lineWidth=1.6;ctx.beginPath();ctx.ellipse(f.x,f.y,R,R*.9,0,Math.PI,0);ctx.stroke();
   // dust hanging frozen in the air (it drifts until the hands stop, then hangs still)

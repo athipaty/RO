@@ -29,7 +29,7 @@ function buIronBody(){if(!P)return false;const o={x:P.x,y:P.y,o:P};fxF({...o,k:'
 // ---------- War Cry ----------
 FXK.buRoar=(f,a)=>{const cy=f.y-26;for(let i=0;i<3;i++){const k=(a-i*.12)/.6;if(k<=0||k>=1)continue;const r=16+k*150,n=28;ctx.strokeStyle=rgba(i%2?'#ffd070':'#ff5a3a',(1-k)*.85);ctx.lineWidth=3.5*(1-k)+1;
     ctx.beginPath();for(let s=0;s<=n;s++){const an=s/n*6.283,j=(s%2?1:-1)*6*(1-k),x=f.x+Math.cos(an)*(r+j),y=cy+Math.sin(an)*(r+j)*.5;s?ctx.lineTo(x,y):ctx.moveTo(x,y);}ctx.stroke();}
-  if(a<.25){const fl=1-a/.25;ctx.fillStyle=rgba('#ffe0b0',.6*fl);ctx.beginPath();ctx.arc(f.x,cy,10+a*80,0,7);ctx.fill();}};
+  if(a<.25){const fl=1-a/.25;ctx.fillStyle=rgba('#ffe0b0',.35*fl);ctx.beginPath();ctx.arc(f.x,cy,10+a*80,0,7);ctx.fill();}};
 FXK.buDust=(f,a)=>{const rnd2=seeded(f.seed||193);for(let i=0;i<fxN(12);i++){const an=i/12*6.283+rnd2()*.3,d=20+a*(90+rnd2()*40),x=f.x+Math.cos(an)*d,y=f.y+Math.sin(an)*d*.42-a*6;
   ctx.fillStyle=rgba('#c8b890',.4*(1-a));ctx.beginPath();ctx.ellipse(x,y,6+a*10,(6+a*10)*.55,0,0,7);ctx.fill();}};
 FXK.buTaunt=(f,a)=>{const pop=a<.15?a/.15*1.3:a<.25?1.3-(a-.15)/.1*.3:1,al=a<.75?1:(1-a)/.25,y=f.y-(f.h||14)*2-14-Math.sin(a*12)*2;ctx.save();ctx.translate(f.x,y);ctx.scale(pop,pop);

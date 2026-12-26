@@ -256,8 +256,17 @@ function autoHunt(){
 const AUTOSTAY_R=260;
 
 /* ================= zones & entities ================= */
+// (v2.3.667, owner request) only the weakest monster appears round the spot where new heroes start (new players died in
+// their first seconds to Hoppers and Mossbugs standing there). The server runs the monsters online and has the same
+// rule (routes/embervale/sim.js EASY_START): change both together. No monster's numbers change.
+const EASY_START={meadow:{x:144,y:400,r:620,mob:'sproutling',near:.6}};
+function easyTile(type,zid,z){const E=EASY_START[zid];if(!E)return -1;
+  const inR=i=>Math.hypot((i%z.w+.5)*TILE-E.x,(((i/z.w)|0)+.5)*TILE-E.y)<E.r;
+  if(!z.easyIn){z.easyIn=z.spawnTiles.filter(inR);z.easyOut=z.spawnTiles.filter(i=>!inR(i));}
+  const l=type===E.mob?(Math.random()<E.near?z.easyIn:null):z.easyOut;
+  return l&&l.length?l[Math.floor(Math.random()*l.length)]:-1;}
 function spawnMob(type,m,lead){
-  let i=Z.spawnTiles[Math.floor(Math.random()*Z.spawnTiles.length)];
+  let i=easyTile(type,Z.id,Z);if(i<0)i=Z.spawnTiles[Math.floor(Math.random()*Z.spawnTiles.length)];
   m=m||{};if(lead)m.lead=lead;
   // an escort appears beside its living leader
   const L=m.lead&&mobs.find(o=>o.d&&o.d.id===m.lead&&!o.dead);
@@ -271,7 +280,7 @@ function enterZone(id,from){
   zoneId=id;Z=getZone(id);P.zone=id;mobs=[];wbMob=null;fx=[];shots=[];loot=[];P.lootGoal=null;hoverLoot=null;
   if(Z.D.mobs)for(const [type,n,lead] of Z.D.mobs)for(let k=0;k<n;k++)mobs.push(spawnMob(type,null,lead));
   mobs.forEach((m,i)=>m.idx=i);NET.srv=null;NET.zt=Date.now();NET.evs=[];NET.hits=[];NET.evSeen.clear();NET.wasClient=false;NET.lastSent='';NET.sendT=0;
-  {const b=mobs.find(m=>m.d.boss);if(b)addLog(b.d.id==='warlord'?'The ground smoulders. The Ashen Warlord stirs somewhere in this crypt.':b.d.mini?`The ${b.d.name} and its pack roam this region.`:`Something stirs on this floor. The ${b.d.name} is here.`,'l-rare');}
+  {const b=mobs.find(m=>m.d.boss);if(b)addLog(b.d.id==='warlord'?'The ground smoulders. The Ashen Warlord stirs somewhere in this crypt.':b.d.mini?`${/^The /.test(b.d.name)?'':'The '}${b.d.name} and its pack roam this region.`:`Something stirs on this floor. ${/^The /.test(b.d.name)?'':'The '}${b.d.name} is here.`,'l-rare');}
   let pos=Z.spawn;
   if(from){const pt=Z.portals.find(p=>p.to===from);if(pt)pos=pt.side==='down'?{x:pt.x,y:pt.y-2.4*TILE}:pt.side==='north'?{x:pt.x,y:pt.y+2.6*TILE}:pt.side==='south'?{x:pt.x,y:pt.y-2.6*TILE}:{x:pt.x+(pt.side==='west'?2.6:-2.6)*TILE,y:pt.y};}
   P.casting=null;P.meleeHit=null;P.x=pos.x;P.y=pos.y;P.path=[];P.target=null;P.queued=null;P.npcGoal=null;P.portalLock=now+.6;

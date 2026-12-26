@@ -66,7 +66,7 @@ PANEL_ACTS.buy=id=>{const it=ITEMS[id];if(!it)return;
   if(block&&!panel.querySelector('.stile')){addLog(block==='Too heavy to carry'?`You cannot carry ${it.name}: too heavy.`:`${block}.`,'l-bad');return;}
   const max=block?1:Math.min(isGear(id)?10:999,Math.floor(P.gold/Math.max(1,it.price)),roomFor(id));
   qtyAsk({id,max,def:1,verb:'Buy',unit:it.price,card,block},n=>{const cost=it.price*n;if(P.gold<cost||roomFor(id)<n)return;
-    P.gold-=cost;giveItem(id,n);sfx('coin');addLog(`Bought ${n>1?n+' ':''}${it.name}${n>1?` for ${fmt(cost)} gold`:''}.`,'l-loot');qtyDone();});};
+    P.gold-=cost;giveItem(id,n);sfx('coin');addLog(`Bought ${n>1?n+' ':''}${it.name}${n>1?` for ${fmt(cost)} gold`:''}.`,'l-loot');gotCard({id},n,'buy',cost);qtyDone();});};
 
 /* ---- shops: sell (a stack asks how many; one piece sells straight away) ---- */
 PANEL_ACTS.sell=i=>{const e=P.inv[+i];if(!e)return;const each=typeof sellValueOf==='function'?sellValueOf(e):sellValue(e.id);

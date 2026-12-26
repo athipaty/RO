@@ -50,11 +50,14 @@ function noise(o){const c=AU.ctx,t=o.t??c.currentTime;const s=c.createBufferSour
   if(o.f2)f.frequency.exponentialRampToValueAtTime(o.f2,t+o.dur);f.Q.value=o.q||.7;const g=c.createGain();g.gain.setValueAtTime(o.vol??.3,t);g.gain.exponentialRampToValueAtTime(.0001,t+o.dur);
   s.connect(f);f.connect(g);g.connect(o.dest||AU.fx);s.start(t,Math.random()*.5);s.stop(t+o.dur+.02);}
 function musicPlay(id){AU.want=id;if(!AU.ctx||AU.song===SONGS[id])return;const c=AU.ctx;
-  AU.song=SONGS[id];AU.step=0;AU.next=c.currentTime+.12;
+  AU.song=SONGS[id];AU.step=0;AU.next=Math.max(AU.next,c.currentTime+.12);
   if(AU.music){AU.mus.gain.cancelScheduledValues(c.currentTime);AU.mus.gain.setValueAtTime(0,c.currentTime);AU.mus.gain.linearRampToValueAtTime(musGain(),c.currentTime+.8);}}
+// (v2.3.701, user report) another app in front: the browser wakes a hidden page only about once a second, so the notes for the
+// next 3 seconds are laid down ahead, from the moment the game is hidden. A new song waits for the notes already laid down.
+document.addEventListener('visibilitychange',()=>{if(AU.ctx)schedMusic();});
 function schedMusic(){const c=AU.ctx,s=AU.song;if(!c||!s||!AU.music)return;const sd=60/s.bpm/2;
   if(AU.next<c.currentTime)AU.next=c.currentTime+.02;
-  while(AU.next<c.currentTime+.15){musicStep(s,AU.step,AU.next,sd);AU.next+=sd;AU.step=(AU.step+1)%s.len;}}
+  const ahead=document.hidden?3:.15;while(AU.next<c.currentTime+ahead){musicStep(s,AU.step,AU.next,sd);AU.next+=sd;AU.step=(AU.step+1)%s.len;}}
 function musicStep(s,i,t,sd){
   const pos=i%s.spb,ch=s.ch[Math.floor(i/s.spb)%s.ch.length],m=s.notes[i],half=s.spb===6?3:4;
   if(m)tone({dest:AU.mus,type:s.lead,f:mf(m.n),dur:m.len*sd*.95+.06,vol:.15*s.lv,a:.012,lp:s.lp,t,send:true});
@@ -116,9 +119,14 @@ function sfx(n){
       noise({ft:'bandpass',f:2500,f2:600,dur:.5,vol:.22,q:1.5,t:t+.28});for(let i=0;i<5;i++)tone({type:'square',f:2600-i*330,dur:.05,vol:.04,lp:5000,t:t+.3+i*.045});
       tone({type:'sawtooth',f:220,f2:70,dur:.7,vol:.14,lp:900,t:t+.32});break;
     case 'rare':[1047,1319,1568,2093,2637].forEach((f,i)=>tone({f,dur:.55,vol:.12,t:t+i*.07}));noise({f:6000,dur:.7,vol:.07});break;
+    // (v2.3.682, user request) a sale in your own shop: a drawer's click, three rising bells and a few coins falling in
+    case 'sale':noise({t,dur:.05,vol:.09,ft:'bandpass',f:1800});tone({type:'triangle',f:220,dur:.07,vol:.12});
+      [1318,1760,2637].forEach((f,i)=>{tone({type:'triangle',f,dur:.5-.05*i,vol:.11,t:t+.07+i*.09});tone({type:'sine',f:f*2.01,dur:.22,vol:.035,t:t+.07+i*.09});});
+      [3140,3520,2960,3730].forEach((f,i)=>tone({type:'square',f,dur:.045,vol:.022,lp:6000,t:t+.4+i*.065}));break;
     case 'coin':tone({type:'square',f:1568,dur:.06,vol:.05,lp:4000});tone({type:'square',f:2093,dur:.16,vol:.05,lp:4000,t:t+.06});break;
     case 'portal':tone({f:200,f2:900,dur:.5,vol:.14});noise({ft:'bandpass',f:400,f2:3000,dur:.5,vol:.12,q:4});break;
-    case 'death':[392,330,262,196].forEach((f,i)=>tone({type:'triangle',f,dur:.45,vol:.17,t:t+i*.22}));break;
+    case 'death':tone({f:105,f2:42,dur:.26,vol:.5,t:t+.8});noise({ft:'lowpass',f:700,f2:180,dur:.2,vol:.3,t:t+.8}); // (v2.3.702) the body lands (js/herofall.js)
+      [392,330,262,196].forEach((f,i)=>tone({type:'triangle',f,dur:.45,vol:.17,t:t+i*.22}));break;
     case 'ping':tone({f:1175,dur:.15,vol:.07});tone({f:1568,dur:.25,vol:.06,t:t+.08});break;
     case 'click':tone({type:'triangle',f:660,dur:.04,vol:.05});break;
     case 'pop':tone({f:520,f2:1100,dur:.09,vol:.12});tone({type:'triangle',f:1320,dur:.08,vol:.05,t:t+.05});break;
@@ -131,6 +139,6 @@ function sfx(n){
   }
 }
 function setAudio(music,fxOn){AU.music=music;AU.sfx=fxOn;saveAudio();
-  if(AU.ctx){applyVolumes();if(music){AU.next=AU.ctx.currentTime+.05;}}
+  if(AU.ctx){applyVolumes();if(music){AU.next=Math.max(AU.next,AU.ctx.currentTime+.05);}}
   $('#muteBtn').classList.toggle('on',music||fxOn);$('#muteBtn').textContent=(music||fxOn)?'♪':'×';}
 

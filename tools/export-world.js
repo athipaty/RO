@@ -11,16 +11,18 @@ const fs = require('fs'), path = require('path'), vm = require('vm');
 const root = path.join(__dirname, '..');
 const read = f => fs.readFileSync(path.join(root, f), 'utf8');
 
-const sandbox = { console, Math, Date, JSON, Uint8Array, Set, Map, Object, Array, Number, String, location: { search: '' } };
+const sandbox = { console, Math, Date, JSON, Uint8Array, Set, Map, Object, Array, Number, String, location: { search: '' }, addEventListener() {}, document: { createElement: () => ({ style: {} }), head: { appendChild() {} } } };
 vm.createContext(sandbox);
 // one combined script so the files share top-level declarations just like in the browser
-const code = read('js/data.js') + '\n' + read('js/regions2.js') + '\n' + read('js/regions3.js') + '\n' + read('js/regions5.js') + '\n' + read('js/isles.js') + '\n' + read('js/regions4.js') + '\n' + read('js/regions6.js') + '\n' + read('js/balance.js') + '\n' + read('js/bosstough.js') + '\n' + read('js/bossgear.js') + '\n' + read('js/boxes.js') + '\n' + read('js/shoes.js') + '\n' + read('js/world.js') + `
+const code = read('js/data.js') + '\n' + read('js/regions2.js') + '\n' + read('js/regions3.js') + '\n' + read('js/regions5.js') + '\n' + read('js/isles.js') + '\n' + read('js/regions4.js') + '\n' + read('js/regions6.js') + '\n' + read('js/balance.js') + '\n' + read('js/bosstough.js') + '\n' + read('js/keeptower.js') + '\n' + read('js/bossgear.js') + '\n' + read('js/boxes.js') + '\n' + read('js/shoes.js') + '\n' + read('js/bigmaps.js') + '\n' + read('js/world.js') + `
 renderZone = () => {};   // drawing needs a browser; the maps themselves do not
 const out = { version: VERSION, tile: TILE, pr: PR, block: BLOCK, zones: {}, mobs: {} };
 for (const id of Object.keys(ZONES)) {
   const D = ZONES[id]; if (!D.mobs) continue;
   const z = getZone(id);
   out.zones[id] = { w: z.w, h: z.h, t: Buffer.from(z.t).toString('base64'), spawnTiles: z.spawnTiles, mobs: D.mobs, safe: !!D.safe };
+  if (D.tower) { TOWER_WAR.on = true; delete zoneCache[id]; const w = getZone(id); TOWER_WAR.on = false; delete zoneCache[id]; // (v2.3.678) the same floor during a guild war, and its flag
+    out.zones[id].tw = Buffer.from(w.t).toString('base64'); out.zones[id].flag = w.flag; }
 }
 for (const id in MOBS) { const m = MOBS[id];
   out.mobs[id] = { lv: m.lv, hp: m.hp, atk: m.atk, def: m.def, flee: m.flee, hit: m.hit, spd: m.spd, size: m.size, range: m.range || 0,

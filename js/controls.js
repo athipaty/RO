@@ -7,9 +7,7 @@
    · phone controls: round icon buttons with gold rings; a pad behind the cluster swallows taps that miss a
      button, so a near-miss never walks your hero off */
 // ---- the target card ----
-const _updateHudC=updateHud;
-updateHud=function(){_updateHudC.apply(this,arguments);if(!P)return;const te=$('#target'),t=P.target&&!P.target.dead?P.target:null;
-  const want=!!t&&(t.pvp||(typeof targetBoxOn==='function'?targetBoxOn():typeof SETS!=='undefined'&&SETS.targetBox===true));if(te.hidden===want)te.hidden=!want;};
+const tgtBoxWant=t=>!!t&&!!(t.pvp||(typeof targetBoxOn==='function'?targetBoxOn():typeof SETS!=='undefined'&&SETS.targetBox===true)); // read by updateHud (js/ui.js)
 // press and hold a monster (phones) for its info. Listens on window (before the joystick holds the tap back);
 // when the hold fires, the release is not turned into a tap
 (()=>{let hold=null,x0=0,y0=0;const stop=()=>{clearTimeout(hold);hold=null;};
@@ -110,7 +108,7 @@ for(const [id,path] of Object.entries(ICONS)){const b=document.getElementById(id
     addLog(`Auto-hunt on: you fight the nearest monster and drink tonics when HP runs low. Picking up: ${P.autoLoot===false?'only valuable things':'everything'}.`,'l-good');});
   // a tap on Auto while it is off opens the choices; while it is on, it turns off as before
   addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.closest('#autoBtn');
-    if(b){if(!P||!running||P.auto)return;ev.stopImmediatePropagation();ev.preventDefault();if(card.hidden)open();else close();return;}
+    if(b){if(!P||!running||P.auto)return;if(typeof adClick==='function'&&adClick(ev))return; /* computers: js/autodesk.js */ev.stopImmediatePropagation();ev.preventDefault();if(card.hidden)open();else close();return;}
     if(!card.hidden&&!ev.target.closest('#autoPick .apOpt'))close();},true);
   addEventListener('resize',()=>{if(!card.hidden)close();});
   addEventListener('keydown',ev=>{if(ev.key==='Escape'&&!card.hidden){ev.stopImmediatePropagation();close();}},true);})();

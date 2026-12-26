@@ -1,0 +1,44 @@
+"use strict";
+/* ================= what founding a guild takes (v2.3.674, owner request: it was too easy) =================
+   Base level 40 (or reborn), 500,000 gold and one Guild Stone. The Guild window shows the three as a checklist; the server
+   checks them again on the saved hero and takes the gold and the stone. Guilds made before stay as they are, and joining
+   one is free. (v2.3.676, owner request) the stone is crafted: 5 Guild Stone Shards from bosses (js/boxes.js SHARD_DROP),
+   10 Ember Ore and 10 Glintstone, in the Guild part of the Forge. It never fails. */
+if(typeof FORGES!=='undefined'){FORGES.unshift(['guildseal',1,{guildshard:5,emberore:10,glintstone:10},0]);FORGE_TYPES.push(['etc','Guild']);}
+const gfHas=id=>(invFind(id)||{}).n||0,gfSto=id=>(P.storage||[]).reduce((n,e)=>n+(e.id===id?e.n||0:0),0);
+const gfRecipe=()=>FORGES.find(r=>r[0]==='guildseal');
+const gfT=(en,th)=>typeof LANG!=='undefined'&&LANG==='th'?th:en;
+const gfRows=()=>[[P.lv>=GUILD_LV||!!P.reborn,gfT(`Level ${GUILD_LV} or higher`,`เลเวล ${GUILD_LV} ขึ้นไป`),`Lv ${P.lv}`,''],
+  [P.gold>=GUILD_COST,gfT(`${fmt(GUILD_COST)} gold`,`${fmt(GUILD_COST)} โกลด์`),fmt(P.gold),''],
+  [gfHas('guildseal')>0,gfT('1 Guild Stone','หินกิล (Guild Stone) 1 ก้อน'),String(gfHas('guildseal')),
+    gfSto('guildseal')?gfT('You have one in Storage: take it out first.','มีอยู่ในคลัง ให้เอาออกมาใส่กระเป๋าก่อน'):gfT('Craft it at the Smithy, or buy one on the Market Board.','คราฟต์ที่โรงตีเหล็ก หรือซื้อที่กระดานตลาด')]];
+// what goes into the stone, shown while you have none: how many you have, what waits in Storage, and the way to the Forge
+function gfStoneHtml(){if(gfHas('guildseal')||gfSto('guildseal'))return '';const m=gfRecipe()[2],sto=Object.keys(m).filter(id=>gfHas(id)<m[id]&&gfSto(id));
+  return `<div class="gfcraft"><div class="gfc1"><b>${gfT('Craft a Guild Stone','คราฟต์หินกิล')}</b><span class="cms">${Object.entries(m).map(([id,k])=>`<span class="cmi ${gfHas(id)>=k?'ok':''}" data-item="${id}" title="${esc(ITEMS[id].name)}" tabindex="0"><img src="${itemIconURL(id)}" alt="${esc(ITEMS[id].name)}"><b>${Math.min(gfHas(id),k)}/${k}</b></span>`).join('')}</span></div>`+
+    `<small>${gfT('Shards drop from bosses: mini-bosses 12%, region bosses 35%, world bosses always.','เศษหินกิลดรอปจากบอส: มินิบอส 12% บอสประจำแผนที่ 35% เวิลด์บอสได้แน่นอน')}${sto.length?'<br>'+gfT('In your Storage: ','มีอยู่ในคลัง: ')+sto.map(id=>`${esc(ITEMS[id].name)} ×${gfSto(id)}`).join(', '):''}</small><button class="btn small" data-act="gfforge">${gfT('Open the recipe','เปิดสูตรคราฟต์')}</button></div>`;}
+PANEL_ACTS.gfforge=()=>{CRAFT.ftype='etc';sfx('click');openPanel('craft','forge');};
+const gfMissing=()=>gfRows().filter(r=>!r[0]).map(r=>r[1]);
+const gfNeedHtml=()=>`<div class="gfneed" data-noi18n>${gfRows().map(([ok,l,have,tip],i)=>`<div class="gfr${ok?' ok':''}"><i>${ok?'✓':'✕'}</i>${i===2?`<img src="${itemIconURL('guildseal')}" alt="">`:''}<span>${l}${!ok&&tip?`<small>${tip}</small>`:''}</span><b>${have}</b></div>`).join('')}${gfStoneHtml()}</div>`;
+// the stone: a carved standing stone with a glowing flame rune, a gold band round its foot; the shard: a broken piece of it
+function gfRune(g,x,y,k,glow){g.save();g.translate(x,y);g.scale(k,k);g.lineJoin='round';if(glow){const r=g.createRadialGradient(0,0,0,0,0,9);r.addColorStop(0,'rgba(255,190,80,.75)');r.addColorStop(1,'rgba(255,150,50,0)');g.fillStyle=r;g.beginPath();g.arc(0,0,9,0,7);g.fill();}
+  g.fillStyle='#ffb43a';g.beginPath();g.moveTo(0,-7);g.bezierCurveTo(1,-3.5,5,-2,4,2.6);g.bezierCurveTo(3,6,-3,6,-4,2.6);g.bezierCurveTo(-4.6,0,-3,-1,-2.8,-3);g.bezierCurveTo(-1.4,-2.4,-1,-1.8,-1,-1);g.bezierCurveTo(.2,-2.8,.2,-4.8,0,-7);g.fill();g.fillStyle='#fff0b0';g.beginPath();g.ellipse(0,2.8,1.7,2.2,0,0,7);g.fill();g.restore();}
+function drawStoneIcon(g){const O='#241c1a';g.save();g.lineJoin='round';g.lineWidth=1.6;g.strokeStyle=O;
+  const m=g.createLinearGradient(6,3,26,27);m.addColorStop(0,'#c6bfb4');m.addColorStop(.5,'#8f877e');m.addColorStop(1,'#5c554f');g.fillStyle=m;g.beginPath();g.moveTo(7,26);g.lineTo(8,9);g.quadraticCurveTo(9,3.4,16,2.6);g.quadraticCurveTo(23,3.4,24,9);g.lineTo(25,26);g.closePath();g.fill();g.stroke();
+  g.fillStyle='rgba(30,22,20,.32)';g.beginPath();g.moveTo(20.6,4.4);g.quadraticCurveTo(23.2,6,23.4,9.4);g.lineTo(24.2,25);g.lineTo(20.8,25);g.closePath();g.fill();
+  g.strokeStyle='rgba(255,255,255,.6)';g.lineWidth=1.1;g.beginPath();g.moveTo(9.6,21);g.lineTo(10,10);g.quadraticCurveTo(10.8,5.6,15,4.6);g.stroke();
+  g.fillStyle='#4a3c38';g.beginPath();g.ellipse(16,13.6,6,7,0,0,7);g.fill();gfRune(g,16,13.8,.86,1);
+  g.strokeStyle=O;g.lineWidth=1.5;const b=g.createLinearGradient(4,0,28,0);b.addColorStop(0,'#ffe08a');b.addColorStop(.5,'#e0a030');b.addColorStop(1,'#a86c18');g.fillStyle=b;g.beginPath();g.rect(4.4,23,23.2,5.6);g.fill();g.stroke();g.restore();}
+function drawShardIcon(g){const O='#241c1a';g.save();g.lineJoin='round';g.lineWidth=1.6;g.strokeStyle=O;
+  const m=g.createLinearGradient(6,5,26,28);m.addColorStop(0,'#c6bfb4');m.addColorStop(.55,'#8f877e');m.addColorStop(1,'#5c554f');g.fillStyle=m;g.beginPath();for(const [i,p] of [[8,20],[10.5,8.5],[17,4],[21,9.5],[25.5,12],[23.5,20],[25,25.5],[17,28],[13.5,24.5]].entries())i?g.lineTo(...p):g.moveTo(...p);g.closePath();g.fill();g.stroke();
+  g.fillStyle='rgba(30,22,20,.3)';g.beginPath();g.moveTo(21,9.5);g.lineTo(25.5,12);g.lineTo(23.5,20);g.lineTo(25,25.5);g.lineTo(17,28);g.lineTo(20.5,20);g.closePath();g.fill();
+  g.strokeStyle='rgba(255,255,255,.6)';g.lineWidth=1.1;g.beginPath();g.moveTo(10.2,18.6);g.lineTo(12.2,9.6);g.lineTo(16.6,6.4);g.stroke();gfRune(g,15.6,16.4,.72,1);g.restore();}
+addEventListener('load',()=>{try{const _d=drawItemIcon;drawItemIcon=function(g,id){return id==='guildseal'?drawStoneIcon(g):id==='guildshard'?drawShardIcon(g):_d.apply(this,arguments);};
+  if(typeof ICON_CANVAS!=='undefined')for(const k of ['guildseal','guildshard'])delete ICON_CANVAS[k];if(typeof ICON_CACHE!=='undefined')for(const k of ['guildseal','guildshard'])delete ICON_CACHE[k];}catch(e){}});
+if(typeof TH!=='undefined')Object.assign(TH,{'Or ask a guild leader or officer to invite you: joining is free.':'หรือให้หัวหน้าหรือรองหัวหน้ากิลชวนเข้ากิล เข้ากิลไม่เสียเงิน',
+  'A carved stone that a guild is founded on. Crafted at the Smithy from 5 Guild Stone Shards. It can be traded or sold on the Market Board.':'หินสลักสำหรับก่อตั้งกิล คราฟต์ที่โรงตีเหล็กจากเศษหินกิล 5 ชิ้น แลกเปลี่ยนหรือขายที่กระดานตลาดได้','A piece of a guild stone, carried by bosses. Five of them make a Guild Stone at the Smithy. It can be traded or sold on the Market Board.':'เศษของหินกิลที่ได้จากบอส ครบ 5 ชิ้นนำไปคราฟต์หินกิลที่โรงตีเหล็ก แลกเปลี่ยนหรือขายที่กระดานตลาดได้',
+  'Founding a guild needs level 40.':'การก่อตั้งกิลต้องเลเวล 40 ขึ้นไป','Not enough gold in your saved hero. Wait a moment and try again.':'โกลด์ในเซฟไม่พอ รอสักครู่แล้วลองใหม่',
+  'You need a Guild Stone in your bag. Craft one at the Smithy.':'ต้องมีหินกิล (Guild Stone) ในกระเป๋า คราฟต์ได้ที่โรงตีเหล็ก','You need a Guild Seal in your bag. Bosses drop it.':'ต้องมีหินกิล (Guild Stone) ในกระเป๋า คราฟต์ได้ที่โรงตีเหล็ก','Please reload the game to found a guild.':'กรุณาโหลดเกมใหม่ก่อนก่อตั้งกิล',
+  'Found a guild':'ก่อตั้งกิล','Brannoc turns monster materials into gear. Forging works at the Smithy in Hearthvale.':'บรานน็อคตีอุปกรณ์จากวัตถุดิบมอนสเตอร์ ต้องไปตีที่โรงตีเหล็กใน Hearthvale','Brew tonics and battle brews from monster materials, anywhere.':'ปรุงยาจากวัตถุดิบมอนสเตอร์ได้ทุกที่','Guild name (3–20 letters)':'ชื่อกิล (3–20 ตัวอักษร)','e.g. Ember Wardens':'เช่น Ember Wardens','Symbol':'สัญลักษณ์','Symbol colour':'สีสัญลักษณ์','Background':'พื้นหลัง','Moon':'พระจันทร์','Flame':'เปลวไฟ','Leaf':'ใบไม้'});
+if(typeof TH_PAT!=='undefined')TH_PAT.unshift([/^Found guild \(([\d,]+) gold\)$/,'ก่อตั้งกิล ($1 โกลด์)']);
+{const st=document.createElement('style');st.textContent=`#panel .gfneed{display:grid;gap:5px;margin:8px 0 10px}#panel .gfr{display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:9px;background:rgba(0,0,0,.22);border:1px solid rgba(230,120,90,.45);font-size:14px}
+#panel .gfr.ok{border-color:rgba(143,224,143,.45)}#panel .gfr i{font-style:normal;font-weight:800;color:#ff9a80;width:14px}#panel .gfr.ok i{color:#8fe08f}#panel .gfr img{width:26px;height:26px}#panel .gfr span{flex:1;min-width:0}#panel .gfr small{display:block;font-size:12px;opacity:.8}#panel .gfcraft{padding:8px 10px;border-radius:9px;background:rgba(224,176,80,.12);border:1px solid rgba(224,176,80,.4);font-size:14px;display:grid;gap:6px}#panel .gfc1{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px}#panel .gfcraft small{font-size:12px;opacity:.85;line-height:1.45}#panel .gfcraft .btn{justify-self:end}#panel .gfr b{font-variant-numeric:tabular-nums}`;document.head.appendChild(st);}

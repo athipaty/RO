@@ -14,7 +14,7 @@ module.exports = async t => {
         try { ctx.save(); FXK[k]({ x: 0, y: 0, seed: 5 }, a); } catch (e) { out.errs.push(k + ': ' + e.message); } finally { ctx.restore(); } } }
       window.LITE = false; return out; });
     t.ok(['faAura', 'faCross', 'faRings', 'faSpiral'].every(k => r.fa.includes(k)), 'First Aid: a green glow, a cross over the head, healing rings and rising sparkles ' + JSON.stringify(r.fa));
-    t.ok(r.up && ['luRune', 'luShock', 'luRibbons', 'luStars', 'lvpillar'].every(k => r.lu.includes(k)), 'a level up adds a rune circle, a shock ring, gold ribbons and stars to the pillar ' + JSON.stringify(r.lu));
+    t.ok(r.up && r.lu.includes('lvpillar') && !['luRune', 'luShock', 'luRibbons', 'luStars', 'lvl'].some(k => r.lu.includes(k)), 'a level up is one calm light, without the old circle, ribbons, star rain and floating words (v2.3.663) ' + JSON.stringify(r.lu));
     t.ok(r.quiet === 0, 'EXP without a level up shows none of it');
     t.ok(r.errs.length === 0, 'every piece draws without errors, in Lite mode too ' + r.errs.join('; '));
     t.ok(g.page.errors.length === 0, 'no script errors' + g.page.errors.map(e => ': ' + e).join(''));

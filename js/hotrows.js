@@ -8,15 +8,23 @@ const ROW_KEYS=['Alt+','F'];
 let editRow=0,rowDrag=null,rowEls=[];
 function hbRows(){return clamp(P&&P.hbRows|0,0,2);}
 function getRows(){if(!Array.isArray(P.bars))P.bars=[];
-  for(let r=0;r<2;r++){const row=Array.isArray(P.bars[r])?P.bars[r]:[];const b=row.slice(0,BAR_N).map(barEntry);while(b.length<BAR_N)b.push(null);P.bars[r]=b;}
+  for(let r=0;r<2;r++){const row=Array.isArray(P.bars[r])?P.bars[r]:[];const b=row.slice(0,BAR_N).map(barEntry);while(b.length<BAR_N)b.push(null);
+    b.forEach((e,i)=>{if(e&&b.findIndex(x=>x&&x.s===e.s&&x.i===e.i)<i)b[i]=null;}); // copies an old drag left behind
+    P.bars[r]=b;}
   return P.bars;}
 // row 0 is the main bar (P.bar); rows 1 and 2 are the extra ones
 function rowGet(r){return r?getRows()[r-1]:getBar();}
-function rowSet(r,i,e){if(!r)return barSet(i,e);const b=getRows()[r-1];if(!(i>=0&&i<BAR_N))return;
-  const key=x=>x?(x.s?'s:'+x.s:'i:'+x.i):'';const was=e?b.findIndex(x=>key(x)===key(e)):-1;
-  if(was>=0&&was!==i)b[was]=b[i];b[i]=e;buildRows(true);save();}
-function rowSwap(a,c){if(a.r===c.r&&a.i===c.i)return;const A=rowGet(a.r),C=rowGet(c.r);[A[a.i],C[c.i]]=[C[c.i],A[a.i]];
-  if(!a.r||!c.r){P.bar=getBar();rebuildHotbar();}buildRows(true);save();}
+/* (v2.3.688, player report) one skill or item sits in one slot: moving it empties (or swaps with) the old slot. getBar() and
+   getRows() hand out fresh copies each time, so both are read once here, changed together and stay the saved ones. On a
+   computer all three rows show at once, so that holds across rows; a phone shows one page at a time and may repeat a potion. */
+const barKey=x=>x?(x.s?'s:'+x.s:'i:'+x.i):'';
+function barMove(fn){const all=[getBar(),...getRows()];fn(all);rebuildHotbar();buildRows(true);save();}
+function barClear(all,e,r,i,fill){if(!e)return;const k=barKey(e),one=document.body.classList.contains('touchui');
+  all.forEach((b,q)=>{if(one&&q!==r)return;b.forEach((x,j)=>{if((q!==r||j!==i)&&barKey(x)===k){b[j]=fill||null;fill=null;}});});}
+function rowSet(r,i,e){if(!(i>=0&&i<BAR_N))return;barMove(all=>{const was=all[r][i];all[r][i]=e;barClear(all,e,r,i,barKey(was)===barKey(e)?null:was);});}
+barSet=function(i,e){rowSet(0,i,e);};
+function rowSwap(a,c){if(a.r===c.r&&a.i===c.i)return;barMove(all=>{const x=all[a.r][a.i],y=all[c.r][c.i];all[c.r][c.i]=x;all[a.r][a.i]=y;barClear(all,x,c.r,c.i);});}
+barSwap=function(a,c){if(a>=0&&a<BAR_N&&c>=0&&c<BAR_N)rowSwap({r:0,i:a},{r:0,i:c});};
 function pressRow(r,i){const e=rowGet(r)[i];if(!e)return;if(e.s){if(!P.skills[e.s]){addLog(`Learn ${SKILLS[e.s].name} in the Skills window.`);return;}useSkill(e.s);}else useItem(e.i);}
 
 /* ---- the extra rows on screen ---- */

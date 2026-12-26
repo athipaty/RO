@@ -10,6 +10,12 @@
 NET.sc=[];NET.scId=0;NET.rf=null;NET.rfId=0;
 const SC_HEAR=620; // how far away the sound still plays (px)
 const scNear=(x,y)=>!!P&&Math.hypot(P.x-x,P.y-y)<SC_HEAR;
+/* (v2.3.677, owner request: "quieter when you stand beside them, so it feels real") another hero's refine: half as loud as your
+   own right next to them, softer and duller the further away you stand, and silent at SC_HEAR */
+const scFarVol=(x,y)=>P?.5*Math.pow(Math.max(0,1-Math.hypot(P.x-x,P.y-y)/SC_HEAR),1.3):0;
+function scFar(x,y,fn){const v=scFarVol(x,y);if(v<=.004)return;const c=AU.ctx;if(!c||!AU.fx||!AU.dly||!c.createGain)return fn();
+  const fx0=AU.fx,dl0=AU.dly,g=c.createGain(),lp=c.createBiquadFilter(),d=c.createGain();g.gain.value=v;d.gain.value=v;lp.type='lowpass';lp.frequency.value=1200+9000*v;g.connect(lp);lp.connect(fx0);d.connect(dl0);
+  AU.fx=g;AU.dly=d;try{fn();}finally{AU.fx=fx0;AU.dly=dl0;}setTimeout(()=>{try{g.disconnect();lp.disconnect();d.disconnect();}catch(e){}},5000);}
 const scPos=o=>[o.rx!==undefined?o.rx:o.x,o.ry!==undefined?o.ry:o.y];
 
 // every skill, once all of them exist (this file loads last): a real use goes out
@@ -43,15 +49,15 @@ function rsRecv(o,rf,fresh){const ok=!!rf&&typeof rf==='object';
   if(o.z!==zoneId||!ITEMS[rf.id])return;
   const [x,y]=scPos(o);if(!scNear(x,y)&&!(P&&Math.hypot(P.x-x,P.y-y)<1200))return;
   RSHOW.others.set(o,{t0:now,ok:!!rf.ok,id:rf.id,next:clamp(Math.floor(fin(rf.n)),1,20),done:false,struck:0});
-  if(scNear(x,y))sfx('rsRumble');}
+  if(scNear(x,y))scFar(x,y,()=>sfx('rsRumble'));}
 {const _upSF=update;update=function(dt){const r=_upSF.apply(this,arguments);try{
   for(const [o,s] of RSHOW.others){const t=now-s.t0;
     if(t>=rsEnd(s)||o.z!==zoneId||!NET.others.has(o.peer)){RSHOW.others.delete(o);continue;}
     const [x,y]=scPos(o),near=scNear(x,y);
-    while(s.struck<RS_STRIKES.length&&t>=RS_STRIKES[s.struck]){s.struck++;if(near)sfx('rsStrike'+s.struck);
+    while(s.struck<RS_STRIKES.length&&t>=RS_STRIKES[s.struck]){s.struck++;if(near)scFar(x,y,()=>sfx('rsStrike'+s.struck));
       fx.push({k:'spark',x,y:y-104,r:Math.random()*3,col:'#ffe9a8',t0:now,dur:.35});}
-    rsHoldTick(s,t,near);
-    if(!s.done&&t>=rsRev(s)){s.done=true;if(near){sfx(s.ok?(s.big?'rsWinBig':'rsWin'):'rsLose');if(!s.ok)sfx('rsCrack');}
+    if(s.hold&&!s.done&&t>=RS_HOLD0&&(!s.rose||t>=s.beat))scFar(x,y,()=>rsHoldTick(s,t,near)); // only when it has something to play
+    if(!s.done&&t>=rsRev(s)){s.done=true;if(near)scFar(x,y,()=>{sfx(s.ok?(s.big?'rsWinBig':'rsWin'):'rsLose');if(!s.ok)sfx('rsCrack');});
       if(s.ok){fx.push({k:'ring',x,y,r:52,col:'#ffcf5a',t0:now,dur:.6},{k:'ring',x,y,r:80,col:'#fff2b0',t0:now+.12,dur:.7});floatT(x,y-150,`+${s.next}!`,'#ffcf5a',24);}
       else{fx.push({k:'poof',x,y:y-104,col:'#9aa0aa',t0:now,dur:.7});floatT(x,y-150,'−1','#c8ccd6',22);}}}
 }catch(e){}return r;};}

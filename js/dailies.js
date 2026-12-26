@@ -21,16 +21,16 @@ const dqZoneOf=id=>Object.keys(ZONES).find(z=>!ZONES[z].safe&&(ZONES[z].mobs||[]
 function dqRand(seed){let h=2166136261;for(const c of seed)h=Math.imul(h^c.charCodeAt(0),16777619);
   return ()=>{h=Math.imul(h^(h>>>15),2246822507);h=Math.imul(h^(h>>>13),3266489909);return ((h^=h>>>16)>>>0)/4294967296;};}
 // monsters to ask for: regular ones within 6 levels (at least the 8 nearest), from regions you can walk to
-function dqPool(lv){const all=Object.values(MOBS).filter(m=>!m.boss&&!m.world&&dqZoneOf(m.id)).map(m=>({m,d:Math.abs(m.lv-lv)})).sort((a,b)=>a.d-b.d);
+function dqPool(lv){const all=Object.values(MOBS).filter(m=>!m.boss&&!m.gate&&!m.world&&dqZoneOf(m.id)).map(m=>({m,d:Math.abs(m.lv-lv)})).sort((a,b)=>a.d-b.d);
   const near=all.filter(x=>x.d<=6);return (near.length>=8?near:all.slice(0,8)).map(x=>x.m);}
-function dqBosses(lv){return Object.values(MOBS).filter(m=>m.boss&&!m.world&&dqZoneOf(m.id)&&m.lv>=lv-6&&m.lv<=lv+8);}
+function dqBosses(lv){return Object.values(MOBS).filter(m=>m.boss&&!m.gate&&!m.world&&dqZoneOf(m.id)&&m.lv>=lv-6&&m.lv<=lv+8);}
 const dqTonics=lv=>lv<25?[['red',8],['orange',2]]:lv<45?[['orange',5],['blue',2]]:lv<70?[['orange',8],['blue',4]]:[['crimson',5],['azure',3]];
 // one quest's recipe (kept in the save so it reads the same after a reload)
 function dqMake(R,lv,used){const pick=a=>a[Math.floor(R()*a.length)],pool=dqPool(lv),roll=R();
   const fresh=()=>{let m=pick(pool),t=0;while(used.has(m.id)&&t++<10)m=pick(pool);used.add(m.id);return m;};
   const nKill=m=>Math.round((m.lv>=60?14:m.lv>=30?16:m.lv>=14?18:20)*(.8+R()*.5));
   if(roll<.14&&lv>=12){const bs=dqBosses(lv);if(bs.length){const b=pick(bs);return {k:'boss',mob:b.id};}}
-  if(roll<.42){const m=fresh(),drops=(m.drops||[]).filter(([id,ch])=>ITEMS[id]&&ITEMS[id].type==='etc'&&ch>=.15);
+  if(roll<.42){const m=fresh(),drops=(m.drops||[]).filter(([id,ch])=>ITEMS[id]&&ITEMS[id].type==='etc'&&!ITEMS[id].noAsk&&ch>=.15);
     if(drops.length){const [it,ch]=pick(drops);return {k:'gather',mob:m.id,item:it,n:Math.max(4,Math.round(Math.min(10,6/ch*.45)*(.8+R()*.4)))};}
     return {k:'hunt',mob:m.id,n:nKill(m)};}
   if(roll<.62){const a=fresh(),z=dqZoneOf(a.id),mates=pool.filter(m=>m!==a&&dqZoneOf(m.id)===z&&!used.has(m.id));

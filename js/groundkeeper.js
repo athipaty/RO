@@ -20,6 +20,7 @@ isoGround=function(z){
   z._gkBad=false;gkFree(z._iso);z._iso=null;
   if(!z.img||!z.img.width)renderZone(z,null);      // rebuild the flat map (same seed, same map)
   z._isoSrc=undefined;const c=_isoGroundGK(z);
+  if(typeof softLayerDone==='function')softLayerDone(); // the shared layer of js/world.js
   if(c&&c.width){gkFree(z.img);z.img=null;z._isoSrc=null;} // the diamond view is all we draw from now on
   return c;};
 // render.js keeps the cache only while z._isoSrc===z.img: after freeing the flat map both are null, so it stays valid
@@ -65,6 +66,8 @@ function gkCheck(force){if(!running||!Z)return;
 // every 20 s while playing (v1.40.7, was 4 s: the read-back stalls the graphics on phones); coming back to the game
 // checks straight away below. Not during a boss fight.
 setInterval(()=>{if(document.hidden||(typeof BS!=='undefined'&&BS.bossOn))return;gkCheck(false);},20000);
+// (v2.3.703) the maps are bigger, so the region you came from keeps its picture for a minute only, not until the next gate
+setInterval(()=>{if(GK.prev&&GK.prev!==Z&&GK.zoneAt&&performance.now()-GK.zoneAt>60000){gkRelease(GK.prev);GK.prev=null;}},10000);
 // coming back to the game, or the browser restoring its graphics: check straight away
 const gkSoon=()=>setTimeout(()=>gkCheck(false),150);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){gkHillsClear();gkSoon();}});

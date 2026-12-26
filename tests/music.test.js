@@ -12,6 +12,16 @@ module.exports = async t => {
     const where = await g.ev(() => { const r = {}; for (const z of ['arena', 'keep', 'deep1', 'deep3', 'town', 'crypt']) { enterZone(z); r[z] = AU.want; } return r; });
     t.ok(where.arena === 'arena' && where.keep === 'keep' && where.deep1 === 'caves' && where.deep3 === 'caves', `each place plays its own theme (${Object.entries(where).map(([k, v]) => k + ': ' + v).join(', ')})`);
     t.ok(where.town === 'town' && where.crypt === 'crypt', 'the other regions keep theirs');
+    // (v2.3.701) another app in front: the page wakes once a second, and the music still has no holes or doubled notes
+    const bg = await g.ev(() => { const c0 = AU.ctx, s0 = AU.song, m0 = musicStep, n0 = AU.next, on0 = AU.music, at = []; const c = { currentTime: 10 };
+      const hide = v => Object.defineProperty(document, 'hidden', { value: v, configurable: true });
+      try { AU.ctx = c; AU.music = true; AU.song = SONGS.town; AU.next = 10; AU.step = 0; const sd = 60 / SONGS.town.bpm / 2; let late = 0; musicStep = (s, i, t) => { at.push(t); if (t < c.currentTime) late++; };
+        for (let i = 0; i < 40; i++) { c.currentTime += .025; schedMusic(); }
+        hide(true); document.dispatchEvent(new Event('visibilitychange')); for (let i = 0; i < 12; i++) { c.currentTime += 1.1; schedMusic(); }
+        hide(false); document.dispatchEvent(new Event('visibilitychange')); for (let i = 0; i < 200; i++) { c.currentTime += .025; schedMusic(); }
+        const gaps = at.slice(1).map((t, i) => t - at[i]); return { n: at.length, late, even: gaps.every(x => Math.abs(x - sd) < .001) };
+      } finally { delete document.hidden; musicStep = m0; AU.ctx = c0; AU.song = s0; AU.next = n0; AU.music = on0; } });
+    t.ok(bg.even && !bg.late && bg.n > 50, 'with another app in front the music plays on without holes, and on return without doubled notes ' + JSON.stringify(bg));
     t.ok(g.page.errors.length === 0, 'no script errors' + g.page.errors.map(e => ': ' + e).join(''));
   } finally { await g.close(); }
 };

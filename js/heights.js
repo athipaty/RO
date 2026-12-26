@@ -50,7 +50,8 @@ const LV_DESIGNS={
     gullies:[{name:'The Fallen Giant',D:24,dry:[[20,39,36,40]],log:[[28,38,28,41]],ramps:[[17,39,19,40,'e'],[37,39,39,40,'w']],dwellers:'webspinner'}],
     hills:[{name:'Root Ridge',cx:40,cy:12,rx:7,ry:2.8,H:28,top:.25,bank:{ax:'y',at:.12},roots:1},
       {name:'Root Ridge',cx:11,cy:30,rx:4.5,ry:2.5,H:26,top:.25,bank:{ax:'y',at:.12},roots:1},
-      {name:'Root Ridge',cx:7,cy:11,rx:5,ry:2.4,H:24,top:.25,bank:{ax:'y',at:.12},roots:1}]},
+      {name:'Root Ridge',cx:7,cy:11,rx:5,ry:2.4,H:24,top:.25,bank:{ax:'y',at:.12},roots:1},
+      {name:'Root Ridge',cx:24,cy:45,rx:7,ry:3,H:28,top:.25,roots:1},{name:'Root Ridge',cx:62,cy:33,rx:6,ry:2.8,H:26,top:.25,roots:1}]},
   // (v1.58.0) Willowmere Farms: three terraces of crop rows behind dry-stone walls, rising to the north-west corner where the
   // Grand Scarecrow keeps watch, earthen steps between them; an irrigation canal from the big pond to the east pond, the
   // road over it on a bridge and a ford to wade, reed snappers in the water
@@ -273,7 +274,7 @@ function lvAuto(z,L,specs){const W=z.w,H=z.h,snap=()=>({hc:L.hc.slice(),wet:L.we
   const back=S=>{L.hc.set(S.hc);L.wet.set(S.wet);if(S.ramp)L.ramp.set(S.ramp);L.log.set(S.log);L.sand.set(S.sand);L.style.set(S.style);L.arch.set(S.arch);L.ford.set(S.ford);L.stone.set(S.stone);L.crop.set(S.crop);z.t.set(S.t);z.objs=S.objs;
     L.feats.length=S.feats;L.hills.length=S.hills;L.dens.length=S.dens;L.dwell.length=S.dwell;L.lo=S.lo;L.H=S.Hm;};
   L.ramp=L.ramp||new Uint8Array(W*H);const before=lvReachable(z,null);
-  const near=(x,y)=>{for(const p of z.portals)if(Math.abs(p.x/TILE-x)<5&&Math.abs(p.y/TILE-y)<5)return true;for(const n of z.npcs)if(Math.abs(n.x/TILE-x)<3&&Math.abs(n.y/TILE-y)<3)return true;
+  const near=(x,y)=>{for(const p of z.places||[])if(Math.hypot(p.x-x,p.y-y)<p.r+1)return true;for(const p of z.portals)if(Math.abs(p.x/TILE-x)<5&&Math.abs(p.y/TILE-y)<5)return true;for(const n of z.npcs)if(Math.abs(n.x/TILE-x)<3&&Math.abs(n.y/TILE-y)<3)return true;
     if(z.spawn&&Math.abs(z.spawn.x/TILE-x)<4&&Math.abs(z.spawn.y/TILE-y)<4)return true;for(const b of z.buildings)if(x>=b.x-2&&x<b.x+b.w+2&&y>=b.y-2&&y<b.y+b.h+2)return true;return false;};
   const bad=i=>{const x=i%W,y=(i/W)|0;return x<2||y<2||x>W-3||y>H-3||z.t[i]===3||z.t[i]===1||z.t[i]===6||L.used[i]||near(x,y)||L.hc[i*4]||L.wet[i];};L.bad=bad;
   for(const sp of specs){const cx0=Math.round(sp.at[0]*W),cy0=Math.round(sp.at[1]*H);const cand=[];

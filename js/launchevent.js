@@ -78,7 +78,7 @@ function lePill(){let el=document.getElementById('launchPill');
   document.body.classList.toggle('lgift',on);
   if(!on){if(el)el.hidden=true;return;}
   if(!el){el=document.createElement('button');el.id='launchPill';el.type='button';document.body.appendChild(el);el.addEventListener('click',ev=>{ev.stopPropagation();leClaim();});}
-  const txt=leTh()?'🎉 ของขวัญฉลองเปิดตัว · แตะเพื่อรับ':'🎉 Launch gift! Tap to claim';if(el.textContent!==txt)el.textContent=txt;el.hidden=false;
+  const small=document.body.classList.contains('touchui'),txt=leTh()?(small?'🎁 รับของขวัญ':'🎉 ของขวัญฉลองเปิดตัว · แตะเพื่อรับ'):small?'🎁 Claim gift':'🎉 Launch gift! Tap to claim';if(el.textContent!==txt)el.textContent=txt;el.hidden=false;
   let top='';if(innerHeight>innerWidth&&document.body.classList.contains('touchui')){let b=0;for(const id of ['hud','minibox','goalChip']){const e=document.getElementById(id);if(e&&e.getClientRects().length)b=Math.max(b,e.getBoundingClientRect().bottom);}top=Math.round(b+8)+'px';}
   if(el.style.top!==top)el.style.top=top;}
 setInterval(()=>{try{lePill();}catch(e){}},1000);

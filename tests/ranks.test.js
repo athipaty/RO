@@ -24,7 +24,7 @@ module.exports = async t => {
     t.ok(r.counted && r.saved, 'each hero counts the monsters and bosses it defeats this season (saved with the hero)');
     t.ok(r.rolled, 'a new month moves the count to last season');
     t.ok(r.offline, 'without the game server the window says so');
-    t.ok(r.menu && r.tabs === 4 && r.list && r.meRow, '☰ → Ranks: four lists, your own row marked, your place, and last season\'s Hall of Fame');
+    t.ok(r.menu && r.tabs === 3 && r.list && r.meRow, '☰ → Ranks: three lists (no gold list, v2.3.696), your own row marked, your place, and last season\'s Hall of Fame');
     t.ok(r.prize === 50000 + 30000 && r.paid === r.prize && r.once, `a Hall of Fame hero claims the prize once (${r.paid} gold for 1st in monsters and 2nd in bosses)`);
     t.ok(r.empty, 'an empty list says so');
     t.ok(!A.page.errors.length, 'no script errors ' + A.page.errors.slice(0, 3).join(' | '));

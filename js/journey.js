@@ -19,11 +19,23 @@ const JY=(()=>{
   let had=false;try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k!==KEY&&k!=='embervale.lang'&&k.startsWith('embervale.')){had=true;break;}}}catch(e){}
   const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st));}catch(e){}};
   const rid=()=>{let s='';const a=new Uint8Array(16);try{crypto.getRandomValues(a);}catch(e){for(let i=0;i<16;i++)a[i]=Math.random()*256;}for(const b of a)s+='abcdefghijklmnopqrstuvwxyz0123456789'[b%36];return s;};
+  // (v2.3.667) came from a chat app's own browser (js/inapp.js "Open in browser" adds jy=<id>.<time>): the same person, so
+  // keep that id instead of counting a second new player. Someone this browser already knows: that id was no new player.
+  let from='';try{const u=new URL(location.href),m=/^([a-z0-9]{12,24})\.([a-z0-9]{1,9})$/.exec(u.searchParams.get('jy')||'');
+    if(m&&Math.abs(Date.now()/1000-parseInt(m[2],36))<600)from=m[1];
+    if(u.searchParams.has('jy')){u.searchParams.delete('jy');history.replaceState(history.state,'',u.pathname+u.search+u.hash);}}catch(e){}
+  if(from&&(st||had)&&!(st&&st.id===from)){try{fetch(server()+'/api/embervale/journey',{method:'POST',headers:{'content-type':'application/json'},
+    body:JSON.stringify({id:from,v:typeof VERSION!=='undefined'?VERSION:'',ev:[{k:'old',t:Date.now()}]}),keepalive:true}).catch(()=>{});}catch(e){}}
+  if(!st&&!had&&from){st={id:from,t0:Date.now(),s:0,play:0,kills:0,deaths:0,errs:0};save();}
   if(!st||typeof st!=='object'){st=had?{off:1}:{id:rid(),t0:Date.now(),s:0,play:0,kills:0,deaths:0,errs:0};save();}
-  const J={on:!st.off&&!!st.id&&Date.now()-st.t0<DAYS*864e5,st};
+  let out=false;try{out=localStorage.getItem('embervale.nostats')==='1';}catch(e){} // Settings -> Share play summary is off (js/playstats.js)
+  const J={on:!out&&!st.off&&!!st.id&&Date.now()-st.t0<DAYS*864e5,st};
   if(!J.on)return J;
   st.s=(st.s||0)+1;save();
   const Q=[],last=[];let devSent=false,loadSent=false,stopped=false,mood='',reasons=null;
+  // handed over to the phone's browser: this page stays quiet unless a hero is started here after all
+  let handed=false;
+  J.hand=()=>{if(stopped||(typeof running!=='undefined'&&running))return '';flush('hide');handed=true;return st.id+'.'+Math.floor(Date.now()/1000).toString(36);};
   const ev=(k,d)=>{if(stopped)return;Q.push(d===undefined?{k,t:Date.now()}:{k,t:Date.now(),d});last.push(k);if(last.length>5)last.shift();if(Q.length>=60)flush();};
   J.ev=ev;
   const dev=()=>{const ua=navigator.userAgent||'';const m=/Android|iPhone|iPad|iPod|Mobile/i.test(ua)||(navigator.maxTouchPoints>1&&/Macintosh/.test(ua));
@@ -37,7 +49,7 @@ const JY=(()=>{
     let title=false;try{title=!running;}catch(e){}
     return {why,lv:g.lv,cls:g.cls,zone:g.zone,panel:typeof panelKind!=='undefined'&&panelKind?String(panelKind):'',title:title?1:0,dead:P&&P.dead?1:0,vis:visS,last:last.slice(-5),quest,
       net:typeof NET!=='undefined'?String(NET.status||''):'',fps:Math.round(fpsNow),idle:idleS,hp:P&&S&&S.maxhp?Math.round(P.hp/S.maxhp*100):0,rd:recentD.filter(t=>Date.now()-t<180000).length};};
-  function flush(why){if(stopped&&why!=='old')return;if(!Q.length&&!why&&mood==='')return;
+  function flush(why){if((stopped||handed)&&why!=='old')return;if(!Q.length&&!why&&mood==='')return;
     const g=G(),b={id:st.id,v:typeof VERSION!=='undefined'?VERSION:'',s:st.s,lv:g.lv,cls:g.cls,zone:g.zone,kills:st.kills,deaths:st.deaths,play:st.play,errs:st.errs,ev:Q.splice(0,80)};
     if(!devSent){b.dev=dev();devSent=true;}
     if(!loadSent&&J.load){b.load=J.load;loadSent=true;}
@@ -46,6 +58,7 @@ const JY=(()=>{
     save();
     try{fetch(server()+'/api/embervale/journey',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b),keepalive:true}).then(r=>r.json()).then(r=>{if(r&&r.done){stopped=true;st.off=1;save();}}).catch(()=>{});}catch(e){}}
   J.flush=flush;
+  J.halt=()=>{Q.length=0;stopped=true;st.off=1;save();};
   ev('open',st.s);
   // errors (errlog.js sends the details; here only that one happened)
   addEventListener('error',e=>{if(stopped)return;st.errs=(st.errs||0)+1;if(st.errs<=5)ev('err',String(e.message||'').slice(0,70));});
@@ -74,9 +87,9 @@ const JY=(()=>{
   // hooks into the game, once every script has loaded
   addEventListener('load',()=>{
     const wrap=(name,fn)=>{try{const o=window[name];if(typeof o!=='function')return;window[name]=fn(o);}catch(e){}};
-    wrap('startWith',o=>function(data){const r=o.apply(this,arguments);try{
+    wrap('startWith',o=>function(data){handed=false;const r=o.apply(this,arguments);try{
       if(!data){st.made=1;ev('start',{new:1,acct:typeof ACC!=='undefined'&&ACC.token?1:0});}
-      else{if(!st.made&&!st.started&&P&&P.lv>=5){ev('old',P.lv);flush('old');stopped=true;st.off=1;save();return r;}ev('start',{new:0,lv:P&&P.lv,acct:typeof ACC!=='undefined'&&ACC.token?1:0});}
+      else{if(!st.made&&!st.started&&P&&P.lv>=5){ev('old',P.lv);flush('old');stopped=true;st.off=1;st.old=1;save();return r;}ev('start',{new:0,lv:P&&P.lv,acct:typeof ACC!=='undefined'&&ACC.token?1:0});}
       st.started=1;save();}catch(e){}return r;});
     wrap('enterZone',o=>function(id){const z0=typeof zoneId!=='undefined'?zoneId:'';const r=o.apply(this,arguments);try{if(zoneId!==z0||!running)ev('zone',zoneId);}catch(e){}return r;});
     let pk=null,pt=0;

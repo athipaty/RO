@@ -28,7 +28,7 @@ function hpSet(p){HP.page=((p%3)+3)%3;try{localStorage.setItem('embervale.hotPag
   const btn=$('#hotPage');if(btn){btn.classList.remove('flip');void btn.offsetWidth;btn.classList.add('flip');}
   if(P)floatT(P.x,P.y-56,`Shortcuts · page ${HP.page+1}`,'#ffe7a0',13);}
 const pageBtn=document.createElement('button');pageBtn.type='button';pageBtn.id='hotPage';pageBtn.hidden=true;
-pageBtn.innerHTML='<b></b><span class="dots"><i></i><i></i><i></i></span>';
+pageBtn.innerHTML='<b></b><span class="dots"><i></i><i></i><i></i></span><i class="pr" aria-hidden="true">›</i>';
 pageBtn.addEventListener('click',ev=>{ev.stopPropagation();if(!P||!running)return;hpSet(HP.page+1);});
 ['pointerdown','pointerup'].forEach(e=>pageBtn.addEventListener(e,ev=>ev.stopPropagation()));
 document.body.appendChild(pageBtn);
@@ -42,7 +42,7 @@ function hpPlace(){const on=hpPhone()&&running&&!!P;pageBtn.hidden=!on;const ed=
   /* (v1.97.0) the button keeps ONE spot so thumbs learn it: only things that never come and go count as busy (not buffs,
      the party box or the status box). The chat strip stays, since the button's old spot was found with it */
   const busy=[...document.querySelectorAll('#hotbar .slot,#actions>.act,#hotbar button,#minibox,#quick .qk,#quickL>button,#onlineBadge,#log')].filter(e=>e!==pageBtn&&e.id!=='hbEdit'&&vis(e)&&!(e.id==='minibox'&&e.classList.contains('sidemap')&&e.classList.contains('big'))) /* (v2.3.0) the big sideways map only lies over it for a moment: the page button never moves */.map(e=>e.getBoundingClientRect());
-  const atk=$('#atkBtn'),ar=atk&&vis(atk)?atk.getBoundingClientRect():{left:innerWidth-90,top:innerHeight-90,width:80,height:80};
+  const atk=$('#atkBtn'),ar=atk&&vis(atk)?restRect(atk):{left:innerWidth-90,top:innerHeight-90,width:80,height:80};
   const sig=innerWidth+'x'+innerHeight+'|'+Math.round(ar.left)+','+Math.round(ar.top)+'|'+busy.map(r=>Math.round(r.left)+','+Math.round(r.top)+','+Math.round(r.width)+','+Math.round(r.height)).join(';');
   if(sig===hpPlace.sig)return;hpPlace.sig=sig;
   const ax=ar.left+ar.width/2,ay=ar.top+ar.height/2,S=40,m=6,W=innerWidth,H=innerHeight,h=S/2+m;

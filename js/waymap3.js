@@ -4,6 +4,10 @@
    The "Travel · 30 of 34 places" heading gives way to a small count beside your gold, the map box is shorter (it
    still drags), the key under it uses short words on one or two lines, the tip is one line and the place's card has
    a slimmer picture, so a tapped place shows its card without scrolling far. Loaded after js/regions4fx.js. */
+// (v2.3.705) the card shows the place as it looks in the game
+{const _tb=tcBanner;tcBanner=function(id){return WA_IDS.includes(id)?'img/w/'+id+'.webp':_tb.apply(this,arguments);};}
+// the sheet of pictures is fetched quietly once you have played a little, so the first look at the map is instant
+setTimeout(()=>{try{if(/^http/.test(location.protocol)&&!(navigator.connection&&navigator.connection.saveData))fetch('img/world.webp').then(r=>r.blob()).catch(()=>{});}catch(e){}},25000);
 let WSTAB='travel';
 {const _w=warpCardsHtml;warpCardsHtml=function(){let h=_w.apply(this,arguments).replace('แตะช่องบนแผนที่เพื่อดูรายละเอียด โทบินส่งคุณไปที่ไหนก็ได้ที่เคยเดินไปแล้ว ยิ่งไกลยิ่งแพง','แตะช่องเพื่อดูรายละเอียด ไปได้ทุกที่ที่เคยเดินไป ยิ่งไกลยิ่งแพง');
   try{panel.dataset.wstab=WSTAB;}catch(e){}
@@ -23,14 +27,18 @@ ${K}[data-wstab="stable"] .stable>h3{display:none}
 @media (orientation:portrait),(min-height:521px){
 ${K} .wsmcol>h3#wsTravel{display:none}
 ${K} .wsdcol{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}
-${K} .wsdcol>.wshint{order:3;flex:1 1 100%;font-size:12px;line-height:1.45;margin:0}
+/* (v2.3.705) the map takes the room that is left, so the card and its Travel button sit at the foot of the screen */
+${K} .wsdcol>.wshint,${K}[data-wstab="travel"]>.say{display:none}
 ${K} .wsdcol>.wsgold{order:1;margin:0!important}
 ${K} .wsdcol>.wsnL{order:2;display:inline!important;font-size:12px}
 ${K} .wsdcol>#wsDet{order:4;flex:1 1 100%;margin-top:4px}
-${K} .wsmscroll.big{max-height:min(38vh,300px)}
+${K} .wsmscroll.big{height:clamp(210px,calc(100dvh - 520px - env(safe-area-inset-top) - env(safe-area-inset-bottom)),620px);max-height:none}
 }
+@media (orientation:portrait){#panel[data-kind="waystone"] .wsmscroll.big{height:clamp(170px,calc(100dvh - 585px - env(safe-area-inset-top) - env(safe-area-inset-bottom)),560px);max-height:none}}
+@media (orientation:portrait) and (max-height:720px){${K} .wsmscroll.big{height:clamp(170px,calc(100dvh - 484px),620px)}${K} .wsmcard .tcban{height:44px!important}}
+@media (orientation:landscape) and (max-height:520px){${K} .wshint{display:none}${K} .wsmcard .tcban{height:44px!important}${K} .wsmscroll.big{height:calc(100dvh - 92px);max-height:none}}
 ${K} .wsmkey{gap:1px 9px;font-size:11px;line-height:1.45;margin:2px auto 4px}
-${K} .wsmcard .tcban{height:48px!important}${K} .wsmcard .tcban b{font-size:15px}`;document.head.appendChild(st);}
+${K} .wsmcard .tcban{height:76px;background-position:50% 60%}${K} .wsmcard .tcban b{font-size:15px}`;document.head.appendChild(st);}
 // (v2.3.465, user request) the element signs on a place's card match the oils' badges (js/iconvariety.js): a coloured
 // disc with a white flame, drop, swirl, rock, sun or moon; phones drew the old emoji differently (🌪 as a cloud, ⛰ as ▲)
 const EL_SIGN={fire:['#d8582a','<path d="M0-4.2Q4.4 0 2.2 3.4Q0 4.4-2.2 3.4Q-4-.4-.6-1.4Q.4-2.6 0-4.2Z" fill="#fff"/>'],
@@ -43,6 +51,4 @@ const elSign=el=>{const s=EL_SIGN[el];return s?`<svg class="elsg" viewBox="-6.6 
 if(typeof EL_ICON!=='undefined')for(const k in EL_SIGN)EL_ICON[k]=elSign(k);
 {const st=document.createElement('style');st.textContent=`
 #panel .tcel{background:none!important;border:0!important;box-shadow:none!important;width:18px!important;height:18px!important;right:-5px;bottom:-5px;filter:drop-shadow(0 1px 1px rgba(0,0,0,.6))}
-#panel .tcel .elsg{width:18px;height:18px;display:block}
-#panel .tcelw .elsg{width:15px;height:15px;vertical-align:-3px;margin-right:1px}
-#panel .tcelw b .elsg{margin-left:2px}`;document.head.appendChild(st);}
+#panel .tcel .elsg{width:18px;height:18px;display:block}`;document.head.appendChild(st);}

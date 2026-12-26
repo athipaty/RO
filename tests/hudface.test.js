@@ -7,7 +7,13 @@ module.exports = async t => {
     await g.page.setViewport({ width: 1536, height: 864 }); await wait(800);
     const a = await g.ev(() => { const c = document.getElementById('hudFace'), r = c && c.getBoundingClientRect(), n = document.getElementById('hName').getBoundingClientRect();
       return { has: !!c, shown: c && getComputedStyle(c).display !== 'none', w: r && Math.round(r.width), px: c && c.width, beside: r && n.left >= r.right, inHud: c && c.parentNode.id === 'hud' }; });
-    t.ok(a.has && a.shown && a.w === 46 && a.px >= 46 && a.beside && a.inHud, 'on a computer the status card shows a round face beside the name ' + JSON.stringify(a));
+    t.ok(a.has && a.shown && a.w === 72 && a.px >= 70 && a.beside && a.inHud, 'on a computer the status card shows a round face beside the name ' + JSON.stringify(a));
+    const m = await g.ev(async () => { hudMini(true, true); await new Promise(r => setTimeout(r, 400)); const R = id => document.getElementById(id).getBoundingClientRect(), c = document.getElementById('hudFace'), f = c.getBoundingClientRect(), h = R('hud'), n = R('hName'), lv = document.querySelector('#hud .lvrow').getBoundingClientRect();
+      return { shown: getComputedStyle(c).display, w: Math.round(f.width), h: Math.round(h.height), inside: f.bottom <= h.bottom && f.top >= h.top, beside: n.left >= f.right && lv.left >= f.right, gap: lv.top - n.bottom }; });
+    if (process.env.SHOTS) await g.page.screenshot({ path: process.env.SHOTS + '/hudmini.png', clip: { x: 0, y: 0, width: 520, height: 230, scale: 2 } });
+    t.ok(m.shown === 'block' && m.w === 58 && m.inside && m.beside && m.gap >= 0 && m.h < 100, 'the folded card keeps the face beside the name and levels ' + JSON.stringify(m));
+    await g.ev(() => hudMini(false, true)); await wait(300);
+    if (process.env.SHOTS) await g.page.screenshot({ path: process.env.SHOTS + '/hudfull.png', clip: { x: 0, y: 0, width: 520, height: 230, scale: 2 } });
     // drawn again straight away when the job changes
     const re = await g.ev(async () => { const s0 = HFACE.sig; P.cls = 'warden'; await new Promise(r => setTimeout(r, 400)); return { changed: HFACE.sig !== s0 && /warden/.test(HFACE.sig) }; });
     t.ok(re.changed, 'the face is drawn again when the job changes');

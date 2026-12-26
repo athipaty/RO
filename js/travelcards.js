@@ -47,7 +47,7 @@ function warpCardsHtml(){const ids=ZONE_ORDER.slice(1),best=tcBest(ids.filter(id
 // one place's card (also the details under the Waystation map, js/waymap.js)
 function tcCardHtml(id,ids,best,extra){{const i=ids.indexOf(id),D=ZONES[id],ok=P.visited.includes(id),cost=(i+1)*60,bd=ok?tcBadge(id):null,L=tcLevels(id),mk=ok?tcMarks(id):[];
     const ms=[...new Set((D.mobs||[]).map(([m])=>m))].map(m=>MOBS[m]).filter(m=>m&&!m.world),norm=ms.filter(m=>!m.boss).slice(0,4),boss=ms.find(m=>m.boss);
-    const pics=ok&&typeof mobPicURL==='function'?[...norm,...(boss?[boss]:[])].map(m=>`<img class="tcmob${m.boss?' boss':''}" src="${mobPicURL(m.id)}" alt="" title="${esc(m.name)} · Lv ${m.lv}${m.boss?' · boss':''}">`).join(''):'';
+    const pics=ok&&typeof mobStickerURL==='function'?[...norm,...(boss?[boss]:[])].map(m=>`<img class="tcmob${m.boss?' boss':''}" src="${mobStickerURL(m.id)}" alt="" title="${esc(m.name)} · Lv ${m.lv}${m.boss?' · boss':''}">`).join(''):'';
     const lv=L?`Lv ${L.lo}–${L.hi}`:esc(D.lvl||''),poor=ok&&P.gold<cost;
     const btn=!ok?`<div class="tclock">🔒 Walk there once to unlock</div>`:`<button class="btn tctravel${poor?'':' primary'}" data-act="warp" data-arg="${id}" ${poor?'disabled':''}>${poor?`Need ${fmt(cost)} gold`:`Travel · ${fmt(cost)} gold`}</button>`;
     return `<div class="tccard${ok?'':' locked'}${id===best?' best':''}"><div class="tcban" style="background-image:url(${tcBanner(id)})"><b>${id===best?'⭐ ':''}${esc(D.name)}</b>${D.dungeon?'<span class="tcdun">Dungeon</span>':''}</div>`+

@@ -25,7 +25,7 @@ function pvpStandUp(){const f=PDOWN.then;PDOWN.until=0;PDOWN.then=null;PDOWN.are
 {const _baPD=basicAttack;basicAttack=function(){if(pvpDowned())return;return _baPD.apply(this,arguments);};
   const _usPD=useSkill;useSkill=function(){if(pvpDowned())return;return _usPD.apply(this,arguments);};}
 // draw myself lying down
-{const _dpPD=drawPlayer;drawPlayer=function(p,wid){if(p===P&&pvpDowned())return _dpPD({...P,dead:true,deadT:PDOWN.t},wid);return _dpPD(p,wid);};}
+{const _dpPD=drawPlayer;drawPlayer=function(p,wid){if(p===P&&pvpDowned())return _dpPD({...P,dead:true,ko:true,deadT:PDOWN.t},wid);return _dpPD(p,wid);};}
 
 // the three ways to lose a player fight
 {const _endD=duelEnd;duelEnd=function(msg,cls){const lost=!!DUEL&&cls==='l-bad'&&P&&!P.dead&&P.hp<=1;_endD(msg,cls);if(lost)pvpDown(4);};}
@@ -34,5 +34,5 @@ if(typeof arenaOut==='function'){const _outA=arenaOut;arenaOut=function(why){con
 if(typeof gwKnockout==='function'){const _koGW=gwKnockout;gwKnockout=function(by){if(pvpDowned())return;P.hp=1;
   addLog(`${by} knocked you down!`,'l-bad');
   // (v1.49.6) like the arena: the attacker is told, and you get 3 s of protection once back at the gate
-  for(const o of NET.others.values())if(o.n===by&&o.z==='keep'){dlSend(o.id,'fako');break;}
+  for(const o of NET.others.values())if(o.n===by&&o.z===zoneId){dlSend(o.id,'fako');break;}
   pvpDown(3,()=>{_koGW(by);GW.safeUntil=now+3;fx.push({k:'ring',x:P.x,y:P.y,r:30,col:'#ffcf5a',t0:now,dur:.7});});};}

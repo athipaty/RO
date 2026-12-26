@@ -11,11 +11,14 @@ const INAPP=(()=>{const ua=navigator.userAgent||'';
   const app=/\bLine\//i.test(ua)?'LINE':/FBAN|FBAV|FB_IAB|FBIOS|FB4A|MESSENGER/i.test(ua)?(/Messenger/i.test(ua)?'Messenger':'Facebook'):
     /Instagram/i.test(ua)?'Instagram':/musical_ly|TikTok|BytedanceWebview/i.test(ua)?'TikTok':/Twitter/i.test(ua)?'X':/MicroMessenger/i.test(ua)?'WeChat':/KAKAOTALK/i.test(ua)?'KakaoTalk':null;
   return {app,ios:/iPhone|iPad|iPod/i.test(ua),android:/Android/i.test(ua)};})();
-function inappUrl(){const u=new URL(location.href);
+function inappUrl(jy){const u=new URL(location.href);
+  if(jy)u.searchParams.set('jy',jy);
   if(INAPP.app==='LINE'){u.searchParams.set('openExternalBrowser','1');return u.toString();}
   if(INAPP.android)return `intent://${u.host}${u.pathname}${u.search}#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=${encodeURIComponent(u.toString())};end`;
   return null;}
-function inappOpen(){const t=inappUrl();if(t)location.href=t;}
+// (v2.3.667) the new-player report counts this as one person, not two: the id goes along (js/journey.js)
+function inappOpen(){let jy='';try{if(INAPP.app==='LINE'||INAPP.android)jy=JY.hand?JY.hand():'';}catch(e){}
+  const t=inappUrl(jy);if(t)location.href=t;}
 function inappCard(){if(!INAPP.app||document.getElementById('inappCard'))return;
   try{if(sessionStorage.getItem('embervale.inappNo')==='1')return;}catch(e){}
   const th=typeof LANG!=='undefined'&&LANG==='th',d=document.createElement('div');d.id='inappCard';d.className='frame';d.setAttribute('role','dialog');

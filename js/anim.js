@@ -38,7 +38,7 @@ drawPlayer=function(p,wid){
   try{hurtTint(p,wid,h);}catch(e){_drawPlayerAnim(p,wid);}finally{ctx.restore();}};
 const HURT={cv:null,g:null,W:240,H:270,OX:120,OY:205};
 function hurtTint(p,wid,h){if(!HURT.cv){HURT.cv=document.createElement('canvas');HURT.g=HURT.cv.getContext('2d');}
-  const tr=ctx.getTransform(),sc=Math.min(3,Math.max(1,Math.round((Math.hypot(tr.a,tr.b)||1)*4)/4)),w=Math.ceil(HURT.W*sc),hh=Math.ceil(HURT.H*sc),g=HURT.g;
+  const tr=ctx.getTransform(),sc=Math.min(3,Math.max(typeof LD!=='undefined'&&LD.on?.5:1,Math.round((Math.hypot(tr.a,tr.b)||1)*4)/4)),w=Math.ceil(HURT.W*sc),hh=Math.ceil(HURT.H*sc),g=HURT.g;
   if(HURT.cv.width!==w||HURT.cv.height!==hh){HURT.cv.width=w;HURT.cv.height=hh;}
   g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='source-over';g.globalAlpha=1;g.clearRect(0,0,w,hh);
   g.setTransform(sc,0,0,sc,(HURT.OX-p.x)*sc,(HURT.OY-p.y)*sc);

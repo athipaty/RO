@@ -1,10 +1,10 @@
 "use strict";
 /* ================= Leaderboards and seasons (v1.83.0) =================
-   ☰ → Ranks shows the top 50 of every player in four lists, read from the game server (routes/embervale/leaderboard.js):
+   ☰ → Ranks shows the top 50 of every player in three lists, read from the game server (routes/embervale/leaderboard.js):
      Level     highest level (a reborn hero first), all time
      Monsters  monsters defeated this season
      Bosses    bosses and mini-bosses defeated this season
-     Richest   gold carried
+   (v2.3.696, owner request) no list of the richest any more: how much gold somebody carries is their own business.
    A season is a calendar month, Thailand time. Each hero counts its own season (P.ls = {s:'2026-11', k, b}); when a
    month ends the count moves to P.lsPrev, which the server reads for last season's Hall of Fame (top 3 in monsters and
    bosses). A hero in that Hall of Fame claims a gold prize once (1st 50,000 · 2nd 30,000 · 3rd 20,000 for each list).
@@ -23,8 +23,8 @@ async function rkLoad(force){if(RANK.busy)return;if(!force&&RANK.data&&Date.now(
   try{rkMine();const slot=typeof CS!=='undefined'?CS.slot|0:0;RANK.data=await api('GET','/leaderboard?slot='+slot);RANK.at=Date.now();}
   catch(e){RANK.err=rkTh()?'อ่านอันดับไม่ได้ ต้องเชื่อมต่อเซิร์ฟเวอร์เกม':'The leaderboard needs the game server, which is not reachable right now.';}
   finally{RANK.busy=false;if(typeof panelKind!=='undefined'&&panelKind==='ranks')refreshPanel();}}
-const rkCats=()=>[['level','⭐',rkTh()?'เลเวล':'Level'],['kills','⚔',rkTh()?'มอนสเตอร์':'Monsters'],['bosses','☠',rkTh()?'บอส':'Bosses'],['gold','💰',rkTh()?'ร่ำรวย':'Richest']];
-const rkVal=(k,v)=>k==='level'?`Lv ${v}`:k==='gold'?`${fmt(v)} gold`:fmt(v);
+const rkCats=()=>[['level','⭐',rkTh()?'เลเวล':'Level'],['kills','⚔',rkTh()?'มอนสเตอร์':'Monsters'],['bosses','☠',rkTh()?'บอส':'Bosses']];
+const rkVal=(k,v)=>k==='level'?`Lv ${v}`:fmt(v);
 const rkMonth=s=>{if(!s)return '';const [y,m]=s.split('-').map(Number);const en=['January','February','March','April','May','June','July','August','September','October','November','December'],th=['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];return rkTh()?`${th[m-1]} ${y}`:`${en[m-1]} ${y}`;};
 const rkMedal=r=>r===1?'🥇':r===2?'🥈':r===3?'🥉':`<b>${r}</b>`;
 function rkPrize(){const d=RANK.data;if(!d||!d.hall||!P)return 0;if(P.lsClaim===d.prev)return 0;let g=0;
@@ -55,7 +55,7 @@ PANEL_ACTS.rkclaim=()=>{const g=rkPrize(),d=RANK.data;if(!g||!d)return;P.gold+=g
 {const menu=document.getElementById('menu');if(menu&&!document.getElementById('mRanks')){const b=document.createElement('button');b.className='dk';b.id='mRanks';b.title='Ranks: leaderboards and seasons';b.innerHTML='<i>🏆</i><span>Ranks</span>';
   b.addEventListener('click',()=>{sfx('click');togglePanel('ranks');});const t=document.getElementById('mToday');if(t)t.insertAdjacentElement('afterend',b);else menu.insertBefore(b,menu.firstChild);}}
 {const st=document.createElement('style');st.textContent=`
-.rktabs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:8px 0}.rktab{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 4px;border-radius:12px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.04);color:inherit;font:inherit;font-size:12px;cursor:pointer}
+.rktabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:8px 0}.rktab{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 4px;border-radius:12px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.04);color:inherit;font:inherit;font-size:12px;cursor:pointer}
 .rktab i{font-style:normal;font-size:18px}.rktab.on{border-color:#ffcf5a;background:rgba(255,207,90,.12)}
 .rkme{padding:8px 10px;border-radius:10px;background:rgba(255,207,90,.08);border:1px solid rgba(255,207,90,.3);margin:6px 0;font-size:13px}
 .rknote{padding:6px 10px;border-radius:10px;background:rgba(140,180,255,.08);margin:6px 0;font-size:12px}

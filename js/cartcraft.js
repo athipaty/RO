@@ -39,6 +39,14 @@ const ccFrom=id=>typeof dropFrom==='function'?dropFrom(id):[];
 function ccChip(id,k){const have=ccHave(id),from=ccFrom(id),it=ITEMS[id]||{name:id};
   const tip=it.name+(from.length?' · '+ccT('dropped by ','ดรอปจาก ')+from.join(', '):id==='emberore'?' · '+ccT('sold in the Ore tab','ซื้อได้ที่แท็บแร่'):'');
   return `<span class="cmi ${have>=k?'ok':''}" data-item="${id}" title="${esc(tip)}" aria-label="${esc(tip+': '+Math.min(have,k)+' / '+k)}" tabindex="0">${typeof itemIconURL==='function'?`<img src="${itemIconURL(id)}" alt="">`:''}<b>${Math.min(have,k)}/${k}</b></span>`;}
+// (v2.3.674, a player thought their job could not build one: the button was just grey) say what is missing, and what lies in Storage
+const ccNear=()=>!!(Z&&Z.npcs&&Z.npcs.some(n=>n.role==='smith'&&dist(P,n)<170));
+function ccWhy(t){const c=CART_TIERS[t],need=ccNeed(t),miss=Object.entries(need).filter(([id,k])=>ccHave(id)<k),out=[];
+  const sto=id=>(P.storage||[]).reduce((n,e)=>n+(e.id===id?e.n||0:0),0);
+  if(miss.length)out.push(ccT('Still needed: ','ยังขาด: ')+miss.map(([id,k])=>`${ITEMS[id].name} ×${k-ccHave(id)}`).join(', '));
+  if(P.gold<c.gold)out.push(ccT(`You need ${fmt(c.gold-P.gold)} more gold`,`ขาดอีก ${fmt(c.gold-P.gold)} โกลด์`));
+  const s=miss.filter(([id])=>sto(id)>0);if(s.length)out.push(ccT('In your Storage (take it out first): ','มีอยู่ในคลัง ต้องเอาออกมาก่อน: ')+s.map(([id])=>`${ITEMS[id].name} ×${sto(id)}`).join(', '));
+  return out;}
 // the Cart tab of the Smith window
 function cartCraftHtml(){cartSync();const cur=cartTier(),next=cur+1,th=ccTh();
   let h=`<div class="sboard smboard ccboard">`;
@@ -51,10 +59,13 @@ function cartCraftHtml(){cartSync();const cur=cartTier(),next=cur+1,th=ccTh();
     `<span class="muted"> · ${cur?`${CART_TIERS[cur].max}→${c.max} ${ccT('stacks','ช่อง')}, ${fmt(CART_TIERS[cur].w)}→${fmt(c.w)} ${ccT('weight','น้ำหนัก')}`:`${c.max} ${ccT('stacks','ช่อง')}, ${fmt(c.w)} ${ccT('weight','น้ำหนัก')}`}</span></div>`;
   h+=`<div class="ccparts">`+c.parts.map(pt=>{const done=Object.entries(pt.mats).every(([id,k])=>ccHave(id)>=k);
     return `<div class="ccpart${done?' ok':''}"><span class="ccic">${pt.ic}</span><div class="grow"><div class="nm">${esc(th?pt.th:pt.n)}${done?' <b class="ccok2">✓</b>':''}</div><div class="cmats">${Object.entries(pt.mats).map(([id,k])=>ccChip(id,k)).join('')}</div></div></div>`;}).join('')+`</div>`;
-  h+=`<div class="ccbuy"><span class="gold ${P.gold>=c.gold?'':'low'}">${fmt(c.gold)} gold</span><button class="btn ccgo" data-act="cartbuild" ${ok?'':'disabled'}>${cur?ccT('Upgrade','อัปเกรด'):ccT('Build the cart','สร้างรถเข็น')}</button></div>`;
-  if(!cur)h+=`<div class="smnote">${ccT('Tap a material to see which monsters drop it. Your cart rolls along behind you and carries a second load.','แตะวัตถุดิบเพื่อดูว่ามอนสเตอร์ตัวไหนดรอป รถเข็นจะตามหลังคุณและบรรทุกของได้อีกชุด')}</div>`;
+  const why=ccWhy(next),near=panelKind==='smith'||ccNear();
+  if(why.length)h+=`<div class="ccwhy" data-noi18n>${why.map(x=>`<div>${esc(x)}</div>`).join('')}</div>`;
+  if(!near)h+=`<div class="ccwhy at" data-noi18n>${ccT('Bring everything to Brannoc the Smith in Hearthvale (or Smith Garrow in Aurelmark): the Cart tab.','นำของทั้งหมดไปหาช่าง Brannoc ที่ Hearthvale (หรือช่าง Garrow ที่ Aurelmark) แล้วเปิดแท็บรถเข็น')}</div>`;
+  h+=`<div class="ccbuy"><span class="gold ${P.gold>=c.gold?'':'low'}">${fmt(c.gold)} gold</span><button class="btn ccgo" data-act="cartbuild" ${ok&&near?'':'disabled'}>${cur?ccT('Upgrade','อัปเกรด'):ccT('Build the cart','สร้างรถเข็น')}</button></div>`;
+  if(!cur)h+=`<div class="smnote">${ccT('Every job can build a cart. Tap a material to see which monsters drop it. Your cart rolls along behind you and carries a second load.','ทุกอาชีพสร้างรถเข็นได้ แตะวัตถุดิบเพื่อดูว่ามอนสเตอร์ตัวไหนดรอป รถเข็นจะตามหลังคุณและบรรทุกของได้อีกชุด')}</div>`;
   h+=`</div></div>`;return h;}
-PANEL_ACTS.cartbuild=()=>{const cur=cartTier(),next=cur+1;if(next>3||!ccReady(next))return;const c=CART_TIERS[next];
+PANEL_ACTS.cartbuild=()=>{const cur=cartTier(),next=cur+1;if(next>3||!ccReady(next)||(panelKind!=='smith'&&!ccNear()))return;const c=CART_TIERS[next];
   for(const [id,k] of Object.entries(ccNeed(next)))takeItem(id,k);P.gold-=c.gold;if(!hasCart())P.cart=[];P.cartTier=next;cartSync();
   ccCelebrate(next);
   addLog(cur?ccT(`Brannoc upgrades your cart: ${c.n}! It holds ${c.max} stacks and ${fmt(c.w)} weight now.`,`ช่างอัปเกรดรถเข็นเป็น${c.th}แล้ว! บรรทุกได้ ${c.max} ช่อง น้ำหนัก ${fmt(c.w)}`)
@@ -122,9 +133,15 @@ if(typeof TH_PAT!=='undefined')TH_PAT.unshift([/^Brannoc builds your .*$/,'ช�
 #panel .ccpart .cmats{display:flex;flex-wrap:wrap;gap:4px;margin-top:3px}
 #panel .ccbuy{display:flex;align-items:center;justify-content:flex-end;gap:10px;margin-top:8px}
 #panel .ccbuy .gold.low{color:#e07060}#panel .ccgo{min-width:130px}
+#panel .ccwhy{margin-top:8px;padding:7px 10px;border-radius:8px;background:rgba(224,112,80,.14);border:1px solid rgba(224,130,96,.45);font-size:13px;line-height:1.5}#panel .ccwhy.at{background:rgba(224,176,80,.12);border-color:rgba(224,176,80,.4)}
 #panel .ccdone{text-align:center;padding:10px;opacity:.9}
 #panel .cctier{color:#f0c060;font-size:.8em;letter-spacing:1px}`;document.head.appendChild(st);})();
 // (user request: "I don't see another player's cart") drawOther builds a fresh hero for drawPlayer and left out the cart:
 // pass their cart (ct) and its tier (ctt) through, the same way js/rebirth.js passes rb
 if(typeof drawOther==='function'){const _doCT=drawOther;drawOther=function(o){if(!o||!o.ct)return _doCT.apply(this,arguments);
   const p=drawPlayer;drawPlayer=function(q,w){if(q&&q!==P){q.ct=1;q.ctt=o.ctt;}return p.apply(this,arguments);};try{return _doCT.apply(this,arguments);}finally{drawPlayer=p;}};}
+
+// (v2.3.674) /craft has the Cart tab too, to look; building stays with the smiths
+{const _pcCC=PANELS.craft;PANELS.craft=function(){if(CRAFT.tab!=='cart'||panelKind==='smith')return _pcCC.apply(this,arguments);
+  return craftHead(ccT('Cart','รถเข็น'),ccT('Every job can build one from monster materials.','ทุกอาชีพสร้างได้จากวัตถุดิบมอนสเตอร์'))+cartCraftHtml();};
+  const _ctCC=PANEL_ACTS.crafttab;PANEL_ACTS.crafttab=k=>{if(k==='cart'){CRAFT.tab='cart';sfx('click');refreshPanel();return;}return _ctCC(k);};}

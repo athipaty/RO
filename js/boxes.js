@@ -11,13 +11,19 @@
    tools/export-world.js runs the top of this file too, so the game server drops them. */
 ITEMS.gearbox={name:'Gear Box',type:'use',price:600,col:'#e8b04a',g:'▣',box:'gear',desc:'Open it for a random piece of gear of any level. About 1 in 10 is rare, and most come with extra sigil slots.'};
 ITEMS.sigilbox={name:'Sigil Box',type:'use',price:800,col:'#b48cff',g:'✦',box:'sigil',desc:'Open it for a random monster sigil. About 1 in 20 is a boss sigil.'};
+// (v2.3.676, owner request) founding a guild needs a Guild Stone, crafted at the Smithy from 5 shards that bosses carry
+// (js/guildfound.js). The stone keeps the id of the v2.3.674 Guild Seal, so a seal somebody already has is a stone now. noAsk: no quest or bounty asks for one
+ITEMS.guildseal={name:'Guild Stone',type:'etc',price:2000,col:'#e8b04a',g:'✪',noAsk:true,desc:'A carved stone that a guild is founded on. Crafted at the Smithy from 5 Guild Stone Shards. It can be traded or sold on the Market Board.'};
+ITEMS.guildshard={name:'Guild Stone Shard',type:'etc',price:300,col:'#c8a878',g:'◆',noAsk:true,desc:'A piece of a guild stone, carried by bosses. Five of them make a Guild Stone at the Smithy. It can be traded or sold on the Market Board.'};
+const SHARD_DROP={mini:.12,boss:.35,world:1};
 const BOX_DROP={mimic:[.08,.05],rat:[.02,.01],mini:[.15,.10],boss:[.30,.20],world:[.50,.35]};
 // (v2.3.437, user request) of the ordinary monsters only the ones that look like a box drop them: the Relic Mimic
 const BOX_MIMIC=new Set(['relicmimic']);
 // and the Relic Rat, which hoards coins in the same ruins (more of them about, so a smaller chance)
 const BOX_RAT=new Set(['relicrat']);
 for(const id in MOBS){const m=MOBS[id];if(!m||!Array.isArray(m.drops)||m._box)continue;m._box=1;
-  const r=m.world?BOX_DROP.world:m.boss?(m.mini?BOX_DROP.mini:BOX_DROP.boss):BOX_MIMIC.has(id)?BOX_DROP.mimic:BOX_RAT.has(id)?BOX_DROP.rat:null;if(r)m.drops.push(['gearbox',r[0]],['sigilbox',r[1]]);}
+  const r=m.world?BOX_DROP.world:m.boss?(m.mini?BOX_DROP.mini:BOX_DROP.boss):BOX_MIMIC.has(id)?BOX_DROP.mimic:BOX_RAT.has(id)?BOX_DROP.rat:null;if(r)m.drops.push(['gearbox',r[0]],['sigilbox',r[1]]);
+  if(m.world||m.boss)m.drops.push(['guildshard',m.world?SHARD_DROP.world:m.mini?SHARD_DROP.mini:SHARD_DROP.boss]);}
 
 if(typeof window!=='undefined'){
 const BOX_GEAR=['weapon','armor','head','shoes','accessory'];

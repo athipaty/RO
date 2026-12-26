@@ -15,7 +15,7 @@ module.exports = async t => {
     t.ok(r.sig.length === 1 && /Sigil/.test(r.sig[0]) && !r.sig.includes('Lupe Pelt'), 'sigils have their own tab');
     t.ok(r.etc.includes('Lupe Pelt') && !r.etc.some(n => /Sigil/.test(n)), 'the Etc tab holds monster loot only');
     t.ok(r.imgs >= 1 && r.remembered === 'etc', 'items show pictures, and the last tab is remembered');
-    t.ok(await g.ev(() => Object.keys(ITEMS).every(id => { const c = itemIconCanvas(id), d = c.getContext('2d').getImageData(0, 0, 64, 64).data; let n = 0; for (let i = 3; i < d.length; i += 4) if (d[i] > 0) n++; return n > 120; })), 'every item has a drawn picture');
+    t.ok(await g.ev(() => Object.keys(ITEMS).every(id => { const c = itemIconCanvas(id), d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let n = 0; for (let i = 3; i < d.length; i += 4) if (d[i] > 0) n++; return n > 120 * (c.width / 64) ** 2; })), 'every item has a drawn picture');
     t.ok(await g.ev(() => /<img/.test(document.getElementById('hotbar').innerHTML)), 'hotbar items use their pictures');
     const pb = await g.ev(() => { SOC.party = { id: 'p', leader: 'me', mode: 'share', members: [{ peer: 'me', name: 'Bagger' }, { peer: 'x', name: 'Pal' }] }; renderParty();
       const box = document.getElementById('partyBox'), hud = document.getElementById('hud'); const under = Math.abs(box.getBoundingClientRect().top - hud.getBoundingClientRect().bottom - 6) < 2;

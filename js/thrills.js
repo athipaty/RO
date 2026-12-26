@@ -49,7 +49,7 @@ function perfectDodge(m){DG.cd=now;DG.t0=-9;const big=m&&m.d&&m.d.boss;
   for(const m of mobs){const w=mobWindup(m);if(!w)continue;shown=true;const s=m.d.size;
     at(m.x,m.y,()=>{ctx.save();ctx.strokeStyle=`rgba(255,70,50,${.35+.55*w})`;ctx.lineWidth=2+w*2;ctx.beginPath();ctx.ellipse(m.x,m.y,s*1.3+8*(1-w),s*.6+4*(1-w),0,0,7);ctx.stroke();
       const y=m.y-s*2-26-w*4;ctx.fillStyle=`rgba(200,30,20,${.6+.4*w})`;ctx.beginPath();ctx.arc(m.x,y,8+w*2,0,7);ctx.fill();
-      ctx.fillStyle='#fff';ctx.font=`bold ${12+w*3|0}px sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('!',m.x,y+1);ctx.restore();});}
+      markPic('!','#fff',null,15,m.x,y+1,(12+w*3)/15);ctx.restore();});}
   if(shown)dgHint();return r;};}
 // the first few times, say how to dodge
 function dgHint(){if(DG.hint||now<4)return;DG.hint=1;let n=0;try{n=+localStorage.getItem('embervale.dodgeHint')||0;}catch(e){}if(n>=3)return;

@@ -10,7 +10,7 @@ module.exports = async t => {
   const B = await player('Lootpal', room, { zone: 'meadow' });
   try {
     await wait(3500);
-    await A.ev(() => { document.getElementById('onlineBadge').click(); });
+    await A.ev(() => { (window.WHO_LIST = 1, document.getElementById('onlineBadge').click()); });
     await wait(300);
     await A.ev(() => [...document.querySelectorAll('#whoList .wb button')].find(b => b.textContent === 'Invite').click());
     await wait(1200);

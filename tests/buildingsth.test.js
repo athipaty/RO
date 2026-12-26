@@ -12,7 +12,7 @@ module.exports = async t => {
       for (const z of ['town', 'capital']) for (const n of getZone(z).npcs) NAMES.add(n.name);
       const ok = v => !v || isTh(v) || NAMES.has(v.replace(/ ×\d+$/, '')) || NAMES.has(v.replace(/^[^a-z0-9]+/i, '')) /* a name with an icon in front, e.g. ⭐ Greenmoss Meadow */ || !/[a-z]{3,}/i.test(v) || /^[+\d][^a-z]*[A-Z]{2,}/.test(v) || /^(\+?\d+%? )?[A-Z]{2,}( \+?\d+%?)?(, .*)?$/.test(v);
       const eng = new Map(), grab = key => { const p = document.getElementById('panel'); const w = document.createTreeWalker(p, NodeFilter.SHOW_TEXT);
-        for (let n; n = w.nextNode();) { const v = n.nodeValue.trim(); if (!ok(v) && !eng.has(v)) eng.set(v, key); } };
+        for (let n; n = w.nextNode();) { const v = n.nodeValue.trim(); if (!n.parentElement.closest('[translate="no"]') && !ok(v) && !eng.has(v)) eng.set(v, key); } };
       P.gold = 5e6; for (const id of ['red', 'sap', 'emberore', 'glintstone', 'pelt', 'bone', 'sword', 'dust']) giveItem(id, 5);
       for (const st of ['novice', 'warden', 'trial']) {
         if (st === 'novice') { P.cls = 'novice'; P.jl = 10; }

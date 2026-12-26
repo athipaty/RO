@@ -25,6 +25,6 @@ chatCommand=function(k,arg){
 const _setPanelMute=PANELS.settings;
 PANELS.settings=()=>{const h=_setPanelMute();
   const list=`<h3>Muted players</h3>`+(MUTED.length?`<div class="setlist">`+MUTED.map(n=>`<div class="setrow"><div class="grow"><div class="nm">${esc(n)}</div></div><button class="btn small" data-act="unmute" data-arg="${esc(n)}">Unmute</button></div>`).join('')+`</div>`
-    :`<div class="sub">Nobody. Mute someone from the online list or with /mute Name.</div>`);
+    :`<div class="sub">Nobody. Tap a player, then More, Mute, or type /mute Name.</div>`);
   const at=h.indexOf('<h3>Keys</h3>');return at<0?h+list:h.slice(0,at)+list+h.slice(at);};
 PANEL_ACTS.unmute=n=>muteToggle(n,false);

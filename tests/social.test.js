@@ -11,7 +11,7 @@ module.exports = async t => {
   try {
     await wait(3000);
     // ---- party invite from the online list
-    await A.ev(() => { document.getElementById('onlineBadge').click(); });
+    await A.ev(() => { (window.WHO_LIST = 1, document.getElementById('onlineBadge').click()); });
     await wait(300);
     t.ok(await A.ev(() => [...document.querySelectorAll('#whoList .wb button')].some(b => b.textContent === 'Invite')), 'the online list has Invite / Whisper / + Friend buttons');
     await A.ev(() => [...document.querySelectorAll('#whoList .wb button')].find(b => b.textContent === 'Invite').click());
