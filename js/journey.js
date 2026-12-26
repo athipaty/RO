@@ -107,7 +107,7 @@ const JY=(()=>{
   const RS=[['hard','Too hard','ยากเกินไป'],['confusing',"Don't know what to do",'ไม่รู้ว่าต้องทำอะไร'],['lag','Laggy or slow','กระตุกหรือช้า'],['boring','Boring','น่าเบื่อ'],
     ['bugs','Bugs','มีบั๊ก'],['controls','Hard to control','บังคับยาก'],['small','Text or buttons too small','ตัวหนังสือหรือปุ่มเล็กไป'],['other','Something else','อย่างอื่น']];
   J.RS=RS;
-  function pollShow(force){if(document.getElementById('jypoll'))return;if(!force){if(typeof panelKind!=='undefined'&&panelKind)return;if(P&&P.dead)return;}
+  function pollShow(force){if(document.getElementById('jypoll'))return;if(!force){if(typeof panelKind!=='undefined'&&panelKind)return;if(P&&P.dead)return;if(zoneId==='siege')return;}
     st.polled=1;save();ev('pollshow');
     const el=document.createElement('div');el.id='jypoll';el.setAttribute('role','dialog');el.setAttribute('aria-label',T("How's the game so far?",'เกมเป็นยังไงบ้าง?'));
     const close=()=>{el.classList.add('out');setTimeout(()=>el.remove(),250);};

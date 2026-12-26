@@ -1,9 +1,10 @@
 "use strict";
 /* ================= constants & data ================= */
-const VERSION='2.3.732';
+const VERSION='2.3.733';
 // what players read on the update button and in the chat after updating (js/update.js). Newest first, 1-3 short lines a
 // version, strict JSON: [version, [Thai lines], [English lines]]. Players who skipped versions see the newest lines of those too.
 const WHATSNEW=[
+["2.3.733",["ใหม่! มอนสเตอร์บุก Hearthvale ทุกวัน 12:30, 18:30 และ 21:00 น.","สู้ด้วยกันได้ทุกเลเวลตั้งแต่ Lv 10 ปกป้องหัวใจเมือง 5 ระลอก","ทุกคนที่ช่วยได้หีบ ยิ่งช่วยมากหีบยิ่งดี"],["New! Monsters attack Hearthvale daily at 12:30, 18:30 and 21:00 (Thai time)","Any level from Lv 10 can fight together: protect the Heart for 5 waves","Everyone who helps gets a chest, and helping more earns a better one"]],
 ["2.3.732",["หอคอยซิกิลมันส์ขึ้น: ฝูงมอนสเตอร์ แชมเปี้ยน ห้องสมบัติ และพรใหม่ 3 อย่าง","มอนสเตอร์ในหอคอยดรอปของแล้ว และมีหีบบอสชั้นละ 1 หีบทุกวัน","ร้านแลกเหรียญ: แตะที่ของเพื่อดูรายละเอียดและจำนวนช่อง"],["The Spire is livelier: hordes, champions, treasure rooms and 3 new blessings","Monsters in the Spire drop items now, and each boss floor has a daily chest","Coin shop: tap an item to see its details and slots"]],
 ["2.3.731",["หอคอยซิกิลมีตัวตึกใน Hearthvale แล้ว! มองหายอดคริสตัลข้างลานน้ำพุ แตะที่ตึกได้เลย"],["The Sigil Spire now has its own tower in Hearthvale: look for the crystal, tap the tower"]],
 ["2.3.730",["ใหม่: หอคอยซิกิล! ปีนทีละชั้น เลือกพร สู้บอส เข้าได้ตั้งแต่ Lv 30 ที่เมนู หอคอย","เหรียญหอคอยแลกอุปกรณ์ที่ยังขาดได้ อันดับ 1-3 ของสัปดาห์ได้ฉายา"],["New: the Sigil Spire! Climb floor by floor, pick blessings, fight bosses (Lv 30+)","Trade Spire Coins for gear you are missing. The week's top 3 earn a title"]],
@@ -269,6 +270,8 @@ const ZONES={
   // Stage 6 guild war: the Ember Crystal sits in a ring at the centre (js/guildwar.js); reached from the Keep Herald in Hearthvale
   keep:{name:'Emberkeep',w:44,h:34,theme:'keep',music:'crypt',safe:true,lvl:'Guild war',links:{}},
   // (v2.3.730) the Sigil Spire's one private room (js/spire.js); the game server brings the monsters
+  // (v2.3.733) Hearthvale while monsters attack it (js/siege.js): the same map as the town, a place of its own
+  siege:{name:'Hearthvale Under Attack',w:48,h:36,theme:'town',music:'boss',dungeon:-8,lvl:'Lv 10+',mobs:[],links:{}},
   spire:{name:'Sigil Spire',w:28,h:28,theme:'spire',music:'crypt',dungeon:-9,lvl:'Lv 30+',mobs:[],links:{}},
   arena:{name:'Ember Arena',w:48,h:34,theme:'arena',music:'boss',safe:true,lvl:'Open PvP',links:{}},
   frost:{name:'Frostpeak Pass',w:64,h:44,theme:'frost',seed:67,density:.08,ponds:3,lvl:'Lv 42–55',mobs:[['rimestalker',12],['frostwisp',11],['snowhulk',9],['frostmatron',1],['rimestalker',3,'frostmatron'],['iceimp',4],['glacierbeetle',3]],links:{west:'crypt',east:'fen'}},

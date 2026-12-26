@@ -522,7 +522,7 @@ const TOWN_BLD={shop:{body:tbStore,sign:96,lights:tbStoreLights},smith:{body:tbS
   warp:{body:tbWay,live:tbWayLive,signAt:b=>{const G=tbWayGeo(b);return[{name:b.name,x:(G.sx0+G.sx1)/2/TILE,w:0,y:G.syF/TILE,h:0},50];},lights:tbWayLights}};
 // take over the drawing of Hearthvale's buildings that have a design of their own
 {const _prev=drawBuilding;
-  drawBuilding=function(b){const T=typeof zoneId!=='undefined'&&zoneId==='town'&&b.npc&&TOWN_BLD[b.npc.role];if(!T)return _prev.apply(this,arguments);
+  drawBuilding=function(b){const T=typeof zoneId!=='undefined'&&(zoneId==='town'||zoneId==='siege')&&b.npc&&TOWN_BLD[b.npc.role];if(!T)return _prev.apply(this,arguments);
     if(T.lights&&!b._tbl){b._nl=T.lights(b);b._tbl=1;}
     if(!bldCacheBlit(b,()=>T.body(b)))T.body(b);
     if(T.live)try{T.live(b);}catch(e){}

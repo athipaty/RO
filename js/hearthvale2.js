@@ -161,7 +161,7 @@ function hvDummy(b){const P=TB_P,c=ctx,x=(b.x+.5)*TILE,y=(b.y+.5)*TILE,p=P(x,y),
   c.fillStyle='#6a4a2a';c.fillRect(-18,-38,36,3.5);c.fillStyle='#d8b860';c.beginPath();c.arc(0,-50,7,0,7);c.fill();c.stroke();
   tbDisc(0,-30,5.5,5.5,'#f4ead6','#a8323a');tbDisc(0,-30,3,3,'#e8503a');tbDisc(0,-30,1.2,1.2,'#f4ead6');c.restore();}
 {const _dbHV=drawBuilding;drawBuilding=function(b){
-  if(typeof zoneId!=='undefined'&&zoneId==='town'&&b){
+  if(typeof zoneId!=='undefined'&&(zoneId==='town'||zoneId==='siege')&&b){
     if(b.kind==='tdummy'){hvDummy(b);return;}
     if(b.kind==='fountain'&&typeof CAP_BLD!=='undefined'&&CAP_BLD.fountain){const T=CAP_BLD.fountain;if(T.lights&&!b._cbl){b._nl=T.lights(b);b._cbl=1;}
       if(!bldCacheBlit(b,()=>T.body(b)))T.body(b);if(T.live)try{T.live(b);}catch(e){}return;}}

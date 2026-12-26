@@ -32,6 +32,9 @@ function roadEnds(z){const W=z.w,H=z.h,t=z.t,road=v=>v===1||v===6,DEPTH=5;
         for(let c=Math.max(0,r0-2);c<=Math.min(len-1,r1+2);c++){const [x,y]=at(s,c,d);if(road(t[y*W+x]))t[y*W+x]=fillV;}}}}}
 function getZone(id){
   if(zoneCache[id])return zoneCache[id];
+  // the invasion's battlefield is the town itself, without its people and gates
+  if(id==='siege'){const a=getZone('town'),z={id,D:ZONES.siege,w:a.w,h:a.h,t:Uint8Array.from(a.t),portals:[],npcs:[],buildings:a.buildings.map(b=>({...b})),spawn:{x:17.5*TILE,y:17.5*TILE},spawnTiles:a.spawnTiles,reach:a.reach};
+    renderZone(z,seeded(7));return zoneCache.siege=z;}
   const D=ZONES[id], W=D.w, H=D.h, r=seeded(D.seed||7), t=new Uint8Array(W*H);
   const set=(x,y,v)=>{if(x>=0&&y>=0&&x<W&&y<H)t[y*W+x]=v;};
   const get=(x,y)=>(x<0||y<0||x>=W||y>=H)?2:t[y*W+x];
