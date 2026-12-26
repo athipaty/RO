@@ -12,7 +12,7 @@ const mzF=sc=>sc.classList.contains('waf'),mzOf=sc=>mzF(sc)?mzFz(sc):mzZ();
 // the floors: as close as shows them all (never so small that the names crowd), until the player picks a zoom
 const mzTall=sc=>Math.min(parseFloat(getComputedStyle(sc).maxHeight)||400,innerHeight<=520?innerHeight-100:9999); // a phone held sideways: the box ends above the edge of the screen
 function mzFit(sc){const m=sc.querySelector('.wafm');return Math.min((sc.clientWidth||340)/parseFloat(m.style.width),mzTall(sc)/parseFloat(m.style.height));}
-const mzOpen=sc=>Math.min(1,Math.max(.62,mzFit(sc)));
+const mzOpen=sc=>Math.min(1,Math.max(innerHeight<=520?.62:.54,mzFit(sc)));
 function mzFz(sc){if(!MZ.fz){let v=0;try{v=+localStorage.getItem(MZ.fkey)||0;}catch(e){}MZ.fz=v>=.2&&v<=MZ.max?v:-1;}return MZ.fz>0?MZ.fz:mzOpen(sc);}
 // as far out as the whole world in view
 function mzMin(sc){if(mzF(sc))return Math.min(.75,Math.max(.3,mzFit(sc)));const b=waBox();return Math.min(.75,Math.max(.3,Math.min((sc.clientWidth||340)/b.w,(sc.clientHeight||300)/b.h)));}
@@ -28,7 +28,7 @@ function mzPut(){const sc=mzBox(),m=sc&&sc.querySelector('.wsm,.wafm');if(!m)ret
 function mzTo(z,x,y){const sc=mzBox();if(!sc)return;const f=mzF(sc),z0=mzOf(sc);z=Math.min(MZ.max,Math.max(mzMin(sc),z));if(Math.abs(z-z0)<.002)return;
   if(x==null){x=sc.clientWidth/2;y=sc.clientHeight/2;}const l=(sc.scrollLeft+x)*z/z0-x,t=(sc.scrollTop+y)*z/z0-y;if(f)MZ.fz=z;else MZ.z=z;mzPut();sc.scrollLeft=l;sc.scrollTop=t;WSZ.pos=[sc.scrollLeft,sc.scrollTop];
   clearTimeout(MZ.s);MZ.s=setTimeout(()=>{try{localStorage.setItem(f?MZ.fkey:MZ.key,z.toFixed(3));}catch(e){}},300);}
-{const _rp=refreshPanel;refreshPanel=function(){const r=_rp.apply(this,arguments);try{mzPut();}catch(e){}return r;};}
+{const _rp=refreshPanel;refreshPanel=function(){const r=_rp.apply(this,arguments);try{mzPut();const sc=mzBox(),w=sc&&sc.clientWidth;if(sc&&mzF(sc))requestAnimationFrame(()=>{try{const b=mzBox();if(b&&b.clientWidth!==w)mzPut();}catch(e){}}); /* the window gets its final width a moment after it opens */}catch(e){}return r;};}
 panel.addEventListener('click',ev=>{const b=ev.target.closest('[data-mz]');
   if(b){ev.stopPropagation();sfx('click');const sc=mzBox();if(sc)mzTo(mzOf(sc)*(b.dataset.mz==='1'?1.25:.8));return;}
   if(performance.now()<MZ.eat&&ev.target.closest('.wsmscroll')){ev.stopPropagation();ev.preventDefault();}},true); // the end of a pinch or a drag is not a tap

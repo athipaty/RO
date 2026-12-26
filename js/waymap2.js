@@ -123,13 +123,14 @@ function wsfGroups(){const g=[],used=new Set(),B=typeof WORLD_BRANCH!=='undefine
   add('Other places',Object.keys(ZONES).filter(id=>typeof WORLD_GRID!=='undefined'&&!WORLD_GRID[id]&&id!=='town'));
   return g.filter(([,ids])=>ids.some(id=>P.visited.includes(id)));}
 /* (v2.3.706, user request) The floors drawn like the world map: a cut through the ground. The regions with stairs stand on top,
-   their floors hang below one under another, joined by the stairs from the real way down to the real way in; the Keep
-   stands above ground. Same tiles, landmarks, names and level colours. A tap on a region on top goes to it on the world map. */
+   their floors hang below one under another, joined by the stairs from the real way down to the real way in; so do the
+   Keep's floors, in the order you fight through them. Same tiles, landmarks, names and level colours. A tap on a region on top goes to it on the world map. */
 const WAF={DX:108,DY:122,X:64,Y:140}; // Y: room in the sky for the buttons over the map
 function wafCols(noOther){const by=wsfGroups().filter(([t])=>!noOther||t!=='Other places').map(([t,ids])=>ids),out=[],B=typeof WORLD_BRANCH!=='undefined'?WORLD_BRANCH:{};
   for(const ids of by){const par=Object.keys(B).find(k=>B[k].includes(ids[0]));
     if(par&&WORLD_GRID[par]){out.push([par,...ids]);continue;}if(ids[0]==='isles'){out.push(ids);continue;}
-    for(const id of [...['keep1','keep2','keep3','keep'].filter(id=>ids.includes(id)),...ids.filter(id=>!/^keep/.test(id))])out.push([id]);} // the Keep stands above ground: its floors side by side, the way you fight through them
+    // (v2.3.726, owner request) the Keep's floors go down one under another like the dungeons, so the map needs no sideways drag
+    const kp=['keep1','keep2','keep3','keep'].filter(id=>ids.includes(id));if(kp.length)out.push(kp);for(const id of ids)if(!/^keep/.test(id))out.push([id]);}
   return out;}
 function wafAt(p,f){return [p[0]+(f[0]-f[1])*WAM.HW,p[1]+(f[0]+f[1]-1)*WAM.HH];}
 function wsfTile(id,x,y,act){const D=ZONES[id],here=zoneId===id,seen=P.visited.includes(id)||here,sel=WSF.sel===id,up=!!WORLD_GRID[id],fit=!up&&typeof tcBadge==='function'?(tcBadge(id)||{}).k||'':'',lv=typeof worldLowLv==='function'?worldLowLv(id):null;
@@ -139,7 +140,6 @@ function wsfTile(id,x,y,act){const D=ZONES[id],here=zoneId===id,seen=P.visited.i
 function wsfMapHtml(act,noOther){const cols=wafCols(noOther);if(!cols.length)return '<div class="ds">No floors yet: walk down a dungeon\'s stairs first.</div>';
   const rows=Math.max(...cols.map(c=>c.length)),W=WAF.X*2+(cols.length-1)*WAF.DX,H=WAF.Y+(rows-1)*WAF.DY+62,known=id=>P.visited.includes(id)||zoneId===id;let land='',st='',bt='',pin='';
   cols.forEach((c,i)=>{const pos=c.map((id,k)=>[WAF.X+i*WAF.DX+(k?(k%2?7:-7):0),WAF.Y+k*WAF.DY]);
-    if(/^keep/.test(c[0])&&i&&/^keep/.test(cols[i-1][0])){const a=wafAt([pos[0][0]-WAF.DX,WAF.Y],WA_LAND[cols[i-1][0]].out||[1,.5]),b=wafAt(pos[0],WA_LAND[c[0]].in||[0,.5]),d=`M${waN(a)}C${waN([a[0]+16,a[1]+8])} ${waN([b[0]-16,b[1]-8])} ${waN(b)}`;st+=`<path d="${d}" class="war rb ok"/><path d="${d}" class="war ok"/>`;}
     c.forEach((id,k)=>{const [x,y]=pos[k];land+=`<span class="waland${known(id)?'':' dim'}" style="left:${x}px;top:${y}px;${waCell(WA_IDS.indexOf(id),1)}"></span>`;bt+=wsfTile(id,x,y,act);
       if(id===zoneId&&Z){const q=wafAt([x,y],[clamp(P.x/(Z.w*TILE),.06,.94),clamp(P.y/(Z.h*TILE),.06,.94)]);pin=`<i class="wapin" style="left:${q[0].toFixed(1)}px;top:${q[1].toFixed(1)}px" aria-hidden="true"></i>`;}
       if(!k)return;const up=WA_LAND[c[k-1]]||{},dn=WA_LAND[id]||{},a=wafAt(pos[k-1],up.down||up.out||[.5,.5]),b=wafAt(pos[k],dn.in||[.5,.5]);
@@ -150,10 +150,13 @@ function wsfMapHtml(act,noOther){const cols=wafCols(noOther);if(!cols.length)ret
   return `<div class="wsmwrap wafwrap"><div class="wsmscroll big waf"><div class="wafm" style="width:${W}px;height:${H}px" role="group" aria-label="Floors below"><div aria-hidden="true">${land}</div>`+
     `<svg class="wsmr" viewBox="0 0 ${W} ${H}" aria-hidden="true">${st}</svg>${bt}${pin}</div></div></div><div class="wsmkey"><span class="kf kf-easy">Easy</span><span class="kf kf-right">Right for you</span><span class="kf kf-danger">Dangerous</span><span>☁ not visited yet</span></div>`;}
 PANEL_ACTS.wsfup=id=>{if(!WORLD_GRID[id])return;WSF.view=WSF.tview=WSF.mview='world';WSMAP.sel=id;if(typeof WM3!=='undefined')WM3.sel=id;WSZ.centred=null;sfx('click');refreshPanel();};
-if(typeof TH!=='undefined')Object.assign(TH,{'▼ Floors below':'▼ ชั้นใต้ดิน','Waystone Shard':'ศิลาเดินทาง','“Hold the shard and picture the place. It crumbles once it carries you.”':'“ถือศิลาไว้แล้วนึกถึงที่ที่จะไป มันจะแตกสลายเมื่อพาคุณไปถึง”','Hold the shard and picture the place. It crumbles once it carries you.':'ถือศิลาไว้แล้วนึกถึงที่ที่จะไป มันจะแตกสลายเมื่อพาคุณไปถึง','⛵ By boat from Willowmere Farms':'⛵ นั่งเรือจาก Willowmere Farms'});
+if(typeof TH!=='undefined')Object.assign(TH,{'🏟 Enter through Arena Master Vexa in Hearthvale':'🏟 เข้าได้ที่ Arena Master Vexa ใน Hearthvale','🏰 Climb up from Emberkeep 1F':'🏰 ต้องปีนขึ้นจาก Emberkeep 1F','▼ Floors below':'▼ ชั้นใต้ดิน','Waystone Shard':'ศิลาเดินทาง','“Hold the shard and picture the place. It crumbles once it carries you.”':'“ถือศิลาไว้แล้วนึกถึงที่ที่จะไป มันจะแตกสลายเมื่อพาคุณไปถึง”','Hold the shard and picture the place. It crumbles once it carries you.':'ถือศิลาไว้แล้วนึกถึงที่ที่จะไป มันจะแตกสลายเมื่อพาคุณไปถึง','⛵ By boat from Willowmere Farms':'⛵ นั่งเรือจาก Willowmere Farms'});
 if(typeof TH_PAT!=='undefined')TH_PAT.unshift([/^▼ Down the stairs in (.+)$/,(m,a)=>'▼ ลงบันไดใน '+a]);
+// (v2.3.726, owner request) places the shard shows but does not go to: the arena, and the Keep above its first floor (it has to be climbed)
+const wsfNoGo=id=>id==='arena'?'🏟 Enter through Arena Master Vexa in Hearthvale':/^keep[23]?$/.test(id)?'🏰 Climb up from Emberkeep 1F':'';
+{const _wgN=PANEL_ACTS.waygo;PANEL_ACTS.waygo=function(id){if(id==='arena'){addLog(wsfNoGo(id),'l-bad');return;}return _wgN.apply(this,arguments);};}
 function wsfDetail(id){const D=ZONES[id];if(!D)return '';const known=P.visited.includes(id),here=zoneId===id;
-  const btn=here?'<div class="tclock">📍 You are here</div>':known?`<button class="btn tctravel primary" data-act="waygo" data-arg="${id}">✦ Go · the shard crumbles</button>`:'<div class="tclock">🔒 Walk there once first</div>';
+  const btn=here?'<div class="tclock">📍 You are here</div>':wsfNoGo(id)?`<div class="tclock">${wsfNoGo(id)}</div>`:known?`<button class="btn tctravel primary" data-act="waygo" data-arg="${id}">✦ Go · the shard crumbles</button>`:'<div class="tclock">🔒 Walk there once first</div>';
   const par=Object.keys(typeof WORLD_BRANCH!=='undefined'?WORLD_BRANCH:{}).find(k=>WORLD_BRANCH[k].includes(id));
   const x=`<div class="wsmwhere">${par?`▼ Down the stairs in ${esc(ZONES[par].name)}`:D.isle?'⛵ By boat from Willowmere Farms':''}</div>`;
   return tcCardHtml(id,[id],null,x).replace('class="tccard','class="tccard wsmcard').replace(/<button class="btn tctravel[^>]*>[^<]*<\/button>|<div class="tclock">[^<]*<\/div>/,btn);}

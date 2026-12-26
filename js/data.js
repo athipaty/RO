@@ -1,9 +1,10 @@
 "use strict";
 /* ================= constants & data ================= */
-const VERSION='2.3.725';
+const VERSION='2.3.726';
 // what players read on the update button and in the chat after updating (js/update.js). Newest first, 1-3 short lines a
 // version, strict JSON: [version, [Thai lines], [English lines]]. Players who skipped versions see the newest lines of those too.
 const WHATSNEW=[
+["2.3.726",["ศิลาเดินทาง: ชั้นของ Emberkeep เรียงลงมาข้างล่าง เห็นครบในจอเดียว ไม่ต้องเลื่อนไปขวา"],["Waystone: the floors of Emberkeep now go downward, so everything fits on one screen"]],
 ["2.3.725",["รถเข็นทั้ง 3 ระดับมีทรงของตัวเองแล้ว: รถฟางชาวไร่ รถพ่อค้ามีกันสาด และรถม้าขอบทอง"],["Each of the 3 carts has its own look: a hay barrow, a merchant's stall, a golden carriage"]],
 ["2.3.724",["แผนที่ชั้นใต้ดินเปิดมาเห็นครบทุกชั้น ซูมด้วยสองนิ้วหรือปุ่ม + − ได้แล้ว"],["Floors below opens with every floor in view, and zooms with two fingers or + and −"]],
 ["2.3.723",["อาชีพ Master ทั้ง 12 กลับมาใส่ชุดเต็มพร้อมผ้าคลุมแล้ว"],["All 12 master jobs wear their full outfits with the cape again"]],

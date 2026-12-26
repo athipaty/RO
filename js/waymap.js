@@ -33,8 +33,8 @@ const WA_SHORT={heights:'Windwhistle',ridge:'Pinewatch',frost:'Frostpeak',glacie
    ones stand for what is really in that dungeon */
 const WA_FLOORS=['deep1','deep2','deep3','molten1','molten2','molten3','isles','grotto1','grotto2','grotto3','barrow1','barrow2','keep1','keep2','keep3','keep','arena'].filter(id=>ZONES[id]);
 const WA_PROP={deep1:['glowshrooms',2],deep2:['cavecrystal',1.35],molten1:['slagcart',1.4],molten2:['firecrystal',1.3],grotto1:['giantclam',1.6],grotto2:['grottocoral',1.9],barrow1:['tombstone',1.15]};
-Object.assign(WA_SHORT,{deep1:'Mossdeep B1',deep2:'Mossdeep B2',deep3:'Mossdeep B3',molten1:'Molten B1',molten2:'Molten B2',molten3:'Molten B3',isles:'Tidewater Isle',grotto1:'Grotto B1',grotto2:'Grotto B2',grotto3:'Grotto B3',
-  barrow1:'Barrow B1',barrow2:'Barrow B2',keep1:'Emberkeep 1F',keep2:'Emberkeep 2F',keep3:'Emberkeep 3F',keep:'Emberkeep',arena:'Ember Arena'});
+Object.assign(WA_SHORT,{deep1:'Mossdeep B1',deep2:'Mossdeep B2',deep3:'Mossdeep B3',molten1:'Molten B1',molten2:'Molten B2',molten3:'Molten B3',isles:'Tidewater',grotto1:'Grotto B1',grotto2:'Grotto B2',grotto3:'Grotto B3',
+  barrow1:'Barrow B1',barrow2:'Barrow B2',keep1:'Keep 1F',keep2:'Keep 2F',keep3:'Keep 3F',keep:'Emberkeep',arena:'Arena'});
 const waIds=()=>Object.keys(WORLD_GRID).filter(id=>ZONES[id]);
 let WA_BOX=null;function waBox(){if(WA_BOX)return WA_BOX;const iso=waIds().map(wsmIso),u=iso.map(p=>p[0]),v=iso.map(p=>p[1]),u0=Math.min(...u),v0=Math.min(...v);
   return WA_BOX={u0,v0,w:(Math.max(...u)-u0)*WAM.DX+WAM.PAD[0]+WAM.PAD[2],h:(Math.max(...v)-v0)*WAM.DY+WAM.PAD[1]+WAM.PAD[3]};}
