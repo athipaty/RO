@@ -1,10 +1,13 @@
 "use strict";
 /* ================= constants & data ================= */
-const VERSION='2.3.727';
+const VERSION='2.3.730';
 // what players read on the update button and in the chat after updating (js/update.js). Newest first, 1-3 short lines a
 // version, strict JSON: [version, [Thai lines], [English lines]]. Players who skipped versions see the newest lines of those too.
 const WHATSNEW=[
-["2.3.727",["ใหม่: หอคอยซิกิล! ปีนทีละชั้น เลือกพร สู้บอส เข้าได้ตั้งแต่ Lv 30 ที่เมนู หอคอย","เหรียญหอคอยแลกอุปกรณ์ที่ยังขาดได้ อันดับ 1-3 ของสัปดาห์ได้ฉายา"],["New: the Sigil Spire! Climb floor by floor, pick blessings, fight bosses (Lv 30+)","Trade Spire Coins for gear you are missing. The week's top 3 earn a title"]],
+["2.3.730",["ใหม่: หอคอยซิกิล! ปีนทีละชั้น เลือกพร สู้บอส เข้าได้ตั้งแต่ Lv 30 ที่เมนู หอคอย","เหรียญหอคอยแลกอุปกรณ์ที่ยังขาดได้ อันดับ 1-3 ของสัปดาห์ได้ฉายา"],["New: the Sigil Spire! Climb floor by floor, pick blessings, fight bosses (Lv 30+)","Trade Spire Coins for gear you are missing. The week's top 3 earn a title"]],
+["2.3.729",["แตะสถานที่ 📍 ในค่าหัวหรือสัญญาล่า แผนที่จะเปิดไปที่นั่น มีปุ่มนำทางให้","เปิดแผนที่ในดันเจี้ยนจะเห็นชั้นที่คุณอยู่เลย ชั้นใต้ดินใช้ชื่อเต็มแล้ว"],["Tap the 📍 place on a bounty or contract to see it on the map and get the way there","In a dungeon the map opens on your floor, and floors show their full names"]],
+["2.3.728",["สัญญาล่าของ Corvin เปลี่ยนใหม่ทุกวัน และไม่ซ้ำกับงานที่เพิ่งทำจบ"],["Corvin's hunting contracts change every day and never repeat the one just finished"]],
+["2.3.727",["สมุดเควสมีรูปแล้ว ทั้งสัญญาล่า บทเนื้อเรื่อง และภารกิจรายวัน","เปิดเก็บเข้ารถอัตโนมัติไว้ ล็อกอินแล้วของย้ายเข้ารถเอง","แผนที่ชั้นใต้ดินแสดงทุกดันเจี้ยน ที่ยังไม่เคยไปเป็นเมฆ"],["The quest log has pictures for contracts, story chapters and daily quests","With cart Auto-loot on, logging in moves things into the cart by itself","The floors map shows every dungeon, unvisited ones under clouds"]],
 ["2.3.726",["ศิลาเดินทาง: ชั้นของ Emberkeep เรียงลงมาข้างล่าง เห็นครบในจอเดียว ไม่ต้องเลื่อนไปขวา"],["Waystone: the floors of Emberkeep now go downward, so everything fits on one screen"]],
 ["2.3.725",["รถเข็นทั้ง 3 ระดับมีทรงของตัวเองแล้ว: รถฟางชาวไร่ รถพ่อค้ามีกันสาด และรถม้าขอบทอง"],["Each of the 3 carts has its own look: a hay barrow, a merchant's stall, a golden carriage"]],
 ["2.3.724",["แผนที่ชั้นใต้ดินเปิดมาเห็นครบทุกชั้น ซูมด้วยสองนิ้วหรือปุ่ม + − ได้แล้ว"],["Floors below opens with every floor in view, and zooms with two fingers or + and −"]],
@@ -263,7 +266,7 @@ const ZONES={
   // Stage 6 arena: four pits for ranked matches (js/arena.js); reached from the Arena Master in Hearthvale
   // Stage 6 guild war: the Ember Crystal sits in a ring at the centre (js/guildwar.js); reached from the Keep Herald in Hearthvale
   keep:{name:'Emberkeep',w:44,h:34,theme:'keep',music:'crypt',safe:true,lvl:'Guild war',links:{}},
-  // (v2.3.727) the Sigil Spire's one private room (js/spire.js); the game server brings the monsters
+  // (v2.3.730) the Sigil Spire's one private room (js/spire.js); the game server brings the monsters
   spire:{name:'Sigil Spire',w:28,h:28,theme:'spire',music:'crypt',dungeon:-9,lvl:'Lv 30+',mobs:[],links:{}},
   arena:{name:'Ember Arena',w:48,h:34,theme:'arena',music:'boss',safe:true,lvl:'Open PvP',links:{}},
   frost:{name:'Frostpeak Pass',w:64,h:44,theme:'frost',seed:67,density:.08,ponds:3,lvl:'Lv 42–55',mobs:[['rimestalker',12],['frostwisp',11],['snowhulk',9],['frostmatron',1],['rimestalker',3,'frostmatron'],['iceimp',4],['glacierbeetle',3]],links:{west:'crypt',east:'fen'}},

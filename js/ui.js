@@ -364,9 +364,10 @@ function refreshPanel(){
       h+=`</div>`;}
     h+=respecHtml();
     h+=`<h3>Hunting contracts</h3>`;
+    const hitNote=`<div class="ds" style="margin-bottom:4px">Only monsters that you or your pet hit are counted.</div>`; // (v2.3.729, user request)
     const mobZone=id=>(Object.values(ZONES).find(z=>(z.mobs||[]).some(x=>x[0]===id))||{}).name||'';
-    if(P.quest){const q=P.quest,m=MOBS[q.mob];h+=`<div class="row">${mobChip(q.mob,q.need,q.have)}<div class="grow"><div class="nm">Defeat ${q.need} ${m.name}</div><div class="ds">Progress ${q.have}/${q.need}</div><div class="ds">Reward ${fmt(q.exp)} EXP, ${fmt(q.gold)} gold</div><div class="ds muted">${mobZone(q.mob)}</div></div><button class="btn small" data-act="qdrop">Abandon</button></div>`;}
-    else{h+=`<div class="ds" style="margin-bottom:4px">Take one contract at a time. It completes automatically wherever you are.</div>`;
+    if(P.quest){const q=P.quest,m=MOBS[q.mob];h+=hitNote+`<div class="row">${mobChip(q.mob,q.need,q.have)}<div class="grow"><div class="nm">Defeat ${q.need} ${m.name}</div><div class="ds">Progress ${q.have}/${q.need}</div><div class="ds">Reward ${fmt(q.exp)} EXP, ${fmt(q.gold)} gold</div><div class="ds muted">${mobZone(q.mob)}</div></div><button class="btn small" data-act="qdrop">Abandon</button></div>`;}
+    else{h+=`<div class="ds" style="margin-bottom:4px">Take one contract at a time. It completes automatically wherever you are.</div>`+hitNote;
       for(const o of contractOffers()){const m=MOBS[o.mob];h+=`<div class="row">${mobChip(o.mob,o.need,null)}<div class="grow"><div class="nm">Defeat ${o.need} ${m.name} <span class="muted">Lv ${m.lv}</span></div><div class="ds">Reward ${fmt(o.exp)} EXP, ${fmt(o.jexp)} job EXP, ${fmt(o.gold)} gold</div><div class="ds muted">${mobZone(o.mob)}</div></div><button class="btn small" data-act="qtake" data-arg="${o.mob}">Accept</button></div>`;}}
   }
   else if(panelKind==='emote'){
@@ -551,7 +552,7 @@ function setSlot(n){CS.slot=n;try{localStorage.setItem(SLOT_KEY,String(n));}catc
 function storageWith(list,e){const out=list.map(x=>({...x}));const st=e.n!==undefined?out.find(x=>x.id===e.id&&x.n!==undefined):null;
   if(st){st.n+=e.n;return out;}if(out.length>=STORAGE_MAX)return null;out.push(e);return out;}
 // fields added by later modules (they push their names here): saved and loaded with the character like the rest
-const SAVE_EXTRA=['trial3','callSeen','callDone'];
+const SAVE_EXTRA=['trial3','callSeen','callDone','qLast']; // qLast (v2.3.728): the monster of the last hunting contract finished, left out of the next offers
 function snapshot(){if(!P)return null;
   const keep=['name','look','storage','friends','cls','lv','exp','jl','jexp','st','statPts','skillPts','skills','gold','inv','eq','hp','sp','zone','visited','quest','trial','hot','bar','pet','ach','emofav','mounts','mountPick','bond','useLv','rested','qs','track','bars','hbRows','reborn','autoLoot','build','cart','album'];
   const o={};for(const k of [...keep,...SAVE_EXTRA])if(P[k]!==undefined||keep.includes(k))o[k]=P[k];o.uid=uid;

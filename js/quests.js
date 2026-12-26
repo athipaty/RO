@@ -157,8 +157,10 @@ PANELS.quests=()=>{const s=QS(),act=Object.keys(s.active);let h=`<h2>Quest log</
   // (v2.3.305, user request) Corvin's hunting contract, shown at the top of the screen, is in the quest log too
   const c=P.quest,cm=c&&MOBS[c.mob];
   if(cm){const zn=(Object.values(ZONES).find(z=>(z.mobs||[]).some(x=>x[0]===c.mob))||{}).name||'';
-    h+=`<div class="row qrow qcontract"><div class="grow"><div class="nm">Hunting contract${c.have>=c.need?' <span class="gold">· ready</span>':''}</div>`+
-      `<div class="ds">Defeat ${c.need} ${esc(cm.name)}</div><div class="ds">Progress ${c.have}/${c.need}</div><div class="ds">Reward ${fmt(c.exp)} EXP, ${fmt(c.gold)} gold</div>${zn?`<div class="ds muted">${esc(zn)}</div>`:''}</div>`+
+    // (v2.3.659, user request) a picture of the monster to hunt and a progress bar, so the contract reads at a glance
+    const cpic=typeof mobPicURL==='function'?mobPicURL(c.mob):'',cpct=Math.min(100,Math.round(c.have/Math.max(1,c.need)*100));
+    h+=`<div class="row qrow qcontract">${cpic?`<img class="qbig" src="${cpic}" alt="${esc(cm.name)}">`:''}<div class="grow"><div class="nm">Hunting contract${c.have>=c.need?' <span class="gold">· ready</span>':''}</div>`+
+      `<div class="ds">Defeat ${c.need} ${esc(cm.name)}</div><div class="ds">Progress ${c.have}/${c.need}</div><div class="qbar"><i style="width:${cpct}%"></i></div><div class="ds">Reward ${fmt(c.exp)} EXP, ${fmt(c.gold)} gold</div>${zn?`<div class="ds muted">${esc(zn)}</div>`:''}</div>`+
       `<div class="qbtns"><button class="btn small" data-act="qdrop">Abandon</button></div></div>`;}
   if(!act.length&&!cm)h+=`<p class="muted">No active quests. ${nextHint()}</p>`;
   else if(!act.length){const nh=nextHint();if(nh)h+=`<p class="muted">${nh}</p>`;}
@@ -167,6 +169,11 @@ PANELS.quests=()=>{const s=QS(),act=Object.keys(s.active);let h=`<h2>Quest log</
     `<div class="qbtns"><button class="btn small${P.track===id?' on':''}" data-act="qtrack" data-arg="${id}">${P.track===id?'Pinned':'Pin'}</button><button class="btn small" data-act="qabandon" data-arg="${id}">Abandon</button></div></div>`;}
   const story=Object.keys(QUESTS).filter(id=>!QUESTS[id].daily&&!QUESTS[id].job&&!QUESTS[id].road),done=story.filter(id=>s.done.includes(id)).length;
   h+=`<h3>Story: The Ember Below</h3><div class="ds">${done}/${story.length} chapters complete${done===story.length?'. Hearthvale is safe, for now.':''}</div>`;
+  // (v2.3.659, user request) the story as a row of pictures, one per chapter: what it was about (the monster, the item or the person),
+  // in colour with a ✓ once done, glowing while active, dimmed while still ahead
+  h+=`<div class="qchap">${story.map((id,i)=>{const q=QUESTS[id],o=q.obj[0]||{},st=s.done.includes(id)?'done':s.active[id]?'on':'';
+    const pic=o.kill&&typeof mobPicURL==='function'?mobPicURL(o.kill):o.item&&typeof itemIconURL==='function'?itemIconURL(o.item):typeof npcPicURL==='function'?npcPicURL(q.to):'';
+    return `<span class="qch ${st}" title="${esc(q.name)}">${pic?`<img src="${pic}" alt="">`:''}<b>${st==='done'?'✓':i+1}</b></span>`;}).join('')}</div>`;
   return h;};
 // (v2.3.305) only the story counts here: the job-change quests (all Lv 1) made a Lv 99 hero read 'The next chapter opens at Base Lv 1.'
 function nextHint(){const story=id=>!QUESTS[id].daily&&!QUESTS[id].job&&!QUESTS[id].road;

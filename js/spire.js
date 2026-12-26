@@ -1,5 +1,5 @@
 "use strict";
-/* ================= the Sigil Spire: a solo challenge tower (v2.3.727, owner request) =================
+/* ================= the Sigil Spire: a solo challenge tower (v2.3.730, owner request) =================
    For heroes who have done their quests: a private room, one floor after another, each a little harder than the last. The
    first floor stands five levels below the hero; every fifth floor has a boss. After a floor you take one of three
    blessings that last until the run ends. Falling costs nothing. Clearing a floor pays Spire Coins once a week (up to 100),

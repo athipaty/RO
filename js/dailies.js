@@ -101,7 +101,10 @@ function dqEnsure(){if(!P)return;
 {const _pq=PANELS.quests;PANELS.quests=function(){let h=_pq.apply(this,arguments);try{const s=QS(),g=P.qs.dq,th=dqTH();if(!g||P.cls==='novice')return h;
   const ids=Object.keys(g.list).filter(id=>QUESTS[id]);const open=ids.filter(id=>qAvailable(id)),done=ids.filter(id=>s.daily[id]===today()).length;
   h+=`<h3>${th?'ภารกิจประจำวันวันนี้':"Today's daily quests"}</h3><div class="ds">${th?`ทำแล้ว ${done}/${ids.length} · ภารกิจใหม่ทุกวัน`:`${done}/${ids.length} done · new ones every day`}</div>`;
-  for(const id of open){const q=QUESTS[id];h+=`<div class="row qrow"><div class="grow"><div class="nm">${esc(q.name)}</div><div class="ds qobjs"><span class="qwait">${esc(q.wait)}</span>${npcLine(q.from,th?'รับจาก':'From')}</div>`+
+  // (v2.3.659, user request) each of today's dailies as a picture of its monster or item: a ✓ on the ones done
+  const dpic=id=>{const o=QUESTS[id].obj[0]||{};return o.kill&&typeof mobPicURL==='function'?mobPicURL(o.kill):o.item&&typeof itemIconURL==='function'?itemIconURL(o.item):'';};
+  h+=`<div class="qchap">${ids.map(id=>{const st=s.daily[id]===today()?'done':s.active[id]?'on':'',p=dpic(id);return `<span class="qch ${st}" title="${esc(QUESTS[id].name)}">${p?`<img src="${p}" alt="">`:''}${st==='done'?'<b>✓</b>':''}</span>`;}).join('')}</div>`;
+  for(const id of open){const q=QUESTS[id],p=dpic(id);h+=`<div class="row qrow">${p?`<img class="qbig" src="${p}" alt="">`:''}<div class="grow"><div class="nm">${esc(q.name)}</div><div class="ds qobjs"><span class="qwait">${esc(q.wait)}</span>${npcLine(q.from,th?'รับจาก':'From')}</div>`+
     `<div class="ds qrew">${th?'รางวัล':'Rewards'}: ${esc(rewardBits(q.reward,th).join(' · '))}</div></div></div>`;}
   }catch(e){}return h;};}
 

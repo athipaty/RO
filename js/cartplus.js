@@ -51,6 +51,10 @@ function cartRelieve(){if(!hasCart())return 0;const lim=maxWeight()*CART_AUTO_AT
   if(carryWeight()>lim)addLog(T('Your cart is too full to take more. Your bag is still heavy.','รถเข็นเต็มแล้ว กระเป๋ายังหนักอยู่'),'l-bad');
   return moved;}
 window.cartRelieve=cartRelieve;
+// (v2.3.727, user request: "when I log in again ... I need to turn it off and on again") with Auto-loot on, logging in
+// moves things from a bag already at half weight into the cart, as switching Auto-loot off and on did
+{const _swCP=startWith;startWith=function(){const r=_swCP.apply(this,arguments);
+  setTimeout(()=>{try{if(P&&cartAutoOn()&&cartRelieve()){if(typeof panelKind!=='undefined'&&panelKind==='cart')refreshPanel();if(typeof save==='function')save();}}catch(e){}},1500);return r;};}
 PANEL_ACTS.cartauto=()=>{P.cartAuto=P.cartAuto===false;sfx('click');addLog(P.cartAuto?T('Auto-loot into the cart is on: once your bag is half full, loot rides in the cart.','เปิดเก็บเข้ารถอัตโนมัติ: เมื่อกระเป๋าหนักเกินครึ่ง ของจะไปอยู่ในรถเข็น'):T('Auto-loot into the cart is off.','ปิดเก็บเข้ารถอัตโนมัติแล้ว'),'l-sys');if(P.cartAuto!==false)cartRelieve();refreshPanel();if(typeof save==='function')save();};
 
 /* ---- 3. lock, search, sort ---- */

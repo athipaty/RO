@@ -109,6 +109,7 @@ TH_PAT.unshift([/^(Return to|Then talk to|Talk to) (.+?)\.?$/,(m,a,b)=>`${{'Retu
 /* ---- the Guild Hall (Corvin): trials, hunting contracts, retraining and the calling descriptions ---- */
 Object.assign(TH,{
   'Tap a picture to see it.':'แตะรูปเพื่อดูรายละเอียด','Advanced callings:':'อาชีพขั้นสูง:',
+  'Only monsters that you or your pet hit are counted.':'นับเฉพาะตัวที่คุณหรือสัตว์เลี้ยงของคุณตีโดน',
   'Take one contract at a time. It completes automatically wherever you are.':'รับสัญญาได้ทีละงาน งานจะสำเร็จเองไม่ว่าคุณจะอยู่ที่ไหน',
   'Contract abandoned.':'ยกเลิกสัญญาแล้ว','CONTRACT DONE':'สัญญาสำเร็จ','GUILD FOUNDED':'ก่อตั้งกิลด์แล้ว',
   'Retraining':'ฝึกใหม่','Reset stat points':'รีเซ็ตแต้มสถานะ','Reset skill points':'รีเซ็ตแต้มสกิล','Reset':'รีเซ็ต','Confirm':'ยืนยัน','click again to confirm':'กดอีกครั้งเพื่อยืนยัน',

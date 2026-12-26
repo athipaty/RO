@@ -1,4 +1,4 @@
-// (v2.3.727) the Sigil Spire's own window, room, blessings and shop, with a stand-in for the game server.
+// (v2.3.730) the Sigil Spire's own window, room, blessings and shop, with a stand-in for the game server.
 // The server's side (plans, coins, ranks) is tested in center-kitchen-backend.
 const { player, wait, newRoom } = require('./helpers');
 module.exports = async t => {

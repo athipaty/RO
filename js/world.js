@@ -171,7 +171,7 @@ function getZone(id){
     zone.portals.push({x:1.5*TILE,y:(cy+.5)*TILE,to:ZONES.keep3?'keep3':'town',side:'west'}); // (v2.3.672) the top of the tower
     zone.spawn={x:4.5*TILE,y:(cy+.5)*TILE};
   } else if(D.tower){towerFloor(zone,set); // (v2.3.672) Emberkeep's lower floors (js/keeptower.js)
-  } else if(D.theme==='spire'){ // (v2.3.727) a round floor in the night sky, a low wall along the back only so nothing hides the fight
+  } else if(D.theme==='spire'){ // (v2.3.730) a round floor in the night sky, a low wall along the back only so nothing hides the fight
     const c=W/2;for(let y=0;y<H;y++)for(let x=0;x<W;x++){const d=Math.hypot(x+.5-c,y+.5-c);set(x,y,d<10.4?(d<3.2||d>8.6&&d<9.6?6:0):d<11.5&&x+y+1<W-3?4:3);}
     zone.spawn={x:(c+3.4)*TILE,y:(c+3.4)*TILE};
   } else if(D.theme==='arena'){

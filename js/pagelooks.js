@@ -12,7 +12,9 @@ const pglCard=(pic,title,where,bar,rew,btn,cls='',tag='')=>`<div class="qcard pl
 const pglPic=(a,cls='',b='')=>`<span class="qcpic ${cls}" aria-hidden="true"><img src="${a}" alt="">${b?`<img class="b" src="${b}" alt="">`:''}</span>`;
 const pglSym=s=>`<span class="qcpic plsym" aria-hidden="true"><i>${s}</i></span>`;
 const pglBar=(v,n)=>`<span class="qcbar" role="progressbar" aria-valuemin="0" aria-valuemax="${n}" aria-valuenow="${Math.min(v,n)}"><i style="width:${Math.round(Math.min(1,v/Math.max(1,n))*100)}%"></i><b>${fmt(Math.min(v,n))} / ${fmt(n)}</b></span>`;
-const pglAt=z=>ZONES[z]?`<i aria-hidden="true">📍</i>${qcNm(ZONES[z].name)}`:'';
+// (v2.3.729, user request) the place is a button: it opens the map right there, a dungeon floor on the floors map
+const pglAt=z=>ZONES[z]?`<button type="button" class="plmap" data-act="plmap" data-arg="${z}" title="${qcT('Show on the map','ดูบนแผนที่')}"><i aria-hidden="true">📍</i>${qcNm(ZONES[z].name)}<b aria-hidden="true">›</b></button>`:'';
+PANEL_ACTS.plmap=z=>{if(typeof wm3Look==='function')wm3Look(z);};
 function pglRew(r,more=''){return qcRewards(r).replace(/<\/span>$/,()=>more+'</span>');}
 const pglDone=()=>`<span class="pldone">✓ ${qcT('Claimed','รับแล้ว')}</span>`;
 // a bounty's or a decree's goal in plain words, and its picture
