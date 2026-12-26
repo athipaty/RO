@@ -551,7 +551,7 @@ function setSlot(n){CS.slot=n;try{localStorage.setItem(SLOT_KEY,String(n));}catc
 function storageWith(list,e){const out=list.map(x=>({...x}));const st=e.n!==undefined?out.find(x=>x.id===e.id&&x.n!==undefined):null;
   if(st){st.n+=e.n;return out;}if(out.length>=STORAGE_MAX)return null;out.push(e);return out;}
 // fields added by later modules (they push their names here): saved and loaded with the character like the rest
-const SAVE_EXTRA=['trial3','callSeen','callDone'];
+const SAVE_EXTRA=['trial3','callSeen','callDone','qLast']; // qLast (v2.3.728): the monster of the last hunting contract finished, left out of the next offers
 function snapshot(){if(!P)return null;
   const keep=['name','look','storage','friends','cls','lv','exp','jl','jexp','st','statPts','skillPts','skills','gold','inv','eq','hp','sp','zone','visited','quest','trial','hot','bar','pet','ach','emofav','mounts','mountPick','bond','useLv','rested','qs','track','bars','hbRows','reborn','autoLoot','build','cart','album'];
   const o={};for(const k of [...keep,...SAVE_EXTRA])if(P[k]!==undefined||keep.includes(k))o[k]=P[k];o.uid=uid;

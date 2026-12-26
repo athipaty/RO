@@ -218,14 +218,22 @@ function castNow(id,l,cost,fn){P.sp-=cost;P.cd[id]=now+SKILLS[id].cd;P.queued=nu
 
 /* ================= party, contracts, auto-hunt ================= */
 function partyCount(){return P?partyMatesHere().length:0;}
+/* (v2.3.728, user request) the three contracts change every day: picked at random (the same all day for this hero) from
+   the ordinary monsters that live somewhere in the world and are closest to your level (the nearest 9, so never far off),
+   and not the monster of the contract you finished last. Rewards are worked out exactly as before. */
 function contractOffers(){
-  const all=Object.values(MOBS).filter(m=>!m.boss);
-  return all.map(m=>({m,d:Math.abs(m.lv-P.lv)})).sort((a,b)=>a.d-b.d).slice(0,3).map(({m})=>{
+  const live=new Set();for(const z of Object.values(ZONES))for(const x of z.mobs||[])live.add(x[0]);
+  const all=Object.values(MOBS).filter(m=>!m.boss&&!m.world&&live.has(m.id)&&m.id!==P.qLast);
+  const near=all.map(m=>({m,d:Math.abs(m.lv-P.lv)})).sort((a,b)=>a.d-b.d||(a.m.id<b.m.id?-1:1)).slice(0,9);
+  let h=2166136261;for(const ch of (typeof today==='function'?today():new Date().toISOString().slice(0,10))+'|'+(P.name||'')){h^=ch.charCodeAt(0);h=Math.imul(h,16777619)>>>0;}
+  const rnd=()=>{h=Math.imul(h^(h>>>15),2246822507)>>>0;h=Math.imul(h^(h>>>13),3266489909)>>>0;h^=h>>>16;return (h>>>0)/4294967296;};
+  for(let i=near.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[near[i],near[j]]=[near[j],near[i]];}
+  return near.slice(0,3).sort((a,b)=>a.m.lv-b.m.lv).map(({m})=>{
     const need=m.lv>=30?8:m.lv>=14?10:12;
     return {mob:m.id,need,exp:Math.round(m.exp*need*.9),jexp:Math.round(m.jexp*need*.7),gold:m.lv*need*8};});
 }
 function questKill(id){const q=P.quest;if(!q||q.mob!==id)return;q.have=Math.min(q.need,q.have+1);
-  if(q.have>=q.need){P.quest=null;addLog(`Contract complete: ${q.need} ${MOBS[id].name}. Reward: ${fmt(q.exp)} EXP, ${fmt(q.gold)} gold.`,'l-rare');
+  if(q.have>=q.need){P.quest=null;P.qLast=id;addLog(`Contract complete: ${q.need} ${MOBS[id].name}. Reward: ${fmt(q.exp)} EXP, ${fmt(q.gold)} gold.`,'l-rare');
     P.gold+=q.gold;sfx('fanfare');fx.push({k:'lvl',x:P.x,y:P.y-30,t0:now,dur:1.6,txt:'CONTRACT DONE',col:'#ffcf5a'});announce('quest',id);gainExp(q.exp,q.jexp);save();}
   refreshPanel();}
 // with the Loot switch off (Best), auto-hunt still collects what matters: equipment, sigils (cards), anything with a coloured name, and boss drops
