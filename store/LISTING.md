@@ -27,7 +27,7 @@ Pictures are in this folder; `tests/store_assets.js` makes them again from the c
 > Party up with players from anywhere and fight side by side across 45+ maps: green meadows, frozen passes, sunken crypts, lava calderas and far islands. Share the loot, cheer each level-up and take on more than 200 monsters.
 >
 > 🛡 CHOOSE YOUR PATH
-> Start as one of 6 first jobs and grow into 34 advanced and master callings. Templar, Stormcaller, Falconer, Nightblade, Chronomancer and many more, each with its own skills, look and play style. Every calling has several builds: pick a guide or make your own.
+> Start as one of 6 first jobs and grow into 24 advanced and master callings. Templar, Stormcaller, Falconer, Nightblade, Skywarden and many more, each with its own skills, look and play style. Every calling has several builds: pick a guide or make your own.
 >
 > 🐉 BOSSES WORTH THE FIGHT
 > 39 bosses and world bosses rage when they are hurt and drop rare gear, sigils and relics. Bring a healer.
@@ -63,10 +63,10 @@ Pictures are in this folder; `tests/store_assets.js` makes them again from the c
 > รวมปาร์ตี้กับผู้เล่นจากทุกที่ สู้ไปด้วยกันในกว่า 45 แผนที่ ทั้งทุ่งหญ้า ช่องเขาหิมะ สุสานใต้ดิน ปล่องลาวา และหมู่เกาะไกลโพ้น แบ่งของ ฉลองเลเวลอัป และท้าทายมอนสเตอร์กว่า 200 ชนิด
 >
 > 🛡 เลือกเส้นทางของคุณ
-> เริ่มจาก 6 อาชีพแรก แล้วเติบโตสู่อาชีพขั้นสูงและขั้นปรมาจารย์อีก 34 อาชีพ แต่ละอาชีพมีสกิล หน้าตา และสไตล์การเล่นเป็นของตัวเอง พร้อมหลายสายบิลด์ให้เลือกตามคู่มือหรือคิดเองก็ได้
+> เริ่มจาก 6 อาชีพแรก แล้วเติบโตสู่อาชีพขั้นสูงและขั้นปรมาจารย์อีก 24 อาชีพ แต่ละอาชีพมีสกิล หน้าตา และสไตล์การเล่นเป็นของตัวเอง พร้อมหลายสายบิลด์ให้เลือกตามคู่มือหรือคิดเองก็ได้
 >
 > 🐉 บอสที่คุ้มค่าแก่การสู้
-> บอสและเวิลด์บอส 39 ตัว ยิ่งบาดเจ็บยิ่งคลั่ง และดรอปอุปกรณ์หายาก ซิจิล และเรลิก อย่าลืมพาฮีลเลอร์ไปด้วย
+> บอสและเวิลด์บอส 39 ตัว ยิ่งบาดเจ็บยิ่งคลั่ง และดรอปอุปกรณ์หายาก ซิกิล และเรลิก อย่าลืมพาฮีลเลอร์ไปด้วย
 >
 > 🏰 สงครามกิลด์ทุกคืน
 > ตั้งกิลด์ ออกแบบตรา แล้วชิง Emberkeep ทุกคืน ครองคริสตัลไว้ให้ได้ แล้วชื่อกิลด์ของคุณจะส่องประกายเหนือปราสาท
@@ -75,7 +75,7 @@ Pictures are in this folder; `tests/store_assets.js` makes them again from the c
 > พิสูจน์บิลด์ของคุณกับผู้เล่นจริงในอารีน่าจัดอันดับ และไต่อันดับรายเดือนทั้งเลเวล มอนสเตอร์ และบอส
 >
 > ✨ สร้างสไตล์ของคุณ
-> ไอเทมนับร้อยให้สะสม ตีบวก และปลุกพลัง มีซิจิล สัตว์เลี้ยง พาหนะ หมวก สีย้อม และรถเข็นสำหรับพ่อค้า เควสรายวัน เป้าหมายรายสัปดาห์ เทศกาล และกระดานตลาดที่ขายของได้แม้ออฟไลน์
+> ไอเทมนับร้อยให้สะสม ตีบวก และปลุกพลัง มีซิกิล สัตว์เลี้ยง พาหนะ หมวก สีย้อม และรถเข็นสำหรับพ่อค้า เควสรายวัน เป้าหมายรายสัปดาห์ เทศกาล และกระดานตลาดที่ขายของได้แม้ออฟไลน์
 >
 > 📱 ออกแบบมาเพื่อมือถือ
 > ควบคุมง่ายด้วยการแตะ ฮอตบาร์จัดเองได้ ล่าอัตโนมัติ เล่นได้ทั้งแนวตั้งและแนวนอน และโหมดประหยัดสำหรับมือถือรุ่นเก่า รองรับภาษาไทยและอังกฤษ
@@ -100,14 +100,22 @@ Pictures are in this folder; `tests/store_assets.js` makes them again from the c
 - **Target audience:** 13–15, 16–17 and 18+. Do **not** pick under 13: open chat with strangers puts the game under the Families policy.
 - **Content rating (IARC questionnaire):** Category *Game*. Violence: fantasy violence against fantasy creatures and characters, no blood or gore. Users can interact (chat), share their username, no location sharing, no purchases. No gambling, no drugs, no sexual content. Expected result: PEGI 7 / ESRB Everyone 10+ / IARC 7+, plus the "Users interact" notice.
 - **News app:** No. **Government app:** No. **Financial features:** None. **Health:** None.
-- **Data safety:**
-  - Data is collected: **Yes** (only for players who make an account). Data is shared with third parties: **No**.
-  - Encrypted in transit: **Yes** (HTTPS and secure WebSocket).
-  - Users can request deletion: **Yes**: in the game (*Settings → Account → Delete account*) and on the web at https://ro-six-bay.vercel.app/privacy.html#delete
-  - Collected types, all *required for accounts*, *not shared*, purpose **App functionality** (and **Account management** for the first):
-    - Personal info → **User IDs** (username)
-    - App activity → **In-app actions** (game progress), **Other user-generated content** (hero names, guild names, market listings)
-    - Messages → **Other in-app messages** (chat is relayed to nearby players and only kept when attached to a player report)
-    - App info and performance → **Crash logs** (script errors with browser name), purpose **Analytics** is *not* used; pick **App functionality**
-  - Not collected: location, contacts, photos, email, phone number, financial info, device IDs.
+- **Data safety** (matches privacy.html of 24 December 2026; change both together):
+  - Collects or shares user data: **Yes**. Shared with third parties: **No** (Render, Vercel, MongoDB, ntfy only work for us as service providers).
+  - Encrypted in transit: **Yes**. Account creation: **Username and password**, and **OAuth** (Google). Deletion: **Yes**, in the game and on the web.
+  - Tick these types. All are *Collected*, not *Shared*, and not "processed ephemerally":
+
+    | Type | What it is | Required? | Purpose |
+    |---|---|---|---|
+    | Personal info → User IDs | username, Google account number | Optional (guests need none) | App functionality, Account management |
+    | Personal info → Name, Email address | only the Android tester sign-up box | Optional | App functionality |
+    | Messages → Other in-app messages | recent chat lines attached to a player report | Optional | App functionality, Fraud prevention, security and compliance |
+    | App activity → App interactions | play summary, first days report | Optional (switch in Settings) | Analytics |
+    | App activity → Other user-generated content | hero and guild names, feedback notes, reports | Optional | App functionality |
+    | App activity → Other actions | saves, levels, items | Optional | App functionality |
+    | App info and performance → Crash logs | script errors | Required | App functionality, Analytics |
+    | App info and performance → Diagnostics | frame rate, loading time, connection problems | Optional | Analytics |
+    | Device or other IDs | the random id behind the play statistics | Optional (switch in Settings) | Analytics |
+
+  - Not collected: location, contacts, photos, phone number, financial info, voice recordings (party voice goes between players and is never kept).
 - **Account deletion URL** (asked under Data safety): https://ro-six-bay.vercel.app/privacy.html#delete
