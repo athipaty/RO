@@ -37,7 +37,7 @@ module.exports = async t => {
     });
     await page.goto(GAME + '?server=http://127.0.0.1:9'); await new Promise(r => setTimeout(r, 1800));
     if (stored) return { page, errs, calls };
-    await page.evaluate(() => { try { setAccount(null); if (typeof TC !== 'undefined') { TC.formOpen = true; refreshTitle(); } } catch (e) {} });
+    await page.evaluate(() => { try { setAccount(null); gnewSet(false); if (typeof TC !== 'undefined') { TC.formOpen = true; refreshTitle(); } } catch (e) {} });
     await new Promise(r => setTimeout(r, 200));
     return { page, errs, calls };
   };
@@ -98,7 +98,7 @@ module.exports = async t => {
     await b.page.close();
     // inside Facebook's in-app browser Google refuses sign-in: a note instead of the button
     const c = await open({ ua: UA_MSG });
-    t.ok(await vis(c.page, '#gsInapp') && !(await vis(c.page, '#gsBtnIn .fakeG')) && !c.calls.includes('gsi'), 'inside an in-app browser: a note to open the real browser instead');
+    t.ok(/Google/.test(await c.page.evaluate(() => (document.getElementById('inappCard') || {}).textContent || '')) && !(await vis(c.page, '#gsBtnIn .fakeG')) && !c.calls.includes('gsi'), 'inside an in-app browser: a note to open the real browser instead');
     await c.page.close();
   } finally { await browser.close(); }
 };

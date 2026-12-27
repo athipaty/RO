@@ -23,23 +23,25 @@ function inappCard(){if(!INAPP.app||document.getElementById('inappCard'))return;
   try{if(sessionStorage.getItem('embervale.inappNo')==='1')return;}catch(e){}
   const th=typeof LANG!=='undefined'&&LANG==='th',d=document.createElement('div');d.id='inappCard';d.className='frame';d.setAttribute('role','dialog');
   const can=INAPP.app==='LINE'||INAPP.android;
-  d.innerHTML=`<button type="button" class="iax" aria-label="${th?'ปิด':'Close'}">✕</button>`+
-    `<b>${th?`เปิดในเบราว์เซอร์เพื่อเล่นเต็มจอ`:`Play full screen in your browser`}</b>`+
-    `<p>${th?`ตอนนี้เกมเปิดอยู่ในหน้าต่างของ ${INAPP.app} ซึ่งเล่นเต็มจอไม่ได้ และอาจไม่จำการเข้าสู่ระบบ`:`You opened the game inside ${INAPP.app}. It can't go full screen there, and it may forget your login.`}</p>`+
-    (can?`<button type="button" class="btn primary iago">${th?'เปิดในเบราว์เซอร์':'Open in browser'}</button>`:
-      `<ol><li>${th?'แตะ <b>•••</b> ที่มุมขวา (บนหรือล่าง)':'Tap <b>•••</b> in the corner (top or bottom)'}</li><li>${th?'เลือก <b>เปิดในเบราว์เซอร์</b> หรือ <b>เปิดใน Safari</b>':'Choose <b>Open in browser</b> or <b>Open in Safari</b>'}</li></ol>`+
-      `<button type="button" class="btn iacp">${th?'คัดลอกลิงก์':'Copy link'}</button>`);
-  document.body.appendChild(d);
-  const st=document.createElement('style');st.textContent=`#inappCard{position:fixed;left:50%;top:calc(max(10px,env(safe-area-inset-top)) + 8px);transform:translateX(-50%);z-index:9000;
-    width:min(360px,calc(100vw - 24px));box-sizing:border-box;padding:14px 16px;background:#141821;box-shadow:0 10px 40px rgba(0,0,0,.6);text-align:left;font-size:14px;line-height:1.45}
-    #inappCard b{display:block;font-size:16px;margin:0 22px 4px 0;color:#ffd27a}#inappCard p{margin:0 0 10px;opacity:.9}
-    #inappCard ol{margin:0 0 10px;padding-left:20px}#inappCard ol b{display:inline;font-size:inherit;margin:0;color:inherit}
-    #inappCard .iago,#inappCard .iacp{width:100%;min-height:42px}#inappCard .iax{position:absolute;top:6px;right:6px;width:34px;height:34px;border:0;background:none;color:inherit;font-size:16px;opacity:.7}`;
+  // (v2.3.746, owner request) one slim line: under the sign-in window while that is up, at the top of the page otherwise
+  d.innerHTML=`<span class="iat">${can?(th?'เล่นเต็มจอและใช้ Google ได้ในเบราว์เซอร์':'Full screen and Google sign-in work in your browser'):
+      (th?'เล่นเต็มจอ ใช้ Google: แตะ <b>•••</b> แล้วเลือก <b>เปิดในเบราว์เซอร์</b>':'Full screen, Google sign-in: tap <b>•••</b>, then <b>Open in browser</b>')}</span>`+
+    (can?`<button type="button" class="btn small iago">${th?'เปิด':'Open'}</button>`:`<button type="button" class="btn small iacp">${th?'คัดลอกลิงก์':'Copy link'}</button>`)+
+    `<button type="button" class="iax" aria-label="${th?'ปิด':'Close'}">✕</button>`;
+  const gate=document.getElementById('gate');
+  if(gate&&!gate.hidden){d.classList.add('ing');gate.appendChild(d);}else document.body.appendChild(d);
+  const st=document.createElement('style');st.textContent=`#inappCard{position:fixed;left:50%;top:max(6px,env(safe-area-inset-top));transform:translateX(-50%);z-index:9000;
+    width:min(400px,calc(100vw - 20px));box-sizing:border-box;padding:4px 4px 4px 14px;display:flex;align-items:center;gap:8px;border-radius:12px;background:rgba(20,24,33,.94);
+    box-shadow:0 6px 20px rgba(0,0,0,.45);text-align:left;font-size:13px;line-height:1.35}
+    #inappCard.ing{position:static;transform:none;width:min(400px,100%);box-shadow:none}#gate:has(#inappCard){flex-direction:column;align-items:center;gap:10px}
+    @media (max-width:560px) and (max-height:700px){#title.gtOn:not(.gtNew):has(#inappCard) .t-brand h1.t-logoH img.t-logo{max-height:11vh}}
+    #inappCard .iat{flex:1;min-width:0}#inappCard .iat b{color:#ffd27a}
+    #inappCard .btn{flex:none;min-height:40px;white-space:nowrap;margin:0}#inappCard .iax{flex:none;width:40px;height:40px;border:0;background:none;color:inherit;font-size:15px;opacity:.7}`;
   document.head.appendChild(st);
   d.querySelector('.iax').addEventListener('click',()=>{d.remove();try{sessionStorage.setItem('embervale.inappNo','1');}catch(e){}});
   const go=d.querySelector('.iago');if(go)go.addEventListener('click',inappOpen);
   const cp=d.querySelector('.iacp');if(cp)cp.addEventListener('click',async()=>{let ok=false;try{await navigator.clipboard.writeText(location.origin+location.pathname);ok=true;}catch(e){}
-    cp.textContent=ok?(th?'คัดลอกแล้ว วางใน Safari ได้เลย':'Copied: paste it into Safari'):(location.origin+location.pathname);});}
+    if(ok)cp.textContent=th?'คัดลอกแล้ว':'Copied';else{const t=d.querySelector('.iat');t.textContent=location.host;t.style.userSelect='text';}});}
 // LINE can be asked to open the phone's browser straight away
 if(INAPP.app==='LINE'&&!/[?&]openExternalBrowser=1/.test(location.search)){try{inappOpen();}catch(e){}}
 setTimeout(()=>{try{inappCard();}catch(e){}},600);

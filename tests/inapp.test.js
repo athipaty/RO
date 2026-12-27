@@ -14,7 +14,7 @@ module.exports = async t => {
       await page.setUserAgent(ua); await page.setViewport({ width: 390, height: 780, isMobile: true, hasTouch: true });
       await page.goto(GAME + '?server=http://127.0.0.1:9' + q); await new Promise(r => setTimeout(r, 1500));
       const r = await page.evaluate(() => { const c = document.getElementById('inappCard');
-        return { app: INAPP.app, card: !!c, open: !!(c && c.querySelector('.iago')), steps: !!(c && c.querySelector('ol')), url: inappUrl() }; });
+        return { app: INAPP.app, card: !!c, open: !!(c && c.querySelector('.iago')), steps: !!(c && /•••/.test(c.textContent) && c.querySelector('.iacp')), url: inappUrl() }; });
       await page.close(); return { ...r, errs }; };
     const a = await look(UA.iosMessenger);
     t.ok(a.app === 'Messenger' && a.card && a.steps && !a.open, 'iPhone Messenger: a card with the two taps to open in Safari');

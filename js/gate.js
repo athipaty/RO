@@ -91,7 +91,7 @@ if(typeof TH!=='undefined')Object.assign(TH,{'Sign in':'เข้าสู่ร
 (()=>{const st=document.createElement('style');st.id='gateCss';st.textContent=`
 #gate{position:relative;z-index:1;display:flex;justify-content:center;padding:6px 0 18px}
 #title.gtOn .t-main{display:none!important}
-#title.gtOn .t-shell{min-height:100%;justify-content:center}
+#title.gtOn .t-shell{min-height:100%;justify-content:center;justify-content:safe center}/* safe: a window taller than the screen starts at the top and scrolls, instead of losing the logo */
 #title.gtIn #gate .gtWin{animation:gtRise .45s cubic-bezier(.2,.9,.3,1) both}
 /* the characters only fade in: a transform there would unpin the phone's Continue bar (position:fixed) while it runs */
 #title.gtIn:not(.gtOn) .t-main{animation:gtFade .35s ease-out both}

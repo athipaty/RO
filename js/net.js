@@ -7,7 +7,10 @@ const fin=v=>Number.isFinite(+v)?+v:0;
    Each player keeps one retained message with their presence; the broker clears it when they leave. */
 const ROOM=(new URLSearchParams(location.search).get('room')||'').replace(/[^a-z0-9-]/gi,'').slice(0,24).toLowerCase();
 const NET_BROKER='wss://broker.emqx.io:8084/mqtt',NET_TOPIC='embervale-game/v1/world'+(ROOM?'/'+ROOM:'');
-function loadScript(src){return new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=no;document.head.appendChild(s);});}
+// (v2.3.746) asked for with crossorigin, so an error inside it says what went wrong instead of only "Script error."; if that
+// is refused, once more the plain way
+function loadScript(src,plain){return new Promise((ok,no)=>{const s=document.createElement('script');if(!plain)s.crossOrigin='anonymous';s.src=src;s.onload=ok;
+  s.onerror=e=>plain?no(e):loadScript(src,true).then(ok,no);document.head.appendChild(s);});}
 function mqttRoom(){
   return (window.mqtt?Promise.resolve():loadScript('https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js')).then(()=>new Promise((res,rej)=>{
     const me=Math.random().toString(36).slice(2,12),base=NET_TOPIC+'/p/',topic=base+me,seen=new Map();
