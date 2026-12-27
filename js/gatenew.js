@@ -13,10 +13,10 @@ function gnewSet(on){GNEW.on=!!on;const t=document.getElementById('title');if(t)
 // a small line-up of heroes from different jobs, drawn once
 const GNEW_CAST=[['runesmith',5,'#d9a441'],['voidcaller',3,'#8e6bd0'],['warbringer',1,'#c8553d'],['templar',2,'#f0dfa8'],['soulreaper',9,'#5d7fd6']];
 function gnewHeroes(){const c=document.getElementById('gnCast');if(!c||c.dataset.done||typeof drawStance!=='function')return;
-  const K=3,W=300,H=86;c.width=W*K;c.height=H*K;const g=c.getContext('2d'),main=ctx;g.scale(K*1.25,K*1.25);ctx=g;
+  const K=3,W=300,H=98,hd=window.JOBHEAD_ON;c.width=W*K;c.height=H*K;const g=c.getContext('2d'),main=ctx;g.scale(K*1.25,K*1.25);ctx=g;window.JOBHEAD_ON=true; // (v2.3.747, owner request) each wears its job's headpiece here; the world keeps them off
   try{[0,4,1,3,2].forEach(i=>{const [cls,style,hair]=GNEW_CAST[i];if(!CLASSES[cls])return;
-    g.save();try{drawStance(cls,{...lookFor(cls),style:style%STYLE_NAMES.length,hair},120+(i-2)*43,i===2?60:58,i>2?-1:1);}finally{g.restore();}});c.dataset.done='1';}
-  catch(e){c.hidden=true;}finally{ctx=main;}}
+    g.save();try{drawStance(cls,{...lookFor(cls),style:style%STYLE_NAMES.length,hair},120+(i-2)*43,i===2?70:68,i>2?-1:1);}finally{g.restore();}});c.dataset.done='1';}
+  catch(e){c.hidden=true;}finally{ctx=main;window.JOBHEAD_ON=hd;}}
 (()=>{const body=document.getElementById('gtBody'),form=document.getElementById('acIn');if(!body||!form)return;
   const d=document.createElement('div');d.id='gnBox';
   d.innerHTML=`<canvas id="gnCast" aria-hidden="true"></canvas>
@@ -32,10 +32,10 @@ function gnewHeroes(){const c=document.getElementById('gnCast');if(!c||c.dataset
 #title.gtNew #gnBox{display:flex;flex-direction:column;gap:10px}
 #title.gtNew #gate #acIn,#title.gtNew #gate .gtGuest,#title.gtNew #gate .gsOr,#title.gnApp #gate #acGoogle{display:none!important}
 @media (min-width:561px) and (max-height:780px) and (min-height:521px){#title.gtOn.gtNew .t-brand h1.t-logoH img.t-logo{width:min(330px,60vw)}#title.gtNew #gate{padding-bottom:4px}}
-#gnCast{display:block;width:100%;max-width:320px;margin:0 auto -4px;aspect-ratio:300/86}
+#gnCast{display:block;width:100%;max-width:320px;margin:-12px auto -4px;aspect-ratio:300/98}
 #title #gate #gnPlay{min-height:60px;font-size:23px;font-weight:800;border-radius:14px}
 #title #gate #gnHave{min-height:44px;font-size:15.5px;border-radius:10px;margin-top:2px}
-@media (orientation:landscape) and (max-height:520px){#title #gate #gnPlay{min-height:50px}#gnCast{max-width:250px}#title.gtNew #gnBox{gap:7px}#title.gtNew #gate #gnBox .gtHint{display:block}}`;
+@media (orientation:landscape) and (max-height:520px){#title #gate #gnPlay{min-height:50px}#gnCast{max-width:225px}#title.gtNew #gnBox{gap:7px}#title.gtNew #gate #gnBox .gtHint{display:block}}`;
   document.head.appendChild(st);
   if(typeof INAPP!=='undefined'&&INAPP.app)document.getElementById('title').classList.add('gnApp');
   // a login, or a hero moved in: the usual window from then on

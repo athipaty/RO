@@ -1,9 +1,10 @@
 "use strict";
 /* ================= constants & data ================= */
-const VERSION='2.3.746';
+const VERSION='2.3.747';
 // what players read on the update button and in the chat after updating (js/update.js). Newest first, 1-3 short lines a
 // version, strict JSON: [version, [Thai lines], [English lines]]. Players who skipped versions see the newest lines of those too.
 const WHATSNEW=[
+["2.3.747",["ตัวละครในหน้าแรกใส่หมวกประจำอาชีพแล้ว"],["The heroes on the first page now wear their job's headpiece"]],
 ["2.3.746",["หน้าแรกสำหรับคนใหม่ มีปุ่ม \"เล่นเลย\" กดแล้วสร้างตัวละครได้ทันที ไม่ต้องสมัคร"],["New players get a \"Play now\" button on the first page, no sign-up needed"]],
 ["2.3.745",["ตัวละครทุกอาชีพมีแสงเงา ดูมีมิติขึ้น ชุดและท่าทางเหมือนเดิม"],["Heroes of every job now have light and shadow, with the same outfits and moves"]],
 ["2.3.744",["ข้ามแมพบนเครื่องที่โหลดช้า จะมีหน้าโหลดบอกชื่อแมพ แทนจอค้าง"],["Slow phones now see a loading page when changing maps, instead of a frozen screen"]],

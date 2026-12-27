@@ -9,6 +9,7 @@ module.exports = async t => {
   const see = () => g.ev(() => { const v = id => !!document.getElementById(id).getClientRects().length; return { play: v('gnPlay'), have: v('gnHave'), id: v('acUser'), guest: v('gtGuest'), chars: !!document.querySelector('#title .t-main').getClientRects().length }; });
   try {
     await fresh(); const a = await see();
+    t.ok(await g.ev(() => document.getElementById('gnCast').dataset.done === '1' && !window.JOBHEAD_ON), 'the line-up is drawn, and headpieces are off again for the world');
     t.ok(a.play && a.have && !a.id && !a.guest && !a.chars, 'a new device sees Play now, not the ID and password ' + JSON.stringify(a));
     await g.ev(() => document.getElementById('gnPlay').click()); await wait(300); const b = await see();
     t.ok(b.chars && !b.play, 'Play now goes straight to making a hero ' + JSON.stringify(b));
