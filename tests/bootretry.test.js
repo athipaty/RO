@@ -19,7 +19,7 @@ module.exports = async t => {
   const browser = await pptr.launch({ executablePath: BROWSER, headless: true, args: ['--no-sandbox', '--no-proxy-server', '--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1'] });
   const run = async (m, ms, fast) => { mode = m; hits = { js: 0, css: 0, page: 0 }; const ctx = await browser.createBrowserContext(), page = await ctx.newPage(), said = new Set();
     if (fast) await page.evaluateOnNewDocument(() => { const st = setTimeout; window.setTimeout = (f, d, ...a) => st(f, Math.min(d || 0, 60), ...a); });
-    await page.goto(base, { waitUntil: 'commit' }).catch(() => page.goto(base, { waitUntil: 'domcontentloaded' })); const end = Date.now() + ms; let r = {};
+    await page.goto(base, { waitUntil: 'domcontentloaded' }); const end = Date.now() + ms; let r = {};
     while (Date.now() < end) { r = await page.evaluate(() => ({ ok: typeof VERSION === 'string' && !!document.getElementById('newBtn') && !document.getElementById('bootL'), msg: (document.getElementById('bootT') || {}).textContent || '', css: [...document.styleSheets].some(s => { try { return /assets\/style-/.test(s.href || '') && s.cssRules.length > 50; } catch (e) { return false; } }) })).catch(() => ({})); if (r.msg) said.add(r.msg); if (r.ok && (r.css || !m.css) || fast && /Tap|แตะ/.test(r.msg || '')) break; await wait(100); }
     await ctx.close(); return { ...r, said: [...said].join(' | '), hits: { ...hits } }; };
   try {
