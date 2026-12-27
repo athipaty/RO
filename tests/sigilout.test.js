@@ -17,15 +17,19 @@ module.exports = async t => {
       openPanel('fuse'); await w(80); o.fuse = !!b('fusego', '') || !!panel.querySelector('[data-act="fusego"]');
       b('sotab', 'out').click(); await w(400); o.rows = panel.querySelectorAll('.sosig').length;
       o.wide = [...panel.querySelectorAll('.solist *')].filter(e => e.getBoundingClientRect().right > panel.getBoundingClientRect().right).length;
-      PANEL_ACTS.sogo('901:0'); o.noask = P.gold === 1000000 && P.eq.weapon.s[0] === B;
-      b('soask', '901:0').click(); await w(400); o.asked = P.gold === 1000000 && P.eq.weapon.s[0] === B; b('soask', '').click(); await w(400); o.cancel = !panel.querySelector('.soask') && P.gold === 1000000;
-      b('soask', '901:0').click(); await w(400); const go = b('sogo', '901:0'); go.click(); go.click(); PANEL_ACTS.sogo('901:0'); await w(100);
+      const K = u => soKey([P.eq.weapon, ...P.inv].find(x => x.uid === u)); const k1 = K(901) + ':0', k2 = K(902);
+      PANEL_ACTS.sogo(k1); o.noask = P.gold === 1000000 && P.eq.weapon.s[0] === B;
+      b('soask', k1).click(); await w(400); o.asked = P.gold === 1000000 && P.eq.weapon.s[0] === B; b('soask', '').click(); await w(400); o.cancel = !panel.querySelector('.soask') && P.gold === 1000000;
+      b('soask', k1).click(); await w(400); const go = b('sogo', k1); go.click(); go.click(); PANEL_ACTS.sogo(k1); await w(100);
       o.boss = P.gold === 800000 && P.eq.weapon.s.length === 2 && P.eq.weapon.s[0] === null && P.eq.weapon.s[1] === B && n(B) === 1; o.stats = S.atk < atk2 && BCW.lupealpha === bc2 - 1;
-      PANEL_ACTS.soask('902:1'); PANEL_ACTS.sogo('902:1'); const e = P.inv.find(x => x.uid === 902); o.bag = P.gold === 300000 && e.s[1] === null && e.s[0] === R && e.r === 5 && !!e.aw && n(RB) === 1;
-      P.gold = 49999; refreshPanel(); await w(50); o.poor = b('soask', '902:0').disabled; PANEL_ACTS.soask('902:0'); PANEL_ACTS.sogo('902:0'); o.poor2 = P.gold === 49999 && e.s[0] === R;
-      P.gold = 60000; TR.trade = { mine: { items: [], gold: 0 } }; PANEL_ACTS.soask('902:0'); PANEL_ACTS.sogo('902:0'); TR.trade = null; o.trade = P.gold === 60000 && e.s[0] === R;
+      PANEL_ACTS.soask(k2 + ':1'); PANEL_ACTS.sogo(k2 + ':1'); const e = P.inv.find(x => x.uid === 902); o.bag = P.gold === 300000 && e.s[1] === null && e.s[0] === R && e.r === 5 && !!e.aw && n(RB) === 1;
+      P.gold = 49999; refreshPanel(); await w(50); o.poor = b('soask', k2 + ':0').disabled; PANEL_ACTS.soask(k2 + ':0'); PANEL_ACTS.sogo(k2 + ':0'); o.poor2 = P.gold === 49999 && e.s[0] === R;
+      P.gold = 60000; TR.trade = { mine: { items: [], gold: 0 } }; PANEL_ACTS.soask(k2 + ':0'); PANEL_ACTS.sogo(k2 + ':0'); TR.trade = null; o.trade = P.gold === 60000 && e.s[0] === R;
       openSocket(B); SIGPICK.pick = 'eq:weapon'; PANEL_ACTS.sockok(); o.again = P.eq.weapon.s[0] === B && n(B) === 0 && S.atk === atk2;
       const saved = JSON.stringify(P); o.saved = JSON.parse(saved).eq.weapon.s.join() === [B, B].join();
+      // two pieces with the same number (one came from the shared Storage): the sigil comes out of the piece you tapped
+      const X = { id: wp[0], uid: 950, r: 0, s: [A, null] }, Y = { id: wp[1], uid: 950, r: 0, s: [B, null] }; P.inv = [X, Y]; P.gold = 900000; const ky = soKey(Y) + ':0'; PANEL_ACTS.soask(ky); PANEL_ACTS.sogo(ky);
+      o.twin = Y.s[0] === null && X.s[0] === A && n(B) === 1 && n(A) === 0; openPanel('items'); o.tidy = X.uid !== Y.uid && uid > Y.uid && uid > X.uid;
       closePanel(); openPanel('fuse'); await w(50); o.first = SGO.tab === 'fuse'; P.inv = []; P.eq.weapon.s = [null, null]; PANEL_ACTS.sotab('out'); o.empty = !!panel.querySelector('.sonone');
       return o; });
     t.ok(r.cost === '10000,50000,200000,500000' && r.missed === 0, `prices by kind (${r.cost}), every boss sigil counts as one (${r.missed} missed)`);
@@ -37,6 +41,7 @@ module.exports = async t => {
     t.ok(r.poor && r.poor2, 'too little gold: nothing happens');
     t.ok(r.trade, 'not while trading');
     t.ok(r.again && r.saved, 'it can be socketed again in the freed slot');
+    t.ok(r.twin && r.tidy, 'gear sharing a number: the right piece is opened, and the numbers are put right');
     t.ok(r.empty, 'no sigils in your gear: it says so');
     t.ok(!g.page.errors.length, 'no script errors ' + g.page.errors.join(' | '));
   } finally { await g.close(); }

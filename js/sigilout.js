@@ -7,6 +7,9 @@ const SO_GOLD={plain:10000,rad:50000,boss:200000,bossrad:500000};
 const SGO={tab:'fuse',ask:null,done:''};
 const soBoss=id=>{const it=ITEMS[id]||{},m=MOBS[String(it.base||id).replace(/_sig$/,'')];return !!(it.bc||(m&&m.boss));};
 const soCost=id=>{const r=(ITEMS[id]||{}).radiant;return soBoss(id)?(r?SO_GOLD.bossrad:SO_GOLD.boss):(r?SO_GOLD.rad:SO_GOLD.plain);};
+// (v2.3.741, owner report) a piece is known by itself, not by its uid: numbers are counted per hero, so gear from the shared
+// Storage could carry the same one as a piece you had, and the sigil came out of the other piece
+const SOK=new WeakMap();let soN=0;const soKey=e=>{if(!SOK.has(e))SOK.set(e,++soN);return SOK.get(e);};
 const soList=()=>gemList().filter(x=>x.e.s.some(v=>v&&ITEMS[v]));
 const soTxt=id=>{const it=ITEMS[id];return it.txt||(((sigMob(id)||{}).sig)||{}).txt||'';};
 // while something is up for trade or on sale nothing is taken apart
@@ -19,7 +22,7 @@ function soHtml(){
   if(!L.length)return h+`<div class="sonone">${sgT('None of the gear you wear or carry has a sigil in it.','อุปกรณ์ที่สวมและในกระเป๋ายังไม่มีชิ้นไหนใส่ซิกิลอยู่')}</div>`;
   h+=`<div class="sub">${sgT('It always works: the sigil goes to your bag, the gear is not harmed.','สำเร็จทุกครั้ง ซิกิลกลับเข้ากระเป๋า อุปกรณ์ไม่เสีย')}</div><div class="solist">`;
   for(const {e,where} of L){h+=`<section class="socard"><header>${icon(ITEMS[e.id])}<span class="grow"><b>${esc(itemName(e))}</b><i>${where==='equipped'?sgT('Worn','สวมอยู่'):sgT('In bag','ในกระเป๋า')}</i></span></header>`;
-    e.s.forEach((id,i)=>{if(!id||!ITEMS[id])return;const it=ITEMS[id],c=soCost(id),ok=P.gold>=c,key=e.uid+':'+i,ask=SGO.ask===key;
+    e.s.forEach((id,i)=>{if(!id||!ITEMS[id])return;const it=ITEMS[id],c=soCost(id),ok=P.gold>=c,key=soKey(e)+':'+i,ask=SGO.ask===key;
       h+=`<div class="sosig${ask?' ask':''}">${icon({...it,id})}<span class="grow"><b>${esc(it.name)}</b><i>${esc(soTxt(id))}</i>${it.bc&&typeof bcLine==='function'?`<i class="pw">${esc(bcLine(it.bc))}${it.bcK>1?' (x1.5)':''}</i>`:''}</span>`+
         (ask?`<div class="soask"><p>${sgT(`Take it out for ${fmt(c)} gold?`,`ถอดออกโดยจ่าย ${fmt(c)} โกลด์?`)}</p><button class="btn small ghost" data-act="soask" data-arg="">${sgT('Cancel','ยกเลิก')}</button><button class="btn small" data-act="sogo" data-arg="${key}">${sgT('Take out','ถอดออก')}</button></div>`
           :`<button class="btn small sobtn" data-act="soask" data-arg="${key}" ${ok?'':'disabled'}>${sgT('Take out','ถอดออก')}<small>${ok?fmt(c)+' '+sgT('gold','โกลด์'):sgT('needs ','ต้องมี ')+fmt(c)}</small></button>`)+`</div>`;});
@@ -31,12 +34,18 @@ function soHtml(){
 {const _opSO=openPanel;openPanel=function(k){if(k==='fuse'&&panelKind!=='fuse'){SGO.tab='fuse';SGO.ask=null;SGO.done='';}return _opSO.apply(this,arguments);};}
 PANEL_ACTS.sotab=k=>{SGO.tab=k;SGO.ask=null;SGO.done='';sfx('click');refreshPanel();};
 PANEL_ACTS.soask=k=>{SGO.ask=k||null;SGO.done='';sfx('click');refreshPanel();};
-PANEL_ACTS.sogo=k=>{if(SGO.ask!==k)return;SGO.ask=null;const [uid,i]=String(k).split(':'),x=soList().find(a=>String(a.e.uid)===uid),id=x&&x.e.s[+i],c=id&&soCost(id);
+PANEL_ACTS.sogo=k=>{if(SGO.ask!==k)return;SGO.ask=null;const [n,i]=String(k).split(':'),x=soList().find(a=>soKey(a.e)===+n),id=x&&x.e.s[+i],c=id&&soCost(id);
   if(!id||P.gold<c){refreshPanel();return;}
   if(soHeld()){addLog(sgT('Finish your trade or close your shop first.','จบการแลกเปลี่ยนหรือปิดร้านก่อน'),'l-bad');refreshPanel();return;}
   P.gold-=c;x.e.s[+i]=null;giveItem(id,1);S=computeStats();P.hp=Math.min(P.hp,S.maxhp);P.sp=Math.min(P.sp,S.maxsp);
   SGO.done=sgT(`${ITEMS[id].name} is back in your bag.`,`${ITEMS[id].name} กลับเข้ากระเป๋าแล้ว`);addLog(sgT(`Dorn took ${ITEMS[id].name} out of ${itemName(x.e)} for ${fmt(c)} gold.`,`ดอร์นถอด ${ITEMS[id].name} ออกจาก ${itemName(x.e)} จ่าย ${fmt(c)} โกลด์`),'l-good');
   sfx('rare');fx.push({k:'ring',x:P.x,y:P.y,r:40,col:'#c8b0ff',t0:now,dur:.7});NET.lastSent='';save(true);refreshPanel();};
+/* the same for every window that finds gear by its uid (socketing, awakening): two pieces you carry never share a number */
+function uidTidy(){if(!P||!P.eq||!Array.isArray(P.inv))return 0;const all=[...Object.values(P.eq),...P.inv].filter(e=>e&&e.uid),seen=new Set();let n=0;
+  for(const e of [...all,...(P.cart||[]),...(P.storage||[])])if(e&&e.uid>=uid)uid=e.uid+1;
+  for(const e of all){if(seen.has(e.uid)){e.uid=uid++;n++;}seen.add(e.uid);}return n;}
+{const _swUT=startWith;startWith=function(){const r=_swUT.apply(this,arguments);try{uidTidy();}catch(e){}return r;};}
+{const _opUT=openPanel;openPanel=function(){try{uidTidy();}catch(e){}return _opUT.apply(this,arguments);};}
 {const st=document.createElement('style');st.textContent=`
 #panel .sotabs .btn{flex:1;min-height:40px}
 #panel .sogold{display:flex;justify-content:space-between;align-items:center;margin:8px 0;padding:6px 12px;border-radius:9px;background:rgba(138,90,42,.16);font-size:14px}#panel .sogold b{font-size:16px}

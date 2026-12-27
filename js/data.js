@@ -1,9 +1,10 @@
 "use strict";
 /* ================= constants & data ================= */
-const VERSION='2.3.740';
+const VERSION='2.3.741';
 // what players read on the update button and in the chat after updating (js/update.js). Newest first, 1-3 short lines a
 // version, strict JSON: [version, [Thai lines], [English lines]]. Players who skipped versions see the newest lines of those too.
 const WHATSNEW=[
+["2.3.741",["แก้แล้ว: ถอดซิกิลได้ใบจากอุปกรณ์ชิ้นที่กดเสมอ","ซิกิลที่ถูกย้ายไปรถเข็นตอนเข้าเกม มีข้อความบอกชื่อในแชท"],["Fixed: a sigil always comes out of the piece you tapped","Sigils moved to your cart when you log in are now named in the chat"]],
 ["2.3.740",["ถอดซิกิลได้แล้ว! ไปหาช่างซิกิลดอร์นที่เมืองหลวง จ่ายโกลด์แล้วได้ซิกิลคืนเข้ากระเป๋า"],["Sigils can be taken out of gear: Sigilwright Dorn in the capital does it for gold"]],
 ["2.3.739",["เปิดเกมตอนกำลังอัปเดตพอดี เกมจะรอแล้วโหลดต่อเอง ไม่ค้างที่หน้าโหลด"],["Opening the game during an update: it now waits and loads by itself"]],
 ["2.3.738",["คลัง: ใต้ซิกิลแต่ละใบบอกค่าสถานะแล้ว ไม่ต้องเอาออกมาดูทีละใบ","แตะของในคลังเพื่อดูรายละเอียดก่อน แล้วค่อยกดฝากหรือเอาออก"],["Storage: every sigil tile now says what it gives, no need to take it out","Tap an item in Storage to see its card first, then Store or Take"]],

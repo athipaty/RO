@@ -43,11 +43,14 @@ let CP_MSG=0;
 function cartRelieve(){if(!hasCart())return 0;const lim=maxWeight()*CART_AUTO_AT;if(carryWeight()<=lim)return 0;
   const ord={etc:0,sigil:1,equip:2,use:3},list=P.inv.filter(e=>itemCat(e.id) in ord&&!questNeeds(e.id)&&itemWeight(e.id)>0)
     .sort((a,b)=>ord[itemCat(a.id)]-ord[itemCat(b.id)]||itemWeight(b.id)*(b.n||1)-itemWeight(a.id)*(a.n||1));
-  let moved=0;for(const e of list){const over=carryWeight()-lim;if(over<=0)break;const w=itemWeight(e.id);
+  const sig=[];let moved=0;for(const e of list){const over=carryWeight()-lim;if(over<=0)break;const w=itemWeight(e.id),was=moved;
     if(e.n!==undefined&&e.n>1){let k=Math.min(e.n,Math.ceil(over/w));while(k>0&&!cartFits(e.id,k))k--;if(!k)continue;
       if(k>=e.n){if(!cartPut(e))continue;P.inv.splice(P.inv.indexOf(e),1);}else{if(!cartPut({...e,n:k}))continue;e.n-=k;}moved+=k;}
-    else{if(!cartFits(e.id,1)||!cartPut(e))continue;P.inv.splice(P.inv.indexOf(e),1);moved++;}}
-  if(moved){if(typeof rebuildHotbar==='function')rebuildHotbar();addLog(T(`Moved ${moved} item${moved===1?'':'s'} into your cart, so your bag is under half weight.`,`ย้ายของ ${moved} ชิ้นเข้ารถเข็นแล้ว กระเป๋าหนักไม่ถึงครึ่ง`),'l-sys');}
+    else{if(!cartFits(e.id,1)||!cartPut(e))continue;P.inv.splice(P.inv.indexOf(e),1);moved++;}
+    if(moved>was&&ITEMS[e.id].type==='sigil')sig.push(ITEMS[e.id].name);}
+  if(moved){if(typeof rebuildHotbar==='function')rebuildHotbar();addLog(T(`Moved ${moved} item${moved===1?'':'s'} into your cart, so your bag is under half weight.`,`ย้ายของ ${moved} ชิ้นเข้ารถเข็นแล้ว กระเป๋าหนักไม่ถึงครึ่ง`),'l-sys');
+    // (v2.3.741, owner report: "the card is gone") sigils are named, so nobody thinks they are lost
+    if(sig.length){const l=sig.slice(0,4).join(', ')+(sig.length>4?` +${sig.length-4}`:'');addLog(T(`Sigils now in your cart: ${l}.`,`ซิกิลที่ย้ายไปอยู่ในรถเข็น: ${l}`),'l-rare');}}
   if(carryWeight()>lim)addLog(T('Your cart is too full to take more. Your bag is still heavy.','รถเข็นเต็มแล้ว กระเป๋ายังหนักอยู่'),'l-bad');
   return moved;}
 window.cartRelieve=cartRelieve;
