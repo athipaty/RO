@@ -1,9 +1,10 @@
 "use strict";
 /* ================= constants & data ================= */
-const VERSION='2.3.743';
+const VERSION='2.3.744';
 // what players read on the update button and in the chat after updating (js/update.js). Newest first, 1-3 short lines a
 // version, strict JSON: [version, [Thai lines], [English lines]]. Players who skipped versions see the newest lines of those too.
 const WHATSNEW=[
+["2.3.744",["ข้ามแมพบนเครื่องที่โหลดช้า จะมีหน้าโหลดบอกชื่อแมพ แทนจอค้าง"],["Slow phones now see a loading page when changing maps, instead of a frozen screen"]],
 ["2.3.743",["หน้าถอดซิกิลบอกแล้วว่าโบนัสไหนเกินเพดาน และแต่ละใบเพิ่มให้จริงเท่าไร"],["The Take out page shows bonuses past their limit, and what each sigil really adds"]],
 ["2.3.742",["เอฟเฟกต์ใหม่ตอนถอดซิกิลที่ช่างซิกิลดอร์น"],["New effect when Sigilwright Dorn takes a sigil out"]],
 ["2.3.741",["แก้แล้ว: ถอดซิกิลได้ใบจากอุปกรณ์ชิ้นที่กดเสมอ","ซิกิลที่ถูกย้ายไปรถเข็นตอนเข้าเกม มีข้อความบอกชื่อในแชท"],["Fixed: a sigil always comes out of the piece you tapped","Sigils moved to your cart when you log in are now named in the chat"]],

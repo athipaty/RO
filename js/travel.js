@@ -7,7 +7,7 @@ PANELS.waystone=()=>{const ids=waystoneZones();let h=`<h2>Waystone Shard</h2><di
   for(const id of ids){const D=ZONES[id];h+=`<div class="row"><div class="grow"><div class="nm">${D.name}</div><div class="ds">${D.lvl}</div></div><button class="btn small" data-act="waygo" data-arg="${id}">Go</button></div>`;}
   return h;};
 PANEL_ACTS.waygo=id=>{if(!ZONES[id]||!P.visited.includes(id)||P.dead||!invFind('waystone'))return;
-  takeItem('waystone');closePanel();teleportFx();enterZone(id);addLog(`The Waystone Shard crumbles and carries you to ${ZONES[id].name}.`);save();};
+  zoneGo(id,()=>{if(!invFind('waystone'))return;takeItem('waystone');closePanel();teleportFx();enterZone(id);addLog(`The Waystone Shard crumbles and carries you to ${ZONES[id].name}.`);save();});};
 
 // Kinship Charm: jump to a party member, wherever they are
 function kinTargets(){const out=[];if(!SOC.party)return out;

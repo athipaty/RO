@@ -440,7 +440,7 @@ panel.addEventListener('click',ev=>{
   if(a==='sell'){const e=P.inv[+arg];if(e){sfx('coin');P.gold+=(typeof sellValueOf==='function'?sellValueOf(e):sellValue(e.id));if(e.n!==undefined)takeItem(e.id);else P.inv.splice(+arg,1);}}
   if(a==='sellall'){let g=0;P.inv=P.inv.filter(e=>{if(ITEMS[e.id].type==='etc'&&!ITEMS[e.id].keep){g+=sellValue(e.id)*e.n;return false;}return true;});P.gold+=g;sfx('coin');addLog(`Sold your loot for ${fmt(g)} gold.`,'l-loot');}
   if(a==='heal'){P.hp=S.maxhp;P.sp=S.maxsp;fx.push({k:'heal',x:P.x,y:P.y,t0:now,dur:.8});addLog('You feel refreshed.','l-good');}
-  if(a==='warp'){const cost=typeof warpFare==='function'?warpFare(arg):ZONE_ORDER.indexOf(arg)*60;if(!(cost>=0)||!P.visited.includes(arg))return; /* (v1.64.4) floors too; never a negative fare */if(P.gold>=cost){P.gold-=cost;closePanel();enterZone(arg);save();return;}}
+  if(a==='warp'){const cost=typeof warpFare==='function'?warpFare(arg):ZONE_ORDER.indexOf(arg)*60;if(!(cost>=0)||!P.visited.includes(arg))return; /* (v1.64.4) floors too; never a negative fare */if(P.gold>=cost){zoneGo(arg,()=>{if(P.gold<cost)return;P.gold-=cost;closePanel();enterZone(arg);save();});return;}}
   if(a==='newgame'){$('#confirm').hidden=false;return;}
   if(a==='qtake'&&!P.quest){const o=contractOffers().find(o=>o.mob===arg);if(o){P.quest={...o,have:0};addLog(`Contract accepted: defeat ${o.need} ${MOBS[arg].name}.`,'l-good');sfx('click');}}
   if(a==='qdrop'){P.quest=null;addLog('Contract abandoned.');}
@@ -762,7 +762,7 @@ async function csLiveCheck(){if(!running||!ACC.token||!CS.sid||CS.stale)return;
 document.addEventListener('visibilitychange',()=>{if(document.hidden){csHiddenAt=Date.now();return;}if(csHiddenAt&&Date.now()-csHiddenAt>3000)csLiveCheck();});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&running)save(true);});
 addEventListener('pagehide',()=>{if(running)save(true);});
-$('#reviveBtn').addEventListener('click',()=>{P.dead=false;S=computeStats();P.hp=Math.round(S.maxhp*.5);P.sp=Math.round(S.maxsp*.5);$('#death').hidden=true;enterZone('town');save();});
+$('#reviveBtn').addEventListener('click',()=>zoneGo('town',()=>{P.dead=false;S=computeStats();P.hp=Math.round(S.maxhp*.5);P.sp=Math.round(S.maxsp*.5);$('#death').hidden=true;enterZone('town');save();}));
 $('#newBtn').addEventListener('click',()=>{audioInit();
   /* (v1.97.0) a new hero needs a name typed first: the box starts empty */
   // (v2.3.307, user request) no typing needed: an empty box gets a made-up name (the box is filled in for you on the start screen too)

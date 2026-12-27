@@ -161,7 +161,7 @@ function useItem(id){
   if(it.cure){if(!Object.keys(P.ail||{}).some(ailOn)){addLog('You have no ailments to cure.');return;}cureAll();}
   else if(it.heal){if(P.hp>=S.maxhp)return;HEAL_FLAT++;try{healP(it.heal);}finally{HEAL_FLAT--;}}
   else if(it.sp){if(P.sp>=S.maxsp)return;P.sp=Math.min(S.maxsp,P.sp+it.sp);floatT(P.x,P.y-30,'+'+it.sp+' SP','#7ab0f0',15);}
-  else if(it.home){takeItem(id);enterZone('town');addLog('The scroll carries you home.');save();return;}
+  else if(it.home){zoneGo('town',()=>{if(!invFind(id))return;takeItem(id);enterZone('town');addLog('The scroll carries you home.');save();});return;}
   else if(it.tele){if(Z.D.safe){addLog('Drift Leaves only work outside town.','l-bad');return;}
     const i=Z.spawnTiles[Math.floor(Math.random()*Z.spawnTiles.length)];P.x=(i%Z.w+.5)*TILE;P.y=(((i/Z.w)|0)+.5)*TILE;P.path=[];P.target=null;fx.push({k:'ring',x:P.x,y:P.y,r:30,col:'#7fd36a',t0:now,dur:.5});}
   takeItem(id);P.cd[grp]=now+potCd(it);P.cdLen=P.cdLen||{};P.cdLen[grp]=potCd(it);refreshPanel();
@@ -373,7 +373,7 @@ function update(dt){if(BZONES.length)bossZoneTick();
      stick or keys, a walk that ends at it (a tap on it, following your party leader) or simply standing on it still do */
   if(now>(P.portalLock||0))for(const pt of Z.portals)if(Math.hypot(P.x-pt.x,P.y-pt.y)<22){
     const g=P._goal&&now-(P._goalT||0)<.4?P._goal:null,fighting=P.target&&!P.target.dead&&!P.target.dying&&!P.assist;
-    if(!stickWalk&&(g?Math.hypot(g.x-pt.x,g.y-pt.y)>=44||fighting:fighting))continue;const from=zoneId;enterZone(pt.to,from);save();break;}
+    if(!stickWalk&&(g?Math.hypot(g.x-pt.x,g.y-pt.y)>=44||fighting:fighting))continue;const from=zoneId;zoneGo(pt.to,()=>{enterZone(pt.to,from);save();},true);break;}
   // mobs
   mobsTick(dt);
   // projectiles
