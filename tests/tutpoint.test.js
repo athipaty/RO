@@ -26,7 +26,7 @@ module.exports = async t => {
     out.reco = await near(await at(), '#panel [data-act="stat"]'); await shot('5reco');
     await g.ev(() => { P.statPts = 0; refreshPanel(); }); await wait(600);
     out.closeX = await near(await at(), '#panel .x'); await shot('6close');
-    await g.ev(() => closePanel()); await wait(500);
+    await g.ev(() => { closePanel(); P.lv = 3; }); await wait(700); // (v2.3.752) fighting on ends at Lv 3
     out.gate = await at(); await shot('7gate');
     await g.ev(() => enterZone('town')); await wait(1200); await g.ev(() => { const z = document.getElementById('zoneCard'); if (z) z.classList.remove('show'); }); await wait(300);
     out.hollis = await at(); await shot('8hollis');

@@ -6,6 +6,7 @@
    Saved as P.tut (the step number, or 'done'). Loaded after js/quests.js, js/combat.js and js/bounties.js. */
 // (v2.3.147) phones get the tap and drag wording; a computer gets click and keys (js/layout.js isTouchUI)
 const tutTouch=()=>typeof isTouchUI!=='function'||isTouchUI();
+const TUT_LV=3,tutAway=()=>typeof zoneId!=='undefined'&&(zoneId==='town'||zoneId==='capital');
 const TUT_STEPS=[
   // (v2.3.307, user request) a new hero starts in Greenmoss Meadow by the town gate: the first fight comes first, then loot,
   // stat points, and only then the walk back to Elder Hollis (the 'meadow' step stays for old saves; it ticks itself off)
@@ -13,24 +14,30 @@ const TUT_STEPS=[
   // a new hero is already there, so this ticks itself off at once; it brings back anyone who wanders into town first
   {k:'meadow',t:()=>'Head out the east gate to Greenmoss Meadow. The gold arrow shows the way.',th:()=>'ออกประตูตะวันออกไปทุ่งหญ้ากรีนมอส ลูกศรสีทองจะชี้ทางให้'},
   {k:'kill',t:()=>tutTouch()?'Tap a monster, or press the red sword button, to fight.':'Click a monster to fight it.',th:()=>tutTouch()?'แตะมอนสเตอร์ หรือกดปุ่มดาบสีแดงเพื่อต่อสู้':'คลิกมอนสเตอร์เพื่อต่อสู้'},
-  {k:'loot',t:()=>`Pick up what it dropped: walk over it or ${tutTouch()?'tap':'click'} it.`,th:()=>`เก็บของที่มันดรอป: เดินไปทับหรือ${tutTouch()?'แตะ':'คลิก'}ที่ของ`},
+  {k:'loot',t:()=>`Pick up what it dropped: ${tutTouch()?'tap':'click'} it on the ground.` /* (v2.3.752) walking over it never picked it up */,th:()=>`เก็บของที่มันดรอป: ${tutTouch()?'แตะ':'คลิก'}ที่ของบนพื้น`},
   // (v2.3.7) second: a new hero has 24 stat points; spending them before the first fight makes it much easier
   {k:'points',t:()=>`You have ${P.statPts} stat points: ${tutTouch()?'tap the glowing Stats button':'click the glowing Stats button (or press C)'}, then + on the stats you want.`,th:()=>`คุณมีแต้มสถานะ ${P.statPts} แต้ม: ${tutTouch()?'แตะปุ่มสถานะที่เรืองแสง':'คลิกปุ่มสถานะที่เรืองแสง (หรือกด C)'} แล้วกด + ที่สถานะที่ต้องการ`},
+  // (v2.3.752, owner's OK) fight on to Lv 3 before the walk back: a new player used to leave the meadow after one monster
+  {k:'grow',t:()=>tutAway()?'Head back out to Greenmoss Meadow and fight on to Lv 3. The gold arrow shows the way.':`Keep fighting until Lv ${TUT_LV} (now Lv ${P.lv}). ${tutTouch()?'Tap':'Use'} the Brave Blow skill to hit harder!`,
+    th:()=>tutAway()?'กลับไปทุ่งหญ้ากรีนมอส แล้วสู้ต่อให้ถึงเลเวล 3 ลูกศรสีทองจะชี้ทางให้':`สู้ต่อให้ถึงเลเวล ${TUT_LV} (ตอนนี้เลเวล ${P.lv}) ${tutTouch()?'แตะ':'ใช้'}สกิล “หวดสุดแรง” เพื่อตีแรงขึ้น!`},
   {k:'talk',t:()=>`${zoneId!=='town'?'Head back west to Hearthvale and t':'T'}alk to Elder Hollis in Travellers' Rest: ${tutTouch()?'tap':'click'} the person with a ! over their head.`,th:()=>`${zoneId!=='town'?'กลับไปทางตะวันตกสู่เฮิร์ธเวล แล้ว':''}คุยกับผู้เฒ่าฮอลลิสที่ย่านพักนักเดินทาง: ${tutTouch()?'แตะ':'คลิก'}คนที่มี ! อยู่เหนือหัว`},
-  {k:'stats',t:()=>tutTouch()?'Level up, then open Stats and press + to grow stronger.':'Level up, then open Stats (C) and click + to grow stronger.',th:()=>tutTouch()?'เลเวลอัป แล้วเปิดหน้าสถานะและกด + เพื่อเพิ่มพลัง':'เลเวลอัป แล้วเปิดหน้าสถานะ (C) และคลิก + เพื่อเพิ่มพลัง'}];
+  {k:'stats',t:()=>P.statPts>0?`You have ${P.statPts} new stat points: open Stats and press + to grow stronger.`:tutTouch()?'Level up, then open Stats and press + to grow stronger.':'Level up, then open Stats (C) and click + to grow stronger.',th:()=>P.statPts>0?`คุณมีแต้มสถานะใหม่ ${P.statPts} แต้ม: เปิดหน้าสถานะแล้วกด + เพื่อเพิ่มพลัง`:tutTouch()?'เลเวลอัป แล้วเปิดหน้าสถานะและกด + เพื่อเพิ่มพลัง':'เลเวลอัป แล้วเปิดหน้าสถานะ (C) และคลิก + เพื่อเพิ่มพลัง'}];
 const TUT={x:null,y:null,kill:false,loot:false,pts:null,el:null};
 const tutTh=()=>typeof LANG!=='undefined'&&LANG==='th';
 function tutStart(){if(!P)return;
   if(typeof P.tut==='number'&&!P.tutV){if(P.tut>=1)P.tut++;P.tutV=2;}
   // (v2.3.307) the steps were reordered: keep an old save on the same step
   if(typeof P.tut==='number'&&P.tutV===2){const OLD=['walk','points','talk','meadow','kill','loot','stats'];const k=OLD[P.tut];
-    const n=TUT_STEPS.findIndex(x=>x.k===k);if(n>=0)P.tut=n;P.tutV=3;}
-  if(P.tut===undefined){const old=P.lv>3||(typeof QS==='function'&&((QS().done||[]).length||Object.keys(QS().active||{}).length));P.tut=old?'done':0;P.tutV=3;}}
+    const n=TUT_STEPS.findIndex(x=>x.k===k);if(n>=0)P.tut=n;P.tutV=4;}
+  // (v2.3.752) one step more, before 'talk'
+  if(typeof P.tut==='number'&&P.tutV===3){if(P.tut>=5)P.tut++;P.tutV=4;}
+  if(P.tut===undefined){const old=P.lv>3||(typeof QS==='function'&&((QS().done||[]).length||Object.keys(QS().active||{}).length));P.tut=old?'done':0;P.tutV=4;}}
 function tutDone(i){const s=TUT_STEPS[i];if(!s||!P)return false;
   if(s.k==='walk')return TUT.x!=null&&Math.hypot(P.x-TUT.x,P.y-TUT.y)>90;
   if(s.k==='talk')return typeof QS==='function'&&(Object.keys(QS().active||{}).length>0||(QS().done||[]).length>0);
   if(s.k==='meadow')return typeof zoneId!=='undefined'&&zoneId!=='town'&&zoneId!=='capital';
   if(s.k==='kill')return TUT.kill;
+  if(s.k==='grow')return P.lv>=TUT_LV||(typeof QS==='function'&&(Object.keys(QS().active||{}).length>0||(QS().done||[]).length>0));
   // (v2.3.659) nothing dropped (a Sproutling drops something about half the time): do not leave the tip asking for it
   if(s.k==='loot'){if(TUT.loot)return true;if(loot.some(l=>!l.dropped)){TUT.noLoot=0;return false;}if(!TUT.noLoot)TUT.noLoot=Date.now();return Date.now()-TUT.noLoot>5000;}
   if(s.k==='stats')return TUT.pts!=null&&P.statPts<TUT.pts;
@@ -62,7 +69,7 @@ setInterval(()=>{try{tutTick();}catch(e){}},300);
 function tutEasy(){let b=null,bs=1e9;for(const m of mobs){if(m.dead||m.dying||m.d.boss||m.d.mini||m.d.elite)continue;
   const d=Math.hypot(m.x-P.x,m.y-P.y),s=m.d.lv*1e5+(d<600?d:600+d/100);if(s<bs){bs=s;b=m;}}return b;}
 if(typeof targetNearest==='function'){const _tnT=targetNearest;targetNearest=function(keep){
-  if(P&&running&&!P.dead&&typeof P.tut==='number'&&TUT_STEPS[P.tut]&&TUT_STEPS[P.tut].k==='kill'&&!(P.target&&!P.target.dead)){const m=tutEasy();
+  if(P&&running&&!P.dead&&typeof P.tut==='number'&&TUT_STEPS[P.tut]&&['kill','grow'].includes(TUT_STEPS[P.tut].k)&&!(P.target&&!P.target.dead)){const m=tutEasy();
     if(m&&Math.hypot(m.x-P.x,m.y-P.y)<460){P.target=m;P.queued=null;P.npcGoal=null;P.sitting=false;return;}}
   return _tnT.apply(this,arguments);};}
 // (v2.3.659) the screens a new player sees first, in Thai

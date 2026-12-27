@@ -7,6 +7,7 @@
      talk    Elder Hollis, then his story quest, Next ▸ and Accept in the talk window
      meadow  the gate to Greenmoss Meadow (or first the person the story quest sends you to, as the tip says)
      kill    the nearest monster
+     grow    the easiest monster, after a few seconds without a fight
      loot    the nearest thing on the ground
      stats   the Stats button once there are points to spend, then a + button
    With a window open that the step does not need, the hand points at its ✕. A target off screen gets the hand at the
@@ -33,7 +34,11 @@ function tpWorld(k){if(tpPanel())return null;
   // the tip first sends you to finish the story quest in town (js/newbie.js): the hand goes where the gold arrow does
   if(k==='meadow'&&typeof GOAL!=='undefined'&&GOAL.t&&GOAL.t.npc&&(!GOAL.t.zone||GOAL.t.zone===zoneId)&&ZONES[zoneId]&&ZONES[zoneId].safe&&Z&&Z.npcs){const n=Z.npcs.find(n=>n.name===GOAL.t.npc);if(n)return {x:n.x,y:n.y,h:22};}
   if(k==='meadow'&&Z&&Z.portals&&typeof zoneStep==='function'){const st=zoneStep(zoneId,'meadow'),p=st&&Z.portals.find(p=>p.to===st);return p?{x:p.x,y:p.y,h:10}:null;}
-  if(k==='kill'){const b=tutEasy();return b?{x:b.x,y:b.y,h:(b.d&&b.d.size||14)*.8}:null;}
+  // fighting on (v2.3.752): the hand helps only after a few quiet seconds, or shows the gate when in town
+  if(k==='grow'){if(P.target&&!P.target.dead){TP.idle=0;return null;}
+    if(tutAway()){const st=zoneStep(zoneId,'meadow'),p=st&&Z.portals&&Z.portals.find(p=>p.to===st);return p?{x:p.x,y:p.y,h:10}:null;}
+    const t=performance.now();if(!TP.idle)TP.idle=t;if(t-TP.idle<4000)return null;}
+  if(k==='kill'||k==='grow'){const b=tutEasy();return b?{x:b.x,y:b.y,h:(b.d&&b.d.size||14)*.8}:null;}
   if(k==='loot'){let b=null,bd=1e9;for(const l of loot)if(!l.dropped){const d=Math.hypot(l.x-P.x,l.y-P.y);if(d<bd){bd=d;b=l;}}return b?{x:b.x,y:b.y,h:6}:null;}
   if(k==='stats'&&!(P.statPts>0))return null;
   return null;}
