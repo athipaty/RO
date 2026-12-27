@@ -5,7 +5,7 @@
    The switches: LP_OUT=true (js/launchposter.js, the app is public) takes her away. TN_LINK_ON=true, once Google has approved the
    closed test, shows the button that opens the join page (it only works for emails the owner has added to the list). */
 const TN_NPC={name:'Scout Nova',role:'testers',col:'#2e7a4e',hair:'#c8643a'};
-const TN_SPOT=[14,27.4]; // tiles: a few steps from the arrival point, clear of Tobin, Sister Maren and the Chapel's sign
+const TN_SPOT=[3.7,24.6]; // tiles: by the west wall, up from the arrival point and off the road, so nobody taps her by accident while walking
 let TN_LINK_ON=false;
 const TN_LINK='https://play.google.com/apps/testing/com.sigilheart.game';
 {const _gzTN=getZone;getZone=function(id){const z=_gzTN.apply(this,arguments);
@@ -29,11 +29,11 @@ if(typeof NPC_GARB!=='undefined')NPC_GARB[TN_NPC.name]={body:(x,by)=>{ngSash(x,b
     ctx.beginPath();ctx.ellipse(n.x,n.y,25+2*p,12.5+p,0,0,7);ctx.fill();ctx.stroke();ctx.restore();}catch(e){}
   const r=_dnTN.apply(this,arguments);
   try{const by=npcBody(n),x=n.x,H=40,y=by-104+Math.sin(now*2)*1.5,a=tsT('📱 Android testers wanted','📱รับสมัครผู้ทดสอบแอป'),b=tsT('Tap to sign up','แตะเพื่อลงทะเบียน');
-    ctx.save();const f1='800 13px "Alegreya Sans",sans-serif',f2='800 11.5px "Alegreya Sans",sans-serif';ctx.font=f1;const w=ctx.measureText(a).width+18,bx=x-w/2+11;
+    ctx.save();const f1='800 13px "Alegreya Sans",sans-serif',f2='800 11.5px "Alegreya Sans",sans-serif';ctx.font=f1;const w=ctx.measureText(a).width+18,bx=x-w/2-14;
     ctx.fillStyle='rgba(0,0,0,.28)';ctx.beginPath();ctx.roundRect(bx+2,y+3,w,H,10);ctx.fill();
     ctx.fillStyle='#1f7a48';ctx.strokeStyle='#fff3c0';ctx.lineWidth=2;
     ctx.beginPath();ctx.roundRect(bx,y,w,H,10);ctx.fill();ctx.stroke();ctx.beginPath();ctx.moveTo(x-6,y+H);ctx.lineTo(x,y+H+8);ctx.lineTo(x+6,y+H);ctx.closePath();ctx.fill();ctx.stroke();ctx.fillRect(x-5,y+H-2,10,3);
-    ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#fff';ctx.fillText(a,x+11,y+13.5);ctx.font=f2;ctx.fillStyle='#ffe27a';ctx.fillText(b,x+11,y+29);ctx.restore();}catch(e){}
+    ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#fff';ctx.fillText(a,x-14,y+13.5);ctx.font=f2;ctx.fillStyle='#ffe27a';ctx.fillText(b,x-14,y+29);ctx.restore();}catch(e){}
   return r;};}
 
 const tnStep=(n,head,text)=>`<div class="tnStep"><b class="tnNo">${n}</b><div><b>${head}</b><div class="ds">${text}</div></div></div>`;
