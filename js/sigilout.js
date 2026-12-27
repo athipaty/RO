@@ -20,10 +20,11 @@ function soHtml(){
   if(SGO.done)h+=`<div class="sodone" role="status">✓ ${esc(SGO.done)}</div>`;
   const L=soList();
   if(!L.length)return h+`<div class="sonone">${sgT('None of the gear you wear or carry has a sigil in it.','อุปกรณ์ที่สวมและในกระเป๋ายังไม่มีชิ้นไหนใส่ซิกิลอยู่')}</div>`;
+  const lim=typeof slRead==='function'?slRead():null;if(lim)h+=slBox(lim);
   h+=`<div class="sub">${sgT('It always works: the sigil goes to your bag, the gear is not harmed.','สำเร็จทุกครั้ง ซิกิลกลับเข้ากระเป๋า อุปกรณ์ไม่เสีย')}</div><div class="solist">`;
   for(const {e,where} of L){h+=`<section class="socard"><header>${icon(ITEMS[e.id])}<span class="grow"><b>${esc(itemName(e))}</b><i>${where==='equipped'?sgT('Worn','สวมอยู่'):sgT('In bag','ในกระเป๋า')}</i></span></header>`;
     e.s.forEach((id,i)=>{if(!id||!ITEMS[id])return;const it=ITEMS[id],c=soCost(id),ok=P.gold>=c,key=soKey(e)+':'+i,ask=SGO.ask===key;
-      h+=`<div class="sosig${ask?' ask':''}">${icon({...it,id})}<span class="grow"><b>${esc(it.name)}</b><i>${esc(soTxt(id))}</i>${it.bc&&typeof bcLine==='function'?`<i class="pw">${esc(bcLine(it.bc))}${it.bcK>1?' (x1.5)':''}</i>`:''}</span>`+
+      h+=`<div class="sosig${ask?' ask':''}">${icon({...it,id})}<span class="grow"><b>${esc(it.name)}</b><i>${esc(soTxt(id))}</i>${it.bc&&typeof bcLine==='function'?`<i class="pw">${esc(bcLine(it.bc))}${it.bcK>1?' (x1.5)':''}</i>`:''}${lim&&where==='equipped'?slTag(lim,id):''}</span>`+
         (ask?`<div class="soask"><p>${sgT(`Take it out for ${fmt(c)} gold?`,`ถอดออกโดยจ่าย ${fmt(c)} โกลด์?`)}</p><button class="btn small ghost" data-act="soask" data-arg="">${sgT('Cancel','ยกเลิก')}</button><button class="btn small" data-act="sogo" data-arg="${key}">${sgT('Take out','ถอดออก')}</button></div>`
           :`<button class="btn small sobtn" data-act="soask" data-arg="${key}" ${ok?'':'disabled'}>${sgT('Take out','ถอดออก')}<small>${ok?fmt(c)+' '+sgT('gold','โกลด์'):sgT('needs ','ต้องมี ')+fmt(c)}</small></button>`)+`</div>`;});
     h+=`</section>`;}

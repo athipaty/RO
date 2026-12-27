@@ -1,9 +1,10 @@
 "use strict";
 /* ================= constants & data ================= */
-const VERSION='2.3.742';
+const VERSION='2.3.743';
 // what players read on the update button and in the chat after updating (js/update.js). Newest first, 1-3 short lines a
 // version, strict JSON: [version, [Thai lines], [English lines]]. Players who skipped versions see the newest lines of those too.
 const WHATSNEW=[
+["2.3.743",["หน้าถอดซิกิลบอกแล้วว่าโบนัสไหนเกินเพดาน และแต่ละใบเพิ่มให้จริงเท่าไร"],["The Take out page shows bonuses past their limit, and what each sigil really adds"]],
 ["2.3.742",["เอฟเฟกต์ใหม่ตอนถอดซิกิลที่ช่างซิกิลดอร์น"],["New effect when Sigilwright Dorn takes a sigil out"]],
 ["2.3.741",["แก้แล้ว: ถอดซิกิลได้ใบจากอุปกรณ์ชิ้นที่กดเสมอ","ซิกิลที่ถูกย้ายไปรถเข็นตอนเข้าเกม มีข้อความบอกชื่อในแชท"],["Fixed: a sigil always comes out of the piece you tapped","Sigils moved to your cart when you log in are now named in the chat"]],
 ["2.3.740",["ถอดซิกิลได้แล้ว! ไปหาช่างซิกิลดอร์นที่เมืองหลวง จ่ายโกลด์แล้วได้ซิกิลคืนเข้ากระเป๋า"],["Sigils can be taken out of gear: Sigilwright Dorn in the capital does it for gold"]],
@@ -343,6 +344,9 @@ const clamp=(v,a,b)=>v<a?a:v>b?b:v;
 // more still counts, less and less, getting ever closer to `top` without reaching it. So a new item always raises the
 // number on the Status window, but nothing becomes 100% (never hit, always double, no damage at all).
 const softCap=(v,knee,top)=>v<=knee?v:knee+(top-knee)*(1-Math.exp(-(v-knee)/(top-knee)));
+// where the build stats stop counting in full, and the top they rise toward ([full until, top]); computeStats and the Sigil Forge's
+// "limits" box (js/sigillimit.js) both read this
+const STAT_KNEE={cast:[70,100],dbl:[60,100],dmgred:[50,90],pierce:[40,90],wound:[30,70],silence:[10,35],truestrike:[20,70],steady:[40,90]};
 const soft1=(v,knee,top)=>Math.min(top-.1,Math.round(softCap(v,knee,top)*10)/10); // shown with one decimal so small gains still show
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 const fmt=n=>{n=Math.round(n);const s=String(Math.abs(n));let o=s.length>3?s.replace(/\B(?=(\d{3})+(?!\d))/g,','):s;return n<0?'-'+o:o;};

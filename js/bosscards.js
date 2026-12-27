@@ -63,6 +63,7 @@ function bcSum(){const t={};if(!P||!P.eq)return t;const add=id=>{const it=ITEMS[
 {const _csBC=computeStats;computeStats=function(){const s=_csBC.apply(this,arguments);try{BCW=bcSum();
   if(s&&BCW.glenkeeper&&BCS.t.stride>now)s.speed=Math.round(s.speed*(1+.3*BCW.glenkeeper));}catch(e){}return s;};}
 const bcK=id=>BCW[id]||0;
+const BC_TOP15=['woolhorn','scarabqueen','fallenpaladin','rimeheart','frostmatron','barrowqueen'],bcTop=id=>BC_TOP15.includes(id)?1.5:2; // how strong a power can get (these six stop at 1.5x)
 const bcReady=(k,cd)=>{if((BCS.t[k]||-99)>now)return false;BCS.t[k]=now+cd;return true;};
 const bcRoll=p=>Math.random()<p;
 const bcSay=(x,y,en,th,col)=>{if(typeof floatT==='function')floatT(x,y,BCT()?th:en,col,14);};
