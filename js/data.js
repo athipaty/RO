@@ -1,9 +1,10 @@
 "use strict";
 /* ================= constants & data ================= */
-const VERSION='2.3.744';
+const VERSION='2.3.745';
 // what players read on the update button and in the chat after updating (js/update.js). Newest first, 1-3 short lines a
 // version, strict JSON: [version, [Thai lines], [English lines]]. Players who skipped versions see the newest lines of those too.
 const WHATSNEW=[
+["2.3.745",["ตัวละครทุกอาชีพมีแสงเงา ดูมีมิติขึ้น ชุดและท่าทางเหมือนเดิม"],["Heroes of every job now have light and shadow, with the same outfits and moves"]],
 ["2.3.744",["ข้ามแมพบนเครื่องที่โหลดช้า จะมีหน้าโหลดบอกชื่อแมพ แทนจอค้าง"],["Slow phones now see a loading page when changing maps, instead of a frozen screen"]],
 ["2.3.743",["หน้าถอดซิกิลบอกแล้วว่าโบนัสไหนเกินเพดาน และแต่ละใบเพิ่มให้จริงเท่าไร"],["The Take out page shows bonuses past their limit, and what each sigil really adds"]],
 ["2.3.742",["เอฟเฟกต์ใหม่ตอนถอดซิกิลที่ช่างซิกิลดอร์น"],["New effect when Sigilwright Dorn takes a sigil out"]],
