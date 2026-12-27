@@ -9,7 +9,7 @@ module.exports = async t => {
   try {
     await wait(800);
     const d0 = await g.ev(() => getBar().map(e => e ? (e.s || e.i) : null));
-    t.ok(d0.slice(4).join() === 'red,orange,blue,scroll' && d0[0] === 'firstaid', `an old layout becomes the free bar (${d0.join(',')})`);
+    t.ok(d0.slice(4).join() === 'red,orange,blue,scroll' && d0.includes('firstaid'), `an old layout becomes the free bar (${d0.join(',')})`);
     // the editor: pick slot 1, put the Butterfly Wing-like scroll there; pick slot 6, put First Aid there
     const ed = await g.ev(() => { P.skills.firstaid = 1; document.getElementById('hbEdit').click(); const k = panelKind;
       panel.querySelector('[data-act="hbsel"][data-arg="0"]').click(); panel.querySelector('[data-act="hbput"][data-arg="i:red"]').click();

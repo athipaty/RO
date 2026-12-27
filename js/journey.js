@@ -43,7 +43,7 @@ const JY=(()=>{
     const br=/FBAN|FBAV|Line\//i.test(ua)?'In-app':/Edg\//.test(ua)?'Edge':/SamsungBrowser/.test(ua)?'Samsung':/Chrome\//.test(ua)?'Chrome':/Firefox\//.test(ua)?'Firefox':/Safari\//.test(ua)?'Safari':'Other';
     let app=false;try{app=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true||/; wv\)/.test(ua);}catch(e){}
     return {m:m?1:0,os,br,w:innerWidth,h:innerHeight,app:app?1:0,lang:typeof LANG!=='undefined'?LANG:(navigator.language||'').slice(0,5),mem:navigator.deviceMemory||0,cores:navigator.hardwareConcurrency||0,touch:navigator.maxTouchPoints>0?1:0};};
-  const G=()=>{try{return {lv:P?P.lv:0,cls:P?P.cls:'',zone:typeof zoneId!=='undefined'&&running?zoneId:''};}catch(e){return {};}};
+  const G=()=>{try{const H=window.jtrHero?window.jtrHero():P; /* (v2.3.750) not a job trial's level and job */return {lv:H?H.lv:0,cls:H?H.cls:'',zone:typeof zoneId!=='undefined'&&running?zoneId:''};}catch(e){return {};}};
   let fpsNow=60,idleS=0,recentD=[],visS=0;
   const qNow=why=>{const g=G();let quest='';try{const q=P&&P.quest;if(q)quest=(q.mob||q.id||'')+' '+(q.have|0)+'/'+(q.need|0);}catch(e){}
     let title=false;try{title=!running;}catch(e){}
@@ -95,8 +95,8 @@ const JY=(()=>{
     let pk=null,pt=0;
     wrap('openPanel',o=>function(kind){const r=o.apply(this,arguments);try{if(kind!==pk){if(pk)ev('pclose',{k:pk,s:Math.round((Date.now()-pt)/1000)});pk=kind;pt=Date.now();ev('panel',String(kind));}}catch(e){}return r;});
     wrap('closePanel',o=>function(){const r=o.apply(this,arguments);try{if(pk){ev('pclose',{k:pk,s:Math.round((Date.now()-pt)/1000)});pk=null;}}catch(e){}return r;});
-    wrap('killMob',o=>function(m){const mine=m&&(m.myDmg||0)>0&&!m.dead;const r=o.apply(this,arguments);try{if(mine){st.kills=(st.kills||0)+1;if(st.kills===1)ev('kill1',m.d&&m.d.id);else if(st.kills%25===0)ev('kills',st.kills);}}catch(e){}return r;});
-    wrap('die',o=>function(src){const r=o.apply(this,arguments);try{st.deaths=(st.deaths||0)+1;recentD.push(Date.now());recentD=recentD.filter(t=>Date.now()-t<180000);
+    wrap('killMob',o=>function(m){const mine=m&&!m.jt&&(m.myDmg||0)>0&&!m.dead;const r=o.apply(this,arguments);try{if(mine){st.kills=(st.kills||0)+1;if(st.kills===1)ev('kill1',m.d&&m.d.id);else if(st.kills%25===0)ev('kills',st.kills);}}catch(e){}return r;});
+    wrap('die',o=>function(src){const r=o.apply(this,arguments);try{if(P&&!P.dead)return r;st.deaths=(st.deaths||0)+1;recentD.push(Date.now());recentD=recentD.filter(t=>Date.now()-t<180000);
       const by=src&&src.d?src.d.id:typeof src==='string'?src:'';ev('death',{z:zoneId,by,lv:P&&P.lv});if(recentD.length===3)ev('deaths3',zoneId);}catch(e){}return r;});
     wrap('gainExp',o=>function(){const l0=P?P.lv:0;const r=o.apply(this,arguments);try{if(P&&P.lv>l0)ev('lv',P.lv);}catch(e){}return r;});
     wrap('becomeJob',o=>function(){const c0=P&&P.cls;const r=o.apply(this,arguments);try{if(P&&P.cls!==c0)ev('job',P.cls);}catch(e){}return r;});

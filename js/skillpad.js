@@ -4,7 +4,7 @@
    order you unlock them, arrows between tiers). Tap one and its full card opens on the right: what it does, its level,
    SP, what it needs, Learn / Level up, hotbar keys and the cast level. Since v1.0.7 desktop uses it too, in a wider window. */
 const SKP={sel:null};
-function skillSections(){const c=CLASSES[P.cls];if(!c)return [];if(P.cls==='novice')return [['Novice',['firstaid']]];
+function skillSections(){const c=CLASSES[P.cls];if(!c)return [];if(P.cls==='novice')return [['Novice',c.skills]];
   if(c.tier===3){const p=CLASSES[c.parent],own3=new Set(c.own),own2=new Set(p.own);return [[CLASSES[c.base].name,c.skills.filter(s=>!own3.has(s)&&!own2.has(s))],[p.name,p.own],[c.name,c.own]];}
   if(c.tier===2){const own=new Set(c.own);return [[CLASSES[c.base].name,c.skills.filter(s=>!own.has(s))],[c.name,c.own]];}
   return [[c.name,c.skills]];}

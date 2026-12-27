@@ -1,9 +1,10 @@
 "use strict";
 /* ================= constants & data ================= */
-const VERSION='2.3.749';
+const VERSION='2.3.750';
 // what players read on the update button and in the chat after updating (js/update.js). Newest first, 1-3 short lines a
 // version, strict JSON: [version, [Thai lines], [English lines]]. Players who skipped versions see the newest lines of those too.
 const WHATSNEW=[
+["2.3.750",["มือใหม่มีสกิลโจมตี “หวดสุดแรง” ตั้งแต่ต้น ไม่ใช้แต้มสกิล แรงขึ้นเองตามเลเวลอาชีพ","ลองเล่นได้ทั้ง 6 อาชีพ อาชีพละ 2 นาที ก่อนตัดสินใจเลือก"],["Novices start with an attack skill, Brave Blow. No points needed, it grows by itself","Try any of the six jobs for 2 minutes before you choose one"]],
 ["2.3.749",["Google Play เร็วๆ นี้ มงกุฎฟรีถึง 9 ม.ค. และ EXP x2 วันที่ 9-15 ม.ค. ยังเหมือนเดิม","มี NPC รับสมัครผู้ทดสอบแอป Android ที่ Hearthvale บอกวิธีให้ทีละขั้น"],["Google Play: coming soon. Free crown until 9 Jan and double EXP 9-15 Jan are unchanged","Meet Scout Nova in Hearthvale: sign up to test the Android app, step by step"]],
 ["2.3.748",["บัฟจากซิกิลบอสโชว์ในแถวบัฟแล้ว พร้อมจำนวนสแต็ก แตะดูได้ว่าบวกเท่าไร"],["Boss sigil buffs now show in the buff row with their stacks; tap to see what they add"]],
 ["2.3.747",["ตัวละครในหน้าแรกใส่หมวกประจำอาชีพแล้ว"],["The heroes on the first page now wear their job's headpiece"]],

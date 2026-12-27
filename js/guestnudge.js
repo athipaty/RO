@@ -26,7 +26,7 @@ function gnuTick(){try{
   if(!running||!P||P.lv<5||document.body.classList.contains('newbie')||panelKind||P.dead)return;
   const since=Date.now()-gnuLast(),lvUp=GNUDGE.lv&&P.lv>GNUDGE.lv&&P.lv%10===0;GNUDGE.lv=P.lv;
   if((Date.now()-GNUDGE.t0>=8*60e3&&since>=40*60e3)||(lvUp&&since>=15*60e3))gnuShow();}catch(e){}}
-setInterval(gnuTick,5000);
+setInterval(()=>gnuTick(),5000);
 // back on the start screen after "Log in now": open the log-in form
 addEventListener('load',()=>{try{if(sessionStorage.getItem('embervale.openLogin')!=='1')return;sessionStorage.removeItem('embervale.openLogin');
   if(typeof ACC!=='undefined'&&ACC.token)return;

@@ -65,7 +65,7 @@ const SKILL_REQ={whirl:{cleave:3},ironwill:{cleave:2},frostnova:{emberbolt:3},ar
 function skillMissing(id){const r=SKILL_REQ[id]||{};return Object.keys(r).filter(k=>(P.skills[k]||0)<r[k]).map(k=>`${SKILLS[k].name} ${r[k]}`);}
 const skillUnlocked=id=>!skillMissing(id).length;
 function skillDepth(id){const r=SKILL_REQ[id];return r?1+Math.max(...Object.keys(r).map(skillDepth)):0;}
-function skillTreeHtml(){const c=CLASSES[P.cls],list=P.cls==='novice'?['firstaid']:c.skills;
+function skillTreeHtml(){const c=CLASSES[P.cls],list=c.skills;
   let h=`<h2>Skill tree</h2><div class="sub">${c.name} · Skill points: <span class="gold">${P.skillPts}</span> · press 1–4 under a learned skill to put it on that hotbar key · right-click a hotbar skill (or Shift+1–4) to cast it at a lower level</div>`;
   if(c.tier===2){const own=new Set(c.own);h+=`<h3>${CLASSES[c.base].name} skills</h3>`+skillTiers(list.filter(s=>!own.has(s)))+`<h3 style="color:${c.acc}">${c.name} skills</h3>`+skillTiers(c.own);}
   else h+=skillTiers(list);
@@ -79,7 +79,7 @@ function skillTiers(list){let h='';const tiers=[];for(const id of list){const d=
         `<div class="slv">Lv ${l}/${sk.max}${el?` · <span style="color:${ELEM[el].col}">${ELEM[el].name}</span>`:''}${CAST[id]?' · cast':''}${sk.party?' · <span style="color:#8fe0a8">party</span>':''}</div></div></div>`+
         `<div class="ds">${l?sk.desc(castLv(id)):sk.desc(1)} · ${sk.kind==='passive'?'<span style="color:#8fe0a8">Passive</span>':(l?sk.sp(castLv(id)):sk.sp(nl))+' SP'}</div>`+
         (locked?`<div class="sreq">Needs ${miss.join(' and ')}</div>`:'')+
-        `<div class="srow"><button class="btn small" data-act="learn" data-arg="${id}" ${locked||!P.skillPts||l>=sk.max?'disabled':''}>${l>=sk.max?'Mastered':l?'Level up':'Learn'}</button>${sk.kind==='passive'?'':hotPicker(id)}</div>${sk.kind==='passive'?'':castLvPicker(id)}</div>`;}
+        `<div class="srow">${sk.auto?`<small class="skauto" data-noi18n>${typeof LANG!=='undefined'&&LANG==='th'?'โตเองตามเลเวลอาชีพ ไม่ใช้แต้ม':'Grows with your Job Lv, no points needed'}</small>`:''}<button class="btn small" ${sk.auto?'hidden ':''}data-act="learn" data-arg="${id}" ${locked||!P.skillPts||l>=sk.max?'disabled':''}>${l>=sk.max?'Mastered':l?'Level up':'Learn'}</button>${sk.kind==='passive'?'':hotPicker(id)}</div>${sk.kind==='passive'?'':castLvPicker(id)}</div>`;}
     h+=`</div>`;});
   return h;}
 // the element each damaging skill uses (shown in the tree)
