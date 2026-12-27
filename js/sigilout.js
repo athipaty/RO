@@ -39,7 +39,8 @@ PANEL_ACTS.sogo=k=>{if(SGO.ask!==k)return;SGO.ask=null;const [n,i]=String(k).spl
   if(soHeld()){addLog(sgT('Finish your trade or close your shop first.','จบการแลกเปลี่ยนหรือปิดร้านก่อน'),'l-bad');refreshPanel();return;}
   P.gold-=c;x.e.s[+i]=null;giveItem(id,1);S=computeStats();P.hp=Math.min(P.hp,S.maxhp);P.sp=Math.min(P.sp,S.maxsp);
   SGO.done=sgT(`${ITEMS[id].name} is back in your bag.`,`${ITEMS[id].name} กลับเข้ากระเป๋าแล้ว`);addLog(sgT(`Dorn took ${ITEMS[id].name} out of ${itemName(x.e)} for ${fmt(c)} gold.`,`ดอร์นถอด ${ITEMS[id].name} ออกจาก ${itemName(x.e)} จ่าย ${fmt(c)} โกลด์`),'l-good');
-  sfx('rare');fx.push({k:'ring',x:P.x,y:P.y,r:40,col:'#c8b0ff',t0:now,dur:.7});NET.lastSent='';save(true);refreshPanel();};
+  let shown=false;if(!window.FUSEFX_OFF&&typeof soxPlay==='function')try{soxPlay(x.e.id,id);shown=true;}catch(e){SOX.run=null;const o=document.getElementById('sigOutFx');if(o)o.remove();}
+  if(!shown)sfx('rare');fx.push({k:'ring',x:P.x,y:P.y,r:40,col:'#c8b0ff',t0:now,dur:.7});NET.lastSent='';save(true);refreshPanel();};
 /* the same for every window that finds gear by its uid (socketing, awakening): two pieces you carry never share a number */
 function uidTidy(){if(!P||!P.eq||!Array.isArray(P.inv))return 0;const all=[...Object.values(P.eq),...P.inv].filter(e=>e&&e.uid),seen=new Set();let n=0;
   for(const e of [...all,...(P.cart||[]),...(P.storage||[])])if(e&&e.uid>=uid)uid=e.uid+1;

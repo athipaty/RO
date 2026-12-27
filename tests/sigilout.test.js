@@ -26,6 +26,10 @@ module.exports = async t => {
       P.gold = 49999; refreshPanel(); await w(50); o.poor = b('soask', k2 + ':0').disabled; PANEL_ACTS.soask(k2 + ':0'); PANEL_ACTS.sogo(k2 + ':0'); o.poor2 = P.gold === 49999 && e.s[0] === R;
       P.gold = 60000; TR.trade = { mine: { items: [], gold: 0 } }; PANEL_ACTS.soask(k2 + ':0'); PANEL_ACTS.sogo(k2 + ':0'); TR.trade = null; o.trade = P.gold === 60000 && e.s[0] === R;
       openSocket(B); SIGPICK.pick = 'eq:weapon'; PANEL_ACTS.sockok(); o.again = P.eq.weapon.s[0] === B && n(B) === 0 && S.atk === atk2;
+      // the effect: it plays over the window, a tap skips to the result, the next closes it, and it goes away by itself
+      soxEnd(); await w(260); P.gold = 900000; openPanel('fuse'); PANEL_ACTS.sotab('out'); const kf = soKey(P.eq.weapon) + ':0', fx1 = () => document.getElementById('sigOutFx'); PANEL_ACTS.soask(kf); PANEL_ACTS.sogo(kf); const f = fx1();
+      o.fx = !!f && n(B) === 1 && !f.classList.contains('show'); f.click(); o.fx = o.fx && f.classList.contains('show') && f.textContent.includes(ITEMS[B].name); await w(300); f.click(); await w(250); o.fxClosed = !fx1();
+      openSocket(B); SIGPICK.pick = 'eq:weapon'; PANEL_ACTS.sockok(); soxPlay(wp[0], B); await w(3700); o.fxSelf = !fx1() && !SOX.run;
       const saved = JSON.stringify(P); o.saved = JSON.parse(saved).eq.weapon.s.join() === [B, B].join();
       // two pieces with the same number (one came from the shared Storage): the sigil comes out of the piece you tapped
       const X = { id: wp[0], uid: 950, r: 0, s: [A, null] }, Y = { id: wp[1], uid: 950, r: 0, s: [B, null] }; P.inv = [X, Y]; P.gold = 900000; const ky = soKey(Y) + ':0'; PANEL_ACTS.soask(ky); PANEL_ACTS.sogo(ky);
@@ -41,6 +45,7 @@ module.exports = async t => {
     t.ok(r.poor && r.poor2, 'too little gold: nothing happens');
     t.ok(r.trade, 'not while trading');
     t.ok(r.again && r.saved, 'it can be socketed again in the freed slot');
+    t.ok(r.fx && r.fxClosed && r.fxSelf, 'the effect shows the sigil, can be skipped, and closes by itself ' + [r.fx, r.fxClosed, r.fxSelf]);
     t.ok(r.twin && r.tidy, 'gear sharing a number: the right piece is opened, and the numbers are put right');
     t.ok(r.empty, 'no sigils in your gear: it says so');
     t.ok(!g.page.errors.length, 'no script errors ' + g.page.errors.join(' | '));
