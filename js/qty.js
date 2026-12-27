@@ -51,7 +51,7 @@ function qtyAsk(o,cb){const max=Math.max(1,Math.floor(o.max));if(max<=1&&!o.card
   if(!document.body.classList.contains('touchui')){const inp=el.querySelector('input[type=number]');try{inp.focus({preventScroll:true});inp.select();}catch(e){}}}
 function qtySet(n,src){const el=QTY.el,o=QTY.o;if(!el||!o)return;if(o.block){const qt=el.querySelector('.qtotal');qt.classList.add('bad');qt.textContent=o.block;return;}const num=el.querySelector('input[type=number]'),rng=el.querySelector('input[type=range]'),mx=+num.max;
   n=Math.max(1,Math.min(mx,Math.floor(n)||1));if(src!==num)num.value=n;if(src!==rng)rng.value=n;
-  const qt=el.querySelector('.qtotal');qt.classList.remove('bad');qt.textContent=o.unit?`${o.gain?'You get':'Total'}: ${fmt(o.priceFn?o.priceFn(n):o.unit*n)} gold`:`${n} of ${mx}`;}
+  const qt=el.querySelector('.qtotal');qt.classList.remove('bad');qt.textContent=o.card&&!o.unit&&mx===1?'':o.unit?`${o.gain?'You get':'Total'}: ${fmt(o.priceFn?o.priceFn(n):o.unit*n)} gold`:`${n} of ${mx}`;}
 addEventListener('keydown',e=>{if(e.key==='Escape'&&QTY.el&&!QTY.el.hidden)qtyClose();},true);
 
 const isGear=id=>{const t=ITEMS[id]&&ITEMS[id].type;return ['weapon','armor','accessory','head','face','mouth','shoes'].includes(t);};
@@ -76,12 +76,14 @@ PANEL_ACTS.sell=i=>{const e=P.inv[+i];if(!e)return;const each=typeof sellValueOf
   if(e.n!==undefined&&e.n>1)qtyAsk({id:e.id,max:e.n,def:e.n,verb:'Sell',unit:each,gain:true},sellN);else sellN(1);};
 
 /* ---- warehouse / bank: store and take (part of a stack) ---- */
+// (v2.3.738, player request) one piece shows its card first too: what it does, then Store or Take. Nothing moves on the first tap
+const stoCard=e=>({kind:ITEMS[e.id]?qtyKind({...ITEMS[e.id],type:ITEMS[e.id].type==='sigil'?'card':ITEMS[e.id].type}):'',desc:(typeof itemDesc==='function'?itemDesc(e,e.s&&e.s.length):'')+(typeof sigStripHtml==='function'?sigStripHtml(e):'')+(typeof wtLine==='function'?wtLine(e):'')});
 PANEL_ACTS.store=i=>{const e=P.inv[+i];if(!e||CS.busy||CS.oldSt)return;
   const go=n=>{if(P.inv.indexOf(e)<0||CS.busy||CS.oldSt)return;const all=e.n===undefined||n>=e.n,part=all?e:{...e,n};
     const next=storageWith(P.storage,part);if(!next){addLog('Storage is full.','l-bad');return;}
     if(all)storageApply(next,()=>{const k=P.inv.indexOf(e);if(k>=0)P.inv.splice(k,1);},()=>{P.inv.push(e);});
     else storageApply(next,()=>{e.n-=n;},()=>{e.n+=n;});};
-  if(e.n!==undefined&&e.n>1)qtyAsk({id:e.id,name:itemName(e),max:e.n,def:e.n,verb:'Store',card:{desc:(typeof itemDesc==='function'?itemDesc(e):'')+(typeof wtLine==='function'?wtLine(e):'')}},go);else go(1);};
+  qtyAsk({id:e.id,name:itemName(e),max:e.n||1,def:e.n||1,verb:'Store',card:stoCard(e)},go);};
 /* (v2.0.40, user request) Store all: everything in your bag under the chosen tab goes into storage in one go */
 PANEL_ACTS.storeall=()=>{if(CS.busy||CS.oldSt)return;const show=typeof stoShow==='function'?stoShow:()=>true,list=P.inv.filter(show);if(!list.length)return;
   let next=P.storage.map(x=>({...x}));const moved=[];for(const e of list){const t=storageWith(next,e);if(!t)break;next=t;moved.push(e);}
@@ -105,7 +107,7 @@ PANEL_ACTS.take=i=>{const e=P.storage[+i];if(!e||CS.busy||CS.oldSt)return;
     const moved=all?e:{...e,n};let into=null;
     storageApply(next,()=>{into=moved.n!==undefined?invFind(moved.id):null;if(into)into.n+=moved.n;else P.inv.push(moved);},
       ()=>{if(into){into.n-=moved.n;if(into.n<=0){const j=P.inv.indexOf(into);if(j>=0)P.inv.splice(j,1);}}else{const j=P.inv.indexOf(moved);if(j>=0)P.inv.splice(j,1);}});};
-  if(e.n!==undefined&&e.n>1)qtyAsk({id:e.id,max:Math.min(e.n,Math.max(1,roomFor(e.id))),def:Math.min(e.n,Math.max(1,roomFor(e.id))),verb:'Take',name:itemName(e),card:{desc:(typeof itemDesc==='function'?itemDesc(e):'')+(typeof wtLine==='function'?wtLine(e):'')}},go);else go(1);};
+  const room=roomFor(e.id),mx=Math.min(e.n||1,Math.max(1,room));qtyAsk({id:e.id,max:mx,def:mx,verb:'Take',name:itemName(e),card:stoCard(e),block:room<1?'Too heavy to carry':''},go);};
 
 /* ---- pushcart (v2.0.25, like the shop's Sell / Sell all): a stack row has Keep one / Keep all and Take one / Take all,
    each one tap with no how-many box; a single piece has one Keep / Take button ---- */

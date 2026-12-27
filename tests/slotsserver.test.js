@@ -17,7 +17,7 @@ module.exports = async t => {
     await A.ev(() => document.getElementById('contBtn').click());
     await A.page.waitForFunction(() => running && CS.oldSt === null && CS.rev > 0, { timeout: 8000 });
     t.ok(await A.ev(() => P.name === 'Elder' && P.storage.some(e => e.id === 'red' && e.n === 4)), 'its own storage moved into the account storage');
-    await A.ev(() => { P.inv.push({ id: 'club', uid: 7777, s: [] }); openPanel('storage'); const i = P.inv.findIndex(e => e.uid === 7777); document.querySelector(`[data-act="store"][data-arg="${i}"]`).click(); });
+    await A.ev(() => { P.inv.push({ id: 'club', uid: 7777, s: [] }); openPanel('storage'); const i = P.inv.findIndex(e => e.uid === 7777); document.querySelector(`[data-act="store"][data-arg="${i}"]`).click(); { const q = document.querySelector('#qtyPick:not([hidden]) [data-q="ok"]'); if (q) q.click(); } });
     await A.page.waitForFunction(() => !CS.busy && P.storage.some(e => e.uid === 7777), { timeout: 8000 });
     t.ok(true, 'storing an item is saved to the server');
     // B: same account on another device, makes a second character in slot 2
@@ -28,11 +28,11 @@ module.exports = async t => {
     await B.ev(() => { document.querySelector('.slotc[data-slot="1"]').click(); document.getElementById('nameIn').value = 'Younger'; document.getElementById('newBtn').click(); });
     await wait(800);
     t.ok(await B.ev(() => P.name === 'Younger' && P.storage.some(e => e.uid === 7777) && P.storage.some(e => e.id === 'red')), 'a second character on the same account sees the shared storage');
-    await B.ev(() => { openPanel('storage'); const i = P.storage.findIndex(e => e.uid === 7777); document.querySelector(`[data-act="take"][data-arg="${i}"]`).click(); });
+    await B.ev(() => { openPanel('storage'); const i = P.storage.findIndex(e => e.uid === 7777); document.querySelector(`[data-act="take"][data-arg="${i}"]`).click(); { const q = document.querySelector('#qtyPick:not([hidden]) [data-q="ok"]'); if (q) q.click(); } });
     await B.page.waitForFunction(() => !CS.busy && P.inv.some(e => e.uid === 7777), { timeout: 8000 });
     t.ok(await B.ev(() => !P.storage.some(e => e.uid === 7777)), 'the second character takes the club out');
     // A still shows the club (stale) and tries to take it: the server refuses and A gets the fresh storage, no copy
-    await A.ev(() => { panel.hidden = false; panelKind = 'storage'; refreshPanel(); const i = P.storage.findIndex(e => e.uid === 7777); document.querySelector(`[data-act="take"][data-arg="${i}"]`).click(); });
+    await A.ev(() => { panel.hidden = false; panelKind = 'storage'; refreshPanel(); const i = P.storage.findIndex(e => e.uid === 7777); document.querySelector(`[data-act="take"][data-arg="${i}"]`).click(); { const q = document.querySelector('#qtyPick:not([hidden]) [data-q="ok"]'); if (q) q.click(); } });
     await A.page.waitForFunction(() => !CS.busy, { timeout: 8000 }); await wait(200);
     const a = await A.ev(() => ({ inv: P.inv.some(e => e.uid === 7777), st: P.storage.some(e => e.uid === 7777) }));
     t.ok(!a.inv && !a.st, 'a stale copy on the first device cannot take the same item twice');

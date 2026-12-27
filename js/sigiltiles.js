@@ -19,3 +19,26 @@ addEventListener('resize',()=>{if(!panel.hidden)try{sigilTilesFit();}catch(e){}}
 #panel .stogrid:has(>.stile){display:grid!important;grid-template-columns:repeat(auto-fill,minmax(70px,1fr));gap:8px}#panel .stogrid:has(>.stile)>h4{grid-column:1/-1;margin:6px 0 0}
 #panel .stile.sgt{min-width:0;padding-left:1px;padding-right:1px}#panel .stile.sgt .ico.img{background:none!important;border:0!important;box-shadow:none!important}
 #panel .stile.sgt .tn{display:block;width:max-content;white-space:nowrap;word-break:normal;overflow:visible;max-width:none}`;document.head.appendChild(st);}
+
+/* (v2.3.738, player request: "I cannot remember which sigil gives what") in Storage a sigil's tile also says what it
+   gives: its first two bonuses, one a line, and how many more there are. The numbers come from bonusLabel (as on the card). */
+const SGS={maxhp:['HP','HP'],maxsp:['SP','SP'],hppct:['HP','HP'],sppct:['SP','SP'],atkpct:['ATK','ATK'],matkpct:['MATK','MATK'],killhp:['HP/kill','HP/ฆ่า'],killsp:['SP/kill','SP/ฆ่า'],
+  regen:['HP regen','ฟื้น HP'],spregen:['SP regen','ฟื้น SP'],leech:['Life steal','ดูดเลือด'],spleech:['SP/hit','SP ต่อที'],move:['Speed','เดินเร็ว'],aspd:['ASPD','ตีเร็ว'],cast:['Cast','เวลาร่าย'],
+  dmgred:['Dmg taken','โดนตี'],dbl:['Double hit','ตีซ้ำ'],critdmg:['Crit dmg','แรงคริ'],pierce:['Pierce','เจาะเกราะ'],healpct:['Healing','ฮีล'],thorns:['Reflect','สะท้อน'],truestrike:['True hit','ไม่พลาด'],
+  exp:['EXP','EXP'],gold:['Gold','ทอง'],ailres:['Ailments','กันสถานะ'],steady:['Steady','ร่ายนิ่ง'],stun:['Stun','มึน'],freeze:['Freeze','แช่แข็ง'],slow:['Slow','ช้า'],silence:['Silence','ใบ้'],wound:['Wound','บาดแผล'],
+  res_fire:['Fire','โดนไฟ'],res_water:['Water','โดนน้ำ'],res_earth:['Earth','โดนดิน'],res_wind:['Wind','โดนลม'],
+  vs_beast:['vs Beast','Beast'],vs_plant:['vs Plant','Plant'],vs_insect:['vs Insect','Insect'],vs_undead:['vs Undead','Undead'],vs_spirit:['vs Spirit','Spirit'],vs_construct:['vs Golem','Golem'],vs_fiend:['vs Fiend','Fiend']};
+function sigTileStats(id){const it=ITEMS[id];if(!it||it.type!=='sigil'||!it.b)return '';const th=typeof LANG!=='undefined'&&LANG==='th',all=['str','agi','vit','int','dex','luk'],L=[];
+  if(it.el)L.push(th?'ธาตุลม':'Wind hits');
+  for(const [k,v] of Object.entries(it.b)){const full=typeof bonusLabel==='function'&&bonusLabel(k,v),n=full&&/[+−-]?\d[\d.,]*(?:%|\/s)?/.exec(full);
+    const nm=SGS[k]?SGS[k][th?1:0]:k.replace(/^vs_/,'vs ').toUpperCase();L.push(`${nm} ${n?n[0]:'+'+fmt(v)}`);}
+  const more=L.length-2+(it.bc?1:0);
+  return `<span class="tst">${L.slice(0,2).map(s=>`<i><u>${esc(s)}</u></i>`).join('')}${more>0?`<i class="mo">${it.bc?'★ ':''}${th?`อีก ${more}`:`${more} more`}</i>`:''}</span>`;}
+{const st=document.createElement('style');st.textContent=`
+#panel .stile .tst{display:block;width:100%;margin-top:2px;padding-top:2px;border-top:1px solid rgba(120,80,30,.28);font-size:11.5px;line-height:1.3;color:#3a2410;font-weight:600;text-align:center}
+#panel .stile .tst i{display:flex;justify-content:center;font-style:normal;white-space:nowrap}#panel .stile .tst u{flex:none;text-decoration:none}#panel .stile .tst .mo{color:#8a5a1a;font-size:11px}
+#panel .stile:has(.tst){height:auto;justify-content:flex-start;padding-bottom:7px}#panel .stile:has(.tst)>*{flex:none}`;document.head.appendChild(st);}
+
+// a long line gets slimmer letters, so its number is never cut off
+function sigStatsFit(){const L=[...panel.querySelectorAll('.stile .tst u')];if(!L.length)return;const m=L.map(u=>[u,u.offsetWidth,u.parentElement.clientWidth]);for(const [u,w,W] of m)u.style.transform=W>20&&w>W?`scaleX(${(W/w).toFixed(3)})`:'';}
+{const _f=sigilTilesFit;sigilTilesFit=function(){_f.apply(this,arguments);sigStatsFit();};}
