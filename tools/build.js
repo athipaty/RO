@@ -64,16 +64,24 @@ function copyTree(from, to) {
     `var L=document.getElementById('bootL'),I=document.getElementById('bootI'),T=document.getElementById('bootT'),W=th?'กำลังโหลด':'Loading',done=false;` +
     `function show(p){p=Math.max(3,Math.min(100,Math.round(p)));I.style.width=p+'%';T.textContent=W+'… '+p+'%';L.setAttribute('aria-valuenow',p);}` +
     `function parsed(fn){if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',fn,{once:true});else fn();}` +
-    `function after(){if(done)return;done=true;show(100);` +
+    `function after(){if(done)return;done=true;show(100);try{sessionStorage.removeItem('sh.bootre');}catch(e){}` +
     `try{document.dispatchEvent(new Event('DOMContentLoaded',{bubbles:true}));}catch(e){}` +
     `if(document.readyState==='complete'){try{window.dispatchEvent(new Event('load'));}catch(e){}}` +
     `requestAnimationFrame(function(){requestAnimationFrame(function(){L.className='gone';setTimeout(function(){L.remove();},400);});});}` +
     `function run(code){parsed(function(){var s=document.createElement('script');s.text=code;document.body.appendChild(s);after();});}` +
-    `function tag(){parsed(function(){var s=document.createElement('script');s.src=SRC;s.onload=after;s.onerror=function(){T.textContent=th?'โหลดไม่สำเร็จ แตะเพื่อลองใหม่':'Could not load. Tap to try again.';L.onclick=function(){location.reload();};};document.body.appendChild(s);});}` +
+    // (v2.3.739) for a few seconds while a new version goes live the site can answer "not found" for the game file, and the
+    // browser would keep that answer for a year. So: ask again past the browser's memory, about 35 seconds long; and when
+    // the page itself has moved on to a newer file, open the page again (at most 3 times)
+    `function giveUp(){T.textContent=th?'โหลดไม่สำเร็จ แตะเพื่อลองใหม่':'Could not load. Tap to try again.';L.onclick=function(){location.reload();};}` +
+    `function newer(){return fetch(location.pathname+'?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():'';}).then(function(h){var m=/assets\\/game-[0-9a-f]+\\.js/.exec(h);if(!m||m[0]===SRC)return false;` +
+    `var k='sh.bootre',n=0;try{n=+sessionStorage.getItem(k)||0;if(n>=3)return false;sessionStorage.setItem(k,n+1);}catch(e){return false;}location.reload();return true;}).catch(function(){return false;});}` +
+    `function again(n){if(n>12){giveUp();return;}T.textContent=th?'กำลังอัปเดตเกม รอสักครู่…':'The game is updating, one moment…';` +
+    `setTimeout(function(){(n>1?newer():Promise.resolve(false)).then(function(go){if(!go)get(n===1?SRC:SRC+'?r='+n,'reload').then(run,function(){again(n+1);});});},n<3?n*1000:3000);}` +
+    `function tag(){parsed(function(){var s=document.createElement('script');s.src=SRC;s.onload=after;s.onerror=giveUp;document.body.appendChild(s);});}` +
     `if(!/^https?:/.test(location.protocol)||!window.fetch||!window.TextDecoder){show(30);tag();return;}` +
-    `fetch(SRC).then(function(r){if(!r.ok||!r.body)throw 0;var rd=r.body.getReader(),dec=new TextDecoder(),got=0,out='';` +
-    `function pump(){return rd.read().then(function(x){if(x.done){out+=dec.decode();return out;}got+=x.value.length;show(got/TOTAL*100);out+=dec.decode(x.value,{stream:true});return pump();});}return pump();})` +
-    `.then(run,function(){show(30);tag();});show(3);})();</script>`;
+    `function get(u,c){return fetch(u,{cache:c}).then(function(r){if(!r.ok||!r.body)throw 0;var rd=r.body.getReader(),dec=new TextDecoder(),got=0,out='';` +
+    `function pump(){return rd.read().then(function(x){if(x.done){out+=dec.decode();return out;}got+=x.value.length;show(got/TOTAL*100);out+=dec.decode(x.value,{stream:true});return pump();});}return pump();});}` +
+    `get(SRC,'default').then(run,function(){again(1);});show(3);})();</script>`;
   if (!html.includes("<body>\n")) throw new Error("<body> not found");
   html = html.replace("<body>\n", "<body>\n" + boot + "\n");
   // the stylesheets no longer hold up the first paint: the loading screen shows straight away. The fonts load on the side;
@@ -95,7 +103,7 @@ function copyTree(from, to) {
   // then beat newer ones on the live game only (big scattered monster pictures on the place cards). Their styles go right
   // below the stylesheet instead, in the order they are added: the same order as when the files are played unbuilt.
   const cssOrder = `<script id="cssOrder">{const m=document.getElementById("cssOrder"),h=document.head,add=h.appendChild;h.appendChild=n=>n&&n.nodeName==="STYLE"?m.parentNode.insertBefore(n,m):add.call(h,n);}</script>`;
-  html = html.replace("})();</script>\n", `})();</script>\n<link rel="stylesheet" href="${cssName}">\n${cssOrder}\n`);
+  html = html.replace("})();</script>\n", `})();</script>\n<link rel="stylesheet" href="${cssName}" onerror="var l=this,n=l.n=(l.n||0)+1;if(n<15)setTimeout(function(){l.href='${cssName}?r='+n},n<3?n*1000:3000)">\n${cssOrder}\n`);
 
   fs.writeFileSync(path.join(OUT, "index.html"), html);
   console.log(`built dist/ in ${Date.now() - t0} ms: ${files.length} scripts ${Math.round(srcBytes / 1024)} KB -> ${jsName} ${Math.round(loader.length / 1024)} KB; css ${Math.round(cssSrc.length / 1024)} -> ${Math.round(css.length / 1024)} KB`);
