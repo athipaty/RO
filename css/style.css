@@ -264,6 +264,7 @@ button{font:inherit;color:inherit}
 #buffs .buff img{width:24px;height:24px;border-radius:4px}
 #buffs .buff .bg{font-size:15px;color:#ffe7a0}
 #buffs .buff b{position:absolute;right:-2px;bottom:-4px;font-size:9.5px;line-height:1;padding:1px 2px;border-radius:3px;background:rgba(0,0,0,.8);color:#fff;font-variant-numeric:tabular-nums}
+#buffs .buff .bfn{position:absolute;left:-3px;top:-5px;font:800 10px/1 system-ui,sans-serif;padding:1px 3px;border-radius:5px;background:#e8c25a;color:#241808}
 #buffs .buff.ending{animation:buffBlink .5s steps(2) infinite}
 /* ailments (stun, freeze, poison...) in the buff row: their colour as the ring and glyph; a boss curse has a red ring */
 #buffs .buff.ail{border-color:var(--ac)!important;box-shadow:0 0 8px color-mix(in srgb,var(--ac) 55%,transparent)}

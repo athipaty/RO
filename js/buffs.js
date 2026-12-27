@@ -11,16 +11,16 @@ function buffList(){const out=[];if(!P)return out;
     ails.push({id:'ail-'+k,ail:k,name:AILS[k].name,s:Math.max(1,Math.ceil(u-now)),curse});}}out.unshift(...ails);}
   return out;}
 const buffTip=b=>b.ail?`${b.name}${b.curse?' · boss curse':''} · ${AILS[b.ail].desc} · ${fmtSecs(b.s)} left`
-  :`${b.name}${b.from?` · from ${b.from}`:''} · ${fmtSecs(b.s)} left${b.rest?' · +10% EXP':''}${b.bless?' · +25% EXP':''}`;
+  :`${b.name}${b.n?' x'+b.n:''}${b.from?` · from ${b.from}`:''} · ${b.txt||fmtSecs(b.s)+' left'}${b.rest?' · +10% EXP':''}${b.bless?' · +25% EXP':''}`;
 let buffSig='';
 let buffShape='',buffT=0;
 function renderBuffs(){const el=$('#buffs');if(!el)return;
   // checked a few times a second, not every frame; when only the seconds change, just the numbers are updated
   const t=performance.now();if(t-buffT<120)return;buffT=t;const list=buffList();
-  const sig=list.map(b=>b.id+':'+b.s+':'+(b.from||'')+(b.curse?':c':'')).join('|');if(sig===buffSig)return;buffSig=sig;
-  const shape=list.map(b=>b.id+':'+(b.from||'')+(b.curse?':c':'')).join('|');
-  if(shape===buffShape&&el.children.length===list.length){list.forEach((b,i)=>{const sp=el.children[i],bt=sp&&sp.querySelector('b');if(!bt)return;const v=fmtSecs(b.s);if(bt.textContent!==v)bt.textContent=v;
-    const end=b.s<=5;if(sp.classList.contains('ending')!==end)sp.classList.toggle('ending',end);
+  const sig=list.map(b=>b.id+':'+b.s+':'+(b.from||'')+(b.curse?':c':'')+(b.n||'')+(b.txt||'')).join('|');if(sig===buffSig)return;buffSig=sig;
+  const shape=list.map(b=>b.id+':'+(b.from||'')+(b.curse?':c':'')+(b.n?'x'+b.n:'')).join('|');
+  if(shape===buffShape&&el.children.length===list.length){list.forEach((b,i)=>{const sp=el.children[i],bt=sp&&sp.querySelector('b');if(!bt)return;const v=b.txt||fmtSecs(b.s);if(bt.textContent!==v)bt.textContent=v;
+    const end=b.s<=5&&!SGB[b.id];if(sp.classList.contains('ending')!==end)sp.classList.toggle('ending',end);
     const tip=buffTip(b);sp.title=tip;sp.setAttribute('aria-label',tip);});return;}
   buffShape=shape;
   const h0=el.hidden?0:el.offsetHeight;el.hidden=!list.length;
@@ -28,7 +28,7 @@ function renderBuffs(){const el=$('#buffs');if(!el)return;
   else el.innerHTML=list.map(b=>{const tip=buffTip(b);
     if(b.ail){const a=AILS[b.ail];return `<span class="buff ail${b.curse?' curse':''}" data-buff="${esc(b.id)}" role="button" tabindex="0" title="${esc(tip)}" aria-label="${esc(tip)}" style="--ac:${a.col}"><span class="bg">${esc(a.g)}</span><b>${fmtSecs(b.s)}</b></span>`;}
     const sk=SKILLS[b.id],src=buffIcon(b.id),pic=src?`<img src="${src}" alt="">`:`<span class="bg">${b.rest?'☾':b.bless?'✦':(sk?sk.g:'✦')}</span>`;
-    return `<span class="buff${b.s<=5?' ending':''}${b.from?' given':''}" data-buff="${esc(b.id)}" role="button" tabindex="0" title="${esc(tip)}" aria-label="${esc(tip)}">${pic}<b>${fmtSecs(b.s)}</b></span>`;}).join('');
+    return `<span class="buff${b.s<=5&&!SGB[b.id]?' ending':''}${b.from?' given':''}" data-buff="${esc(b.id)}" role="button" tabindex="0" title="${esc(tip)}" aria-label="${esc(tip)}">${pic}${b.n?`<i class="bfn">x${b.n}</i>`:''}<b>${b.txt||fmtSecs(b.s)}</b></span>`;}).join('');
   // the party box sits right under the status box: move it when the row grows or shrinks
   if((el.hidden?0:el.offsetHeight)!==h0&&typeof renderParty==='function')renderParty();}
 
