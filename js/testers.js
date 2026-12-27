@@ -49,7 +49,7 @@ PANEL_ACTS.tslist=async()=>{try{const j=await api('GET','/testers');TS.list=j.te
 PANEL_ACTS.tscopy=async()=>{const s=(TS.list||[]).map(t=>t.email).join(', ');
   try{await navigator.clipboard.writeText(s);TS.msg=tsT(`Copied ${TS.list.length} emails. Paste them into the Play Console tester list.`,`คัดลอก ${TS.list.length} อีเมลแล้ว วางในรายชื่อผู้ทดสอบของ Play Console ได้เลย`);}
   catch(e){TS.msg=s;}refreshPanel();};
-PANEL_ACTS.tsdelall=async()=>{if(!TS.armAll){TS.armAll=true;refreshPanel();setTimeout(()=>{if(TS.armAll){TS.armAll=false;if(typeof panelKind!=='undefined'&&panelKind==='news')refreshPanel();}},5000);return;}
+PANEL_ACTS.tsdelall=async()=>{if(!TS.armAll){TS.armAll=true;refreshPanel();setTimeout(()=>{if(TS.armAll){TS.armAll=false;if(typeof panelKind!=='undefined'&&(panelKind==='news'||panelKind==='testers'))refreshPanel();}},5000);return;}
   TS.armAll=false;try{const j=await api('DELETE','/testers');TS.list=[];TS.msg=tsT(`Deleted ${j.removed||0} emails.`,`ลบ ${j.removed||0} อีเมลแล้ว`);}catch(e){TS.err=String(e&&e.message||e);}refreshPanel();};
 PANEL_ACTS.tsdel=async id=>{try{await api('DELETE','/testers/'+encodeURIComponent(id));TS.list=(TS.list||[]).filter(t=>t.id!==id);}catch(e){TS.err=String(e&&e.message||e);}refreshPanel();};
 {const st=document.createElement('style');st.textContent=`
