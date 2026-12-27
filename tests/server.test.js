@@ -49,7 +49,7 @@ module.exports = async t => {
     const C = await player('Friend', room);
     try {
       await wait(3000);
-      t.ok(await B.ev(() => document.getElementById('onlineBadge').textContent.includes('2 online · ch 1')), 'two players see each other via the server (badge shows channel)');
+      t.ok(await B.ev(() => NET.others.size === 1 && document.getElementById('onlineBadge').textContent.includes('● Online · ch 1')), 'two players see each other via the server (badge shows channel)');
       t.ok(await C.ev(() => { const o = [...NET.others.values()][0]; return o && o.n === 'Guestly' && !o.guest; }), 'the logged-in player is not marked as a guest');
       t.ok(await B.ev(() => { const o = [...NET.others.values()][0]; return o && o.guest; }), 'the guest player is marked as a guest');
       await C.ev(() => sendChat('hello from the server'));

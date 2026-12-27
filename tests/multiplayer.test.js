@@ -13,8 +13,8 @@ module.exports = async t => {
   try {
     await B.ev(() => enterZone('meadow'));
     await wait(5000);
-    t.ok(await A.ev(() => document.getElementById('onlineBadge').textContent.includes('2 online')), 'Alpha sees 2 players online');
-    t.ok(await B.ev(() => document.getElementById('onlineBadge').textContent.includes('2 online')), 'Beta sees 2 players online');
+    t.ok(await A.ev(() => NET.others.size === 1 && document.getElementById('onlineBadge').textContent.startsWith('● Online')), 'Alpha sees 2 players online');
+    t.ok(await B.ev(() => NET.others.size === 1 && document.getElementById('onlineBadge').textContent.startsWith('● Online')), 'Beta sees 2 players online');
     t.ok(await A.ev(() => !zoneHost()) && await B.ev(() => !!zoneHost()), 'first player in the region hosts the monsters');
     const lookA = await A.ev(() => JSON.stringify(lookCode(P.look)));
     t.ok(await B.ev(l => { const o = [...NET.others.values()][0]; return o && JSON.stringify(lookCode(o.look)) === l; }, lookA), "Beta sees Alpha's chosen look");

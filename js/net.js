@@ -142,14 +142,15 @@ function ingest(p){
 }
 // real players only (for "nobody else yet"); the online number counts the helper bots too (owner request, v2.3.310)
 function netPeople(){let n=0;for(const o of NET.others.values())if(!o.bot)n++;return n;}
+const onlineWord=()=>typeof LANG!=='undefined'&&LANG==='th'?'ออนไลน์':'Online';
 function updateOnline(){const el=$('#online');
   if(!NET.room){el.textContent=window.claude?.use||NET.relay===false?'Solo · chat offline':'Solo';return;}
-  const n=NET.others.size;el.textContent=n?`${n+1} adventurers online`:'Online · nobody else here yet';
+  el.textContent=onlineWord(); // (v2.3.751, owner request) no number of players on screen
   updateWho();}
 function updateWho(){
   const b=$('#onlineBadge'),list=$('#whoList');
   if(!NET.room){b.textContent=NET.status==='connecting'?'○ Connecting…':NET.status==='busy'?'○ Server full · retrying':'○ Offline · solo';b.classList.add('off');list.hidden=true;return;}
-  b.classList.remove('off');b.textContent=`● ${NET.others.size+1} online`+(NET.channel?` · ch ${NET.channel}`:'');
+  b.classList.remove('off');b.textContent='● '+onlineWord()+(NET.channel?` · ch ${NET.channel}`:'');
   list.textContent='';
   const row=(name,o,me,peer)=>{const d=document.createElement('div');d.className='who'+(me?' me':'')+(peer&&inParty(peer)?' party':'');
     const nm=document.createElement('b');nm.textContent=name+(me?' (you)':'');

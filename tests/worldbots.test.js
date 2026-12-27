@@ -21,7 +21,7 @@ module.exports = async t => {
       return { botLines, badge, rows, lvLine, bot, human };
     });
     t.ok(r.bot === true && r.human === false, 'an update marked bot:1 is a helper bot; others are players');
-    t.ok(/● 4 online/.test(r.badge), `bots are counted in the online number (${r.badge})`);
+    t.ok(/● Online/.test(r.badge) && !/\d+ online/i.test(r.badge), `the badge shows no number of players (${r.badge})`);
     t.ok(r.botLines === 0 && !r.lvLine, 'no "is online" or level-up chat lines for bots');
     // (v2.3.313, owner request) no "Helper bot" line: a helper is listed like anyone else, only without the buttons
     const all = r.rows.join(' | '), botRow = r.rows.find(x => /Mira \(bot\)/.test(x)) || '';
