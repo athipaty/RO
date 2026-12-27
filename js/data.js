@@ -1,9 +1,10 @@
 "use strict";
 /* ================= constants & data ================= */
-const VERSION='2.3.748';
+const VERSION='2.3.749';
 // what players read on the update button and in the chat after updating (js/update.js). Newest first, 1-3 short lines a
 // version, strict JSON: [version, [Thai lines], [English lines]]. Players who skipped versions see the newest lines of those too.
 const WHATSNEW=[
+["2.3.749",["Google Play เร็วๆ นี้ มงกุฎฟรีถึง 9 ม.ค. และ EXP x2 วันที่ 9-15 ม.ค. ยังเหมือนเดิม"],["Google Play: coming soon. Free crown until 9 Jan and double EXP 9-15 Jan are unchanged"]],
 ["2.3.748",["บัฟจากซิกิลบอสโชว์ในแถวบัฟแล้ว พร้อมจำนวนสแต็ก แตะดูได้ว่าบวกเท่าไร"],["Boss sigil buffs now show in the buff row with their stacks; tap to see what they add"]],
 ["2.3.747",["ตัวละครในหน้าแรกใส่หมวกประจำอาชีพแล้ว"],["The heroes on the first page now wear their job's headpiece"]],
 ["2.3.746",["หน้าแรกสำหรับคนใหม่ มีปุ่ม \"เล่นเลย\" กดแล้วสร้างตัวละครได้ทันที ไม่ต้องสมัคร"],["New players get a \"Play now\" button on the first page, no sign-up needed"]],

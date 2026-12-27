@@ -37,8 +37,8 @@ module.exports = async t => {
     t.ok(adm.rows === 1 && adm.after === 0, 'admins see the tester list and can remove someone ' + JSON.stringify(adm));
     t.ok(adm.two === 2 && adm.armed && adm.still === 2 && adm.end === 0 && adm.sent, 'Delete all asks "Sure?" first, then clears the whole list');
 
-    const gone = await A.ev(() => { LE.now = () => Date.UTC(2027, 0, 10); return gnList().some(n => n.id === 'testers'); });
-    t.ok(!gone, 'from launch day the post is gone');
+    const gone = await A.ev(() => { LE.now = () => Date.UTC(2027, 0, 20); const has = () => gnList().some(n => n.id === 'testers'), before = has(); LP_OUT = true; const after = has(); LP_OUT = false; return before && !after; });
+    t.ok(gone, 'the post stays until the app is out (LP_OUT), whatever the date');
     t.ok(A.page.errors.length === 0, 'no script errors' + A.page.errors.map(e => ': ' + e).join(''));
   } finally { await A.close(); }
 };

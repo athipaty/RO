@@ -1,7 +1,7 @@
 "use strict";
 /* ================= "Testers wanted" on the news board (v2.3.121, user request) =================
    Google Play asks new developers to run a closed test with 12+ testers for 14 days before launch. Until the launch
-   (9 Jan 2027) a pinned post on the gate news board asks players with an Android phone to help, with a small sign-up
+   (LP_OUT in js/launchposter.js) a pinned post on the gate news board asks players with an Android phone to help, with a small sign-up
    box right in the post: the email of their Google account and a name. It goes privately to the game server
    (POST /testers, routes/embervale/testers.js); the feedback board is public, so emails never go there.
    Admins see "📋 Tester list" in the post: every email, a Copy all button for the Play Console, Remove, and

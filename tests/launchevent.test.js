@@ -23,9 +23,16 @@ module.exports = async t => {
     t.ok(await A.ev(() => ITEMS.sigilcrown.b.str === 3 && ITEMS.sigilcrown.b.luk === 3), 'the crown gives all stats +3');
 
     const live = await A.ev(T => { LE.now = () => T; P.launchGift = 0; P.inv = []; lePill(); const el = document.getElementById('launchPill'); const p = gnList()[0];
-      return { title: p.title, shown: !!el && !el.hidden, txt: el && el.textContent }; }, T(2027, 0, 9, 9));
-    t.ok(/live/.test(live.title), 'from the 9th the post says ' + live.title);
+      return { title: p.title, testers: gnList()[1].id, shown: !!el && !el.hidden, txt: el && el.textContent }; }, T(2027, 0, 9, 9));
+    t.ok(/Coming soon/.test(live.title), 'on the 9th the app is not out yet, the post still says ' + live.title);
     t.ok(live.shown && /Launch gift/.test(live.txt), 'every hero sees the launch gift pill');
+
+    t.ok(live.testers === 'testers', 'and the testers post stays');
+    const out = await A.ev(T => { const all = [5, 9, 12, 20].map(d => { LE.now = () => T + (d - 5) * 864e5; const p = gnList()[0]; return p.title + p.text + p.titleTh + p.textTh; });
+      LP_OUT = true; const p = gnList(), r = { all, title: p[0].title, testers: p.some(n => n.id === 'testers') }; LP_OUT = false; LE.now = () => T + 4 * 864e5; return r; }, T(2027, 0, 5));
+    t.ok(out.all.every(s => /oming soon/.test(s) && /เร็วๆ นี้/.test(s) && !/live|2027|2570/.test(s)), 'no launch day or "live" on any day');
+    t.ok(/double EXP/.test(out.all[0]) && /Crown/.test(out.all[1]) && /on until/.test(out.all[2]) && !/Crown/.test(out.all[2]) && !/EXP|Crown/.test(out.all[3]), 'the week and the gift are told on their own dates');
+    t.ok(/live/.test(out.title) && !out.testers, 'with LP_OUT the post says ' + out.title + ' and the testers post goes');
 
     const got = await A.ev(() => { const b0 = P.blessUntil || 0; document.getElementById('launchPill').click(); const el = document.getElementById('launchPill');
       const again = (() => { const n = P.inv.length; leClaim(); return P.inv.length === n; })();

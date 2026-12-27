@@ -19,7 +19,7 @@ module.exports = async t => {
     t.ok(r.noBillboard && r.cap, 'the notice board is as it was');
     t.ok(r.size === '1200x600', 'the wide advert is drawn big and sharp ' + r.size);
     t.ok(/Google Play/.test(r.first), 'the launch leads the ticker and the news ' + r.first);
-    t.ok(/days to go|Tomorrow|Out/.test(r.days), 'it counts the days ' + r.days);
+    t.ok(/browser now/.test(r.days), 'no launch day is promised ' + r.days);
     t.ok(!r.hit && !r.open, 'no billboard on the gate arch any more (it took up room)');
     t.ok(!A.page.errors.length, 'no script errors ' + A.page.errors.join(' | '));
   } finally { await A.close(); }

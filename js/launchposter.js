@@ -4,20 +4,21 @@
    Aurelmark's east gate), drawn in code with the game's own cartoon heroes and monsters, a countdown of the days left,
    in English or Thai. Tap it (or the arch, or the notice board) to open Gate News with the poster at the top.
    The launch is also the first, pinned headline on the arch ticker. All art original, drawn here. */
-const LP_DATE=new Date(2027,0,9); // 9 January 2027, local time
-const lpDays=()=>{const t=new Date();t.setHours(0,0,0,0);return Math.round((LP_DATE-t)/864e5);};
+// (v2.3.749, owner request) Google's 14-day closed test moved the launch and the new day is not known yet: every text says
+// "coming soon". On the day the app is public on Google Play set LP_OUT to true: the post then says "We're live" and the
+// testers post (js/testers.js) goes away. The crown gift and the double EXP week keep their own dates (js/launchevent.js).
+let LP_OUT=false;
 const lpT=(en,th)=>typeof LANG!=='undefined'&&LANG==='th'?th:en;
-const LP_POST={id:'launch',pin:true,title:'Coming to Google Play · 9 Jan 2027',titleTh:'เตรียมพบบน Google Play · 9 ม.ค. 2570',
-  text:'Sigilheart launches on Google Play on 9 January 2027! Bring your friends, your guild and your favourite sigils. See you there, adventurer!',
-  textTh:'Sigilheart จะเปิดให้เล่นบน Google Play วันที่ 9 มกราคม 2570! ชวนเพื่อน ๆ กิลด์ และการ์ดตัวโปรดมาด้วยกัน แล้วพบกันนะนักผจญภัย!'};
+const LP_POST={id:'launch',pin:true,title:'Coming soon to Google Play',titleTh:'เร็วๆ นี้บน Google Play',
+  text:'Sigilheart is coming soon to Google Play! Until then, play right here in your browser, on phone or computer. Your heroes will be waiting for you in the app too.',
+  textTh:'Sigilheart กำลังจะมาบน Google Play เร็วๆ นี้! ระหว่างนี้เล่นผ่านเว็บได้เลย ทั้งบนมือถือและคอมพิวเตอร์ แล้วใช้ตัวละครเดิมเล่นต่อในแอปได้'};
 // the launch post always leads the board and the ticker, before the server's news
 {const _gl=gnList;gnList=function(){return [LP_POST,...(_gl.apply(this,arguments)||[]).filter(n=>n.id!=='launch')];};}
 
 /* ---- the poster picture (300 x 420, drawn at 2x), redrawn once a day for the countdown ---- */
 const LP={key:'',c:null,url:''};
-function lpCount(){const d=lpDays();
-  return d>1?lpT(`${d} days to go!`,`อีก ${d} วัน!`):d===1?lpT('Tomorrow!','พรุ่งนี้แล้ว!'):d===0?lpT('Out today!','เปิดวันนี้!'):lpT('Out now!','เปิดแล้ว!');}
-function lpPoster(){const key=new Date().toDateString()+'|'+lpT('en','th');if(LP.key===key&&LP.c)return LP.c;
+function lpCount(){return LP_OUT?lpT('Out now!','เปิดแล้ว!'):lpT('Play in your browser now!','เล่นผ่านเว็บได้เลย!');}
+function lpPoster(){const key=new Date().toDateString()+'|'+LP_OUT+lpT('en','th');if(LP.key===key&&LP.c)return LP.c;
   const W=300,H=420,c=document.createElement('canvas');c.width=W*2;c.height=H*2;const g=c.getContext('2d');g.scale(2,2);
   const OL='#2a1c14';
   const txt=(s,x,y,font,fill,line,lw)=>{g.font=font;g.textAlign='center';g.textBaseline='middle';if(line){g.lineJoin='round';g.strokeStyle=line;g.lineWidth=lw||5;g.strokeText(s,x,y);}g.fillStyle=fill;g.fillText(s,x,y);};
@@ -60,7 +61,7 @@ function lpPoster(){const key=new Date().toDateString()+'|'+lpT('en','th');if(LP
   // the date on a ribbon
   {const y=150;g.fillStyle='#8a1a28';for(const s of [-1,1]){g.beginPath();g.moveTo(W/2+s*96,y-12);g.lineTo(W/2+s*128,y-8);g.lineTo(W/2+s*116,y+6);g.lineTo(W/2+s*128,y+20);g.lineTo(W/2+s*96,y+16);g.closePath();g.fill();}
     const rg=g.createLinearGradient(0,y-22,0,y+22);rg.addColorStop(0,'#ff5a6a');rg.addColorStop(1,'#c82a3a');g.fillStyle=rg;g.strokeStyle=OL;g.lineWidth=2;g.beginPath();g.roundRect(W/2-104,y-22,208,44,8);g.fill();g.stroke();
-    txt(lpT('9 JAN 2027','9 ม.ค. 2570'),W/2,y+1,'900 30px "Alegreya Sans",Georgia,serif','#fff6e0','#5a0a14',5);}
+    txt(LP_OUT?lpT('OUT NOW','เปิดแล้ว'):lpT('COMING SOON','เร็วๆ นี้'),W/2,y+1,'900 30px "Alegreya Sans",Georgia,serif','#fff6e0','#5a0a14',5);}
   // the countdown bubble
   {const s=lpCount(),y=200;g.font='800 15px Inter,sans-serif';const w=g.measureText(s).width+30;g.fillStyle='#fffbea';g.strokeStyle=OL;g.lineWidth=2;g.beginPath();g.roundRect(W/2-w/2,y-15,w,30,15);g.fill();g.stroke();
     txt(s,W/2,y+1,'800 15px Inter,sans-serif','#c82a3a');star(W/2-w/2-8,y-10,6,'#ffe27a');star(W/2+w/2+8,y+8,5,'#ffe27a');}
@@ -81,7 +82,7 @@ const LP_HIT=[]; // where the arch billboard was drawn this frame (screen space)
 const LPA={key:'',c:null};
 // (v2.3.101, user request) the cast fights: frame fi of a looping attack (the warrior leaps and slashes, the archer looses, the mage casts)
 // (v2.3.104, user request) no characters: the whole board is the launch - the title, Google Play, the date and the countdown, big
-function lpAdvert(){const key=new Date().toDateString()+'|'+lpT('en','th');if(LPA.key===key&&LPA.c)return LPA.c;
+function lpAdvert(){const key=new Date().toDateString()+'|'+LP_OUT+lpT('en','th');if(LPA.key===key&&LPA.c)return LPA.c;
   const W=400,H=200,c=document.createElement('canvas');c.width=W*3;c.height=H*3;const g=c.getContext('2d');g.scale(3,3);const OL='#2a1c14',cx=W/2;
   const txt=(s,x,y,font,fill,line,lw)=>{g.font=font;g.textAlign='center';g.textBaseline='middle';if(line){g.lineJoin='round';g.strokeStyle=line;g.lineWidth=lw||5;g.strokeText(s,x,y);}g.fillStyle=fill;g.fillText(s,x,y);};
   const star=(x,y,r,col)=>{g.fillStyle=col;g.beginPath();for(let k=0;k<10;k++){const a=k*Math.PI/5-Math.PI/2,rr=k%2?r*.45:r;g.lineTo(x+Math.cos(a)*rr,y+Math.sin(a)*rr);}g.closePath();g.fill();};
@@ -100,7 +101,7 @@ function lpAdvert(){const key=new Date().toDateString()+'|'+lpT('en','th');if(LP
   {const y=124,w=270;g.fillStyle='#8a1a28';for(const s of [-1,1]){g.beginPath();g.moveTo(cx+s*(w/2-10),y-14);g.lineTo(cx+s*(w/2+22),y-10);g.lineTo(cx+s*(w/2+10),y+6);g.lineTo(cx+s*(w/2+22),y+22);g.lineTo(cx+s*(w/2-10),y+18);g.closePath();g.fill();}
     const rg=g.createLinearGradient(0,y-24,0,y+24);rg.addColorStop(0,'#ff5a6a');rg.addColorStop(1,'#c82a3a');g.fillStyle=rg;g.strokeStyle=OL;g.lineWidth=2;g.beginPath();g.roundRect(cx-w/2,y-24,w,48,9);g.fill();g.stroke();
     g.fillStyle='rgba(255,255,255,.18)';g.beginPath();g.roundRect(cx-w/2+4,y-21,w-8,14,6);g.fill();
-    txt(lpT('9 JANUARY 2027','9 มกราคม 2570'),cx,y+1,'900 30px "Alegreya Sans",Georgia,serif','#fff6e0','#5a0a14',5);}
+    txt(LP_OUT?lpT('OUT NOW','เปิดแล้ว'):lpT('COMING SOON','เร็วๆ นี้'),cx,y+1,'900 30px "Alegreya Sans",Georgia,serif','#fff6e0','#5a0a14',5);}
   // the countdown
   {const s=lpCount(),y=172;g.font='900 21px Inter,sans-serif';const w=g.measureText(s).width+40;g.fillStyle='#fffbea';g.strokeStyle=OL;g.lineWidth=2;g.beginPath();g.roundRect(cx-w/2,y-18,w,36,18);g.fill();g.stroke();
     txt(s,cx,y+1,'900 21px Inter,sans-serif','#c82a3a');}
