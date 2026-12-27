@@ -1,9 +1,10 @@
 "use strict";
 /* ================= constants & data ================= */
-const VERSION='2.3.736';
+const VERSION='2.3.737';
 // what players read on the update button and in the chat after updating (js/update.js). Newest first, 1-3 short lines a
 // version, strict JSON: [version, [Thai lines], [English lines]]. Players who skipped versions see the newest lines of those too.
 const WHATSNEW=[
+["2.3.737",["ป้ายข่าวสารที่ประตูเมืองบอกแล้วว่าแต่ละเวอร์ชันมีอะไรใหม่"],["The news board at the city gate now lists what is new in every version"]],
 ["2.3.736",["แบกของได้มากขึ้นทุกอาชีพ: น้ำหนักเพิ่ม +10 ต่อเลเวล","หอคอยซิกิล: มีปุ่ม \"ออก\" ชัดเจน และเลือกพอแค่นี้ระหว่างชั้นได้"],["Every job carries more: weight limit +10 for each level","Sigil Spire: a clear Leave button, and you can stop between floors"]],
 ["2.3.735",["บอร์ดของเรน: ข้อความใช้พื้นที่เต็มหน้า ไม่ถูกตัดครึ่งแล้ว"],["Wren's board: notes use the whole window and are no longer cut off"]],
 ["2.3.734",["แก้แล้ว: บอสและมอนสเตอร์ดรอปแค่ลูกกวาดหลังเซิร์ฟเวอร์รีสตาร์ท"],["Fixed: bosses and monsters dropped only candy after a server restart"]],

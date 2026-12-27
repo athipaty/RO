@@ -12,6 +12,8 @@ module.exports = async t => {
       let err = null; try { gnArch(Z.buildings.find(gnGate)); } catch (e) { err = String(e); } out.draw = !err; out.err = err;
       // no server: the built-in news
       openNpc(b); await sleep(300); out.builtin = /Map Sets/.test(pan().textContent) && !pan().querySelector('#gn_title');
+      { const u = () => pan().querySelectorAll('.gnver'); out.upd = u().length === 4 && u()[0].textContent.includes(VERSION) && gnUpdLines(WHATSNEW[0]).every(s => u()[0].textContent.includes(s));
+        pan().querySelector('[data-act="gnmore"]').click(); await sleep(50); out.more = u().length === 14; out.tick = gnList().map(gnTitle).join(' ').includes(gnUpdLines(WHATSNEW[0])[0]); }
       // a stand-in server, as an admin
       const store = [{ id: 'n1', title: 'Double EXP weekend', titleTh: 'สุดสัปดาห์ EXP x2', text: 'Sat and Sun', textTh: 'เสาร์และอาทิตย์', pin: false, at: new Date().toISOString() }];
       api = async (m, p, body) => { await sleep(10);
@@ -36,6 +38,7 @@ module.exports = async t => {
     t.ok(r.town && r.gates === 1, 'Hearthvale\'s west gate has the arch and a notice board on open ground');
     t.ok(r.draw, 'the arch and its ticker draw ' + (r.err || ''));
     t.ok(r.builtin, 'without the server the board shows the built-in news, and players cannot post');
+    t.ok(r.upd && r.more && r.tick, 'the board lists the updates by itself, with earlier ones a tap away, and the arch carries the newest');
     t.ok(r.server && r.form, 'news from the server shows; an admin gets the post form');
     t.ok(r.keys, 'typing news does not set off game keys');
     t.ok(r.posted && r.prefill && r.edited && r.removed, 'an admin can post, change and remove news');

@@ -20,7 +20,15 @@ const GN_DEFAULT=[
   {id:'d4',title:'Leap over trees',titleTh:'กระโดดข้ามต้นไม้ได้',text:'Jumping skills now sail over trees. Dashes and blinks are still stopped by them.',
     textTh:'สกิลกระโดดข้ามต้นไม้ได้แล้ว ส่วนสกิลพุ่งและวาร์ปยังติดต้นไม้เหมือนเดิม'}];
 const GN={news:null,admin:false,at:0,busy:false,err:'',edit:null,form:null,maxTitle:60,maxText:500};
-function gnList(){return GN.news&&GN.news.length?GN.news:GN_DEFAULT;}
+// (v2.3.737, owner request) the game's updates write themselves on the board: WHATSNEW (js/data.js), newest first, four
+// versions and a button for ten more. Its headline runs on the arch too. Computer-only lines stay off phones.
+const gnUpdLines=e=>(gnTh()?e[1]:e[2]).filter(s=>!(document.body.classList.contains('touchui')&&/^(จอคอม|Computers):/.test(s)));
+function gnUpdPost(){const e=WHATSNEW.find(e=>gnUpdLines(e).length);return e&&{id:'updates',upd:true,title:'New update: '+(e[2][0]||''),titleTh:'อัปเดตใหม่: '+(e[1][0]||'')};}
+function gnUpdHtml(){const all=WHATSNEW.filter(e=>gnUpdLines(e).length),n=GN.upN||4;
+  return `<div class="gnpost gnupd"><div class="gnhead"><b>🆕 ${gnT('Latest updates','อัปเดตล่าสุด')}</b></div>`+
+    all.slice(0,n).map(e=>`<div class="gnver"><span>${gnT('Version','เวอร์ชัน')} ${esc(e[0])}${e[0]===VERSION?` <i>${gnT('now','ตอนนี้')}</i>`:''}</span><ul>${gnUpdLines(e).map(s=>`<li>${esc(s)}</li>`).join('')}</ul></div>`).join('')+
+    (all.length>n?`<button class="btn small" data-act="gnmore">${gnT('Earlier updates','ดูอัปเดตก่อนหน้า')}</button>`:'')+`</div>`;}
+function gnList(){const u=gnUpdPost(),l=GN.news&&GN.news.length?GN.news:GN_DEFAULT;return u?[u,...l]:l;}
 const gnTitle=n=>gnTh()&&n.titleTh?n.titleTh:n.title;
 const gnText=n=>gnTh()&&n.textTh?n.textTh:n.text;
 async function gnLoad(force){if(GN.busy||(!force&&Date.now()-GN.at<300000))return;GN.busy=true;GN.at=Date.now();
@@ -99,7 +107,7 @@ function gnBoard(n){const c=ctx,x=n.x,y=n.y;
 
 /* ---- the news window ---- */
 const gnDate=s=>{try{return new Date(s).toLocaleDateString(gnTh()?'th-TH':'en-GB',{day:'numeric',month:'short',year:'numeric'});}catch(e){return '';}};
-function gnPostHtml(n){const own=GN.admin&&GN.news&&GN.news.some(x=>x.id===n.id);
+function gnPostHtml(n){if(n.upd)return gnUpdHtml();const own=GN.admin&&GN.news&&GN.news.some(x=>x.id===n.id);
   return `<div class="gnpost${n.pin?' pin':''}"><div class="gnhead">${n.pin?'📌 ':''}<b>${esc(gnTitle(n))}</b>${n.at?`<span class="muted"> · ${esc(gnDate(n.at))}</span>`:''}</div>`+
     (gnText(n)?`<div class="gntext">${esc(gnText(n)).replace(/\n/g,'<br>')}</div>`:'')+
     (own?`<div class="tbtns" style="justify-content:flex-start;margin-top:4px"><button class="btn small" data-act="gnedit" data-arg="${esc(n.id)}">${gnT('Edit','แก้ไข')}</button><button class="btn small" data-act="gndel" data-arg="${esc(n.id)}">${gnT('Remove','ลบ')}</button></div>`:'')+`</div>`;}
@@ -111,15 +119,18 @@ function gnFormHtml(){const f=GN.form||(GN.form={title:'',titleTh:'',text:'',tex
     `<label class="gnpin"><input type="checkbox" class="gnIn" id="gn_pin" data-k="pin" ${f.pin?'checked':''}> 📌 ${gnT('Pin to the top','ปักหมุดไว้บนสุด')}</label>`+
     `<div class="tbtns" style="justify-content:flex-start"><button class="btn small" data-act="gnsave" ${GN.busy?'disabled':''}>${GN.edit?gnT('Save','บันทึก'):gnT('Post','ลงข่าว')}</button>${GN.edit?`<button class="btn small" data-act="gncancel">${gnT('Cancel','ยกเลิก')}</button>`:''}</div>`+
     (GN.err?`<div class="ds" style="color:#ef7a6f">${esc(GN.err)}</div>`:'')+`</div>`;}
+// in the window the updates come right after the launch post, above the testers' form
+function gnShown(){const l=gnList().slice(),i=l.findIndex(n=>n.upd);if(i>1)l.splice(1,0,l.splice(i,1)[0]);return l;}
 PANELS.news=()=>{if(!GN.at)gnLoad();
   let h=`<h2>${gnT('📰 Gate News','📰 ข่าวประตูเมือง')}</h2><div class="sub">${gnT('News and updates for every traveller between Hearthvale and Aurelmark.','ข่าวและอัปเดตสำหรับนักเดินทางทุกคนระหว่าง Hearthvale และ Aurelmark')}</div>`;
   if(GN.admin)h+=gnFormHtml();
   if(GN.busy&&!GN.news)h+=`<div class="muted">${gnT('Loading…','กำลังโหลด…')}</div>`;
-  return h+`<div class="gnlist">${gnList().map(gnPostHtml).join('')}</div>`;};
+  return h+`<div class="gnlist">${gnShown().map(gnPostHtml).join('')}</div>`;};
 document.addEventListener('input',ev=>{const t=ev.target;if(t&&t.classList&&t.classList.contains('gnIn')&&GN.form)GN.form[t.dataset.k]=t.type==='checkbox'?t.checked:t.value;},true);
 document.addEventListener('change',ev=>{const t=ev.target;if(t&&t.id==='gn_pin'&&GN.form)GN.form.pin=t.checked;},true);
 document.addEventListener('keydown',ev=>{const t=ev.target;if(t&&t.classList&&t.classList.contains('gnIn')){if(ev.key==='Escape')t.blur();ev.stopPropagation();}});
 PANEL_ACTS.gnedit=id=>{const n=(GN.news||[]).find(x=>x.id===id);if(!n)return;GN.edit=id;GN.form={title:n.title||'',titleTh:n.titleTh||'',text:n.text||'',textTh:n.textTh||'',pin:!!n.pin};GN.err='';refreshPanel();panel.scrollTop=0;};
+PANEL_ACTS.gnmore=()=>{GN.upN=(GN.upN||4)+10;sfx('click');refreshPanel();};
 PANEL_ACTS.gncancel=()=>{GN.edit=null;GN.form=null;GN.err='';refreshPanel();};
 PANEL_ACTS.gnsave=async()=>{const f=GN.form;if(!f||GN.busy)return;if(!String(f.title).trim()){GN.err=gnT('Write a headline first.','เขียนหัวข้อก่อน');refreshPanel();return;}
   GN.busy=true;refreshPanel();
@@ -132,4 +143,4 @@ PANEL_ACTS.gndel=async id=>{if(GN.busy||!confirm(gnT('Remove this news post?','�
 // keep the cursor where it was while the window redraws
 {const _rpGN=refreshPanel;refreshPanel=function(){const a=document.activeElement,id=a&&a.classList&&a.classList.contains('gnIn')?a.id:null,sel=id&&a.type!=='checkbox'?[a.selectionStart,a.selectionEnd]:null;
   const r=_rpGN.apply(this,arguments);if(id)try{const t=document.getElementById(id);if(t){t.focus();if(sel)t.setSelectionRange(sel[0],sel[1]);}}catch(e){}return r;};}
-{const st=document.createElement('style');st.textContent='.gnpost{padding:8px 10px;margin:6px 0;border-radius:10px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08)}.gnpost.pin{border-color:rgba(232,194,90,.55);background:rgba(232,194,90,.08)}.gnhead{font-size:14px}.gntext{font-size:13px;margin-top:3px;line-height:1.4}.gnform{display:flex;flex-direction:column;gap:6px;margin:6px 0 10px;padding:8px;border-radius:10px;background:rgba(255,255,255,.04)}.gnform h3{margin:0}.gnform input:not([type=checkbox]),.gnform textarea{width:100%;box-sizing:border-box;padding:6px 8px;border-radius:8px;border:1px solid rgba(255,255,255,.15);background:rgba(0,0,0,.25);color:inherit;font:inherit}.gnpin{font-size:13px}';document.head.appendChild(st);}
+{const st=document.createElement('style');st.textContent='.gnpost.gnupd{border-color:rgba(120,200,255,.5);background:rgba(90,170,240,.08)}.gnver{margin-top:9px;font-size:14px;line-height:1.45}.gnver>span{font-weight:700;color:#9fd4ff}.gnver i{font-style:normal;font-size:12px;padding:1px 8px;border-radius:9px;background:#2f7d4a;color:#fff}.gnver ul{margin:3px 0 0;padding-left:20px}.gnupd .btn{margin-top:10px;min-height:40px}.gnpost{padding:8px 10px;margin:6px 0;border-radius:10px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08)}.gnpost.pin{border-color:rgba(232,194,90,.55);background:rgba(232,194,90,.08)}.gnhead{font-size:14px}.gntext{font-size:13px;margin-top:3px;line-height:1.4}.gnform{display:flex;flex-direction:column;gap:6px;margin:6px 0 10px;padding:8px;border-radius:10px;background:rgba(255,255,255,.04)}.gnform h3{margin:0}.gnform input:not([type=checkbox]),.gnform textarea{width:100%;box-sizing:border-box;padding:6px 8px;border-radius:8px;border:1px solid rgba(255,255,255,.15);background:rgba(0,0,0,.25);color:inherit;font:inherit}.gnpin{font-size:13px}';document.head.appendChild(st);}
