@@ -1,9 +1,10 @@
 "use strict";
 /* ================= constants & data ================= */
-const VERSION='2.3.735';
+const VERSION='2.3.736';
 // what players read on the update button and in the chat after updating (js/update.js). Newest first, 1-3 short lines a
 // version, strict JSON: [version, [Thai lines], [English lines]]. Players who skipped versions see the newest lines of those too.
 const WHATSNEW=[
+["2.3.736",["แบกของได้มากขึ้นทุกอาชีพ: น้ำหนักเพิ่ม +10 ต่อเลเวล","หอคอยซิกิล: มีปุ่ม \"ออก\" ชัดเจน และเลือกพอแค่นี้ระหว่างชั้นได้"],["Every job carries more: weight limit +10 for each level","Sigil Spire: a clear Leave button, and you can stop between floors"]],
 ["2.3.735",["บอร์ดของเรน: ข้อความใช้พื้นที่เต็มหน้า ไม่ถูกตัดครึ่งแล้ว"],["Wren's board: notes use the whole window and are no longer cut off"]],
 ["2.3.734",["แก้แล้ว: บอสและมอนสเตอร์ดรอปแค่ลูกกวาดหลังเซิร์ฟเวอร์รีสตาร์ท"],["Fixed: bosses and monsters dropped only candy after a server restart"]],
 ["2.3.733",["ใหม่! มอนสเตอร์บุก Hearthvale ทุกวัน 12:30, 18:30 และ 21:00 น.","สู้ด้วยกันได้ทุกเลเวลตั้งแต่ Lv 10 ปกป้องหัวใจเมือง 5 ระลอก","ทุกคนที่ช่วยได้หีบ ยิ่งช่วยมากหีบยิ่งดี"],["New! Monsters attack Hearthvale daily at 12:30, 18:30 and 21:00 (Thai time)","Any level from Lv 10 can fight together: protect the Heart for 5 waves","Everyone who helps gets a chest, and helping more earns a better one"]],

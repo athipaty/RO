@@ -133,13 +133,15 @@ function spEnd(m){const r=SP.run;SP.run=null;spPickHide();spHud();SP.end={why:St
   if(leave){SP.run=null;spPickHide();spSend('spireLeave');SP.info=null;}spHud();return r;};}
 {const _na=pvpNoAuto;pvpNoAuto=function(){return zoneId==='spire'||_na.apply(this,arguments);};}
 
+// (v2.3.736, owner request) out by your own choice: from the bar, or between two floors
+function spExit(){if(!P||P.dead)return;const run=SP.run;SP.end=run?{why:'left',floor:run.floor,cleared:run.floor-run.from+(run.pick?1:0),coins:run.coins||0}:null;enterZone('town');spRest();save();openPanel('spire');}
 /* ---- the bar at the top: floor, clock, how many are left, your blessings ---- */
 function spHud(){let el=document.getElementById('spH');const r=SP.run,on=!!(r&&zoneId==='spire');document.body.classList.toggle('inspire',on);if(!on){if(el)el.hidden=true;return;}
   if(!el){el=document.createElement('div');el.id='spH';el.setAttribute('data-noi18n','');el.innerHTML='<div class="r"><b></b><span class="k"></span><span class="t" role="timer"></span><span class="n"></span><button type="button" class="x"></button></div><div class="u"></div>';document.body.appendChild(el);
-    el.querySelector('.x').addEventListener('click',()=>{const x=el.querySelector('.x');if(!x.dataset.arm){x.dataset.arm='1';spHud();setTimeout(()=>{delete x.dataset.arm;spHud();},3000);return;}delete x.dataset.arm;if(!P||P.dead)return;const run=SP.run;SP.end=run?{why:'left',floor:run.floor,cleared:run.floor-run.from,coins:run.coins||0}:null;enterZone('town');spRest();save();openPanel('spire');});}
+    el.querySelector('.x').addEventListener('click',()=>{const x=el.querySelector('.x');if(!x.dataset.arm){x.dataset.arm='1';spHud();setTimeout(()=>{delete x.dataset.arm;spHud();},3000);return;}delete x.dataset.arm;spExit();});}
   el.hidden=false;const t=Date.now(),pick=!!r.pick,ms=pick?0:Math.max(0,r.endAt-Math.max(t,r.goAt)),s=Math.ceil(ms/1000),left=mobs.filter(m=>m.spire&&!m.dead).length,x=el.querySelector('.x'),set=(q,v)=>{const e=el.querySelector(q);if(e.textContent!==v)e.textContent=v;};
   set('b',spT(`Floor ${r.floor}`,`ชั้น ${r.floor}`));set('.k',r.boss?spT('👑 Boss','👑 บอส'):r.kind?spT(SP_KIND[r.kind][0],SP_KIND[r.kind][1]):'');set('.t',r.lost?spT('Reconnecting…','กำลังต่อใหม่…'):pick?'⏱ –':`⏱ ${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`);set('.n',spT(`${left} left`,`เหลือ ${left}`));
-  el.querySelector('.t').classList.toggle('low',!pick&&!r.lost&&s<=15);set('.x',x.dataset.arm?spT('Leave?','ออก?'):'✕');x.setAttribute('aria-label',spT('Leave the Spire','ออกจากหอคอย'));
+  el.querySelector('.t').classList.toggle('low',!pick&&!r.lost&&s<=15);set('.x',x.dataset.arm?spT('Tap again','กดอีกครั้ง'):spT('Leave','ออก'));x.classList.toggle('arm',!!x.dataset.arm);x.setAttribute('aria-label',spT('Leave the Spire','ออกจากหอคอย'));
   const u=el.querySelector('.u'),h=Object.keys(r.bless).map(k=>SP_BLESS[k]?`<span title="${esc(spT(SP_BLESS[k][0],SP_BLESS[k][1]))}">${spPic(k)}${r.bless[k]>1?`<i>${r.bless[k]}</i>`:''}</span>`:'').join('')+(SP.sh>0?`<em>🛡 ${fmt(SP.sh)}</em>`:'');if(u._h!==h){u._h=h;u.innerHTML=h;}
   // under the boss's bar when there is one
   const b=document.getElementById('bossBar'),q=b&&!b.hidden?b.getBoundingClientRect():null,top=q&&q.height?q.bottom+6:null;el.style.top=top?top+'px':'';}
@@ -153,9 +155,9 @@ function spClear(m){const r=SP.run;if(!r)return;r.lost=0;r.bless=m.bless||r.bles
     const owned=Object.values(r.bless).reduce((a,b)=>a+b,0);
     d.innerHTML=`<div class="in"><h2>${spT(`Floor ${m.floor} cleared!`,`ผ่านชั้น ${m.floor}!`)}</h2>`+(m.coins>0?`<div class="co">${SP_COIN}+${m.coins} <small>${spT(`this week ${m.week}/${m.max}`,`สัปดาห์นี้ ${m.week}/${m.max}`)}</small></div>`:'')+
       `<p>${spT('Pick one. It lasts until this climb ends.','เลือกพร 1 อย่าง ใช้ได้จนจบรอบนี้')}</p>`+ks.map(k=>{const b=SP_BLESS[k],n=r.bless[k]|0;return `<button type="button" class="c" data-k="${k}" style="--c:${b[2]}">${spPic(k)}<span><b>${spT(b[0],b[1])}${n?` <i>${spT(`you have ${n}`,`มีแล้ว ${n}`)}</i>`:''}</b>${spT(b[3],b[4])}</span></button>`;}).join('')+
-      `<p class="f">${spT(`Next: floor ${m.floor+1}`,`ชั้นต่อไป ${m.floor+1}`)}${(m.floor+1)%5?'':' 👑'} · <u></u></p></div>`;
+      `<p class="f">${spT(`Next: floor ${m.floor+1}`,`ชั้นต่อไป ${m.floor+1}`)}${(m.floor+1)%5?'':' 👑'} · <u></u></p><button type="button" class="out">${spT('Stop here, back to town','พอแค่นี้ กลับเมือง')}<small>${spT('Your coins and items are kept','เหรียญและของที่ได้ยังอยู่ครบ')}</small></button></div>`;
     document.body.appendChild(d);const end=t1+fin(m.ms),f=()=>{const u=d.querySelector('u');if(!u||!d.isConnected)return;u.textContent=spT(`${Math.max(0,Math.ceil((end-Date.now())/1000))} s`,`${Math.max(0,Math.ceil((end-Date.now())/1000))} วิ`);setTimeout(f,300);};f();
-    d.addEventListener('click',ev=>{const c=ev.target.closest('.c');if(!c||d.dataset.done)return;d.dataset.done='1';c.classList.add('on');sfx('click');if(!spSend('spirePick',{k:c.dataset.k}))delete d.dataset.done;});
+    d.addEventListener('click',ev=>{if(ev.target.closest('.out')){if(!d.dataset.done){d.dataset.done='1';sfx('click');spExit();}return;}const c=ev.target.closest('.c');if(!c||d.dataset.done)return;d.dataset.done='1';c.classList.add('on');sfx('click');if(!spSend('spirePick',{k:c.dataset.k}))delete d.dataset.done;});
   };setTimeout(show,m.back?0:chest.length?1500:900);}
 function spPickHide(){const d=document.getElementById('spP');if(d)d.remove();if(SP.run)SP.run.pick=0;}
 
@@ -258,9 +260,10 @@ body #itemCard{z-index:50}
 .spic{width:64px;height:64px;padding:6px;box-sizing:border-box;border-radius:12px;border:1.5px solid var(--c);background:#1b1626;flex:none}
 #spH{position:fixed;left:50%;top:150px;transform:translateX(-50%);z-index:8;text-align:center;color:#fff4dc;font:700 14px "Alegreya Sans",system-ui,sans-serif;pointer-events:none;max-width:96vw}#spH[hidden]{display:none}
 #spH .r{display:inline-flex;align-items:center;gap:10px;padding:3px 4px 3px 14px;border-radius:16px;background:rgba(16,14,30,.86);border:1.5px solid rgba(232,194,90,.7);white-space:nowrap}#spH .r b{font-size:18px;color:#ffe08a}#spH .k:empty{display:none}#spH .t{font-variant-numeric:tabular-nums;min-width:48px}#spH .t.low{color:#ff8a6a}
-body.inspire :is(#qtrack,#quest,#goalChip,#launchPill,#backPill){display:none!important}
+body.inspire :is(#qtrack,#zoneCard,#quest,#goalChip,#launchPill,#backPill){display:none!important}
 body.inspire #zoneBanner{margin-top:70px}
-#spH .x{pointer-events:auto;min-width:38px;height:36px;border:0;border-radius:12px;background:rgba(255,255,255,.09);color:#fff4dc;font:inherit;cursor:pointer}
+#spP .out{align-self:center;min-height:48px;padding:6px 22px;border-radius:14px;border:1.5px solid rgba(255,190,170,.55);background:rgba(110,34,34,.75);color:#ffe9df;font:700 16px/1.25 inherit;font-family:inherit;cursor:pointer}#spP .out small{display:block;font-weight:500;font-size:13px;color:#f0cfc0}
+#spH .x.arm{background:#c8402e}#spH .x{pointer-events:auto;min-width:52px;height:38px;padding:0 12px;border:1px solid rgba(255,190,170,.5);border-radius:12px;background:rgba(130,40,36,.9);color:#fff4dc;font:inherit;cursor:pointer}
 #spH .u{display:flex;gap:4px;justify-content:center;margin-top:4px;flex-wrap:wrap}#spH .u span{position:relative}#spH .u .spic{width:28px;height:28px;padding:3px;border-radius:8px;display:block}#spH .u i{position:absolute;right:-3px;bottom:-4px;font:800 11px system-ui;background:#1b1626;border-radius:6px;padding:0 3px;color:#ffe08a}#spH .u em{font-style:normal;align-self:center;color:#9fe4ff;text-shadow:0 1px 3px #000}
 #spP{position:fixed;inset:0;z-index:200;background:rgba(8,6,18,.74);overflow:auto;display:flex;padding:14px;color:#fff4dc;font-family:"Alegreya Sans",system-ui,sans-serif}#spP .in{margin:auto;width:100%;max-width:400px;text-align:center;display:flex;flex-direction:column;gap:10px}#spP h2{margin:0;font-size:26px;color:#ffe08a;text-shadow:0 2px 6px #000}#spP p{margin:0;color:#e3d5b4;font-size:15px}#spP u{text-decoration:none}
 #spP .co{font-weight:800;font-size:19px;color:#8fe4f6}#spP .co small{font-weight:500;font-size:14px;color:#d9c7a4}
