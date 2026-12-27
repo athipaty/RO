@@ -20,6 +20,7 @@ module.exports = async t => {
       o.zone = zoneId; o.mobs = mobs.length; o.lv = mobs[0].d.lv; o.vital = S.maxhp / hp0; o.fury = S.atk > atk0; o.shield = SP.sh > 0; o.hud = document.getElementById('spH').textContent; o.stand = zoneId === "spire" && canStand(P.x, P.y, 10); o.noVisit = !P.visited.includes('spire');
       const h1 = P.hp; hurtPlayer(10, mobs[0]); o.absorbed = P.hp === h1;
       P.auto = true; await w(300); o.autoOff = P.auto === false;
+      for (const a of ACH) if (!achData().got[a[0]]) achData().got[a[0]] = 1; // an achievement's gold may not land in the middle of this
       const inv = JSON.stringify(P.inv), exp = P.exp, gold = P.gold, kills = JSON.stringify(P.kills || 0); mobs[0].myDmg = 500; P.hp = S.maxhp / 2; const hh = P.hp; killMob(mobs[0]); await w(200);
       o.noReward = inv === JSON.stringify(P.inv) && exp === P.exp && gold === P.gold && !loot.length; o.leech = P.hp > hh; o.dead = mobs[0].dead;
       got('spireClear', { floor: 1, coins: 2, week: 26, max: 100, picks: ['swift', 'keen', 'time'], bless: floor(1).bless, ms: 30000 }); await w(1100);
