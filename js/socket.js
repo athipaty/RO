@@ -21,7 +21,7 @@ PANELS.socket=()=>{
   const kind=sig.kind,list=socketTargets(SIGPICK.sig),mob=MOBS[SIGPICK.sig.replace('_sig','')];
   let h=`<h2>Socket a sigil</h2><div class="sockhead">${icon(sig)}<div class="grow"><div class="nm" style="color:${rarityCol(SIGPICK.sig)}">${esc(sig.name)}</div>`+
     `<div class="ds">${esc(sig.txt||(mob?mob.sig.txt:''))} · fits ${/^[aeiou]/.test(kind)?'an':'a'} ${kind}</div></div></div>`;
-  h+=`<div class="sub">Choose the gear to put it in. A socketed sigil stays in that gear for good.</div>`;
+  h+=`<div class="sub">Choose the gear to put it in. Sigilwright Dorn can take it out again for gold.</div>`;
   if(!list.length)h+=`<p class="muted">You have no ${kind} with sigil slots. Look for gear with slots at the General Store, from the forge, or as monster drops.</p>`;
   else{h+=`<div class="socklist" role="radiogroup" aria-label="Gear for this sigil">`;
     for(const g of list){const e=g.e,free=sockFree(e),on=SIGPICK.pick===g.key;
@@ -47,6 +47,6 @@ PANEL_ACTS.sockok=()=>{
   if(g.worn){S=computeStats();P.hp=Math.min(P.hp,S.maxhp);P.sp=Math.min(P.sp,S.maxsp);}
   SIGPICK.sig=null;SIGPICK.pick=null;save();invTab='sigil';openPanel('items');};
 // Thai labels for the picker
-if(typeof TH!=='undefined')Object.assign(TH,{'Socket a sigil':'ใส่ซิกิล','Choose the gear to put it in. A socketed sigil stays in that gear for good.':'เลือกอุปกรณ์ที่จะใส่ ซิกิลที่ใส่แล้วจะติดอยู่กับอุปกรณ์นั้นถาวร',
+if(typeof TH!=='undefined')Object.assign(TH,{'Socket a sigil':'ใส่ซิกิล','Choose the gear to put it in. Sigilwright Dorn can take it out again for gold.':'เลือกอุปกรณ์ที่จะใส่ ถ้าเปลี่ยนใจ ช่างซิกิลดอร์นถอดออกให้ได้โดยจ่ายโกลด์',
   'Cancel':'ยกเลิก','Pick the gear first':'เลือกอุปกรณ์ก่อน','Worn':'สวมอยู่','In bag':'ในกระเป๋า','No free slot':'ไม่มีช่องว่าง','Gear for this sigil':'อุปกรณ์สำหรับซิกิลนี้',
   'That sigil is no longer in your bag.':'ซิกิลนี้ไม่อยู่ในกระเป๋าแล้ว'});

@@ -62,7 +62,7 @@ function pfTwo(){if(!pfSide()||!PF_TWO.includes(panelKind)){panel.classList.remo
   // (v2.3.474) the shop's board: its kinds of goods and gear chips stay on the left with the tabs, the goods fill the right
   if(panelKind==='shop'||panelKind==='storage'||panelKind==='craft'||panelKind==='smith'){const b=R.querySelector(':scope > .sboard');if(b){b.querySelectorAll(':scope > .sside, :scope > .sgrid > .ftabs').forEach(e=>L.appendChild(e));}}
   if(panelKind==='awaken'){[...R.children].filter(e=>!e.matches('.awodds, .awbox')).forEach(e=>L.appendChild(e));L.querySelectorAll(':scope > .awodds').forEach(e=>R.appendChild(e));}
-  if(panelKind==='fuse'){const keep=[...L.children].filter(e=>!e.matches('h2'));const r=[...R.children];r.forEach(e=>L.appendChild(e));keep.forEach(e=>R.appendChild(e));}
+  if(panelKind==='fuse'){const keep=[...L.children].filter(e=>!e.matches('h2, .sotabs'));const r=[...R.children];r.forEach(e=>L.appendChild(e));keep.forEach(e=>R.appendChild(e));}
   const lm=PF_LEFT[panelKind];if(lm)for(const h3 of [...R.querySelectorAll(':scope > h3')].filter(e=>lm.test(e.textContent.trim()))){const part=[h3];let n=h3.nextElementSibling;while(n&&n.tagName!=='H3'){part.push(n);n=n.nextElementSibling;}part.forEach(e=>L.appendChild(e));}
   // (v2.3.23, user request) the slots (Weapon, Armour...) stay on the left with the other open filters; the v2.3.15-2.3.22 pinned bar on the right is gone
   if(PF.kind===panelKind+'|'+(typeof shopTab!=='undefined'?shopTab:'')){pfFill(PF.scroll);R.scrollTop=PF.scroll;L.scrollTop=PF.lscroll;}}
