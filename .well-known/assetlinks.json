@@ -1,10 +1,16 @@
 [
   {
-    "relation": ["delegate_permission/common.handle_all_urls"],
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
     "target": {
       "namespace": "android_app",
       "package_name": "com.sigilheart.game",
       "sha256_cert_fingerprints": [
+        "E9:DA:48:9B:13:33:DA:E0:3B:3E:78:45:8B:DB:0F:61:85:AB:3B:AE:2A:FB:BA:28:64:CA:14:7B:FE:CC:0A:C3",
+        "3B:DA:14:6D:87:DA:D9:87:F4:6E:DC:CA:97:8B:23:AB:81:73:24:33:49:64:C4:03:F8:67:64:6D:90:7F:C7:68",
+        "85:A8:AB:DD:B7:9C:26:01:27:51:B6:56:34:33:D5:8C:C0:F3:F9:C9:1C:CD:A2:0D:36:15:E6:89:49:84:4D:C2",
+        "B5:7C:06:F6:3F:E1:35:3B:84:F6:9C:F0:0A:7B:6D:23:B5:4A:8B:14:46:D7:AD:76:14:17:CF:0C:D5:B0:50:AD",
         "F9:B9:EC:81:2F:99:B3:E2:C4:5B:30:CE:10:22:78:5C:9B:51:25:A8:8A:D7:1F:2C:9A:FB:50:71:81:16:35:F1"
       ]
     }
