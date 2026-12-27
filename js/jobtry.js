@@ -8,8 +8,11 @@
    Other players see the hero standing where the trial was started (no position is sent from the hall). */
 const JTR={on:null,cls:null,bak:null,end:0,kills:0,giant:0,exp:[0,0],last:null,arm:0};
 const JTR_SEC=120,JTR_LV=30,JTR_JL=40,JTR_SK=6,JTR_GIANT=12;
-const JTR_KEYS=['cls','lv','exp','jl','jexp','st','statPts','skillPts','skills','eq','hp','sp','zone','hot','bar','bars','hbRows','useLv','build','buffs','cd','tut','auto','riding','nvBar','ail','curse','trial','trial3','lowTip','jrHi','track'];
+const JTR_KEYS=['cls','lv','exp','jl','jexp','st','statPts','skillPts','skills','eq','hp','sp','zone','hot','bar','bars','hbRows','useLv','build','buffs','cd','tut','auto','riding','nvBar','ail','curse','trial','trial3','lowTip','jrHi','track','ward'];
 const JTR_MOBS=['thistlehog','reedsnapper','mushcap','greylupe'].filter(k=>MOBS[k]);
+// armor, shoes and two accessories for each: ordinary pieces a Lv 30 hero can wear
+const JTR_GEAR={warden:['stonewall','ironshod','alphafang','hornbackcrest'],arcanist:['robe','rc_ruins_s','rc_ruins_a','sageloop'],ranger:['lupevest','windstep','rc_crags_a','rc_ridge_a'],
+  cleric:['mendstole','rc_ruins_s','rc_marsh_a','manaheart'],shade:['lupevest','antlerstride','duskcharm','quickgrip'],forgehand:['carapacemail','ironshod','alphafang','hornbackcrest']};
 // what each job is like to play alone: short and honest, shown on the cards too
 const JTR_TAG={warden:['Easy to play alone','เล่นคนเดียวง่าย','Hard to bring down','ล้มยาก','#e08a70'],arcanist:['Hits groups hard','ตีหมู่แรง','Fragile','ตัวบาง','#a99cff'],
   ranger:['Shoots from afar','ยิงได้ไกล','Fragile','ตัวบาง','#8fd39a'],cleric:['Best in a party','เหมาะกับปาร์ตี้','Heals','ฮีลได้','#ffe08a'],
@@ -28,7 +31,8 @@ function jtrStart(c){if(!JOB_FIRST.includes(c))return;if(!jtrCan()){addLog(jrT('
   // the points go in the ratio of a guide build for the job
   {const g=BUILDS.find(x=>c==='cleric'?x.id==='healer':x.route.includes(c)),w=g?g.stats:{str:1,vit:1};for(let n=0;n<999;n++){let k=null,bv=1e9;for(const s in w){if(!(s in st)||statCost(st[s])>P.statPts)continue;const r=st[s]/w[s];if(r<bv){bv=r;k=s;}}if(!k)break;P.statPts-=statCost(st[k]);st[k]++;}P.statPts=0;}
   const sk={};for(const s of CLASSES[c].skills)if(SKILLS[s])sk[s]=Math.min(JTR_SK,SKILLS[s].max||10);P.skills=sk;
-  const wp=c==='forgehand'?Object.keys(ITEMS).filter(k=>ITEMS[k].wt==='axe'&&(ITEMS[k].lv||1)<=JTR_LV&&!canEquip(ITEMS[k])).sort((x,y)=>(ITEMS[y].atk||0)-(ITEMS[x].atk||0))[0]:jtBestWeapon(c); /* its old guns are still in the list */ P.eq={...b.eq,weapon:wp?{id:wp,uid:-1,s:[]}:null};
+  // (owner request) dressed as on the job's card: its weapon, its headpiece (only in this private hall), and real gear of that level
+  const G=JTR_GEAR[c],put=id=>ITEMS[id]?{id,uid:-1,s:[]}:null;P.eq={...Object.fromEntries(Object.keys(b.eq).map(k=>[k,null])),weapon:put(JR_WP[c]),armor:put(G[0]),shoes:put(G[1]),accessory:put(G[2]),acc2:put(G[3])};P.ward=null;JTR.hd=window.JOBHEAD_ON;window.JOBHEAD_ON=true;
   const act=CLASSES[c].skills.filter(s=>SKILLS[s]&&SKILLS[s].kind!=='passive'),first=jrSk(c).filter(s=>act.includes(s));
   P.bar=[...first,...act.filter(s=>!first.includes(s))].slice(0,typeof BAR_N==='number'?BAR_N:8).map(s=>({s}));
   closePanel();enterZone('jobtry');jtrRoom();S=computeStats();P.hp=S.maxhp;P.sp=S.maxsp;JTR.end=Date.now()+JTR_SEC*1000;rebuildHotbar();
@@ -42,12 +46,14 @@ function jtrSpawn(i,big){const t=big?'mushcap':JTR_MOBS[i%JTR_MOBS.length],o=spa
 function jtrRoom(){mobs=[];for(let i=0;i<7;i++)mobs.push(jtrSpawn(i));mobs.forEach((m,i)=>m.idx=i);}
 /* the end: the hero as they were, where they were */
 function jtrGiveBack(){const b=JTR.bak;if(!b)return null;for(const k of JTR_KEYS){if(b[k]===undefined)delete P[k];else P[k]=b[k];}
-  JTR.on=null;JTR.bak=null;P.dead=false;P.casting=null;P.act=null;P.target=null;P.queued=null;P.path=[];$('#death').hidden=true;const hb=$('#hotbar');if(hb)hb._sig=null;
+  JTR.on=null;JTR.bak=null;window.JOBHEAD_ON=JTR.hd;P.dead=false;P.casting=null;P.act=null;P.target=null;P.queued=null;P.path=[];$('#death').hidden=true;const hb=$('#hotbar');if(hb)hb._sig=null;
   if(typeof NET!=='undefined'){NET.sc=[];NET.pFullAt=0;}S=computeStats();return b;}
 function jtrEnd(quiet){if(!JTR.on)return;const c=JTR.on,k=JTR.kills,b=jtrGiveBack();JTR.last={c,k};
   enterZone(ZONES[b.zone]?b.zone:'town');P.x=b._x;P.y=b._y;P.face=b._f;P.hp=Math.min(b.hp,S.maxhp);P.sp=Math.min(b.sp,S.maxsp);rebuildHotbar();jtrHud();
   if(JTR.exp[0]||JTR.exp[1])gainExp(...JTR.exp);JTR.exp=[0,0];save(true);if(quiet)return;
   sfx('fanfare');JRW.pick=c;openPanel('jobpeek');}
+// the Forgehand holds the Lv 36 axe of its card, but hits like one of its trial level, so it is not shown stronger than it is
+{const _cs=computeStats;computeStats=function(){const e=JTR.on==='forgehand'&&P&&P.eq&&P.eq.weapon;if(!e||e.id!=='axe')return _cs.apply(this,arguments);e.id='steelaxe';try{return _cs.apply(this,arguments);}finally{e.id='axe';}};}
 /* ---- every save writes the real hero ---- */
 {const _sn=snapshot;snapshot=function(){const b=JTR.bak;if(!b||!P)return _sn.apply(this,arguments);
   const t={x:P.x,y:P.y};for(const k of JTR_KEYS){t[k]=P[k];P[k]=b[k];}P.x=b._x;P.y=b._y;
@@ -56,7 +62,7 @@ function jtrEnd(quiet){if(!JTR.on)return;const c=JTR.on,k=JTR.kills,b=jtrGiveBac
 {const _ez=enterZone;enterZone=function(id){if(id==='jobtry'&&!JTR.on){arguments[0]=id='town';return _ez.call(this,'town');}
   if(JTR.on&&id!=='jobtry'){const e=JTR.exp;jtrGiveBack();JTR.exp=[0,0];const r=_ez.apply(this,arguments);if(e[0]||e[1])gainExp(...e);rebuildHotbar();jtrHud();return r;}
   const r=_ez.apply(this,arguments);if(id==='jobtry'&&P.visited){const i=P.visited.indexOf('jobtry');if(i>=0)P.visited.splice(i,1);}return r;};}
-{const _sw=startWith;startWith=function(){if(JTR.on){JTR.on=null;JTR.bak=null;}return _sw.apply(this,arguments);};}
+{const _sw=startWith;startWith=function(){if(JTR.on){JTR.on=null;JTR.bak=null;window.JOBHEAD_ON=JTR.hd;}return _sw.apply(this,arguments);};}
 /* ---- nothing is won or lost in the hall ---- */
 {const _ge=gainExp;gainExp=function(e,j){if(JTR.on){JTR.exp[0]+=Math.max(0,e||0);JTR.exp[1]+=Math.max(0,j||0);return;}return _ge.apply(this,arguments);};}
 {const _km=killMob;killMob=function(m){if(!m||!m.jt)return _km.apply(this,arguments);if(m.dead)return;m.myDmg=0;const r=_km.apply(this,arguments);m.respawnAt=1e12;m.back=now+(m.jtBig?1e9:1.8);killFx(m);sfx('kill');
