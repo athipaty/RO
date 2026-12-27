@@ -18,7 +18,7 @@ Pictures are in this folder; `tests/store_assets.js` makes them again from the c
 > Sigilheart: Online Adventure
 
 **Short description** (80 max)
-> Hunt monsters with friends, choose your job, join a guild and fight for the keep.
+> Hunt monsters with friends, pick your job, join a guild and fight for the keep.
 
 **Full description** (4000 max)
 > Sigilheart is a free online adventure for your phone. Make a hero, step into a living town full of real players, and set out together.
