@@ -1,9 +1,10 @@
 "use strict";
 /* ================= constants & data ================= */
-const VERSION='2.3.763';
+const VERSION='2.3.764';
 // what players read on the update button and in the chat after updating (js/update.js). Newest first, 1-3 short lines a
 // version, strict JSON: [version, [Thai lines], [English lines]]. Players who skipped versions see the newest lines of those too.
 const WHATSNEW=[
+["2.3.764",["หมุดและลูกศรพาไปเปลี่ยนอาชีพก่อนเสมอ แม้จะรับเควสอื่นระหว่างทาง"],["The pin and arrow always lead to your job change first, even if you take other quests"]],
 ["2.3.763",["หน้าเลือกอาชีพใหม่: แต่ละอาชีพมีท่ายืนและหมวกของตัวเอง เห็นครบในจอเดียว","แก้รูปมอนสเตอร์ที่บางครั้งหายไปบนมือถือ เช่น ในสถานีเดินทาง"],["Choosing a job: each one has its own pose and headpiece, all six fit on a phone","Fixed monster pictures that sometimes went missing on phones, as at the Waystation"]],
 ["2.3.762",["ใหม่: เจาะช่องซิกิลให้ของบอสได้ถึง 4 ช่อง ด้วยตราและวัตถุดิบของบอสตัวนั้น","ของใหม่มีสูงสุด 3 ช่อง ของบอสดรอป 1-3 ช่อง ตีเองได้ 2 ของ 4 ช่องเดิมเก็บไว้ได้","ถอด Radiant และซิกิลบอสต้องใช้ Sigil Tongs หลอมที่ช่างแกร์โรว์ใน Aurelmark"],["New: cut sigil slots into boss gear, up to 4, with that boss's marks and materials","New finds: 3 slots at most. Boss gear drops with 1-3, forged with 2. Old 4s stay","Taking out Radiant or boss sigils now needs Sigil Tongs, smelted by Garrow in Aurelmark"]],
 ["2.3.761",["ของบอสที่ตีเอง ได้ช่องซิกิลมากกว่าปกติ 2 ช่องแน่นอน (ตราและวัตถุดิบเท่าเดิม)","ภาษาไทยครบขึ้น: ล็อกอิน แชท คำสั่ง ป้ายตึก และข้อความแจ้งเตือน","หอปลุกพลังย้ายไปข้างกำแพงตะวันตก ไม่บังโรงหลอมซิกิล ช่างดอร์นกลับมายืนที่เดิม"],["Boss gear you forge always has 2 more sigil slots than usual (same marks and materials)","Thai mode: login, chat, command and notice messages and building signs are in Thai","The Hall of Awakening moved to the west wall; Dorn is back at the Sigil Forge door"]],

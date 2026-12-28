@@ -315,7 +315,7 @@ const JS_ROLE={warden:['Tank · sword · the most HP','แทงค์ · ดา
   ranger:['Archer · bow · long range','นักธนู · ธนู · ระยะไกล'],cleric:['Healer · mace · holy power','ผู้รักษา · กระบอง · พลังศักดิ์สิทธิ์'],shade:['Fast · dagger · quick strikes','ว่องไว · มีดสั้น · โจมตีรวดเร็ว']};
 const jsPic=cls=>typeof jobPicURL==='function'?jobPicURL(cls):'';
 // (v2.3.763) each job in its own pose, js/jobpose.js
-const jsImg=(cls,big)=>{if(typeof jpPic==='function'&&JOB_POSE[cls])return jpPic(cls,big);const u=jsPic(cls);return u?`<img alt="" src="${u}">`:'';};
+const jsImg=(cls,big)=>{if(typeof jposePic==='function'&&JOB_POSE[cls])return jposePic(cls,big);const u=jsPic(cls);return u?`<img alt="" src="${u}">`:'';};
 const jsRole=cls=>{const r=JS_ROLE[cls];return r?JS_L(r[0],r[1]):'';};
 const jsRoleHtml=cls=>jsRole(cls).split(' · ').map((x,i,a)=>`<i>${esc(x)}${i<a.length-1?'<s> · </s>':''}</i>`).join(''); // a line breaks between the parts, not inside one
 // the job name stays English in every language (translate="no" keeps the page sweep off it)
@@ -363,8 +363,13 @@ PANEL_ACTS.jsyes=id=>{if(!talk||talk.jconfirm!==id)return;talk.jconfirm=null;PAN
 {const _gp=goalPoint;goalPoint=function(w){if(w&&w.place&&w.zone===zoneId){const ob=Z&&Z.objs.find(o=>o.qk===w.place);if(ob)return {x:ob.x,y:ob.y};}return _gp.apply(this,arguments);};}
 
 /* ---- the calling quest steps aside while a story is under way ---- */
+/* (v2.3.764) between two chapters the next one waits with that job's teacher, not with Corvin. A story you abandoned
+   (P.jobDrop, js/jobpin.js) does not count: then it is Corvin again, to choose. */
+function jsNext(){if(!P||P.cls!=='novice'||P.jl<10||jsActiveJob())return null;const d=QS().done;
+  for(let i=d.length-1;i>=0;i--){const c=QUESTS[d[i]];if(!c||!c.job)continue;if(P.jobDrop===c.job)return null;return Object.keys(QUESTS).find(id=>QUESTS[id].job===c.job&&QUESTS[id].after===d[i]&&qAvailable(id))||null;}return null;}
 if(typeof callingNow==='function'){const _cn=callingNow;callingNow=function(){if(P&&P.cls==='novice'&&jsActiveJob())return null;const q=_cn.apply(this,arguments);
-  if(q&&q.id==='call1')q.steps=[{text:JS_L('Talk to Guildmaster Corvin in Hearthvale and choose a calling\'s story','คุยกับหัวหน้ากิลด์คอร์วินในเฮิร์ธเวล แล้วเลือกเรื่องราวของอาชีพ'),go:CORVIN}];return q;};}
+  if(q&&q.id==='call1')q.steps=[{text:JS_L('Talk to Guildmaster Corvin in Hearthvale and choose a calling\'s story','คุยกับหัวหน้ากิลด์คอร์วินในเฮิร์ธเวล แล้วเลือกเรื่องราวของอาชีพ'),go:CORVIN}];
+  const nx=q&&q.id==='call1'?jsNext():null;if(nx){const Q=QUESTS[nx],n=npcName(Q.from);q.name=Q.name;q.steps=[{text:JS_L(`Talk to ${n} for your next job quest`,`คุยกับ${typeof thText==="function"?thText(n):n} รับเควสอาชีพ`),go:{zone:npcZoneOf(Q.from),npc:n}}];}return q;};}
 
 if(typeof TH!=='undefined')Object.assign(TH,{
   '“You\'ve earned it. Every calling has its own story, and you have to live it before the guild gives you the name. Talk to me again and pick the one to begin. You can change your mind before the end.” — Corvin':

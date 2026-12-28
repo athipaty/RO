@@ -27,7 +27,7 @@ module.exports = async t => {
       openNpc(npc('Guildmaster Corvin')); const picks = [...panel.querySelectorAll('.jpick')];
       out.picks = picks.length === 6 && picks.every(b => b.querySelector('canvas[data-jp]') && /^(Warden|Arcanist|Ranger|Cleric|Shade|Forgehand)$/.test(b.querySelector('.jpname').textContent)); out.picks = out.picks && !panel.querySelector('.tq.offer[data-arg^="offer:"]');
       // (v2.3.763) every job in its own pose, inside its card; heroes in the world keep no headpiece and no pose
-      { const cs = [...panel.querySelectorAll('.jpick canvas')], pic = cs.map(c => { jpDraw(c); return c.toDataURL(); }); out.poses = new Set(pic).size === 6 && new Set(JOB_FIRST.map(j => JSON.stringify(JOB_POSE[j](1)))).size === 6 && cs.every(c => { const a = c.getBoundingClientRect(), b = c.closest('.jpick').getBoundingClientRect(); return a.width > 40 && a.left >= b.left && a.right <= b.right && a.bottom <= b.bottom; });
+      { const cs = [...panel.querySelectorAll('.jpick canvas')], pic = cs.map(c => { jposeDraw(c); return c.toDataURL(); }); out.poses = new Set(pic).size === 6 && new Set(JOB_FIRST.map(j => JSON.stringify(JOB_POSE[j](1)))).size === 6 && cs.every(c => { const a = c.getBoundingClientRect(), b = c.closest('.jpick').getBoundingClientRect(); return a.width > 40 && a.left >= b.left && a.right <= b.right && a.bottom <= b.bottom; });
         out.world = !window.JOBHEAD_ON && JP_CUR === null && actPose(P) === null && swingPhase(P) < 0; }
       PANEL_ACTS.topen('offer:ws1'); talk.page = QUESTS.ws1.offer.length - 1; refreshPanel();
       out.tag = /Warden/.test(panel.querySelector('.jsjob').textContent) && !panel.querySelector('[data-act="qaccept"]') && !!panel.querySelector('[data-act="jspick"]');
