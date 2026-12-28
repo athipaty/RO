@@ -30,6 +30,6 @@ module.exports = async t => {
     t.ok(r.noProfit, 'forging to sell never pays'); eq([r.one, r.two, r.noHit, r.siege].join(), '1,2,2,2', 'one mark a boss, only when you helped, not from invasions');
     t.ok(r.normal && r.saved, 'normal monsters give none; marks are saved'); t.ok(!r.away, 'needs the smithy');
     t.ok(r.rows >= 57 && r.first === 'hopcharm on', 'what you can forge comes first: ' + r.rows + ' ' + r.first); t.ok(r.wep && r.me && r.dot, 'filters: one kind, only what fits, a dot where something is ready'); t.ok(r.armed, 'the first tap asks again');
-    eq(r.made + '|' + r.left, '1|1,7,5', 'forges one and takes the cost'); eq(r.slots + '|' + r.got, '3,4,2|3', 'a forged piece has two more slots than usual, four at most'); eq(r.again, 1, 'not without marks'); eq(r.bad, '0,0', 'broken counts read as 0'); t.ok(r.card, 'the item card shows it');
+    eq(r.made + '|' + r.left, '1|1,7,5', 'forges one and takes the cost'); eq(r.slots + '|' + r.got, '2,2,2|2', 'a forged piece always has two slots'); eq(r.again, 1, 'not without marks'); eq(r.bad, '0,0', 'broken counts read as 0'); t.ok(r.card, 'the item card shows it');
   } finally { await A.close(); }
 };

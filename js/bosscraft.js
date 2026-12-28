@@ -2,8 +2,7 @@
 /* ================= boss crafting (v2.3.758, player note + user request) =================
    Every boss with gear of its own leaves one Boss Mark each time you help beat it. Enough marks, plus that boss's
    material, ore and gold, and Brannoc forges the piece: 8 marks for a usual one, 20 for a 10% relic, 5 for a world boss.
-   (v2.3.761, owner request: more work, better gear) a forged piece always has two sigil slots more than usual (4 at most),
-   as many as the luckiest 7% of drops. Drops stay exactly as they were. Marks are a count on the hero (P.bossMk): no bag slot, no weight, no trading. */
+   (v2.3.762, owner OK) a forged piece always has two sigil slots; js/bossdrill.js cuts more, up to 4. Drops stay exactly as they were. Marks are a count on the hero (P.bossMk): no bag slot, no weight, no trading. */
 const BC_KIND=new Set(['weapon','armor','head','accessory','shoes','face','mouth']);
 const BC_LIST=[],BC_BY={},BC_BOSS=new Set();
 const bcT=(en,th)=>typeof LANG!=='undefined'&&LANG==='th'?th:en;
@@ -14,10 +13,10 @@ for(const d of Object.values(MOBS)){if(!d||!d.boss)continue;
   if(!gear.length||!mat)continue;
   const only=!Object.values(MOBS).some(x=>!x.boss&&(x.drops||[]).some(([i])=>i===mat[0])); // only this boss drops it: fewer
   for(const [id,ch] of gear){if(BC_BY[id])continue;const relic=!d.world&&ch<.12,ore=(d.lv<30?5:d.lv<60?10:d.lv<85?15:20)*(relic?2:1);
-    const r={id,boss:d.id,lv:d.lv,relic,marks:d.world?5:relic?20:8,mats:{[mat[0]]:only?(relic?12:5):relic?40:20,emberore:ore,glintstone:ore},gold:ITEMS[id].price};
+    const r={id,boss:d.id,mat:mat[0],only,lv:d.lv,relic,marks:d.world?5:relic?20:8,mats:{[mat[0]]:only?(relic?12:5):relic?40:20,emberore:ore,glintstone:ore},gold:ITEMS[id].price};
     BC_BY[id]=r;BC_LIST.push(r);BC_BOSS.add(d.id);}}
 BC_LIST.sort((a,b)=>a.lv-b.lv||a.marks-b.marks);
-const BC_SLOTS=2,bcSlots=id=>Math.min(MAX_SLOTS,slotBase(id)+BC_SLOTS);
+const bcSlots=()=>2;
 const bcMarks=b=>Math.max(0,Math.floor(Number(P&&P.bossMk&&P.bossMk[b])||0));
 // the marks this boss's pieces ask for, and the one you are working towards
 const bcGoals=b=>[...new Set(BC_LIST.filter(r=>r.boss===b).map(r=>r.marks))].sort((x,y)=>x-y);
@@ -62,7 +61,7 @@ function bcRow(r){const it=ITEMS[r.id],d=MOBS[r.boss],have=bcMarks(r.boss),ok=bc
   h+=`<div class="sboard crboard bcboard" data-noi18n><div class="tabs itabs sside" role="tablist" aria-orientation="vertical">`+[['all','All','ทั้งหมด'],...BC_TYPES].map(([k,en,th])=>`<button class="btn small${BCUI.type===k?' on':''}" role="tab" aria-selected="${BCUI.type===k}" data-act="bctype" data-arg="${k}">${bcT(en,th)}${ready(k)?`<i class="fdot" title="${bcT('You can forge something here now','มีของที่ตีได้แล้ว')}"></i>`:''}</button>`).join('')+`</div><div class="sgrid">`;
   h+=`<div class="bcbar" role="group" aria-label="${bcT('Order','เรียง')}">`+[['near',bcT('Closest','ใกล้ครบ')],['lv',bcT('By level','ตามเลเวล')]].map(([k,l])=>`<button class="cxchip ${BCUI.f===k?'on':''}" aria-pressed="${BCUI.f===k}" data-act="bcsort" data-arg="${k}">${l}</button>`).join('')+
     `<button class="cxchip bcme ${BCUI.me?'on':''}" aria-pressed="${BCUI.me}" data-act="bcme">${BCUI.me?'✓ ':''}${bcT('Only what I can wear','เฉพาะที่ใส่ได้')}</button></div>`;
-  h+=`<div class="smnote bcplus"><b>${bcT('✦ Forged here: 2 more sigil slots than usual, always','✦ ตีที่นี่ได้ช่องซิกิลมากกว่าปกติ 2 ช่องแน่นอน')}</b></div>`;
+  h+=`<div class="smnote bcplus"><b>${bcT('✦ Forged here: always 2 sigil slots. Cut more later, up to 4','✦ ตีที่นี่ได้ 2 ช่องซิกิลแน่นอน เจาะเพิ่มได้ถึง 4 ช่อง')}</b></div>`;
   h+=`<div class="smnote">${bcT('Each boss you help beat gives 1 mark, always. Bosses still drop their gear as before.','ช่วยล้มบอส 1 ครั้ง ได้ 1 ตราแน่นอน และบอสยังดรอปของเหมือนเดิม')}${atSmithy()?'':' '+bcT('Forging needs Brannoc\'s anvil in Hearthvale.','การตีต้องทำที่โรงตีเหล็กของบรานน็อคใน Hearthvale')}</div>`;
   if(!list.length)h+=`<p class="muted">${bcT('Nothing here for your job and level yet.','ยังไม่มีชิ้นที่อาชีพและเลเวลนี้ใส่ได้ในหมวดนี้')}</p>`;
   return h+list.map(bcRow).join('')+`</div></div>`;};}
@@ -89,7 +88,7 @@ bcTidy();addEventListener('load',bcTidy);
 {const _sc=showItemCard;showItemCard=function(id){const x=_sc.apply(this,arguments),r=BC_BY[id],c=document.getElementById('itemCard');
   if(r&&c&&!c.hidden){const e=document.createElement('div');e.setAttribute('data-noi18n','');
     e.innerHTML=`<h3>${bcT('Forge it','คราฟต์ได้')}</h3><div class="icrec"><span class="bcic">${bcT('Marks','ตรา')} ${esc(MOBS[r.boss].name)} ${bcMarks(r.boss)}/${r.marks}</span>`+Object.entries(r.mats).map(([m,k])=>`<span class="icing" data-card="${m}"><img class="icpic" src="${itemIconURL(m)}" alt=""><b>${k}</b></span>`).join('')+
-      `<span class="muted">${fmt(r.gold)} ${bcT('gold · Smithy → Boss gear','โกลด์ · โรงตีเหล็ก → ของบอส')}</span><span class="bcic">${bcT(`Forged: ${bcSlots(id)} sigil slots`,`ตีแล้วได้ช่องซิกิล ${bcSlots(id)} ช่อง`)}</span></div>`;c.appendChild(e);}
+      `<span class="muted">${fmt(r.gold)} ${bcT('gold · Smithy → Boss gear','โกลด์ · โรงตีเหล็ก → ของบอส')}</span><span class="bcic">${bcT(`Forged: ${bcSlots(id)} sigil slots, cut up to 4`,`ตีแล้วได้ ${bcSlots(id)} ช่องซิกิล เจาะเพิ่มได้ถึง 4`)}</span></div>`;c.appendChild(e);}
   return x;};}
 
 {const st=document.createElement('style');st.textContent=`

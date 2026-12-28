@@ -33,8 +33,9 @@ function gearAll(){const kk=codexKills(),forged=new Set(typeof FORGES!=='undefin
 function gearSlotsHtml(x){const n=x.it.slots|0,max=typeof MAX_SLOTS!=='undefined'?MAX_SLOTS:4;
   const pips=Array.from({length:max},(_,i)=>`<i class="pip${i<n?' on':''}"></i>`).join('');
   let h=`<div class="gxslots"><span class="pips" aria-hidden="true">${pips}</span><span>${n?`${n} sigil slot${n>1?'s':''}`:'No sigil slots'}</span></div>`;
-  if(x.src.length&&typeof rollSlots==='function'){const lo=Math.max(0,n-1),hi=Math.min(max,n+2);
-    if(hi>lo)h+=`<div class="ds gxroll">From monsters: ${lo}–${hi} slots (usually ${n})</div>`;}
+  if(x.src.length&&typeof rollSlots==='function'){const bc=typeof BC_BY!=='undefined'&&BC_BY[x.id],lo=bc?1:Math.max(0,n-1),hi=bc?3:Math.min(ROLL_SLOTS,n+2);
+    if(hi>lo)h+=`<div class="ds gxroll">From monsters: ${lo}–${hi} slots (usually ${bc?(bc.relic?2:1):n})</div>`;
+    if(bc)h+=`<div class="ds gxroll" data-noi18n>${bcT('Boss gear: Brannoc can cut it up to 4','ของบอส: เจาะเพิ่มที่โรงตีเหล็กได้ถึง 4 ช่อง')}</div>`;}
   return h;}
 // (v2.3.43, user request) counted once per Library list, not once per card
 let GEAR_OWN=null;

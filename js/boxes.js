@@ -36,8 +36,8 @@ function boxPools(){const sold=new Set(typeof SHOP!=='undefined'?SHOP:[]),drop=n
 const pick=a=>a[Math.floor(Math.random()*a.length)];
 function boxOpenGear(){const {common,rare}=boxPools(),isRare=rare.length&&Math.random()<.1,id=pick(isRare?rare:common);if(!id)return null;
   // (v2.3.512, user request) plain, never refined; what players hope for is extra sigil slots, so a box piece never has
-  // fewer than usual and often has more: the usual count 35%, one more 45%, two more 20% (at most 4, as js/slotvar.js)
-  giveItem(id,1);const e=P.inv.filter(o=>o.id===id&&o.uid!==undefined).pop(),base=(ITEMS[id].slots|0),q=Math.random(),max=typeof MAX_SLOTS!=='undefined'?MAX_SLOTS:4,
+  // fewer than usual and often has more: the usual count 35%, one more 45%, two more 20% (at most 3, as js/slotvar.js)
+  giveItem(id,1);const e=P.inv.filter(o=>o.id===id&&o.uid!==undefined).pop(),base=(ITEMS[id].slots|0),q=Math.random(),max=typeof ROLL_SLOTS!=='undefined'?ROLL_SLOTS:3,
     n=Math.min(max,q<.35?base:q<.8?base+1:base+2);if(e){delete e.r;e.s=Array(n).fill(null);}
   return {id,rare:!!isRare,slots:n,base};}
 function boxOpenSigil(){const all=Object.values(MOBS).filter(m=>m&&ITEMS[m.id+'_sig']&&!m.world),bosses=all.filter(m=>m.boss),plain=all.filter(m=>!m.boss);
