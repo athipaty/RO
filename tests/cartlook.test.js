@@ -19,6 +19,15 @@ module.exports = async t => {
     t.ok(r.pics.length === 3 && r.pics.every(Boolean), 'the smith shows all three real carts');
     const roll = await g.ev(async () => { const w = ms => new Promise(r => setTimeout(r, ms)); let n = 0, f = 0; const real = cartLook, d3 = drawCart3d; cartLook = (c, o) => { n++; return real(c, o); }; drawCart3d = p => { f++; return d3(p); }; P.moving = false; await w(1500); cartLook = real; drawCart3d = d3; return { n, f }; });
     t.ok(roll.n >= 2 && roll.n <= 12, 'a standing cart is redrawn only a few times a second ' + JSON.stringify(roll));
+    // (v2.3.759) pick any cart you own, and wheels that never look like they turn back
+    const pick = await g.ev(() => { P.cart = []; P.cartTier = 3; delete P.cartSkin; openPanel('smith'); PANEL_ACTS.smtab('cart'); const q = s => panel.querySelectorAll(s), o = { n: q('button.cctile').length };
+      q('button.cctile')[0].click(); o.look = cartTierOf(P); o.best = [cartTier(), CART_MAX].join(); o.on = q('.cctile.use').length === 1 && q('button.cctile')[0].classList.contains('use');
+      P.cartTier = 2; P.cartSkin = 3; o.no = cartTierOf(P); PANEL_ACTS.cartskin('3'); o.no2 = cartTierOf(P); o.saved = SAVE_EXTRA.includes('cartSkin'); closePanel();
+      const cv = document.createElement('canvas').getContext('2d'); o.spin = [1, 2, 3].every(tier => { const s = {}; let last; const gap = tier === 3 ? .785 : 1.047; for (let i = 0, rot = 0; i < 40; i++) { rot += .5; const v = clSpin({ s, rot, tier }); if (last !== undefined && !(v > last && (tier === 1 || (v - last) / gap < .35))) return false; last = v; } return true; });
+      const s = {}; clSpin({ s, rot: 5, tier: 3 }); o.back = clSpin({ s, rot: 4, tier: 3 }) < 5; return o; });
+    t.ok(pick.n === 3 && pick.look === 1 && pick.best === '3,130' && pick.on, 'choose any cart you own; it holds as much as the best ' + JSON.stringify(pick));
+    t.ok(pick.no === 2 && pick.no2 === 2 && pick.saved, 'not one you have not built; the choice is saved');
+    t.ok(pick.spin && pick.back, 'the wheels always seem to roll the way the cart goes');
     t.ok(!g.page.errors.length, 'no script errors ' + g.page.errors.slice(0, 2).join('|'));
   } finally { await g.close(); }
 };

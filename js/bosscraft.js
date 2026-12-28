@@ -38,7 +38,10 @@ function bcGain(b){if(!P.bossMk||typeof P.bossMk!=='object'||Array.isArray(P.bos
   if(typeof save==='function')save();if(!panel.hidden&&bcOpen())refreshPanel();}
 
 /* ---- the page: Smith → Boss gear ---- */
-const BCUI={f:'near',arm:null,armT:0};
+// (v2.3.759, user request) the kinds of gear down the left side, like the Forge; the order and "only what I can wear" above the list
+const BCUI={f:'near',type:'all',me:false,arm:null,armT:0};
+try{const v=JSON.parse(localStorage.getItem('embervale.bossGear')||'{}');if(v.f==='lv')BCUI.f='lv';if(BC_KIND.has(v.type))BCUI.type=v.type;BCUI.me=v.me===true;}catch(e){}
+const BC_TYPES=[['weapon','Weapon','อาวุธ'],['armor','Armour','เกราะ'],['head','Head','หัว'],['accessory','Accessory','เครื่องประดับ'],['face','Face','หน้า'],['mouth','Mouth','ปาก'],['shoes','Shoes','รองเท้า']].filter(t=>BC_LIST.some(r=>ITEMS[r.id].type===t[0]));
 const bcOpen=()=>(panelKind==='craft'&&CRAFT.tab==='boss')||(panelKind==='smith'&&SMT.tab==='boss');
 function bcRow(r){const it=ITEMS[r.id],d=MOBS[r.boss],have=bcMarks(r.boss),ok=bcCan(r)&&atSmithy(),why=bcWhy(r),nolv=why&&P.lv<it.lv,arm=ok&&BCUI.arm===r.id&&Date.now()<BCUI.armT;
   const need=Object.entries(r.mats).map(([id,k])=>{const h=haveN(id),tip=ITEMS[id].name;return `<span class="cmi ${h>=k?'ok':''}" data-item="${id}" title="${esc(tip)}" aria-label="${esc(tip+': '+Math.min(h,k)+' / '+k)}" tabindex="0"><img src="${itemIconURL(id)}" alt=""><b>${Math.min(h,k)}/${k}</b></span>`;}).join('');
@@ -49,16 +52,22 @@ function bcRow(r){const it=ITEMS[r.id],d=MOBS[r.boss],have=bcMarks(r.boss),ok=bc
     `<div class="cms">${need}<span class="cm ${P.gold>=r.gold?'ok':''}">${fmt(r.gold)} ${bcT('gold','โกลด์')}</span></div></div>`+
     `<button class="btn small${arm?' bcarm':''}" data-act="bcmake" data-arg="${r.id}" ${ok?'':'disabled'}>${arm?bcT('Tap again to forge','แตะอีกครั้งเพื่อตี'):bcT('Forge','ตี')}</button></div>`;}
 {const _pc=PANELS.craft;PANELS.craft=()=>{if(CRAFT.tab!=='boss')return _pc();
-  const F=[['near',bcT('Closest','ใกล้ครบ')],['me',bcT('Fits me','ใส่ได้')],['lv',bcT('By level','ตามเลเวล')]];
-  let list=BC_LIST.slice();if(BCUI.f==='me')list=list.filter(r=>!bcWhy(r)).reverse();
+  const fit=BC_LIST.filter(r=>!BCUI.me||!bcWhy(r)),typeOf=r=>ITEMS[r.id].type;
+  let list=fit.filter(r=>BCUI.type==='all'||typeOf(r)===BCUI.type);
   if(BCUI.f==='near'){const k=new Map(list.map(r=>[r,bcNear(r)+(bcCan(r)?2:0)+(bcMarks(r.boss)?1:0)]));list.sort((a,b)=>k.get(b)-k.get(a)||Math.abs(a.lv-P.lv)-Math.abs(b.lv-P.lv));}
   let h=craftHead(bcT('Boss gear','ของบอส'),bcT('Beat a boss to earn its mark, then forge its gear.','ล้มบอสเพื่อรับตรา แล้วนำมาตีเป็นของบอสตัวนั้น'));
-  h+=`<div class="sboard crboard bcboard" data-noi18n><div class="tabs itabs sside" role="group" aria-label="${bcT('Order','เรียง')}">`+F.map(([k,l])=>`<button class="btn small ${BCUI.f===k?'on':''}" aria-pressed="${BCUI.f===k}" data-act="bcsort" data-arg="${k}">${l}</button>`).join('')+`</div><div class="sgrid">`;
+  const ready=k=>fit.some(r=>(k==='all'||typeOf(r)===k)&&bcCan(r));
+  h+=`<div class="sboard crboard bcboard" data-noi18n><div class="tabs itabs sside" role="tablist" aria-orientation="vertical">`+[['all','All','ทั้งหมด'],...BC_TYPES].map(([k,en,th])=>`<button class="btn small${BCUI.type===k?' on':''}" role="tab" aria-selected="${BCUI.type===k}" data-act="bctype" data-arg="${k}">${bcT(en,th)}${ready(k)?`<i class="fdot" title="${bcT('You can forge something here now','มีของที่ตีได้แล้ว')}"></i>`:''}</button>`).join('')+`</div><div class="sgrid">`;
+  h+=`<div class="bcbar" role="group" aria-label="${bcT('Order','เรียง')}">`+[['near',bcT('Closest','ใกล้ครบ')],['lv',bcT('By level','ตามเลเวล')]].map(([k,l])=>`<button class="cxchip ${BCUI.f===k?'on':''}" aria-pressed="${BCUI.f===k}" data-act="bcsort" data-arg="${k}">${l}</button>`).join('')+
+    `<button class="cxchip bcme ${BCUI.me?'on':''}" aria-pressed="${BCUI.me}" data-act="bcme">${BCUI.me?'✓ ':''}${bcT('Only what I can wear','เฉพาะที่ใส่ได้')}</button></div>`;
   h+=`<div class="smnote">${bcT('Each boss you help beat gives 1 mark, always. Bosses still drop their gear as before.','ช่วยล้มบอส 1 ครั้ง ได้ 1 ตราแน่นอน และบอสยังดรอปของเหมือนเดิม')}${atSmithy()?'':' '+bcT('Forging needs Brannoc\'s anvil in Hearthvale.','การตีต้องทำที่โรงตีเหล็กของบรานน็อคใน Hearthvale')}</div>`;
-  if(!list.length)h+=`<p class="muted">${bcT('No boss gear for your job and level yet.','ยังไม่มีของบอสที่อาชีพและเลเวลนี้ใส่ได้')}</p>`;
+  if(!list.length)h+=`<p class="muted">${bcT('Nothing here for your job and level yet.','ยังไม่มีชิ้นที่อาชีพและเลเวลนี้ใส่ได้ในหมวดนี้')}</p>`;
   return h+list.map(bcRow).join('')+`</div></div>`;};}
 {const _ct=PANEL_ACTS.crafttab;PANEL_ACTS.crafttab=k=>{if(k==='boss'){CRAFT.tab='boss';sfx('click');refreshPanel();return;}return _ct(k);};}
-PANEL_ACTS.bcsort=k=>{BCUI.f=k;BCUI.arm=null;sfx('click');refreshPanel();panel.scrollTop=0;};
+const bcView=()=>{BCUI.arm=null;try{localStorage.setItem('embervale.bossGear',JSON.stringify({f:BCUI.f,type:BCUI.type,me:BCUI.me}));}catch(e){}sfx('click');refreshPanel();};
+PANEL_ACTS.bcsort=k=>{BCUI.f=k==='lv'?'lv':'near';bcView();};
+PANEL_ACTS.bctype=k=>{BCUI.type=k;bcView();};
+PANEL_ACTS.bcme=()=>{BCUI.me=!BCUI.me;bcView();};
 /* marks take a while to earn: forging asks for a second tap */
 PANEL_ACTS.bcmake=id=>{const r=BC_BY[id];if(!r||!P||P.dead)return;const it=ITEMS[id];
   if(!atSmithy()){addLog(bcT("Forging needs Brannoc's anvil. Visit the Smithy in Hearthvale.",'ต้องตีที่ทั่งของบรานน็อค ไปที่โรงตีเหล็กใน Hearthvale'),'l-bad');return;}
@@ -85,7 +94,9 @@ bcTidy();addEventListener('load',bcTidy);
 #panel .bcmk i{display:block;height:6px;margin-top:3px;border-radius:3px;background:rgba(58,36,16,.25);overflow:hidden}#panel .bcmk u{display:block;height:100%;border-radius:3px;background:linear-gradient(90deg,#d8902a,#ffcf5a)}
 #panel .bcmk>b{flex:none;font-size:12.5px;white-space:nowrap;color:#7a3a1a}#panel .bcmk.ok>b{color:#1e6a2a}#panel .bcmk.ok u{background:linear-gradient(90deg,#4a9a5a,#8ad89a)}
 #panel .bcmk .grow{flex:1 1 auto}#panel.crwood .bcrow .crpic{align-self:flex-start}#panel.crwood .bcrow .cms{gap:8px 10px}#panel.crwood .bcrow .cm{align-self:center}
-@media (max-width:520px){#panel.crwood .bcboard{display:block}#panel.crwood .bcboard .sside{display:flex;flex-direction:row;position:static;width:auto;max-width:none;margin:0 0 8px;gap:4px}#panel.crwood .bcboard .sside>.btn{flex:1 1 0;width:auto;min-height:40px}
+#panel .bcbar{display:flex;flex-wrap:wrap;gap:5px;margin:0 0 8px}#panel .bcbar .cxchip{min-height:34px;padding:4px 11px;font-size:12.5px}
+#panel.smwood .smtabs4>.btn{flex:1 1 auto}
+@media (max-width:520px){
   #panel.crwood.crwood .craftrow.bcrow{gap:7px 10px}#panel.crwood .bcrow>.grow{display:contents}#panel.crwood .bcrow .crpic{order:0}#panel.crwood .bcrow .nm{flex:1 1 calc(100% - 70px);align-self:center;margin:0}
   #panel.crwood .bcrow :is(.ds,.bcmk,.cms){flex:1 1 100%;margin:0;box-sizing:border-box}#panel.crwood .bcrow .ds{padding:0!important;line-height:1.4!important;max-height:2.72em;overflow:hidden}#panel.crwood .bcrow .cms{padding-bottom:4px}}
 #panel .bcrel{display:inline-block;padding:0 7px;border-radius:9px;background:#8a3a1a;color:#ffe9b8;font-size:11px;font-weight:800;line-height:17px;vertical-align:1px}

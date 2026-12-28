@@ -25,7 +25,7 @@ const ccT=(en,th)=>ccTh()?th:en;
 // the tier of your cart (0 = none); a rented cart from before is a Sturdy Cart
 function cartTier(){if(!hasCart())return 0;if(!(P.cartTier>=1&&P.cartTier<=3))P.cartTier=2;return P.cartTier;}
 function cartSync(){const t=cartTier();if(!t)return;CART_MAX=CART_TIERS[t].max;CART_WEIGHT=CART_TIERS[t].w;}
-if(typeof SAVE_EXTRA!=='undefined')for(const k of ['cartTier','cartAuto'])if(!SAVE_EXTRA.includes(k))SAVE_EXTRA.push(k);
+if(typeof SAVE_EXTRA!=='undefined')for(const k of ['cartTier','cartAuto','cartSkin'])if(!SAVE_EXTRA.includes(k))SAVE_EXTRA.push(k);
 setInterval(()=>{try{cartSync();}catch(e){}},500);
 {const _cp=cartPut;cartPut=function(){cartSync();return _cp.apply(this,arguments);};}
 if(typeof cartFits==='function'){const _cf=cartFits;cartFits=function(){cartSync();return _cf.apply(this,arguments);};}
@@ -52,7 +52,9 @@ function cartCraftHtml(){cartSync();const cur=cartTier(),next=cur+1,th=ccTh();
   let h=`<div class="sboard smboard ccboard">`;
   // the three tiers as a ladder
   h+=`<div class="ccladder">`+[1,2,3].map(t=>{const c=CART_TIERS[t],st=t<=cur?'have':t===next?'next':'lock';
-    return `<div class="cctile ${st}"><canvas class="ccpic" width="96" height="72" data-tier="${t}"></canvas><div class="nm">${esc(th?c.th:c.n)}</div><div class="ds">${c.max} ${ccT('stacks','ช่อง')} · ${fmt(c.w)} ${ccT('wt','น้ำหนัก')}</div>${t<=cur?`<b class="ccok">✓</b>`:''}</div>`;}).join('')+`</div>`;
+    const own=t<=cur&&cur>1,on=own&&t===cartSkin();
+    return `<${own?`button type="button" data-act="cartskin" data-arg="${t}" aria-pressed="${on}"`:'div'} class="cctile ${st}${on?' use':''}"><canvas class="ccpic" width="96" height="72" data-tier="${t}"></canvas><div class="nm">${esc(th?c.th:c.n)}</div><div class="ds">${c.max} ${ccT('stacks','ช่อง')} · ${fmt(c.w)} ${ccT('wt','น้ำหนัก')}</div>${own?`<span class="ccuse">${on?ccT('In use','ใช้อยู่'):ccT('Use this','เลือกใช้')}</span>`:''}${t<=cur?`<b class="ccok">✓</b>`:''}</${own?'button':'div'}>`;}).join('')+`</div>`;
+  if(cur>1)h+=`<div class="smnote" data-noi18n>${ccT(`Pick the cart you like the look of. It always holds as much as your best one: ${CART_TIERS[cur].max} stacks, ${fmt(CART_TIERS[cur].w)} weight.`,`เลือกคันที่ชอบได้เลย ทุกคันจุเท่าคันที่ดีที่สุดของคุณ: ${CART_TIERS[cur].max} ช่อง น้ำหนัก ${fmt(CART_TIERS[cur].w)}`)}</div>`;
   if(next>3){h+=`<div class="ccdone">${ccT('Your Grand Cart is the finest cart Brannoc can make. Enjoy the ride!','รถเข็นชั้นยอดคือรถที่ดีที่สุดที่ช่างทำได้แล้ว ขอให้สนุกกับการเดินทาง!')}</div></div>`;return h;}
   const c=CART_TIERS[next],ok=ccReady(next);
   h+=`<div class="ccnext"><div class="cchead">${cur?ccT('Upgrade to','อัปเกรดเป็น'):ccT('Build a','สร้าง')} <b>${esc(th?c.th:c.n)}</b>`+
@@ -66,7 +68,7 @@ function cartCraftHtml(){cartSync();const cur=cartTier(),next=cur+1,th=ccTh();
   if(!cur)h+=`<div class="smnote">${ccT('Every job can build a cart. Tap a material to see which monsters drop it. Your cart rolls along behind you and carries a second load.','ทุกอาชีพสร้างรถเข็นได้ แตะวัตถุดิบเพื่อดูว่ามอนสเตอร์ตัวไหนดรอป รถเข็นจะตามหลังคุณและบรรทุกของได้อีกชุด')}</div>`;
   h+=`</div></div>`;return h;}
 PANEL_ACTS.cartbuild=()=>{const cur=cartTier(),next=cur+1;if(next>3||!ccReady(next)||(panelKind!=='smith'&&!ccNear()))return;const c=CART_TIERS[next];
-  for(const [id,k] of Object.entries(ccNeed(next)))takeItem(id,k);P.gold-=c.gold;if(!hasCart())P.cart=[];P.cartTier=next;cartSync();
+  for(const [id,k] of Object.entries(ccNeed(next)))takeItem(id,k);P.gold-=c.gold;if(!hasCart())P.cart=[];P.cartTier=next;delete P.cartSkin;cartSync();
   ccCelebrate(next);
   addLog(cur?ccT(`Brannoc upgrades your cart: ${c.n}! It holds ${c.max} stacks and ${fmt(c.w)} weight now.`,`ช่างอัปเกรดรถเข็นเป็น${c.th}แล้ว! บรรทุกได้ ${c.max} ช่อง น้ำหนัก ${fmt(c.w)}`)
     :ccT(`Brannoc builds your ${c.n}! Open it from the Items window or with /cart.`,`ช่างสร้าง${c.th}ให้แล้ว! เปิดได้จากหน้าต่างไอเท็มหรือพิมพ์ /cart`),'l-good');
@@ -114,13 +116,18 @@ function ccDrawPic(cv){const t=+cv.dataset.tier,g=cv.getContext('2d');if(!g)retu
 {const _rpCC=refreshPanel;refreshPanel=function(){const r=_rpCC.apply(this,arguments);try{if(panel)panel.querySelectorAll('canvas.ccpic').forEach(ccDrawPic);}catch(e){}return r;};}
 // other players see your cart's tier
 if(typeof cartPresence==='function'){/* net.js sends ct=1; ctt carries the tier (read in net.js as o.ctt) */}
-const cartTierOf=p=>p===P?cartTier()||2:(p.ctt>=1&&p.ctt<=3?p.ctt:2);
+// (v2.3.759, user request) any cart you own can be the one that rolls behind you; it carries what your best cart carries
+const cartSkin=()=>{const t=cartTier();return P.cartSkin>=1&&P.cartSkin<=t?Math.floor(P.cartSkin):t;};
+PANEL_ACTS.cartskin=a=>{const t=+a;if(!(t>=1&&t<=cartTier())||t===cartSkin())return;P.cartSkin=t;sfx('click');addLog(ccT(`You pull your ${CART_TIERS[t].n} now.`,`เปลี่ยนมาใช้${CART_TIERS[t].th}แล้ว`),'l-sys');refreshPanel();save();};
+const cartTierOf=p=>p===P?cartSkin()||2:(p.ctt>=1&&p.ctt<=3?p.ctt:2);
 if(typeof TH_PAT!=='undefined')TH_PAT.unshift([/^Brannoc builds your .*$/,'ช่างสร้างรถเข็นให้แล้ว! เปิดได้จากหน้าต่างไอเท็มหรือพิมพ์ /cart']);
 (function(){const st=document.createElement('style');st.textContent=`
 #panel .ccboard{display:flex;flex-direction:column;gap:10px}
 #panel .ccladder{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
 #panel .cctile{position:relative;text-align:center;border:1px solid rgba(200,160,100,.35);border-radius:10px;padding:6px 4px;background:rgba(40,26,14,.35)}
 #panel .cctile.next{border-color:#e0b050;box-shadow:0 0 0 1px rgba(224,176,80,.5) inset,0 0 10px rgba(224,176,80,.25)}
+#panel button.cctile{font:inherit;color:inherit;cursor:pointer;width:100%;min-width:0}#panel .cctile.use{border-color:#ffd060;box-shadow:0 0 0 2px #ffd060,0 0 12px rgba(255,208,96,.35)}
+#panel .ccuse{display:block;margin:6px auto 2px;padding:3px 6px;border-radius:9px;font-size:12px;font-weight:800;line-height:1.6;background:linear-gradient(#ffd86a,#e8a42a);color:#3a2008}#panel .cctile.use .ccuse{background:#2f6a2a;color:#eaffde}
 #panel .cctile.lock{opacity:.55}#panel .cctile.lock .ccpic{filter:grayscale(.7)}
 #panel .cctile .ccpic{width:72px;height:54px;display:block;margin:0 auto}
 #panel .cctile .nm{font-size:12.5px;font-weight:700}#panel .cctile .ds{font-size:11px;opacity:.8}

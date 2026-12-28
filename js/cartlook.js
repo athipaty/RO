@@ -8,7 +8,12 @@
    ladder pictures at the smith (ccDrawPic), which now show the real cart. Looks only. Original artwork, drawn in code. */
 const CLK={OL:'#2a1608'};
 /* o: ox,oy (the cart's place on the canvas), th heading, rot wheel turn, w turning speed, mv rolling, tier, ld load 0-3, hx,hy the hands */
-function cartLook(c,o){const {th,mv,ld}=o,TR=o.tier,cs=Math.cos(th),sn=Math.sin(th),I=typeof ISO!=='undefined'?ISO:.78,K=C3_K,OL=CLK.OL,t=o.t||0;
+/* (v2.3.759, user report: the wheels seemed to turn backwards) they turned the right way, but so far between two pictures that
+   the next spoke stood where the last one had been, like a wagon wheel in a film. o.s (the rolling cart) remembers the turn
+   it was last drawn with, and no wheel moves more than about 0.3 of a spoke gap from one picture to the next. */
+const CL_CAP=[0,.45,.31,.22];
+function clSpin(o){const s=o.s;if(!s)return o.rot;const cap=CL_CAP[o.tier]||.3,d=o.rot-(s.lr===undefined?o.rot:s.lr);s.lr=o.rot;return s.vr=(s.vr===undefined?o.rot:s.vr)+Math.max(-cap,Math.min(cap,d));}
+function cartLook(c,o){const {th,mv,ld}=o,turn=clSpin(o),TR=o.tier,cs=Math.cos(th),sn=Math.sin(th),I=typeof ISO!=='undefined'?ISO:.78,K=C3_K,OL=CLK.OL,t=o.t||0;
   const jig=mv?Math.sin(o.rot*2.3)*.6+Math.sin(o.rot*5.1)*.3:0,roll=mv?Math.max(-.08,Math.min(.08,-(o.w||0)*.03)):0,lift=mv?2.5:0;
   // a point on the cart: a along it (+ toward the hero), b across, h up
   const pt=(a,b,h)=>{a*=K;b*=K;h*=K;const hh=h+jig+roll*b*1.2+(a>4?(a-4)*.12*lift:0),wx=a*cs-b*sn,wy=a*sn+b*cs;return {x:o.ox+(wx-wy)*I,y:o.oy+(wx+wy)*I/2-hh,d:wx+wy};};
@@ -23,7 +28,7 @@ function cartLook(c,o){const {th,mv,ld}=o,TR=o.tier,cs=Math.cos(th),sn=Math.sin(
   c.save();c.lineJoin='round';c.lineCap='round';
   {c.fillStyle='rgba(0,0,0,.24)';c.beginPath();const L=TR===3?20:TR===2?17:14,W=TR===3?14:13;for(let i=0;i<20;i++){const u=i/20*6.283,v=pt(-2+Math.cos(u)*L,Math.sin(u)*W,0);i?c.lineTo(v.x,v.y+1):c.moveTo(v.x,v.y+1);}c.closePath();c.fill();}
   // ---- pieces shared by all three ----
-  const wheel=(ax,B,R,st)=>{for(const b of [-1,1]){const near=b===fB,wb=b*B;add(dep(ax,wb)*.05+(near?40:-40),()=>{const spin=-o.rot*C3_WR/R,at=(u,r)=>[ax+Math.cos(u)*R*r,wb,R+Math.sin(u)*R*r],ring=r=>{const q=[];for(let i=0;i<14;i++)q.push(at(i/14*6.283,r));return q;};
+  const wheel=(ax,B,R,st)=>{for(const b of [-1,1]){const near=b===fB,wb=b*B;add(dep(ax,wb)*.05+(near?40:-40),()=>{const spin=-turn*C3_WR/R,at=(u,r)=>[ax+Math.cos(u)*R*r,wb,R+Math.sin(u)*R*r],ring=r=>{const q=[];for(let i=0;i<14;i++)q.push(at(i/14*6.283,r));return q;};
     const rim=ring(1);path(rim);c.strokeStyle=OL;c.lineWidth=st.tw+2;c.stroke();if(st.disc){c.fillStyle=near?st.disc:'#5a3818';c.fill();}c.strokeStyle=near?st.tyre:st.tyreD;c.lineWidth=st.tw;c.stroke();
     if(st.disc){for(const k of [-.36,.36]){const n=[Math.cos(spin)*k,Math.sin(spin)*k],e=[Math.cos(spin+1.571)*.88,Math.sin(spin+1.571)*.88];line([[ax+(n[0]+e[0])*R,wb,R+(n[1]+e[1])*R],[ax+(n[0]-e[0])*R,wb,R+(n[1]-e[1])*R]],'rgba(60,34,14,.6)',1);}
       const m=spin+.785;line([at(m,.66),at(m+3.1416,.66)],near?'#7a4c22':'#3a2410',2.2);} // the batten that holds the boards
@@ -130,7 +135,7 @@ function clOwn(o){const m=ctx.getTransform(),z=Math.min(4,Math.hypot(m.a,m.b)),d
   let x=o.ox-68,y=o.oy-80;if(!m.b&&!m.c){x=(Math.round(x*m.a+m.e)-m.e)/m.a;y=(Math.round(y*m.d+m.f)-m.f)/m.d;} // on whole pixels: stays sharp
   ctx.drawImage(CLP.cv,x,y,W/z,H/z);const ox=o.ox-68,oy=o.oy-80;return (a,b,h)=>{const v=CLP.pt(a,b,h);return {x:v.x+ox,y:v.y+oy,d:v.d};};}
 drawCart3d=function(p){const key=p===P?'me':(p.name||'?'),s=c3State(key,p),mv=!!p.moving&&s.v>5,H=proj(p.x,p.y),Q=proj(s.x,s.y),I=typeof ISO!=='undefined'?ISO:.78,T3=cartTierOf(p);
-  const o={ox:p.x+Q.x-H.x,oy:p.y+Q.y-H.y,th:s.th,rot:s.rot,w:s.w,mv,tier:T3,ld:c3Load(p),hx:p.x,hy:p.y-15,t:now},pt=p===P?clOwn(o):cartLook(ctx,o);
+  const o={s,ox:p.x+Q.x-H.x,oy:p.y+Q.y-H.y,th:s.th,rot:s.rot,w:s.w,mv,tier:T3,ld:c3Load(p),hx:p.x,hy:p.y-15,t:now},pt=p===P?clOwn(o):cartLook(ctx,o);
   if(mv){if(typeof MART!=='undefined'&&MART.dust&&Math.random()<.35){const b=Math.random()<.5?-1:1,w=pt(-2+rnd(-1.5,1.5),b*(T3===1?9.8:11.5),0),sx=w.x-p.x,sy=w.y-p.y;MART.dust.push({x:p.x+(sx/I+2*sy/I)/2,y:p.y+(2*sy/I-sx/I)/2,t0:now,r:rnd(2,3.5)});}
     if(p===P)c3Rumble(s.v);}};
 // the pictures on the smith's ladder: the real cart, a little larger and sharper
