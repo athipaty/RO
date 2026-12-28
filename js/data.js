@@ -4,7 +4,7 @@ const VERSION='2.3.771';
 // what players read on the update button and in the chat after updating (js/update.js). Newest first, 1-3 short lines a
 // version, strict JSON: [version, [Thai lines], [English lines]]. Players who skipped versions see the newest lines of those too.
 const WHATSNEW=[
-["2.3.771",["วาดบอสใหม่อีก 4 ตัว: Harvest Matron, Thornmother, Glen Keeper และ Gnarled Elder"],["4 more bosses drawn anew: Harvest Matron, Thornmother, Glen Keeper, Gnarled Elder"]],
+["2.3.771",["วาดบอสใหม่ 8 ตัว: Harvest Matron, Thornmother, Glen Keeper, Gnarled Elder","Old Gnarlroot, Scarab Queen, Elder Antlerking และ Skyclaw ความยากเท่าเดิม"],["8 bosses drawn anew: Harvest Matron, Thornmother, Glen Keeper, Gnarled Elder","Old Gnarlroot, Scarab Queen, Elder Antlerking and Skyclaw, as hard as before"]],
 ["2.3.770",["วาดบอสใหม่ 8 ตัว: Hopper Chieftain, Old Hornback, Old Woolhorn, Greymane Alpha","Grand Scarecrow, Bramble Warden, Mother of Mists และ Marsh Hag ความยากเท่าเดิม"],["8 bosses drawn anew: Hopper Chieftain, Old Hornback, Old Woolhorn, Greymane Alpha","Grand Scarecrow, Bramble Warden, Mother of Mists and Marsh Hag, as hard as before"]],
 ["2.3.769",["ผู้ทดสอบแอป Android: ถ้าเปิดเกมในเบราว์เซอร์ จะมีปุ่มพาไปเปิดในแอป"],["Android app testers: playing in the browser now shows a button that opens the app"]],
 ["2.3.768",["วาดบอสใหม่ 5 ตัว: The Pale Regent, The Hollow King, The Barrow Queen","และบอสทะเล Kraken Matron กับ Tide Leviathan"],["5 bosses drawn anew: The Pale Regent, The Hollow King, The Barrow Queen","and two from the sea: Kraken Matron and Tide Leviathan"]],

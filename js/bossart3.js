@@ -158,15 +158,19 @@ function drawGateWarden(p,O){const C=BK_GATE,G=bossKit(p,C,O,1.22),{c,Z,OL,fr,sd
   done();c.restore();return H;}
 
 /* ---- Voltaris ---- */
-const BK_ROC={OL:'#0d1440',blue:['#2348a4','#3f7ce0','#93c8ff'],far:['#1b357c','#2f5eb4','#6fa4e4'],white:['#9db6e4','#f1f6ff','#ffffff'],gold:['#b87a14','#ffcf3a','#fff4b0'],cloud:['#4a4c86','#7c82bc','#c0c8ec'],glow:'120,205,255',shade:'rgba(10,14,40,.3)'};
-function drawTempestRoc(p,O){const C=BK_ROC,G=bossKit(p,C,O,1.17),{c,Z,OL,fr,sd,mv,ph,idle,pt,dep,add,trace,edge,glow,flow,tube,spike,raise,slam,done}=G,{puff}=bossKit2(G);
+const BK_SKY={sky:1,OL:'#2a140a',blue:['#7a3e1c','#b8662c','#eaa45c'],far:['#552a14','#8a4a22','#c07c42'],white:['#d8c4a8','#fffaf0','#ffffff'],gold:['#b87a14','#ffcf3a','#fff4b0'],glow:'255,214,120',shade:'rgba(30,16,6,.3)',brow:'#6a3214',ruff:'#f4e4cc',vein:'rgba(180,140,100,.6)',back:['#d88a42','#b8662c'],
+  wing:[['#5e2c14','#a4561f','#ffe2a0','rgba(255,220,170,.55)'],['#fff','#e08c34','#fff','rgba(255,240,210,.6)'],['#fff','#ffdc94','#fff','rgba(190,120,50,.6)']],wing2:[['#46200e','#80421a','#e8c484','rgba(240,200,150,.45)'],['#fff','#b86e28','#fff','rgba(250,225,190,.45)'],['#fff','#dcb470','#fff','rgba(160,100,40,.6)']],tail:['#ffffff','#fff6e6','#ffffff','#e2502c','rgba(180,140,100,.6)']};
+const BK_ROC={OL:'#0d1440',back:['#86bdff','#5b98ec'],ruff:'#dbe7fb',vein:'rgba(130,158,220,.6)',tail:['#1f3f96','#5a9af0','#3a78dc','#ffd84a','rgba(200,232,255,.6)'],
+  wing:[['#1f3f96','#3a78dc','#ffd84a','rgba(200,232,255,.65)'],['#fff','#7fbaff','#fff','rgba(255,255,255,.6)'],['#fff','#eef5ff','#fff','rgba(130,160,220,.6)']],wing2:[['#182f70','#2c5cb0','#e6b83a','rgba(170,205,240,.5)'],['#fff','#5c94dc','#fff','rgba(230,240,255,.45)'],['#fff','#c4d6f4','#fff','rgba(110,140,200,.6)']],blue:['#2348a4','#3f7ce0','#93c8ff'],far:['#1b357c','#2f5eb4','#6fa4e4'],white:['#9db6e4','#f1f6ff','#ffffff'],gold:['#b87a14','#ffcf3a','#fff4b0'],cloud:['#4a4c86','#7c82bc','#c0c8ec'],glow:'120,205,255',shade:'rgba(10,14,40,.3)'};
+function drawTempestRoc(p,C,O){const sky=C.sky,G=bossKit(p,C,O,sky?1.06:1.17),{c,Z,OL,fr,sd,mv,ph,idle,pt,dep,add,trace,edge,glow,flow,tube,spike,raise,slam,done}=G,{puff}=bossKit2(G);
   const beatT=now*(mv?5.4:3),flap=Math.sin(beatT),F=15-flap*1.5+raise*3-slam*2,ln=(mv?2:0)+slam*6-raise*2,pit=(mv?.16:0)+slam*.4-raise*.18,cp=Math.cos(pit),sp=Math.sin(pit),charge=Math.max(raise,slam);
   // the whole bird leans round its belly: B turns a place on the body into the world
   const B=(a,b,h)=>[ln+a*cp+(h-14)*sp,b,F+14-a*sp+(h-14)*cp],BP=(a,b,h)=>pt(...B(a,b,h)),T=(l,cols,w)=>tube(flow(l.map(v=>[...B(v[0],v[1],v[2]),v[3]]),4),cols,w);
   c.save();c.lineJoin='round';c.lineCap='round';
   {const g=pt(0,0,0);c.save();c.translate(g.x,g.y);c.scale(1,.5);c.fillStyle=C.shade;c.beginPath();c.arc(0,0,20*Z,0,7);c.fill();glow({x:0,y:0},32*Z,.26+charge*.3);c.restore();}
   // storm clouds circle under it, with a spark inside now and then
-  for(let i=0;i<8;i++){const a=now*.7+i/8*6.2832,r=17+(i%2)*4,A=Math.cos(a)*r,Bb=Math.sin(a)*r,s=(i%3?3.6:4.8)*Z*.9;add(dep(A,Bb)-3,()=>{const o=pt(A,Bb,4+Math.sin(now*1.6+i)*1.4),L=[[-s*.9,.6,s*.62],[s*.9,.6,s*.66],[0,-s*.35,s]];c.fillStyle=OL;c.beginPath();for(const [x,y,q] of L){c.moveTo(o.x+x+q+1.3,o.y+y);c.arc(o.x+x,o.y+y,q+1.3,0,7);}c.fill();const lit=Math.sin(now*3+i*2.4)>.82-charge*.7;c.fillStyle=lit?'#fff2a8':C.cloud[1];c.beginPath();for(const [x,y,q] of L){c.moveTo(o.x+x+q,o.y+y);c.arc(o.x+x,o.y+y,q,0,7);}c.fill();c.fillStyle=lit?'#ffffff':C.cloud[2];c.beginPath();c.arc(o.x-s*.2,o.y-s*.6,s*.46,0,7);c.fill();if(lit)glow(o,s*2.6,.5);});}
+  if(sky)for(let i=0;i<4;i++){const a=now*1.5+i*1.571,r=19+(i%2)*5,h=4+i*3;add(dep(Math.cos(a)*r,Math.sin(a)*r)-3,()=>{const l=[];for(let j=0;j<9;j++){const t=a-j*.16;l.push(pt(Math.cos(t)*r*(1-j*.012),Math.sin(t)*r*(1-j*.012),h+Math.sin(t*2)*1.4));}for(const [w,col] of [[2.6,'rgba(255,255,255,.28)'],[1.1,'rgba(255,255,255,.85)']]){c.strokeStyle=col;c.lineWidth=w;trace(l,1);c.stroke();}});}
+  else for(let i=0;i<8;i++){const a=now*.7+i/8*6.2832,r=17+(i%2)*4,A=Math.cos(a)*r,Bb=Math.sin(a)*r,s=(i%3?3.6:4.8)*Z*.9;add(dep(A,Bb)-3,()=>{const o=pt(A,Bb,4+Math.sin(now*1.6+i)*1.4),L=[[-s*.9,.6,s*.62],[s*.9,.6,s*.66],[0,-s*.35,s]];c.fillStyle=OL;c.beginPath();for(const [x,y,q] of L){c.moveTo(o.x+x+q+1.3,o.y+y);c.arc(o.x+x,o.y+y,q+1.3,0,7);}c.fill();const lit=Math.sin(now*3+i*2.4)>.82-charge*.7;c.fillStyle=lit?'#fff2a8':C.cloud[1];c.beginPath();for(const [x,y,q] of L){c.moveTo(o.x+x+q,o.y+y);c.arc(o.x+x,o.y+y,q,0,7);}c.fill();c.fillStyle=lit?'#ffffff':C.cloud[2];c.beginPath();c.arc(o.x-s*.2,o.y-s*.6,s*.46,0,7);c.fill();if(lit)glow(o,s*2.6,.5);});}
 
   // a feather from a to e: dark at the root, blue, then yellow at the tip
   const quill=(a,e,w,cols,flat,ow)=>{const dx=e.x-a.x,dy=e.y-a.y,l=Math.hypot(dx,dy)||1,W=Math.max(1.4,Math.min(w*Z,l*.3)),nx=-dy/l*W,ny=dx/l*W;c.beginPath();c.moveTo(a.x-nx*.4,a.y-ny*.4);c.quadraticCurveTo(a.x+dx*.6-nx*1.2,a.y+dy*.6-ny*1.2,e.x,e.y);c.quadraticCurveTo(a.x+dx*.68+nx*1.2,a.y+dy*.68+ny*1.2,a.x+nx*.4,a.y+ny*.4);c.closePath();
@@ -174,43 +178,48 @@ function drawTempestRoc(p,O){const C=BK_ROC,G=bossKit(p,C,O,1.17),{c,Z,OL,fr,sd,
   const tips={};
   const wing=b=>{const near=b*sd>=0||Math.abs(sd)<.35,lift=.4+flap*.28+raise*.24-slam*.5,bk=.2+slam*-.5+raise*.2,at=(l,h)=>{const cr=Math.cos(lift),sr=Math.sin(lift);return [ln+3-l*bk,b*(6+l*cr-h*sr),F+21+l*sr+h*cr];},arm=[at(0,0),at(13,6.4),at(24,4.6)],along=t=>{const i=t<.5?0:1,k=(t-i*.5)*2;return arm[i].map((v,j)=>v+(arm[i+1][j]-v)*k);};
     const one=(t,L,w,an,cols,flat)=>{const r=along(t),e=[r[0]-L*.24,r[1]+b*Math.cos(an)*L,r[2]+Math.sin(an)*L];quill(pt(...r),pt(...e),w,cols,flat);return e;};
-    const P1=near?['#1f3f96','#3a78dc','#ffd84a','rgba(200,232,255,.65)']:['#182f70','#2c5cb0','#e6b83a','rgba(170,205,240,.5)'],P2=near?['#fff','#7fbaff','#fff','rgba(255,255,255,.6)']:['#fff','#5c94dc','#fff','rgba(230,240,255,.45)'],P3=near?['#fff','#eef5ff','#fff','rgba(130,160,220,.6)']:['#fff','#c4d6f4','#fff','rgba(110,140,200,.6)'];
+    const [P1,P2,P3]=near?C.wing:C.wing2;
     const a0=-1.72+flap*.12,a1=.24-flap*.1;for(let i=0;i<9;i++){const t=i/8,e=one(.08+t*.92,31*(.56+.46*Math.sin(.3+t*1.35)),3.5,lift+a0+(a1-a0)*t,P1);if(i===8)tips[b]=e;}
     for(let i=0;i<8;i++){const t=i/7;one(.06+t*.9,31*(.31+.17*t),3,lift+a0+.14+(a1-a0)*t,P2,1);}
     for(let i=0;i<7;i++){const t=i/6;one(.04+t*.9,31*(.15+.09*t),2.5,lift+a0+.24+(a1-a0)*t,P3,1);}
     tube(flow([[...arm[0],3.6],[...arm[1],3.1],[...arm[2],1.8]],4),near?C.blue:C.far,1.2);};
   for(const b of [-1,1])add(dep(-2,b*14)*.9+(fr<0?4:-2.4),()=>wing(b));
   // ---- tail: a fan with lightning-yellow ends ----
-  add(dep(-20,0)+(fr<0?2:0),()=>{const L=[];for(let i=0;i<7;i++){const s=i-3;L.push([s,BP(-12,s*1.1,14),BP(-33+Math.abs(s)*2.4,s*6.2+Math.sin(now*2+i)*.5,7+flap*1.6+Math.abs(s)*.8)]);}L.sort((A,Q)=>Math.abs(Q[0])-Math.abs(A[0]));for(const [s,a,e] of L)quill(a,e,3.6,['#1f3f96',s%2?'#5a9af0':'#3a78dc','#ffd84a','rgba(200,232,255,.6)']);});
+  add(dep(-20,0)+(fr<0?2:0),()=>{const L=[];for(let i=0;i<7;i++){const s=i-3;L.push([s,BP(-12,s*1.1,14),BP(-33+Math.abs(s)*2.4,s*6.2+Math.sin(now*2+i)*.5,7+flap*1.6+Math.abs(s)*.8)]);}L.sort((A,Q)=>Math.abs(Q[0])-Math.abs(A[0]));for(const [s,a,e] of L)quill(a,e,3.6,[C.tail[0],C.tail[s%2?1:2],C.tail[3],C.tail[4]]);});
   // ---- legs: feathered trousers and gold talons ----
   for(const b of [-1,1])add(dep(2,b*5)-(fr>0?1:4),()=>{const st=mv?Math.sin(ph+(b>0?0:3.14))*1.4:0,gr=slam*7;T([[0,b*4.6,10,4.8],[1+st,b*5,5.4,3.2]],C.blue,1.3);T([[1+st,b*5,4.4,1.7],[2.4+st+gr*.6,b*5.2,-1.6,1.6]],C.gold,1.1);for(const s of [-1,0,1]){const o=B(2.6+st+gr*.6,b*5.2,-2),q=B(7.4+st+gr,b*5.2+s*3.4,-3.4),z=B(8.6+st+gr*1.2,b*5.2+s*4,-7);tube([[...o,1.6],[...q,1.4]],C.gold,1);spike([q[0],q[1]-.9,q[2]],[q[0],q[1]+.9,q[2]],z,[OL,'#3a3f6a','#aab4e4'],.9);}});
   // ---- body and breast ----
   add(dep(0,0),()=>{T([[-13,0,13,3.6],[-6,0,13.4,8],[2,0,16,10],[7,0,21,8.4]],C.blue,1.5);
-    if(fr<=-.35){for(let r=3;r>=0;r--)for(let i=-2;i<=2;i++){const v=i+(r%2?.5:0);if(Math.abs(v)>2)continue;const a=BP(5-r*4.6,v*3.1,27-r*2.4-Math.abs(v)*.8),e=BP(-1.6-r*4.8,v*3.3,24.4-r*2.7-Math.abs(v));quill(a,e,3,['#fff',r%2?'#5b98ec':'#86bdff','#fff','rgba(225,240,255,.6)'],1);}}});
+    if(fr<=-.35){for(let r=3;r>=0;r--)for(let i=-2;i<=2;i++){const v=i+(r%2?.5:0);if(Math.abs(v)>2)continue;const a=BP(5-r*4.6,v*3.1,27-r*2.4-Math.abs(v)*.8),e=BP(-1.6-r*4.8,v*3.3,24.4-r*2.7-Math.abs(v));quill(a,e,3,['#fff',C.back[r%2],'#fff','rgba(255,244,225,.6)'],1);}}});
   // ---- neck, head, beak, crest ----
   const nod=idle*.5+slam*-2,hd=[13,0,31+nod],hp=(a,b,h)=>[hd[0]+a,b,hd[2]+h];
   add(dep(14,0)+(fr>0?12:-8),()=>{
-    const crest=()=>{// bolts of lightning for a crest
+    const crest=()=>{if(sky){for(const b of [-2,2,-1,1,0]){const w=Math.sin(now*2.4+b)*.8,l=15-Math.abs(b)*2.4+raise*2;quill(BP(...hp(1.4,b*2,5)),BP(...hp(-l,b*3.6+w*.5,9-Math.abs(b)*3.4+w+raise*4)),3.4,['#ffffff','#fff6e6','#e2502c','rgba(190,150,110,.7)'],0,1.8);}return;}// bolts of lightning for a crest
       for(const [b,l,up] of [[-3.8,13,3.4],[3.8,13,3.4],[0,18,10]]){const w=Math.sin(now*4+b)*.7,q=[hp(1.5,b*.7-2,5.4),hp(-l*.42,b*1.2-1.4,up*.62+7),hp(-l*.34,b*1.2,up*.5+3.6),hp(-l,b*1.8,up+5+w),hp(-l*.5,b*1.3+1.4,up*.28+.6),hp(-l*.52,b*1.2+.4,up*.44+3.6),hp(-1,b*.7+2,2)].map(v=>BP(...v));trace(q);edge(2);c.fillStyle=C.gold[1];c.fill();trace([q[0],q[1],q[2],{x:(q[0].x+q[6].x)/2,y:(q[0].y+q[6].y)/2}]);c.fillStyle=C.gold[2];c.fill();}
       glow(BP(...hp(-6,0,10)),13,.35+charge*.5);};
     if(fr>0)crest();
     T([[7,0,20,7.6],[10.4,0,26,5.4],[12.4,0,30+nod*.7,5.2]],C.white,1.4);
     // the ruff: white feathers in rows over the neck and the breast
-    if(fr>-.35)for(let r=0;r<4;r++){const h=13.8+r*4.2,R=r<2?7.4+r*.7:8.4-(r-1)*1.3,A0=6+r*1.4;for(let i=-3;i<=3;i++){const t=(i+(r%2?.5:0))*.5,ca=Math.cos(t),sa=Math.sin(t);if(ca*fr+sa*sd<-.1)continue;quill(BP(A0+ca*R,sa*R,h+3.4),BP(A0+ca*(R+1.3)-.6,sa*(R+1.1),h-4.4),3.9,['#fff',r%2?'#dbe7fb':'#ffffff','#fff','rgba(130,158,220,.6)'],1,.75);}}T([[...hp(-1.2,0,.6),6.8],[...hp(1.6,0,.4),6.6]],C.white,1.5);
+    if(fr>-.35)for(let r=0;r<4;r++){const h=13.8+r*4.2,R=r<2?7.4+r*.7:8.4-(r-1)*1.3,A0=6+r*1.4;for(let i=-3;i<=3;i++){const t=(i+(r%2?.5:0))*.5,ca=Math.cos(t),sa=Math.sin(t);if(ca*fr+sa*sd<-.1)continue;quill(BP(A0+ca*R,sa*R,h+3.4),BP(A0+ca*(R+1.3)-.6,sa*(R+1.1),h-4.4),3.9,['#fff',r%2?C.ruff:'#ffffff','#fff',C.vein],1,.75);}}T([[...hp(-1.2,0,.6),6.8],[...hp(1.6,0,.4),6.6]],C.white,1.5);
     // a blue cap over the crown
-    {const l=[];for(let i=0;i<=10;i++){const t=i/10*Math.PI,v=BP(...hp(1.4,Math.cos(t)*6.4,2.4+Math.sin(t)*5));l.push(v);}for(let i=0;i<=6;i++){const t=i/6*Math.PI,v=BP(...hp(-6.6,-Math.cos(t)*4.6,2+Math.sin(t)*3));l.push(v);}if(fr>-.2){trace(l.slice(0,11));c.fillStyle=C.blue[1];c.fill();edge(1.2);c.strokeStyle=C.blue[2];c.lineWidth=1.6;trace(l.slice(6,10).map(v=>({x:v.x,y:v.y+1.6})),1);c.stroke();}else{const o=BP(...hp(-1,0,1.6));c.beginPath();c.ellipse(o.x,o.y-1,6.4*Z,5.6*Z,0,0,7);c.fillStyle=C.blue[1];c.fill();c.fillStyle=C.blue[2];c.beginPath();c.ellipse(o.x-2.4,o.y-4,2.6*Z,1.6*Z,-.4,0,7);c.fill();}}
+    if(!sky){const l=[];for(let i=0;i<=10;i++){const t=i/10*Math.PI,v=BP(...hp(1.4,Math.cos(t)*6.4,2.4+Math.sin(t)*5));l.push(v);}for(let i=0;i<=6;i++){const t=i/6*Math.PI,v=BP(...hp(-6.6,-Math.cos(t)*4.6,2+Math.sin(t)*3));l.push(v);}if(fr>-.2){trace(l.slice(0,11));c.fillStyle=C.blue[1];c.fill();edge(1.2);c.strokeStyle=C.blue[2];c.lineWidth=1.6;trace(l.slice(6,10).map(v=>({x:v.x,y:v.y+1.6})),1);c.stroke();}else{const o=BP(...hp(-1,0,1.6));c.beginPath();c.ellipse(o.x,o.y-1,6.4*Z,5.6*Z,0,0,7);c.fillStyle=C.blue[1];c.fill();c.fillStyle=C.blue[2];c.beginPath();c.ellipse(o.x-2.4,o.y-4,2.6*Z,1.6*Z,-.4,0,7);c.fill();}}
+    // a gold collar with a turquoise
+    if(sky&&fr>-.35){const q=[],at=t=>BP(8.6+Math.cos(t)*8.6,Math.sin(t)*8.6,21.4-Math.cos(t)*3.4),tv=Math.atan2(sd,fr);for(let i=0;i<=12;i++){const t=tv-1.3+i/12*2.6;if(Math.abs(t)<1.9)q.push(at(t));}if(q.length>2){trace(q,1);edge(5.4);trace(q,1);c.strokeStyle=C.gold[1];c.lineWidth=3.4;c.stroke();c.strokeStyle=C.gold[2];c.lineWidth=1;c.stroke();for(const t of [-.8,.8])if(Math.abs(t-tv)<1.3)puff(at(t),1.6*Z,'#e2502c',1.3);if(Math.abs(tv)<1.4){const v=at(0);puff({x:v.x,y:v.y+2},3.3*Z,C.gold[1],2);puff({x:v.x,y:v.y+2},2.3*Z,'#22c4b4');puff({x:v.x-1,y:v.y+1},.9*Z,'#d8fff8');}}}
     if(fr<=0)crest();
     const gape=raise*3.4+slam*2;if(fr>-.5){T([[...hp(6,0,-3-gape*.5),2.4],[...hp(10,0,-4.4-gape),.8]],C.gold,1.1);if(gape>.6){const o=BP(...hp(8,0,-2.4-gape*.4));puff(o,2.2,'#c8342c');glow(o,7,.7*charge);}
       T([[...hp(5.6,0,-.8),3.7],[...hp(9.6,0,-.8),2.9],[...hp(12.8,0,-2.8),1.7],[...hp(13.2,0,-6),.4]],C.gold,1.3);for(const b of [-1.4,1.4]){const n=BP(...hp(8.6,b,.8));c.fillStyle=OL;c.beginPath();c.ellipse(n.x,n.y,.8,.6,0,0,7);c.fill();}}
     for(const b of [-1,1]){if(dep(4,b*5.4)<-1)continue;const P=(a,bb,h)=>BP(...hp(a,b*bb,h)),e=P(5,4.8,1.4);
       trace([P(7.2,2.2,1),P(2.4,6.8,4),P(2.8,6.6,-.6),P(5.8,4.2,-2)]);c.fillStyle='#ffe65a';c.fill();edge(1.3);puff({x:e.x,y:e.y+.6},1.7,'#d2541a');puff({x:e.x,y:e.y+.6},1.1,'#12183c');puff({x:e.x-.6,y:e.y},.65,'#fff');
-      trace([P(8,1.6,2.2),P(1.2,7.4,6.2),P(.4,7.2,7.8),P(7.2,1.6,4)]);c.fillStyle=C.blue[0];c.fill();edge(1.3);
+      trace([P(8,1.6,2.2),P(1.2,7.4,6.2),P(.4,7.2,7.8),P(7.2,1.6,4)]);c.fillStyle=C.brow||C.blue[0];c.fill();edge(1.3);
       // a yellow bolt on the cheek
-      trace([P(3,6.2,-.8),P(.4,6.8,-2),P(1.6,6.6,-2.6),P(-1.6,6.6,-5),P(.6,6.7,-3.4),P(-.2,6.8,-2.6)]);c.fillStyle=C.gold[1];c.fill();}});
+      if(!sky)trace([P(3,6.2,-.8),P(.4,6.8,-2),P(1.6,6.6,-2.6),P(-1.6,6.6,-5),P(.6,6.7,-3.4),P(-.2,6.8,-2.6)]);if(!sky){c.fillStyle=C.gold[1];c.fill();}}});
   // ---- lightning: a little along the wings, a great arc over its back as it strikes ----
-  add(95,()=>{for(const b of [-1,1]){if(!tips[b])continue;const e=pt(...tips[b]);glow(e,7+charge*10,.35+charge*.6);if(Math.sin(now*9+b*2)>.55-charge*.8){const a=pt(ln+3,b*12,F+27);b3Bolt(c,a,e,'rgba(255,240,150,.95)',1,6);}}
+  if(sky)add(95,()=>{// feathers on the wind, and cuts of air as it dives
+    for(let i=0;i<5;i++){const t=(now*.22+i*.21)%1,a=i*2.4+t*4,v=pt(Math.cos(a)*33,Math.sin(a)*33,46-t*42);c.globalAlpha=B3.ga*Math.sin(t*Math.PI);quill({x:v.x-4*Math.cos(t*7+i),y:v.y-3*Math.sin(t*7+i)},{x:v.x+5*Math.cos(t*7+i),y:v.y+4*Math.sin(t*7+i)},1.7,['#fff',i%2?C.back[1]:'#fff6e6','#fff',C.vein],1,1);}c.globalAlpha=B3.ga;
+    if(slam>.1)for(const b of [-1,0,1]){const l=[];for(let j=0;j<=8;j++){const t=-1+j/4;l.push(pt(ln+18+slam*8-t*t*7,b*9+t*5,F+12-t*9-slam*4));}c.globalAlpha=B3.ga*slam;for(const [w,col] of [[5,'rgba(255,214,130,.55)'],[2,'#ffffff']]){c.strokeStyle=col;c.lineWidth=w;trace(l,1);c.stroke();}c.globalAlpha=B3.ga;}});
+  else add(95,()=>{for(const b of [-1,1]){if(!tips[b])continue;const e=pt(...tips[b]);glow(e,7+charge*10,.35+charge*.6);if(Math.sin(now*9+b*2)>.55-charge*.8){const a=pt(ln+3,b*12,F+27);b3Bolt(c,a,e,'rgba(255,240,150,.95)',1,6);}}
     if(charge>.3){const a=pt(...tips[-1]),z=pt(...tips[1]),m=pt(ln+4,0,F+50);b3Bolt(c,a,m,'rgba(190,232,255,.95)',1.3,8);b3Bolt(c,m,z,'rgba(190,232,255,.95)',1.3,8);glow(m,20*charge,.9*charge);puff(m,4*charge,'#fffbe0');}
     for(let i=0;i<8;i++){const t=(now*.5+i*.31)%1,v=pt(-10+i*3,Math.sin(i*2.1)*20,8+t*44),s=1.5*Math.sin(t*3.14);trace([{x:v.x,y:v.y-s*2},{x:v.x+s*.7,y:v.y},{x:v.x,y:v.y+s*2},{x:v.x-s*.7,y:v.y}]);c.fillStyle=i%2?'#fff2a0':'#bfe6ff';c.fill();}});
   done();c.restore();return F;}
-BOSS3D.ashcolossus.own=drawAshColossus;BOSS3D.gatewarden.own=drawGateWarden;BOSS3D.voltaris.own=drawTempestRoc;
-Object.assign(B3_TOP,{ashcolossus:84,gatewarden:84,voltaris:80});Object.assign(BK_LIT,{ashcolossus:180,gatewarden:150,voltaris:170});
+BOSS3D.ashcolossus.own=drawAshColossus;BOSS3D.gatewarden.own=drawGateWarden;BOSS3D.voltaris.own=(p,o)=>drawTempestRoc(p,BK_ROC,o);BOSS3D.skyclaw.own=(p,o)=>drawTempestRoc(p,BK_SKY,o);
+Object.assign(B3_TOP,{ashcolossus:84,gatewarden:84,voltaris:80,skyclaw:80});Object.assign(BK_LIT,{ashcolossus:180,gatewarden:150,voltaris:170});
