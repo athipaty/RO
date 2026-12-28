@@ -43,10 +43,12 @@ function ldKeep(e,every,W,H,ox,oy,x,y,draw){const T=ctx.getTransform(),dp=Math.m
   else LD.reused++;
   if(e.r!==false)ctx.drawImage(e.c,x-ox,y-oy,W,H);return e.r;}
 if(typeof drawBoss3d==='function'){const _db=drawBoss3d;drawBoss3d=function(m,o){
-  if(!LD.on||ctx!==CTX_MAIN||m.dying||m._icon||!mobs||mobs[m.idx]!==m)return _db.apply(this,arguments);
+  // the newly drawn bosses (BOSS3D[id].own, js/wyrmart.js) have more to paint: every device keeps their picture for two frames
+  const own=!window.B3_OLDART&&!!(BOSS3D[m.d.id]&&BOSS3D[m.d.id].own);if(!LD.on&&!own||ctx!==CTX_MAIN||m.dying||m._icon||!mobs||mobs[m.idx]!==m)return _db.apply(this,arguments);
   let e=LD.boss.get(m);if(!e)LD.boss.set(m,e={at:-9});const k=B3_K(m.d)*1.05,a=arguments;
-  const W=Math.ceil(210*k),H=Math.ceil(190*k);return ldKeep(e,m._b3atk!=null&&now-m._b3atk<B3_ATK_DUR?2:3,W,H,W/2,Math.ceil(140*k),o.x,o.y,()=>_db.apply(this,a));};}
-setInterval(()=>{for(const [m,e] of LD.boss)if(m.dead||LD.f-e.at>90||!LD.on){freePic(e.c);LD.boss.delete(m);}},3000);
+  const W=Math.ceil((own?250:210)*k),H=Math.ceil((own?235:190)*k); // own: wide wings, and room for the breath below
+  return ldKeep(e,m._b3atk!=null&&now-m._b3atk<B3_ATK_DUR||!LD.on?2:3,W,H,W/2,Math.ceil(140*k),o.x,o.y,()=>_db.apply(this,a));};}
+setInterval(()=>{for(const [m,e] of LD.boss)if(m.dead||LD.f-e.at>90||!LD.on&&!(BOSS3D[m.d.id]||{}).own){freePic(e.c);LD.boss.delete(m);}},3000);
 
 /* ---- 4. small things asked for again and again ---- */
 if(typeof weatherNow==='function'){const _wn=weatherNow;let f=-1,z=null,v='clear';weatherNow=function(zone,t){if(t)return _wn.apply(this,arguments);if(f===LD.f&&z===zone)return v;v=_wn.apply(this,arguments);f=LD.f;z=zone;return v;};}
