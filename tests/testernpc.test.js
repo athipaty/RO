@@ -10,13 +10,13 @@ module.exports = async t => {
       openPanel('testers'); const p = document.getElementById('panel');
       return { n: !!n, open, near, dist: n && Math.hypot(n.x - Z.spawn.x, n.y - Z.spawn.y) / T, steps: p.querySelectorAll('.tnStep').length, form: !!p.querySelector('#tsEmail'), link: !!p.querySelector('.tnGo') }; });
     t.ok(r.n && r.open && r.near > 1.5 && r.dist < 6, 'she stands close to where heroes arrive, on free ground, not on top of anyone ' + JSON.stringify(r));
-    t.ok(r.steps === 5 && r.form && !r.link, 'her window has the sign-up box and five steps, and no join button yet');
+    t.ok(r.steps === 5 && r.form && r.link, 'her window has the sign-up box, five steps and the join button');
     await wait(900);
     const s = await A.ev(async () => { const e = document.getElementById('tsEmail'); e.value = 'Tess@gmail.com'; e.dispatchEvent(new Event('input', { bubbles: true })); document.querySelector('[data-act="tssign"]').click();
       await new Promise(r => setTimeout(r, 200)); return [__sent.filter(x => x[1] === '/testers').map(x => x[2].email), panelKind, document.querySelector('.tsbox').textContent]; });
     t.ok(s[0][0] === 'Tess@gmail.com' && s[1] === 'testers' && /on the tester list/.test(s[2]), 'signing up works right there ' + JSON.stringify(s));
-    const l = await A.ev(() => { TN_LINK_ON = true; refreshPanel(); const a = document.querySelector('.tnGo'), h = a && a.href; TN_LINK_ON = false; closePanel(); return h; });
-    t.ok(l === 'https://play.google.com/apps/testing/com.sigilheart.game', 'the join button can be switched on');
+    const l = await A.ev(() => { refreshPanel(); const a = document.querySelector('.tnGo'), h = a && a.href; closePanel(); return h; });
+    t.ok(l === 'https://play.google.com/apps/testing/com.sigilheart.game', 'the join button opens the Google Play test page');
     t.ok(!A.page.errors.length, 'no script errors ' + A.page.errors.join(' | '));
   } finally { await A.close(); }
 };

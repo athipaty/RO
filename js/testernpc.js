@@ -6,7 +6,7 @@
    closed test, shows the button that opens the join page (it only works for emails the owner has added to the list). */
 const TN_NPC={name:'Scout Nova',role:'testers',col:'#2e7a4e',hair:'#c8643a'};
 const TN_SPOT=[3.7,24.6]; // tiles: by the west wall, up from the arrival point and off the road, so nobody taps her by accident while walking
-let TN_LINK_ON=false;
+let TN_LINK_ON=true; // Google approved the closed test on 27 Dec 2026
 const TN_LINK='https://play.google.com/apps/testing/com.sigilheart.game';
 {const _gzTN=getZone;getZone=function(id){const z=_gzTN.apply(this,arguments);
   try{if(id==='town'&&z&&z.npcs&&tsShow()&&!z.npcs.some(n=>n.role==='testers'))z.npcs.push({...TN_NPC,x:TN_SPOT[0]*TILE,y:TN_SPOT[1]*TILE});}catch(e){}
@@ -52,4 +52,4 @@ PANELS.testers=()=>`<h2>📱 ${tsT('Android app test','ทดสอบแอป 
 {const st=document.createElement('style');st.textContent=`.tnSteps{display:flex;flex-direction:column;gap:7px}
 .tnStep{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border-radius:10px;background:rgba(0,0,0,.22)}.tnStep>div{min-width:0;flex:1}
 .tnNo{flex:none;width:26px;height:26px;border-radius:50%;background:#1f7a48;border:1px solid #fff3c0;color:#fff;display:grid;place-items:center}
-.tnGo{display:inline-block;margin-top:6px;text-decoration:none}.tnEnd{margin-top:10px}`;document.head.appendChild(st);}
+a.btn.tnGo{display:inline-flex;align-items:center;justify-content:center;margin-top:6px;text-decoration:none}.tnEnd{margin-top:10px}`;document.head.appendChild(st);}
