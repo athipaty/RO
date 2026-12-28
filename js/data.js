@@ -1,9 +1,10 @@
 "use strict";
 /* ================= constants & data ================= */
-const VERSION='2.3.772';
+const VERSION='2.3.773';
 // what players read on the update button and in the chat after updating (js/update.js). Newest first, 1-3 short lines a
 // version, strict JSON: [version, [Thai lines], [English lines]]. Players who skipped versions see the newest lines of those too.
 const WHATSNEW=[
+["2.3.773",["วาดบอสใหม่อีก 4 ตัว: Ashen Warlord, Rustbound Foreman, Queen Orchidra, Frost Matron"],["4 more bosses drawn anew: Ashen Warlord, Rustbound Foreman, Queen Orchidra, Frost Matron"]],
 ["2.3.772",["วาดบอสใหม่อีก 4 ตัว: Fallen Paladin, Dune Tyrant, Gloomcap King และ Canyon Tyrant"],["4 more bosses drawn anew: Fallen Paladin, Dune Tyrant, Gloomcap King, Canyon Tyrant"]],
 ["2.3.771",["วาดบอสใหม่ 8 ตัว: Harvest Matron, Thornmother, Glen Keeper, Gnarled Elder","Old Gnarlroot, Scarab Queen, Elder Antlerking และ Skyclaw ความยากเท่าเดิม"],["8 bosses drawn anew: Harvest Matron, Thornmother, Glen Keeper, Gnarled Elder","Old Gnarlroot, Scarab Queen, Elder Antlerking and Skyclaw, as hard as before"]],
 ["2.3.770",["วาดบอสใหม่ 8 ตัว: Hopper Chieftain, Old Hornback, Old Woolhorn, Greymane Alpha","Grand Scarecrow, Bramble Warden, Mother of Mists และ Marsh Hag ความยากเท่าเดิม"],["8 bosses drawn anew: Hopper Chieftain, Old Hornback, Old Woolhorn, Greymane Alpha","Grand Scarecrow, Bramble Warden, Mother of Mists and Marsh Hag, as hard as before"]],
