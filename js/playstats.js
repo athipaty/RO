@@ -26,7 +26,7 @@ const PST=(()=>{
   const dev=()=>{const ua=navigator.userAgent||'',pad=/Macintosh/.test(ua)&&navigator.maxTouchPoints>1;let app=false;try{app=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true||/; wv\)/.test(ua);}catch(e){}
     return {m:/Android|iPhone|iPad|iPod|Mobile/i.test(ua)||pad?1:0,os:/Android/i.test(ua)?'Android':/iPhone|iPad|iPod/i.test(ua)||pad?'iOS':/Windows/i.test(ua)?'Windows':/Mac OS/i.test(ua)?'Mac':/Linux|CrOS/i.test(ua)?'Linux':'Other',mem:navigator.deviceMemory||0,app:app?1:0};};
   const hero=()=>window.jtrHero?window.jtrHero():P; // (v2.3.750) a job trial is not the hero's level or job
-  function body(){const t=st.t;return {id:st.id,first:st.first,old:st.old,day:t.d,v:typeof VERSION!=='undefined'?VERSION:'',lv:P?hero().lv:0,cls:P?hero().cls:'',play:t.play,f:t.f,w:t.w,
+  function body(){const t=st.t;return {id:st.id,first:st.first,old:st.old,day:t.d,v:typeof VERSION!=='undefined'?VERSION:'',lv:P?hero().lv:t.lv||0,cls:P?hero().cls:t.cls||'',play:t.play,f:t.f,w:t.w,
     fps:t.fn?Math.round(t.fs/t.fn*10)/10:0,fn:t.fn,ln:t.ln||0,lo:t.lo,q3:t.q3,dev:dev()};}
   let sentAt=0,sentKey='';
   function send(){if(isOff()||!st||!st.t||st.t.play<60)return;const b=JSON.stringify(body());if(b===sentKey)return;sentKey=b;sentAt=Date.now();save();
@@ -36,6 +36,7 @@ const PST=(()=>{
   let runs=-1,at=0,wasRest=false,last={},sec=0;
   setInterval(()=>{const t0=performance.now();if(isOff()||document.hidden||typeof running==='undefined'||!running||!P){runs=-1;return;}
     begin();const t=today();t.play++;sec++;
+    {const H=hero();t.lv=H.lv;t.cls=H.cls;} // (v2.3.753) kept, so a summary sent from the title screen (no hero yet) does not wipe them
     const PW=typeof PWR!=='undefined'?PWR:null;
     if(PW){const rest=PW.idle&&pwrOn()&&pwrIdleOk();if(runs>=0){const f=Math.min(60,(PW.runs-runs)*1000/Math.max(1,t0-at));t.ln=(t.ln||0)+1;if(f<20)t.lo++;if(typeof BS!=='undefined'&&BS.level>=3)t.q3++;
         if(!rest&&!wasRest){t.fs=Math.round((t.fs+f)*10)/10;t.fn++;}}runs=PW.runs;at=t0;wasRest=rest;}

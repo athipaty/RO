@@ -1,9 +1,10 @@
 "use strict";
 /* ================= constants & data ================= */
-const VERSION='2.3.752';
+const VERSION='2.3.753';
 // what players read on the update button and in the chat after updating (js/update.js). Newest first, 1-3 short lines a
 // version, strict JSON: [version, [Thai lines], [English lines]]. Players who skipped versions see the newest lines of those too.
 const WHATSNEW=[
+["2.3.753",["ปรับปรุงเล็กน้อยเบื้องหลัง"],["Small fixes behind the scenes"]],
 ["2.3.752",["ผู้เล่นใหม่: การ์ดก้าวแรกให้สู้ในทุ่งจนถึงเลเวล 3 ก่อน แล้วค่อยกลับเมือง"],["New players: the first tips keep you fighting to Lv 3 before the walk back to town"]],
 ["2.3.751",["ป้ายออนไลน์ด้านบนแสดงแค่ช่องและความเร็วเน็ต ไม่แสดงจำนวนคนแล้ว"],["The online badge now shows just your channel and connection speed, not a player count"]],
 ["2.3.750",["มือใหม่มีสกิลโจมตี “หวดสุดแรง” ตั้งแต่ต้น ไม่ใช้แต้มสกิล แรงขึ้นเองตามเลเวลอาชีพ","ลองเล่นได้ทั้ง 6 อาชีพ อาชีพละ 2 นาที ก่อนตัดสินใจเลือก"],["Novices start with an attack skill, Brave Blow. No points needed, it grows by itself","Try any of the six jobs for 2 minutes before you choose one"]],
