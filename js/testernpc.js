@@ -52,4 +52,4 @@ PANELS.testers=()=>`<h2>📱 ${tsT('Android app test','ทดสอบแอป 
 {const st=document.createElement('style');st.textContent=`.tnSteps{display:flex;flex-direction:column;gap:7px}
 .tnStep{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border-radius:10px;background:rgba(0,0,0,.22)}.tnStep>div{min-width:0;flex:1}
 .tnNo{flex:none;width:26px;height:26px;border-radius:50%;background:#1f7a48;border:1px solid #fff3c0;color:#fff;display:grid;place-items:center}
-a.btn.tnGo{display:inline-flex;align-items:center;justify-content:center;margin-top:6px;text-decoration:none}.tnEnd{margin-top:10px}`;document.head.appendChild(st);}
+#panel a.btn.tnGo{display:inline-flex!important;align-items:center;justify-content:center;box-sizing:border-box;height:auto;margin-top:6px;text-decoration:none}.tnEnd{margin-top:10px}`;document.head.appendChild(st);}
