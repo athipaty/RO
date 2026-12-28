@@ -21,8 +21,8 @@ function bossKit(p,C,O,Zs){const c=ctx,x=p.x,y=p.y,key=O.key,k=O.k||1,th=m3Headi
   const ph=(mountPhase(key,p,'emberdrake')/k+(LV.tph||0))*66/36,cm=B3.cur,ba=cm&&cm._b3atk!=null?now-cm._b3atk:9,fa=cm&&cm._b3fire?now-cm._b3fire:9,u=ba<B3_ATK_DUR?ba/B3_ATK_DUR:-1,E=v=>v<=0?0:v>=1?1:v*v*(3-2*v);
   const rear=u<0?0:u<.34?E(u/.34):1-E((u-.34)/.14),str=u<0?0:u<.34?0:u<.48?E((u-.34)/.14):1-E((u-.48)/.52),idle=Math.sin(now*1.5),br=Math.sin(now*1.9);
   const pt=(a,b,h)=>{a*=Z;b*=Z;h*=Z;const wx=a*cs-b*sn,wy=a*sn+b*cs;return {x:x+(wx-wy)/Math.SQRT2,y:y+(wx+wy)/(2*Math.SQRT2)-h,d:wx+wy};},dep=(a,b)=>Z*(a*fr+b*sd);
-  const thin=c.hasOwnProperty('stroke')&&window.M3_OLW>0?window.M3_OLW:1,items=[],add=(d,fn)=>items.push([d,fn]); // dark strokes are thinned for the older bosses (js/mob3d.js): ask for more here
-  const trace=(q,open)=>{c.beginPath();q.forEach((v,i)=>i?c.lineTo(v.x,v.y):c.moveTo(v.x,v.y));if(!open)c.closePath();},edge=w=>{c.strokeStyle=OL;c.lineWidth=w/thin;c.stroke();},P3=l=>l.map(v=>pt(v[0],v[1],v[2]));
+  const thin=c.hasOwnProperty('stroke')&&window.M3_OLW>0?window.M3_OLW:1,lw=bkLine(B3.cur),items=[],add=(d,fn)=>items.push([d,fn]); // dark strokes are thinned for the older bosses (js/mob3d.js): ask for more here
+  const trace=(q,open)=>{c.beginPath();q.forEach((v,i)=>i?c.lineTo(v.x,v.y):c.moveTo(v.x,v.y));if(!open)c.closePath();},stroke=w=>{c.strokeStyle=OL;c.lineWidth=w/thin;c.stroke();},edge=w=>stroke(w*lw),P3=l=>l.map(v=>pt(v[0],v[1],v[2]));
   const glow=(o,r,a,col)=>bkGlow(c,o,r,col||C.glow,a);
   // a smooth line of rounds through the given points [a,b,h,r]
   const flow=(l,n)=>{const q=[];for(let i=0;i<l.length-1;i++){const p0=l[Math.max(0,i-1)],p1=l[i],p2=l[i+1],p3=l[Math.min(l.length-1,i+2)];for(let j=0;j<n;j++){const t=j/n,t2=t*t,t3=t2*t;q.push([0,1,2,3].map(m=>.5*(2*p1[m]+(p2[m]-p0[m])*t+(2*p0[m]-5*p1[m]+4*p2[m]-p3[m])*t2+(3*p1[m]-p0[m]-3*p2[m]+p3[m])*t3)));}}q.push(l[l.length-1]);return q;};
@@ -30,15 +30,16 @@ function bossKit(p,C,O,Zs){const c=ctx,x=p.x,y=p.y,key=O.key,k=O.k||1,th=m3Headi
   const keep=o=>{const k=[o[0]];for(let i=1;i<o.length-1;i++){const a=k[k.length-1],v=o[i];if(Math.hypot(v.x-a.x,v.y-a.y)>a.r*.85||Math.abs(v.r-a.r)>a.r*.4)k.push(v);}k.push(o[o.length-1]);return k;};
   const discs=(o,ox,oy,s,e)=>{c.beginPath();let X=0,Y=0,R=0;o.forEach((v,i)=>{const r=Math.max(.2,v.r*s+(e||0)),a=v.x+v.r*ox,b=v.y+v.r*oy;c.moveTo(a+r,b);c.arc(a,b,r,0,6.2832);
     if(i){const dx=a-X,dy=b-Y,l=Math.hypot(dx,dy);if(l>.4){const nx=-dy/l,ny=dx/l;c.moveTo(X+nx*R,Y+ny*R);c.lineTo(X-nx*R,Y-ny*R);c.lineTo(a-nx*r,b-ny*r);c.lineTo(a+nx*r,b+ny*r);c.closePath();}}X=a;Y=b;R=r;});};
+  edge.line=w=>stroke(Math.max(w*lw,w-2*(1-lw))); // under a coloured line of its own: only what sticks out gets thinner
   // one part: outline, shade, body tone, light on the upper left
-  const tube=(q,T,ow)=>{const o=keep(q.map(v=>{const w=pt(v[0],v[1],v[2]);w.r=Math.max(.3,v[3])*Z;return w;}));c.fillStyle=OL;discs(o,0,0,1,ow==null?1.15:ow);c.fill();c.fillStyle=T[0];discs(o,0,0,1);c.fill();c.fillStyle=T[1];discs(o,-.1,-.15,.84);c.fill();c.fillStyle=T[2];discs(o,-.3,-.4,.42);c.fill();return o;};
+  const tube=(q,T,ow)=>{const o=keep(q.map(v=>{const w=pt(v[0],v[1],v[2]);w.r=Math.max(.3,v[3])*Z;return w;}));c.fillStyle=OL;discs(o,0,0,1,(ow==null?1.15:ow)*lw);c.fill();c.fillStyle=T[0];discs(o,0,0,1);c.fill();c.fillStyle=T[1];discs(o,-.1,-.15,.84);c.fill();c.fillStyle=T[2];discs(o,-.3,-.4,.42);c.fill();return o;};
   const spike=(b0,b1,tip,T,w)=>{const a=pt(...b0),b=pt(...b1),t=pt(...tip),m={x:(a.x+b.x)/2,y:(a.y+b.y)/2};
     if(Math.hypot(t.x-m.x,t.y-m.y)<2.6)return; // pointing straight at or away from the camera
     if(Math.hypot(a.x-b.x,a.y-b.y)<2.2){const l=Math.hypot(t.x-m.x,t.y-m.y)||1,nx=-(t.y-m.y)/l*1.3,ny=(t.x-m.x)/l*1.3;a.x=m.x+nx;a.y=m.y+ny;b.x=m.x-nx;b.y=m.y-ny;} // seen edge-on it keeps a little width
     trace([a,t,b]);c.fillStyle=T[1];c.fill();edge(w||1.1);c.fillStyle=T[2];trace([a,t,m]);c.fill();};
   const raise=u<0?0:u<.42?Math.sin(Math.min(1,u/.36)*Math.PI/2):u<.55?1-(u-.42)/.13:0,slam=u<.42?0:u<.55?E((u-.42)/.13):1-E((u-.55)/.45); // the smash and the cast: hands up, then down or out
   const done=()=>{items.sort((A,B)=>A[0]-B[0]);for(const it of items)it[1]();};
-  return {c,x,y,cs,sn,Z,OL,fr,sd,mv,ph,ba,fa,u,E,rear,str,idle,br,pt,dep,thin,add,trace,edge,P3,glow,flow,keep,discs,tube,spike,raise,slam,done};}
+  return {c,x,y,cs,sn,Z,OL,fr,sd,mv,ph,ba,fa,u,E,rear,str,idle,br,pt,dep,thin,lw,add,trace,edge,P3,glow,flow,keep,discs,tube,spike,raise,slam,done};}
 function drawWyrm(p,C,O){const {c,Z,OL,fr,sd,mv,ph,fa,E,rear,str,idle,br,pt,dep,add,trace,edge,glow,flow,keep,discs,tube,spike,done}=bossKit(p,C,O),ice=!!C.ice;
   const up=22+(mv?Math.sin(ph*2)*.7:br*.45)+rear*2;
   c.save();c.lineJoin='round';c.lineCap='round';
@@ -79,7 +80,7 @@ function drawWyrm(p,C,O){const {c,Z,OL,fr,sd,mv,ph,fa,E,rear,str,idle,br,pt,dep,
       const skin=()=>{c.beginPath();c.moveTo(q[0].x,q[0].y);c.lineTo(q[1].x,q[1].y);c.lineTo(w.x,w.y);c.quadraticCurveTo((w.x+t[0].x)/2,(w.y+t[0].y)/2-3,t[0].x,t[0].y);let P=t[0];for(const N of [t[1],t[2],z]){const m=mid(P,N,.36);c.quadraticCurveTo(m.x,m.y,N.x,N.y);P=N;}c.closePath();};
       const g=c.createRadialGradient(w.x,w.y,2,w.x,w.y,44);g.addColorStop(0,C.wing[0]);g.addColorStop(.45,C.wing[1]);g.addColorStop(1,C.wing[2]);skin();c.fillStyle=g;c.fill();edge(2.3);
       for(const [A,B] of [[t[0],t[1]],[t[1],t[2]],[t[2],z]]){const m=mid(A,B,.3);c.strokeStyle=C.streak;c.lineWidth=2.6;c.beginPath();c.moveTo(w.x+(m.x-w.x)*.25,w.y+(m.y-w.y)*.25);c.lineTo(w.x+(m.x-w.x)*.78,w.y+(m.y-w.y)*.78);c.stroke();}
-      for(const v of t){c.beginPath();c.moveTo(w.x,w.y);c.quadraticCurveTo((w.x+v.x)/2,(w.y+v.y)/2-2.4,v.x,v.y);edge(3.4);c.strokeStyle=C.bone[1];c.lineWidth=1.9;c.stroke();c.strokeStyle=C.bone[2];c.lineWidth=.7;c.stroke();}
+      for(const v of t){c.beginPath();c.moveTo(w.x,w.y);c.quadraticCurveTo((w.x+v.x)/2,(w.y+v.y)/2-2.4,v.x,v.y);edge.line(3.4);c.strokeStyle=C.bone[1];c.lineWidth=1.9;c.stroke();c.strokeStyle=C.bone[2];c.lineWidth=.7;c.stroke();}
       if(ice)for(const v of t){trace([{x:v.x-1.8,y:v.y-1},{x:v.x,y:v.y+7.5},{x:v.x+1.8,y:v.y-1}]);c.fillStyle=C.horn[1];c.fill();edge(1);}
       tube(flow([[...rt,4],[...el,2.8],[...wr,2.1]],6),C.bone,1);const cl=pt(wr[0]+4,wr[1],wr[2]+6);trace([{x:w.x-2.1,y:w.y},cl,{x:w.x+2.1,y:w.y+.6}]);c.fillStyle=C.claw;c.fill();edge(1.1);});}
 

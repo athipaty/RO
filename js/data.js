@@ -1,9 +1,10 @@
 "use strict";
 /* ================= constants & data ================= */
-const VERSION='2.3.774';
+const VERSION='2.3.775';
 // what players read on the update button and in the chat after updating (js/update.js). Newest first, 1-3 short lines a
 // version, strict JSON: [version, [Thai lines], [English lines]]. Players who skipped versions see the newest lines of those too.
 const WHATSNEW=[
+["2.3.775",["บอสทุกตัว: เส้นขอบบางลง และปรับขนาดให้สมดุลกัน ไม่ใหญ่เกินไป"],["All bosses: thinner outlines, and sizes balanced so none is too big"]],
 ["2.3.774",["วาดบอสใหม่อีก 4 ตัว: Rimeheart Colossus, Reef Matriarch, Geode Colossus, Mire Matriarch"],["4 more bosses drawn anew: Rimeheart, Reef Matriarch, Geode Colossus, Mire Matriarch"]],
 ["2.3.773",["วาดบอสใหม่อีก 4 ตัว: Ashen Warlord, Rustbound Foreman, Queen Orchidra, Frost Matron"],["4 more bosses drawn anew: Ashen Warlord, Rustbound Foreman, Queen Orchidra, Frost Matron"]],
 ["2.3.772",["วาดบอสใหม่อีก 4 ตัว: Fallen Paladin, Dune Tyrant, Gloomcap King และ Canyon Tyrant"],["4 more bosses drawn anew: Fallen Paladin, Dune Tyrant, Gloomcap King, Canyon Tyrant"]],

@@ -23,7 +23,7 @@ function drawFallenPal(p,O){const C=BK_PAL,X=bossKit5(p,C,O,1.14),{c,Z,OL,fr,sd,
   add(dep(-1,0)+.8,()=>{tube(flow([[ln*.6,0,F+25,7.4],[ln*.8,0,F+31,9.8],[ln,0,F+38,10.6]],4),C.steel,1.7);band(F+25,7.8,2.8,C.gold,ln*.6);
     if(seen(0)){const v=on(0,F+33.4,10.8,ln*.9),w=Math.max(.45,Math.cos(X.wrap(X.tv)));for(let i=0;i<8;i++){const a=i*.7854;trace([{x:v.x+Math.cos(a-.3)*2.6*Z*w,y:v.y+Math.sin(a-.3)*2.6*Z},{x:v.x+Math.cos(a)*(i%2?5:7)*Z*w,y:v.y+Math.sin(a)*(i%2?5:7)*Z},{x:v.x+Math.cos(a+.3)*2.6*Z*w,y:v.y+Math.sin(a+.3)*2.6*Z}]);edge(1.5);c.fillStyle=C.gold[1];c.fill();}puff(v,2.8*Z,C.gold[2],1.3);}
     glow(on(.3,F+32,11,ln*.9),12,seen(.3)?.45*beat+lit*.4:0);for(const l of [[[.1,39],[.34,36],[.2,33],[.5,30],[.38,27]],[[-1.3,37],[-1.1,34],[-1.3,31]],[[2.6,38],[2.9,34],[2.7,30],[3,27]]]){const q=l.filter(v=>seen(v[0])).map(v=>on(v[0],F+v[1],10.4,ln*.9));if(q.length>2)crack(q,.8);}
-    {const q=[];for(let i=-7;i<=7;i++)q.push(on(X.tv+i*.2,F+42,7.6,ln));trace(q,1);edge(5);trace(q,1);c.strokeStyle=C.gold[1];c.lineWidth=3;c.stroke();}});
+    {const q=[];for(let i=-7;i<=7;i++)q.push(on(X.tv+i*.2,F+42,7.6,ln));trace(q,1);edge.line(5);trace(q,1);c.strokeStyle=C.gold[1];c.lineWidth=3;c.stroke();}});
   // ---- arms ----
   const plate=(a,b,h,r,T)=>{tube([[a,b,h,r],[a,b*1.02,h-.6,r]],T,1.7);const o=pt(a,b,h-.3),R=r*Z;c.strokeStyle=OL;c.lineWidth=3.6;c.beginPath();c.arc(o.x,o.y,R*.9,.25,2.9);c.stroke();c.strokeStyle=C.gold[1];c.lineWidth=2.1;c.stroke();};
   const arm=(b,el,hd)=>{const T=far(b)?C.far:C.steel;tube(flow([[ln,b*12,F+37,4.6],[...el,3.8],[...hd,3.3]],4),T,1.5);plate(...el,4.2,T);tube([[...hd,3.6],[hd[0]+.8,hd[1],hd[2]+.4,3.4]],T,1.5);},paul=(b)=>{const T=far(b)?C.far:C.steel;plate(ln,b*14.6,F+35.6,5.6,T);plate(ln,b*14,F+40,7.4,T);};

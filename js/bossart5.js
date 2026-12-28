@@ -24,7 +24,7 @@ function bossKit4(G,K,C){const {c,Z,OL,fr,sd,mv,ph,E,str,rear,pt,dep,add,trace,e
     c.fillStyle=col[1];c.beginPath();c.ellipse(v.x+s*X*.12,v.y+Y*.12,X*.74,Y*.8,0,0,7);c.fill();c.fillStyle=col[0];c.beginPath();c.ellipse(v.x+s*X*.12,v.y+Y*.42,X*.52,Y*.42,0,0,7);c.fill();c.fillStyle='#1a0c10';c.beginPath();c.ellipse(v.x+s*X*.14,v.y+Y*.1,X*.3,Y*.52,0,0,7);c.fill();puff({x:v.x-X*.24,y:v.y-Y*.12},Math.max(.7,X*.22),'#fff');
     c.beginPath();c.moveTo(v.x-s*X*1.4,v.y-Y*1.3);c.quadraticCurveTo(v.x-s*X*.2,v.y-Y*1.9,v.x+s*X*1.36,v.y-Y*.16);c.quadraticCurveTo(v.x,v.y-Y*.62,v.x-s*X*1.4,v.y-Y*1.3);c.closePath();c.fillStyle=lid;c.fill();edge(1.4);};
   // a cloud of wool: balls [a,b,h,r,nx up-left lightness]
-  const wool=(l,T,ln,after,top)=>{const q=l.map(v=>{const o=pt(v[0],v[1],v[2]);o.r=v[3]*Z;o.k=top?-o.y:dep(v[0],v[1])+v[2]*.9;o.v=v;return o;}).sort((A,B)=>A.k-B.k);c.beginPath();for(const o of q){c.moveTo(o.x+o.r+1.7,o.y);c.arc(o.x,o.y,o.r+1.7,0,6.2832);}c.fillStyle=OL;c.fill();
+  const wool=(l,T,ln,after,top)=>{const q=l.map(v=>{const o=pt(v[0],v[1],v[2]);o.r=v[3]*Z;o.k=top?-o.y:dep(v[0],v[1])+v[2]*.9;o.v=v;return o;}).sort((A,B)=>A.k-B.k);c.beginPath();for(const o of q){c.moveTo(o.x+o.r+1.7*G.lw,o.y);c.arc(o.x,o.y,o.r+1.7*G.lw,0,6.2832);}c.fillStyle=OL;c.fill();
     const m=q.reduce((s,o)=>[s[0]+o.x/q.length,s[1]+o.y/q.length],[0,0]);for(const o of q){const e=((m[0]-o.x)*.5+(m[1]-o.y))/(15*Z);puff(o,o.r+.2,e<-.42?T[0]:e>.34?T[2]:T[1]);c.strokeStyle=ln;c.lineWidth=1.3;c.beginPath();c.arc(o.x,o.y,o.r*.96,-.5,2.3);c.stroke();c.beginPath();c.arc(o.x-o.r*.12,o.y,o.r*.42,2.6,6.6);c.stroke();if(e>-.42){c.strokeStyle='rgba(255,255,255,.8)';c.lineWidth=1.5;c.beginPath();c.arc(o.x,o.y,o.r*.7,3.6,4.7);c.stroke();}if(after)after(o);}};
   const flower=(o,r,col,mid)=>{for(let i=0;i<5;i++){const a=i*1.2566+.3;puff({x:o.x+Math.cos(a)*r*.8,y:o.y+Math.sin(a)*r*.8},r*.62,col,1.1);}for(let i=0;i<5;i++){const a=i*1.2566+.3;puff({x:o.x+Math.cos(a)*r*.8,y:o.y+Math.sin(a)*r*.8},r*.6,col);}puff(o,r*.5,mid);};
   const shade=(l,w,col)=>{const q=[];for(let i=0;i<22;i++){const t=i/22*6.2832;q.push(pt(Math.cos(t)*l,Math.sin(t)*w,0));}trace(q);c.fillStyle=col;c.fill();};
@@ -52,7 +52,7 @@ function drawHopper(p,O){const C=BK_HOP,G=bossKit(p,C,O,1.02),K=bossKit2(G),{cro
   // ---- the head ----
   const hd=[13.4+str*5-rear*2,0,32+H+idle*.3+rear*1.6-str*4],F=frame(hd,str*.4-rear*.2),{B,BP,T,vis}=F,ew=Math.sin(now*1.6)*.8;
   add(dep(12,0)+(back?-9:11),()=>{
-    const ear=b=>{const tw=b>0&&Math.sin(now*.9)>.93?2:0,l=[[-1.6,b*4,6,3.2],[-3.4-rear*3,b*5.4,14,4],[-5.4-rear*7+str*2,b*(7.2+ew*.3)+tw,23,3.4],[-8-rear*10+str*3,b*8.6+tw*2,30.6-rear*3,1.2]];T(l,C.fur,1.5);if(!back)tube(flow(l.slice(0,3).map(v=>[...B(v[0]+1.5,v[1],v[2]+.6),v[3]*.5]),4),['#e87a88',C.pink,'#ffc8cc'],.1);if(b<0){const o=BP(-4.6-rear*4,b*8.6,15);c.strokeStyle=C.gold[1];c.beginPath();c.arc(o.x,o.y,2.5,0,7);edge(3.4);c.strokeStyle=C.gold[1];c.lineWidth=1.8;c.stroke();}};
+    const ear=b=>{const tw=b>0&&Math.sin(now*.9)>.93?2:0,l=[[-1.6,b*4,6,3.2],[-3.4-rear*3,b*5.4,14,4],[-5.4-rear*7+str*2,b*(7.2+ew*.3)+tw,23,3.4],[-8-rear*10+str*3,b*8.6+tw*2,30.6-rear*3,1.2]];T(l,C.fur,1.5);if(!back)tube(flow(l.slice(0,3).map(v=>[...B(v[0]+1.5,v[1],v[2]+.6),v[3]*.5]),4),['#e87a88',C.pink,'#ffc8cc'],.1);if(b<0){const o=BP(-4.6-rear*4,b*8.6,15);c.strokeStyle=C.gold[1];c.beginPath();c.arc(o.x,o.y,2.5,0,7);edge.line(3.4);c.strokeStyle=C.gold[1];c.lineWidth=1.8;c.stroke();}};
     const cr=()=>{const q=B(1.4,0,7);crown(q[0],q[1],q[2],5.2,6,4.2,7.4,C.gold,C.paint);};
     if(back){cr();T([[4,0,-1.6,6.4],[0,0,0,9.2]],C.fur,1.6);ear(-nr);ear(nr);return;}
     ear(-nr);ear(nr);
@@ -60,7 +60,7 @@ function drawHopper(p,O){const C=BK_HOP,G=bossKit(p,C,O,1.02),K=bossKit2(G),{cro
     for(const b of [-1,1])if(vis(.4,b*.9)>.1)for(const k of [0,1])lock(B(1,b*8,-2-k*2.4),B(-1.6,b*12.4,-3.6-k*3.4),1.9,C.fur,0,1.6);
     // muzzle: two cream cheeks, a nose, buck teeth
     const near=[-nr,nr];tube([[...B(6.6,0,-4.4),4.6],[...B(8,0,-4),4.2]],C.cream,1.2);for(const b of near){const o=BP(8.8,b*2.5,-3.6);puff(o,3.7*Z,C.cream[1],1.2);}for(const b of near)puff(BP(8.9,b*2.4,-3.6),3.5*Z,C.cream[1]);
-    const t=BP(10.6,0,-7);if(vis(1,0)>.2){c.fillStyle='#fff';c.beginPath();c.roundRect(t.x-2.1,t.y-1,4.2,4.4*Z,1);edge(1.8);c.fill();c.strokeStyle=OL;c.lineWidth=1;c.beginPath();c.moveTo(t.x,t.y);c.lineTo(t.x,t.y+4);c.stroke();}
+    const t=BP(10.6,0,-7);if(vis(1,0)>.2){c.fillStyle='#fff';c.beginPath();c.roundRect(t.x-2.1,t.y-1,4.2,4.4*Z,1);edge.line(1.8);c.fill();c.strokeStyle=OL;c.lineWidth=1;c.beginPath();c.moveTo(t.x,t.y);c.lineTo(t.x,t.y+4);c.stroke();}
     const n=BP(12.2,0,-1.8);trace([{x:n.x-2.6,y:n.y-1.5},{x:n.x+2.6,y:n.y-1.5},{x:n.x,y:n.y+2}]);edge(2);c.fillStyle='#ff6f86';c.fill();
     for(const b of near){const k=vis(.72,b*.69),v=BP(6.4,b*5.4,1.4);eye(v,n,3.1,k,['#ff7a1c','#ffc23a'],C.fur[0]);if(k>.2){c.strokeStyle=C.paint;c.lineWidth=2;for(const q of [0,2.6]){const o=BP(5.2,b*(6.7+q*.1),-3.2-q),w=BP(2.4,b*(8.6+q*.1),-2.4-q);c.beginPath();c.moveTo(o.x,o.y);c.lineTo(w.x,w.y);c.stroke();}}
       if(k>0){c.strokeStyle='rgba(60,30,10,.75)';c.lineWidth=1;for(const q of [0,1]){const o=BP(9,b*4.4,-3.4-q),w=BP(8,b*13,-2-q*4);c.beginPath();c.moveTo(o.x,o.y);c.lineTo(w.x,w.y);c.stroke();}}}
@@ -97,7 +97,7 @@ function drawRam(p,C,O){const G=bossKit(p,C,O,1.06),K=bossKit2(G),{lock,leg,eye,
     skull();
     // paler muzzle, nostrils, a grim mouth
     const n=BP(15.4,0,-4.4);if(vis(1,0)>.05){const m=BP(12.6,0,-5.4);c.fillStyle=C.face[2];c.beginPath();c.ellipse(m.x,m.y,4*Z,3.3*Z,0,0,7);c.fill();for(const b of [-1,1]){const v=BP(14.6,b*1.9,-3.4);c.fillStyle=OL;c.beginPath();c.ellipse(v.x,v.y,1.1,.8,0,0,7);c.fill();}c.strokeStyle=OL;c.lineWidth=1.3;const a=BP(12.6,-3,-8.2),d=BP(12.6,3,-8.2),e=BP(15,0,-6.6);c.beginPath();c.moveTo(a.x,a.y);c.quadraticCurveTo(e.x,e.y,d.x,d.y);c.stroke();
-      if(!C.old){const o=BP(15.4,0,-6);c.beginPath();c.arc(o.x,o.y+1.4,2.4,0,7);edge(3);c.strokeStyle=C.gold[1];c.lineWidth=1.6;c.stroke();}}
+      if(!C.old){const o=BP(15.4,0,-6);c.beginPath();c.arc(o.x,o.y+1.4,2.4,0,7);edge.line(3);c.strokeStyle=C.gold[1];c.lineWidth=1.6;c.stroke();}}
     for(const b of [-nr,nr])eye(BP(5.4,b*5.4,2.4),n,2.9,vis(.66,b*.75),C.eye,C.face[0]);
     if(C.old&&vis(.6,.8)>.2){const a=BP(8.8,4.6,1),d=BP(6,5.8,-4);c.strokeStyle='#ffc4b8';c.lineWidth=1.6;c.beginPath();c.moveTo(a.x,a.y);c.lineTo(d.x,d.y);c.stroke();}
     cap();horn(nr);

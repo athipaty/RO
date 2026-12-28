@@ -35,7 +35,7 @@ function drawMoltenKing(p,O){const C=BK_IGN,G=bossKit(p,C,O,1.3),{c,Z,OL,fr,sd,m
   for(const b of [-1,1]){add(dep(5,b*7)+1,()=>{rock(ln*.8+6,b*6.4,H+24,8.2,11+b,b===nr||Math.abs(sd)<.35?C.rock:C.rockF,2);});
     add(dep(3,b*9)+.5,()=>{rock(ln*.5+2,b*9,H+11,5.4,15+b,b===nr?C.rock:C.rockF,1);rock(ln*.4,b*7.4,H+3.4,5,17+b,b===nr?C.rock:C.rockF,0);});}
   // a belt of gold with a burning gem: he is a king
-  add(dep(9,0)+1.4,()=>{if(fr<-.25)return;const q=[];for(let i=-5;i<=5;i++){const t=i/5*1.35;q.push(pt(-1+Math.cos(t)*11.6,Math.sin(t)*11.6,H+5.4-Math.cos(t)*1.2));}trace(q,1);edge(6.4);c.strokeStyle=C.gold[1];c.lineWidth=4;trace(q,1);c.stroke();c.strokeStyle=C.gold[2];c.lineWidth=1.1;trace(q.map(v=>({x:v.x,y:v.y-1.2})),1);c.stroke();const g=pt(11,0,H+4.2);c.beginPath();c.arc(g.x,g.y,4.4,0,7);c.fillStyle=C.gold[1];c.fill();edge(1.5);glow(g,10,.8);c.fillStyle='#fff2a8';c.beginPath();c.moveTo(g.x,g.y-3);c.lineTo(g.x+2.4,g.y);c.lineTo(g.x,g.y+3);c.lineTo(g.x-2.4,g.y);c.closePath();c.fill();});
+  add(dep(9,0)+1.4,()=>{if(fr<-.25)return;const q=[];for(let i=-5;i<=5;i++){const t=i/5*1.35;q.push(pt(-1+Math.cos(t)*11.6,Math.sin(t)*11.6,H+5.4-Math.cos(t)*1.2));}trace(q,1);edge.line(6.4);c.strokeStyle=C.gold[1];c.lineWidth=4;trace(q,1);c.stroke();c.strokeStyle=C.gold[2];c.lineWidth=1.1;trace(q.map(v=>({x:v.x,y:v.y-1.2})),1);c.stroke();const g=pt(11,0,H+4.2);c.beginPath();c.arc(g.x,g.y,4.4,0,7);c.fillStyle=C.gold[1];c.fill();edge(1.5);glow(g,10,.8);c.fillStyle='#fff2a8';c.beginPath();c.moveTo(g.x,g.y-3);c.lineTo(g.x+2.4,g.y);c.lineTo(g.x,g.y+3);c.lineTo(g.x-2.4,g.y);c.closePath();c.fill();});
 
   // ---- arms: lava held in great gauntlets; both go up, then come down together ----
   const mix=(A,B,D)=>A.map((v,i)=>v+(B[i]-v)*raise+(D[i]-v)*slam);
@@ -118,7 +118,7 @@ function drawFallenStar(p,O){const C=BK_AST,G=bossKit(p,C,O,1.3),{c,Z,OL,fr,sd,m
     const hem=S1[4].map((v,j)=>({v,f:Math.cos(j/N*6.2832)*fr+Math.sin(j/N*6.2832)*sd})).filter(q=>q.f>-.1).sort((A,B)=>A.v.x-B.v.x).map(q=>q.v);trace(hem,1);c.strokeStyle=C.gold[1];c.lineWidth=2;c.stroke();trace(hem.map(v=>({x:v.x,y:v.y-.8})),1);c.strokeStyle=C.gold[2];c.lineWidth=.7;c.stroke();});
   // ---- body: a small waist, a gold sash and collar, a star on the breast ----
   add(dep(ln*.5,0)+.6,()=>{tube(flow([[ln,0,F+24,4.5],[ln,0,F+29,5],[ln+.2,0,F+33.5,5.2]],3),C.cloth,1.3);tube([[ln+.4,0,F+36,2.6],[ln+.7,0,F+38.4,2.4]],C.skin,1);
-    const band=(h,r,w)=>{const q=[];for(let j=0;j<=16;j++){const a=j/16*6.2832,f=Math.cos(a)*fr+Math.sin(a)*sd;if(f>-.05)q.push(pt(ln+Math.cos(a)*r,Math.sin(a)*r,h));}q.sort((A,B)=>A.x-B.x);trace(q,1);edge(w+1.8);c.strokeStyle=C.gold[1];c.lineWidth=w;trace(q,1);c.stroke();c.strokeStyle=C.gold[2];c.lineWidth=.8;trace(q.map(v=>({x:v.x,y:v.y-w*.2})),1);c.stroke();};
+    const band=(h,r,w)=>{const q=[];for(let j=0;j<=16;j++){const a=j/16*6.2832,f=Math.cos(a)*fr+Math.sin(a)*sd;if(f>-.05)q.push(pt(ln+Math.cos(a)*r,Math.sin(a)*r,h));}q.sort((A,B)=>A.x-B.x);trace(q,1);edge.line(w+1.8);c.strokeStyle=C.gold[1];c.lineWidth=w;trace(q,1);c.stroke();c.strokeStyle=C.gold[2];c.lineWidth=.8;trace(q.map(v=>({x:v.x,y:v.y-w*.2})),1);c.stroke();};
     band(F+25,4.9,2.6);band(F+35.6,4,2);if(fr>-.2){const v=pt(ln+5.4,0,F+31);glow(v,8,.7);star(v.x,v.y,4,C.gold[1],4,-1.5708,1.1);star(v.x,v.y,2,'#ffffff',4);}});
   // ---- arms: open at her sides, up to call a star, then thrown forward ----
   const mix=(A,B,D)=>A.map((v,i)=>v+(B[i]-v)*raise+(D[i]-v)*slam),hands=[];
@@ -152,7 +152,7 @@ function drawFallenStar(p,O){const C=BK_AST,G=bossKit(p,C,O,1.3),{c,Z,OL,fr,sd,m
     c.strokeStyle=C.hair[2];c.lineWidth=2.4;c.beginPath();c.arc(o.x,o.y+R*.05,R*.82,-2.5,-1.35);c.stroke();c.strokeStyle='rgba(120,112,190,.6)';c.lineWidth=.9;for(const v of V){c.beginPath();c.moveTo(top.x+(v.x-top.x)*.35,top.y+R*.3);c.lineTo(top.x+(v.x-top.x)*.86,top.y+(v.y-top.y)*.74);c.stroke();}
     for(const b of [-1.42,1.42]){const v=F1(b,-.1);if(v.w<-.25)continue;const s=Math.sin(now*1.6+b)*1.2,q=[{x:v.x-2.4,y:v.y},{x:v.x-2,y:v.y+R*1.1},{x:v.x+s,y:v.y+R*1.95},{x:v.x+2.2,y:v.y+R*1.1},{x:v.x+2.4,y:v.y}];c.beginPath();c.moveTo(q[0].x,q[0].y);c.quadraticCurveTo(q[1].x,q[1].y,q[2].x,q[2].y);c.quadraticCurveTo(q[3].x,q[3].y,q[4].x,q[4].y);c.closePath();c.fillStyle=C.hair[1];c.fill();edge(1.3);c.strokeStyle=C.hair[2];c.lineWidth=1.1;c.beginPath();c.moveTo(v.x-.7,v.y+1);c.quadraticCurveTo(v.x-.6,v.y+R,v.x+s*.8,v.y+R*1.6);c.stroke();}
     // a thin circlet with a star
-    const d=[-.95,-.5,0,.5,.95].map(b=>F1(b,-.7+Math.abs(b)*.1)).filter(v=>v.w>0);if(d.length>2){trace(d,1);edge(2.6);trace(d,1);c.strokeStyle=C.gold[1];c.lineWidth=1.5;c.stroke();const v=F1(0,-.72);if(v.w>.2)star(v.x,v.y,3.6,C.gold[1],4,-1.5708,1);}});
+    const d=[-.95,-.5,0,.5,.95].map(b=>F1(b,-.7+Math.abs(b)*.1)).filter(v=>v.w>0);if(d.length>2){trace(d,1);edge.line(2.6);trace(d,1);c.strokeStyle=C.gold[1];c.lineWidth=1.5;c.stroke();const v=F1(0,-.72);if(v.w>.2)star(v.x,v.y,3.6,C.gold[1],4,-1.5708,1);}});
   // star dust falls from her
   add(90,()=>{for(let i=0;i<10;i++){const t=(now*.3+i*.37)%1,v=pt(-8+i*2-tr*t*6,Math.sin(i*2.3)*22,F+38-t*42);c.globalAlpha=B3.ga*Math.sin(t*Math.PI)*.95;star(v.x+Math.sin(now+i)*2,v.y,i%3?1.6:2.6,i%2?'#ffffff':'#ffe27a',4,i);}c.globalAlpha=B3.ga;});
   done();c.restore();return F;}

@@ -13,7 +13,7 @@ function drawScarab(p,O){const C=BK_SCAR,X=bossKit5(p,C,O,.98),{c,Z,OL,fr,sd,mv,
   // the shell in its own frame: u -1..1 from tail to neck, t round it from the top
   const ca=Math.cos(tilt),sa=Math.sin(tilt),W=(a,b,h)=>[a*ca-(h-10)*sa+str*4-rear*2,b,10+H+a*sa+(h-10)*ca],BW=(a,b,h)=>pt(...W(a,b,h)),L=(l,T,w,n)=>tube(flow(l.map(v=>[...W(v[0],v[1],v[2]),v[3]]),n||4),T,w);
   const sh=(u,t,k)=>{const q=Math.sqrt(Math.max(0,1-u*u))*(k||1);return [-7+20*u,Math.sin(t)*15.6*q,15+Math.cos(t)*14.4*q];},vis=(u,t)=>{const q=Math.sqrt(Math.max(0,1-u*u));return (u*.8*fr+Math.sin(t)*q*sd)/1.4142+Math.cos(t)*q*.6;};
-  const seam=(f,n,w,col,ow)=>{let q=[];const draw=()=>{if(q.length>1){if(ow){trace(q,1);edge(w+ow);}trace(q,1);c.strokeStyle=col;c.lineWidth=w;c.stroke();}q=[];};for(let i=0;i<=n;i++){const [u,t]=f(i/n);if(vis(u,t)>.02)q.push(BW(...sh(u,t)));else draw();}draw();};
+  const seam=(f,n,w,col,ow)=>{let q=[];const draw=()=>{if(q.length>1){if(ow){trace(q,1);edge.line(w+ow);}trace(q,1);c.strokeStyle=col;c.lineWidth=w;c.stroke();}q=[];};for(let i=0;i<=n;i++){const [u,t]=f(i/n);if(vis(u,t)>.02)q.push(BW(...sh(u,t)));else draw();}draw();};
   // ---- six legs with gold bands ----
   for(const [a,da,o] of [[7,8,0],[-2,1,3.14],[-11,-8,1.4]])for(const b of [-1,1]){const w=mv?Math.sin(ph*1.6+o+(b>0?3.14:0)):0,lf=mv?Math.max(0,Math.cos(ph*1.6+o+(b>0?3.14:0)))*4:0,T=b*sd>=-.3||Math.abs(fr)>1.2?C.leg:C.far,k=[a+da*.6+w*1.6,b*18,15+H*.6+lf],f=[a+da*1.4+w*3.6+str*(a>0?4:0),b*24,1.6+lf+(a>0?rear*8:0)];add(dep(a,b*16)-2,()=>{L([[a,b*9,9,3],[a+da*.3,b*13,12,2.7]],T,1.3);tube(flow([[a+da*.3,b*13,12+H,2.5],[...k,2.4],[(k[0]+f[0])/2,b*22.4,(k[2]+f[2])/2,1.9],[...f,1.1]],4),T,1.4);const m=[k[0]*.7+f[0]*.3,b*20,k[2]*.7+f[2]*.3];puff(pt(...m),2.2*Z,C.gold[1],1.4);line([pt(...f),pt(f[0]+2.4,f[1]+b*2.4,f[2]-.8)],1.8,C.gold[1]);});}
   // ---- glassy wings open from under the shell ----
@@ -27,7 +27,7 @@ function drawScarab(p,O){const C=BK_SCAR,X=bossKit5(p,C,O,.98),{c,Z,OL,fr,sd,mv,
     // a shine
     {const a=[];for(let i=0;i<=7;i++){const t=-(tn>=0?1:-1)*(back?-.9:.9);a.push(BW(...sh(-.5+i*.1,t*.98)));}c.strokeStyle='rgba(255,255,255,.75)';c.lineWidth=2.4;trace(a,1);c.stroke();}});
   // ---- the neck shield, with a sun on it ----
-  add(dep(8,0)+(back?-3:5),()=>{L([[8,0,15,12],[12,0,14.4,10.4]],C.pro,1.7);const q=[];for(let i=0;i<=14;i++){const t=-1.5+i/14*3;q.push(BW(5,Math.sin(t)*12.4,15+Math.cos(t)*12.2));}trace(q,1);edge(4.4);trace(q,1);c.strokeStyle=C.gold[1];c.lineWidth=2.4;c.stroke();});
+  add(dep(8,0)+(back?-3:5),()=>{L([[8,0,15,12],[12,0,14.4,10.4]],C.pro,1.7);const q=[];for(let i=0;i<=14;i++){const t=-1.5+i/14*3;q.push(BW(5,Math.sin(t)*12.4,15+Math.cos(t)*12.2));}trace(q,1);edge.line(4.4);trace(q,1);c.strokeStyle=C.gold[1];c.lineWidth=2.4;c.stroke();});
   // ---- the head: horn, crown, ruby eyes, the little sun ----
   const h0=W(20,0,14),F=frame([h0[0],0,h0[2]+idle*.3],.1+str*.5-rear*.5),{B,BP,T}=F,nod=Math.sin(now*2)*.6;
   add(dep(18,0)+(back?-8:10)+str*3,()=>{

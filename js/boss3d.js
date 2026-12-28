@@ -254,7 +254,7 @@ function drawBoss3d(m,o){const B=BOSS3D[m.d.id];if(!B||typeof drawMount3d!=='fun
   B3.ga=1;ctx.save();
   if(A){ctx.translate(x+A.tx+A.pivot,y+A.ty);ctx.rotate(A.rot);ctx.scale(A.sxk,A.syk);ctx.translate(-x-A.pivot,-y);}
   ctx.translate(x,y);ctx.scale(k,k);ctx.translate(-x,-y);
-  try{if(B.own&&!window.B3_OLDART)B.own(p,{key:m._b3,k});else if(B.bird)drawBird3d(p,B,{key:m._b3,k});else if(B.yeti)drawYeti3d(p,B,{key:m._b3,k});else drawMount3d(p,B.rig,{L:B.L,OL:B.OL,key:m._b3,k,smooth:true,...(B3_BUILD[m.d.id]||{}),deco:a=>{const M=B3_MENACE[m.d.id];if(M)try{b3Menace(M,a,true);}catch(e){}B.deco(a);if(M)try{b3Menace(M,a,false);}catch(e){}},noDust:false});}finally{ctx.restore();if(oc){ctx=main;main.save();main.setTransform(1,0,0,1,0,0);main.globalAlpha*=.45;main.drawImage(oc,0,0,oc._w,oc._h,ox,oy,oc._w,oc._h);main.restore();}}
+  try{if(B.own&&!window.B3_OLDART){const s=m._icon?1:BK_SIZE[m.d.id]||1;if(s!==1){ctx.translate(x,y);ctx.scale(s,s);ctx.translate(-x,-y);}B.own(p,{key:m._b3,k});}else if(B.bird)drawBird3d(p,B,{key:m._b3,k});else if(B.yeti)drawYeti3d(p,B,{key:m._b3,k});else drawMount3d(p,B.rig,{L:B.L,OL:B.OL,key:m._b3,k,smooth:true,...(B3_BUILD[m.d.id]||{}),deco:a=>{const M=B3_MENACE[m.d.id];if(M)try{b3Menace(M,a,true);}catch(e){}B.deco(a);if(M)try{b3Menace(M,a,false);}catch(e){}},noDust:false});}finally{ctx.restore();if(oc){ctx=main;main.save();main.setTransform(1,0,0,1,0,0);main.globalAlpha*=.45;main.drawImage(oc,0,0,oc._w,oc._h,ox,oy,oc._w,oc._h);main.restore();}}
   return true;}
 
 // the attack moment, read before any other wrapper hides it
