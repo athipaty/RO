@@ -33,7 +33,7 @@ function fzxPlay(ins,out,logs){fzxEnd();const it=ITEMS[out],rad=!!it.radiant,sti
   const size=()=>{cv.width=Math.round(innerWidth*dp);cv.height=Math.round(innerHeight*dp);};size();
   const main=rad?'#ffcf4a':'#a86cff',rnd=seeded(rad?77:41),n=window.LITE?.5:1;
   const r=FZX.run={el,rad,logs,out:false,t0:performance.now(),tOut:0};
-  const pics=ins.map(fzxPic),res=fzxPic(out),glow=fzxGlow(main),white=fzxGlow('#ffffff');
+  const N=ins.length,TA=Math.PI*2/N,pics=ins.map(fzxPic),res=fzxPic(out),glow=fzxGlow(main),white=fzxGlow('#ffffff');
   const motes=Array.from({length:Math.round(34*n)},()=>({a:rnd()*6.28,d:110+rnd()*130,o:rnd(),s:1.5+rnd()*2.5}));
   const bits=Array.from({length:Math.round((rad?70:36)*n)},()=>({a:rnd()*6.28,v:90+rnd()*(rad?260:190),s:2+rnd()*(rad?4:3),w:rnd()}));
   const star=(x,y,s,a)=>{g.globalAlpha=a;g.beginPath();g.moveTo(x,y-s);g.quadraticCurveTo(x,y,x+s,y);g.quadraticCurveTo(x,y,x,y+s);g.quadraticCurveTo(x,y,x-s,y);g.quadraticCurveTo(x,y,x,y-s);g.fill();};
@@ -45,9 +45,9 @@ function fzxPlay(ins,out,logs){fzxEnd();const it=ITEMS[out],rad=!!it.radiant,sti
       // sparks drawn in, and the forge's ring closing round them
       g.fillStyle=rad?'#ffe9a8':'#dcc4ff';for(const m of motes){const q=(k*1.7+m.o)%1,d=m.d*(1-q);star(cx+Math.cos(m.a+q*2)*d,cy+Math.sin(m.a+q*2)*d,m.s*2,q*.9);}
       g.strokeStyle=main;for(const [rr,w,dir] of [[128,2,1],[112,1.2,-1]]){g.globalAlpha=.75*Math.min(1,k*4);g.lineWidth=w;g.setLineDash([rr*.38,rr*.143]);g.lineDashOffset=dir*(t*60+spin*20);g.beginPath();g.arc(cx,cy,rr*(1-.55*e),0,7);g.stroke();}g.setLineDash([]);
-      const pos=[0,1,2].map(i=>{const a=-1.571+i*2.094+spin;return[cx+Math.cos(a)*R,cy+Math.sin(a)*R];});
+      const pos=ins.map((_,i)=>{const a=-1.571+i*TA+spin;return[cx+Math.cos(a)*R,cy+Math.sin(a)*R];});
       g.globalAlpha=.35+.5*k;g.lineWidth=2+3*k;g.beginPath();pos.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.closePath();g.stroke();
-      for(let j=4;j>0&&pull>.15;j--)for(let i=0;i<3;i++){const a=-1.571+i*2.094+spin-j*.17*(1+pull);blob(glow,cx+Math.cos(a)*R,cy+Math.sin(a)*R,26-j*3,.3*pull);}
+      for(let j=4;j>0&&pull>.15;j--)for(let i=0;i<N;i++){const a=-1.571+i*TA+spin-j*.17*(1+pull);blob(glow,cx+Math.cos(a)*R,cy+Math.sin(a)*R,26-j*3,.3*pull);}
       g.globalCompositeOperation='source-over';pos.forEach((p,i)=>{const s=36*Math.min(1,k*6)*(1-.45*e);g.globalAlpha=1;g.drawImage(pics[i],p[0]-s,p[1]-s,s*2,s*2);});
       g.globalCompositeOperation='lighter';pos.forEach(p=>blob(white,p[0],p[1],44,Math.max(0,pull-.45)*1.5));blob(white,cx,cy,90*e,e);
     }else{const u=(tn-r.tOut)/1000,pop=u<.16?.3+u/.16*.95:u<.3?1.25-(u-.16)/.14*.25:1,fade=Math.min(1,u*4);

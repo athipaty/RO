@@ -30,8 +30,8 @@ function soHtml(){
     h+=`</section>`;}
   return h+`</div>`;}
 {const _pfSO=PANELS.fuse;PANELS.fuse=function(){
-  const tabs=`<div class="tabs itabs sotabs" role="tablist">`+[['fuse',sgT('Fuse','หลอมรวม')],['out',sgT('Take out','ถอดซิกิล')]].map(([k,l])=>`<button class="btn small ${SGO.tab===k?'on':''}" role="tab" aria-selected="${SGO.tab===k}" data-act="sotab" data-arg="${k}">${l}</button>`).join('')+`</div>`;
-  const h=SGO.tab==='out'?`<h2>The Sigil Forge</h2>`+soHtml():_pfSO.apply(this,arguments),i=h.indexOf('</h2>')+5;return h.slice(0,i)+tabs+h.slice(i);};}
+  const tabs=`<div class="tabs itabs sotabs" role="tablist">`+[['fuse',sgT('Fuse','หลอมรวม')],...(typeof sfHtml==='function'?[['five',sgT('Radiant','แลก Radiant')]]:[]),['out',sgT('Take out','ถอดซิกิล')]].map(([k,l])=>`<button class="btn small ${SGO.tab===k?'on':''}" role="tab" aria-selected="${SGO.tab===k}" data-act="sotab" data-arg="${k}">${l}</button>`).join('')+`</div>`;
+  const h=SGO.tab==='out'?`<h2>The Sigil Forge</h2>`+soHtml():SGO.tab==='five'?`<h2>The Sigil Forge</h2>`+sfHtml():_pfSO.apply(this,arguments),i=h.indexOf('</h2>')+5;return h.slice(0,i)+tabs+h.slice(i);};}
 {const _opSO=openPanel;openPanel=function(k){if(k==='fuse'&&panelKind!=='fuse'){SGO.tab='fuse';SGO.ask=null;SGO.done='';}return _opSO.apply(this,arguments);};}
 PANEL_ACTS.sotab=k=>{SGO.tab=k;SGO.ask=null;SGO.done='';sfx('click');refreshPanel();};
 PANEL_ACTS.soask=k=>{SGO.ask=k||null;SGO.done='';sfx('click');refreshPanel();};

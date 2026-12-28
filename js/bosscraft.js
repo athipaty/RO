@@ -17,6 +17,11 @@ for(const d of Object.values(MOBS)){if(!d||!d.boss)continue;
     BC_BY[id]=r;BC_LIST.push(r);BC_BOSS.add(d.id);}}
 BC_LIST.sort((a,b)=>a.lv-b.lv||a.marks-b.marks);
 const bcMarks=b=>Math.max(0,Math.floor(Number(P&&P.bossMk&&P.bossMk[b])||0));
+// the marks this boss's pieces ask for, and the one you are working towards
+const bcGoals=b=>[...new Set(BC_LIST.filter(r=>r.boss===b).map(r=>r.marks))].sort((x,y)=>x-y);
+const bcGoal=b=>{const g=bcGoals(b),n=bcMarks(b);return g.find(k=>n<=k)||g[g.length-1];};
+// a small "Marks 6/8" for the boss board in Today; green once the smallest piece can be paid
+function bcTag(b){if(!BC_BOSS.has(b))return '';const n=bcMarks(b);return ` <span class="bctag${n>=bcGoals(b)[0]?' ok':''}" data-noi18n>${bcT('Marks','ตรา')} ${n}/${bcGoal(b)}</span>`;}
 const bcCan=r=>bcMarks(r.boss)>=r.marks&&canMake([r.id,1,r.mats,r.gold]);
 const bcWhy=r=>typeof canEquip==='function'?canEquip(ITEMS[r.id]):null;
 // how close a piece is: half the marks, half the materials
@@ -26,7 +31,7 @@ function bcNear(r){let h=0,n=0;for(const [id,k] of Object.entries(r.mats)){n+=k;
 {const _km=killMob;killMob=function(m){const d=m&&m.d,ok=d&&!m.dead&&(m.myDmg||0)>0&&d.boss&&BC_BOSS.has(d.id)&&!m.pvp&&!m.arena&&!m.spire&&!m.siege&&!m.jt;
   const r=_km.apply(this,arguments);if(ok&&P)try{bcGain(d.id);}catch(e){}return r;};}
 function bcGain(b){if(!P.bossMk||typeof P.bossMk!=='object'||Array.isArray(P.bossMk))P.bossMk={};
-  const n=P.bossMk[b]=bcMarks(b)+1,goals=BC_LIST.filter(r=>r.boss===b).map(r=>r.marks).sort((x,y)=>x-y),goal=goals.find(g=>n<=g)||goals[goals.length-1],nm=MOBS[b].name;
+  const n=P.bossMk[b]=bcMarks(b)+1,goals=bcGoals(b),goal=bcGoal(b),nm=MOBS[b].name;
   setTimeout(()=>{if(P)floatT(P.x,P.y-64,bcT(`Boss Mark ${n}/${goal}`,`ตราบอส ${n}/${goal}`),'#ffcf6a',15);},900);
   addLog(goals.includes(n)?bcT(`Boss Mark: ${nm} ${n}/${goal}. Enough to forge at Brannoc's (Smithy → Boss gear)!`,`ตราบอส ${nm} ${n}/${goal} ครบแล้ว! ไปตีของได้ที่บรานน็อค (โรงตีเหล็ก → ของบอส)`)
     :bcT(`Boss Mark: ${nm} ${n}/${goal}.`,`ตราบอส ${nm} ${n}/${goal}`),'l-rare');
@@ -85,4 +90,5 @@ bcTidy();addEventListener('load',bcTidy);
   #panel.crwood .bcrow :is(.ds,.bcmk,.cms){flex:1 1 100%;margin:0;box-sizing:border-box}#panel.crwood .bcrow .ds{padding:0!important;line-height:1.4!important;max-height:2.72em;overflow:hidden}#panel.crwood .bcrow .cms{padding-bottom:4px}}
 #panel .bcrel{display:inline-block;padding:0 7px;border-radius:9px;background:#8a3a1a;color:#ffe9b8;font-size:11px;font-weight:800;line-height:17px;vertical-align:1px}
 #panel.crwood .craftrow>.btn.bcarm{background:linear-gradient(#8ade8a,#3f9a4a)!important;color:#0e2c12!important}
+#panel .bctag{display:inline-block;padding:0 8px;border-radius:9px;background:#7a4a1a;color:#ffe9b8;font-size:11.5px;font-weight:800;line-height:18px;white-space:nowrap}#panel .bctag.ok{background:#2f6a2a;color:#eaffde}
 #itemCard .bcic{font-weight:700;color:#ffcf6a}`;document.head.appendChild(st);}
