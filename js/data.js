@@ -1,9 +1,10 @@
 "use strict";
 /* ================= constants & data ================= */
-const VERSION='2.3.775';
+const VERSION='2.3.776';
 // what players read on the update button and in the chat after updating (js/update.js). Newest first, 1-3 short lines a
 // version, strict JSON: [version, [Thai lines], [English lines]]. Players who skipped versions see the newest lines of those too.
 const WHATSNEW=[
+["2.3.776",["Warden วาดใหม่ทั้งตัว: หน้า ผม 12 ทรง ชุดนักดาบ ท่านั่งและท่าขี่","สีย้อมชุดและหมวกที่มีอยู่ใช้กับแบบใหม่ได้ครบ"],["The Warden is redrawn: face, 12 hairstyles, a swordsman's armour, sitting and riding","All your outfit dyes and hats work with the new look"]],
 ["2.3.775",["บอสทุกตัว: เส้นขอบบางลง และปรับขนาดให้สมดุลกัน ไม่ใหญ่เกินไป"],["All bosses: thinner outlines, and sizes balanced so none is too big"]],
 ["2.3.774",["วาดบอสใหม่อีก 4 ตัว: Rimeheart Colossus, Reef Matriarch, Geode Colossus, Mire Matriarch"],["4 more bosses drawn anew: Rimeheart, Reef Matriarch, Geode Colossus, Mire Matriarch"]],
 ["2.3.773",["วาดบอสใหม่อีก 4 ตัว: Ashen Warlord, Rustbound Foreman, Queen Orchidra, Frost Matron"],["4 more bosses drawn anew: Ashen Warlord, Rustbound Foreman, Queen Orchidra, Frost Matron"]],
