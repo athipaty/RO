@@ -12,7 +12,7 @@ module.exports = async t => {
       o.cost = [A, R, B, RB].map(soCost).join();
       o.missed = Object.values(MOBS).filter(m => m.boss && ITEMS[m.id + '_sig'] && soCost(m.id + '_sig') !== 200000).length;
       const wp = Object.keys(ITEMS).filter(k => ITEMS[k].type === 'weapon' && ITEMS[k].slots === 2);
-      P.inv = [{ id: wp[1], uid: 902, r: 5, s: [R, RB], aw: { k: 'atk', v: 3, q: 0 } }]; P.eq.weapon = { id: wp[0], uid: 901, r: 0, s: [B, B] }; P.gold = 1000000; S = computeStats(); const atk2 = S.atk, bc2 = BCW.lupealpha;
+      P.inv = [{ id: wp[1], uid: 902, r: 5, s: [R, RB], aw: { k: 'atk', v: 3, q: 0 } }]; P.eq.weapon = { id: wp[0], uid: 901, r: 0, s: [B, B] }; P.gold = 1000000; const tg = n => { const e = invFind('sigiltongs'); if (e) takeItem('sigiltongs', e.n); if (n) giveItem('sigiltongs', n); }; tg(20); S = computeStats(); const atk2 = S.atk, bc2 = BCW.lupealpha;
       const n = id => P.inv.filter(e => e.id === id).reduce((a, e) => a + (e.n || 1), 0), b = (a, k) => panel.querySelector(`[data-act="${a}"][data-arg="${k}"]`);
       openPanel('fuse'); await w(80); o.fuse = !!b('fusego', '') || !!panel.querySelector('[data-act="fusego"]');
       b('sotab', 'out').click(); await w(400); o.rows = panel.querySelectorAll('.sosig').length;
@@ -32,7 +32,7 @@ module.exports = async t => {
       openSocket(B); SIGPICK.pick = 'eq:weapon'; PANEL_ACTS.sockok(); soxPlay(wp[0], B); await w(3700); o.fxSelf = !fx1() && !SOX.run;
       const saved = JSON.stringify(P); o.saved = JSON.parse(saved).eq.weapon.s.join() === [B, B].join();
       // two pieces with the same number (one came from the shared Storage): the sigil comes out of the piece you tapped
-      const X = { id: wp[0], uid: 950, r: 0, s: [A, null] }, Y = { id: wp[1], uid: 950, r: 0, s: [B, null] }; P.inv = [X, Y]; P.gold = 900000; const ky = soKey(Y) + ':0'; PANEL_ACTS.soask(ky); PANEL_ACTS.sogo(ky);
+      const X = { id: wp[0], uid: 950, r: 0, s: [A, null] }, Y = { id: wp[1], uid: 950, r: 0, s: [B, null] }; P.inv = [X, Y]; P.gold = 900000; tg(20); const ky = soKey(Y) + ':0'; PANEL_ACTS.soask(ky); PANEL_ACTS.sogo(ky);
       o.twin = Y.s[0] === null && X.s[0] === A && n(B) === 1 && n(A) === 0; openPanel('items'); o.tidy = X.uid !== Y.uid && uid > Y.uid && uid > X.uid;
       closePanel(); openPanel('fuse'); await w(50); o.first = SGO.tab === 'fuse'; P.inv = []; P.eq.weapon.s = [null, null]; PANEL_ACTS.sotab('out'); o.empty = !!panel.querySelector('.sonone');
       return o; });

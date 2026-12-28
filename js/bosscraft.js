@@ -9,7 +9,7 @@ const bcT=(en,th)=>typeof LANG!=='undefined'&&LANG==='th'?th:en;
 if(typeof SAVE_EXTRA!=='undefined')SAVE_EXTRA.push('bossMk');
 /* the recipes come from the bosses' own drop lists, so a new boss gets them by itself */
 for(const d of Object.values(MOBS)){if(!d||!d.boss)continue;
-  const drops=d.drops||[],gear=drops.filter(([i])=>ITEMS[i]&&BC_KIND.has(ITEMS[i].type)),mat=drops.find(([i,c])=>c>=1&&i!=='guildshard'&&ITEMS[i]&&ITEMS[i].type==='etc');
+  const drops=d.drops||[],gear=drops.filter(([i])=>ITEMS[i]&&BC_KIND.has(ITEMS[i].type)),mat=drops.find(([i,c])=>c>=1&&i!=='guildshard'&&i!=='tongshard'&&ITEMS[i]&&ITEMS[i].type==='etc');
   if(!gear.length||!mat)continue;
   const only=!Object.values(MOBS).some(x=>!x.boss&&(x.drops||[]).some(([i])=>i===mat[0])); // only this boss drops it: fewer
   for(const [id,ch] of gear){if(BC_BY[id])continue;const relic=!d.world&&ch<.12,ore=(d.lv<30?5:d.lv<60?10:d.lv<85?15:20)*(relic?2:1);

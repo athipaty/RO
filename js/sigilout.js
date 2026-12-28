@@ -2,7 +2,8 @@
 /* ================= Sigilwright Dorn takes sigils out of gear (v2.3.740, player request, owner OK) =================
    A second tab in the Sigil Forge. Every piece you wear or carry that holds a sigil is listed with its sigils and the price
    of taking each one out. The first tap asks, the second does it. It never fails: the sigil goes back to the bag, the gear
-   stays as it was and the slot is free again. Prices are the owner's: plain 10,000, Radiant 50,000, boss 200,000, Radiant boss 500,000. */
+   stays as it was and the slot is free again. Prices are the owner's: plain 10,000, Radiant 50,000, boss 200,000, Radiant boss 500,000.
+   (v2.3.762, owner OK) all but the plain ones also use up Sigil Tongs: soTongs in js/sigiltongs.js. */
 const SO_GOLD={plain:10000,rad:50000,boss:200000,bossrad:500000};
 const SGO={tab:'fuse',ask:null,done:''};
 const soBoss=id=>{const it=ITEMS[id]||{},m=MOBS[String(it.base||id).replace(/_sig$/,'')];return !!(it.bc||(m&&m.boss));};
@@ -18,15 +19,16 @@ function soHtml(){
   let h=`<div class="say">${sgT('"Changed your mind? I can lift a sigil out without a scratch on it or on your gear. It is slow work, so it is not cheap." — <span style="white-space:nowrap">Sigilwright Dorn</span>','"เปลี่ยนใจรึ? ข้าถอดซิกิลออกได้ ไม่เป็นรอยทั้งซิกิลและอุปกรณ์ แต่งานนี้ต้องใช้ฝีมือ เลยไม่ถูกนัก" — <span style="white-space:nowrap">ช่างซิกิลดอร์น</span>')}</div>`;
   h+=`<div class="sogold"><span>${sgT('Your gold','โกลด์ของคุณ')}</span><b>${fmt(P.gold)}</b></div>`;
   if(SGO.done)h+=`<div class="sodone" role="status">✓ ${esc(SGO.done)}</div>`;
+  h+=soTongHtml();
   const L=soList();
   if(!L.length)return h+`<div class="sonone">${sgT('None of the gear you wear or carry has a sigil in it.','อุปกรณ์ที่สวมและในกระเป๋ายังไม่มีชิ้นไหนใส่ซิกิลอยู่')}</div>`;
   const lim=typeof slRead==='function'?slRead():null;if(lim)h+=slBox(lim);
   h+=`<div class="sub">${sgT('It always works: the sigil goes to your bag, the gear is not harmed.','สำเร็จทุกครั้ง ซิกิลกลับเข้ากระเป๋า อุปกรณ์ไม่เสีย')}</div><div class="solist">`;
   for(const {e,where} of L){h+=`<section class="socard"><header>${icon(ITEMS[e.id])}<span class="grow"><b>${esc(itemName(e))}</b><i>${where==='equipped'?sgT('Worn','สวมอยู่'):sgT('In bag','ในกระเป๋า')}</i></span></header>`;
-    e.s.forEach((id,i)=>{if(!id||!ITEMS[id])return;const it=ITEMS[id],c=soCost(id),ok=P.gold>=c,key=soKey(e)+':'+i,ask=SGO.ask===key;
+    e.s.forEach((id,i)=>{if(!id||!ITEMS[id])return;const it=ITEMS[id],c=soCost(id),tn=soTongs(id),tk=haveN('sigiltongs')>=tn,ok=P.gold>=c&&tk,key=soKey(e)+':'+i,ask=SGO.ask===key;
       h+=`<div class="sosig${ask?' ask':''}">${icon({...it,id})}<span class="grow"><b>${esc(it.name)}</b><i>${esc(soTxt(id))}</i>${it.bc&&typeof bcLine==='function'?`<i class="pw">${esc(bcLine(it.bc))}${it.bcK>1?' (x1.5)':''}</i>`:''}${lim&&where==='equipped'?slTag(lim,id):''}</span>`+
-        (ask?`<div class="soask"><p>${sgT(`Take it out for ${fmt(c)} gold?`,`ถอดออกโดยจ่าย ${fmt(c)} โกลด์?`)}</p><button class="btn small ghost" data-act="soask" data-arg="">${sgT('Cancel','ยกเลิก')}</button><button class="btn small" data-act="sogo" data-arg="${key}">${sgT('Take out','ถอดออก')}</button></div>`
-          :`<button class="btn small sobtn" data-act="soask" data-arg="${key}" ${ok?'':'disabled'}>${sgT('Take out','ถอดออก')}<small>${ok?fmt(c)+' '+sgT('gold','โกลด์'):sgT('needs ','ต้องมี ')+fmt(c)}</small></button>`)+`</div>`;});
+        (ask?`<div class="soask"><p>${sgT(`Take it out for ${fmt(c)} gold${tn?` and ${tn} Sigil Tongs`:''}?`,`ถอดออกโดยจ่าย ${fmt(c)} โกลด์${tn?` และคีม ${tn} อัน`:''}?`)}</p><button class="btn small ghost" data-act="soask" data-arg="">${sgT('Cancel','ยกเลิก')}</button><button class="btn small" data-act="sogo" data-arg="${key}">${sgT('Take out','ถอดออก')}</button></div>`
+          :`<button class="btn small sobtn" data-act="soask" data-arg="${key}" ${ok?'':'disabled'}>${sgT('Take out','ถอดออก')}<small>${P.gold>=c?fmt(c)+' '+sgT('gold','โกลด์'):sgT('needs ','ต้องมี ')+fmt(c)}</small>${tn?`<small class="sotn">${tk?'':sgT('needs ','ต้องมี')}<img src="${itemIconURL('sigiltongs')}" alt="${sgT('Sigil Tongs','คีมถอดซิกิล')}">×${tn}</small>`:''}</button>`)+`</div>`;});
     h+=`</section>`;}
   return h+`</div>`;}
 {const _pfSO=PANELS.fuse;PANELS.fuse=function(){
@@ -36,10 +38,10 @@ function soHtml(){
 PANEL_ACTS.sotab=k=>{SGO.tab=k;SGO.ask=null;SGO.done='';sfx('click');refreshPanel();};
 PANEL_ACTS.soask=k=>{SGO.ask=k||null;SGO.done='';sfx('click');refreshPanel();};
 PANEL_ACTS.sogo=k=>{if(SGO.ask!==k)return;SGO.ask=null;const [n,i]=String(k).split(':'),x=soList().find(a=>soKey(a.e)===+n),id=x&&x.e.s[+i],c=id&&soCost(id);
-  if(!id||P.gold<c){refreshPanel();return;}
+  const tn=id?soTongs(id):0;if(!id||P.gold<c||haveN('sigiltongs')<tn){refreshPanel();return;}
   if(soHeld()){addLog(sgT('Finish your trade or close your shop first.','จบการแลกเปลี่ยนหรือปิดร้านก่อน'),'l-bad');refreshPanel();return;}
-  P.gold-=c;x.e.s[+i]=null;giveItem(id,1);S=computeStats();P.hp=Math.min(P.hp,S.maxhp);P.sp=Math.min(P.sp,S.maxsp);
-  SGO.done=sgT(`${ITEMS[id].name} is back in your bag.`,`${ITEMS[id].name} กลับเข้ากระเป๋าแล้ว`);addLog(sgT(`Dorn took ${ITEMS[id].name} out of ${itemName(x.e)} for ${fmt(c)} gold.`,`ดอร์นถอด ${ITEMS[id].name} ออกจาก ${itemName(x.e)} จ่าย ${fmt(c)} โกลด์`),'l-good');
+  P.gold-=c;if(tn)takeItem('sigiltongs',tn);x.e.s[+i]=null;giveItem(id,1);S=computeStats();P.hp=Math.min(P.hp,S.maxhp);P.sp=Math.min(P.sp,S.maxsp);
+  SGO.done=sgT(`${ITEMS[id].name} is back in your bag.`,`${ITEMS[id].name} กลับเข้ากระเป๋าแล้ว`);addLog(sgT(`Dorn took ${ITEMS[id].name} out of ${itemName(x.e)} for ${fmt(c)} gold${tn?` and ${tn} Sigil Tongs`:''}.`,`ดอร์นถอด ${ITEMS[id].name} ออกจาก ${itemName(x.e)} จ่าย ${fmt(c)} โกลด์${tn?` และคีม ${tn} อัน`:''}`),'l-good');
   let shown=false;if(!window.FUSEFX_OFF&&typeof soxPlay==='function')try{soxPlay(x.e.id,id);shown=true;}catch(e){SOX.run=null;const o=document.getElementById('sigOutFx');if(o)o.remove();}
   if(!shown)sfx('rare');fx.push({k:'ring',x:P.x,y:P.y,r:40,col:'#c8b0ff',t0:now,dur:.7});NET.lastSent='';save(true);refreshPanel();};
 /* the same for every window that finds gear by its uid (socketing, awakening): two pieces you carry never share a number */
@@ -49,7 +51,7 @@ function uidTidy(){if(!P||!P.eq||!Array.isArray(P.inv))return 0;const all=[...Ob
 {const _swUT=startWith;startWith=function(){const r=_swUT.apply(this,arguments);try{uidTidy();}catch(e){}return r;};}
 {const _opUT=openPanel;openPanel=function(){try{uidTidy();}catch(e){}return _opUT.apply(this,arguments);};}
 {const st=document.createElement('style');st.textContent=`
-#panel .sotabs .btn{flex:1;min-height:40px}
+#panel .sotabs .btn{flex:1;min-height:40px}#panel .sotn{display:flex!important;align-items:center;justify-content:center;gap:2px}#panel .sotn img{width:18px;height:18px}
 #panel .sogold{display:flex;justify-content:space-between;align-items:center;margin:8px 0;padding:6px 12px;border-radius:9px;background:rgba(138,90,42,.16);font-size:14px}#panel .sogold b{font-size:16px}
 #panel .sodone{margin:8px 0;padding:8px 12px;border-radius:9px;background:#2f6a2a;color:#fff;font-weight:700;font-size:14px;line-height:1.5}
 #panel .sonone{margin:22px 8px;text-align:center;font-size:15px;line-height:1.6}

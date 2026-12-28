@@ -4,7 +4,7 @@
    own marks and material cut one more, each one harder than the last, up to 4: the only way to a fourth slot.
    It never fails, and the sigils inside stay. The fourth also takes a Radiant sigil the player picks. */
 const BD_MAX=4,BD_MARKS={gear:[5,10,25],relic:[8,15,40],world:[3,5,10]},BD_MAT=[10,20,40],BD_ONLY=[3,5,12],BD_GOLD=[50000,200000,1000000];
-const BDUI={on:false,key:null,rad:null,arm:null,armT:0};
+const BDUI={on:0,key:null,rad:null,arm:null,armT:0};
 const bdN=e=>Array.isArray(e.s)?e.s.length:0;
 // what the next slot of this piece costs (a piece without any slot pays the first price); null when it is full
 function bdCost(e){const r=e&&BC_BY[e.id],n=e?bdN(e):0;if(!r||n>=BD_MAX)return null;const i=Math.max(0,n-1);
@@ -40,11 +40,11 @@ function bdHtml(){const L=bdOwned();let h=`<div class="smnote bcplus"><b>${bcT('
   const ok=bdPay(c)&&(!c.rad||!!BDUI.rad)&&atSmithy(),arm=ok&&BDUI.arm===o.key&&Date.now()<BDUI.armT;
   return h+`<button class="btn bdgo${arm?' bcarm':''}" data-act="bdcut" data-arg="${o.key}" ${ok?'':'disabled'}>${arm?bcT('Tap again to cut','แตะอีกครั้งเพื่อเจาะ'):bcT(`Cut slot ${n+1}`,`เจาะช่องที่ ${n+1}`)}</button></div>`;}
 
-const bdTabs=()=>{const n=bdReady();return `<div class="bdtabs" data-noi18n role="tablist">`+[[0,bcT('Forge','ตีของ')],[1,bcT('Cut slots','เจาะช่อง')]].map(([k,l])=>`<button class="btn small${BDUI.on===!!k?' on':''}" role="tab" aria-selected="${BDUI.on===!!k}" data-act="bdmode" data-arg="${k}">${l}${k&&n?`<i class="fdot" title="${bcT('You can cut a slot now','เจาะได้แล้ว')}"></i>`:''}</button>`).join('')+`</div>`;};
+const bdTabs=()=>{const dot={1:bdReady()>0,2:tgReady()};return `<div class="bdtabs" data-noi18n role="tablist">`+[[0,bcT('Forge','ตีของ')],[1,bcT('Cut slots','เจาะช่อง')],[2,bcT('Sigil Tongs','หลอมคีม')]].map(([k,l])=>`<button class="btn small${BDUI.on===k?' on':''}" role="tab" aria-selected="${BDUI.on===k}" data-act="bdmode" data-arg="${k}">${l}${dot[k]?`<i class="fdot" title="${bcT('Ready','ทำได้แล้ว')}"></i>`:''}</button>`).join('')+`</div>`;};
 {const _pc=PANELS.craft;PANELS.craft=()=>{let h=_pc();if(CRAFT.tab!=='boss')return h;const i=h.indexOf('<div class="sboard crboard bcboard"');if(i<0)return h;
-  return h.slice(0,i)+bdTabs()+(BDUI.on?`<div class="sboard crboard bdboard" data-noi18n>${bdHtml()}</div>`:h.slice(i));};}
+  return h.slice(0,i)+bdTabs()+(BDUI.on?`<div class="sboard crboard bdboard" data-noi18n>${BDUI.on===2?tgHtml():bdHtml()}</div>`:h.slice(i));};}
 const bdView=()=>{BDUI.arm=null;sfx('click');refreshPanel();};
-PANEL_ACTS.bdmode=k=>{BDUI.on=k==='1';bdView();};
+PANEL_ACTS.bdmode=k=>{BDUI.on=+k||0;bdView();};
 PANEL_ACTS.bdhow=()=>{BDUI.how=!BDUI.how;sfx('click');refreshPanel();}; // a tap shows it, another hides it
 PANEL_ACTS.bdpick=k=>{BDUI.key=k;BDUI.rad=null;bdView();};
 PANEL_ACTS.bdrad=id=>{BDUI.rad=BDUI.rad===id?null:id;bdView();};
