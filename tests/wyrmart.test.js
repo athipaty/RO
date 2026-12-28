@@ -1,9 +1,9 @@
-// the bosses drawn anew (js/wyrmart.js, js/bossart2.js): each draws from every side, walking and breathing fire; numbers untouched; light enough
+// the bosses drawn anew (js/wyrmart.js, js/bossart2.js, js/bossart3.js): each draws from every side, walking and breathing fire; numbers untouched; light enough
 const { player, newRoom } = require('./helpers');
 module.exports = async t => {
   const g = await player('Hero', newRoom(), { server: 'http://127.0.0.1:9' });
   try {
-    for (const [id, num] of [['cinderwyrm', '600000,757,150,28,70'], ['hrimfang', '475000,562,130,28,65'], ['ignarok', '1520000,1066,190,32,65'], ['astrael', '315000,778,145,30,62']]) {
+    for (const [id, num] of [['cinderwyrm', '600000,757,150,28,70'], ['hrimfang', '475000,562,130,28,65'], ['ignarok', '1520000,1066,190,32,65'], ['astrael', '315000,778,145,30,62'], ['ashcolossus', '258000,312,92,32,70'], ['gatewarden', '90000,200,70,27,62'], ['voltaris', '700000,778,160,30,110']]) {
     const r = await g.ev(id => {
       const d = MOBS[id], o = { bad: [], size: [] }, q = document.createElement('canvas'); q.width = 640; q.height = 560; const c = q.getContext('2d', { willReadFrequently: true }), main = ctx, n0 = now;
       const draw = (th, x, old) => { c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, 640, 560); const m = { d, x: 320, y: 380, face: 1, ph: 0, hp: 1, moving: !!x.w, _b3: 'wt' + id + Math.random(), _b3h: th }; M3.ang.set(m._b3, th); if (x.w) MART.phase.set(m._b3, x.w); if (x.u != null) { m._b3atk = now - x.u * B3_ATK_DUR; m._b3hit = now; m._b3fire = x.u > .34 ? now - .1 : -9; }
