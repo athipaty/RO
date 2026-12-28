@@ -75,7 +75,8 @@ function clLawn(z){const W=z.w,H=z.h,T=TILE,t=z.t,g=z.img.getContext('2d');const
 /* ---- 3. street furniture: where it goes ---- */
 function clPlace(z){const W=z.w,H=z.h,T=TILE,t=z.t,at=(x,y)=>x<0||y<0||x>=W||y>=H?-1:t[y*W+x],road=(x,y)=>{const v=at(x,y);return v===1||v===6;};
   const blds=(z.buildings||[]),inB=(x,y,m)=>blds.some(b=>x>=b.x-m&&x<b.x+b.w+m&&y>=b.y-m&&y<b.y+b.h+m);
-  const busy=[];for(const n of z.npcs||[])busy.push([n.x/T,n.y/T,1.8]);for(const p of z.portals||[])busy.push([p.x/T,p.y/T,2.6]);for(const s of z.signs||[])busy.push([s.x,s.y,1.6]);
+  const busy=[];for(const n of z.npcs||[]){busy.push([n.x/T,n.y/T,1.8]);if(n.role==='fuse')busy.push([n.x/T+1.3,n.y/T+1.3,1.6]);} // (v2.3.761) no lamp in front of Dorn
+  for(const p of z.portals||[])busy.push([p.x/T,p.y/T,2.6]);for(const s of z.signs||[])busy.push([s.x,s.y,1.6]);
   const free=(x,y,m)=>!busy.some(([bx,by,r])=>Math.hypot(bx-(x+.5),by-(y+.5))<r+(m||0));
   const out=[],taken=new Set(),take=(x,y)=>taken.add(x+','+y),isT=(x,y)=>taken.has(x+','+y);
   const H2=(x,y)=>clHash(x*3+1,y*7+2);

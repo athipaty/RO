@@ -85,7 +85,7 @@ window.cartSellBar=function(cat){const l=cartSellList(cat);if(!l.length)return '
   return `<div class="row sellbar cartsell"><div class="grow"><span class="gold"><i class="coin"></i>${fmt(t)}</span><small>${l.length} ${T(l.length===1?'kind':'kinds','อย่าง')}</small></div><button class="btn small" data-act="cartsellall" data-arg="${cat}">${T('Sell all','ขายทั้งหมด')}</button></div>`;};
 PANEL_ACTS.cartsellall=cat=>{const l=cartSellList(cat);if(!l.length)return;const val=cartVal,tot=l.reduce((a,e)=>a+val(e),0);
   const go=()=>{const set=new Set(l);let g=0;P.cart=P.cart.filter(e=>{if(set.has(e)){g+=val(e);if(typeof sellRecord==='function')sellRecord(e,e.n||1);return false;}return true;});P.gold+=g;sfx('coin');
-    addLog(T(`Sold ${l.length} kind${l.length===1?'':'s'} from your cart for ${fmt(g)} gold.`,`ขายของจากรถเข็น ${l.length} อย่าง ได้ ${fmt(g)} gold`),'l-loot');
+    addLog(T(`Sold ${l.length} kind${l.length===1?'':'s'} from your cart for ${fmt(g)} gold.`,`ขายของจากรถเข็น ${l.length} อย่าง ได้ ${fmt(g)} โกลด์`),'l-loot');
     if(typeof qtyDone==='function')qtyDone();else refreshPanel();if(typeof save==='function')save();};
   if(typeof sbConfirm!=='function'||(typeof sbAsk==='function'&&!sbAsk())){go();return;}
   const lines=l.slice().sort((a,b)=>val(b)-val(a)).map(e=>sbLine(e,e.n||1,val(e)));
@@ -105,7 +105,7 @@ PANEL_ACTS.sellc=i=>{const e=hasCart()&&P.cart[+i];if(!e||e.lk)return;const it=I
   qtyAsk({id:e.id,name:'🛒 '+itemName(e),max,def:max,verb:T('Sell','ขาย'),unit:each,gain:true,priceFn:price,card:{kind:typeof qtyKind==='function'?qtyKind(it):'',desc,warn}},n=>{
     const k=P.cart.indexOf(e);if(k<0)return;n=e.n!==undefined?Math.min(n,e.n):1;const got=price(n);if(typeof sellRecord==='function')sellRecord(e,n);P.gold+=got;sfx('coin');
     if(e.n!==undefined){e.n-=n;if(e.n<=0)P.cart.splice(k,1);}else P.cart.splice(k,1);
-    addLog(T(`Sold ${n>1?n+' ':''}${itemName(e)} from your cart for ${fmt(got)} gold.`,`ขาย ${n>1?n+' ':''}${itemName(e)} จากรถเข็น ได้ ${fmt(got)} gold`),'l-loot');if(typeof qtyDone==='function')qtyDone();else refreshPanel();});};
+    addLog(T(`Sold ${n>1?n+' ':''}${itemName(e)} from your cart for ${fmt(got)} gold.`,`ขาย ${n>1?n+' ':''}${itemName(e)} จากรถเข็น ได้ ${fmt(got)} โกลด์`),'l-loot');if(typeof qtyDone==='function')qtyDone();else refreshPanel();});};
 
 if(typeof TH!=='undefined')Object.assign(TH,{'Lock: keep it in the cart':'ล็อก: เก็บไว้ในรถเข็น','Locked: stays in the cart when you take all out or sell':'ล็อกแล้ว: อยู่ในรถเข็นต่อเมื่อเอาออกทั้งหมดหรือขาย'});
 const st=document.createElement('style');st.textContent=`

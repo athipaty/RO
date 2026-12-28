@@ -282,14 +282,14 @@ function rcLearnNow(pid,how){if(!P.rcKnown||typeof P.rcKnown!=='object')P.rcKnow
   if(typeof save==='function')save();if(typeof refreshPanel==='function')refreshPanel();}
 function rcBuy(pid){const pc=RC_PIECE[pid];if(!pc||!P||rcKnown(pid))return;const g=rcRecipePrice(pid);
   if(!rcAtSmith()){addLog(rcT('Brannoc sells recipes at the Smithy in Hearthvale.','บรานน็อคขายสูตรที่โรงตีเหล็กใน Hearthvale'),'l-bad');return;}
-  if(P.gold<g){addLog(rcT(`You need ${fmt(g)} gold for that recipe.`,`ต้องมี ${fmt(g)} gold สำหรับสูตรนี้`),'l-bad');return;}
+  if(P.gold<g){addLog(rcT(`You need ${fmt(g)} gold for that recipe.`,`ต้องมี ${fmt(g)} โกลด์ สำหรับสูตรนี้`),'l-bad');return;}
   P.gold-=g;rcLearnNow(pid,'buy');}
 PANEL_ACTS.rcbuy=pid=>rcBuy(pid);
 // a recipe scroll you pick up (or already carry) is learned by itself: no need to find it in the Use tab
 // (v2.3.206) old recipe scrolls still in a bag are taken away and paid for at their sell price
 setInterval(()=>{try{if(!P||P.dead||!Array.isArray(P.inv))return;let g=0,n=0;for(const e of P.inv.slice()){const it=e&&ITEMS[e.id];
   if(it&&it.rcLearn){const k=e.n||1;g+=(typeof sellValue==='function'?sellValue(e.id):Math.floor(it.price/2))*k;n+=k;takeItem(e.id,k);}}
-  if(n){P.gold+=g;addLog(rcT(`Map Sets no longer need recipes: Brannoc bought your ${n} old recipe scroll${n>1?'s':''} for ${fmt(g)} gold.`,`ชุดประจำแผนที่ไม่ต้องใช้สูตรแล้ว บรานน็อครับซื้อม้วนสูตรเก่า ${n} ม้วนของคุณ ${fmt(g)} gold`),'l-rare');
+  if(n){P.gold+=g;addLog(rcT(`Map Sets no longer need recipes: Brannoc bought your ${n} old recipe scroll${n>1?'s':''} for ${fmt(g)} gold.`,`ชุดประจำแผนที่ไม่ต้องใช้สูตรแล้ว บรานน็อครับซื้อม้วนสูตรเก่า ${n} ม้วนของคุณ ${fmt(g)} โกลด์`),'l-rare');
     if(typeof save==='function')save();if(typeof refreshPanel==='function')refreshPanel();}}catch(e){}},1000);
 // (v2.3.206, user request) and the ones in storage too: taken out and paid for the same way (saved with the storage)
 setInterval(()=>{try{if(!P||P.dead||!Array.isArray(P.storage)||typeof storageApply!=='function'||CS.busy||CS.oldSt)return;
@@ -297,7 +297,7 @@ setInterval(()=>{try{if(!P||P.dead||!Array.isArray(P.storage)||typeof storageApp
   let g=0,n=0;for(const e of old){const k=e.n||1;g+=(typeof sellValue==='function'?sellValue(e.id):Math.floor(ITEMS[e.id].price/2))*k;n+=k;}
   const next=P.storage.filter(e=>!old.includes(e)).map(x=>({...x}));
   storageApply(next,()=>{P.gold+=g;},()=>{P.gold-=g;});
-  addLog(rcT(`Map Sets no longer need recipes: Brannoc bought the ${n} old recipe scroll${n>1?'s':''} in your storage for ${fmt(g)} gold.`,`ชุดประจำแผนที่ไม่ต้องใช้สูตรแล้ว บรานน็อครับซื้อม้วนสูตรเก่า ${n} ม้วนในคลังของคุณ ${fmt(g)} gold`),'l-rare');}catch(e){}},1500);
+  addLog(rcT(`Map Sets no longer need recipes: Brannoc bought the ${n} old recipe scroll${n>1?'s':''} in your storage for ${fmt(g)} gold.`,`ชุดประจำแผนที่ไม่ต้องใช้สูตรแล้ว บรานน็อครับซื้อม้วนสูตรเก่า ${n} ม้วนในคลังของคุณ ${fmt(g)} โกลด์`),'l-rare');}catch(e){}},1500);
 
 /* ---- the set on the item's card ---- */
 {const _idRC=itemDesc;itemDesc=function(e){const d=_idRC.apply(this,arguments),it=e&&ITEMS[e.id],s=it&&it.rcSet&&RC_SETS.find(x=>x.id===it.rcSet);

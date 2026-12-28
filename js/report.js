@@ -72,20 +72,20 @@ PANELS.admin=()=>{MOD.newCount=0;adminButton();
     if(!MOD.errors)return h+`<div class="sub">Loading…</div>`;
     if(!MOD.errors.length)return h+`<div class="sub">No errors reported by players' games. 🎉</div>`;
     return h+MOD.errors.map(r=>`<div class="modcard"><div class="mhead"><b>${esc(r.msg)}</b><span class="pill">${r.count}×</span><span class="muted mt">${ago(r.last)}</span></div>`+
-      `<div class="ds">${esc(r.src||'?')}:${r.line}:${r.col} · v${esc(r.v||'?')} · last: ${esc(r.user||'guest')} · first ${ago(r.first)}</div>`+
+      `<div class="ds">${esc(r.src||'?')}:${r.line}:${r.col} · v${esc(r.v||'?')} · ${jyT('last','ล่าสุด')}: ${esc(r.user||jyT('guest','ผู้เยี่ยมชม'))} · ${jyT('first','ครั้งแรก')} ${thText(ago(r.first))}</div>`+
       (MOD.errOpen===r.key?`<div class="mchat"><div>${esc(r.ua)}</div>${r.stack?`<pre>${esc(r.stack)}</pre>`:''}</div>`:'')+
       `<div class="tbtns">${modBtn('moderrshow',r.key,MOD.errOpen===r.key?'Hide details':'Details')}${modBtn('moderrclear',r.key,'Clear')}</div></div>`).join('');}
   if(!MOD.loaded)return h+`<div class="sub">Loading…</div>`;
   const reasonName=r=>(REPORT_REASONS.find(x=>x[0]===r)||[0,r])[1];
   const card=(r,open)=>{const live=livePeer(r.target,r.targetAccount),t=live?{peer:live.peer,account:r.targetAccount||undefined}:{account:r.targetAccount||undefined};
-    return `<div class="modcard"><div class="mhead"><b>${esc(r.target)}</b> <span class="muted">${r.targetAccount?'account '+esc(r.targetAccount):'guest'} · ${live?'online':'offline'}</span><span class="pill">${esc(reasonName(r.reason))}</span><span class="muted mt">${ago(r.at)}</span></div>`+
-      `<div class="ds">Reported by ${esc(r.reporter)}${r.reporterAccount?'':' (guest)'}${r.zone?' in '+esc(ZONES[r.zone]?.name||r.zone):''}</div>`+
+    return `<div class="modcard"><div class="mhead"><b>${esc(r.target)}</b> <span class="muted">${r.targetAccount?jyT('account ','บัญชี ')+esc(r.targetAccount):jyT('guest','ผู้เยี่ยมชม')} · ${live?jyT('online','ออนไลน์'):jyT('offline','ออฟไลน์')}</span><span class="pill">${esc(reasonName(r.reason))}</span><span class="muted mt">${ago(r.at)}</span></div>`+
+      `<div class="ds">${jyT('Reported by','รายงานโดย')} ${esc(r.reporter)}${r.reporterAccount?'':jyT(' (guest)',' (ผู้เยี่ยมชม)')}${r.zone?jyT(' in ',' ที่ ')+esc(ZONES[r.zone]?.name||r.zone):''}</div>`+
       (r.note?`<div class="mnote">“${esc(r.note)}”</div>`:'')+
       (r.chat&&r.chat.length?`<div class="mchat">`+r.chat.slice(-12).map(l=>`<div><span class="muted">${esc(l.kind)}</span> ${esc(l.text)}</div>`).join('')+`</div>`:`<div class="ds muted">No chat lines recorded.</div>`)+
-      (open?`<div class="tbtns">${modActions(t,live,r.id)}${modBtn('modclose',r.id,'Close report')}</div>`:`<div class="ds">Closed by ${esc(r.handledBy||'?')}: ${esc(r.action||'closed')}</div>`)+`</div>`;};
+      (open?`<div class="tbtns">${modActions(t,live,r.id)}${modBtn('modclose',r.id,'Close report')}</div>`:`<div class="ds">${jyT('Closed by','ปิดโดย')} ${esc(r.handledBy||'?')}: ${esc(r.action||'closed')}</div>`)+`</div>`;};
   if(MOD.tab==='reports')h+=MOD.reports.length?MOD.reports.map(r=>card(r,true)).join(''):`<div class="sub">No open reports. 🎉</div>`;
   else if(MOD.tab==='done')h+=MOD.done.length?MOD.done.map(r=>card(r,false)).join(''):`<div class="sub">Nothing closed yet.</div>`;
-  else h+=`<div class="setlist">`+MOD.players.map(p=>`<div class="setrow"><div class="grow"><div class="nm">${esc(p.name)}${p.admin?' <span class="pill">admin</span>':''}${p.muted?` <span class="pill bad">muted ${p.muted} min</span>`:''}</div><div class="ds">${p.account?'account '+esc(p.account):'guest'} · Lv ${p.lv} · ${esc(ZONES[p.zone]?.name||p.zone||'?')} · ${esc(p.channel)}</div></div>`+
+  else h+=`<div class="setlist">`+MOD.players.map(p=>`<div class="setrow"><div class="grow"><div class="nm">${esc(p.name)}${p.admin?' <span class="pill">admin</span>':''}${p.muted?` <span class="pill bad">muted ${p.muted} min</span>`:''}</div><div class="ds">${p.account?jyT('account ','บัญชี ')+esc(p.account):jyT('guest','ผู้เยี่ยมชม')} · Lv ${p.lv} · ${esc(ZONES[p.zone]?.name||p.zone||'?')} · ${esc(p.channel)}</div></div>`+
     (p.admin?'':`<div class="tbtns" style="margin:0">${modActions({peer:p.peer,account:p.account||undefined},p)}</div>`)+`</div>`).join('')+`</div>`;
   return h;};
 const modSend=(ev,data)=>{if(MOD.sock&&MOD.sock.connected)MOD.sock.emit(ev,data);else addLog('The game server is not reachable right now.','l-bad');};

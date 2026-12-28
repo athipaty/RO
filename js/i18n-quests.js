@@ -95,7 +95,7 @@ const NPC_SHORT_TH=[['Elder Hollis','ผู้เฒ่าฮอลลิส'],[
   ['Kade','เคด'],['Corvin','คอร์วิน'],['Ilsa','อิลซา'],['Maren','มาเรน'],['Tobin','โทบิน'],['Wenna','เวนนา'],['Vexa','เว็กซา'],['Lune','ลูน'],['Pim','พิม'],['Orrin','ออร์ริน'],['Valen','วาเลน'],['Oren','โอเรน'],['Sela','เซลา'],['Tavi','ทาวี'],['Garrow','แกร์โรว์'],['Ansel','แอนเซล'],['Ivo','ไอโว']];
 Object.assign(TH,NPC_TH);
 // once a sentence has been put into Thai, swap the English NPC names inside it too
-function thNames(s){if(!/[A-Z]/.test(s)||!/[฀-๿]/.test(s))return s;for(const [en,th] of NPC_SHORT_TH)if(s.includes(en))s=s.split(en).join(th);return s;}
+function thNames(s){if(!/[A-Z]/.test(s)||!/[฀-๿]/.test(s))return s;for(const [en,th] of NPC_SHORT_TH)if(s.includes(en))s=s.split(en).map((p,i,A)=>i<A.length-1?p+(/[A-Za-z]$/.test(p)||/^[A-Za-z]/.test(A[i+1])?en:th):p).join('');return s;} // (v2.3.761) whole words: not the Bram in Bramblewind
 if(LANG==='th'){const _t0=thText0;thText0=function(s){const r=_t0(s);return r===s?r:thNames(r);};
   // quest data was swapped to Thai already; give its names the same treatment
   document.addEventListener('DOMContentLoaded',()=>{if(typeof QUESTS==='undefined')return;for(const id in QUESTS){const q=QUESTS[id];if(!/[฀-๿]/.test(q.name))continue;
@@ -249,7 +249,7 @@ TH_PAT.unshift(
   [/^(\d+) stat points$/,'แต้มสถานะ $1 แต้ม'],
   [/^Reach base level (\d+)( again)? first \(you are (\d+)\)\.$/,(m,a,g,b)=>`ไปให้ถึงเลเวลฐาน ${a}${g?' อีกครั้ง':''} ก่อน (ตอนนี้ ${b})`],
   [/^Reach job level (\d+) first \(you are (\d+)\)\.$/,'ไปให้ถึงเลเวลอาชีพ $1 ก่อน (ตอนนี้ $2)'],
-  [/^A (.+) cannot use (.+)s\.$/,'$1 ใช้ $2 ไม่ได้'],[/^base level (\d+)\.$/,'ต้องมีเลเวลฐาน $1'],[/^Requires base level (\d+)\.$/,'ต้องมีเลเวลฐาน $1'],
+  [/^A (.+) cannot use (.+)s\.$/,(m,a,b)=>`${a} ใช้${{sword:'ดาบ',mace:'กระบอง',dagger:'มีดสั้น',axe:'ขวาน',wand:'คทา',staff:'ไม้เท้า',bow:'ธนู',gun:'ปืน',rifle:'ปืน',club:'กระบอง'}[b]||' '+b+' '}ไม่ได้`],[/^base level (\d+)\.$/,'ต้องมีเลเวลฐาน $1'],[/^Requires base level (\d+)\.$/,'ต้องมีเลเวลฐาน $1'],
 );
 // gear lines are built from parts ("ATK 22 · Lv 6+ · club · Slots: empty"): put each part into Thai, but only when every part is known
 const TH_WT={gun:'ปืน',sword:'ดาบ',club:'กระบอง',axe:'ขวาน',wand:'คทา',bow:'ธนู',mace:'ตะบอง',dagger:'มีดสั้น',staff:'ไม้เท้า',spear:'หอก',fist:'สนับมือ',knuckle:'สนับมือ',book:'หนังสือ',instrument:'เครื่องดนตรี'};

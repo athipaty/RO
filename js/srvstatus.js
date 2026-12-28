@@ -31,7 +31,7 @@ function srvHtml(){const d=SRV.data;let h='';
     tile('Memory',n.rssMB+' MB','of 2048 MB',tone(n.rssMB,1200,1700))+
     tile('Data sent',(n.outKBs/1024).toFixed(1)+' MB/s',Math.round(n.outMsgS).toLocaleString()+' messages/s')+
     tile('Turned away today',d.refusedToday,'server full',d.refusedToday?'warn':'')+
-    tile('Running for',d.upMin>=120?Math.round(d.upMin/60)+' h':d.upMin+' min','since the last restart')+`</div>`;
+    tile('Running for',d.upMin>=120?Math.round(d.upMin/60)+jyT(' h',' ชม.'):d.upMin+jyT(' min',' นาที'),'since the last restart')+`</div>`;
   h+=`<div class="tbtns" style="justify-content:flex-start;margin:8px 0 4px">${[6,24].map(r=>`<button class="btn small ${SRV.range===r?'on':''}" data-act="srvrange" data-arg="${r}">Last ${r} h</button>`).join('')}</div>`;
   const pts=d.mins||[];
   h+=srvChart(pts,p=>p.p,10,'#7fc8ff','Players','',d.max)+srvChart(pts,p=>p.c,100,'#f2b443','CPU','%',85)+srvChart(pts,p=>p.l,200,'#c79bff','Answer delay','ms',300);

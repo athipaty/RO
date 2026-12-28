@@ -55,14 +55,14 @@ function getZone(id){
     for(let y=12;y<=30;y++)for(let x=19;x<=37;x++)if(Math.hypot(x+.5-28,y+.5-21)<7.2)set(x,y,6); // the royal plaza
     // v2.3.440 (user request: rebuild the capital round what a hero comes for, like Hearthvale):
     //   Artisans' Row (north-west): every way to make gear stronger side by side: the Forge Royal (refining past +7),
-    //       the Sigil Forge and the Hall of Awakening
+    //       the Sigil Forge and the Hall of Awakening (v2.3.761, owner request: by the west wall, where it hides no other building)
     //   Market Gate (north-east), by the road in from Hearthvale: the Aurel Market to restock and the Royal Stables to ride out
     //   Scholars' Quarter (south-east): the Grand Library, the Alchemist and Seer Valen (rebirth)
     //   Noble Gardens (south-west): the Dye & Wardrobe, a bandstand and the pond
     const B=[{x:23,y:2,w:10,h:7,name:'Royal Palace',roof:'#2a4a8a',npc:{name:'Herald Cassian',role:'palace',col:'#2a4a8a',hair:'#e8d8b0'}}, // v1.37.0 at the head of the avenue
              {x:3,y:4,w:7,h:5,name:'Forge Royal',roof:'#5a4a42',npc:{name:'Smith Garrow',role:'smith',col:'#6a5040',hair:'#8a5a2b'}},
-             {x:11,y:4,w:6,h:5,name:'Sigil Forge',roof:'#2e6e6a',npc:{name:'Sigilwright Dorn',role:'fuse',col:'#4a5a6a',hair:'#e8e8e8'},npcSide:-1.6},
-             {x:15,y:11,w:7,h:5,name:'Hall of Awakening',roof:'#6a4aa8',npc:{name:'Awakener Liora',role:'awaken',col:'#e8e0f4',hair:'#c8b0ff'}},
+             {x:11,y:4,w:6,h:5,name:'Sigil Forge',roof:'#2e6e6a',npc:{name:'Sigilwright Dorn',role:'fuse',col:'#4a5a6a',hair:'#e8e8e8'}}, // Dorn is back at the right of the door (v2.3.761): the Hall no longer hides him
+             {x:3,y:12,w:7,h:5,name:'Hall of Awakening',roof:'#6a4aa8',npc:{name:'Awakener Liora',role:'awaken',col:'#e8e0f4',hair:'#c8b0ff'}},
              {x:34,y:4,w:8,h:5,name:'Aurel Market',roof:'#a8452e',npc:{name:'Merchant Tavi',role:'shop',col:'#c86a3a',hair:'#3a2a1a'}},
              {x:45,y:4,w:7,h:5,name:'Royal Stables',roof:'#2a4a8a',npc:{name:'Stablemaster Rowan',role:'stables',col:'#6a4a2a',hair:'#c86a2a'}},
              {x:33,y:25,w:10,h:6,name:'Grand Library',roof:'#2e4f6e',npc:{name:'Librarian Oren',role:'library',col:'#3b5a7a',hair:'#c8c8c8'}},

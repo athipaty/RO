@@ -251,7 +251,7 @@ function thItemDesc(id,en){if(typeof en!=='string')return en;if(ITEM_TH[id])retu
   return en;}
 // help page: every piece of text between the bold labels and line breaks
 const HELP_TH={
-  'Sigilheart is a click-to-move action RPG. Hunt monsters for experience, gold, loot and rare sigils.':'Sigilheart เป็นเกม RPG แอ็กชันแบบคลิกเพื่อเดิน ล่ามอนสเตอร์เพื่อรับค่าประสบการณ์ ทอง ของดรอป และซิกิลหายาก',
+  'Sigilheart is a click-to-move action RPG. Hunt monsters for experience, gold, loot and rare sigils.':'Sigilheart เป็นเกม RPG แอ็กชันแบบคลิกเพื่อเดิน ล่ามอนสเตอร์เพื่อรับค่าประสบการณ์ โกลด์ ของดรอป และซิกิลหายาก',
   'Moving and fighting:':'การเดินและการต่อสู้:','click the ground to walk, click a monster to attack it until it falls. WASD and the arrow keys also move you. Tab targets the nearest monster.':'คลิกพื้นเพื่อเดิน คลิกมอนสเตอร์เพื่อโจมตีจนมันล้ม ใช้ WASD หรือปุ่มลูกศรเดินได้ด้วย กด Tab เพื่อเล็งมอนสเตอร์ที่ใกล้ที่สุด',
   'Levels:':'เลเวล:','base levels give stat points (C). Job levels give skill points (K). At Job Lv 10, talk to Guildmaster Corvin to become a Warden, Arcanist, Ranger or Cleric.':'เลเวลฐานให้แต้มสถานะ (C) เลเวลอาชีพให้แต้มสกิล (K) เมื่อถึงเลเวลอาชีพ 10 ไปคุยกับหัวหน้ากิลด์คอร์วินเพื่อเป็น Warden, Arcanist, Ranger หรือ Cleric',
   'Sigils:':'ซิกิล:','every monster has a small chance to drop its sigil. Socket it into equipment with a free slot to gain its bonus while you wear it.':'มอนสเตอร์ทุกตัวมีโอกาสเล็กน้อยที่จะดรอปซิกิลของมัน ใส่ลงในอุปกรณ์ที่มีช่องว่างเพื่อรับโบนัสตลอดที่สวมอยู่',
@@ -292,7 +292,7 @@ const HELP_TH={
   'Learn':'เรียน','Level up':'อัปเลเวล','Mastered':'เชี่ยวชาญแล้ว',
   'Click minimap':'คลิกแผนที่เล็ก','bigger / smaller':'ใหญ่ขึ้น / เล็กลง','close':'ปิด'};
 if(typeof LANG!=='undefined'&&LANG==='th'){
-  Object.assign(TH,HELP_TH);TH_PAT.unshift([/^(.+) · (\S+) (Dawn|Dusk)(.*)$/,(m,a,i,d,b)=>`${thText(a)} · ${i} ${d==='Dawn'?'รุ่งเช้า':'พลบค่ำ'}${b.replace('Rain','ฝน').replace('Snow','หิมะ').replace('Fog','หมอก').replace('Blizzard','พายุหิมะ').replace('Sandstorm','พายุทราย').replace('Embers','ประกายไฟ')}`],[/^→ (.*?)(at the smithy|anywhere \(\/craft\))$/,(m,a,b)=>`→ ${a.replace(/ gold · /,' โกลด์ · ')}${b==='at the smithy'?'ที่โรงตีเหล็ก':'ที่ไหนก็ได้ (/craft)'}`],[/^(.+) · Skill points:$/,(m,a)=>`${thText(a)} · แต้มสกิล:`]);
+  Object.assign(TH,HELP_TH);TH_PAT.unshift([/^(.+) · (\S+) (Dawn|Dusk)(?! [A-Z][a-z]+er\b)(.*)$/,(m,a,i,d,b)=>`${thText(a)} · ${i} ${d==='Dawn'?'รุ่งเช้า':'พลบค่ำ'}${b.replace('Rain','ฝน').replace('Snow','หิมะ').replace('Fog','หมอก').replace('Blizzard','พายุหิมะ').replace('Sandstorm','พายุทราย').replace('Embers','ประกายไฟ')}`],[/^→ (.*?)(at the smithy|anywhere \(\/craft\))$/,(m,a,b)=>`→ ${a.replace(/ gold · /,' โกลด์ · ')}${b==='at the smithy'?'ที่โรงตีเหล็ก':'ที่ไหนก็ได้ (/craft)'}`],[/^(.+) · Skill points:$/,(m,a)=>`${thText(a)} · แต้มสกิล:`]);
 }
 /* (v1.51.3) skill and item texts are put into Thai last (js/hpscale.js calls this once every file that rewrites them,
    such as the 3x HP numbers and the Radiant sigil limits, has run), so the Thai shows the final numbers */

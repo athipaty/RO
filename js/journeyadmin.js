@@ -7,6 +7,10 @@
    to see their timeline. */
 const JYA={data:null,err:'',days:7,one:null,oneErr:'',loading:false};
 // (v2.3.568, owner request) a chat command opens this report read-only for anyone ("pubJourney"); admins use "modJourney"
+const jyT=(en,th)=>LANG==='th'?th:en;
+// (v2.3.761) the windows' names for the lists (the code names in English mode, as before)
+const JYA_WIN={status:'สถานะ',skills:'สกิล',items:'ไอเท็ม',equip:'อุปกรณ์',settings:'ตั้งค่า',help:'ช่วยเหลือ',worldmap:'แผนที่โลก',library:'ห้องสมุด',album:'สมุดซิกิล',quests:'เควส',friends:'เพื่อน',party:'ปาร์ตี้',guild:'กิลด์',shop:'ร้านค้า',storage:'คลัง',craft:'คราฟต์',cart:'รถเข็น',job:'หอกิลด์',smith:'โรงตีเหล็ก',warp:'สถานีเดินทาง',market:'ตลาด',ach:'ความสำเร็จ',pet:'สัตว์เลี้ยง',emote:'อีโมต',arena:'สนามประลอง',keep:'กิลด์วอร์',stylist:'ร้านแต่งตัว',awaken:'หอปลุกพลัง',fuse:'โรงหลอมซิกิล',alchemy:'ปรุงยา',palace:'พระราชวังหลวง',stables:'คอกม้า',news:'ข่าว',admin:'แอดมิน',feedback:'ติชม',testers:'ผู้ทดสอบ',socket:'ช่องซิกิล',mount:'สัตว์พาหนะ',login:'ของขวัญรายวัน',festival:'เทศกาล',talk:'คุยกับ NPC',mobinfo:'ข้อมูลมอนสเตอร์',heal:'โบสถ์',spire:'หอคอยซิกิล'};
+const jyaWin=k=>LANG==='th'&&JYA_WIN[k]||k;
 const jyaEv=()=>MOD.admin?'modJourney':'pubJourney';
 const jyaOpen=()=>typeof panelKind!=='undefined'&&(panelKind==='jyreport'||(panelKind==='admin'&&MOD.tab==='journey'));
 const JYA_NAMES={open:'Opened the game',title:'Title screen shown',start:'Started a hero',zone:'Went to',panel:'Opened window',pclose:'Closed window',kill1:'First monster defeated',
@@ -29,25 +33,25 @@ function jyaFetch(){if(!MOD.sock||!MOD.sock.connected){JYA.err='The game server 
 function jyaOne(id){if(!MOD.sock||!MOD.sock.connected)return;JYA.one={jid:id,loading:true};refreshPanel();
   MOD.sock.timeout(15000).emit(jyaEv(),{id},(err,d)=>{JYA.one=d&&d.one?d.one:null;JYA.oneErr=err?'No answer from the server.':d&&d.err?'Not found.':'';refreshPanel();});}
 const jyaZone=z=>z&&typeof ZONES!=='undefined'&&ZONES[z]?ZONES[z].name:(z||'');
-const jyaMin=s=>s>=3600?(s/3600).toFixed(1)+' h':s>=60?Math.round(s/60)+' min':(s|0)+' s';
+const jyaMin=s=>s>=3600?(s/3600).toFixed(1)+jyT(' h',' ชม.'):s>=60?Math.round(s/60)+jyT(' min',' นาที'):(s|0)+jyT(' s',' วิ');
 const jyaAgo=t=>{const m=Math.round((Date.now()-new Date(t).getTime())/60000);return m<60?m+' min ago':m<1440?Math.round(m/60)+' h ago':Math.round(m/1440)+' d ago';};
 function jyaBars(list,total,name,cls){if(!list||!list.length)return '<div class="ds muted">Nothing yet.</div>';const mx=Math.max(1,...list.map(x=>x.c));
   return `<div class="jyabars ${cls||''}">`+list.map(x=>`<div class="jyab"><span class="jyal">${esc(name?name(x.k):x.k)}</span><span class="jyat"><i style="width:${(x.c/mx*100).toFixed(1)}%"></i></span><b>${x.c}${total?` <em>${Math.round(x.c/total*100)}%</em>`:''}</b></div>`).join('')+`</div>`;}
-function jyaStep(s){let d=s.d||'';try{if(d&&d[0]==='{'){const o=JSON.parse(d);if(s.k==='pclose')d=`${o.k} (${o.s} s)`;else if(s.k==='death')d=`in ${jyaZone(o.z)}${o.by?' by '+o.by:''}${o.lv?' at Lv '+o.lv:''}`;
-    else if(s.k==='start')d=o.new?'new hero'+(o.acct?' (account)':' (guest)'):'existing hero Lv '+o.lv;else if(s.k==='idle')d=`in ${jyaZone(o.z)}${o.p?', window '+o.p:''}`;}}catch(e){}
-  if(s.k==='zone')d=jyaZone(d);if(s.k==='title'&&d)d='after '+(d/1000).toFixed(1)+' s';if(s.k==='lag')d+=' fps';if(s.k==='tap')d=JYA_TAP[d]||d;if(s.k==='form')d=JYA_FORM[d]||d;if(s.k==='authno')d=JYA_NO[d]||d;if(s.k==='authok')d=d==='google'?'with Google':'with a password';
+function jyaStep(s){let d=s.d||'';try{if(d&&d[0]==='{'){const o=JSON.parse(d);if(s.k==='pclose')d=`${jyaWin(o.k)} (${o.s} ${jyT('s','วิ')})`;else if(s.k==='death')d=`${jyT('in','ที่')} ${jyaZone(o.z)}${o.by?jyT(' by ',' โดย ')+o.by:''}${o.lv?jyT(' at Lv ',' ตอน Lv ')+o.lv:''}`;
+    else if(s.k==='start')d=o.new?'new hero'+(o.acct?' (account)':' (guest)'):'existing hero Lv '+o.lv;else if(s.k==='idle')d=`${jyT('in','ที่')} ${jyaZone(o.z)}${o.p?jyT(', window ',' หน้าต่าง ')+jyaWin(o.p):''}`;}}catch(e){}
+  if(s.k==='zone')d=jyaZone(d);if(s.k==='panel')d=jyaWin(d);if(s.k==='title'&&d)d='after '+(d/1000).toFixed(1)+' s';if(s.k==='lag')d+=' fps';if(s.k==='tap')d=JYA_TAP[d]||d;if(s.k==='form')d=JYA_FORM[d]||d;if(s.k==='authno')d=JYA_NO[d]||d;if(s.k==='authok')d=d==='google'?'with Google':'with a password';
   if(s.k==='err'&&/^Script error\.?$/.test(d))d='from another site\'s script or a browser add-on (no details given)';
   return d;}
 function jyaOneHtml(){const r=JYA.one;if(!r)return JYA.oneErr?`<div class="ds" style="color:#ef7a6f">${esc(JYA.oneErr)}</div>`:'';
   if(r.loading)return `<div class="sub">Loading the timeline…</div>`;
   const d=r.dev||{},q=r.q||{};let h=`<div class="jyaone"><div class="jyaoneh"><b>New player ${esc(r.jid.slice(0,6))}</b><button class="btn small" data-act="jyaback">← Back to the report</button></div>`;
-  h+=`<div class="ds">${d.m?'📱':'💻'} ${esc(d.os||'')} · ${esc(d.br||'')}${d.app?' · app':''} · ${d.w}×${d.h} · ${esc(d.lang||'')} · loaded in ${((r.loadMs||0)/1000).toFixed(1)} s</div>`;
-  h+=`<div class="ds">First seen ${esc(new Date(r.first).toLocaleString())} · ${r.visits} visit${r.visits===1?'':'s'} · played ${jyaMin(r.play)} · Lv ${r.lv} ${esc(r.cls||'')} · ${r.kills} kills · ${r.deaths} deaths${r.errs?' · '+r.errs+' errors':''}${r.mood?' · '+esc(JYA_MOOD[r.mood]||r.mood):''}${(r.reasons||[]).length?' ('+esc(r.reasons.map(x=>JYA_REASON[x]||x).join(', '))+')':''}</div>`;
-  if(q.why)h+=`<div class="ds jyaq">Last left: <b>${esc(JYA_WHY[q.why]||q.why)}</b> ${esc(jyaAgo(q.t||r.last))} — ${q.title?(jyaStarted(r)?'on the title screen, had played before':'on the title screen, never started playing'):`Lv ${q.lv} in ${esc(jyaZone(q.zone))}`}${q.panel?', window '+esc(q.panel)+' open':''}${q.dead?', <b>dead</b>':''}${q.recentDeaths>=2?`, died ${q.recentDeaths}× in 3 min`:''}${q.idle>=60?`, stood still ${q.idle} s`:''}${q.fps&&q.fps<25?`, ${q.fps} fps`:''}${q.net&&q.net!=='online'?', connection '+esc(q.net):''}${q.quest?', quest '+esc(q.quest):''}</div>`;
+  h+=`<div class="ds">${d.m?'📱':'💻'} ${esc(d.os||'')} · ${esc(d.br||'')}${d.app?jyT(' · app',' · แอป'):''} · ${d.w}×${d.h} · ${esc(d.lang||'')} · ${jyT('loaded in','โหลด')} ${((r.loadMs||0)/1000).toFixed(1)} ${jyT('s','วิ')}</div>`;
+  h+=`<div class="ds">${jyT('First seen','เข้าครั้งแรก')} ${esc(new Date(r.first).toLocaleString())} · ${jyT(`${r.visits} visit${r.visits===1?'':'s'}`,`เข้า ${r.visits} ครั้ง`)} · ${jyT('played','เล่น')} ${jyaMin(r.play)} · Lv ${r.lv} ${esc(r.cls||'')} · ${jyT(`${r.kills} kills · ${r.deaths} deaths`,`ปราบ ${r.kills} ตัว · ตาย ${r.deaths} ครั้ง`)}${r.errs?jyT(` · ${r.errs} errors`,` · ข้อผิดพลาด ${r.errs}`):''}${r.mood?' · '+esc(thText(JYA_MOOD[r.mood]||r.mood)):''}${(r.reasons||[]).length?' ('+esc(r.reasons.map(x=>thText(JYA_REASON[x]||x)).join(', '))+')':''}</div>`;
+  if(q.why)h+=`<div class="ds jyaq">Last left: <b>${esc(JYA_WHY[q.why]||q.why)}</b> ${esc(jyaAgo(q.t||r.last))} — ${q.title?(jyaStarted(r)?jyT('on the title screen, had played before','ที่หน้าแรก เคยเล่นแล้ว'):jyT('on the title screen, never started playing','ที่หน้าแรก ไม่เคยเริ่มเล่น')):`Lv ${q.lv} ${jyT('in','ที่')} ${esc(jyaZone(q.zone))}`}${q.panel?jyT(`, window ${esc(q.panel)} open`,` เปิดหน้าต่าง ${esc(jyaWin(q.panel))}`):''}${q.dead?jyT(', <b>dead</b>',' <b>ตายอยู่</b>'):''}${q.recentDeaths>=2?jyT(`, died ${q.recentDeaths}× in 3 min`,` ตาย ${q.recentDeaths} ครั้งใน 3 นาที`):''}${q.idle>=60?jyT(`, stood still ${q.idle} s`,` ยืนนิ่ง ${q.idle} วิ`):''}${q.fps&&q.fps<25?`, ${q.fps} fps`:''}${q.net&&q.net!=='online'?jyT(', connection ',' การเชื่อมต่อ ')+esc(q.net):''}${q.quest?jyT(', quest ',' เควส ')+esc(thText(q.quest)):''}</div>`;
   const steps=(r.steps||[]).slice().sort((a,b)=>new Date(a.t)-new Date(b.t)),wt=jyaWait(steps);let prev=0; // two batches sent at once can arrive the wrong way round
   if(wt!==null)h+=`<div class="ds">Title screen to playing: <b>${jyaMin(wt)}</b></div>`;
   h+=`<div class="jyasteps">`+steps.map(s=>{const t=new Date(s.t).getTime(),gapS=prev?Math.round((t-prev)/1000):0;prev=t;
-    return `${gapS>600?`<div class="jyagap">… ${jyaMin(gapS)} later</div>`:''}<div class="jyas k-${esc(s.k)}"><span>${esc(new Date(t).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit',second:'2-digit'}))}</span><b>${esc(JYA_NAMES[s.k]||s.k)}</b> <em>${esc(jyaStep(s))}</em></div>`;}).join('')+`</div></div>`;
+    return `${gapS>600?`<div class="jyagap">… ${jyT(jyaMin(gapS)+' later','อีก '+jyaMin(gapS)+'ต่อมา')}</div>`:''}<div class="jyas k-${esc(s.k)}"><span>${esc(new Date(t).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit',second:'2-digit'}))}</span><b>${esc(JYA_NAMES[s.k]||s.k)}</b> <em>${esc(jyaStep(s))}</em></div>`;}).join('')+`</div></div>`;
   return h;}
 function jyaHtml(){if(JYA.one)return jyaOneHtml();const d=JYA.data;let h='';
   if(JYA.err)h+=`<div class="ds" style="color:#ef7a6f">${esc(JYA.err)}</div>`;
@@ -57,7 +61,7 @@ function jyaHtml(){if(JYA.one)return jyaOneHtml();const d=JYA.data;let h='';
   const tile=(l,v,s,c)=>`<div class="srvt ${c||''}"><span>${l}</span><b>${v}</b><em>${s||''}</em></div>`;
   const moodN=(d.mood||[]).reduce((a,x)=>a+(x.k!=='skip'?x.c:0),0),bad=((d.mood||[]).find(x=>x.k==='bad')||{}).c||0;
   h+=`<div class="srvtiles">`+tile('New players',d.n,`in ${d.days===1?'the last day':'the last '+d.days+' days'}`)+tile('Left and not back',d.gone,Math.round(d.gone/d.n*100)+'% of them',d.gone/d.n>.6?'bad':'warn')+
-    tile('Typical play',jyaMin(d.playMed),'median, all visits')+tile('Typical loading',(d.loadMed/1000).toFixed(1)+' s',d.loadSlow?d.loadSlow+' waited over 15 s':'to the title screen',d.loadMed>10000?'bad':d.loadMed>5000?'warn':'ok')+
+    tile('Typical play',jyaMin(d.playMed),'median, all visits')+tile('Typical loading',(d.loadMed/1000).toFixed(1)+jyT(' s',' วิ'),d.loadSlow?d.loadSlow+' waited over 15 s':'to the title screen',d.loadMed>10000?'bad':d.loadMed>5000?'warn':'ok')+
     tile('Answered the question',moodN,bad?bad+' said not good':'',bad?'warn':'')+`</div>`;
   if(d.paired)h+=`<div class="ds muted">${d.paired} opened the link inside a chat app first and then in their browser: counted once (matched by device and time, so a few may be wrong).</div>`;
   h+=`<h3 class="jyah">How far new players got</h3>`+jyaBars(d.funnel.map(f=>({k:f.label,c:f.c})),d.n,null,'fun');
@@ -65,13 +69,13 @@ function jyaHtml(){if(JYA.one)return jyaOneHtml();const d=JYA.data;let h='';
   const never=(d.stopAt||[]).reduce((a,x)=>a+(['Opened the game','Saw the title screen'].includes(x.k)?x.c:0),0);
   const s=d.signs||{},sg=(l,v)=>`<div class="srvt ${v?'warn':''}"><span>${l}</span><b>${v}</b><em>${d.gone?Math.round(v/d.gone*100)+'% of leavers':''}</em></div>`;
   h+=`<h3 class="jyah">Warning signs when they left</h3><div class="srvtiles">`+sg('Never started playing',never)+sg('Had played, closed on the title screen',Math.max(0,(s.titleQuit||0)-never))+sg('Had just died',s.deadQuit)+sg('Low frame rate',s.lagQuit)+sg('Connection problem',s.netQuit)+sg('Stood still 90 s+',s.idleQuit)+sg('Saw a script error',s.errQuit)+`</div>`;
-  h+=`<div class="jyacols"><div><h3 class="jyah">Window open when they left</h3>${jyaBars(d.panels,d.gone)}</div><div><h3 class="jyah">Area they were in</h3>${jyaBars(d.zones,d.gone,jyaZone)}</div>`+
+  h+=`<div class="jyacols"><div><h3 class="jyah">Window open when they left</h3>${jyaBars(d.panels,d.gone,jyaWin)}</div><div><h3 class="jyah">Area they were in</h3>${jyaBars(d.zones,d.gone,jyaZone)}</div>`+
     `<div><h3 class="jyah">Last things they did</h3>${jyaBars(d.lastKeys,0,k=>JYA_NAMES[k]||k)}</div><div><h3 class="jyah">Quest they were on</h3>${jyaBars(d.quests,d.gone)}</div></div>`;
   h+=`<div class="jyacols"><div><h3 class="jyah">“How's the game so far?”</h3>${jyaBars(d.mood,0,k=>JYA_MOOD[k]||k)}</div><div><h3 class="jyah">What's not great</h3>${jyaBars(d.reasons,0,k=>JYA_REASON[k]||k)}</div></div>`;
   h+=`<div class="jyacols"><div><h3 class="jyah">Device</h3>${jyaBars(d.dev,d.n)}${jyaBars(d.app,d.n)}</div><div><h3 class="jyah">System</h3>${jyaBars(d.os,d.n)}</div></div>`;
   h+=`<h3 class="jyah">Recent new players <span class="muted">(tap one for their timeline)</span></h3><div class="jyalist">`+d.recent.map(r=>{const q=r.q||{},dv=r.dev||{};
     return `<button class="jyar" data-act="jyaone" data-arg="${esc(r.jid)}"><span>${dv.m?'📱':'💻'} ${esc(jyaAgo(r.first))}</span><span>Lv ${r.lv} · ${jyaMin(r.play)} · ${r.visits}×</span>`+
-      `<span class="muted">${q.title?(jyaStarted(r)?'played, then closed on the title screen':'never started playing'):esc(jyaZone(r.zone))+(q.panel?' · '+esc(q.panel):'')}${r.mood?' · '+esc((JYA_MOOD[r.mood]||'').split(' ')[0]):''}</span></button>`;}).join('')+`</div>`;
+      `<span class="muted">${q.title?(jyaStarted(r)?'played, then closed on the title screen':'never started playing'):esc(jyaZone(r.zone))+(q.panel?' · '+esc(jyaWin(q.panel)):'')}${r.mood?' · '+esc((JYA_MOOD[r.mood]||'').split(' ')[0]):''}</span></button>`;}).join('')+`</div>`;
   h+=`<div class="ds muted">Counts new players only (a fresh device, first 3 days). No names or emails are kept; rows delete themselves after 30 days. "Left" means no visit in the last 30 minutes and never came back.</div>`;
   return h;}
 {const _paJY=PANELS.admin;PANELS.admin=function(){const jy=MOD.tab==='journey';if(jy)MOD.tab='reports';let h=_paJY.apply(this,arguments);if(jy)MOD.tab='journey';
