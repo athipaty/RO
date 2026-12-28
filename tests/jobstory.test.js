@@ -25,7 +25,10 @@ module.exports = async t => {
       openNpc(npc('Guildmaster Corvin')); PANEL_ACTS.tservice(); out.cards = panel.querySelectorAll('.jcard').length; out.noBtn = !panel.querySelector('[data-act="job"]'); closePanel();
       // Corvin's talk: five picture cards with English job names; Accept on a first chapter asks to confirm first
       openNpc(npc('Guildmaster Corvin')); const picks = [...panel.querySelectorAll('.jpick')];
-      out.picks = picks.length === 6 && picks.every(b => b.querySelector('img,canvas[data-cls]') && /^(Warden|Arcanist|Ranger|Cleric|Shade|Forgehand)$/.test(b.querySelector('.jpname').textContent)); out.picks = out.picks && !panel.querySelector('.tq.offer[data-arg^="offer:"]');
+      out.picks = picks.length === 6 && picks.every(b => b.querySelector('canvas[data-jp]') && /^(Warden|Arcanist|Ranger|Cleric|Shade|Forgehand)$/.test(b.querySelector('.jpname').textContent)); out.picks = out.picks && !panel.querySelector('.tq.offer[data-arg^="offer:"]');
+      // (v2.3.763) every job in its own pose, inside its card; heroes in the world keep no headpiece and no pose
+      { const cs = [...panel.querySelectorAll('.jpick canvas')], pic = cs.map(c => { jpDraw(c); return c.toDataURL(); }); out.poses = new Set(pic).size === 6 && new Set(JOB_FIRST.map(j => JSON.stringify(JOB_POSE[j](1)))).size === 6 && cs.every(c => { const a = c.getBoundingClientRect(), b = c.closest('.jpick').getBoundingClientRect(); return a.width > 40 && a.left >= b.left && a.right <= b.right && a.bottom <= b.bottom; });
+        out.world = !window.JOBHEAD_ON && JP_CUR === null && actPose(P) === null && swingPhase(P) < 0; }
       PANEL_ACTS.topen('offer:ws1'); talk.page = QUESTS.ws1.offer.length - 1; refreshPanel();
       out.tag = /Warden/.test(panel.querySelector('.jsjob').textContent) && !panel.querySelector('[data-act="qaccept"]') && !!panel.querySelector('[data-act="jspick"]');
       PANEL_ACTS.jspick('ws1'); out.confirm = !!panel.querySelector('.jconfirm') && !QS().active.ws1;
@@ -67,6 +70,7 @@ module.exports = async t => {
       out.unseal = !job3Unseal() && P.cls === mid && P.jl === 12 && P.skills[own] === 4 && P.skillPts === 1;
       return out;
     });
+    t.ok(r.poses, 'the six jobs stand in six poses, each inside its card'); t.ok(r.world, 'the hero in the world is not posed and wears no headpiece');
     t.ok(r.early, 'no calling story before Job Level 10');
     t.ok(r.offers === 6, `Corvin offers six calling stories at Job Level 10 (${r.offers})`);
     t.ok(r.picks, 'Corvin shows the six callings as picture cards with their English names');
