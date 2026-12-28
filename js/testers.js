@@ -26,7 +26,7 @@ function tsFormHtml(){const done=tsDone();let h='<div class="tsbox">';
     <button class="btn small primary" data-act="tssign" ${TS.busy?'disabled':''}>${TS.busy?tsT('Sending…','กำลังส่ง…'):tsT('🤖 Sign me up','🤖 สมัครเป็นผู้ทดสอบ')}</button>
     <div class="ds">${tsT('Use the Google account you use for the Play Store on your Android phone.','ใช้บัญชี Google เดียวกับที่ใช้ Play Store บนมือถือ Android')}</div>`;}
   if(TS.msg)h+=`<div class="tsok">${esc(TS.msg)}</div>`;if(TS.err)h+=`<div class="ds" style="color:#ef7a6f">${esc(TS.err)}</div>`;
-  if(typeof GN!=='undefined'&&GN.admin){h+=`<div class="tsadmin"><button class="btn small" data-act="tslist">📋 ${tsT('Tester list','รายชื่อผู้ทดสอบ')}${TS.list?` (${TS.list.length})`:''}</button>`;
+  if(typeof GN!=='undefined'&&GN.admin){h+=`<div class="tsadmin"><button class="btn small" data-act="tslist">📋 ${tsT('Tester list','รายชื่อผู้ทดสอบ')}${TS.list?` (${TS.list.length})`:''}</button><button class="btn small" data-act="tsinvite">${TS.cp==='invite'?tsT('✓ Copied','✓ คัดลอกแล้ว'):tsT('✉ Copy the invitation','✉ คัดลอกข้อความเชิญ')}</button>`;
     if(TS.list){h+=TS.list.length?`<button class="btn small" data-act="tscopy">${tsT('Copy all emails','คัดลอกอีเมลทั้งหมด')}</button><button class="btn small" data-act="tsdelall">${TS.armAll?tsT(`Sure? Delete all ${TS.list.length}`,`แน่ใจ? ลบทั้งหมด ${TS.list.length}`):tsT('🗑 Delete all','🗑 ลบทั้งหมด')}</button><div class="tslist">`+
       TS.list.map(t=>`<div class="tsrow"><span class="grow">${esc(t.email)}<span class="muted"> · ${esc(t.name||t.user||'')}</span></span><button class="btn small tscp" data-act="tscopy1" data-arg="${esc(t.id)}">${TS.cp===t.id?tsT('✓ Copied','✓ คัดลอกแล้ว'):tsT('Copy','คัดลอก')}</button><button class="btn small" data-act="tsdel" data-arg="${esc(t.id)}">✕</button></div>`).join('')+'</div>'
       :`<div class="muted">${tsT('Nobody yet.','ยังไม่มีใคร')}</div>`;}
@@ -49,8 +49,22 @@ PANEL_ACTS.tslist=async()=>{try{const j=await api('GET','/testers');TS.list=j.te
 // (v2.3.755, owner request) one email at a time too; the button itself says it worked
 async function tsClip(s){try{await navigator.clipboard.writeText(s);return true;}catch(e){}
   try{const a=document.createElement('textarea');a.value=s;a.style.cssText='position:fixed;left:0;top:0;opacity:0';document.body.appendChild(a);a.select();const ok=document.execCommand('copy');a.remove();return ok;}catch(e){return false;}}
-PANEL_ACTS.tscopy1=async id=>{const t=(TS.list||[]).find(t=>String(t.id)===String(id));if(!t)return;TS.msg='';
-  if(await tsClip(t.email)){TS.cp=t.id;setTimeout(()=>{if(TS.cp===t.id){TS.cp=null;if(typeof panelKind!=='undefined'&&(panelKind==='news'||panelKind==='testers'))refreshPanel();}},2500);}else TS.msg=t.email;refreshPanel();};
+async function tsCopied(s,id){TS.msg='';
+  if(await tsClip(s)){TS.cp=id;setTimeout(()=>{if(TS.cp===id){TS.cp=null;if(typeof panelKind!=='undefined'&&(panelKind==='news'||panelKind==='testers'))refreshPanel();}},2500);}else TS.msg=s;refreshPanel();}
+PANEL_ACTS.tscopy1=id=>{const t=(TS.list||[]).find(t=>String(t.id)===String(id));if(t)return tsCopied(t.email,t.id);};
+// (v2.3.756, owner request) the message to send to people who are on the Play Console list
+const tsInvite=()=>tsT(`The Sigilheart Android app is open for testing! 🎉
+1. Open this link on your phone, with the Gmail you signed up with: ${TN_LINK}
+2. Press "Become a tester"
+3. Install it from Google Play and log in with the same game account
+
+Please keep it installed for the full 14 days and play now and then. Thank you!`,`แอป Sigilheart บน Android เปิดให้ทดสอบแล้ว! 🎉
+1. เปิดลิงก์นี้ในมือถือ ด้วย Gmail ที่สมัครไว้: ${TN_LINK}
+2. กด "เป็นผู้ทดสอบ" (Become a tester)
+3. ติดตั้งจาก Google Play แล้วล็อกอินด้วยบัญชีเกมเดิม
+
+ขอให้ติดตั้งไว้ครบ 14 วัน และเข้ามาเล่นบ่อยๆ นะ ขอบคุณมาก!`);
+PANEL_ACTS.tsinvite=()=>tsCopied(tsInvite(),'invite');
 PANEL_ACTS.tscopy=async()=>{const s=(TS.list||[]).map(t=>t.email).join(', ');
   if(await tsClip(s))TS.msg=tsT(`Copied ${TS.list.length} emails. Paste them into the Play Console tester list.`,`คัดลอก ${TS.list.length} อีเมลแล้ว วางในรายชื่อผู้ทดสอบของ Play Console ได้เลย`);
   else TS.msg=s;refreshPanel();};

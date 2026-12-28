@@ -31,11 +31,13 @@ module.exports = async t => {
       const rows = document.querySelectorAll('.tsrow').length; await new Promise(r => setTimeout(r, 1200)); document.querySelector('[data-act="tsdel"]').click(); await new Promise(r => setTimeout(r, 150));
       const after = document.querySelectorAll('.tsrow').length; __db.push({ id: 'y1', email: 'a@gmail.com' }, { id: 'y2', email: 'b@gmail.com' });
       await new Promise(r => setTimeout(r, 1200)); document.querySelector('[data-act="tslist"]').click(); await new Promise(r => setTimeout(r, 150)); const two = document.querySelectorAll('.tsrow').length;
-      let clip = ''; Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: async v => { clip = v; } } }); await new Promise(r => setTimeout(r, 1200)); document.querySelectorAll('[data-act="tscopy1"]')[1].click(); await new Promise(r => setTimeout(r, 150)); const one = [clip, [...document.querySelectorAll('[data-act="tscopy1"]')].map(b => /Copied/.test(b.textContent))];
+      let clip = '';  Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: async v => { clip = v; } } }); await new Promise(r => setTimeout(r, 1200)); document.querySelectorAll('[data-act="tscopy1"]')[1].click(); await new Promise(r => setTimeout(r, 150)); const one = [clip, [...document.querySelectorAll('[data-act="tscopy1"]')].map(b => /Copied/.test(b.textContent))];
       await new Promise(r => setTimeout(r, 1200)); document.querySelector('[data-act="tsdelall"]').click(); await new Promise(r => setTimeout(r, 100)); const armed = /Sure/.test(document.querySelector('[data-act="tsdelall"]').textContent), still = __db.length;
       await new Promise(r => setTimeout(r, 1200)); document.querySelector('[data-act="tsdelall"]').click(); await new Promise(r => setTimeout(r, 150));
-      return { one, rows, after, two, armed, still, end: document.querySelectorAll('.tsrow').length, sent: __sent.some(s => s[0] === 'DELETE' && s[1] === '/testers') }; });
+      document.querySelector('[data-act="tsinvite"]').click(); await new Promise(r => setTimeout(r, 150)); const inv = [clip, /Copied/.test(document.querySelector('[data-act="tsinvite"]').textContent)];
+      return { inv, one, rows, after, two, armed, still, end: document.querySelectorAll('.tsrow').length, sent: __sent.some(s => s[0] === 'DELETE' && s[1] === '/testers') }; });
     t.ok(adm.rows === 1 && adm.after === 0, 'admins see the tester list and can remove someone ' + JSON.stringify(adm));
+    t.ok(adm.inv[1] && adm.inv[0].includes('https://play.google.com/apps/testing/com.sigilheart.game') && /Become a tester/.test(adm.inv[0]), 'admins can copy the invitation with the join link');
     t.ok(adm.one[0] === 'b@gmail.com' && !adm.one[1][0] && adm.one[1][1], 'each email has its own Copy button, which says so when done ' + JSON.stringify(adm.one));
     t.ok(adm.two === 2 && adm.armed && adm.still === 2 && adm.end === 0 && adm.sent, 'Delete all asks "Sure?" first, then clears the whole list');
 

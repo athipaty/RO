@@ -1,9 +1,10 @@
 "use strict";
 /* ================= constants & data ================= */
-const VERSION='2.3.755';
+const VERSION='2.3.756';
 // what players read on the update button and in the chat after updating (js/update.js). Newest first, 1-3 short lines a
 // version, strict JSON: [version, [Thai lines], [English lines]]. Players who skipped versions see the newest lines of those too.
 const WHATSNEW=[
+["2.3.756",["ปรับหน้าต่างทดสอบแอป Android ให้ทีมงานเชิญผู้ทดสอบได้เร็วขึ้น"],["The Android test window now helps the team invite testers faster"]],
 ["2.3.755",["แอปทดสอบ Android เปิดแล้ว! ลงทะเบียนและกดเข้าร่วมได้ที่ Scout Nova ใน Hearthvale"],["The Android test is open! Sign up and join through Scout Nova in Hearthvale"]],
 ["2.3.754",["มือถือแรมน้อยเล่นลื่นขึ้น ทั้งในเมืองและตอนสู้ ภาพหน้าตาเหมือนเดิม"],["Smoother on phones with little memory, in town and in fights. It looks the same"]],
 ["2.3.753",["แก้: ปุ่มยกเลิกบนการ์ดของในร้านกดได้แล้ว แม้เงินไม่พอหรือของหนักเกิน","แก้: ลากเล็งสกิลค้างเมื่อล้มหรือเปลี่ยนแมประหว่างลาก"],["Fixed: Cancel on a shop card works when you lack the gold or it is too heavy","Fixed: skill aiming no longer sticks if you fall or change map while dragging"]],
