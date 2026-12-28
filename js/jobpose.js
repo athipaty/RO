@@ -45,8 +45,8 @@ function jpTick(t){const l=panel.hidden?[]:panel.querySelectorAll('canvas[data-j
 new MutationObserver(()=>{if(panel.hidden)return;const l=panel.querySelectorAll('canvas[data-jp]');if(!l.length)return;for(const cv of l)if(!cv._jp){cv._jp=1;jpDraw(cv);}if(jpRun)return;jpRun=true;requestAnimationFrame(jpTick);}).observe(panel,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden']});
 {const st=document.createElement('style');st.textContent=`
 .jpcv{display:block;width:100%;max-width:88px;height:auto;aspect-ratio:${JP_W}/${JP_H}}.jpcv.big{max-width:150px}.jsjob .jpcv{width:64px;flex:none}
-.jpgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:8px 0 10px}.jpgrid>.jpick{min-width:0;overflow:hidden;padding:4px 4px 9px;border:1.5px solid var(--jc,#555);border-radius:12px;background:linear-gradient(#1c1510,#120d0a)}
+.jpgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:8px 0 10px}.jpgrid>.jpick{min-width:0;overflow:hidden;padding:4px 1px 9px;border:1.5px solid var(--jc,#555);border-radius:12px;background:linear-gradient(#1c1510,#120d0a)}
 .jpgrid>.jpick:active{transform:scale(.97)}
 .jpick .jpname,.jconfirm .jpname,.jsjob .jpname{color:var(--jc)!important;color:color-mix(in srgb,var(--jc) 82%,#fff)!important}.jpick .jpname{font-size:15px;line-height:1.35}
-.jpick small{font-size:12px;line-height:1.45;color:#d8ccb4}.jpick small i,.jconfirm small i,.jsjob small i{position:relative;font-style:normal;display:inline-block;margin:0 5px}:is(.jpick,.jconfirm,.jsjob) small s{position:absolute;right:-7px;text-decoration:none}
+.jpick small{align-self:stretch;font-size:11.5px;line-height:1.45;color:#d8ccb4}.jpick small i,.jconfirm small i,.jsjob small i{position:relative;font-style:normal;display:inline-block;margin:0 3.5px;white-space:nowrap}:is(.jpick,.jconfirm,.jsjob) small s{position:absolute;right:-5.5px;text-decoration:none}
 #panel .say.talk.jpsay{min-height:0;padding-top:9px;padding-bottom:9px}`;document.head.appendChild(st);}
