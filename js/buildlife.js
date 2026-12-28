@@ -21,7 +21,7 @@ function blGroundShade(){if(!Z||!Z.buildings)return;const T=TILE;
     if(c.x<camX-400||c.x>camX+VW+400||c.y<camY-300||c.y>camY+VH+300)continue;
     for(const [w,a] of [[14,.06],[8,.07],[4,.09]]){blQuad(blP(X0-2,Y1),blP(X1+w,Y1),blP(X1+w,Y1+w),blP(X0-2,Y1+w),`rgba(10,15,10,${a})`);
       blQuad(blP(X1,Y0-2),blP(X1+w,Y0-2),blP(X1+w,Y1),blP(X1,Y1),`rgba(10,15,10,${a})`);}}}
-if(typeof drawGround==='function'){const _dgBL=drawGround;drawGround=function(){try{if(Z&&P)blGroundShade();}catch(e){}return _dgBL.apply(this,arguments);};}
+if(typeof drawGround==='function'){const _dgBL=drawGround;drawGround=function(){try{if(Z&&P&&!(typeof ldBaked==='function'&&ldBaked()))blGroundShade();}catch(e){}return _dgBL.apply(this,arguments);};}
 
 /* ---- 3. windows ---- */
 // at night some windows go dark for a while and others light up (every window's glow and its light on the street)
@@ -39,7 +39,7 @@ function blGrime(b){const T=TILE,X0=b.x*T,Y0=b.y*T,X1=(b.x+b.w)*T,Y1=(b.y+b.h)*T
   for(const [h,a] of [[13,.06],[8,.07],[4,.08]]){blQuad(blP(X0,Y1),blP(X1,Y1),blP(X1,Y1,h),blP(X0,Y1,h),`rgba(45,35,25,${a})`);
     blQuad(blP(X1,Y1),blP(X1,Y0),blP(X1,Y0,h),blP(X1,Y1,h),`rgba(30,25,20,${a+.01})`);}}
 if(typeof drawBuilding==='function'){const _dbBL=drawBuilding;drawBuilding=function(b){const r=_dbBL.apply(this,arguments);
-  try{if(b&&blReal(b)){blGrime(b);blGlints(b);}}catch(e){}return r;};}
+  try{if(b&&blReal(b)&&(typeof cbOnScreen!=='function'||cbOnScreen(b,320))){blGrime(b);blGlints(b);}}catch(e){}return r;};}
 
 /* ---- 2. people come and go through the doors ---- */
 const BL={vis:[],next:0,z:null,doors:[],n:0};

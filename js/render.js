@@ -32,6 +32,8 @@ function markPic(txt,col,ol,px,x,y,k){const key=txt+col+ol+px;let c=MARK_PICS.ge
   if(!c||!c.width){c=document.createElement('canvas');c.width=c.height=W*q;const g=c.getContext('2d');g.scale(q,q);g.font=`bold ${px}px sans-serif`;g.textAlign='center';g.textBaseline='middle';
     if(ol){g.lineWidth=3;g.strokeStyle=ol;g.strokeText(txt,W/2,W/2);}g.fillStyle=col;g.fillText(txt,W/2,W/2);if(MARK_PICS.size>40)MARK_PICS.clear();MARK_PICS.set(key,c);}
   const w=W*(k||1);ctx.drawImage(c,x-w/2,y-w/2,w,w);}
+// (v2.3.754) a gate is painted only when it, its glow or its name can be on the screen
+const ptSeen=pt=>{const p=proj(pt.x,pt.y);return p.x>camX-260&&p.x<camX+VW+260&&p.y>camY-80&&p.y<camY+VH+120;};
 function at(x,y,fn){const s=proj(x,y);ctx.save();ctx.translate(s.x-x,s.y-y);fn();ctx.restore();}
 const sface=(dx,dy)=>(dx-dy)<0?-1:1;
 function poly(pts,fill,stroke){ctx.beginPath();ctx.moveTo(pts[0].x,pts[0].y);for(let i=1;i<pts.length;i++)ctx.lineTo(pts[i].x,pts[i].y);ctx.closePath();if(fill){ctx.fillStyle=fill;ctx.fill();}if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=1.5;ctx.stroke();}}
@@ -205,7 +207,7 @@ function render(){
   // (v2.3.152) before you play there is nothing to draw: paint the dark once (and again if the size changes) instead of
   // every frame, so the phone can keep the frosted-glass blur of the menus above it instead of working it out again
   if(!Z||!P){const k=cv.width+'x'+cv.height+'x'+DPR;if(render.idle===k)return;render.idle=k;}else render.idle='';
-  ctx.setTransform(DPR,0,0,DPR,0,0);ctx.fillStyle='#0b0d12';ctx.fillRect(0,0,VW,VH);
+  ctx.setTransform(DPR,0,0,DPR,0,0);if(!Z||!P||typeof LD2==='undefined'||!LD2.on){ctx.fillStyle='#0b0d12';ctx.fillRect(0,0,VW,VH);} // (v2.3.754) not under another full fill on slow phones
   if(!Z||!P)return;
   const ps=proj(P.x,P.y);camFollow(ps.x-VW/2,ps.y-VH/2+10);
   if(typeof offMapFill==='function')offMapFill(); // (v2.3.74) past the map's edge: its ground colour and a forest, not black (js/citylife.js)
@@ -225,7 +227,7 @@ function render(){
   // lava glow: paint only the screen (tinting the whole map through the diamond transform was the costliest fill in the crypt)
   if(THEMES[Z.D.theme].lava){ctx.fillStyle=`rgba(255,120,40,${.05+.04*Math.sin(now*2)})`;ctx.fillRect(camX-8,camY-8,VW+16,VH+16);}
   // portals
-  for(const pt of Z.portals)at(pt.x,pt.y,()=>{
+  for(const pt of Z.portals)if(ptSeen(pt))at(pt.x,pt.y,()=>{
     ctx.save();ctx.translate(pt.x,pt.y);
     const gr=ctx.createRadialGradient(0,0,2,0,0,26);gr.addColorStop(0,'rgba(140,240,255,.9)');gr.addColorStop(1,'rgba(60,160,220,0)');
     ctx.fillStyle=gr;ctx.beginPath();ctx.ellipse(0,0,26,16,0,0,7);ctx.fill();
@@ -871,6 +873,8 @@ function drawFx(){
     ctx.restore();}
 }
 const mctx=$('#mini').getContext('2d');
+// (v2.3.754) phones keep the minimap folded away until it is opened: no need to paint it 20 times a second then
+const miniSeen=(()=>{let on=true;try{new IntersectionObserver(l=>{const v=l[l.length-1].isIntersecting;if(v&&!on&&typeof running!=='undefined'&&running)try{renderMini();}catch(e){}on=v;}).observe(mctx.canvas);}catch(e){}return ()=>on;})();
 // the minimap is drawn at the same diamond angle as the game, so "up" on the map is "up" on screen;
 // MINI keeps the mapping so a tap on it can be turned back into a spot in the world
 const MINI={s:1,ox:0,oy:0};

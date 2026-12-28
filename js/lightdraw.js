@@ -15,7 +15,7 @@ const ldOn=()=>!window.__ldOff&&slowDevice();
 if(typeof isoGround==='function'){const _ig=isoGround;isoGround=function(z){let c=_ig.apply(this,arguments);if(!c||!c.width||!z)return c;
   if(!LD.on&&c._ld){z._gkBad=true;c=_ig.apply(this,arguments);if(!c||!c.width)return c;} // painted while the switch was on: a clean one
   if(LD.on&&!c._ld&&z===Z){c._ld=1;const g=c.getContext('2d'),main=ctx,cx=camX,cy=camY,vw=VW,vh=VH,lite=window.LITE;
-    try{g.setTransform(1,0,0,1,c._ox,0);g.globalAlpha=1;ctx=g;camX=-1e5;camY=-1e5;VW=VH=1e6;window.LITE=true;g.save();if(typeof drawLowLand==='function')drawLowLand();g.restore();
+    try{g.setTransform(1,0,0,1,c._ox,0);g.globalAlpha=1;ctx=g;camX=-1e5;camY=-1e5;VW=VH=1e6;window.LITE=true;g.save();if(typeof blGroundShade==='function')blGroundShade();if(typeof drawLowLand==='function')drawLowLand();g.restore();
       g.setTransform(1,0,0,1,c._ox,0);const l=z.objs.filter(o=>o.kind==='lwg').sort((a,b)=>a.x+a.y-b.x-b.y);for(const o of l){if(o.off===undefined){const L=z.lvd,i=Math.floor(o.y/TILE)*z.w+Math.floor(o.x/TILE);o.off=!!(L&&L.wet&&L.wet[i]);}if(o.off)continue;
         const s=lwGrassPic(o.v,o.col||'#5e9b4a'),p=proj(o.x,o.y),sc=o.sc||1;g.drawImage(s.c,p.x-s.ax*sc,p.y-s.ay*sc,s.w*sc,s.h*sc);}
       LD.baked++;c._ld=2;}

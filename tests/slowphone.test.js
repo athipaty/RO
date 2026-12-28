@@ -4,7 +4,7 @@ module.exports = async t => {
   const g = await player('Slow', newRoom(), { server: 'http://127.0.0.1:9' });
   try {
     await wait(500); await g.ev(() => { P.tut = 'done'; P.lv = 20; P.jrHi = 1; localStorage.setItem('fullask', '1'); hurtP = () => {}; enterZone('meadow'); }); await wait(800);
-    const bad = await g.ev(() => { const out = []; const w = r => { for (const x of r) { if (x.selectorText && /(^|[\s,])(html|body|:root)[^\s,>+~]*:has\([^)]*#panel|(^|,\s*)body:has\(/.test(x.selectorText)) out.push(x.selectorText); if (x.cssRules) w(x.cssRules); } }; for (const s of document.styleSheets) try { w(s.cssRules); } catch (e) { } return out; });
+    const bad = await g.ev(() => { const out = []; const w = r => { for (const x of r) { if (x.selectorText && /(^|[\s,])(html|body|:root)[^\s,>+~]*:has\([^)]*#panel|(^|,\s*)body[^\s,>+~]*:has\(/.test(x.selectorText)) out.push(x.selectorText); if (x.cssRules) w(x.cssRules); } }; for (const s of document.styleSheets) try { w(s.cssRules); } catch (e) { } return out; });
     t.ok(!bad.length, 'no style rule watches the whole page (body:has) ' + bad.join(' ; '));
     const tb = await g.ev(async () => { let n = 0; const te = document.getElementById('target'), o = new MutationObserver(l => { n += l.length; }); P.target = mobs.find(m => !m.dead && !m.d.boss); SETS.targetBox = false; updateHud(); await 0; o.observe(te, { attributes: true, attributeFilter: ['hidden'] });
       for (let i = 0; i < 10; i++) { updateHud(); await 0; } const off = te.hidden, a = n; SETS.targetBox = true; updateHud(); await 0; const on = !te.hidden; SETS.targetBox = false; updateHud(); o.disconnect(); P.target = null; return { a, off, on }; });
