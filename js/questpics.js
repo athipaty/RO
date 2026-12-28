@@ -28,7 +28,8 @@ setInterval(()=>{if(document.hidden)return;const im=document.querySelector('img[
     MOBW.n.delete(id);for(const x of document.querySelectorAll('img[src*="#mobw:"]'))if(x.src.endsWith('#mobw:'+id))x.src=u;return;}},350);
 function mobPicURL(id){const d=MOBS[id];if(!d)return '';
   return picCanvas('m:'+id,g=>{const S=520,sc=document.createElement('canvas');sc.width=sc.height=S;const s2=sc.getContext('2d',{willReadFrequently:true});
-    s2.translate(S/2,S*.68);s2.scale(2,2);const prev=ctx;ctx=s2;
+    const zk=typeof BOSS3D!=='undefined'&&BOSS3D[id]&&BOSS3D[id].own?1.3:2; // the newly drawn bosses are taller and wider: leave room for wings and crowns
+    s2.translate(S/2,S*(zk<2?.8:.68));s2.scale(zk,zk);const prev=ctx;ctx=s2;
     try{drawMob({d,x:0,y:0,face:1,ph:0,hp:d.hp,dead:false,hitF:-9,lunge:0,kbT:0,state:'idle',moving:false,slowUntil:0});}finally{ctx=prev;}
     const px=s2.getImageData(0,0,S,S).data;let x0=S,y0=S,x1=-1,y1=-1;
     for(let y=0;y<S;y++)for(let x=0;x<S;x++)if(px[(y*S+x)*4+3]>10){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;}
