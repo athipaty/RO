@@ -27,8 +27,8 @@ function tsFormHtml(){const done=tsDone();let h='<div class="tsbox">';
     <div class="ds">${tsT('Use the Google account you use for the Play Store on your Android phone.','ใช้บัญชี Google เดียวกับที่ใช้ Play Store บนมือถือ Android')}</div>`;}
   if(TS.msg)h+=`<div class="tsok">${esc(TS.msg)}</div>`;if(TS.err)h+=`<div class="ds" style="color:#ef7a6f">${esc(TS.err)}</div>`;
   if(typeof GN!=='undefined'&&GN.admin){h+=`<div class="tsadmin"><button class="btn small" data-act="tslist">📋 ${tsT('Tester list','รายชื่อผู้ทดสอบ')}${TS.list?` (${TS.list.length})`:''}</button><button class="btn small" data-act="tsinvite">${TS.cp==='invite'?tsT('✓ Copied','✓ คัดลอกแล้ว'):tsT('✉ Copy the invitation','✉ คัดลอกข้อความเชิญ')}</button>`;
-    if(TS.list){h+=TS.list.length?`<button class="btn small" data-act="tscopy">${tsT('Copy all emails','คัดลอกอีเมลทั้งหมด')}</button><button class="btn small" data-act="tsdelall">${TS.armAll?tsT(`Sure? Delete all ${TS.list.length}`,`แน่ใจ? ลบทั้งหมด ${TS.list.length}`):tsT('🗑 Delete all','🗑 ลบทั้งหมด')}</button><div class="tslist">`+
-      TS.list.map(t=>`<div class="tsrow"><span class="grow">${esc(t.email)}<span class="muted"> · ${esc(t.name||t.user||'')}</span></span><button class="btn small tscp" data-act="tscopy1" data-arg="${esc(t.id)}">${TS.cp===t.id?tsT('✓ Copied','✓ คัดลอกแล้ว'):tsT('Copy','คัดลอก')}</button><button class="btn small" data-act="tsdel" data-arg="${esc(t.id)}">✕</button></div>`).join('')+'</div>'
+    if(TS.list){h+=TS.list.length?`<button class="btn small" data-act="tscopy">${tsT('Copy all emails','คัดลอกอีเมลทั้งหมด')}</button>${TS.list.some(t=>!t.added)?`<button class="btn small primary" data-act="tsadded">✓ ${tsT('All of these are in the Play Console','ใส่ใน Play Console ครบแล้ว')} (${TS.list.filter(t=>!t.added).length})</button><div class="ds">${tsT('Press after saving them there: the game then tells these players to get the app.','กดหลังบันทึกใน Play Console แล้ว เกมจะเด้งบอกคนเหล่านี้ให้ไปโหลดแอป')}</div>`:''}<button class="btn small" data-act="tsdelall">${TS.armAll?tsT(`Sure? Delete all ${TS.list.length}`,`แน่ใจ? ลบทั้งหมด ${TS.list.length}`):tsT('🗑 Delete all','🗑 ลบทั้งหมด')}</button><div class="tslist">`+
+      TS.list.map(t=>`<div class="tsrow"><span class="grow">${esc(t.email)}<span class="muted"> · ${esc(t.name||t.user||'')}</span><button class="btn small tsst${t.added?' on':''}" data-act="tsadded" data-arg="${esc(t.id)}">${t.added?tsT('✓ In Play Console','✓ ใส่แล้ว'):tsT('Not in Play Console yet','ยังไม่ได้ใส่')}</button></span><button class="btn small tscp" data-act="tscopy1" data-arg="${esc(t.id)}">${TS.cp===t.id?tsT('✓ Copied','✓ คัดลอกแล้ว'):tsT('Copy','คัดลอก')}</button><button class="btn small" data-act="tsdel" data-arg="${esc(t.id)}">✕</button></div>`).join('')+'</div>'
       :`<div class="muted">${tsT('Nobody yet.','ยังไม่มีใคร')}</div>`;}
     h+='</div>';}
   return h+'</div>';}
@@ -41,7 +41,7 @@ PANEL_ACTS.tssign=async()=>{if(TS.busy)return;const email=String(TS.email||'').t
   if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)){TS.err=tsT('Please type the email of your Google account.','กรุณาใส่อีเมลบัญชี Google ของคุณ');refreshPanel();return;}
   TS.busy=true;refreshPanel();
   try{await api('POST','/testers',{email,name:String(TS.name||'').trim()});try{localStorage.setItem('sigilheart.tester',email.toLowerCase());}catch(e){}
-    TS.open=false;TS.msg=tsT('Thank you! We will send you the install link soon.','ขอบคุณ! เราจะส่งลิงก์ติดตั้งให้เร็ว ๆ นี้');sfx('fanfare');
+    TS.open=false;TS.msg=tsT('Thank you! The game will tell you here when your app is ready to install.','ขอบคุณ! เมื่อพร้อมติดตั้งแล้ว เกมจะเด้งบอกคุณตรงนี้');sfx('fanfare');
     addLog(tsT('You signed up to test the Android app. Thank you!','คุณสมัครทดสอบแอป Android แล้ว ขอบคุณ!'),'l-good');}
   catch(e){TS.err=String(e&&e.message||e);}finally{TS.busy=false;}refreshPanel();};
 PANEL_ACTS.tsedit=()=>{TS.open=true;TS.email=tsDone();TS.msg='';refreshPanel();};
