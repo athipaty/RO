@@ -159,7 +159,7 @@ function drawGateWarden(p,O){const C=BK_GATE,G=bossKit(p,C,O,1.22),{c,Z,OL,fr,sd
 
 /* ---- Voltaris ---- */
 const BK_ROC={OL:'#0d1440',blue:['#2348a4','#3f7ce0','#93c8ff'],far:['#1b357c','#2f5eb4','#6fa4e4'],white:['#9db6e4','#f1f6ff','#ffffff'],gold:['#b87a14','#ffcf3a','#fff4b0'],cloud:['#4a4c86','#7c82bc','#c0c8ec'],glow:'120,205,255',shade:'rgba(10,14,40,.3)'};
-function drawTempestRoc(p,O){const C=BK_ROC,G=bossKit(p,C,O,1.24),{c,Z,OL,fr,sd,mv,ph,idle,pt,dep,add,trace,edge,glow,flow,tube,spike,raise,slam,done}=G,{puff}=bossKit2(G);
+function drawTempestRoc(p,O){const C=BK_ROC,G=bossKit(p,C,O,1.17),{c,Z,OL,fr,sd,mv,ph,idle,pt,dep,add,trace,edge,glow,flow,tube,spike,raise,slam,done}=G,{puff}=bossKit2(G);
   const beatT=now*(mv?5.4:3),flap=Math.sin(beatT),F=15-flap*1.5+raise*3-slam*2,ln=(mv?2:0)+slam*6-raise*2,pit=(mv?.16:0)+slam*.4-raise*.18,cp=Math.cos(pit),sp=Math.sin(pit),charge=Math.max(raise,slam);
   // the whole bird leans round its belly: B turns a place on the body into the world
   const B=(a,b,h)=>[ln+a*cp+(h-14)*sp,b,F+14-a*sp+(h-14)*cp],BP=(a,b,h)=>pt(...B(a,b,h)),T=(l,cols,w)=>tube(flow(l.map(v=>[...B(v[0],v[1],v[2]),v[3]]),4),cols,w);
@@ -213,4 +213,4 @@ function drawTempestRoc(p,O){const C=BK_ROC,G=bossKit(p,C,O,1.24),{c,Z,OL,fr,sd,
     for(let i=0;i<8;i++){const t=(now*.5+i*.31)%1,v=pt(-10+i*3,Math.sin(i*2.1)*20,8+t*44),s=1.5*Math.sin(t*3.14);trace([{x:v.x,y:v.y-s*2},{x:v.x+s*.7,y:v.y},{x:v.x,y:v.y+s*2},{x:v.x-s*.7,y:v.y}]);c.fillStyle=i%2?'#fff2a0':'#bfe6ff';c.fill();}});
   done();c.restore();return F;}
 BOSS3D.ashcolossus.own=drawAshColossus;BOSS3D.gatewarden.own=drawGateWarden;BOSS3D.voltaris.own=drawTempestRoc;
-Object.assign(B3_TOP,{ashcolossus:84,gatewarden:84,voltaris:84});Object.assign(BK_LIT,{ashcolossus:180,gatewarden:150,voltaris:170});
+Object.assign(B3_TOP,{ashcolossus:84,gatewarden:84,voltaris:80});Object.assign(BK_LIT,{ashcolossus:180,gatewarden:150,voltaris:170});
