@@ -1,0 +1,16 @@
+"use strict";
+/* ================= What people play on, for admins (v2.3.757, owner request) =================
+   Menu > Friends > Online now: an admin sees a small label on each player: Android, iPhone/iPad or computer, and whether it
+   is the installed app or the browser. The game tells the server when it joins (js/net.js, devKind()); the server keeps it
+   in memory only while the player is connected and answers "modDevices" to admins alone (routes/embervale/mod.js). */
+const WDEV={peers:{},at:-1e9,busy:false};
+function devKind(){const ua=navigator.userAgent||'',pad=/Macintosh/.test(ua)&&navigator.maxTouchPoints>1;let app=false;
+  try{app=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true||/; wv\)/.test(ua);}catch(e){}
+  return {os:/Android/i.test(ua)?'Android':/iPhone|iPad|iPod/i.test(ua)||pad?'iOS':/Windows/i.test(ua)?'Windows':/Mac OS/i.test(ua)?'Mac':/Linux|CrOS/i.test(ua)?'Linux':'Other',app:app?1:0};}
+function wdAsk(){if(!MOD.admin||!MOD.sock||WDEV.busy||performance.now()-WDEV.at<4000)return;WDEV.busy=true;WDEV.at=performance.now();
+  MOD.sock.timeout(8000).emit('modDevices',{},(err,d)=>{WDEV.busy=false;if(err||!d||!d.peers)return;const was=JSON.stringify(WDEV.peers);WDEV.peers=d.peers;
+    if(JSON.stringify(WDEV.peers)!==was&&panelKind==='friends'&&document.querySelector('#panel .ploL')){const y=panel.scrollTop;refreshPanel();panel.scrollTop=y;}});}
+function wdTag(peer,o){if(!MOD.admin)return '';if(o&&o.bot)return `<span class="wdev">🤖 ${plT('Bot','บอท')}</span>`;
+  const d=WDEV.peers[peer];if(!d)return '';const phone=d.os==='Android'||d.os==='iOS';
+  return `<span class="wdev">${phone?'📱':'💻'} ${phone?d.os:plT('Computer','คอม')+(/^(Windows|Mac|Linux)$/.test(d.os)?' · '+d.os:'')} · ${d.app?plT('app','แอป'):plT('browser','เว็บ')}</span>`;}
+{const st=document.createElement('style');st.textContent='.plon .wdev{align-self:flex-start;margin-top:3px;font:700 11.5px/1 Inter,var(--ui);padding:4px 8px;border-radius:9px;background:rgba(120,190,255,.16);color:#a9d4ff}';document.head.appendChild(st);}

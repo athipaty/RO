@@ -1,9 +1,10 @@
 "use strict";
 /* ================= constants & data ================= */
-const VERSION='2.3.756';
+const VERSION='2.3.757';
 // what players read on the update button and in the chat after updating (js/update.js). Newest first, 1-3 short lines a
 // version, strict JSON: [version, [Thai lines], [English lines]]. Players who skipped versions see the newest lines of those too.
 const WHATSNEW=[
+["2.3.757",["ทีมงานเห็นประเภทเครื่องของคนที่ออนไลน์อยู่ เพื่อช่วยแก้ปัญหาได้ตรงจุด (ไม่บันทึกไว้)"],["The team can see what kind of device online players use, to help with problems (not saved)"]],
 ["2.3.756",["ปรับหน้าต่างทดสอบแอป Android ให้ทีมงานเชิญผู้ทดสอบได้เร็วขึ้น"],["The Android test window now helps the team invite testers faster"]],
 ["2.3.755",["แอปทดสอบ Android เปิดแล้ว! ลงทะเบียนและกดเข้าร่วมได้ที่ Scout Nova ใน Hearthvale"],["The Android test is open! Sign up and join through Scout Nova in Hearthvale"]],
 ["2.3.754",["มือถือแรมน้อยเล่นลื่นขึ้น ทั้งในเมืองและตอนสู้ ภาพหน้าตาเหมือนเดิม"],["Smoother on phones with little memory, in town and in fights. It looks the same"]],

@@ -49,7 +49,7 @@ function serverRoom(){
     // players already in the channel arrive before the game listens, so hand them over when it does
     const room={presence(s,full){last=full||s;if(sock.connected)sock.emit('presence',s);return Promise.resolve();},onPeers(f){cb=f;if(seen.size)f({joined:[...seen.values()],updated:[],left:[]});},server:true,
       relogin(){sock.auth={token:ACC.token||undefined};sock.disconnect();sock.connect();}};
-    sock.on('connect',()=>sock.emit('join',{room:ROOM||'world',pb:3})); // pb (v2.3.126): other players' updates come batched, see 'peers'; pb:2 (v2.3.127): only what changed; pb:3 (v2.3.128): one far batch
+    sock.on('connect',()=>sock.emit('join',{room:ROOM||'world',pb:3,dv:typeof devKind==='function'?devKind():undefined})); // pb (v2.3.126): other players' updates come batched, see 'peers'; pb:2 (v2.3.127): only what changed; pb:3 (v2.3.128): one far batch
     sock.on('joined',m=>{NET.channel=m.channel;NET.account=m.account||null;NET.srvDelta=m.pd===1;NET.pPrev=null; // a new connection starts with a whole update
       const now=new Set((m.peers||[]).map(p=>p.peer));
       const left=[...seen.keys()].filter(id=>!now.has(id)).map(peer=>({peer}));for(const p of left)seen.delete(p.peer);
