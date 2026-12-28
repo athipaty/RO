@@ -84,9 +84,24 @@ const JY=(()=>{
   let hideT=0;
   document.addEventListener('visibilitychange',()=>{if(stopped)return;if(document.hidden){hideT=Date.now();ev('hide');flush('hide');}else if(hideT){ev('show',Math.round((Date.now()-hideT)/1000));hideT=0;}});
   addEventListener('pagehide',()=>{if(stopped)return;ev('close');flush('close');});
+  /* (v2.3.760, owner request) the time before playing: which title-screen button was pressed, which box was opened, and
+     whether logging in worked. Never what is typed: only the names below and a short reason code go out. */
+  const TAPS={gnPlay:'play',gnHave:'have-account',acLogin:'login',acReg:'register',gsMake:'google-name',gsBack:'google-cancel',gtGuest:'guest',newBtn:'new-hero',contBtn:'continue',langBtn:'language',nameDice:'dice',acOpen:'account',acLogout:'logout',acImport:'import',acPassEye:'show-password'};
+  const FORMS={acUser:'username',acPass:'password',gsUser:'google-username',nameIn:'hero-name'};
+  const before=()=>!stopped&&!st.started&&!(typeof running!=='undefined'&&running);
+  let tapN=0;const formS=new Set(),tap=n=>{if(before()&&tapN<40){tapN++;ev('tap',n);}},form=n=>{if(before()&&!formS.has(n)){formS.add(n);ev('form',n);}};
+  document.addEventListener('click',e=>{const b=e.target&&e.target.closest&&e.target.closest('button,a');if(!b||!before())return;
+    if(b.closest('#inappCard'))return tap('in-app-card');if(!b.closest('#title'))return;
+    if(TAPS[b.id])tap(TAPS[b.id]);else if(b.closest('#creator'))form('look');},true);
+  document.addEventListener('focusin',e=>{const n=e.target&&FORMS[e.target.id];if(n)form(n);},true);
+  // Google's own button lives in Google's frame: a tap on it shows only as the page losing the focus to that frame
+  addEventListener('blur',()=>setTimeout(()=>{const a=document.activeElement;if(a&&a.tagName==='IFRAME'&&/accounts\.google\.com/.test(a.src||''))tap('google');},0));
+  const whyNot=m=>/taken|ถูกใช้/i.test(m)?'name-taken':/Wrong username or password/i.test(m)?'wrong-password':/3-16/.test(m)?'name-rule':/at least 6/i.test(m)?'password-short':/uses Google/i.test(m)?'needs-google':/Google/i.test(m)?'google-failed':/reach|network|fetch|offline|timed?.?out|connect|not answer|ยังไม่ตอบ/i.test(m)?'no-connection':/too many/i.test(m)?'too-many':'other';
   // hooks into the game, once every script has loaded
   addEventListener('load',()=>{
     const wrap=(name,fn)=>{try{const o=window[name];if(typeof o!=='function')return;window[name]=fn(o);}catch(e){}};
+    wrap('acMsg',o=>function(t,ok){try{if(t&&!ok&&before())ev('authno',whyNot(String(t)));}catch(e){}return o.apply(this,arguments);});
+    wrap('setAccount',o=>function(s){try{if(s&&before())ev('authok',s.google?'google':'password');}catch(e){}return o.apply(this,arguments);});
     wrap('startWith',o=>function(data){handed=false;const r=o.apply(this,arguments);try{
       if(!data){st.made=1;ev('start',{new:1,acct:typeof ACC!=='undefined'&&ACC.token?1:0});}
       else{if(!st.made&&!st.started&&P&&P.lv>=5){ev('old',P.lv);flush('old');stopped=true;st.off=1;st.old=1;save();return r;}ev('start',{new:0,lv:P&&P.lv,acct:typeof ACC!=='undefined'&&ACC.token?1:0});}

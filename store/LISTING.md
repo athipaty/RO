@@ -100,7 +100,7 @@ Pictures are in this folder; `tests/store_assets.js` makes them again from the c
 - **Target audience:** 13–15, 16–17 and 18+. Do **not** pick under 13: open chat with strangers puts the game under the Families policy.
 - **Content rating (IARC questionnaire):** Category *Game*. Violence: fantasy violence against fantasy creatures and characters, no blood or gore. Users can interact (chat), share their username, no location sharing, no purchases. No gambling, no drugs, no sexual content. Expected result: PEGI 7 / ESRB Everyone 10+ / IARC 7+, plus the "Users interact" notice.
 - **News app:** No. **Government app:** No. **Financial features:** None. **Health:** None.
-- **Data safety** (matches privacy.html of 24 December 2026; change both together):
+- **Data safety** (matches privacy.html of 28 December 2026; change both together):
   - Collects or shares user data: **Yes**. Shared with third parties: **No** (Render, Vercel, MongoDB, ntfy only work for us as service providers).
   - Encrypted in transit: **Yes**. Account creation: **Username and password**, and **OAuth** (Google). Deletion: **Yes**, in the game and on the web.
   - Tick these types. All are *Collected*, not *Shared*, and not "processed ephemerally":
@@ -110,7 +110,7 @@ Pictures are in this folder; `tests/store_assets.js` makes them again from the c
     | Personal info → User IDs | username, Google account number | Optional (guests need none) | App functionality, Account management |
     | Personal info → Name, Email address | only the Android tester sign-up box | Optional | App functionality |
     | Messages → Other in-app messages | recent chat lines attached to a player report | Optional | App functionality, Fraud prevention, security and compliance |
-    | App activity → App interactions | play summary, first days report | Optional (switch in Settings) | Analytics |
+    | App activity → App interactions | play summary, first days report (title-screen buttons too, never typed text) | Optional (switch in Settings) | Analytics |
     | App activity → Other user-generated content | hero and guild names, feedback notes, reports | Optional | App functionality |
     | App activity → Other actions | saves, levels, items | Optional | App functionality |
     | App info and performance → Crash logs | script errors | Required | App functionality, Analytics |

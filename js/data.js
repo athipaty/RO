@@ -1,9 +1,10 @@
 "use strict";
 /* ================= constants & data ================= */
-const VERSION='2.3.759';
+const VERSION='2.3.760';
 // what players read on the update button and in the chat after updating (js/update.js). Newest first, 1-3 short lines a
 // version, strict JSON: [version, [Thai lines], [English lines]]. Players who skipped versions see the newest lines of those too.
 const WHATSNEW=[
+["2.3.760",["ทีมงานเห็นว่าผู้เล่นใหม่ติดตรงไหนก่อนเริ่มเล่น เพื่อช่วยแก้ (ไม่เก็บสิ่งที่พิมพ์)"],["The team can see where new players get stuck before playing (never what is typed)"]],
 ["2.3.759",["แท็บ ของบอส เลือกหมวดได้แล้ว: อาวุธ เกราะ หัว เครื่องประดับ รองเท้า และเฉพาะที่ใส่ได้","เลือกใช้รถเข็นคันไหนก็ได้ที่สร้างแล้ว ทุกคันจุเท่าคันที่ดีที่สุด","แก้: ล้อรถเข็นดูเหมือนหมุนถอยหลังตอนเดิน"],["The Boss gear tab now has kinds to pick: weapon, armour, head and more, or only what fits","Pull any cart you have built; each holds as much as your best one","Fixed: cart wheels seemed to turn backwards while walking"]],
 ["2.3.758",["ใหม่: ล้มบอสได้ตราแน่นอนทุกครั้ง สะสมครบแล้วคราฟต์ของบอสได้ที่โรงตีเหล็ก","ใหม่: ซิกิลชนิดเดียวกัน 5 ใบ แลกเป็น Radiant ของชนิดนั้นแน่นอน ที่โรงหลอมซิกิล","กระดานบอสในหน้าวันนี้โชว์จำนวนตราของบอสแต่ละตัว"],["New: every boss you beat gives a mark. Collect enough to forge its gear at the Smithy","New: 5 of the same sigil make its Radiant, guaranteed, at the Sigil Forge","The boss board in Today shows your marks for each boss"]],
 ["2.3.757",["ทีมงานเห็นประเภทเครื่องของคนที่ออนไลน์อยู่ เพื่อช่วยแก้ปัญหาได้ตรงจุด (ไม่บันทึกไว้)"],["The team can see what kind of device online players use, to help with problems (not saved)"]],
