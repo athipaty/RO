@@ -90,6 +90,9 @@ function cartLook(c,o){const {th,mv,ld}=o,turn=clSpin(o),TR=o.tier,cs=Math.cos(t
     add(fA<0?16:-8,()=>{const sw=mv?Math.sin(o.rot*2.6)*.9:0,h=pt(A0,0,Z1-2),v=pt(A0-2.6,sw,Z1-5);line2(h.x,h.y,v.x,v.y-1,'#3a3a40',1);c.fillStyle='#9aa4b0';c.strokeStyle=OL;c.lineWidth=1;c.beginPath();c.moveTo(v.x-3.6,v.y);c.lineTo(v.x+3.6,v.y);c.lineTo(v.x+2.7,v.y+6.4);c.lineTo(v.x-2.7,v.y+6.4);c.closePath();c.fill();c.stroke();c.fillStyle='rgba(255,255,255,.45)';c.fillRect(v.x-2.5,v.y+.8,1.2,4.6);c.fillStyle='#5a626e';c.beginPath();c.ellipse(v.x,v.y,3.6,1.2,0,0,7);c.fill();c.stroke();});
     shafts(A1,Z1-4,6,'#9a6634','#d8a868','#aab2be');}
 
+  else if(o.sh&&typeof cdShape==='function'){const GO='#e8bc50',r=cdShape(o.sh,{c,o,pt,add,line,line2,dot,poly,path,shade,wheel,sacks,crate,shafts,dep,fA,fB,mv,t,cs,sn,OL,GO}); // (v2.3.765) js/cartshape.js
+    if(o.dc)cdDraw(o.dc,{c,o,pt,add,line,dot,fA,fB,mv,t,GO,OL,...r,col:r.deco});}
+
   else{const A0=-15,A1=11,B=9,Z0=8,Z1=17,GO='#e8bc50',GD='#a87a26',PC=typeof CD_PAINT!=='undefined'&&CD_PAINT[o.pt||0]||{body:'#b32a3a',far:'#4e1420',end:'#9a2232',endF:'#461220',floor:'#3a0e18',fel:'#8e2230',felD:'#4a121a',shaft:'#7a2430',gable:'#6a2230',hood:[250,240,216]},GEM=PC.gem||'#7fe0f0'; // (v2.3.765) the paint: js/cartdeco.js
     const w={tyre:GO,tyreD:'#6a5420',tw:2.1,fel:PC.fel,felD:PC.felD,sp:'#f0d890',sw:1.3,hub:2.8,hubC:GO,hubD:'#6a5420'};
     wheel(-8.5,B+2.4,9,{...w,n:8});wheel(6.8,B+2,6.2,{...w,n:6,hub:2.1});
@@ -128,7 +131,7 @@ function cartLook(c,o){const {th,mv,ld}=o,turn=clSpin(o),TR=o.tier,cs=Math.cos(t
 /* your own cart is kept as a picture and redrawn 30 times a second while it rolls, 6 while it stands (the lanterns flicker),
    so the finer drawing costs a phone less than the old one did. Other players' whole pictures are kept by js/perfplayers.js */
 const CLP={cv:null,t:-9,k:''};
-function clOwn(o){const m=ctx.getTransform(),z=Math.min(4,Math.hypot(m.a,m.b)),dx=o.hx-o.ox,dy=o.hy-o.oy,k=o.tier+'|'+(o.pt||0)+'|'+(o.dc||0)+'|'+(o.em||'')+'|'+o.ld+'|'+o.mv+'|'+z.toFixed(2),W=Math.ceil(136*z),H=Math.ceil(112*z);
+function clOwn(o){const m=ctx.getTransform(),z=Math.min(4,Math.hypot(m.a,m.b)),dx=o.hx-o.ox,dy=o.hy-o.oy,k=o.tier+'|'+(o.pt||0)+'|'+(o.sh||0)+'|'+(o.dc||0)+'|'+(o.em||'')+'|'+o.ld+'|'+o.mv+'|'+z.toFixed(2),W=Math.ceil(136*z),H=Math.ceil(112*z);
   if(!(z>0))return cartLook(ctx,o);
   if(CLP.k!==k||now<CLP.t||now-CLP.t>(o.mv?.031:.16)||Math.hypot(dx-CLP.dx,dy-CLP.dy)>1.5){let cv=CLP.cv;if(!cv)cv=CLP.cv=document.createElement('canvas');const c=cv.getContext('2d');
     if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H;}else{c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,W,H);}
