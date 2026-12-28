@@ -48,5 +48,5 @@ new MutationObserver(()=>{if(panel.hidden)return;const l=panel.querySelectorAll(
 .jpgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:8px 0 10px}.jpgrid>.jpick{min-width:0;overflow:hidden;padding:4px 1px 9px;border:1.5px solid var(--jc,#555);border-radius:12px;background:linear-gradient(#1c1510,#120d0a)}
 .jpgrid>.jpick:active{transform:scale(.97)}
 .jpick .jpname,.jconfirm .jpname,.jsjob .jpname{color:var(--jc)!important;color:color-mix(in srgb,var(--jc) 82%,#fff)!important}.jpick .jpname{font-size:15px;line-height:1.35}
-.jpick small{align-self:stretch;font-size:11.5px;line-height:1.45;color:#d8ccb4}.jpick small i,.jconfirm small i,.jsjob small i{position:relative;font-style:normal;display:inline-block;margin:0 3.5px;white-space:nowrap}:is(.jpick,.jconfirm,.jsjob) small s{position:absolute;right:-5.5px;text-decoration:none}
-#panel .say.talk.jpsay{min-height:0;padding-top:9px;padding-bottom:9px}`;document.head.appendChild(st);}
+.jpick small{align-self:stretch;text-wrap:balance;font-size:11.5px;line-height:1.45;color:#d8ccb4}.jpick small i,.jconfirm small i,.jsjob small i{position:relative;font-style:normal;display:inline-block;margin:0 3.5px;white-space:nowrap}:is(.jpick,.jconfirm,.jsjob) small s{position:absolute;right:-5.5px;text-decoration:none}
+@media (max-width:640px){#panel .say.talk.jpsay{display:none}}`;document.head.appendChild(st);}
