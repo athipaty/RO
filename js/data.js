@@ -1,9 +1,10 @@
 "use strict";
 /* ================= constants & data ================= */
-const VERSION='2.3.767';
+const VERSION='2.3.768';
 // what players read on the update button and in the chat after updating (js/update.js). Newest first, 1-3 short lines a
 // version, strict JSON: [version, [Thai lines], [English lines]]. Players who skipped versions see the newest lines of those too.
 const WHATSNEW=[
+["2.3.768",["วาดบอสใหม่ 5 ตัว: The Pale Regent, The Hollow King, The Barrow Queen","และบอสทะเล Kraken Matron กับ Tide Leviathan"],["5 bosses drawn anew: The Pale Regent, The Hollow King, The Barrow Queen","and two from the sea: Kraken Matron and Tide Leviathan"]],
 ["2.3.767",["วาดบอสใหม่อีก 3 ตัว: Ash Colossus, The Gate Warden และ Voltaris ความยากเท่าเดิม"],["Three more bosses drawn anew: Ash Colossus, The Gate Warden, Voltaris. Same difficulty."]],
 ["2.3.766",["วาดบอสใหม่ 4 ตัว: Cinder Wyrm, Hrimfang, Ignarok และ Astrael ความยากเท่าเดิม"],["Four bosses drawn anew: Cinder Wyrm, Hrimfang, Ignarok and Astrael. Same difficulty."]],
 ["2.3.765",["ใหม่: แต่งรถเข็นชั้นยอดที่ช่างตีเหล็ก มี 6 สี ของตกแต่ง 5 แบบ และทรงฟักทอง น้ำแข็ง มังกร","ลองแบบก่อนจ่ายได้ ปลดล็อกแล้วเปลี่ยนได้ฟรีตลอด ความจุรถเท่าเดิม"],["New: dress up your Grand Cart at a smith: 6 colours, 5 ornaments, 3 special shapes","Try anything on first. Once unlocked, changing is free. Carts hold the same as before"]],
