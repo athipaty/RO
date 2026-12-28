@@ -51,7 +51,7 @@ const BC_OLD=['lowhp','bossdmg','firstdmg'];
 for(const id in BC){for(const it of Object.values(ITEMS)){if(it.type!=='sigil')continue;const mine=it===ITEMS[id+'_sig']||(it.radiant&&it.base===id+'_sig');if(!mine||!it.b)continue;
   for(const k of BC_OLD)delete it.b[k];it.bc=id;it.bcK=it.radiant?1.5:1;
   if(typeof statLabel==='function'){it.txt=Object.entries(it.b).map(([k,v])=>statLabel(k,v)).join(', ');
-    it.desc=`Socket into ${/^[aeiou]/.test(it.kind)?'an':'a'} ${it.kind}: ${it.txt}.${it.radiant?' Only made by sigil fusion.':''}`;}
+    it.desc=`Socket into ${/^[aeiou]/.test(it.kind)?'an':'a'} ${it.kind}: ${it.txt}.${it.radiant?' Not dropped by monsters.':''}`;}
   if(!it.radiant&&MOBS[id]&&MOBS[id].sig){MOBS[id].sig.b=it.b;MOBS[id].sig.txt=it.txt;}}}
 function bcLine(id){const r=BC[id];return r?(BCT()?`★ ${r[1]}: ${r[3]}`:`★ ${r[0]}: ${r[2]}`):'';}
 {const _idBC=itemDesc;itemDesc=function(e){const d=_idBC.apply(this,arguments),it=e&&ITEMS[e.id];return it&&it.bc?`${d} · ${bcLine(it.bc)}${it.bcK>1?(BCT()?' (x1.5)':' (x1.5)'):''}`:d;};}

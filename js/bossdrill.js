@@ -16,6 +16,15 @@ function bdOwned(){const out=[];if(!P)return out;for(const k in P.eq||{}){const 
 const bdReady=()=>bdOwned().filter(o=>{const c=bdCost(o.e);return bdPay(c)&&(!c.rad||bdRads().length);}).length;
 const bdDots=(n,next)=>`<span class="bddots" aria-label="${n}/${BD_MAX}">${Array.from({length:BD_MAX},(_,i)=>`<i class="${i<n?'on':i===n&&next?'nx':''}"></i>`).join('')}</span>`;
 
+/* (owner request) where a Radiant sigil comes from: under the picker here (tap to show), and on every Radiant's own item card */
+const bdRadWays=()=>`<div class="bdways" data-noi18n><b>${bcT('How to get a Radiant sigil','หา Radiant Sigil ได้จาก')}</b><ul>`+[
+  bcT('Sigil Forge (Dorn, Aurelmark): 5 of the same sigil make its Radiant, 100%','โรงหลอมซิกิล (ช่างดอร์น เมือง Aurelmark): ซิกิลชนิดเดียวกัน 5 ใบ ได้แน่นอน 100%'),
+  bcT(`Sigil Forge: fuse any 3 sigils, ${Math.round(fuseRadChance([])*100)}% chance`,`โรงหลอมซิกิล: หลอมซิกิล 3 ใบอะไรก็ได้ มีโอกาส ${Math.round(fuseRadChance([])*100)}%`),
+  bcT(`Royal Palace (Aurelmark): trade ${PAL_SHOP.find(x=>x.id==='radiant').seals} Royal Seals`,`พระราชวังหลวง (Aurelmark): แลกด้วย Royal Seal ${PAL_SHOP.find(x=>x.id==='radiant').seals} อัน`),
+  bcT('Daily login gift: day 7 in a row','ของขวัญล็อกอิน: วันที่ 7 ติดต่อกัน')].map(t=>`<li>${t}</li>`).join('')+`</ul></div>`;
+{const _sc=showItemCard;showItemCard=function(id){const x=_sc.apply(this,arguments),it=ITEMS[id],c=document.getElementById('itemCard');
+  if(it&&it.type==='sigil'&&it.radiant&&c&&!c.hidden){for(const e of c.querySelectorAll('.ds.muted'))if(/^(Not dropped by monsters|มอนสเตอร์ไม่ดรอป)/.test(e.textContent))e.remove();c.insertAdjacentHTML('beforeend',bdRadWays());}return x;};}
+
 function bdHtml(){const L=bdOwned();let h=`<div class="smnote bcplus"><b>${bcT('✦ Cut more sigil slots into boss gear, up to 4','✦ เจาะช่องซิกิลเพิ่มให้ของบอส ได้ถึง 4 ช่อง')}</b></div>`+
     `<div class="smnote">${bcT('Uses the marks and materials of that same boss. It never fails and your sigils stay in.','ใช้ตราและวัตถุดิบของบอสตัวนั้น เจาะสำเร็จแน่นอน ซิกิลที่ใส่อยู่ไม่หาย')}${atSmithy()?'':' '+bcT('Visit the Smithy in Hearthvale to do it.','ต้องเจาะที่โรงตีเหล็กใน Hearthvale')}</div>`;
   if(!L.length)return h+`<p class="muted">${bcT('You have no boss gear yet. Beat a boss for a drop, or forge a piece.','ยังไม่มีของบอส ลองล้มบอสเพื่อลุ้นดรอป หรือตีเองที่แท็บตีของ')}</p>`;
@@ -27,7 +36,7 @@ function bdHtml(){const L=bdOwned();let h=`<div class="smnote bcplus"><b>${bcT('
   const b=c.r.boss,have=bcMarks(b),pic=typeof mobPicURL==='function'?mobPicURL(b):'',mh=haveN(c.mat),R=bdRads();if(!R.some(x=>x.id===BDUI.rad))BDUI.rad=null;
   h+=`<div class="bcmk${have>=c.marks?' ok':''}">${pic?`<img src="${pic}" alt="">`:''}<div class="grow"><span>${esc(MOBS[b].name)}</span><i><u style="width:${Math.min(100,have/c.marks*100)}%"></u></i></div><b>${bcT('Marks','ตรา')} ${Math.min(have,c.marks)}/${c.marks}</b></div>`+
     `<div class="cms"><span class="cmi ${mh>=c.mats?'ok':''}" data-item="${c.mat}" title="${esc(ITEMS[c.mat].name)}" aria-label="${esc(ITEMS[c.mat].name)}: ${Math.min(mh,c.mats)} / ${c.mats}" tabindex="0"><img src="${itemIconURL(c.mat)}" alt=""><b>${Math.min(mh,c.mats)}/${c.mats}</b></span><span class="cm ${P.gold>=c.gold?'ok':''}">${fmt(c.gold)} ${bcT('gold','โกลด์')}</span></div>`;
-  if(c.rad)h+=`<div class="bdrad"><b>${bcT('Pick a Radiant sigil to use up','เลือก Radiant Sigil 1 ใบที่จะใช้ (ใช้แล้วหมดไป)')}</b>`+(R.length?`<div class="bdrads">${R.map(x=>`<button class="bdr${x.id===BDUI.rad?' on':''}" data-act="bdrad" data-arg="${x.id}" aria-pressed="${x.id===BDUI.rad}">${icon({id:x.id})}<span>${esc(ITEMS[x.id].name.replace(/ Sigil$/,''))}</span><em>×${x.n}</em></button>`).join('')}</div>`:`<div class="ds">${bcT('None in your bag. Five of one sigil make its Radiant at the Sigil Forge in Aurelmark.','ยังไม่มีในกระเป๋า ซิกิลชนิดเดียวกัน 5 ใบแลกได้ที่โรงหลอมซิกิลใน Aurelmark')}</div>`)+`</div>`;
+  if(c.rad)h+=`<div class="bdrad"><b>${bcT('Pick a Radiant sigil to use up','เลือก Radiant Sigil 1 ใบที่จะใช้ (ใช้แล้วหมดไป)')}</b>`+(R.length?`<div class="bdrads">${R.map(x=>`<button class="bdr${x.id===BDUI.rad?' on':''}" data-act="bdrad" data-arg="${x.id}" aria-pressed="${x.id===BDUI.rad}">${icon({id:x.id})}<span>${esc(ITEMS[x.id].name.replace(/ Sigil$/,''))}</span><em>×${x.n}</em></button>`).join('')}</div>`:`<div class="ds">${bcT('None in your bag yet.','ยังไม่มีในกระเป๋า')}</div>`)+`<button class="bdhow" data-act="bdhow" aria-expanded="${!!BDUI.how}">✦ ${bcT('Where do I get a Radiant?','หา Radiant ได้จากไหน?')} <i>${BDUI.how?'▲':'▼'}</i></button>`+(BDUI.how?bdRadWays():'')+`</div>`;
   const ok=bdPay(c)&&(!c.rad||!!BDUI.rad)&&atSmithy(),arm=ok&&BDUI.arm===o.key&&Date.now()<BDUI.armT;
   return h+`<button class="btn bdgo${arm?' bcarm':''}" data-act="bdcut" data-arg="${o.key}" ${ok?'':'disabled'}>${arm?bcT('Tap again to cut','แตะอีกครั้งเพื่อเจาะ'):bcT(`Cut slot ${n+1}`,`เจาะช่องที่ ${n+1}`)}</button></div>`;}
 
@@ -36,6 +45,7 @@ const bdTabs=()=>{const n=bdReady();return `<div class="bdtabs" data-noi18n role
   return h.slice(0,i)+bdTabs()+(BDUI.on?`<div class="sboard crboard bdboard" data-noi18n>${bdHtml()}</div>`:h.slice(i));};}
 const bdView=()=>{BDUI.arm=null;sfx('click');refreshPanel();};
 PANEL_ACTS.bdmode=k=>{BDUI.on=k==='1';bdView();};
+PANEL_ACTS.bdhow=()=>{BDUI.how=!BDUI.how;sfx('click');refreshPanel();}; // a tap shows it, another hides it
 PANEL_ACTS.bdpick=k=>{BDUI.key=k;BDUI.rad=null;bdView();};
 PANEL_ACTS.bdrad=id=>{BDUI.rad=BDUI.rad===id?null:id;bdView();};
 /* a slot takes a while to earn: cutting asks for a second tap, and everything is checked again then */
@@ -63,4 +73,6 @@ PANEL_ACTS.bdcut=key=>{if(!P||P.dead)return;const o=bdOwned().find(x=>x.key===ke
 #panel .bdrad{margin:8px 0;padding:8px;border-radius:9px;background:rgba(90,50,16,.13);font-size:13px;line-height:1.5}#panel .bdrad .ds{color:#5a3a1a}
 #panel .bdrads{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:6px;margin-top:6px;max-height:210px;overflow:auto;padding:3px}
 #panel .bdr{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;margin:0;padding:6px 3px;cursor:pointer;color:#3a2410;font:700 11.5px/1.4 var(--ui);background:#fff8e2;border:2px solid #b98a4a;border-radius:9px}#panel .bdr.on{border-color:#2f7a2a;box-shadow:0 0 0 2px #7ad07a}#panel .bdr em{position:absolute;top:2px;right:5px;font-style:normal}
+#panel .bdhow{display:block;width:100%;min-height:40px;margin:8px 0 0;padding:6px 10px;cursor:pointer;color:#6a3a00;font:800 13px/1.5 var(--ui);background:#ffe9a8;border:1.5px solid #d9a028;border-radius:9px}#panel .bdhow i{font-style:normal;font-size:10px}
+#panel .bdways{margin-top:8px;font-size:12.5px;line-height:1.55;color:#4a2c12}#itemCard .bdways{margin-top:10px;font-size:13px;line-height:1.55}:is(#panel,#itemCard) .bdways ul{margin:3px 0 0;padding-left:18px}:is(#panel,#itemCard) .bdways li{margin:2px 0}
 #panel .bdgo{display:block;width:100%;min-height:46px;font-size:15px}#panel .bdgo:not(:disabled):not(.bcarm){background:linear-gradient(#ffe08a,#e8a020)!important;color:#3a2008!important;border-color:#8a5a1a!important;text-shadow:none!important}#panel .bdgo.bcarm{background:linear-gradient(#8ade8a,#3f9a4a)!important;color:#0e2c12!important}`;document.head.appendChild(st);}

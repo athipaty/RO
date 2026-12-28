@@ -31,7 +31,7 @@ const radId=id=>id+'r';
 for(const m of Object.values(MOBS)){const base=ITEMS[m.id+'_sig'];if(!m.sig||!base)continue;const b={};for(const k in base.b)b[k]=Math.max(base.b[k]+1,Math.round(base.b[k]*1.5));
   const txt=Object.entries(b).map(([k,v])=>statLabel(k,v)).join(', ');
   ITEMS[radId(m.id+'_sig')]={name:'Radiant '+base.name,type:'sigil',kind:base.kind,b,price:base.price*3,col:'#ffe27a',g:'✦',radiant:true,base:m.id+'_sig',txt,
-    desc:`Socket into ${/^[aeiou]/.test(base.kind)?'an':'a'} ${base.kind}: ${txt}. Only made by sigil fusion.`};
+    desc:`Socket into ${/^[aeiou]/.test(base.kind)?'an':'a'} ${base.kind}: ${txt}. Not dropped by monsters.`};
   LEGENDARY.add(radId(m.id+'_sig'));}
 for(const id in ITEMS)if(!ITEMS[id].id)ITEMS[id].id=id;
 // radiant sigil pictures: the monster's sigil with a golden halo
