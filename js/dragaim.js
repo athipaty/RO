@@ -43,6 +43,7 @@ document.addEventListener('pointermove',ev=>{const a=DA.on;if(!a||ev.pointerId!=
     if(!a.id||!daAimable(a.id)||!P||!running||!P.skills[a.id])return;
     if(AIM)aimCancel();if(!aimStart(a.id)){DA.on=null;return;}
     a.aiming=true;AIM.drag=true;document.body.classList.add('daAiming');}
+  if(!AIM){daEnd(false);return;} // (v2.3.753) the aim ended by itself (you fell, or changed map) with the finger still down
   ev.preventDefault();aimAt=daAimFrom(dx,dy);
   // (v2.3.68, user request) drag back onto the button to cancel
   AIM.cancel=Math.hypot(dx,dy)<DA.START;daStick().classList.toggle('cancel',AIM.cancel);daShowStick(dx,dy);},{capture:true,passive:false});

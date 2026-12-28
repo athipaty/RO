@@ -96,6 +96,14 @@ module.exports = async t => {
       const m = mobs.find(x => !x.dead); m.x = P.x + 120; m.y = P.y; m.hp = m.d.hp; useSkill('twinshot'); await new Promise(r => setTimeout(r, 600));
       return { tg: P.target === m, cast: __casts.includes('twinshot') }; });
     t.ok(single.tg && single.cast, 'Twin Shot with nothing targeted picks the nearest monster and shoots it');
+    // (v2.3.753) the aim ends by itself (a fall, a new map) with the finger still dragging
+    await page.evaluate(() => { P.cd = {}; P.casting = null; P.sp = 999; __casts.length = 0; });
+    await touch('touchStart', [[rain[0], rain[1], 9]]); await wait(60);
+    for (let k = 1; k <= 4; k++) { await touch('touchMove', [[rain[0] - k * 10, rain[1] - k * 8, 9]]); await wait(30); }
+    const cut0 = await page.evaluate(() => { const a = !!AIM; aimCancel(); return a; });
+    await touch('touchMove', [[rain[0] - 70, rain[1] - 50, 9]]); await wait(60);
+    const cut = await page.evaluate(() => ({ stick: document.getElementById('daStick').hidden, cls: document.body.classList.contains('daAiming') })); await touch('touchEnd', []); await wait(200);
+    t.ok(cut0 && cut.stick && !cut.cls, 'an aim that ends by itself puts the stick away ' + JSON.stringify(cut));
     t.ok(!errors.length, 'no script errors' + (errors.length ? ': ' + errors.join(' | ') : ''));
   } finally { await browser.close(); }
 };

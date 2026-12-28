@@ -47,6 +47,10 @@ module.exports = async t => {
     t.ok(r.cartIn && r.cartOut, 'the pushcart asks how many when you tap a stack, both ways');
     t.ok(r.plus10, '+10 adds ten more on every press, up to what you have (1 → 11 → 21 → 25)');
     t.ok(r.cancel, 'Put all in / Take all out move the whole stack');
+    // (v2.3.753) a card you cannot pay for has no number box: Cancel still closes it
+    const blk = await g.ev(async () => { let cb = 0; qtyAsk({ id: 'red', max: 5, verb: 'Buy', card: {}, block: 'You need gold' }, () => cb++); const el = QTY.el, open = !el.hidden, no = !el.querySelector('input[type=number]');
+      el.querySelector('[data-q="cancel"]').click(); await new Promise(r => setTimeout(r, 100)); return { open, no, closed: el.hidden, cb }; });
+    t.ok(blk.open && blk.no && blk.closed && !blk.cb, 'Cancel closes a card you cannot buy from ' + JSON.stringify(blk));
     t.ok(g.page.errors.length === 0, 'no script errors' + g.page.errors.map(e => ': ' + e).join(''));
   } finally { await g.close(); }
 };

@@ -30,9 +30,10 @@ function qtyDock(el){const m=6,side=innerHeight<520&&innerWidth>innerHeight;el.c
 function qtyAsk(o,cb){const max=Math.max(1,Math.floor(o.max));if(max<=1&&!o.card){cb(1);return;}
   let el=QTY.el;
   if(!el){el=QTY.el=document.createElement('div');el.id='qtyPick';el.className='frame';el.setAttribute('role','dialog');el.setAttribute('aria-label','How many');document.body.appendChild(el);
-    el.addEventListener('click',ev=>{ev.stopPropagation();const b=ev.target.closest('[data-q]');if(!b)return;const k=b.dataset.q,inp=el.querySelector('input[type=number]');let n=+inp.value||1;const mx=+inp.max;
+    el.addEventListener('click',ev=>{ev.stopPropagation();const b=ev.target.closest('[data-q]');if(!b)return;const k=b.dataset.q,inp=el.querySelector('input[type=number]');
+      if(k==='cancel'||!inp){qtyClose();return;} // (v2.3.753) first: a card you cannot buy from has no number box, and Cancel did nothing
+      let n=+inp.value||1;const mx=+inp.max;
       if(k==='ok'){const cb=QTY.cb;const v=Math.max(1,Math.min(mx,Math.floor(n)));qtyClose();if(cb)cb(v);return;}
-      if(k==='cancel'){qtyClose();return;}
       n=k==='-'?n-1:k==='+'?n+1:k==='half'?Math.max(1,Math.floor(mx/2)):k==='all'?mx:k[0]==='a'?n+(+k.slice(1)):+k;qtySet(n);}); // v1.45.4 +10 / +100 add to the number each press
     el.addEventListener('input',ev=>{if(ev.target.matches('input'))qtySet(+ev.target.value||1,ev.target);});
     el.addEventListener('keydown',ev=>{if(ev.key==='Enter'){ev.preventDefault();el.querySelector('[data-q="ok"]').click();}if(ev.key==='Escape'){ev.preventDefault();ev.stopPropagation();qtyClose();}});
