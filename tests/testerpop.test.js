@@ -23,6 +23,15 @@ module.exports = async t => {
     const adm = await A.ev(async () => { GN.admin = true; TS.list = [{ id: 'x1', email: 'a@x.co', added: true }, { id: 'x2', email: 'b@x.co' }, { id: 'x3', email: 'c@x.co' }]; openPanel('testers'); window.__q = [];
       const btn = /Play Console \(2\)/.test(panel.textContent); await PANEL_ACTS.tsadded(); const all = JSON.stringify(__q[0]); await PANEL_ACTS.tsadded('x1'); return { btn, all, one: JSON.stringify(__q[1]), left: TS.list.map(t => !!t.added) }; });
     t.ok(adm.btn && adm.all === '["POST","/testers/added",{"ids":["x2","x3"],"on":true}]' && adm.one.includes('"ids":["x1"],"on":false') && adm.left.join() === 'false,true,true', 'the tester list marks the new ones, and one can be undone ' + JSON.stringify(adm));
+    // v2.3.769: the app is installed, but they are back in the browser
+    const app = o => A.ev(async o => { closePanel(); tpopHide(); for (const k of [TPOP.off, TPAPP.last]) localStorage.removeItem(k); if (o.off) localStorage.setItem(TPOP.off, '1'); if (o.last) localStorage.setItem(TPAPP.last, String(Date.now() - o.last)); Object.assign(TPAPP, { t: 0, shown: false }); TPOP.shown = true;
+      document.querySelectorAll('#fullAsk,#jypoll,#loginCard').forEach(e => e.remove()); const dk = devKind; devKind = () => ({ os: o.os || 'Android', app: o.app || 0 }); for (let i = 0; i < 7; i++) tpappTick(); devKind = dk;
+      const c = document.querySelector('#testerPop.tpapp'); return { up: !!c, go: c && c.querySelector('.tpgo').getAttribute('href'), txt: c ? c.textContent : '' }; }, o);
+    const br = await app({ off: 1 }); t.ok(br.up && /^intent:\/\/.*package=com\.sigilheart\.game;/.test(br.go), 'has the app, plays in the Android browser: a card that opens the app');
+    t.ok(!/fast|เร็ว|ลื่น/i.test(br.txt), 'it does not promise more speed');
+    const shut = await A.ev(() => { document.querySelector('#testerPop .tpb [data-ta="web"]').click(); for (let i = 0; i < 7; i++) tpappTick(); return !document.getElementById('testerPop'); }); t.ok(shut, 'Keep playing here: closed, not again this visit');
+    const no = []; for (const o of [{}, { off: 1, app: 2 }, { off: 1, app: 1 }, { off: 1, os: 'iOS' }, { off: 1, os: 'Windows' }, { off: 1, last: 5 * 36e5 }]) no.push((await app(o)).up);
+    t.ok(!no.includes(true), 'not for others: no app, already in the app, home screen, iPhone, computer, or shown 5 hours ago ' + no); t.ok((await app({ off: 1, last: 13 * 36e5 })).up, 'again after 12 hours');
     t.ok(A.page.errors.length === 0, 'no script errors' + A.page.errors.map(e => ': ' + e).join(''));
   } finally { await A.close(); }
 };

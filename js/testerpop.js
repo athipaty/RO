@@ -29,6 +29,24 @@ const tpopCalm=()=>!!(running&&P&&!P.dead&&!panelKind&&!document.hidden)&&![...d
 function tpopTick(){try{if(TPOP.shown){if(!running)tpopHide();return;}if(!running||!P){TPOP.t=0;return;}if(!tpopWant())return;tpopAsk();TPOP.t=tpopCalm()?TPOP.t+1:0;if(TPOP.ready&&TPOP.t>=4)tpopShow();}catch(e){}}
 setInterval(()=>tpopTick(),1000);
 
+/* ---- back in the browser although the app is installed (v2.3.769, owner request) ----
+   A tester who said "Already installed", or who has opened the Play app on this phone, and now plays in the Android browser
+   gets a card with a button that opens the app (an intent: link to com.sigilheart.game; without the app it goes to its Play page).
+   Once per visit, at most every 12 hours. It never promises more speed: the app runs the same game in the same Chrome engine. */
+const TPAPP={last:'sigilheart.tsopen',t:0,shown:false,url:'intent://ro-six-bay.vercel.app/#Intent;scheme=https;package=com.sigilheart.game;S.browser_fallback_url='+encodeURIComponent('https://play.google.com/store/apps/details?id=com.sigilheart.game')+';end'};
+const tpappWant=()=>{const d=devKind();return tsShow()&&tpopGet(TPOP.off)==='1'&&d.os==='Android'&&!d.app&&!(inStandalone()&&!isFull())&&Date.now()-(+tpopGet(TPAPP.last)||0)>=TPOP.every;};
+function tpappShow(){tpopHide();TPAPP.shown=true;tpopSet(TPAPP.last,String(Date.now()));const c=document.createElement('div');c.id='testerPop';c.className='tpapp';c.setAttribute('role','dialog');c.setAttribute('aria-label',tsT('Play in the app','เล่นในแอปกัน'));
+  const li=(i,b,s)=>`<li><i>${i}</i><span><b>${b}</b><small>${s}</small></span></li>`;
+  c.innerHTML=`<button class="tpx" data-ta="web" aria-label="${tsT('Close','ปิด')}">✕</button><div class="tph"><img src="img/icon-192.png" alt=""><div><h4>${tsT('Play in the app!','เล่นในแอปกันเถอะ!')}</h4><p>${tsT('You are in the browser, but you already have the app','ตอนนี้เล่นในเบราว์เซอร์อยู่ แต่คุณมีแอปแล้วนะ')}</p></div></div>
+<ul>${li('📱',tsT('The whole screen is the game','เต็มจอ เห็นเกมกว้างขึ้น'),tsT('No address bar in the way','ไม่มีแถบเว็บมาบัง'))}${li('👆',tsT('One tap from your home screen','แตะไอคอนเดียวเข้าเกมเลย'),tsT('No link or tab to look for','ไม่ต้องหาลิงก์หรือแท็บ'))}${li('💚',tsT('You help the test','ช่วยทดสอบได้จริง'),tsT('Playing in the app helps us open it to everyone','ยิ่งเล่นในแอป ยิ่งช่วยให้เปิดให้ทุกคนได้'))}</ul>
+<a class="tpgo" data-ta="go" href="${TPAPP.url}">${tsT('Open the app','เปิดในแอป')}</a>
+<div class="tps">${tsT('Same account, same hero','บัญชีเดิม ตัวละครเดิม ของอยู่ครบ')}</div><div class="tpb"><button data-ta="web">${tsT('Keep playing here','เล่นตรงนี้ต่อ')}</button></div>`;
+  for(const k of ['pointerdown','click'])c.addEventListener(k,ev=>ev.stopPropagation());
+  c.addEventListener('click',ev=>{const b=ev.target.closest('[data-ta]');if(!b)return;if(typeof sfx==='function')sfx('click');if(b.dataset.ta==='go'){try{save(true);}catch(e){}setTimeout(tpopHide,300);}else tpopHide();});
+  document.body.appendChild(c);}
+function tpappTick(){try{if(TPAPP.shown){if(!running&&document.querySelector('#testerPop.tpapp'))tpopHide();return;}if(!running||!P||!tpappWant()){TPAPP.t=0;return;}TPAPP.t=tpopCalm()?TPAPP.t+1:0;if(TPAPP.t>=4)tpappShow();}catch(e){}}
+setInterval(()=>tpappTick(),1000);
+
 // the tester list: who is in the Play Console already (that is what lets the card show)
 PANEL_ACTS.tsadded=async id=>{const l=TS.list||[],one=l.find(t=>String(t.id)===String(id)),ids=one?[one.id]:l.filter(t=>!t.added).map(t=>t.id),on=one?!one.added:true;if(!ids.length)return;
   try{await api('POST','/testers/added',{ids,on});for(const t of l)if(ids.includes(t.id))t.added=on;TS.err='';}catch(e){TS.err=String(e&&e.message||e);}refreshPanel();};
@@ -42,4 +60,7 @@ PANEL_ACTS.tsadded=async id=>{const l=TS.list||[],one=l.find(t=>String(t.id)===S
 #testerPop .tpx{position:absolute;top:6px;right:6px;width:40px;height:40px;border:0;background:none;color:#d8e6da;font-size:17px}
 #testerPop .tpgo{display:flex;align-items:center;justify-content:center;box-sizing:border-box;width:100%;min-height:48px;padding:6px 12px;border:0;border-radius:12px;background:linear-gradient(180deg,#ffd76a,#eda23a);color:#2a1a06;font-weight:800;font-size:16px;text-decoration:none;overflow-wrap:anywhere}
 #testerPop .tpb{display:flex;gap:8px;margin-top:8px}#testerPop .tpb button{flex:1;min-height:42px;border-radius:10px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.08);color:inherit}
+#testerPop .tph{display:flex;gap:12px;align-items:center;margin:0 30px 10px 0}#testerPop .tph img{width:54px;height:54px;border-radius:13px;flex:none;box-shadow:0 3px 10px rgba(0,0,0,.45)}#testerPop .tph h4{margin:0}#testerPop .tph p{margin:2px 0 0;font-size:13.5px}
+#testerPop ul{list-style:none;margin:0 0 12px;padding:0;display:grid;gap:6px}#testerPop ul li{display:flex;gap:10px;align-items:center;margin:0;padding:7px 10px;border-radius:10px;background:rgba(0,0,0,.24)}#testerPop ul i{font-style:normal;font-size:20px;flex:none}#testerPop ul b,#testerPop ul small{display:block}#testerPop ul small{font-size:12.5px;color:#cfe3d3}
+#testerPop .tps{margin-top:7px;text-align:center;font-size:13px;color:#cfe3d3}
 .tsrow .tsst{display:block;width:max-content;margin-top:3px;font-size:11.5px}.tsrow .tsst.on{color:#a6f0b0}`;document.head.appendChild(st);}
