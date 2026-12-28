@@ -5,7 +5,15 @@
    pinned tracker in the status box. Pictures are drawn once and cached. */
 const QPIC={};
 function picCanvas(key,draw,w=44,h=44){if(QPIC[key])return QPIC[key];const c=document.createElement('canvas');c.width=w*2;c.height=h*2;const g=c.getContext('2d',{willReadFrequently:true});g.scale(2,2);
-  const main=ctx;let ok=true;ctx=g;try{ok=draw(g)!==false;}catch(e){}finally{ctx=main;}if(!ok){c.width=c.height=0;return '';}return QPIC[key]=typeof blobURL==='function'?blobURL(c.toDataURL()):c.toDataURL();}
+  const main=ctx;let ok=true;ctx=g;try{ok=draw(g)!==false;}catch(e){}finally{ctx=main;}const u=ok?picURL(c):'';if(!u){c.width=c.height=0;return '';}return QPIC[key]=u;}
+/* (v2.3.763, owner picture: no monsters on a Waystation card) the drawing can be fine and still come out empty when it is turned into a
+   picture: the phone had no room for it, or its graphics restarted and wiped the drawing. '' then, so nobody keeps an empty one. */
+const PICB={};function picURL(c){const k=c.width+'x'+c.height;if(!PICB[k]){const b=document.createElement('canvas');b.width=c.width;b.height=c.height;b.getContext('2d',{willReadFrequently:true});const n=b.toDataURL();if(n.length>50)PICB[k]=n;}
+  const u=c.toDataURL();return u.length<50||u===PICB[k]?'':typeof blobURL==='function'?blobURL(u):u;}
+// a monster picture the phone could not open: forget it, show the paw print, and the timer below draws it again
+document.addEventListener('error',ev=>{const im=ev.target;if(!im||im.tagName!=='IMG'||!/^(blob|data):/.test(im.src))return;const s=im.src;
+  let id=typeof SIGURL!=='undefined'?Object.keys(SIGURL).find(k=>SIGURL[k]===s):null;if(id)delete SIGURL[id];else{const k=Object.keys(QPIC).find(k=>k.startsWith('m:')&&QPIC[k]===s);if(!k)return;id=k.slice(2);delete QPIC[k];}
+  im.src=mobWait(id);},true);
 // v1.36.4: the monster is drawn big on a scratch canvas first, its real outline is measured, and the whole of it is then
 // fitted in the middle of the picture with a little room around it, so no monster is cut off at any side
 /* (v2.3.713, player picture: some quest cards had an empty picture) a phone short of picture memory hands back an empty drawing.
