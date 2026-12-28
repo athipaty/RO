@@ -4,7 +4,7 @@ const VERSION='2.3.770';
 // what players read on the update button and in the chat after updating (js/update.js). Newest first, 1-3 short lines a
 // version, strict JSON: [version, [Thai lines], [English lines]]. Players who skipped versions see the newest lines of those too.
 const WHATSNEW=[
-["2.3.770",["วาดบอสใหม่ 4 ตัว: Hopper Chieftain, Old Hornback, Old Woolhorn, Greymane Alpha"],["4 bosses drawn anew: Hopper Chieftain, Old Hornback, Old Woolhorn, Greymane Alpha"]],
+["2.3.770",["วาดบอสใหม่ 8 ตัว: Hopper Chieftain, Old Hornback, Old Woolhorn, Greymane Alpha","Grand Scarecrow, Bramble Warden, Mother of Mists และ Marsh Hag ความยากเท่าเดิม"],["8 bosses drawn anew: Hopper Chieftain, Old Hornback, Old Woolhorn, Greymane Alpha","Grand Scarecrow, Bramble Warden, Mother of Mists and Marsh Hag, as hard as before"]],
 ["2.3.769",["ผู้ทดสอบแอป Android: ถ้าเปิดเกมในเบราว์เซอร์ จะมีปุ่มพาไปเปิดในแอป"],["Android app testers: playing in the browser now shows a button that opens the app"]],
 ["2.3.768",["วาดบอสใหม่ 5 ตัว: The Pale Regent, The Hollow King, The Barrow Queen","และบอสทะเล Kraken Matron กับ Tide Leviathan"],["5 bosses drawn anew: The Pale Regent, The Hollow King, The Barrow Queen","and two from the sea: Kraken Matron and Tide Leviathan"]],
 ["2.3.767",["วาดบอสใหม่อีก 3 ตัว: Ash Colossus, The Gate Warden และ Voltaris ความยากเท่าเดิม"],["Three more bosses drawn anew: Ash Colossus, The Gate Warden, Voltaris. Same difficulty."]],
