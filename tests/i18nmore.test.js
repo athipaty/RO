@@ -7,7 +7,7 @@ module.exports = async t => {
   try {
     const en = await A.ev(() => ({ same: thText('Welcome back!') === 'Welcome back!' }));
     t.ok(en.same, 'English mode is left alone');
-    await A.ev(() => localStorage.setItem('embervale.lang', 'th')); await A.page.reload(); await wait(1500);
+    const u = A.page.url(); await A.page.goto(u + (u.includes('?') ? '&' : '?') + 'lang=th'); await wait(1500); // in the address: tests side by side share the saved language
     await A.ev(() => { document.getElementById('nameIn').value = 'Tester'; document.getElementById('newBtn').click(); }); await wait(1500);
     const r = await A.ev(async () => {
       const isTh = s => /[ก-๙]/.test(s), sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -39,15 +39,14 @@ module.exports = async t => {
       JYA.one = { jid: 'abcdef12', first: iso, last: iso, visits: 2, play: 300, lv: 3, cls: 'novice', kills: 4, deaths: 1, dev: { m: 1, os: 'Android', br: 'Chrome', w: 1, h: 1 }, loadMs: 3000, reasons: ['hard'], mood: 'bad', flags: ['start'], q: { why: 'hide', t: iso, lv: 3, zone: 'meadow', panel: 'items', idle: 99 }, steps: [{ k: 'title', t: iso, d: '3000' }, { k: 'tap', t: iso, d: 'play' }, { k: 'authno', t: iso, d: 'wrong-password' }, { k: 'start', t: iso, d: '{"new":1}' }] };
       MOD.tab = 'journey'; refreshPanel(); await sleep(150); const steps = [...document.querySelectorAll('.jyas b,.jyas em')].map(e => e.textContent).filter(s => s && !isTh(s)); grab('one');
       closePanel(); const c = getZone('capital'), h = c.buildings.find(b => b.name === 'Hall of Awakening'), o = c.buildings.filter(b => b !== h && b.x < h.x + h.w && h.x < b.x + b.w && b.y < h.y + h.h && h.y < b.y + b.h), npc = c.npcs.find(n => n.role === 'awaken');
-      return { left, whole, twice, names, cmds, eng, steps, hall: [h.x, h.y, o.length, c.t[(npc.y / TILE | 0) * c.w + (npc.x / TILE | 0)]] };
+      return { lang: LANG, panel: eng.length, left, whole, twice, names, cmds, eng, steps, hall: [h.x, h.y, o.length, c.t[(npc.y / TILE | 0) * c.w + (npc.x / TILE | 0)]] };
     });
-    t.ok(!r.left.length, 'messages, login errors and labels are in Thai ' + JSON.stringify(r.left));
+    t.ok(!r.left.length, 'messages, login errors and labels are in Thai ' + r.lang + ' ' + JSON.stringify(r.left).slice(0, 300));
     t.ok(!r.whole.length && !r.twice.length, 'every value is filled in and a line is translated only once ' + JSON.stringify([r.whole, r.twice]));
     t.ok(r.names.every(Boolean), 'names inside a translated line stay as they are ' + JSON.stringify(r.names));
     t.ok(!r.cmds.length, 'every chat command is explained in Thai ' + JSON.stringify(r.cmds));
     t.ok(!r.eng.length && !r.steps.length, 'every Admin page is in Thai ' + JSON.stringify([r.eng, r.steps]));
     t.ok(r.hall[0] < 6 && r.hall[1] > 10 && r.hall[2] === 0 && r.hall[3] === 6, 'the Hall of Awakening stands by the west wall, on its own, its keeper on the paving ' + JSON.stringify(r.hall));
-    await A.ev(() => localStorage.setItem('embervale.lang', 'en'));
     t.ok(A.page.errors.length === 0, 'no script errors' + A.page.errors.map(e => ': ' + e).join(''));
   } finally { await A.close(); }
 };

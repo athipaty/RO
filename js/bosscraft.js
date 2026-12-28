@@ -2,7 +2,8 @@
 /* ================= boss crafting (v2.3.758, player note + user request) =================
    Every boss with gear of its own leaves one Boss Mark each time you help beat it. Enough marks, plus that boss's
    material, ore and gold, and Brannoc forges the piece: 8 marks for a usual one, 20 for a 10% relic, 5 for a world boss.
-   Drops stay exactly as they were. Marks are a count on the hero (P.bossMk): no bag slot, no weight, no trading. */
+   (v2.3.761, owner request: more work, better gear) a forged piece always has two sigil slots more than usual (4 at most),
+   as many as the luckiest 7% of drops. Drops stay exactly as they were. Marks are a count on the hero (P.bossMk): no bag slot, no weight, no trading. */
 const BC_KIND=new Set(['weapon','armor','head','accessory','shoes','face','mouth']);
 const BC_LIST=[],BC_BY={},BC_BOSS=new Set();
 const bcT=(en,th)=>typeof LANG!=='undefined'&&LANG==='th'?th:en;
@@ -16,6 +17,7 @@ for(const d of Object.values(MOBS)){if(!d||!d.boss)continue;
     const r={id,boss:d.id,lv:d.lv,relic,marks:d.world?5:relic?20:8,mats:{[mat[0]]:only?(relic?12:5):relic?40:20,emberore:ore,glintstone:ore},gold:ITEMS[id].price};
     BC_BY[id]=r;BC_LIST.push(r);BC_BOSS.add(d.id);}}
 BC_LIST.sort((a,b)=>a.lv-b.lv||a.marks-b.marks);
+const BC_SLOTS=2,bcSlots=id=>Math.min(MAX_SLOTS,slotBase(id)+BC_SLOTS);
 const bcMarks=b=>Math.max(0,Math.floor(Number(P&&P.bossMk&&P.bossMk[b])||0));
 // the marks this boss's pieces ask for, and the one you are working towards
 const bcGoals=b=>[...new Set(BC_LIST.filter(r=>r.boss===b).map(r=>r.marks))].sort((x,y)=>x-y);
@@ -46,8 +48,8 @@ const bcOpen=()=>(panelKind==='craft'&&CRAFT.tab==='boss')||(panelKind==='smith'
 function bcRow(r){const it=ITEMS[r.id],d=MOBS[r.boss],have=bcMarks(r.boss),ok=bcCan(r)&&atSmithy(),why=bcWhy(r),nolv=why&&P.lv<it.lv,arm=ok&&BCUI.arm===r.id&&Date.now()<BCUI.armT;
   const need=Object.entries(r.mats).map(([id,k])=>{const h=haveN(id),tip=ITEMS[id].name;return `<span class="cmi ${h>=k?'ok':''}" data-item="${id}" title="${esc(tip)}" aria-label="${esc(tip+': '+Math.min(h,k)+' / '+k)}" tabindex="0"><img src="${itemIconURL(id)}" alt=""><b>${Math.min(h,k)}/${k}</b></span>`;}).join('');
   const pic=typeof mobPicURL==='function'?mobPicURL(r.boss):'';
-  return `<div class="row craftrow bcrow${why?' nofit':''}${ok?' can':''}" data-noi18n><span class="crpic" data-item="${r.id}">${icon({id:r.id})}${why?`<b class="nf${nolv?' lv':''}">${nolv?'<small>Lv</small>'+it.lv:'✕'}</b>`:''}</span><div class="grow"><div class="nm">${esc(it.name)}${it.lv>1?` <span class="muted">· Lv ${it.lv}+</span>`:''}${r.relic?` <span class="bcrel">${bcT('Rare','แรร์')}</span>`:''}</div>`+
-    `<div class="ds">${esc(itemDesc({id:r.id,s:Array(it.slots||0).fill(null)}))}</div>`+
+  return `<div class="row craftrow bcrow${why?' nofit':''}${ok?' can':''}" data-noi18n><span class="crpic" data-item="${r.id}">${icon({id:r.id})}${why?`<b class="nf${nolv?' lv':''}">${nolv?'<small>Lv</small>'+it.lv:'✕'}</b>`:''}</span><div class="grow"><div class="nm">${esc(it.name)}${it.lv>1?` <span class="muted">· Lv ${it.lv}+</span>`:''}${r.relic?` <span class="bcrel">${bcT('Rare','แรร์')}</span>`:''} <span class="bcslot">${bcT(`${bcSlots(r.id)} slots`,`${bcSlots(r.id)} ช่อง`)}</span></div>`+
+    `<div class="ds">${esc(itemDesc({id:r.id,s:Array(bcSlots(r.id)).fill(null)}))}</div>`+
     `<div class="bcmk${have>=r.marks?' ok':''}">${pic?`<img src="${pic}" alt="">`:''}<div class="grow"><span>${esc(d.name)}${d.world?bcT(' (world boss)',' (บอสโลก)'):''}</span><i><u style="width:${Math.min(100,have/r.marks*100)}%"></u></i></div><b>${bcT('Marks','ตรา')} ${Math.min(have,r.marks)}/${r.marks}</b></div>`+
     `<div class="cms">${need}<span class="cm ${P.gold>=r.gold?'ok':''}">${fmt(r.gold)} ${bcT('gold','โกลด์')}</span></div></div>`+
     `<button class="btn small${arm?' bcarm':''}" data-act="bcmake" data-arg="${r.id}" ${ok?'':'disabled'}>${arm?bcT('Tap again to forge','แตะอีกครั้งเพื่อตี'):bcT('Forge','ตี')}</button></div>`;}
@@ -60,6 +62,7 @@ function bcRow(r){const it=ITEMS[r.id],d=MOBS[r.boss],have=bcMarks(r.boss),ok=bc
   h+=`<div class="sboard crboard bcboard" data-noi18n><div class="tabs itabs sside" role="tablist" aria-orientation="vertical">`+[['all','All','ทั้งหมด'],...BC_TYPES].map(([k,en,th])=>`<button class="btn small${BCUI.type===k?' on':''}" role="tab" aria-selected="${BCUI.type===k}" data-act="bctype" data-arg="${k}">${bcT(en,th)}${ready(k)?`<i class="fdot" title="${bcT('You can forge something here now','มีของที่ตีได้แล้ว')}"></i>`:''}</button>`).join('')+`</div><div class="sgrid">`;
   h+=`<div class="bcbar" role="group" aria-label="${bcT('Order','เรียง')}">`+[['near',bcT('Closest','ใกล้ครบ')],['lv',bcT('By level','ตามเลเวล')]].map(([k,l])=>`<button class="cxchip ${BCUI.f===k?'on':''}" aria-pressed="${BCUI.f===k}" data-act="bcsort" data-arg="${k}">${l}</button>`).join('')+
     `<button class="cxchip bcme ${BCUI.me?'on':''}" aria-pressed="${BCUI.me}" data-act="bcme">${BCUI.me?'✓ ':''}${bcT('Only what I can wear','เฉพาะที่ใส่ได้')}</button></div>`;
+  h+=`<div class="smnote bcplus"><b>${bcT('✦ Forged here: 2 more sigil slots than usual, always','✦ ตีที่นี่ได้ช่องซิกิลมากกว่าปกติ 2 ช่องแน่นอน')}</b></div>`;
   h+=`<div class="smnote">${bcT('Each boss you help beat gives 1 mark, always. Bosses still drop their gear as before.','ช่วยล้มบอส 1 ครั้ง ได้ 1 ตราแน่นอน และบอสยังดรอปของเหมือนเดิม')}${atSmithy()?'':' '+bcT('Forging needs Brannoc\'s anvil in Hearthvale.','การตีต้องทำที่โรงตีเหล็กของบรานน็อคใน Hearthvale')}</div>`;
   if(!list.length)h+=`<p class="muted">${bcT('Nothing here for your job and level yet.','ยังไม่มีชิ้นที่อาชีพและเลเวลนี้ใส่ได้ในหมวดนี้')}</p>`;
   return h+list.map(bcRow).join('')+`</div></div>`;};}
@@ -74,8 +77,9 @@ PANEL_ACTS.bcmake=id=>{const r=BC_BY[id];if(!r||!P||P.dead)return;const it=ITEMS
   if(!bcCan(r)){addLog(bcT(`You don't have everything for ${it.name} yet.`,`ยังมีของไม่ครบสำหรับ ${it.name}`),'l-bad');return;}
   if(carryWeight()+itemWeight(id)>maxWeight()){addLog(bcT('Your bag is too heavy to carry that. Store or sell something first.','กระเป๋าหนักเกินไป เก็บหรือขายของก่อน'),'l-bad');return;}
   if(BCUI.arm!==id||Date.now()>=BCUI.armT){BCUI.arm=id;BCUI.armT=Date.now()+4000;sfx('click');refreshPanel();setTimeout(()=>{if(BCUI.arm===id&&Date.now()>=BCUI.armT){BCUI.arm=null;if(!panel.hidden&&bcOpen())refreshPanel();}},4100);return;}
-  BCUI.arm=null;P.bossMk[r.boss]=bcMarks(r.boss)-r.marks;for(const [m,k] of Object.entries(r.mats))takeItem(m,k);P.gold-=r.gold;giveItem(id,1);
-  fx.push({k:'ring',x:P.x,y:P.y,r:40,col:'#ffcf6a',t0:now,dur:.6});sfx('slam');addLog(bcT(`Forged ${it.name}.`,`ตี ${it.name} สำเร็จ`),'l-good');
+  BCUI.arm=null;P.bossMk[r.boss]=bcMarks(r.boss)-r.marks;for(const [m,k] of Object.entries(r.mats))takeItem(m,k);P.gold-=r.gold;const had=new Set(P.inv);giveItem(id,1);
+  for(const e of P.inv)if(!had.has(e)&&e.id===id&&Array.isArray(e.s))e.s=Array(bcSlots(id)).fill(null);
+  fx.push({k:'ring',x:P.x,y:P.y,r:40,col:'#ffcf6a',t0:now,dur:.6});sfx('slam');addLog(bcT(`Forged ${it.name} with ${bcSlots(id)} sigil slots.`,`ตี ${it.name} สำเร็จ มีช่องซิกิล ${bcSlots(id)} ช่อง`),'l-good');
   if(P.ach){P.ach.c=P.ach.c||{};P.ach.c.craft=(P.ach.c.craft||0)+1;}if(typeof achCheck==='function')achCheck();save();refreshPanel();};
 if(typeof GC_ACTS!=='undefined')GC_ACTS.push('bcmake');
 
@@ -85,7 +89,7 @@ bcTidy();addEventListener('load',bcTidy);
 {const _sc=showItemCard;showItemCard=function(id){const x=_sc.apply(this,arguments),r=BC_BY[id],c=document.getElementById('itemCard');
   if(r&&c&&!c.hidden){const e=document.createElement('div');e.setAttribute('data-noi18n','');
     e.innerHTML=`<h3>${bcT('Forge it','คราฟต์ได้')}</h3><div class="icrec"><span class="bcic">${bcT('Marks','ตรา')} ${esc(MOBS[r.boss].name)} ${bcMarks(r.boss)}/${r.marks}</span>`+Object.entries(r.mats).map(([m,k])=>`<span class="icing" data-card="${m}"><img class="icpic" src="${itemIconURL(m)}" alt=""><b>${k}</b></span>`).join('')+
-      `<span class="muted">${fmt(r.gold)} ${bcT('gold · Smithy → Boss gear','โกลด์ · โรงตีเหล็ก → ของบอส')}</span></div>`;c.appendChild(e);}
+      `<span class="muted">${fmt(r.gold)} ${bcT('gold · Smithy → Boss gear','โกลด์ · โรงตีเหล็ก → ของบอส')}</span><span class="bcic">${bcT(`Forged: ${bcSlots(id)} sigil slots`,`ตีแล้วได้ช่องซิกิล ${bcSlots(id)} ช่อง`)}</span></div>`;c.appendChild(e);}
   return x;};}
 
 {const st=document.createElement('style');st.textContent=`
@@ -99,6 +103,7 @@ bcTidy();addEventListener('load',bcTidy);
 @media (max-width:520px){
   #panel.crwood.crwood .craftrow.bcrow{gap:7px 10px}#panel.crwood .bcrow>.grow{display:contents}#panel.crwood .bcrow .crpic{order:0}#panel.crwood .bcrow .nm{flex:1 1 calc(100% - 70px);align-self:center;margin:0}
   #panel.crwood .bcrow :is(.ds,.bcmk,.cms){flex:1 1 100%;margin:0;box-sizing:border-box}#panel.crwood .bcrow .ds{padding:0!important;line-height:1.4!important;max-height:2.72em;overflow:hidden}#panel.crwood .bcrow .cms{padding-bottom:4px}}
+#panel .bcslot{display:inline-block;padding:0 7px;border-radius:9px;background:#2a5a7a;color:#e4f6ff;font-size:11px;font-weight:800;line-height:17px;vertical-align:1px}#panel .bcplus{color:#ffcf6a}
 #panel .bcrel{display:inline-block;padding:0 7px;border-radius:9px;background:#8a3a1a;color:#ffe9b8;font-size:11px;font-weight:800;line-height:17px;vertical-align:1px}
 #panel.crwood .craftrow>.btn.bcarm{background:linear-gradient(#8ade8a,#3f9a4a)!important;color:#0e2c12!important}
 #panel .bctag{display:inline-block;padding:0 8px;border-radius:9px;background:#7a4a1a;color:#ffe9b8;font-size:11.5px;font-weight:800;line-height:18px;white-space:nowrap}#panel .bctag.ok{background:#2f6a2a;color:#eaffde}
