@@ -90,36 +90,37 @@ function cartLook(c,o){const {th,mv,ld}=o,turn=clSpin(o),TR=o.tier,cs=Math.cos(t
     add(fA<0?16:-8,()=>{const sw=mv?Math.sin(o.rot*2.6)*.9:0,h=pt(A0,0,Z1-2),v=pt(A0-2.6,sw,Z1-5);line2(h.x,h.y,v.x,v.y-1,'#3a3a40',1);c.fillStyle='#9aa4b0';c.strokeStyle=OL;c.lineWidth=1;c.beginPath();c.moveTo(v.x-3.6,v.y);c.lineTo(v.x+3.6,v.y);c.lineTo(v.x+2.7,v.y+6.4);c.lineTo(v.x-2.7,v.y+6.4);c.closePath();c.fill();c.stroke();c.fillStyle='rgba(255,255,255,.45)';c.fillRect(v.x-2.5,v.y+.8,1.2,4.6);c.fillStyle='#5a626e';c.beginPath();c.ellipse(v.x,v.y,3.6,1.2,0,0,7);c.fill();c.stroke();});
     shafts(A1,Z1-4,6,'#9a6634','#d8a868','#aab2be');}
 
-  else{const A0=-15,A1=11,B=9,Z0=8,Z1=17,GO='#e8bc50',GD='#a87a26';
-    const w={tyre:GO,tyreD:'#6a5420',tw:2.1,fel:'#8e2230',felD:'#4a121a',sp:'#f0d890',sw:1.3,hub:2.8,hubC:GO,hubD:'#6a5420'};
+  else{const A0=-15,A1=11,B=9,Z0=8,Z1=17,GO='#e8bc50',GD='#a87a26',PC=typeof CD_PAINT!=='undefined'&&CD_PAINT[o.pt||0]||{body:'#b32a3a',far:'#4e1420',end:'#9a2232',endF:'#461220',floor:'#3a0e18',fel:'#8e2230',felD:'#4a121a',shaft:'#7a2430',gable:'#6a2230',hood:[250,240,216]},GEM=PC.gem||'#7fe0f0'; // (v2.3.765) the paint: js/cartdeco.js
+    const w={tyre:GO,tyreD:'#6a5420',tw:2.1,fel:PC.fel,felD:PC.felD,sp:'#f0d890',sw:1.3,hub:2.8,hubC:GO,hubD:'#6a5420'};
     wheel(-8.5,B+2.4,9,{...w,n:8});wheel(6.8,B+2,6.2,{...w,n:6,hub:2.1});
     // the body: narrow below, wide on top, both ends sweeping up
     const n=6,top=k=>Z1+Math.pow(Math.abs(k*2-1),2.4)*5.5,bot=k=>Z0+Math.pow(Math.abs(k*2-1),3)*3.2,aT=k=>A0-1.5+(A1-A0+3)*k,aB=k=>A0+3+(A1-A0-6)*k;
-    add(-30,()=>poly([[A0+3,-B+2,Z0+2],[A1-3,-B+2,Z0+2],[A1-3,B-2,Z0+2],[A0+3,B-2,Z0+2]],'#3a0e18'));
-    for(const b of [-1,1]){const near=b===fB;add(near?6:-6,()=>{const up=[],dn=[];for(let i=0;i<=n;i++){const k=i/n;up.push([aT(k),b*B,top(k)]);dn.push([aB(k),b*(B-2),bot(k)]);}const f=[...up,...dn.slice().reverse()];poly(f,near?'#b32a3a':'#4e1420');
-      if(near){const v=pt(0,b*B,Z0),v2=pt(0,b*B,Z1+2),g=c.createLinearGradient(0,v2.y,0,v.y);g.addColorStop(0,'rgba(255,150,130,.28)');g.addColorStop(.45,'rgba(255,120,120,0)');g.addColorStop(1,'rgba(50,0,24,.42)');path(f);c.fillStyle=g;c.fill();shade(f,0,b);
+    add(-30,()=>poly([[A0+3,-B+2,Z0+2],[A1-3,-B+2,Z0+2],[A1-3,B-2,Z0+2],[A0+3,B-2,Z0+2]],PC.floor));
+    for(const b of [-1,1]){const near=b===fB;add(near?6:-6,()=>{const up=[],dn=[];for(let i=0;i<=n;i++){const k=i/n;up.push([aT(k),b*B,top(k)]);dn.push([aB(k),b*(B-2),bot(k)]);}const f=[...up,...dn.slice().reverse()];poly(f,near?PC.body:PC.far);
+      if(near){const v=pt(0,b*B,Z0),v2=pt(0,b*B,Z1+2),g=c.createLinearGradient(0,v2.y,0,v.y);g.addColorStop(0,o.pt?'rgba(255,255,255,.26)':'rgba(255,150,130,.28)');g.addColorStop(.45,o.pt?'rgba(255,255,255,0)':'rgba(255,120,120,0)');g.addColorStop(1,o.pt?'rgba(20,6,40,.34)':'rgba(50,0,24,.42)');path(f);c.fillStyle=g;c.fill();shade(f,0,b);
         const mid=(k,u)=>[aB(k)+(aT(k)-aB(k))*u,b*(B-2+2*u),bot(k)+(top(k)-bot(k))*u];
         line(dn,GD,1.4,1);const sc=[];for(let i=0;i<=12;i++){const k=.1+.8*i/12;sc.push(mid(k,.5+Math.sin(i/12*12.566)*.17));}line(sc,GO,1.1); // a gold scroll along the side
-        const m=mid(.5,.5);poly([mid(.5,.86),mid(.555,.5),mid(.5,.14),mid(.445,.5)],'#7fe0f0',1.1,GD);const g2=pt(...m);c.fillStyle='rgba(255,255,255,.8)';c.beginPath();c.arc(g2.x-.7,g2.y-1.2,.8,0,7);c.fill();}
+        const m=mid(.5,.5);poly([mid(.5,.86),mid(.555,.5),mid(.5,.14),mid(.445,.5)],GEM,1.1,GD);const g2=pt(...m);c.fillStyle='rgba(255,255,255,.8)';c.beginPath();c.arc(g2.x-.7,g2.y-1.2,.8,0,7);c.fill();}
       line(up,near?GO:GD,2,1.5);});}
-    for(const e of [0,1]){const near=(e?1:-1)===fA;add(near?6.1:-6.1,()=>{const f=[[aT(e),-B,top(e)],[aT(e),B,top(e)],[aB(e),B-2,bot(e)],[aB(e),-B+2,bot(e)]];poly(f,near?'#9a2232':'#461220');if(near){shade(f,e?1:-1,0);const z=(top(e)+bot(e))/2,a=(aT(e)+aB(e))/2;line([[a,-5,z],[a,0,z+2.4],[a,5,z],[a,0,z-2.4],[a,-5,z]],GO,1.1);}
+    for(const e of [0,1]){const near=(e?1:-1)===fA;add(near?6.1:-6.1,()=>{const f=[[aT(e),-B,top(e)],[aT(e),B,top(e)],[aB(e),B-2,bot(e)],[aB(e),-B+2,bot(e)]];poly(f,near?PC.end:PC.endF);if(near){shade(f,e?1:-1,0);const z=(top(e)+bot(e))/2,a=(aT(e)+aB(e))/2;line([[a,-5,z],[a,0,z+2.4],[a,5,z],[a,0,z-2.4],[a,-5,z]],GO,1.1);}
       line([[aT(e),-B,top(e)],[aT(e),B,top(e)]],near?GO:GD,2,1.5);for(const b of [-B,B])dot(aT(e),b,top(e)+.6,2,GO,.9);});}
     if(ld)add(3,()=>{const f=A1-5.5;if(ld>=2){crate(f,2.6,Z1-3,3.6,6,'#8a5a2c','#c08a4c',GO);}sacks(ld===1?[[f-1,0,Z1+1,5.2]]:ld===2?[[f,-4.4,Z1+1,4.8]]:[[f,-4.4,Z1+1,4.8],[f,2.4,Z1+6.4,4.6]]);});
     // the ivory hood over the back, gold ribs, its ends flaring out
     const H0=A0+.5,H1=A0+16,HR=B-.2,arch=(a,g,s)=>{const q=[];for(let i=0;i<=8;i++){const u=Math.PI*i/8,z=Math.sin(u);q.push([a+(g||0)*z,-Math.cos(u)*(HR+(s||0)),Z1+1+Math.pow(z,.8)*(13+(s||0))]);}return q;};
     add(4,()=>{const r0=arch(H0,-2.5,.4),r1=arch(H1,2.5,.4),ord=[...Array(8).keys()];if(fB<0)ord.reverse();
       const back=fA>0?r0:r1;poly(back,'#7a5a48',1);
-      for(const i of ord){const m=(i+.5)/8,lit=.78+.22*Math.sin(Math.PI*m)-(fB>0?1:-1)*(m-.5)*(cs+sn)*.05,q=[r0[i],r0[i+1],r1[i+1],r1[i]],col=`rgb(${Math.round(250*lit)},${Math.round(240*lit)},${Math.round(216*lit)})`;poly(q,col,.8,col);}
+      for(const i of ord){const m=(i+.5)/8,lit=.78+.22*Math.sin(Math.PI*m)-(fB>0?1:-1)*(m-.5)*(cs+sn)*.05,q=[r0[i],r0[i+1],r1[i+1],r1[i]],col=`rgb(${PC.hood.map(v=>Math.round(v*lit)).join()})`;poly(q,col,.8,col);}
       for(const a of [H0+5,H0+10.4])line(arch(a,0,.4),'rgba(196,150,60,.75)',1.1);
-      const near=fA>0?r1:r0;poly(near,fA>0?'#6a2230':'#f0e2bc',0);if(fA>0){const v=pt(H1,0,Z1+1),v2=pt(H1,0,Z1+14),g=c.createLinearGradient(0,v2.y,0,v.y);g.addColorStop(0,'rgba(30,4,14,.7)');g.addColorStop(1,'rgba(30,4,14,.1)');path(near);c.fillStyle=g;c.fill();}
+      const near=fA>0?r1:r0;poly(near,fA>0?PC.gable:o.pt?`rgb(${PC.hood.map(v=>Math.round(v*.94)).join()})`:'#f0e2bc',0);if(fA>0){const v=pt(H1,0,Z1+1),v2=pt(H1,0,Z1+14),g=c.createLinearGradient(0,v2.y,0,v.y);g.addColorStop(0,'rgba(30,4,14,.7)');g.addColorStop(1,'rgba(30,4,14,.1)');path(near);c.fillStyle=g;c.fill();}
       line([r0[fB>0?8:0],r1[fB>0?8:0]],GO,1.6,1.2);line(r0,GO,1.9,1.4);line(r1,GO,1.9,1.4);
-      const e=(fA>0?r1:r0)[4];dot(e[0],e[1],e[2]+1.4,2.2,'#7fe0f0',1);});
+      const e=(fA>0?r1:r0)[4];dot(e[0],e[1],e[2]+1.4,2.2,GEM,1);});
     // a lantern on a curled gold bracket at each front corner
     for(const b of [-1,1])add(b===fB?(fA>0?30:12):(fA>0?9:-7),()=>{const a=A1+.6,z=top(1),sw=mv?Math.sin(o.rot*3+b)*1.1:0,p0=pt(a,b*B,z),p1=pt(a,b*B,z+8),v=pt(a+3.6,b*B,z+7.4),x=v.x+sw,y=v.y+4.6,fl=.88+.12*Math.sin(t*9+b);
       c.beginPath();c.moveTo(p0.x,p0.y);c.lineTo(p1.x,p1.y);c.quadraticCurveTo((p1.x+v.x)/2,p1.y-4,v.x,v.y);c.strokeStyle=OL;c.lineWidth=2.8;c.stroke();c.strokeStyle=GO;c.lineWidth=1.4;c.stroke();
       const g=c.createRadialGradient(x,y,0,x,y,11*fl);g.addColorStop(0,'rgba(255,214,120,.6)');g.addColorStop(1,'rgba(255,200,100,0)');c.fillStyle=g;c.beginPath();c.arc(x,y,11*fl,0,7);c.fill();
       c.fillStyle='#fff0b8';c.strokeStyle='#7a5416';c.lineWidth=1;c.beginPath();c.rect(x-2,y-2.6,4,5.2);c.fill();c.stroke();c.fillStyle=GO;c.beginPath();c.moveTo(x-3,y-2.6);c.lineTo(x,y-5.4);c.lineTo(x+3,y-2.6);c.closePath();c.fill();c.stroke();});
-    shafts(A1,Z1-3,6,'#7a2430','#e8bc50',GO);}
+    shafts(A1,Z1-3,6,PC.shaft,'#e8bc50',GO);
+    if(o.dc&&typeof cdDraw==='function')cdDraw(o.dc,{c,o,pt,add,line,dot,fA,fB,mv,t,A0,A1,B,Z1,H0,H1,arch,top,aT,GO,OL,col:PC});}
 
   items.sort((a,b)=>a[0]-b[0]);for(const it of items){try{it[1]();}catch(e){}}
   c.restore();return pt;}
@@ -127,7 +128,7 @@ function cartLook(c,o){const {th,mv,ld}=o,turn=clSpin(o),TR=o.tier,cs=Math.cos(t
 /* your own cart is kept as a picture and redrawn 30 times a second while it rolls, 6 while it stands (the lanterns flicker),
    so the finer drawing costs a phone less than the old one did. Other players' whole pictures are kept by js/perfplayers.js */
 const CLP={cv:null,t:-9,k:''};
-function clOwn(o){const m=ctx.getTransform(),z=Math.min(4,Math.hypot(m.a,m.b)),dx=o.hx-o.ox,dy=o.hy-o.oy,k=o.tier+'|'+o.ld+'|'+o.mv+'|'+z.toFixed(2),W=Math.ceil(136*z),H=Math.ceil(112*z);
+function clOwn(o){const m=ctx.getTransform(),z=Math.min(4,Math.hypot(m.a,m.b)),dx=o.hx-o.ox,dy=o.hy-o.oy,k=o.tier+'|'+(o.pt||0)+'|'+(o.dc||0)+'|'+(o.em||'')+'|'+o.ld+'|'+o.mv+'|'+z.toFixed(2),W=Math.ceil(136*z),H=Math.ceil(112*z);
   if(!(z>0))return cartLook(ctx,o);
   if(CLP.k!==k||now<CLP.t||now-CLP.t>(o.mv?.031:.16)||Math.hypot(dx-CLP.dx,dy-CLP.dy)>1.5){let cv=CLP.cv;if(!cv)cv=CLP.cv=document.createElement('canvas');const c=cv.getContext('2d');
     if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H;}else{c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,W,H);}
@@ -135,7 +136,7 @@ function clOwn(o){const m=ctx.getTransform(),z=Math.min(4,Math.hypot(m.a,m.b)),d
   let x=o.ox-68,y=o.oy-80;if(!m.b&&!m.c){x=(Math.round(x*m.a+m.e)-m.e)/m.a;y=(Math.round(y*m.d+m.f)-m.f)/m.d;} // on whole pixels: stays sharp
   ctx.drawImage(CLP.cv,x,y,W/z,H/z);const ox=o.ox-68,oy=o.oy-80;return (a,b,h)=>{const v=CLP.pt(a,b,h);return {x:v.x+ox,y:v.y+oy,d:v.d};};}
 drawCart3d=function(p){const key=p===P?'me':(p.name||'?'),s=c3State(key,p),mv=!!p.moving&&s.v>5,H=proj(p.x,p.y),Q=proj(s.x,s.y),I=typeof ISO!=='undefined'?ISO:.78,T3=cartTierOf(p);
-  const o={s,ox:p.x+Q.x-H.x,oy:p.y+Q.y-H.y,th:s.th,rot:s.rot,w:s.w,mv,tier:T3,ld:c3Load(p),hx:p.x,hy:p.y-15,t:now},pt=p===P?clOwn(o):cartLook(ctx,o);
+  const o={s,ox:p.x+Q.x-H.x,oy:p.y+Q.y-H.y,th:s.th,rot:s.rot,w:s.w,mv,tier:T3,ld:c3Load(p),hx:p.x,hy:p.y-15,t:now,...(T3===3&&typeof cdOf==='function'?cdOf(p):{})},pt=p===P?clOwn(o):cartLook(ctx,o);
   if(mv){if(typeof MART!=='undefined'&&MART.dust&&Math.random()<.35){const b=Math.random()<.5?-1:1,w=pt(-2+rnd(-1.5,1.5),b*(T3===1?9.8:11.5),0),sx=w.x-p.x,sy=w.y-p.y;MART.dust.push({x:p.x+(sx/I+2*sy/I)/2,y:p.y+(2*sy/I-sx/I)/2,t0:now,r:rnd(2,3.5)});}
     if(p===P)c3Rumble(s.v);}};
 // the pictures on the smith's ladder: the real cart, a little larger and sharper
