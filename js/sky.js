@@ -24,6 +24,7 @@ function skyParts(kind){const n=Math.round(({rain:110,snow:90,blizzard:170,sand:
   for(let i=0;i<n;i++)a.push({x:Math.random(),y:Math.random(),s:.6+Math.random()*.8,w:Math.random()*6.28});return a;}
 function drawSky(){if(!Z||!P)return;const t=performance.now(),dt=Math.min(.05,(t-SKY.t)/1000);SKY.t=t;
   const W=VW,H=VH;ctx.save();ctx.setTransform(DPR,0,0,DPR,0,0);
+  const one=typeof lsLayer==='function'?lsLayer(W,H):null,c=one||ctx; // (v2.3.791) phones that struggle: every full-screen tint goes on one small sheet first (js/lightdraw3.js)
   // night: darken everything except around the player and the townsfolk
   if(hasSky()){const h=gameHour(),d=darkness(h)*(skyOn?.55:.35);
     if(d>0){const lc=skyLayer(W,H),g=lc.getContext('2d');g.setTransform(lc.width/W,0,0,lc.height/H,0,0);g.globalCompositeOperation='source-over';g.clearRect(0,0,W,H);
@@ -33,14 +34,15 @@ function drawSky(){if(!Z||!P)return;const t=performance.now(),dt=Math.min(.05,(t
       for(const n of Z.npcs){const p=scr(n.x,n.y);if(p.x>-100&&p.x<W+100&&p.y>-100&&p.y<H+100)hole(p.x,p.y-16,110);}
       for(const o of NET.others.values())if(o.z===zoneId){const p=scr(o.rx,o.ry);hole(p.x,p.y-16,120);}
       if(typeof nightLights==='function')for(const l of nightLights())hole(l.x,l.y,l.r); // lit windows in town
-      ctx.drawImage(lc,0,0,W,H);}
+      c.drawImage(lc,0,0,W,H);}
     const warm=h>=5&&h<7?1-Math.abs(h-6):h>=17&&h<20?1-Math.abs(h-18.5)/1.5:0;
-    if(warm>0){ctx.fillStyle=`rgba(255,140,60,${.12*warm})`;ctx.fillRect(0,0,W,H);}}
+    if(warm>0){c.fillStyle=`rgba(255,140,60,${.12*warm})`;c.fillRect(0,0,W,H);}}
   // weather
   const kind=skyOn?weatherNow(zoneId):'clear';if(kind!==SKY.kind||SKY.lite!==!!window.LITE){SKY.kind=kind;SKY.lite=!!window.LITE;SKY.parts=skyParts(kind);}
-  if(kind==='rain'||kind==='blizzard'||kind==='snow'||kind==='sand'){ctx.fillStyle=kind==='sand'?'rgba(200,150,80,.22)':kind==='rain'?'rgba(40,60,90,.16)':'rgba(220,235,250,.12)';ctx.fillRect(0,0,W,H);}
+  if(kind==='rain'||kind==='blizzard'||kind==='snow'||kind==='sand'){c.fillStyle=kind==='sand'?'rgba(200,150,80,.22)':kind==='rain'?'rgba(40,60,90,.16)':'rgba(220,235,250,.12)';c.fillRect(0,0,W,H);}
   if(kind==='fog'){SKY.fogX+=dt*12;for(let i=0;i<4;i++){const x=((SKY.fogX*(1+i*.3)+i*W*.4)%(W*1.6))-W*.3,y=H*(.2+i*.22);
-    const gr=ctx.createRadialGradient(x,y,10,x,y,W*.45);gr.addColorStop(0,'rgba(230,236,240,.35)');gr.addColorStop(1,'rgba(230,236,240,0)');ctx.fillStyle=gr;const R=W*.45,x0=Math.max(0,x-R),y0=Math.max(0,y-R),x1=Math.min(W,x+R),y1=Math.min(H,y+R);if(x1>x0&&y1>y0)ctx.fillRect(x0,y0,x1-x0,y1-y0);}} // only the patch's own square (outside it the fog is clear)
+    const gr=c.createRadialGradient(x,y,10,x,y,W*.45);gr.addColorStop(0,'rgba(230,236,240,.35)');gr.addColorStop(1,'rgba(230,236,240,0)');c.fillStyle=gr;const R=W*.45,x0=Math.max(0,x-R),y0=Math.max(0,y-R),x1=Math.min(W,x+R),y1=Math.min(H,y+R);if(x1>x0&&y1>y0)c.fillRect(x0,y0,x1-x0,y1-y0);}} // only the patch's own square (outside it the fog is clear)
+  if(one)ctx.drawImage(one.canvas,0,0,W,H);
   // all drops of one kind go into a single path and are drawn once (one stroke per drop was slow)
   if(kind==='rain'){ctx.strokeStyle='rgba(180,210,240,.55)';ctx.lineWidth=1.2;ctx.beginPath();}
   else if(kind==='snow'||kind==='blizzard'){ctx.fillStyle='rgba(255,255,255,.85)';ctx.beginPath();}

@@ -46,7 +46,7 @@ let pbWhite=null;
 function pbFlash(s,sx,sy){const c=pbWhite||(pbWhite=document.createElement('canvas'));if(c.width<s.w||c.height<s.h){c.width=Math.max(c.width,s.w);c.height=Math.max(c.height,s.h);}
   const g=c.getContext('2d');g.globalCompositeOperation='copy';g.drawImage(s.c,sx,sy,s.w,s.h,0,0,s.w,s.h);g.globalCompositeOperation='source-atop';g.fillStyle='rgba(255,255,255,.82)';g.fillRect(0,0,s.w,s.h);return c;}
 if(typeof drawMob3d==='function'){const _dmP=window.__pbBase=drawMob3d;
-  {const _r=render;render=function(){PB.f=(PB.f||0)+1;PB.on=slowDevice();PB.left=PB.f&1;
+  {const _r=render;render=function(){PB.f=(PB.f||0)+1;PB.on=slowDevice();PB.left=PB.f&1;PB.fresh=0;
     if(PB.on){const k=DPR+'|'+VW+'|'+VH;if(PB.bk!==k){PB.bk=k;PB.bv=bsBase();} // (v2.3.754) bsBase reads the page's layout: only after a change of size, not every frame
       const dp=Math.min(1.5,Math.round(PB.bv*10)/8);if(Math.abs(dp-PB.DP)>.1){pbClear();PB.DP=dp;}}
     else if(PB.sheets.size&&!(PB.f%120))pbClear();return _r.apply(this,arguments);};}
@@ -65,12 +65,16 @@ if(typeof drawMob3d==='function'){const _dmP=window.__pbBase=drawMob3d;
     const hx=((a/(2*Math.PI)*PB.HEAD)%PB.HEAD+PB.HEAD)%PB.HEAD;let hb=m._pbB;if(hb==null||Math.abs(((hx-hb+PB.HEAD*1.5)%PB.HEAD)-PB.HEAD/2)>.62)hb=m._pbB=Math.round(hx)%PB.HEAD;
     const alert=!!m.aggroed||m.state==='chase',legs=!(B.bug||B.shag||B.robe);let sb=0;if(go&&legs){sb=m._pbS||0;if(sp>PB_V[sb]+35&&sb<2)sb++;else if(sb&&sp<PB_V[sb]-40)sb--;m._pbS=sb;}
     // headings to the left are the ones to the right, mirrored: half the pictures
-    const mir=hb>2&&hb<10,hc=mir?(20-hb)%16:hb;let s=pbSheet(d,B,k,hc,go,alert,sb),fx=mir?-1:1;if(!s){PB.live++;return _dmP.apply(this,arguments);}
+    const mir=hb>2&&hb<10,hc=mir?(20-hb)%16:hb;
+    // the nearest heading of this kind that already has a picture (calm or alert)
+    const near=()=>{const at=q=>{const e=PB.sheets.get(q);return e&&e.cnt&&e.c.width?e:null;};for(let j=0;j<4;j++)for(const h2 of j?[hc+j,hc-j]:[hc]){const h3=(h2+16)%16;if(h3>2&&h3<10)continue;const b=(j&&at(pbKey(d,k,h3,go,alert,sb)))||at(pbKey(d,k,h3,go,!alert,sb));if(b)return b;}return null;};
+    // (v2.3.791) at most one new sheet a frame: on arriving at a map every monster asked for its own at once, a stutter
+    let s=null,fx=mir?-1:1;const nk=!PB.sheets.has(pbKey(d,k,hc,go,alert,sb));if(nk&&PB.fresh>0){s=near();if(s){s.at=PB.f;PB.lent=(PB.lent||0)+1;}}
+    if(!s){s=pbSheet(d,B,k,hc,go,alert,sb);if(nk&&s)PB.fresh++;}if(!s){PB.live++;return _dmP.apply(this,arguments);}
     let u;if(go&&s.gait.d)u=m._pbP=((m._pbP||0)+sp*dt/s.gait.d)%1;else{u=(now+m._pbO)/s.T;if(s.swing){u=u%2;if(u>1)u=1.999-u;}else u%=1;}
     let i=Math.min(s.n-1,Math.max(0,Math.floor(u*s.n)));
     // a sheet with nothing on it yet borrows the nearest heading that has something
-    if(!s.cnt&&PB.left<=0){const at=q=>{const e=PB.sheets.get(q);return e&&e.cnt?e:null;};let b=null;for(let j=1;j<4&&!b;j++)for(const h2 of [hc+j,hc-j]){const h3=(h2+16)%16;if(h3>2&&h3<10)continue;b=at(pbKey(d,k,h3,go,alert,sb))||at(pbKey(d,k,h3,go,!alert,sb));if(b)break;}
-      if(b){s=b;i=Math.min(s.n-1,i);}}
+    if(!s.cnt&&PB.left<=0){const b=near();if(b){s=b;i=Math.min(s.n-1,i);}}
     if(!s.has[i]){if(PB.left>0||!s.cnt){PB.left--;if(!pbPose(_dmP,d,s,i))return _dmP.apply(this,arguments);}
       else{let j=1;for(;j<s.n;j++){if(s.has[(i+j)%s.n]){i=(i+j)%s.n;break;}if(s.has[(i-j+s.n)%s.n]){i=(i-j+s.n)%s.n;break;}}}}
     const sx=(i%s.cols)*s.w,sy=Math.floor(i/s.cols)*s.h,c=ctx,W=s.w/s.dp,H=s.h/s.dp,lean=go?Math.max(-.09,Math.min(.09,-(m._m3w||0)*.035)):0;PB.stamped++;

@@ -120,7 +120,7 @@ let LW_LIGHT=null;function lwLight(){const k=VW+'x'+VH;if(LW_LIGHT&&LW_LIGHT._k=
 const LW_BF=[['#fff6e0','#d8c9a0'],['#ffd84a','#c89a20'],['#ff9a3c','#8a3a10'],['#8fc4ff','#2f5ea8'],['#f4a8d8','#a04a80']];
 function lwAir(){const dt=LW.dt,dark=lwDark(),day=1-dark,green=lwGreen(),wet=lwWet(),sky=lwSky(),wx=lwWind(P.x,P.y);
   ctx.save();ctx.setTransform(DPR,0,0,DPR,0,0);
-  if(sky&&day>.05){ctx.globalAlpha=day;ctx.drawImage(lwLight(),0,0,VW,VH);ctx.globalAlpha=1;}
+  if(sky&&day>.05&&!(typeof lsOn==='function'&&lsOn())){ctx.globalAlpha=day;ctx.drawImage(lwLight(),0,0,VW,VH);ctx.globalAlpha=1;}
   // falling leaves and petals from the trees in view
   if(green&&LW.trees.length&&now>LW.lNext&&LW.leaves.length<46){LW.lNext=now+(wet?.12:.22);for(let tries=0;tries<5;tries++){const o=LW.trees[Math.floor(Math.random()*LW.trees.length)];
       if(!lwOn(o.x,o.y,80))continue;const bl=o.fl==='blossom'||o.fl==='apple';LW.leaves.push({x:o.x+(Math.random()-.5)*30,y:o.y+(Math.random()-.5)*30,z:45+Math.random()*45*(o.sc||1),
