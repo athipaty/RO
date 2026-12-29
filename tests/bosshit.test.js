@@ -9,6 +9,9 @@ module.exports = async t => {
     t.ok(r.voltaris === 50 && r.mire === 50, `FLEE 505: the Lv 60+ mini-bosses Voltaris and the Mire Matriarch still land 50% of their blows (${r.voltaris}%, ${r.mire}%)`);
     t.ok(r.hopper === 45, `a low mini-boss lands 45% (${r.hopper}%)`);
     t.ok(r.plain === 5, `an ordinary monster still lands only 5% (${r.plain}%)`);
+    const w = await A.ev(() => { S.flee = 505; const hit = ['thornmother', 'dunetyrant', 'rimeheart'].map(i => MOBS[i].hit), f = ['thornmother', 'dunetyrant', 'rimeheart'].map(i => mobHitChance(MOBS[i])), k = S.flee; S.flee = 0; const top = mobHitChance(MOBS.rimeheart); S.flee = k; return { hit: hit.join(), f: f.join(), top, crit: mobCritChance(MOBS.rimeheart, 109) }; });
+    t.ok(w.f === '45,55,55' && w.top === 95, `world bosses land at least 45%, 55%, 55% too, never above 95% (${w.f}; ${w.top}; HIT ${w.hit})`);
+    t.ok(w.crit === 109, `critical hits on world bosses are left as they were (${w.crit}%)`);
     const c = await A.ev(() => { const k = Object.keys(MOBS), plain = MOBS[k.find(i => !MOBS[i].boss && MOBS[i].lv > 80)],
       big = MOBS[k.find(i => MOBS[i].boss && !MOBS[i].mini && !MOBS[i].world && MOBS[i].lv >= 60)];
       return { boss: mobCritChance(big, 109), mini: mobCritChance(MOBS.voltaris, 109), low: mobCritChance(MOBS.hopperchief, 109),

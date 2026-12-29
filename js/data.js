@@ -1,9 +1,10 @@
 "use strict";
 /* ================= constants & data ================= */
-const VERSION='2.3.786';
+const VERSION='2.3.787';
 // what players read on the update button and in the chat after updating (js/update.js). Newest first, 1-3 short lines a
 // version, strict JSON: [version, [Thai lines], [English lines]]. Players who skipped versions see the newest lines of those too.
 const WHATSNEW=[
+  ["2.3.787",["บอสโลกตีโดนอย่างน้อย 45-55% แล้ว หลบได้ไม่หมดเหมือนบอสธรรมดา"],["World bosses now land at least 45-55% of their blows, like other bosses"]],
   ["2.3.786",["บอสโลกเก่งขึ้น: Dune Tyrant Lv 60 และ Rimeheart Colossus Lv 90 ย้ายไปแมพใหม่","HP ของบอสโลกเพิ่มตามจำนวนคนที่ช่วยตี มาคนเดียวก็ล้มได้ถ้าแข็งแกร่งพอ","ของบอสโลกใหม่ 9 ชิ้น รวมอาวุธ Lv 90 ครบ 6 ชนิด ดรอปหรือใช้ตราไปตีเอง"],["Stronger world bosses in new places: Dune Tyrant Lv 60, Rimeheart Colossus Lv 90","A world boss's HP grows with the number of fighters; the strong can win alone","9 new world boss pieces, with a Lv 90 weapon of all 6 kinds: drops, or forge with marks"]],
   ["2.3.785",["อาวุธบอสใหม่ 2 ชิ้นจาก Voltaris the Tempest Roc: กระบองและมีดสั้น Lv 88"],["Two new boss weapons from Voltaris the Tempest Roc: a mace and a dagger, Lv 88"]],
   ["2.3.784",["มอนสเตอร์ 8 ตัวของ Ashen Dunes และ Mossdeep Caverns B2 วาดใหม่","ร้านค้าไม่รับซื้อ Tongs Shard และ Sigil Tongs แล้ว จะได้ไม่เผลอขาย ยังขายที่กระดานตลาดได้","หน้ารถเข็นและหน้าตีของบอสบอกแผนที่ของบอส กระดานตลาดใส่ราคาต่อชิ้นได้"],["The 8 monsters of Ashen Dunes and Mossdeep Caverns B2 redrawn","Shops no longer buy Tongs Shards or Sigil Tongs, so none go by mistake (Market Board does)","Cart and boss gear pages name each boss's map; the Market Board takes a price per piece"]],
