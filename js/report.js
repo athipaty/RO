@@ -14,6 +14,7 @@ function modAttach(sock){MOD.sock=sock;
     if(panelKind==='admin')sock.emit('modList');});
   sock.on('modList',m=>{if(!m)return;MOD.loaded=true;MOD.reports=Array.isArray(m.reports)?m.reports.slice(0,50):[];MOD.done=Array.isArray(m.done)?m.done.slice(0,10):[];
     MOD.players=Array.isArray(m.players)?m.players.slice(0,200):[];if(panelKind==='admin')refreshPanel();});
+  sock.on('appInvite',(m,ack)=>{if(typeof ack==='function')ack({ok:1});if(typeof tpopInvited==='function')tpopInvited();}); // an admin invites this tester to the app
   sock.on('modDone',()=>{if(panelKind==='admin')sock.emit('modList');});
   sock.on('modErrors',m=>{MOD.errors=m&&Array.isArray(m.rows)?m.rows.slice(0,60):[];if(panelKind==='admin')refreshPanel();});
   sock.on('modMuted',m=>{const mins=Math.max(0,Math.floor(fin(m&&m.minutes)));MOD.muted=mins?Date.now()+mins*60000:0;

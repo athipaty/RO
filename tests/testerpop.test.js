@@ -32,6 +32,15 @@ module.exports = async t => {
     const shut = await A.ev(() => { document.querySelector('#testerPop .tpb [data-ta="web"]').click(); for (let i = 0; i < 7; i++) tpappTick(); return !document.getElementById('testerPop'); }); t.ok(shut, 'Keep playing here: closed, not again this visit');
     const no = []; for (const o of [{}, { off: 1, app: 2 }, { off: 1, app: 1 }, { off: 1, os: 'iOS' }, { off: 1, os: 'Windows' }, { off: 1, last: 5 * 36e5 }]) no.push((await app(o)).up);
     t.ok(!no.includes(true), 'not for others: no app, already in the app, home screen, iPhone, computer, or shown 5 hours ago ' + no); t.ok((await app({ off: 1, last: 13 * 36e5 })).up, 'again after 12 hours');
+    // v2.3.784: an admin invites a registered tester who plays outside the app
+    const inv = o => A.ev(async o => { closePanel(); tpopHide(); document.querySelectorAll('#fullAsk,#jypoll,#loginCard').forEach(e => e.remove()); localStorage.removeItem(TPOP.off); if (o.off) localStorage.setItem(TPOP.off, '1');
+      for (const k of [TPOP.last, TPAPP.last]) localStorage.setItem(k, String(Date.now())); Object.assign(TPINV, { want: false, on: false }); const dk = devKind; devKind = () => ({ os: 'Android', app: 0 }); tpopInvited(); const want = TPINV.want; if (tpopCalm()) tpinvShow();
+      const c = document.getElementById('testerPop'), first = { cls: c.className, inv: !!c.querySelector('.tpinv') }; let next = ''; if (!o.off) { c.querySelector('[data-tp="have"]').click(); next = document.getElementById('testerPop').className; } devKind = dk; tpopHide(); TPINV.on = false; return { want, ...first, next }; }, o);
+    const i1 = await inv({ off: 1 }), i2 = await inv({}); t.ok(i1.want && i1.cls === 'tpapp' && i1.inv, 'invited, app installed: the card that opens it, even inside the 12 hours'); t.ok(i2.want && i2.cls === '' && i2.inv && i2.next === 'tpapp', 'invited, no app yet: the join link; Already installed goes on to open it');
+    const row = await A.ev(() => { const sent = [], ms = MOD.sock, ma = MOD.admin; MOD.admin = true; const mk = (ev, d, cb) => { sent.push([ev, d]); cb(null, { ok: true }); }; MOD.sock = { connected: true, timeout: () => ({ emit: mk }) };
+      WDEV.peers = { a: { os: 'Android', app: 0, ts: 2 }, b: { os: 'Android', app: 2, ts: 2 }, c: { os: 'Android', app: 0 }, d: { os: 'iOS', app: 0, ts: 1 } }; const b = x => /<button/.test(wdInvite(x)); const o = { a: b('a'), b: wdInvite('b'), c: wdInvite('c'), d: !b('d') && /Play Console/.test(wdInvite('d')) };
+      PANEL_ACTS.wdinvite('a'); o.sent = JSON.stringify(sent); o.done = /disabled/.test(wdInvite('a')); MOD.admin = false; o.non = wdInvite('a'); MOD.admin = ma; MOD.sock = ms; WDEV.peers = {}; delete WDI.a; return o; });
+    t.ok(row.a && row.b === '' && row.c === '' && row.d && row.non === '', 'the button: only for a registered tester outside the app, only for admins ' + JSON.stringify(row)); t.ok(row.sent === '[["modAppInvite",{"peer":"a"}]]' && row.done, 'one tap sends it once');
     t.ok(A.page.errors.length === 0, 'no script errors' + A.page.errors.map(e => ': ' + e).join(''));
   } finally { await A.close(); }
 };

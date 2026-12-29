@@ -115,7 +115,7 @@ function plOnlineHtml(){const L=[...NET.others].filter(([,o])=>o&&o.n&&!plHidden
   if(!L.length)return `<p class="muted">${NET.room?plT('Nobody else is online right now.','ตอนนี้ยังไม่มีคนอื่นออนไลน์'):plT('Not connected to the game server.','ยังไม่ได้เชื่อมต่อเซิร์ฟเวอร์')}</p>`;
   return `<div class="sub">${plT('Tap a player to trade, invite, duel and more.','แตะชื่อผู้เล่นเพื่อแลกของ ชวนปาร์ตี้ ดวล และอื่น ๆ')}</div><div class="ploL">`+L.map(({peer,o})=>{const tag=inParty(peer)?plT('Party','ปาร์ตี้'):plFriend(o.n)?plT('★ Friend','★ เพื่อน'):'',
       inner=`<canvas width="88" height="88" data-peer="${esc(peer)}" aria-hidden="true"></canvas><span class="plon"><b>${esc(o.n)}${tag?` <em>${tag}</em>`:''}</b><small>${esc(plJob(o))} Lv ${o.lv||1} · ${o.z===zoneId?plT('here','แมพเดียวกัน'):esc(plZone(o))}${o.vd?' · 🛒':''}</small>${typeof wdTag==='function'?wdTag(peer,o):''}</span>`;
-    return o.bot?`<div class="plo">${inner}</div>`:`<button type="button" class="plo" data-act="plopen" data-arg="${esc(peer)}">${inner}<i>›</i></button>`;}).join('')+'</div>';}
+    return o.bot?`<div class="plo">${inner}</div>`:`<button type="button" class="plo" data-act="plopen" data-arg="${esc(peer)}">${inner}<i>›</i></button>${typeof wdInvite==='function'?wdInvite(peer):''}`;}).join('')+'</div>';}
 PANEL_ACTS.plopen=peer=>{plOpen(peer);};
 PANEL_ACTS.pltab=k=>{PLC.tab=k;sfx('click');refreshPanel();try{panel.scrollTop=0;}catch(e){}};
 {const _pf=PANELS.friends;PANELS.friends=()=>{const tab=PLC.tab||((P.friends||[]).length?'mine':'on'),n=NET.others.size;

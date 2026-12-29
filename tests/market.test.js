@@ -24,7 +24,7 @@ module.exports = async t => {
     // the seller lists 3 tonics for 90 gold
     const before = await A.ev(() => { giveItem('red', 5); P.inv.find(e => e.id === 'red').n = 5; mkOpen(); return P.inv.find(e => e.id === 'red').n; });
     await until(A, () => () => MK.board && MK.board.account);
-    await A.ev(() => { PANEL_ACTS.mktab('sell'); const i = P.inv.findIndex(e => e.id === 'red'); MK.sel = i; MK.n = 3; refreshPanel(); document.getElementById('mkPrice').value = 90; PANEL_ACTS.mkpost(); });
+    await A.ev(() => { PANEL_ACTS.mktab('sell'); const i = P.inv.findIndex(e => e.id === 'red'); MK.sel = i; MK.n = 3; refreshPanel(); document.getElementById('mkPrice').value = 30; PANEL_ACTS.mkpost(); });
     t.ok(await until(A, () => () => MK.board && MK.board.mine.length === 1 && !Object.keys(MK.pend).length), 'the seller lists 3 Red Tonics for 90 gold');
     t.ok(await A.ev(b => P.inv.find(e => e.id === 'red').n === b - 3, before), 'they leave the bag');
     // the seller leaves; a guest cannot buy (v2.3.175: the server pays from the saved hero), so the buyer logs in

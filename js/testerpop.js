@@ -22,7 +22,7 @@ ${and?`<a class="tpgo" data-tp="go" href="${TN_LINK}" target="_blank" rel="noope
   for(const k of ['pointerdown','click'])c.addEventListener(k,ev=>ev.stopPropagation());
   c.addEventListener('click',async ev=>{const b=ev.target.closest('[data-tp]');if(!b)return;if(typeof sfx==='function')sfx('click');const k=b.dataset.tp;
     if(k==='copy'){b.textContent=await tsClip(TN_LINK)?tsT('✓ Copied','✓ คัดลอกแล้ว'):TN_LINK;return;}
-    if(k==='have')tpopSet(TPOP.off,'1');tpopHide();});
+    if(k==='have')tpopSet(TPOP.off,'1');tpopHide();if(k==='have'&&TPINV.on&&and)tpinvShow();});
   document.body.appendChild(c);}
 // a quiet moment only: in the game, alive, no window open and no other card or question on screen
 const tpopCalm=()=>!!(running&&P&&!P.dead&&!panelKind&&!document.hidden)&&![...document.querySelectorAll('[role="dialog"],[role="alertdialog"],#fullAsk')].some(e=>e.id!=='panel'&&e.getClientRects().length&&getComputedStyle(e).visibility!=='hidden');
@@ -47,6 +47,16 @@ function tpappShow(){tpopHide();TPAPP.shown=true;tpopSet(TPAPP.last,String(Date.
 function tpappTick(){try{if(TPAPP.shown){if(!running&&document.querySelector('#testerPop.tpapp'))tpopHide();return;}if(!running||!P||!tpappWant()){TPAPP.t=0;return;}TPAPP.t=tpopCalm()?TPAPP.t+1:0;if(TPAPP.t>=4)tpappShow();}catch(e){}}
 setInterval(()=>tpappTick(),1000);
 
+/* ---- invited by an admin (v2.3.784, owner request; js/whodev.js wdInvite) ----
+   The same two cards with a line on top saying the team sent it, at the next quiet moment, whatever the 12 hours say:
+   the app is on this phone: open it; otherwise: get it, and "Already installed" goes on to the card that opens it. */
+const TPINV={want:false,on:false,t:0};
+function tpopInvited(){if(typeof WD_PLAY!=='undefined'&&WD_PLAY||!TN_LINK_ON||!tsShow())return;TPINV.want=true;TPINV.t=0;}
+function tpinvShow(){const d=devKind();if(d.os==='Android'&&tpopGet(TPOP.off)==='1')tpappShow();else tpopShow();tpinvMark();}
+function tpinvMark(){TPINV.want=false;TPINV.on=true;const c=document.getElementById('testerPop');if(!c||c.querySelector('.tpinv'))return;const p=document.createElement('p');p.className='tpinv';p.textContent='💌 '+tsT('An invitation from the Sigilheart team','คำเชิญจากทีมงาน Sigilheart');c.prepend(p);}
+setInterval(()=>{try{if(!TPINV.want||!running||!P)return;if(document.getElementById('testerPop')){tpinvMark();return;} // one of the cards is up already: just say who sent it
+  TPINV.t=tpopCalm()?TPINV.t+1:0;if(TPINV.t>=2)tpinvShow();}catch(e){}},1000);
+
 // the tester list: who is in the Play Console already (that is what lets the card show)
 PANEL_ACTS.tsadded=async id=>{const l=TS.list||[],one=l.find(t=>String(t.id)===String(id)),ids=one?[one.id]:l.filter(t=>!t.added).map(t=>t.id),on=one?!one.added:true;if(!ids.length)return;
   try{await api('POST','/testers/added',{ids,on});for(const t of l)if(ids.includes(t.id))t.added=on;TS.err='';}catch(e){TS.err=String(e&&e.message||e);}refreshPanel();};
@@ -60,7 +70,7 @@ PANEL_ACTS.tsadded=async id=>{const l=TS.list||[],one=l.find(t=>String(t.id)===S
 #testerPop .tpx{position:absolute;top:6px;right:6px;width:40px;height:40px;border:0;background:none;color:#d8e6da;font-size:17px}
 #testerPop .tpgo{display:flex;align-items:center;justify-content:center;box-sizing:border-box;width:100%;min-height:48px;padding:6px 12px;border:0;border-radius:12px;background:linear-gradient(180deg,#ffd76a,#eda23a);color:#2a1a06;font-weight:800;font-size:16px;text-decoration:none;overflow-wrap:anywhere}
 #testerPop .tpb{display:flex;gap:8px;margin-top:8px}#testerPop .tpb button{flex:1;min-height:42px;border-radius:10px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.08);color:inherit}
-#testerPop .tph{display:flex;gap:12px;align-items:center;margin:0 30px 10px 0}#testerPop .tph img{width:54px;height:54px;border-radius:13px;flex:none;box-shadow:0 3px 10px rgba(0,0,0,.45)}#testerPop .tph h4{margin:0}#testerPop .tph p{margin:2px 0 0;font-size:13.5px}
+#testerPop .tpinv{margin:0 34px 8px 0;color:#a6f0b0;font-weight:700;font-size:13px}#testerPop .tph{display:flex;gap:12px;align-items:center;margin:0 30px 10px 0}#testerPop .tph img{width:54px;height:54px;border-radius:13px;flex:none;box-shadow:0 3px 10px rgba(0,0,0,.45)}#testerPop .tph h4{margin:0}#testerPop .tph p{margin:2px 0 0;font-size:13.5px}
 #testerPop ul{list-style:none;margin:0 0 12px;padding:0;display:grid;gap:6px}#testerPop ul li{display:flex;gap:10px;align-items:center;margin:0;padding:7px 10px;border-radius:10px;background:rgba(0,0,0,.24)}#testerPop ul i{font-style:normal;font-size:20px;flex:none}#testerPop ul b,#testerPop ul small{display:block}#testerPop ul small{font-size:12.5px;color:#cfe3d3}
 #testerPop .tps{margin-top:7px;text-align:center;font-size:13px;color:#cfe3d3}
 .tsrow .tsst{display:block;width:max-content;margin-top:3px;font-size:11.5px}.tsrow .tsst.on{color:#a6f0b0}`;document.head.appendChild(st);}

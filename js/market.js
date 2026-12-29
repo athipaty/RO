@@ -35,7 +35,9 @@ function mkOpen(){openPanel('market');MK.busy=true;mkSend('mkBrowse');}
 const mkPic=id=>typeof itemIconURL==='function'?`<img src="${itemIconURL(id)}" alt="">`:icon(ITEMS[id]);
 // (v2.3.33) selling helpers: how many of a stack, the store price for them, and the cheapest one other players list
 const mkCount=e=>e.n!==undefined?Math.min(e.n,MK.n||e.n):1;
-const mkBase=e=>Math.max(1,Math.round((ITEMS[e.id].price||sellValue(e.id)*2||10)*mkCount(e)));
+// (v2.3.784, user request) the price typed is for one; MK.price holds it, and the board gets the price for them all
+const mkBase=e=>Math.max(1,Math.round(ITEMS[e.id].price||sellValue(e.id)*2||10));
+const mkCap=e=>Math.max(1,Math.floor(1e9/mkCount(e))),mkTot=(e,p)=>fmt(clamp(Math.floor(fin(p)),0,mkCap(e))*mkCount(e));
 function mkLowest(id){const b=MK.board;if(!b)return null;let each=0,count=0;
   for(const l of b.items){if(l.mine||l.e.id!==id||(l.e.r||0)>0||(Array.isArray(l.e.s)&&l.e.s.some(Boolean)))continue;
     const u=Math.max(1,Math.round(l.price/(l.e.n||1)));if(!count||u<each)each=u;count++;}
@@ -50,7 +52,7 @@ function mkCard(l){if(!l)return '';const ask=MK.buyAsk===l.k,can=P.gold>=l.price
     `<button class="btn awbtn mkbuyb${ask?' mkgo':''}" data-act="mkbuy" data-arg="${l.k}" ${can?'':'disabled'}>${ask?'Confirm':'Buy'}</button>`;
   return `<div class="invback" data-act="mkpeek" data-arg=""></div><div class="invcard mkcard" role="dialog" aria-label="${esc(itemName(l.e))}"><button class="invx" data-act="mkpeek" data-arg="" aria-label="Close">✕</button>`+
     `<div class="qhead">${mkPic(l.e.id)}<div><div class="nm" style="color:${paperCol(l.e.id)}">${esc(itemName(l.e))}${l.e.n!==undefined&&l.e.n>1?` <span class="muted">×${l.e.n}</span>`:''}</div><div class="qk">${typeof LANG!=='undefined'&&LANG==='th'?'ผู้ขาย':'Seller'}: ${esc(l.seller)}</div></div></div>`+
-    `<div class="qdesc">${itemDesc(l.e)}</div><div class="mkcp"><i class="coin"></i>${fmt(l.price)}${!l.own&&!l.mine&&!can?` <span class="muted">· ${typeof LANG!=='undefined'&&LANG==='th'?'โกลด์ไม่พอ':'not enough gold'}</span>`:''}</div><div class="invacts">${act}</div></div>`;}
+    `<div class="qdesc">${itemDesc(l.e)}</div><div class="mkcp"><i class="coin"></i>${fmt(l.price)}${(l.e.n||1)>1?` <small class="muted" data-noi18n>${typeof LANG!=='undefined'&&LANG==='th'?`ชิ้นละ ${fmt(Math.round(l.price/l.e.n))}`:`${fmt(Math.round(l.price/l.e.n))} each`}</small>`:''}${!l.own&&!l.mine&&!can?` <span class="muted">· ${typeof LANG!=='undefined'&&LANG==='th'?'โกลด์ไม่พอ':'not enough gold'}</span>`:''}</div><div class="invacts">${act}</div></div>`;}
 PANEL_ACTS.mkpeek=k=>{MK.peek=k||null;MK.buyAsk=null;sfx('click');refreshPanel();};
 PANELS.market=()=>{const b=MK.board;const th=typeof LANG!=='undefined'&&LANG==='th';
   // (v2.3.465, user request: make it fit) a short line and your gold as a chip
@@ -68,13 +70,14 @@ PANELS.market=()=>{const b=MK.board;const th=typeof LANG!=='undefined'&&LANG==='
     if(!b.account)return h+`<p class="muted">Selling on the market needs an account, so your items are kept safe while they wait for a buyer. Log in from the title screen.</p>`;
     if(nMine>=b.max)return h+`<p class="muted">You have ${nMine} items listed, the most at a time. Take one back or wait for a sale.</p>`;
     const sel=MK.sel!=null?P.inv[MK.sel]:null;
-    if(sel){const n=mkCount(sel),base=mkBase(sel),low=mkLowest(sel.id),price=MK.price||base,each=n>1?Math.max(1,Math.round(price/n)):0;
+    if(sel){const n=mkCount(sel),base=mkBase(sel),low=mkLowest(sel.id),price=MK.price||base;
       h+=`<div class="mksell">${mkPic(sel.id)}<span class="trtx"><b style="color:${rarityCol(sel.id)}">${esc(itemName(sel))}${n>1?` ×${n}`:''}</b><small>${itemDesc(sel)}</small></span></div>`+
         // (v2.3.33, user request: make selling easier) what others ask for it, and one-tap prices instead of typing
         `<div class="mkmkt">${low?`Others sell it for <b class="gold">${fmt(low.each)}</b>${n>1||low.n>1?' each':''} · ${low.count} listed`:'No one else is selling this right now.'}</div>`+
-        `<div class="trgoldset"><label>Price${n>1?' for all':''} <input id="mkPrice" type="number" inputmode="numeric" min="1" max="1000000000" value="${price}"></label>${each?`<span class="muted mkhint">${fmt(each)} each</span>`:''}</div>`+
+        `<div class="trgoldset"><label data-noi18n>${n>1?(th?'ราคาต่อชิ้น':'Price each'):th?'ราคา':'Price'} <input id="mkPrice" type="number" inputmode="numeric" min="1" max="${mkCap(sel)}" value="${price}"></label></div>`+
+        (n>1?`<div class="mktot" data-noi18n><span>${th?`รวม ${fmt(n)} ชิ้น`:`Total for ${fmt(n)}`}</span><b><i class="coin"></i><span id="mkTot">${mkTot(sel,price)}</span></b></div>`:'')+
         `<div class="trchips mkpq"><button class="btn small trq" data-act="mkpq" data-arg="m10">−10%</button><button class="btn small trq" data-act="mkpq" data-arg="store">Store ${fmt(base)}</button>`+
-        (low?`<button class="btn small trq" data-act="mkpq" data-arg="low">Match ${fmt(low.each*n)}</button>`:'')+`<button class="btn small trq" data-act="mkpq" data-arg="p10">+10%</button></div>`+
+        (low?`<button class="btn small trq" data-act="mkpq" data-arg="low">Match ${fmt(low.each)}</button>`:'')+`<button class="btn small trq" data-act="mkpq" data-arg="p10">+10%</button></div>`+
         `<div class="tbtns"><button class="btn trmain" data-act="mkpost">List for sale</button><button class="btn" data-act="mkunsel">Back</button></div>`;}
     else{const cat=MK.cat||'all',inCat=e=>mkcIs(e,cat);
       h+=`<h3 class="trbagh">Your bag <span class="muted">· tap an item to sell (${nMine}/${b.max} listed)</span></h3>`+
@@ -102,8 +105,8 @@ PANEL_ACTS.mkunsel=()=>{MK.sel=null;refreshPanel();};
 PANEL_ACTS.mkcat=k=>{MK.cat=k;sfx('click');refreshPanel();};
 // one-tap prices: store price, match the cheapest other seller, or 10% down / up from what is in the box
 PANEL_ACTS.mkpq=k=>{const e=P.inv[MK.sel];if(!e)return;const base=mkBase(e),low=mkLowest(e.id),cur=MK.price||base;
-  MK.price=Math.max(1,Math.min(1e9,k==='store'?base:k==='low'&&low?low.each*mkCount(e):k==='m10'?Math.round(cur*.9):k==='p10'?Math.round(cur*1.1):cur));sfx('click');refreshPanel();};
-PANEL_ACTS.mkpost=()=>{const i=MK.sel,e0=P.inv[i];if(e0==null)return;const price=clamp(Math.floor(+(document.getElementById('mkPrice')||{}).value||0),1,1e9);
+  MK.price=Math.max(1,Math.min(mkCap(e),k==='store'?base:k==='low'&&low?low.each:k==='m10'?Math.round(cur*.9):k==='p10'?Math.round(cur*1.1):cur));sfx('click');refreshPanel();};
+PANEL_ACTS.mkpost=()=>{const i=MK.sel,e0=P.inv[i];if(e0==null)return;const price=clamp(Math.floor(+(document.getElementById('mkPrice')||{}).value||0),1,mkCap(e0))*mkCount(e0);
   if(!mkSock())return mkSend('mkPost');const e=bagTake(i,e0.n!==undefined?(MK.n||e0.n):0);if(!e)return;
   const ref='m'+(++MK.ref)+Date.now().toString(36);MK.pend[ref]=e;MK.sel=null;MK.price=0; // (v2.3.33) stay on Sell, ready for the next item
   S=computeStats();rebuildHotbar();refreshPanel();mkAfterSave(()=>mkSend('mkPost',{e:wireEntry(e),price,ref}));};
@@ -111,7 +114,7 @@ PANEL_ACTS.mkcancel=k=>{MK.peek=null;mkSend('mkCancel',{k});};
 PANEL_ACTS.mkclaim=()=>mkSend('mkClaim');
 // search as you type (keeps the cursor in the box)
 document.addEventListener('input',ev=>{if(ev.target&&ev.target.id==='mkQ'){MK.q=ev.target.value;const pos=ev.target.selectionStart;refreshPanel();const q=document.getElementById('mkQ');if(q){q.focus();try{q.setSelectionRange(pos,pos);}catch(e){}}}});
-document.addEventListener('input',ev=>{if(ev.target&&ev.target.id==='mkPrice')MK.price=Math.floor(+ev.target.value||0);});
+document.addEventListener('input',ev=>{if(ev.target&&ev.target.id==='mkPrice'){MK.price=Math.floor(+ev.target.value||0);const t=document.getElementById('mkTot'),e=P.inv[MK.sel];if(t&&e)t.textContent=mkTot(e,MK.price);}});
 
 // ways in: a button in Ilsa's General Store, and /market
 {const _rpM=refreshPanel;refreshPanel=function(){const r=_rpM.apply(this,arguments);try{if(panelKind==='shop'&&!panel.querySelector('.mkopen')){const h2=panel.querySelector('h2');
@@ -146,7 +149,8 @@ if(typeof chatCommand==='function'){const _ccM=chatCommand;chatCommand=function(
 #panel .stile .mkdot{position:absolute;left:4px;bottom:4px;width:8px;height:8px;border-radius:50%;background:#2f9a4a;box-shadow:0 0 0 1.5px #f6e2b4}
 #panel .mkcard .mkcp{display:flex;align-items:center;gap:6px;font-size:20px;font-weight:900;color:#7a4a08}
 #panel .mkcard .mkcp .coin{width:16px;height:16px}
-#panel .mkcard .invacts .btn{flex:1;min-height:40px}
+#panel .mktot{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 8px;padding:9px 12px;border-radius:10px;border:1px solid rgba(232,194,90,.45);background:rgba(232,194,90,.1);font-size:14px}#panel .mktot b{display:inline-flex;align-items:center;gap:5px;color:#ffd76a;font-size:17px}#panel .mktot .coin{display:inline-block;width:12px;height:12px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff0a0,#e8b030 60%,#a07010)}
+#panel .mkcard .mkcp small{font-size:13px;font-weight:700}#panel .mkcard .invacts .btn{flex:1;min-height:40px}
 #panel .mkpurse b{display:inline-flex;align-items:center;gap:4px}
 `;document.head.appendChild(st);})();
 
