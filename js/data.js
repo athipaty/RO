@@ -1,9 +1,10 @@
 "use strict";
 /* ================= constants & data ================= */
-const VERSION='2.3.781';
+const VERSION='2.3.782';
 // what players read on the update button and in the chat after updating (js/update.js). Newest first, 1-3 short lines a
 // version, strict JSON: [version, [Thai lines], [English lines]]. Players who skipped versions see the newest lines of those too.
 const WHATSNEW=[
+  ["2.3.782",["มอนสเตอร์ 8 ตัวของ Old Orchard และ Thornmere Wilds วาดใหม่"],["The 8 monsters of Old Orchard and Thornmere Wilds redrawn"]],
   ["2.3.781",["มอนสเตอร์ 8 ตัวของ Amberfield Hollow และ Hollowbrook Glen วาดใหม่"],["The 8 monsters of Amberfield Hollow and Hollowbrook Glen redrawn"]],
   ["2.3.780",["มอนสเตอร์ 8 ตัวของ Mistfall Vale และ Reedwater Marsh วาดใหม่ และเบาเครื่องกว่าเดิม"],["The 8 monsters of Mistfall Vale and Reedwater Marsh redrawn, and lighter to draw"]],
   ["2.3.779",["มอนสเตอร์ 8 ตัวของ Goldleaf Downs และ Bramblewind Hills วาดใหม่ และเบาเครื่องกว่าเดิม"],["The 8 monsters of Goldleaf Downs and Bramblewind Hills redrawn, and lighter to draw"]],

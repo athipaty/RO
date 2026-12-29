@@ -1,4 +1,4 @@
-// the monsters of the first maps drawn anew (js/mobnew.js, mobnew2.js, mobnew3.js, mobnew4.js, mobnew5.js): every heading and step, no errors, inside their pose-book box, cheaper than before
+// the monsters of the first maps drawn anew (js/mobnew.js, mobnew2.js, mobnew3.js, mobnew4.js, mobnew5.js, mobnew6.js): every heading and step, no errors, inside their pose-book box, cheaper than before
 const { player, newRoom } = require('./helpers');
 module.exports = async t => {
   const g = await player('Mobby', newRoom(), { server: 'http://127.0.0.1:9' });
@@ -16,8 +16,8 @@ module.exports = async t => {
         const w = pix(() => drawMobNew({ d, ph: 0, _m3: 'pb:gen' }, { x: 120, y: 160, flash: true }, { head: .78, moving: false })); let br = 0, al = 0; for (let i = 0; i < w.length; i += 4) if (w[i + 3] > 200) { al++; br += w[i]; } if (br / al < 150) out.flash.push(id + (br / al | 0));
         const m = spawnMob(id); m.x = 120; m.y = 160; m._icon = true; const a = pix(() => MOB_LOOKS[id](m, { x: 120, y: 160, s: d.size, f: 1, t: 1, col: d.col })); window.MOB_OLDART = true; const b = pix(() => MOB_LOOKS[id](m, { x: 120, y: 160, s: d.size, f: 1, t: 1, col: d.col })); window.MOB_OLDART = false; if (diff(a, b) < 100) out.icon.push(id); }
       ctx = main; now = n0; running = true; return out; });
-    const maps = await g.ev(() => ['meadow', 'heights', 'farms', 'woods', 'downs', 'bramble', 'mist', 'marsh', 'amber', 'glen'].flatMap(z => ZONES[z].mobs.map(m => m[0])).filter(i => !MOBS[i].boss && !MFN[i]));
-    t.ok(r.ids.length === 42 && !maps.length, `all ordinary monsters of the first ten maps have the new drawing (${r.ids.length}; missing: ${maps})`);
+    const maps = await g.ev(() => ['meadow', 'heights', 'farms', 'woods', 'downs', 'bramble', 'mist', 'marsh', 'amber', 'glen', 'orchard', 'thornmere'].flatMap(z => ZONES[z].mobs.map(m => m[0])).filter(i => !MOBS[i].boss && !MFN[i]));
+    t.ok(r.ids.length === 50 && !maps.length, `all ordinary monsters of the first twelve maps have the new drawing (${r.ids.length}; missing: ${maps})`);
     t.ok(!r.bad.length, 'every heading, step and mood draws ' + r.bad.slice(0, 3)); t.ok(!r.leak.length, 'the canvas is left as it was ' + r.leak.slice(0, 3)); t.ok(!r.blank.length, 'nothing is blank ' + r.blank);
     t.ok(!r.box.length, 'they fit their pictures in the pose book ' + r.box.slice(0, 4)); t.ok(!r.same.length, 'front and back differ ' + r.same); t.ok(!r.flash.length, 'a hit flashes them white ' + r.flash); t.ok(!r.icon.length, 'the bestiary picture is new too ' + r.icon);
     const live = await g.ev(async () => { enterZone('meadow'); window.__pbForce = true; let n = 0; const f = MFN.sproutling; MFN.sproutling = function () { n++; return f.apply(this, arguments); }; const m = mobs.find(m => m.d.id === 'sproutling' && !m.dead); m.x = P.x + 40; m.y = P.y; await new Promise(r => setTimeout(r, 1200)); const st = PB.stamped; MFN.sproutling = f; window.__pbForce = false; return { n, st }; });
