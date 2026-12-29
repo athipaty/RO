@@ -6,7 +6,7 @@
    heading towards you or sideways the face stays in view, heading away you see the back.
    Drawn inside drawMob3d (js/mob3d.js), so the pose book, the far pictures and the resting on slow phones work as before.
    Same size, speed and numbers: looks only. window.MOB_OLDART shows the drawing before. */
-const MF={white:false,TAU:Math.PI*2},MFN={};
+const MF={white:false,TAU:Math.PI*2,rig:new Set(['hopper','ridgeram'])},MFN={};
 const mfR=h=>MF.white?haRamp('#ffffff'):haRamp(h);
 const MF_ST=[[0,1],[.34,2],[.68,2],[1,3]];
 function mfBall(x,y,rx,ry,R,lw=1,rot=0){ctx.save();ctx.translate(x,y);if(rot)ctx.rotate(rot);ctx.beginPath();ctx.ellipse(0,0,rx,ry,0,0,7);const g=ctx.createRadialGradient(-rx*.4,-ry*.5,0,-rx*.1,-ry*.12,Math.max(rx,ry)*1.18);g.addColorStop(0,R[1]);g.addColorStop(.5,R[2]);g.addColorStop(.86,R[3]);g.addColorStop(1,R[3]);ctx.fillStyle=g;ctx.fill();if(lw){ctx.strokeStyle=R[5];ctx.lineWidth=lw;ctx.stroke();}ctx.restore();}
@@ -29,9 +29,9 @@ function mfLeg(hx,hy,kx,ky,fx,fy,w,R){for(const [c,l] of [[R[5],w+1.5],[R[2],w]]
 // what every one needs: heading, step, breath
 function drawMobNew(m,o,p){const f=MFN[m.d.id],pb=m._m3==='pb:gen',tp=performance.now()/1000,dt=Math.min(.1,Math.max(0,tp-(m._mfT??tp)));m._mfT=tp;
   let a=m._mfA??p.head,d=p.head-a;while(d>Math.PI)d-=MF.TAU;while(d<-Math.PI)d+=MF.TAU;a+=d*(pb?1:1-Math.exp(-dt*12));m._mfA=a;
-  const T=Math.atan2(Math.cos(a)-Math.sin(a),Math.cos(a)+Math.sin(a)),s=T<0?-1:1,A=Math.abs(T),th=A<1.95?s*A*.56:s*(Math.PI-(Math.PI-A)*.6),go=!!p.moving,rig=m.d.id==='hopper'||m.d.id==='ridgeram';
+  const T=Math.atan2(Math.cos(a)-Math.sin(a),Math.cos(a)+Math.sin(a)),s=T<0?-1:1,A=Math.abs(T),th=A<1.95?s*A*.56:s*(Math.PI-(Math.PI-A)*.6),go=!!p.moving,rig=MF.rig.has(m.d.id);
   if(go&&!pb)m._mfC=(m._mfC||0)+dt*(rig?Math.max(1.1,Math.min(2.6,Math.hypot(m._m3vx||0,m._m3vy||0)/32)):1/1.02);
-  const v={th,sn:Math.sin(th),cs:Math.cos(th),bk:Math.cos(th)<0,go,al:!!m.aggroed||m.state==='chase',c:go?(pb?(rig?now%1:now/1.02):m._mfC||0):0,t:now,ph:(m.ph||0)%6.28},u=Math.max(.8,(m.d.size||14)/14),c=ctx;
+  const v={th,sn:Math.sin(th),cs:Math.cos(th),bk:Math.cos(th)<0,f:Math.sin(th)<0?-1:1,go,al:!!m.aggroed||m.state==='chase',c:go?(pb?(rig?now%1:now/1.02):m._mfC||0):0,t:now,ph:(m.ph||0)%6.28},u=Math.max(.8,(m.d.size||14)/14),c=ctx;
   v.w=v.c*MF.TAU;v.br=Math.sin(v.t*2.618+v.ph); // two and a half breaths in the pose book's 2.4 s
   const own=Object.prototype.hasOwnProperty.call(c,'stroke')?c.stroke:null,fl=HA.flat;if(own)delete c.stroke; // these outlines are thin already
   HA.flat=false;MF.white=!!o.flash;c.save();try{c.translate(o.x,o.y);c.scale(u,u);c.lineJoin='round';c.lineCap='round';f(v,m);}finally{c.restore();HA.flat=fl;MF.white=false;if(own)c.stroke=own;}return true;}

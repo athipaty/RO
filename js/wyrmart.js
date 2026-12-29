@@ -13,7 +13,8 @@ const WYRM_PAL={cinderwyrm:{OL:'#2a0808',sk:['#6e1218','#b8281f','#ea5a34'],far:
   wing:['#7fe0ff','#2f7fd4','#1c2f7c'],bone:['#3f74a8','#9ccbe8','#f0fbff'],horn:['#3f9fe0','#8fe4ff','#f0fdff'],claw:'#eefbff',crack:'60,170,255',core:'#e8ffff',eye:'#a4ffff',glow:'110,210,255',
   ln:'rgba(10,44,90,.55)',streak:'rgba(255,255,255,.42)',mouth:'#123a70',smoke:'#f0faff',ring:'rgba(60,130,190,.6)',shade:'rgba(6,20,44,.28)',fire:['#3f9cf0','#86d6ff','#cdf3ff','#ffffff']}};
 // a soft light, one small picture per colour; it fades to clear colour (B3.glow fades to black, which smudged pale ground)
-const BK_GL=new Map();function bkGlow(c,o,r,rgb,a){if(!(r>0)||!(a>0))return;let s=BK_GL.get(rgb);if(!s){s=document.createElement('canvas');s.width=s.height=64;const g=s.getContext('2d'),q=g.createRadialGradient(32,32,0,32,32,32);q.addColorStop(0,`rgba(${rgb},1)`);q.addColorStop(.45,`rgba(${rgb},.42)`);q.addColorStop(1,`rgba(${rgb},0)`);g.fillStyle=q;g.fillRect(0,0,64,64);BK_GL.set(rgb,s);}
+const BK_GL=new Map();function bkGlow(c,o,r,rgb,a){if(!(r>0)||!(a>0)||a<.3&&typeof LD!=='undefined'&&LD.on)return; // the faintest are left out on struggling phones
+  let s=BK_GL.get(rgb);if(!s){s=document.createElement('canvas');s.width=s.height=64;const g=s.getContext('2d'),q=g.createRadialGradient(32,32,0,32,32,32);q.addColorStop(0,`rgba(${rgb},1)`);q.addColorStop(.45,`rgba(${rgb},.42)`);q.addColorStop(1,`rgba(${rgb},0)`);g.fillStyle=q;g.fillRect(0,0,64,64);BK_GL.set(rgb,s);}
   c.globalAlpha=B3.ga*Math.min(1,a);c.drawImage(s,o.x-r,o.y-r,r*2,r*2);c.globalAlpha=B3.ga;}
 /* the drawing tools shared by the newly drawn bosses (this file and js/bossart2.js): C is the palette, Z the size */
 function bossKit(p,C,O,Zs){const c=ctx,x=p.x,y=p.y,key=O.key,k=O.k||1,th=m3Heading(key,p),cs=Math.cos(th),sn=Math.sin(th),Z=Zs||1.12,OL=C.OL,fr=cs+sn,sd=cs-sn; // fr > 0: it comes toward the camera

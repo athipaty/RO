@@ -29,5 +29,15 @@ module.exports = async t => {
     const boss = await g.ev(() => { window.__ldOff = false; const b = mobs.find(m => !m.dead && m.d.boss && BOSS3D[m.d.id]); if (!b) return { none: 1 }; b.x = P.x + 70; b.y = P.y - 60; LD.reused = 0; const T = ctx.getTransform; for (let i = 0; i < 9; i++) render(); const e = LD.boss.get(b); return { r: LD.reused, w: e && e.c.width, need: 210 * B3_K(b.d) * DPR }; });
     t.ok(boss.none || (boss.r >= 4 && boss.w >= boss.need), 'a boss keeps its picture for a few frames, at least as sharp as shown ' + JSON.stringify(boss));
     t.ok(g.page.errors.length === 0, 'no script errors ' + g.page.errors.join());
+    // (v2.3.778) the kept picture of every boss fits its frame, standing, walking and striking
+    const bf = await g.ev(() => { window.__pbForce = false; const out = [], keep = mobs; let n = 0; running = false;
+      for (const id in BOSS3D) { if (!BOSS3D[id].own || !MOBS[id]) continue; n++; const m = spawnMob(id); mobs = [m]; m.idx = 0; m.x = P.x; m.y = P.y; let worst = 0;
+        for (const hd of [0, 1.57, 3.14, 4.71]) for (const s of [0, 2, 4, 6]) { now += .3; m._b3h = hd; m._b3atk = s ? now - s / 7 * B3_ATK_DUR : null; LD.f += 9; drawBoss3d(m, proj(m.x, m.y)); const c = LD.boss.get(m).c, D = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let e = 0;
+          for (let x = 0; x < c.width; x++) { if (D[x * 4 + 3] > 40) e++; if (D[((c.height - 1) * c.width + x) * 4 + 3] > 40) e++; } for (let y = 0; y < c.height; y++) { if (D[y * c.width * 4 + 3] > 40) e++; if (D[(y * c.width + c.width - 1) * 4 + 3] > 40) e++; } worst = Math.max(worst, e); }
+        if (worst) out.push(id + ' ' + worst); } mobs = keep; running = true; return { n, out }; });
+    t.ok(bf.n >= 40 && !bf.out.length, bf.n + ' bosses fit their kept picture ' + bf.out.join());
+    // a player who only stands is redrawn less often, and at full pace again as soon as they walk
+    const pc = await g.ev(() => ({ still: pcCalm({}), walk: pcCalm({ moving: true }), hit: pcCalm({ hurtT: now - .1 }), cast: pcCalm({ cs: {} }) }));
+    t.ok(pc.still && !pc.walk && !pc.hit && !pc.cast, 'standing players rest, busy ones do not ' + JSON.stringify(pc));
   } finally { await g.close(); }
 };

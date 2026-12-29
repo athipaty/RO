@@ -7,7 +7,7 @@
      dyes     every colour is a field of FIT3.warden (n0-n5 navy, m steel, a gold, b leather, d trousers), so the wardrobe dyes it
      light    slow devices and the others in a crowd get the same shapes in flat colours (haFlat)
    window.HERO_OLDART shows the drawing before. Looks only. */
-const HA={ramp:new Map(),flat:false,pal:new WeakMap()};
+const HA={ramp:new Map(),flat:false,thin:false,pal:new WeakMap()};
 // flat colours: a struggling device, or a hero of a big crowd (js/hero3d.js did not turn its light on)
 const haFlat=()=>window.__h3All===false||(typeof slowDevice==='function'&&slowDevice())||(typeof H3V!=='undefined'&&!H3V.c&&ctx===CTX_MAIN);
 function haHex(h){const n=parseInt(h.slice(1),16);return [n>>16,n>>8&255,n&255];}
@@ -21,7 +21,8 @@ function haPal(){const K=typeof OUTFITS!=='undefined'&&OUTFITS.warden&&OUTFITS.w
 function haPath(p){ctx.beginPath();ctx.moveTo(p[0][0],p[0][1]);for(let i=1;i<p.length;i++){const q=p[i];q.length===6?ctx.bezierCurveTo(...q):q.length===4?ctx.quadraticCurveTo(...q):ctx.lineTo(q[0],q[1]);}}
 // a lit shape: g = [x0,y0,x1,y1] from the light to the shade
 function ha(p,R,g,lw=.7,stops){haPath(p);ctx.closePath();if(HA.flat){ctx.fillStyle=typeof (stops&&stops[0][1])==='string'?stops[0][1]:R[stops===HA_M?1:stops&&stops[0][1]>2?3:2];ctx.fill();if(lw){ctx.strokeStyle=R[5];ctx.lineWidth=lw;ctx.stroke();}return;}if(typeof H3V!=='undefined')H3V.n++;const G=ctx.createLinearGradient(...g);(stops||[[0,1],[.3,2],[.68,2],[1,3]]).forEach(([u,i])=>G.addColorStop(u,typeof i==='string'?i:R[i]));ctx.fillStyle=G;ctx.fill();if(lw){ctx.strokeStyle=R[5];ctx.lineWidth=lw;ctx.stroke();}}
-function haL(p,col,w){if(HA.flat&&w<.76)return;haPath(p);ctx.strokeStyle=col;ctx.lineWidth=w;ctx.stroke();}
+// thin: the finest lines are left out in a crowd, and while the game is struggling to keep up
+function haL(p,col,w){if(w<.76&&(HA.flat||HA.thin||BS.level>0))return;haPath(p);ctx.strokeStyle=col;ctx.lineWidth=w;ctx.stroke();}
 const HA_SMALL=new Set(['ribbon','sprout','lupeears','imphorns','rimehalo','rc_starfall_h']); // head gear too small to hide the crown: the hair keeps its own shape under it
 const HA_M=[[0,0],[.22,1],[.5,2],[.8,3],[1,4]]; // polished metal
 // the outline of a mop of hair: tips and notches joined by curved locks (b: how much a lock bends)

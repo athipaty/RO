@@ -43,11 +43,11 @@ function ldKeep(e,every,W,H,ox,oy,x,y,draw){const T=ctx.getTransform(),dp=Math.m
   else LD.reused++;
   if(e.r!==false)ctx.drawImage(e.c,x-ox,y-oy,W,H);return e.r;}
 if(typeof drawBoss3d==='function'){const _db=drawBoss3d;drawBoss3d=function(m,o){
-  // the newly drawn bosses (BOSS3D[id].own, js/wyrmart.js) have more to paint: every device keeps their picture for two frames
+  // the newly drawn bosses (BOSS3D[id].own, js/wyrmart.js) have more to paint: every device keeps their picture for three frames, two while it strikes
   const own=!window.B3_OLDART&&!!(BOSS3D[m.d.id]&&BOSS3D[m.d.id].own);if(!LD.on&&!own||ctx!==CTX_MAIN||m.dying||m._icon||!mobs||mobs[m.idx]!==m)return _db.apply(this,arguments);
   let e=LD.boss.get(m);if(!e)LD.boss.set(m,e={at:-9});const k=B3_K(m.d)*1.05,a=arguments;
-  const W=Math.ceil((own?250:210)*k),H=Math.ceil((own?235:190)*k); // own: wide wings, and room for the breath below
-  return ldKeep(e,m._b3atk!=null&&now-m._b3atk<B3_ATK_DUR||!LD.on?2:3,W,H,W/2,Math.ceil(140*k),o.x,o.y,()=>_db.apply(this,a));};}
+  const big=own&&B3_ATK[m.d.id]==='breath',W=Math.ceil((big?250:own?172:210)*k),H=Math.ceil((big?235:own?180:190)*k); // own: a frame that fits them (all 40 measured, 63 to a side, 114 up, 38 down); room for the breath
+  return ldKeep(e,m._b3atk!=null&&now-m._b3atk<B3_ATK_DUR?LD.on?3:2:LD.on?4:3,W,H,W/2,Math.ceil((own&&!big?127:140)*k),o.x,o.y,()=>_db.apply(this,a));};}
 setInterval(()=>{for(const [m,e] of LD.boss)if(m.dead||LD.f-e.at>90||!LD.on&&!(BOSS3D[m.d.id]||{}).own){freePic(e.c);LD.boss.delete(m);}},3000);
 
 /* ---- 4. small things asked for again and again ---- */
