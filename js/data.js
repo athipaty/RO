@@ -1,9 +1,10 @@
 "use strict";
 /* ================= constants & data ================= */
-const VERSION='2.3.778';
+const VERSION='2.3.779';
 // what players read on the update button and in the chat after updating (js/update.js). Newest first, 1-3 short lines a
 // version, strict JSON: [version, [Thai lines], [English lines]]. Players who skipped versions see the newest lines of those too.
 const WHATSNEW=[
+  ["2.3.779",["มอนสเตอร์ 8 ตัวของ Goldleaf Downs และ Bramblewind Hills วาดใหม่ และเบาเครื่องกว่าเดิม"],["The 8 monsters of Goldleaf Downs and Bramblewind Hills redrawn, and lighter to draw"]],
   ["2.3.778",["มอนสเตอร์ Whispering Woods วาดใหม่ 5 ตัว: Thornling Grey Lupe Mushcap Barkling Webspinner","ลื่นขึ้นเวลามีผู้เล่นอยู่ใกล้กันหลายคน และฉากสู้บอสวาดเบาลง"],["Whispering Woods redrawn: Thornling, Grey Lupe, Mushcap, Barkling and Webspinner","Smoother with many players close together, and boss fights are lighter to draw"]],
   ["2.3.777",["มอนสเตอร์ 13 ตัวของแมพรอบเมืองวาดใหม่ หน้าตาชัด หันได้ทุกทิศ เงาพอดีตัว"],["The 13 monsters of the maps round the town redrawn: clear faces, seen from every side"]],
   ["2.3.776",["ตัวละครวาดใหม่ทั้งเกม: Novice และครบ 30 อาชีพ หน้าใหม่ ผม 12 ทรง ชุดประจำอาชีพ","ท่านั่ง ท่าขี่ สีย้อมชุด และหมวกที่มีอยู่ ใช้กับแบบใหม่ได้ครบ"],["Every hero redrawn: Novice and all 30 jobs, with new faces, 12 hairstyles and outfits","Sitting, riding, your outfit dyes and hats all work with the new look"]],
