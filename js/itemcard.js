@@ -8,7 +8,7 @@ function itemDropSources(id){const out=[];
 const MOB_WHERE={n:-1,map:null};
 function itemMobWhere(m){if(typeof ZONES==='undefined')return '';const zs=Object.values(ZONES);
   if(MOB_WHERE.n!==zs.length){const map={};for(const z of zs)for(const [t] of z.mobs||[]){(map[t]=map[t]||[]);if(!map[t].includes(z.name))map[t].push(z.name);}MOB_WHERE.map=map;MOB_WHERE.n=zs.length;}
-  return (MOB_WHERE.map[m.id]||[]).join(', ');}
+  const w=MOB_WHERE.map[m.id]||[];return w.length?w.join(', '):typeof m.world==='string'&&ZONES[m.world]?ZONES[m.world].name:'';} // a world boss: the region it rises in
 const pctTxt=ch=>{const p=ch*100;return (p>=10?Math.round(p):p>=1?Math.round(p*10)/10:Math.round(p*100)/100)+'%';};
 function itemRecipes(id){const all=[...(typeof BREWS!=='undefined'?BREWS.map(r=>[...r,'brew']):[]),...(typeof FORGES!=='undefined'?FORGES.map(r=>[...r,'forge']):[])];
   return {makes:all.filter(r=>r[0]===id),usedIn:all.filter(r=>r[2]&&r[2][id])};}

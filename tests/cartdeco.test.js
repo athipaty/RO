@@ -22,6 +22,7 @@ module.exports = async t => {
         P.bossMk[x.boss] = x.marks + 2; refreshPanel(); PANEL_ACTS.cdbuy('s:3'); o.sBuy = poor && cdOwn('s', 3) && cdMine().cs === 3 && P.gold === g0 - x.gold && bcMarks(x.boss) === 2 && Object.keys(x.mats).every(id => !ccHave(id)); o.sSent = cdSend() === 315 && cdRead(315) === 315;
         PANEL_ACTS.cdpick('p:1'); const back = cdMine().cs; PANEL_ACTS.cdpick('s:3'); o.sBack = back === 0 && cdMine().cs === 3; cartSync(); o.sCap = cap === CART_MAX + '/' + CART_WEIGHT;
         o.sLooks = new Set([0, 1, 2, 3].map(i => shot({ sh: i }))).size === 4 && [1, 2, 3].every(i => new Set(CD_DECO.map((q, d) => shot({ sh: i, dc: d }))).size === 6); }
+      o.where = CD_SHAPE.every((x, i) => { if (!x.boss) return true; tab(); const c = P.cartDeco; P.cartDeco = {}; PANEL_ACTS.cdpick('s:' + i); const w = itemMobWhere(MOBS[x.boss]), ok = !!w && panel.querySelector('.cdmk').textContent.includes(w); P.cartDeco = c; return ok; }) && Object.values(MOBS).filter(m => m.world).every(m => itemMobWhere(m) === ZONES[m.world].name) && BC_LIST.every(r => itemMobWhere(MOBS[r.boss]));
       o.mats = [...CD_PAINT, ...CD_DECO, ...CD_SHAPE].every(x => !x.mats || Object.keys(x.mats).every(id => ITEMS[id] && dropFrom(id).length)); closePanel(); return o; });
     t.ok(r.no && r.no2 && r.tab, 'only the owner of a Grand Cart gets the page: six colours, five ornaments and none');
     t.ok(r.tryOn && r.poor, 'trying on costs nothing and changes nothing; no unlock without the materials');
@@ -31,6 +32,7 @@ module.exports = async t => {
     t.ok(r.looks === 11 && r.seen === '332,100', 'eleven different looks; others see it on the Grand Cart only ' + r.looks + ' ' + r.seen);
     t.ok(r.sTry && r.sBuy && r.sSent && r.sCap, 'a special shape: try on, needs the boss marks, paid once, sent; same capacity ' + JSON.stringify([r.sTry, r.sBuy, r.sSent, r.sCap]));
     t.ok(r.sBack && r.sLooks, 'a colour brings the carriage back; all ornaments show on all shapes');
+    t.ok(r.where, 'the marks say which map the boss lives in, world bosses too');
     t.ok(r.mats, 'every material is dropped by some monster');
     t.ok(!g.page.errors.length, 'no script errors ' + g.page.errors.slice(0, 2).join('|'));
   } finally { await g.close(); }

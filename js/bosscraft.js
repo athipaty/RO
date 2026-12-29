@@ -44,12 +44,14 @@ const BCUI={f:'near',type:'all',me:false,arm:null,armT:0};
 try{const v=JSON.parse(localStorage.getItem('embervale.bossGear')||'{}');if(v.f==='lv')BCUI.f='lv';if(BC_KIND.has(v.type))BCUI.type=v.type;BCUI.me=v.me===true;}catch(e){}
 const BC_TYPES=[['weapon','Weapon','อาวุธ'],['armor','Armour','เกราะ'],['head','Head','หัว'],['accessory','Accessory','เครื่องประดับ'],['face','Face','หน้า'],['mouth','Mouth','ปาก'],['shoes','Shoes','รองเท้า']].filter(t=>BC_LIST.some(r=>ITEMS[r.id].type===t[0]));
 const bcOpen=()=>(panelKind==='craft'&&CRAFT.tab==='boss')||(panelKind==='smith'&&SMT.tab==='boss');
+// (v2.3.784, user request) where the boss of these marks lives
+const bcWhere=d=>`<small class="bcwh">📍 ${esc(itemMobWhere(d))}</small>`;
 function bcRow(r){const it=ITEMS[r.id],d=MOBS[r.boss],have=bcMarks(r.boss),ok=bcCan(r)&&atSmithy(),why=bcWhy(r),nolv=why&&P.lv<it.lv,arm=ok&&BCUI.arm===r.id&&Date.now()<BCUI.armT;
   const need=Object.entries(r.mats).map(([id,k])=>{const h=haveN(id),tip=ITEMS[id].name;return `<span class="cmi ${h>=k?'ok':''}" data-item="${id}" title="${esc(tip)}" aria-label="${esc(tip+': '+Math.min(h,k)+' / '+k)}" tabindex="0"><img src="${itemIconURL(id)}" alt=""><b>${Math.min(h,k)}/${k}</b></span>`;}).join('');
   const pic=typeof mobPicURL==='function'?mobPicURL(r.boss):'';
   return `<div class="row craftrow bcrow${why?' nofit':''}${ok?' can':''}" data-noi18n><span class="crpic" data-item="${r.id}">${icon({id:r.id})}${why?`<b class="nf${nolv?' lv':''}">${nolv?'<small>Lv</small>'+it.lv:'✕'}</b>`:''}</span><div class="grow"><div class="nm">${esc(it.name)}${it.lv>1?` <span class="muted">· Lv ${it.lv}+</span>`:''}${r.relic?` <span class="bcrel">${bcT('Rare','แรร์')}</span>`:''} <span class="bcslot">${bcT(`${bcSlots(r.id)} slots`,`${bcSlots(r.id)} ช่อง`)}</span></div>`+
     `<div class="ds">${esc(itemDesc({id:r.id,s:Array(bcSlots(r.id)).fill(null)}))}</div>`+
-    `<div class="bcmk${have>=r.marks?' ok':''}">${pic?`<img src="${pic}" alt="">`:''}<div class="grow"><span>${esc(d.name)}${d.world?bcT(' (world boss)',' (บอสโลก)'):''}</span><i><u style="width:${Math.min(100,have/r.marks*100)}%"></u></i></div><b>${bcT('Marks','ตรา')} ${Math.min(have,r.marks)}/${r.marks}</b></div>`+
+    `<div class="bcmk${have>=r.marks?' ok':''}">${pic?`<img src="${pic}" alt="">`:''}<div class="grow"><span>${esc(d.name)}${d.world?bcT(' (world boss)',' (บอสโลก)'):''}${bcWhere(d)}</span><i><u style="width:${Math.min(100,have/r.marks*100)}%"></u></i></div><b>${bcT('Marks','ตรา')} ${Math.min(have,r.marks)}/${r.marks}</b></div>`+
     `<div class="cms">${need}<span class="cm ${P.gold>=r.gold?'ok':''}">${fmt(r.gold)} ${bcT('gold','โกลด์')}</span></div></div>`+
     `<button class="btn small${arm?' bcarm':''}" data-act="bcmake" data-arg="${r.id}" ${ok?'':'disabled'}>${arm?bcT('Tap again to forge','แตะอีกครั้งเพื่อตี'):bcT('Forge','ตี')}</button></div>`;}
 {const _pc=PANELS.craft;PANELS.craft=()=>{if(CRAFT.tab!=='boss')return _pc();
@@ -93,7 +95,7 @@ bcTidy();addEventListener('load',bcTidy);
 
 {const st=document.createElement('style');st.textContent=`
 #panel .bcmk{display:flex;align-items:center;gap:8px;margin-top:6px;padding:4px 8px 4px 4px;border-radius:9px;background:rgba(90,50,16,.13);color:#4a2c12;font-size:12px}
-#panel .bcmk img{flex:none;width:30px;height:30px;object-fit:contain}#panel .bcmk .grow{min-width:0}#panel .bcmk span{display:block;font-weight:700;line-height:1.3}
+#panel .bcmk img{flex:none;width:30px;height:30px;object-fit:contain}#panel .bcmk .grow{min-width:0}#panel .bcmk small.bcwh{display:block;font-weight:500;font-size:12px;opacity:.85}#panel .bcmk span{display:block;font-weight:700;line-height:1.3}
 #panel .bcmk i{display:block;height:6px;margin-top:3px;border-radius:3px;background:rgba(58,36,16,.25);overflow:hidden}#panel .bcmk u{display:block;height:100%;border-radius:3px;background:linear-gradient(90deg,#d8902a,#ffcf5a)}
 #panel .bcmk>b{flex:none;font-size:12.5px;white-space:nowrap;color:#7a3a1a}#panel .bcmk.ok>b{color:#1e6a2a}#panel .bcmk.ok u{background:linear-gradient(90deg,#4a9a5a,#8ad89a)}
 #panel .bcmk .grow{flex:1 1 auto}#panel.crwood .bcrow .crpic{align-self:flex-start}#panel.crwood .bcrow .cms{gap:8px 10px}#panel.crwood .bcrow .cm{align-self:center}
