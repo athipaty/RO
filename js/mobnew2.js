@@ -80,4 +80,4 @@ MFN.webspinner=v=>{const B=mfR('#7d5fa0'),H=mfR('#5b4478'),L=mfR('#4a3a64'),R=mf
       mfEyes(v,hx,hy+.4,7.6,6.6,{az:.5,el:.08,w:2.1,h:2.5,iris:'#ff4a5c',brow:1});};
   legs(true);if(v.bk){head();legs(false);ab();}else{ab();legs(false);head();}};
 MF.rig.add('greylupe');
-if(typeof PB_BOX!=='undefined')Object.assign(PB_BOX,{thornling:[26,40,12],greylupe:[36,42,12],mushcap:[28,42,12],barkling:[30,56,12],webspinner:[34,40,14]});
+if(typeof PB_BOX!=='undefined')Object.assign(PB_BOX,{thornling:[22,43,8],greylupe:[33,42,9],mushcap:[25,38,9],barkling:[28,50,8],webspinner:[31,38,10]});

@@ -7,7 +7,8 @@
    Drawn inside drawMob3d (js/mob3d.js), so the pose book, the far pictures and the resting on slow phones work as before.
    Same size, speed and numbers: looks only. window.MOB_OLDART shows the drawing before. */
 const MF={white:false,TAU:Math.PI*2,rig:new Set(['hopper','ridgeram'])},MFN={};
-const mfR=h=>MF.white?haRamp('#ffffff'):haRamp(h);
+const MF_W=(w=>[w[0],w[0],w[0],w[1],w[3],w[4]])(haRamp('#ffffff')); // the flash of a hit: white with a soft outline
+const mfR=h=>MF.white?MF_W:haRamp(h);
 const MF_ST=[[0,1],[.34,2],[.68,2],[1,3]];
 function mfBall(x,y,rx,ry,R,lw=1,rot=0){ctx.save();ctx.translate(x,y);if(rot)ctx.rotate(rot);ctx.beginPath();ctx.ellipse(0,0,rx,ry,0,0,7);const g=ctx.createRadialGradient(-rx*.4,-ry*.5,0,-rx*.1,-ry*.12,Math.max(rx,ry)*1.18);g.addColorStop(0,R[1]);g.addColorStop(.5,R[2]);g.addColorStop(.86,R[3]);g.addColorStop(1,R[3]);ctx.fillStyle=g;ctx.fill();if(lw){ctx.strokeStyle=R[5];ctx.lineWidth=lw;ctx.stroke();}ctx.restore();}
 function mfShape(p,R,box,lw=1,st){ha(p,R,box,lw,st||MF_ST);}
@@ -169,7 +170,7 @@ MFN.reedsnapper=v=>{const K=mfR('#8fae5c'),S=mfR('#3f8a62'),P2=mfR('#62b07e'),E=
   reeds(false);if(!v.bk)head();else tail();};
 
 // room in the pose book for what reaches further than the old bodies did
-if(typeof PB_BOX!=='undefined')Object.assign(PB_BOX,{hopper:[24,60,12],ridgeram:[30,40,12],turnipsprite:[24,48,12],reedsnapper:[34,46,14],mudpuddle:[30,38,14],pebblet:[26,40,12],mossbug:[30,36,14],screebeetle:[30,34,14],cropweevil:[36,28,14],sproutling:[26,52,14],puffcap:[26,54,14],dewdrop:[26,46,14]});
+if(typeof PB_BOX!=='undefined')Object.assign(PB_BOX,{hopper:[19,59,8],ridgeram:[25,39,9],turnipsprite:[20,46,7],reedsnapper:[27,46,10],mudpuddle:[23,30,8],pebblet:[22,38,8],mossbug:[27,32,9],screebeetle:[26,29,10],cropweevil:[35,23,12],sproutling:[20,50,10],puffcap:[20,46,8],dewdrop:[20,46,9]});
 // the pictures in the bestiary and the cards, and the ones that never had a 3D body, get the same drawing
 addEventListener('load',()=>{if(typeof MOB_LOOKS==='undefined')return;for(const id in MFN){const old=MOB_LOOKS[id],flat=typeof MOB3D==='undefined'||!MOB3D[id];
   const fn=function(m,o){if(window.MOB_OLDART||!m||!m.d||(!flat&&!m._icon&&!window.MOB3D_OFF))return old&&old.apply(this,arguments);drawMobNew(m,o,{head:m.face<0?1.75:-.18,moving:!!m.moving&&!m._icon});};fn._mr=1;if(old&&old._m3d)fn._m3d=1;MOB_LOOKS[id]=fn;}});

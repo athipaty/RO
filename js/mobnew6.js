@@ -117,4 +117,4 @@ MFN.thornstonegolem=v=>{const G=mfR('#a3a596'),D=mfR('#7c8078'),M=mfR('#82b84c')
   if(!(v.bk&&both))arm(N[1]);if(Math.cos(v.th+N[0]*1.45)>=-.02)arm(N[0]);};
 
 for(const id of ['barkhound','bramblelupe'])MF.rig.add(id);
-if(typeof PB_BOX!=='undefined')Object.assign(PB_BOX,{applesprite:[28,46,12],barkhound:[36,52,14],cidertoad:[30,48,12],thornrat:[36,34,14],mirebloom:[30,52,14],bramblelupe:[38,54,14],thornstonegolem:[32,48,14]});
+if(typeof PB_BOX!=='undefined')Object.assign(PB_BOX,{applesprite:[21,38,8],barkhound:[32,51,9],cidertoad:[21,45,8],thornrat:[31,33,9],mirebloom:[21,45,12],bramblelupe:[32,47,9],thornstonegolem:[23,42,10]});

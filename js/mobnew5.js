@@ -103,4 +103,4 @@ MFN.glenpixie=v=>{const D=mfR('#e77fd0'),D2=mfR('#c35cc0'),H=mfR('#ffcf7a'),C=mf
   for(let i=0;i<2;i++){const u=(v.t*.4167+i*.5)%1,g=ctx.globalAlpha;ctx.globalAlpha=g*(1-u);mfDot(hx+f*3+Math.sin(u*6+i*2)*3,hy-4+u*13,1.1,1.1,'#fff6c0');ctx.globalAlpha=g;}};
 
 for(const id of ['mossnewt','brookotter'])MF.rig.add(id);
-if(typeof PB_BOX!=='undefined')Object.assign(PB_BOX,{sheafling:[28,54,12],fieldvole:[32,34,12],amberbeetle:[32,34,14],mossnewt:[38,36,16],brookotter:[36,36,14],pebblecrab:[32,34,12]});
+if(typeof PB_BOX!=='undefined')Object.assign(PB_BOX,{sheafling:[22,52,8],fieldvole:[34,36,9],amberbeetle:[27,29,12],mossnewt:[25,31,11],brookotter:[26,35,12],pebblecrab:[22,28,9]});

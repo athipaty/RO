@@ -114,4 +114,4 @@ MFN.bogmussel=v=>{const S1=mfR('#5470b8'),N=mfR('#dfe6ff'),F=mfR('#ffae78'),M=mf
   const u=(v.t*.4167)%1,a=ctx.globalAlpha;ctx.globalAlpha=a*(1-u)*.9;ctx.beginPath();ctx.arc(W*.7,y-5-u*12,1.6+u,0,7);ctx.strokeStyle='#e8f6ff';ctx.lineWidth=1;ctx.stroke();ctx.globalAlpha=a;};
 
 for(const id of ['valestag','firenewt'])MF.rig.add(id);
-if(typeof PB_BOX!=='undefined')Object.assign(PB_BOX,{reedfrog:[30,46,12],valestag:[32,60,12],reedling:[28,58,12],marshleech:[30,36,14],firenewt:[34,36,14],bogmussel:[28,44,12]});
+if(typeof PB_BOX!=='undefined')Object.assign(PB_BOX,{reedfrog:[19,40,9],valestag:[21,60,9],reedling:[20,53,8],marshleech:[26,33,12],firenewt:[26,32,9],bogmussel:[20,40,9]});

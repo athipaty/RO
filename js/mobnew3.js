@@ -124,4 +124,4 @@ MFN.windsprite=v=>{const W=mfR('#c9f2a0'),T=mfR('#6fc06a'),s=v.sn,fy=-20+Math.si
   floats(true);};
 
 for(const id of ['fluffwool','hedgeboar'])MF.rig.add(id);
-if(typeof PB_BOX!=='undefined')Object.assign(PB_BOX,{fluffwool:[30,42,12],burrowmole:[30,42,14],thistlehog:[30,40,12],briarling:[28,50,12],hedgeboar:[32,40,12]});
+if(typeof PB_BOX!=='undefined')Object.assign(PB_BOX,{fluffwool:[23,35,8],burrowmole:[21,30,10],thistlehog:[27,32,9],briarling:[22,43,8],hedgeboar:[25,37,9]});
