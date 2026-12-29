@@ -1,10 +1,11 @@
 "use strict";
 /* ================= constants & data ================= */
-const VERSION='2.3.776';
+const VERSION='2.3.777';
 // what players read on the update button and in the chat after updating (js/update.js). Newest first, 1-3 short lines a
 // version, strict JSON: [version, [Thai lines], [English lines]]. Players who skipped versions see the newest lines of those too.
 const WHATSNEW=[
-["2.3.776",["ตัวละครวาดใหม่ทั้งเกม: Novice และครบ 30 อาชีพ หน้าใหม่ ผม 12 ทรง ชุดประจำอาชีพ","ท่านั่ง ท่าขี่ สีย้อมชุด และหมวกที่มีอยู่ ใช้กับแบบใหม่ได้ครบ"],["Every hero redrawn: Novice and all 30 jobs, with new faces, 12 hairstyles and outfits","Sitting, riding, your outfit dyes and hats all work with the new look"]],
+  ["2.3.777",["มอนสเตอร์ 13 ตัวของแมพรอบเมืองวาดใหม่ หน้าตาชัด หันได้ทุกทิศ เงาพอดีตัว"],["The 13 monsters of the maps round the town redrawn: clear faces, seen from every side"]],
+  ["2.3.776",["ตัวละครวาดใหม่ทั้งเกม: Novice และครบ 30 อาชีพ หน้าใหม่ ผม 12 ทรง ชุดประจำอาชีพ","ท่านั่ง ท่าขี่ สีย้อมชุด และหมวกที่มีอยู่ ใช้กับแบบใหม่ได้ครบ"],["Every hero redrawn: Novice and all 30 jobs, with new faces, 12 hairstyles and outfits","Sitting, riding, your outfit dyes and hats all work with the new look"]],
 ["2.3.775",["บอสทุกตัว: เส้นขอบบางลง และปรับขนาดให้สมดุลกัน ไม่ใหญ่เกินไป"],["All bosses: thinner outlines, and sizes balanced so none is too big"]],
 ["2.3.774",["วาดบอสใหม่อีก 4 ตัว: Rimeheart Colossus, Reef Matriarch, Geode Colossus, Mire Matriarch"],["4 more bosses drawn anew: Rimeheart, Reef Matriarch, Geode Colossus, Mire Matriarch"]],
 ["2.3.773",["วาดบอสใหม่อีก 4 ตัว: Ashen Warlord, Rustbound Foreman, Queen Orchidra, Frost Matron"],["4 more bosses drawn anew: Ashen Warlord, Rustbound Foreman, Queen Orchidra, Frost Matron"]],

@@ -543,6 +543,8 @@ const x=o.x,y=o.y,k=B.k*Math.max(.8,(m.d.size||14)/14),calm=!!window.M3D_CALM;
     if(m._m3dist>st){m._m3dist=0;m._m3side=-(m._m3side||1);const a=m._m3h,sx=-Math.sin(a)*m._m3side*3.2,sy=Math.cos(a)*m._m3side*3.2;
       M3P.prints.push({x:x+sx,y:y+sy,a,t0:now,col:M3P_COL[soft],hoof:B.rig==='aurelstag',two:B.rig==='hopper',s:k/.6});if(M3P.prints.length>260)M3P.prints.splice(0,40);}}}
   if(m.dying)p.moving=false;
+  // the monsters drawn anew (js/mobnew.js) take the heading and the steps worked out above
+  if(typeof MFN!=='undefined'&&MFN[m.d.id]&&!window.MOB_OLDART)return drawMobNew(m,o,p);
   const fl=o.flash;let L=B.L;if(fl){L={};for(const q in B.L)L[q]='#ffffff';}
   ctx.save();ctx.translate(x,y);if(lean)ctx.rotate(lean);ctx.scale(k,k);ctx.translate(-x,-y);
   // (v2.3.607) a robed one that glides: the robed body (js/robe3d.js), small and plain
