@@ -1,10 +1,15 @@
-// v2.3.776: the Novice and the six first jobs drawn anew and the Warden family (js/heroart.js, 2 and 3): every hair style, pose, build and dye draws, leaves the canvas as it was, and slow devices get plain colours
+// v2.3.776: the Novice and all 30 jobs drawn anew (js/heroart.js, 2 to 5): every hair style, pose, build and dye draws, leaves the canvas as it was, and slow devices get plain colours
 const { player, newRoom } = require('./helpers');
 module.exports = async t => {
   const g = await player('Painter', newRoom(), { server: 'http://127.0.0.1:9' });
   try {
     for (const [cls, wp] of [['novice', 'club'], ['warden', 'sword'], ['arcanist', 'wand'], ['ranger', 'bow'], ['cleric', 'mace'], ['shade', 'dagger'], ['forgehand', 'handaxe'],
-      ['bulwark', 'sword'], ['ravager', 'handaxe'], ['aegislord', 'sword'], ['warbringer', 'handaxe']]) {
+      ['bulwark', 'sword'], ['ravager', 'handaxe'], ['aegislord', 'sword'], ['warbringer', 'handaxe'],
+      ['stormcaller', 'wand'], ['hexweaver', 'wand'], ['tempestsage', 'wand'], ['voidcaller', 'wand'],
+      ['sharpshooter', 'bow'], ['falconer', 'bow'], ['deadeye', 'bow'], ['skywarden', 'bow'],
+      ['templar', 'mace'], ['oracle', 'mace'], ['dawnknight', 'mace'], ['starseer', 'mace'],
+      ['nightblade', 'dagger'], ['venomancer', 'dagger'], ['soulreaper', 'dagger'], ['plaguelord', 'dagger'],
+      ['runesmith', 'handaxe'], ['coinbreaker', 'handaxe'], ['forgemaster', 'handaxe'], ['goldlord', 'handaxe']]) {
     const r = await g.ev(([cls, wp]) => {
       window.__pbForce = false; mobs.length = 0; const o = { bad: [], left: [], same: [], old: [], size: [] }, main = ctx, n0 = now, cv = document.createElement('canvas'); cv.width = cv.height = 240; const c = cv.getContext('2d', { willReadFrequently: true });
       const L = lookOf(P.name, P.look), shot = q => { now = 50.3; c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, 240, 240); c.setTransform(3, 0, 0, 3, 120, 190); ctx = c; let e = null; try { drawPlayer({ name: P.name, look: L, cls, eq: {}, x: 0, y: 0, face: 1, back: false, moving: false, held: true, ...q }, wp); } catch (x) { e = x.message; } const T = c.getTransform(), ok = ctx === c && T.a === 3 && T.e === 120 && c.globalAlpha === 1; ctx = main; now = n0;

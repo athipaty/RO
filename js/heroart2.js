@@ -23,6 +23,9 @@ function hbSit(x,y,f,k,D,B){const T=4.6;switch(k){
   case 'knees':for(const s of [1,-1]){hbLimb([[x+s*3.5,y-3],[x+s*3.5+f*4,y-10.4],[x+s*3.5+f*5.4,y-2]],T,D);hbShoe(x+s*3.5+f*6.4,y-.8,f,B);}break;
   case 'seiza':hbShoe(x-f*8,y-1,-f,B);hbLimb([[x-f*4,y-3.6],[x+f*7,y-2.4]],6,D);hbLimb([[x-f*2,y-1.8],[x+f*8,y-.4]],6,D);break;
   case 'wide':for(const s of [-1,1]){hbLimb([[x+s*4.6,y-3.6],[x+s*11.6,y-8],[x+s*13.8,y-1.8]],T,D);hbShoe(x+s*15,y-.7,s,B);}break;
+  case 'kneel':hbLimb([[x-f*1,y-3.6],[x-f*4,y-.6],[x-f*11,y-.8]],T,D);hbShoe(x-f*13,y-1,-f,B);hbLimb([[x+f*2,y-4],[x+f*8,y-10],[x+f*9,y-2]],T,D);hbShoe(x+f*10,y-.8,f,B);break;
+  case 'squat':for(const s of [1,-1]){hbLimb([[x+s*4,y-3.6],[x+s*8.6,y-10],[x+s*7.4,y-2]],T,D);hbShoe(x+s*8.2,y-.8,s,B);}break;
+  case 'side':hbLimb([[x+f*2,y-4],[x-f*7,y-2.4],[x-f*12,y-1.8]],T,D);hbShoe(x-f*14,y-1.6,-f,B);hbLimb([[x+f*3,y-2],[x-f*4,y+.2],[x-f*9,y+.4]],T,D);hbShoe(x-f*11,y,-f,B);break;
   default:hbLimb([[x-f*5,y-4],[x-f*11,y-2],[x+f*4,y+.4]],T,D);hbShoe(x+f*5.6,y+.2,f,B);hbLimb([[x+f*5,y-4],[x+f*11,y-2],[x-f*4,y+.4]],T,D);hbShoe(x-f*5.6,y+.2,-f,B);}}
 function hbRide(x,y,f,k,D,B){ha([[x+k*1.6,y-4.6],[x+k*8,y-5.4,x+k*10.8,y-1.6],[x+k*9.4,y+1.4],[x+k*4,y+.8,x+k*1.6,y-.6]],D,[x+k*4,y-5,x+k*7,y+1.4],.7);hbLimb([[x+k*9.4,y-1],[x+k*10,y+5]],4,D);hbShoe(x+k*10.4,y+8,f,B);ha([[x+k*10-2.5,y+4],[x+k*10+2.5,y+4],[x+k*10.2+2.2,y+7.6],[x+k*10.2-2.2,y+7.6]],B,[x+k*10-2.5,y,x+k*10+2.5,y],.7);}
 // cloth from the belt down: half widths a (belt) and b (hem), l long, a hem of n soft folds; o: the slit in front
@@ -124,7 +127,7 @@ function drawHeroNew(j,x,y,hair,face,walk,opt){const J=HBJ[j],R=hbRamps(j);
   const TR=walk&&HW_CUR?.25+.75*Math.abs(HW_CUR.x):1,v={x,y,by,f,sf,bk,sit,ride,walk,wk,sway,bw,R,skin:hbSkin(L.skin||'#f6d6b8'),fb:f*TR,blow:walk?3+Math.abs(wk)*2:0,m:bk?0:f*1.2,w:7.3*bw,q:5.6*bw};
   if(!HERO2_HI)shadow(x,y,12);ctx.lineJoin='round';ctx.lineCap='round';
   if(bk&&J.under)J.under(v);if(!bk){J.back(v);haHairBack(hx,hy,sf,H,now,walk,Y,hat);}
-  const D=R.pant,B=opt.shoes&&ITEMS[opt.shoes]&&ITEMS[opt.shoes].type==='shoes'&&/^#[0-9a-f]{6}$/i.test(ITEMS[opt.shoes].col)?haRamp(ITEMS[opt.shoes].col):R.boot,hip=by+1;
+  const D=R[J.pantF]||R.pant,B=opt.shoes&&ITEMS[opt.shoes]&&ITEMS[opt.shoes].type==='shoes'&&/^#[0-9a-f]{6}$/i.test(ITEMS[opt.shoes].col)?haRamp(ITEMS[opt.shoes].col):R.boot,hip=by+1;
   if(ride){if(typeof M3!=='undefined'&&M3.legs)M3.rc={pant:D[2],boot:B[2]};else for(const k of [-sf,sf])hbRide(x,y,sf,k,D,B);}
   else if(sit){if(bk)for(const k of [-1,1])hbLimb([[x+k*3,by+1],[x+k*9,y-1.4]],4.8,D);}
   else for(const k of (walk&&HW_CUR&&Math.abs(HW_CUR.y)>.3?(wk*f*HW_CUR.y>0?[-1,1]:[1,-1]):bk?[-sf,sf]:[sf,-sf])){
@@ -136,7 +139,7 @@ function drawHeroNew(j,x,y,hair,face,walk,opt){const J=HBJ[j],R=hbRamps(j);
   // ---- arms ----
   const C=J.arm(R);if(C.skinlo)C.lo=v.skin;if(C.bare)C.up=v.skin;const hand=k=>{if(opt.hands){const h=opt.hands[k===sf?0:1];return [x+f*h[0],by+h[1]];}if(opt.cast)return [x+k*11.5*bw,by-17+Math.sin(now*9+k)*1.2];
     const sw=walk?-k*wk*3.8*HW_AMP*G.arm:0,hv=walk?hwStep(sw*f):null;return [x+k*9.9*bw+(hv?hv[0]:sw),by-3+(walk?Math.abs(wk)*-.6:0)+br*.3+(hv?hv[1]:0)];};
-  const arm=k=>{const [a,b]=hand(k),[sx,sy]=hbArm(v,k,a,b,C);if(J.pad)J.pad(v,k,sx,sy);},first=!opt.sit&&!ride&&!opt.cast&&!opt.hands?sf:opt.cast&&!opt.hands?-1:-sf;
+  const arm=k=>{const [a,b]=hand(k),[sx,sy]=hbArm(v,k,a,b,C);if(J.pad)J.pad(v,k,sx,sy,a,b);},first=!opt.sit&&!ride&&!opt.cast&&!opt.hands?sf:opt.cast&&!opt.hands?-1:-sf;
   if(bk)for(const k of [-sf,sf])arm(k);else arm(first);
   J.low(v);J.body(v);J.belt(v);if(bk&&J.rear)J.rear(v);else if(bk)J.back(v);
   if(!bk&&sit)hbSit(x,y,sf,(opt.sitPose&&opt.sitPose.legs)||J.sit,D,B);
