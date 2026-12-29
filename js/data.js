@@ -1,9 +1,10 @@
 "use strict";
 /* ================= constants & data ================= */
-const VERSION='2.3.788';
+const VERSION='2.3.789';
 // what players read on the update button and in the chat after updating (js/update.js). Newest first, 1-3 short lines a
 // version, strict JSON: [version, [Thai lines], [English lines]]. Players who skipped versions see the newest lines of those too.
 const WHATSNEW=[
+  ["2.3.789",["มอนสเตอร์ 8 ตัวของ Old Aurel Ruins และ Eaglecrest Crags วาดใหม่"],["The 8 monsters of Old Aurel Ruins and Eaglecrest Crags redrawn"]],
   ["2.3.788",["คริติคอลใส่บอสโลกมีเพดาน 50-60% แล้ว เหมือนบอสธรรมดา"],["Critical hits on world bosses are now capped at 50-60%, like other bosses"]],
   ["2.3.787",["บอสโลกตีโดนอย่างน้อย 45-55% แล้ว หลบได้ไม่หมดเหมือนบอสธรรมดา"],["World bosses now land at least 45-55% of their blows, like other bosses"]],
   ["2.3.786",["บอสโลกเก่งขึ้น: Dune Tyrant Lv 60 และ Rimeheart Colossus Lv 90 ย้ายไปแมพใหม่","HP ของบอสโลกเพิ่มตามจำนวนคนที่ช่วยตี มาคนเดียวก็ล้มได้ถ้าแข็งแกร่งพอ","ของบอสโลกใหม่ 9 ชิ้น รวมอาวุธ Lv 90 ครบ 6 ชนิด ดรอปหรือใช้ตราไปตีเอง"],["Stronger world bosses in new places: Dune Tyrant Lv 60, Rimeheart Colossus Lv 90","A world boss's HP grows with the number of fighters; the strong can win alone","9 new world boss pieces, with a Lv 90 weapon of all 6 kinds: drops, or forge with marks"]],
