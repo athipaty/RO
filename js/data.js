@@ -1,9 +1,10 @@
 "use strict";
 /* ================= constants & data ================= */
-const VERSION='2.3.785';
+const VERSION='2.3.786';
 // what players read on the update button and in the chat after updating (js/update.js). Newest first, 1-3 short lines a
 // version, strict JSON: [version, [Thai lines], [English lines]]. Players who skipped versions see the newest lines of those too.
 const WHATSNEW=[
+  ["2.3.786",["บอสโลกเก่งขึ้น: Dune Tyrant Lv 60 และ Rimeheart Colossus Lv 90 ย้ายไปแมพใหม่","HP ของบอสโลกเพิ่มตามจำนวนคนที่ช่วยตี มาคนเดียวก็ล้มได้ถ้าแข็งแกร่งพอ","ของบอสโลกใหม่ 9 ชิ้น รวมอาวุธ Lv 90 ครบ 6 ชนิด ดรอปหรือใช้ตราไปตีเอง"],["Stronger world bosses in new places: Dune Tyrant Lv 60, Rimeheart Colossus Lv 90","A world boss's HP grows with the number of fighters; the strong can win alone","9 new world boss pieces, with a Lv 90 weapon of all 6 kinds: drops, or forge with marks"]],
   ["2.3.785",["อาวุธบอสใหม่ 2 ชิ้นจาก Voltaris the Tempest Roc: กระบองและมีดสั้น Lv 88"],["Two new boss weapons from Voltaris the Tempest Roc: a mace and a dagger, Lv 88"]],
   ["2.3.784",["มอนสเตอร์ 8 ตัวของ Ashen Dunes และ Mossdeep Caverns B2 วาดใหม่","ร้านค้าไม่รับซื้อ Tongs Shard และ Sigil Tongs แล้ว จะได้ไม่เผลอขาย ยังขายที่กระดานตลาดได้","หน้ารถเข็นและหน้าตีของบอสบอกแผนที่ของบอส กระดานตลาดใส่ราคาต่อชิ้นได้"],["The 8 monsters of Ashen Dunes and Mossdeep Caverns B2 redrawn","Shops no longer buy Tongs Shards or Sigil Tongs, so none go by mistake (Market Board does)","Cart and boss gear pages name each boss's map; the Market Board takes a price per piece"]],
   ["2.3.783",["มอนสเตอร์ 7 ตัวของ Pinewatch Ridge และ Mossdeep Caverns B1 วาดใหม่"],["The 7 monsters of Pinewatch Ridge and Mossdeep Caverns B1 redrawn"]],
@@ -283,12 +284,13 @@ const MOBS={
   cavetroll:{name:'Cave Troll',lv:34,hp:5200,atk:200,def:60,flee:20,exp:1250,jexp:850,spd:45,aggro:true,shape:'golem',col:'#6a7a5a',size:18,drops:[['trollhide',.4],['emberore',.03]],sig:{kind:'armor',b:{maxhp:250,str:2},txt:'+250 Max HP, +2 STR'}},
   gloomking:{name:'Gloomcap King',lv:37,hp:30000,atk:260,def:60,flee:40,exp:16000,jexp:11000,spd:55,aggro:true,boss:true,shape:'mushroom',col:'#4a2a6a',size:28,respawn:150,sigChance:.2,
     drops:[['gloomhat',.25],['orange',1],['emberore',.5],['glintstone',.5],['gloomspore',1]],sig:{kind:'head',b:{int:4,matk:30,maxsp:60},txt:'+4 INT, +30 MATK, +60 Max SP'}},
+  // (v2.3.786, owner OK) hp here is for one fighter: the server adds 70% for each more, up to 10 (sim.js wbScale)
   // #40 world bosses: the game server spawns one at a time in its region and announces it; the top damage dealer is the MVP
-  thornmother:{name:'Thornmother',lv:24,hp:120000,atk:170,def:40,flee:30,exp:40000,jexp:26000,spd:50,aggro:true,boss:true,world:'woods',shape:'blob',col:'#3f7a2a',size:30,leaf:true,sigChance:.2,
+  thornmother:{name:'Thornmother',lv:24,hp:60000,atk:170,def:40,flee:30,exp:40000,jexp:26000,spd:50,aggro:true,boss:true,world:'woods',enrage:.5,shape:'blob',col:'#3f7a2a',size:30,leaf:true,sigChance:.2,
     drops:[['orange',1],['spore',1],['thorn',1],['lupeears',.15]],mvp:[['thorncrown',1],['emberore',1],['glintstone',1]],sig:{kind:'armor',b:{vit:4,maxhp:300},txt:'+4 VIT, +300 Max HP'}},
-  dunetyrant:{name:'Dune Tyrant',lv:36,hp:260000,atk:270,def:75,flee:35,exp:90000,jexp:60000,spd:55,aggro:true,boss:true,world:'dunes',shape:'bug',col:'#8a6a3a',size:32,sigChance:.2,
+  dunetyrant:{name:'Dune Tyrant',lv:60,hp:450000,atk:480,def:125,flee:35,exp:150000,jexp:100000,spd:55,aggro:true,boss:true,world:'steppe',enrage:.5,shape:'bug',col:'#8a6a3a',size:32,sigChance:.2,
     drops:[['orange',1],['carapace',1],['needle',1],['turban',.15]],mvp:[['tyranthelm',1],['emberore',2],['glintstone',2]],sig:{kind:'weapon',b:{atk:30,str:3},txt:'+30 ATK, +3 STR'}},
-  rimeheart:{name:'Rimeheart Colossus',lv:55,hp:600000,atk:400,def:110,flee:40,exp:220000,jexp:150000,spd:45,aggro:true,boss:true,world:'frost',shape:'golem',col:'#8fc8e8',size:36,sigChance:.2,
+  rimeheart:{name:'Rimeheart Colossus',lv:90,hp:1800000,atk:950,def:160,flee:40,exp:300000,jexp:205000,spd:45,aggro:true,boss:true,world:'glacier',enrage:.5,shape:'golem',col:'#8fc8e8',size:36,sigChance:.2,
     drops:[['orange',1],['shard',1],['fur',1],['frostcap',.15]],mvp:[['rimehalo',1],['emberore',3],['glintstone',3]],sig:{kind:'accessory',b:{int:5,matk:60},txt:'+5 INT, +60 MATK'}},
   warlord:{name:'Ashen Warlord',lv:45,hp:20000,atk:300,def:80,flee:40,exp:30000,jexp:20000,spd:70,aggro:true,boss:true,shape:'golem',col:'#7a2e1f',size:30,respawn:180,sigChance:.25,drops:[['crest',1],['orange',1],['blue',.6],['crown',.3]],sig:{kind:'armor',b:{str:5,vit:5,hppct:15},txt:'+5 STR, +5 VIT, +15% Max HP'}},
   // v1.7.0 Mirelight Fen (Lv 55-70): a misty marsh east of Frostpeak Pass; the Mire Matriarch leads a Bog Mantis escort

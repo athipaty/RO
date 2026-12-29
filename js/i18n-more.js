@@ -209,6 +209,7 @@ Kindred Bond: +10% EXP together, travel to each other ⇒ สายใยผู�
 World boss! {} has appeared in {}! Gather a party: the top damage dealer wins an MVP prize. ⇒ บอสโลก! {1} ปรากฏตัวที่ {2}! ชวนปาร์ตี้ไปสู้: คนทำดาเมจสูงสุดได้รางวัล MVP
 World boss · {} ⇒ บอสโลก · {1}
 World boss ⇒ บอสโลก
+{} is far above your level. Keep away from it, or go with strong friends. ⇒ {1} เลเวลสูงกว่าคุณมาก อย่าเข้าใกล้ หรือไปกับเพื่อนที่แข็งแกร่ง
 {} has appeared! ⇒ {1} ปรากฏตัวแล้ว!
 {} has been defeated! MVP: {}. ⇒ ปราบ {1} ได้แล้ว! MVP: {2}
 {} has been defeated! ⇒ ปราบ {1} ได้แล้ว!

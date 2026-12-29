@@ -3,21 +3,25 @@
 // The server sends the boss beside the region's regular monsters ({t: type, i: slot, s: state}); it lives in mobs[] after them.
 function syncWorldBoss(host,base){const wb=host.wb;
   if(!wb||!MOBS[wb.t]||!MOBS[wb.t].world||(fin(wb.i)|0)!==base||!Array.isArray(wb.s)){if(wbMob)dropWorldBoss();return;}
-  if(wbMob&&wbMob.d.id===wb.t)return;if(wbMob)dropWorldBoss();
-  const m=spawnMob(wb.t);m.x=m.sx=fin(wb.s[0]);m.y=m.sy=fin(wb.s[1]);m.hp=clamp(fin(wb.s[2]),1,1000)/1000*m.d.hp;m.idx=base;
+  // (v2.3.786) its HP grows with the number of fighters: the server says how much it has in all (wb.h)
+  const full=clamp(Math.round(fin(wb.h)),0,1e9);
+  if(wbMob&&wbMob.d.id===wb.t){if(full&&full!==wbMob.d.hp){const k=wbMob.hp/wbMob.d.hp;wbMob.d={...wbMob.d,hp:full};wbMob.hp=Math.max(1,k*full);}return;}if(wbMob)dropWorldBoss();
+  const m=spawnMob(wb.t);if(full)m.d={...m.d,hp:full};m.x=m.sx=fin(wb.s[0]);m.y=m.sy=fin(wb.s[1]);m.hp=clamp(fin(wb.s[2]),1,1000)/1000*m.d.hp;m.idx=base;
   if(fin(wb.s[3])&1)m.dead=true;mobs[base]=m;wbMob=m;}
 function dropWorldBoss(){if(!wbMob)return;const i=mobs.indexOf(wbMob);if(i>=0)mobs.splice(i,1);if(P&&P.target===wbMob){P.target=null;P.queued=null;}wbMob=null;}
 
 NET.wb=null; // {b, z, until} while a boss is out in this channel
-function onWorldBoss(m){const d=MOBS[m.b];if(!d||!d.world||!ZONES[m.z])return;const zn=ZONES[m.z].name;
+function onWorldBoss(m){const d=MOBS[m.b];if(!d||!d.world||!ZONES[m.z])return;const zn=ZONES[m.z].name,nl=`${d.name} (Lv ${d.lv})`,weak=!!P&&P.lv<d.lv-15;
   if(m.k==='up'){NET.wb={b:m.b,z:m.z,until:Date.now()+clamp(fin(m.left),0,7200)*1000};
-    if(m.late){addLog(`World boss: ${d.name} is roaming ${zn}.`,'l-rare');}
-    else{addLog(`World boss! ${d.name} has appeared in ${zn}! Gather a party: the top damage dealer wins an MVP prize.`,'l-rare');showBanner(`${d.name} has appeared!`,`World boss · ${zn}`);sfx('rare');}}
+    if(m.late){addLog(`World boss: ${nl} is roaming ${zn}.`,'l-rare');}
+    else{addLog(`World boss! ${nl} has appeared in ${zn}! Gather a party: the top damage dealer wins an MVP prize.`,'l-rare');showBanner(`${d.name} has appeared!`,`World boss · Lv ${d.lv} · ${zn}`);sfx('rare');}
+    if(weak)addLog(`${d.name} is far above your level. Keep away from it, or go with strong friends.`,'l-bad');}
   else if(m.k==='down'){NET.wb=null;const mvp=typeof m.mvp==='string'?m.mvp.slice(0,16):null;
     addLog(`${d.name} has been defeated!${mvp?` MVP: ${mvp}.`:''}`,'l-rare');showBanner(`${d.name} defeated!`,mvp?`MVP: ${mvp}`:'World boss');}
   else if(m.k==='gone'){NET.wb=null;addLog(`${d.name} has left ${zn}. Another world boss will appear later.`,'l-sys');}
   wbHud();}
 function mvpWin(m){sfx('fanfare');shakeUntil=now+.3;fx.push({k:'lvl',x:P.x,y:P.y-30,t0:now,dur:2.4,txt:'MVP!',col:'#ffcf5a'});fx.push({k:'beam',x:P.x,y:P.y,t0:now,dur:1.8});
+  if(typeof bcGain==='function'&&typeof BC_BOSS!=='undefined'&&BC_BOSS.has(m.d.id))bcGain(m.d.id); // (v2.3.786, owner OK) one more Boss Mark for the MVP
   const prize=(m.d.mvp||[]).map(([id])=>ITEMS[id]&&ITEMS[id].name).filter(Boolean);
   addLog(`You are the MVP of the ${m.d.name} fight!${prize.length?` Your prize dropped at its feet: ${prize.join(', ')}.`:''}`,'l-rare');}
 let wbKey='';

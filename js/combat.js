@@ -549,7 +549,7 @@ function syncMobs(host,dt){
     else if(typeof mobSkillEvent==='function')mobSkillEvent(m,e);}
   NET.evSeen.set(host.id,seen);}
 // loot the server rolled for us when a monster we hit died
-function serverLoot(m,e){const l=Array.isArray(e.l)?e.l.slice(0,12):[];
+function serverLoot(m,e){const l=Array.isArray(e.l)?e.l.slice(0,24):[];
   for(const id of l){if(typeof id!=='string'||!ITEMS[id])continue;
     if(ITEMS[id].type==='sigil'){dropLoot(m,id,{rare:true});addLog(`A ${m.d.name} Sigil dropped! Pick it up.`,'l-rare');sfx('rare');announce('sig',m.d.id);fx.push({k:'beam',x:m.x,y:m.y,t0:now,dur:1.6});}
     else dropLoot(m,id);}

@@ -13,7 +13,7 @@ for(const d of Object.values(MOBS)){if(!d||!d.boss)continue;
   if(!gear.length||!mat)continue;
   const only=!Object.values(MOBS).some(x=>!x.boss&&(x.drops||[]).some(([i])=>i===mat[0])); // only this boss drops it: fewer
   for(const [id,ch] of gear){if(BC_BY[id])continue;const relic=!d.world&&ch<.12,ore=(d.lv<30?5:d.lv<60?10:d.lv<85?15:20)*(relic?2:1);
-    const r={id,boss:d.id,mat:mat[0],only,lv:d.lv,relic,marks:d.world?5:relic?20:8,mats:{[mat[0]]:only?(relic?12:5):relic?40:20,emberore:ore,glintstone:ore},gold:ITEMS[id].price};
+    const r={id,boss:d.id,mat:mat[0],only,lv:d.lv,relic,marks:ITEMS[id].marks||(d.world?5:relic?20:8),mats:{[mat[0]]:only?(relic?12:5):relic?40:20,emberore:ore,glintstone:ore},gold:ITEMS[id].price};
     BC_BY[id]=r;BC_LIST.push(r);BC_BOSS.add(d.id);}}
 BC_LIST.sort((a,b)=>a.lv-b.lv||a.marks-b.marks);
 const bcSlots=()=>2;

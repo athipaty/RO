@@ -27,12 +27,23 @@ const RELICS={
   // (v2.3.785, player note, owner OK) maces and daggers had no boss weapon past Lv 66 while swords, axes, bows and wands did
   stormmacev:['voltaris',{name:'Voltaris Stormmace',type:'weapon',wt:'mace',atk:400,matk:240,b:{int:5,healpct:15},lv:88,col:'#ffe060'}],
   stormtalon:['voltaris',{name:'Voltaris Talon',type:'weapon',wt:'dagger',atk:440,b:{agi:5,crit:8},lv:88,col:'#ffe060'}],
+  // (v2.3.786, owner OK) the world bosses' own gear, the best of its level: [boss, item, drop chance, marks to forge]
+  // (js/hpscale.js makes every item's Max HP three times as much: 250 on the card)
+  motherrose:['thornmother',{name:"Thornmother's Rose",type:'accessory',b:{str:2,agi:2,vit:2,int:2,dex:2,luk:2,maxhp:250/3},lv:24,col:'#e86aa8'},.1,5],
+  tyrantplate:['dunetyrant',{name:'Dune Tyrant Carapace',type:'armor',def:95,b:{vit:5,dmgred:6},lv:60,col:'#c8924a'},.05,10],
+  tyrantrobe:['dunetyrant',{name:'Sandstorm Mantle',type:'armor',def:40,b:{int:7,maxsp:150,cast:8},lv:60,col:'#d8b070'},.05,10],
+  rimeblade:['rimeheart',{name:'Rimeheart Greatsword',type:'weapon',wt:'sword',atk:475,b:{str:5,atkpct:6},lv:90,col:'#8fd0f8'},.02,15],
+  rimeaxew:['rimeheart',{name:'Rimeheart Waraxe',type:'weapon',wt:'axe',atk:475,b:{str:5,atkpct:6},lv:90,col:'#8fd0f8'},.02,15],
+  rimedagger:['rimeheart',{name:'Rimeheart Icefang',type:'weapon',wt:'dagger',atk:465,b:{agi:5,crit:8},lv:90,col:'#8fd0f8'},.02,15],
+  rimemace:['rimeheart',{name:'Rimeheart Mace',type:'weapon',wt:'mace',atk:425,matk:255,b:{int:5,healpct:15},lv:90,col:'#8fd0f8'},.02,15],
+  rimebow:['rimeheart',{name:'Rimeheart Longbow',type:'weapon',wt:'bow',atk:340,b:{dex:5,agi:4,aspd:6},lv:90,col:'#8fd0f8'},.02,15],
+  rimestaff:['rimeheart',{name:'Rimeheart Staff',type:'weapon',wt:'wand',atk:40,matk:400,b:{int:5,matkpct:6},lv:90,col:'#8fd0f8'},.02,15],
   dragonplate:['ignarok',{name:'Ignarok Dragonplate',type:'armor',def:140,b:{vit:5,str:4,hppct:8,dmgred:5},lv:95,col:'#e04a2a'}]};
-for(const id in RELICS){const [boss,it]=RELICS[id],m=MOBS[boss];
-  ITEMS[id]={...it,price:Math.round(it.lv*it.lv*15/100)*100,slots:2,g:it.type==='weapon'?'W':'A',boss:true,
+for(const id in RELICS){const [boss,it,ch,mk]=RELICS[id],m=MOBS[boss];
+  ITEMS[id]={...it,price:Math.round(it.lv*it.lv*15/100)*100,slots:2,g:it.type==='weapon'?'W':it.type==='accessory'?'O':'A',boss:true,...(mk?{marks:mk}:{}),
     desc:`Boss relic: dropped only by ${m?m.name.replace(/^The /,'the '):'its boss'}, stronger than any shop piece of its level.`};
   if(typeof LEGENDARY!=='undefined')LEGENDARY.add(id);
-  if(m&&m.drops&&!m.drops.some(d=>d[0]===id))m.drops.push([id,.1]);}
+  if(m&&m.drops&&!m.drops.some(d=>d[0]===id))m.drops.push([id,ch||.1]);}
 // boss hats and trinkets that were weaker than their boss
 {const up={frostcap:{def:8,b:{vit:3,maxhp:200,dmgred:3}},turban:{def:4,b:{int:3,maxsp:40}},orchidcharm:{b:{int:5,dex:4,maxsp:100,cast:5}},
   prismheart:{b:{int:4,dex:4,luk:5,crit:6}},krakeneye:{b:{int:6,dex:6,maxsp:150,cast:6}},tempestplume:{def:14,b:{agi:6,dex:6,flee:18,aspd:6}}};

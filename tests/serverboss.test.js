@@ -31,7 +31,9 @@ module.exports = async t => {
     const hitLoop = (g, dmg, n) => g.ev(async (dmg, n) => { const w = ms => new Promise(r => setTimeout(r, ms));
       for (let k = 0; k < n && wbMob && !wbMob.dead; k++) { P.x = wbMob.x - 30; P.y = wbMob.y; P.hp = S.maxhp; P.dead = false; wbMob.myDmg = (wbMob.myDmg || 0) + dmg; sendHit(wbMob, dmg, 0); await w(150); } }, dmg, n);
     await B.ev(() => { P.x = wbMob.x + 30; P.y = wbMob.y; });
-    await Promise.all([hitLoop(B, 500, 4), hitLoop(A, 15250, 60)]);
+    let two = 0; const watch = (async () => { for (let i = 0; i < 40 && !two; i++) { await wait(150); two = await A.ev(() => wbMob && wbMob.d.hp > MOBS[wbMob.d.id].hp ? wbMob.d.hp / MOBS[wbMob.d.id].hp : 0); } })();
+    await Promise.all([hitLoop(B, 500, 4), hitLoop(A, 15250, 240)]);
+    await watch; t.ok(Math.abs(two - 1.7) < .001, `two fighters: the boss has 1.7 times its HP (${two})`);
     await wait(2500);
     const ra = await A.ev(() => ({ log: document.getElementById('log').textContent, dead: !wbMob || wbMob.dead, loot: loot.map(l => l.id), wb: NET.wb }));
     const rb = await B.ev(() => ({ log: document.getElementById('log').textContent, loot: loot.map(l => l.id) }));

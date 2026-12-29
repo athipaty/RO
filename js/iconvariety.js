@@ -195,6 +195,9 @@ const IV={};
  const ARMOUR={stormplate:['plate',{emblem:g=>{g.fillStyle='#fff6a0';poly(g,[[17,12],[14,17],[16.4,17],[15,22],[19,16],[16.6,16]]);g.fill();}}],stormrobe:['robe',{belt:'#a8d8ff',emblem:g=>{g.fillStyle='#fff6a0';poly(g,[[17,19],[15,23],[16.6,23],[15.6,27],[18.4,22.4],[16.8,22.4]]);g.fill();}}],
   starplate:['plate',{emblem:g=>{g.fillStyle='#fff';star(g,16,16,3.4,1.4,5);g.fill();}}],starrobe:['mantle',{clasp:'#f4ecff',emblem:g=>{for(const [x,y] of [[10,22],[21,20],[15,25]]){g.fillStyle='#fff';star(g,x,y,1.8,.7,4);g.fill();}}}],
   sunplate:['plate',{emblem:g=>{g.fillStyle='#ffcf5a';star(g,16,16,4,2,8);g.fill();g.strokeStyle=OLc;g.lineWidth=.7;g.stroke();}}],sunrobe:['robe',{belt:'#ff8a3a',emblem:g=>{g.fillStyle='#ffcf5a';star(g,16,22.4,3.2,1.6,8);g.fill();}}],
+  tyrantplate:['plate',{emblem:g=>{g.strokeStyle=OLc;g.lineWidth=3;g.beginPath();g.moveTo(16,21);g.quadraticCurveTo(11.4,17,14,13);g.quadraticCurveTo(17,10.6,19.4,13.4);g.stroke();g.strokeStyle='#ffd070';g.lineWidth=1.5;g.stroke();poly(g,[[18,12.2],[21.6,15.8],[20.2,11.4]]);F(g,'#ffd070',.8);
+    for(const s of [-1,1]){poly(g,[[16+s*7,8],[16+s*12.6,2.6],[16+s*11.6,9.4]]);F(g,'#8a5a2a',1.1);}badge(g,'crown','#2f7fd0');}}],
+  tyrantrobe:['mantle',{clasp:'#e8883a',emblem:g=>{for(const [y,w] of [[19.5,5],[23.2,7]]){g.beginPath();g.moveTo(16-w,y);g.quadraticCurveTo(16-w/2,y-3,16,y);g.quadraticCurveTo(16+w/2,y+3,16+w,y);g.strokeStyle='#fff0c8';g.lineWidth=1.3;g.stroke();}badge(g,'crown','#2f7fd0');}}],
   mistveil:['mantle',{clasp:'#c8e0f0'}],frostshroud:['mantle',{clasp:'#bfeeff',emblem:g=>badge(g,'crown','#c8962a')}],canyonmail:['mail'],
   dragonplate:['plate',{emblem:g=>{for(const [x,y] of [[11,8],[21,8],[16,10]]){poly(g,[[x-1.6,y+1],[x,y-4],[x+1.6,y+1]]);F(g,'#f0e0c0',.9);}badge(g,'crown','#c8962a');}}]};
 
