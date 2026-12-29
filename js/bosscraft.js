@@ -6,7 +6,7 @@
 const BC_KIND=new Set(['weapon','armor','head','accessory','shoes','face','mouth']);
 const BC_LIST=[],BC_BY={},BC_BOSS=new Set();
 const bcT=(en,th)=>typeof LANG!=='undefined'&&LANG==='th'?th:en;
-if(typeof SAVE_EXTRA!=='undefined')SAVE_EXTRA.push('bossMk');
+if(typeof SAVE_EXTRA!=='undefined')SAVE_EXTRA.push('bossMk','bossMkTold');
 /* the recipes come from the bosses' own drop lists, so a new boss gets them by itself */
 for(const d of Object.values(MOBS)){if(!d||!d.boss)continue;
   const drops=d.drops||[],gear=drops.filter(([i])=>ITEMS[i]&&BC_KIND.has(ITEMS[i].type)),mat=drops.find(([i,c])=>c>=1&&i!=='guildshard'&&i!=='tongshard'&&ITEMS[i]&&ITEMS[i].type==='etc');
@@ -36,12 +36,16 @@ function bcGain(b){if(!P.bossMk||typeof P.bossMk!=='object'||Array.isArray(P.bos
   setTimeout(()=>{if(P)floatT(P.x,P.y-64,bcT(`Boss Mark ${n}/${goal}`,`ตราบอส ${n}/${goal}`),'#ffcf6a',15);},900);
   addLog(goals.includes(n)?bcT(`Boss Mark: ${nm} ${n}/${goal}. Enough to forge at Brannoc's (Smithy → Boss gear)!`,`ตราบอส ${nm} ${n}/${goal} ครบแล้ว! ไปตีของได้ที่บรานน็อค (โรงตีเหล็ก → ของบอส)`)
     :bcT(`Boss Mark: ${nm} ${n}/${goal}.`,`ตราบอส ${nm} ${n}/${goal}`),'l-rare');
+  // the first mark a hero ever holds: say what it is and where it went
+  if(!P.bossMkTold){P.bossMkTold=1;addLog(bcT('Boss Marks stay on your hero, not in the bag. See and use them at the Smithy → Boss gear.','ตราบอสติดตัวละคร ไม่อยู่ในกระเป๋า ดูและใช้ได้ที่โรงตีเหล็ก → ของบอส'),'l-lvl');}
   if(typeof save==='function')save();if(!panel.hidden&&bcOpen())refreshPanel();}
 
 /* ---- the page: Smith → Boss gear ---- */
 // (v2.3.759, user request) the kinds of gear down the left side, like the Forge; the order and "only what I can wear" above the list
 const BCUI={f:'near',type:'all',me:false,arm:null,armT:0};
 try{const v=JSON.parse(localStorage.getItem('embervale.bossGear')||'{}');if(v.f==='lv')BCUI.f='lv';if(BC_KIND.has(v.type))BCUI.type=v.type;BCUI.me=v.me===true;}catch(e){}
+// (v2.3.790, user request) what a mark is, on every page that spends them; how=true also says how to earn one
+const bcWhat=how=>`<div class="smnote bcwhat"><b>${bcT('Marks are a count on your hero, not an item in the bag.','ตราติดตัวละคร ไม่ใช่ของในกระเป๋า')}</b> ${how?bcT('Help beat a boss once for 1 of its marks. ','ช่วยล้มบอส 1 ครั้ง ได้ตราของบอสตัวนั้น 1 ตรา '):''}${bcT('No slot, no weight, no trading. Each boss has its own marks.','ไม่กินช่อง ไม่มีน้ำหนัก เทรดไม่ได้ และแยกตามบอส')}</div>`;
 const BC_TYPES=[['weapon','Weapon','อาวุธ'],['armor','Armour','เกราะ'],['head','Head','หัว'],['accessory','Accessory','เครื่องประดับ'],['face','Face','หน้า'],['mouth','Mouth','ปาก'],['shoes','Shoes','รองเท้า']].filter(t=>BC_LIST.some(r=>ITEMS[r.id].type===t[0]));
 const bcOpen=()=>(panelKind==='craft'&&CRAFT.tab==='boss')||(panelKind==='smith'&&SMT.tab==='boss');
 // (v2.3.784, user request) where the boss of these marks lives
@@ -64,6 +68,7 @@ function bcRow(r){const it=ITEMS[r.id],d=MOBS[r.boss],have=bcMarks(r.boss),ok=bc
   h+=`<div class="bcbar" role="group" aria-label="${bcT('Order','เรียง')}">`+[['near',bcT('Closest','ใกล้ครบ')],['lv',bcT('By level','ตามเลเวล')]].map(([k,l])=>`<button class="cxchip ${BCUI.f===k?'on':''}" aria-pressed="${BCUI.f===k}" data-act="bcsort" data-arg="${k}">${l}</button>`).join('')+
     `<button class="cxchip bcme ${BCUI.me?'on':''}" aria-pressed="${BCUI.me}" data-act="bcme">${BCUI.me?'✓ ':''}${bcT('Only what I can wear','เฉพาะที่ใส่ได้')}</button></div>`;
   h+=`<div class="smnote bcplus"><b>${bcT('✦ Forged here: always 2 sigil slots. Cut more later, up to 4','✦ ตีที่นี่ได้ 2 ช่องซิกิลแน่นอน เจาะเพิ่มได้ถึง 4 ช่อง')}</b></div>`;
+  h+=bcWhat();
   h+=`<div class="smnote">${bcT('Each boss you help beat gives 1 mark, always. Bosses still drop their gear as before.','ช่วยล้มบอส 1 ครั้ง ได้ 1 ตราแน่นอน และบอสยังดรอปของเหมือนเดิม')}${atSmithy()?'':' '+bcT('Forging needs Brannoc\'s anvil in Hearthvale.','การตีต้องทำที่โรงตีเหล็กของบรานน็อคใน Hearthvale')}</div>`;
   if(!list.length)h+=`<p class="muted">${bcT('Nothing here for your job and level yet.','ยังไม่มีชิ้นที่อาชีพและเลเวลนี้ใส่ได้ในหมวดนี้')}</p>`;
   return h+list.map(bcRow).join('')+`</div></div>`;};}

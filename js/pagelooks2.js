@@ -37,7 +37,7 @@ function pl2Skills(){for(const box of panel.querySelectorAll('.bgcard .bgskills'
   let last='';for(const e of kids)if(e.classList.contains('bgtier')&&!e.hidden){if(e.textContent===last)e.hidden=true;last=e.textContent;}}}
 
 /* ---- how to play: everything open, as before; tap a subject to fold it (v2.3.712: no tap needed to read) ---- */
-const PL2_HELP={'Moving and fighting':'⚔️','Keyboard':'⌨️','Auto-hunt':'🔄','Healing':'❤️','Levels, stats and skills':'📈','Quests':'❗','The world':'🌍','Travel':'🧭','Dungeons and the island':'🕳️','Gear, forging and refining':'🔨','Map Sets':'🥾','Sigils':'✨','Party and voice':'🎙️','Duels, arena and guilds':'🏆','World bosses':'🐉','The screen':'📱','Saving':'💾'};
+const PL2_HELP={'Moving and fighting':'⚔️','Keyboard':'⌨️','Auto-hunt':'🔄','Healing':'❤️','Levels, stats and skills':'📈','Quests':'❗','The world':'🌍','Travel':'🧭','Dungeons and the island':'🕳️','Gear, forging and refining':'🔨','Map Sets':'🥾','Sigils':'✨','Party and voice':'🎙️','Duels, arena and guilds':'🏆','World bosses':'🐉','Boss Marks':'🏅','The screen':'📱','Saving':'💾'};
 const PL2={shut:new Set()};
 function pl2Help(){const es=helpEntries(),l=[...panel.querySelectorAll('.helpph .hph')];
   l.forEach((e,i)=>{e.dataset.ic=PL2_HELP[es[i]&&es[i][0]]||'•';e.dataset.pl2=''+i;});

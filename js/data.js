@@ -4,7 +4,7 @@ const VERSION='2.3.790';
 // what players read on the update button and in the chat after updating (js/update.js). Newest first, 1-3 short lines a
 // version, strict JSON: [version, [Thai lines], [English lines]]. Players who skipped versions see the newest lines of those too.
 const WHATSNEW=[
-  ["2.3.790",["มอนสเตอร์ 6 ตัวของ Redrock Canyon และ Mossdeep Caverns B3 วาดใหม่"],["The 6 monsters of Redrock Canyon and Mossdeep Caverns B3 redrawn"]],
+  ["2.3.790",["มอนสเตอร์ 6 ตัวของ Redrock Canyon และ Mossdeep Caverns B3 วาดใหม่","เพิ่มคำอธิบายตราบอสในหน้าของบอสและหน้าวิธีเล่น: ติดตัวละคร ไม่อยู่ในกระเป๋า"],["The 6 monsters of Redrock Canyon and Mossdeep Caverns B3 redrawn","Boss Marks explained in Boss gear and How to play: they stay on your hero"]],
   ["2.3.789",["มอนสเตอร์ 8 ตัวของ Old Aurel Ruins และ Eaglecrest Crags วาดใหม่"],["The 8 monsters of Old Aurel Ruins and Eaglecrest Crags redrawn"]],
   ["2.3.788",["คริติคอลใส่บอสโลกมีเพดาน 50-60% แล้ว เหมือนบอสธรรมดา"],["Critical hits on world bosses are now capped at 50-60%, like other bosses"]],
   ["2.3.787",["บอสโลกตีโดนอย่างน้อย 45-55% แล้ว หลบได้ไม่หมดเหมือนบอสธรรมดา"],["World bosses now land at least 45-55% of their blows, like other bosses"]],

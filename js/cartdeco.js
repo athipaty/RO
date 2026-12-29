@@ -95,7 +95,7 @@ function cartDecoHtml(){const m=cdMine(),s=cdNow(),near=panelKind==='smith'||ccN
   h+=`<div class="cdh">${ccT('Shape','ทรงรถ')}</div><div class="cdss">${CD_SHAPE.map((x,i)=>btn('s',i,`<canvas class="cdth" data-sh="${i}" width="200" height="164" aria-hidden="true"></canvas>`)).join('')}</div>`+buy('s',s.sh);
   h+=`<div class="cdh">${ccT('Colour','สีรถ')} <small>${ccT('for the carriage','ใช้กับทรงรถม้า')}</small></div><div class="cdps">${CD_PAINT.map((x,i)=>btn('p',i,`<span class="cdsw" style="background:${x.sw2?`linear-gradient(135deg,${x.sw} 50%,${x.sw2} 50%)`:x.sw}"></span>`)).join('')}</div>`+buy('p',s.pt);
   h+=`<div class="cdh">${ccT('Ornament','ของตกแต่ง')}</div><div class="cdds">${CD_DECO.map((x,i)=>btn('d',i,`<canvas class="cdth" data-dc="${i}" width="200" height="164" aria-hidden="true"></canvas>`)).join('')}</div>`+buy('d',s.dc);
-  return h+`<div class="smnote">${ccT('Looks only: every cart carries the same. What you unlock is yours for good, and changing is free.','สวยอย่างเดียว ความจุเท่าเดิม ปลดล็อกแล้วเป็นของคุณตลอด เปลี่ยนได้ฟรี')}</div></div>`;}
+  return h+bcWhat(true)+`<div class="smnote">${ccT('Looks only: every cart carries the same. What you unlock is yours for good, and changing is free.','สวยอย่างเดียว ความจุเท่าเดิม ปลดล็อกแล้วเป็นของคุณตลอด เปลี่ยนได้ฟรี')}</div></div>`;}
 {const _h=cartCraftHtml;cartCraftHtml=function(){const h=_h.apply(this,arguments);if(cartTier()!==3)return h;
   return h.replace(/<div class="ccdone">[\s\S]*?<\/div>/,()=>cartDecoHtml());};}
 function cdWear(k,i){const m=cdMine();m[k==='p'?'cp':k==='s'?'cs':'cd']=i;if(k==='p'){m.cs=0;CDU.s=null;}P.cartDeco=m;delete P.cartSkin;CDU[k]=null;} // dressing it up means pulling it

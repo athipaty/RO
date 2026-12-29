@@ -27,6 +27,7 @@ const bdRadWays=()=>`<div class="bdways" data-noi18n><b>${bcT('How to get a Radi
 
 function bdHtml(){const L=bdOwned();let h=`<div class="smnote bcplus"><b>${bcT('✦ Cut more sigil slots into boss gear, up to 4','✦ เจาะช่องซิกิลเพิ่มให้ของบอส ได้ถึง 4 ช่อง')}</b></div>`+
     `<div class="smnote">${bcT('Uses the marks and materials of that same boss. It never fails and your sigils stay in.','ใช้ตราและวัตถุดิบของบอสตัวนั้น เจาะสำเร็จแน่นอน ซิกิลที่ใส่อยู่ไม่หาย')}${atSmithy()?'':' '+bcT('Visit the Smithy in Hearthvale to do it.','ต้องเจาะที่โรงตีเหล็กใน Hearthvale')}</div>`;
+  h+=bcWhat(true);
   if(!L.length)return h+`<p class="muted">${bcT('You have no boss gear yet. Beat a boss for a drop, or forge a piece.','ยังไม่มีของบอส ลองล้มบอสเพื่อลุ้นดรอป หรือตีเองที่แท็บตีของ')}</p>`;
   if(!L.some(o=>o.key===BDUI.key))BDUI.key=(L.find(o=>bdPay(bdCost(o.e)))||L.find(o=>bdCost(o.e))||L[0]).key;
   h+=`<div class="bdgrid">`+L.map(o=>{const c=bdCost(o.e),ok=bdPay(c)&&(!c.rad||bdRads().length);return `<button class="bdtile${o.key===BDUI.key?' on':''}" data-act="bdpick" data-arg="${o.key}" aria-pressed="${o.key===BDUI.key}" title="${esc(itemName(o.e))}">${icon({id:o.e.id})}${bdDots(bdN(o.e))}${o.worn?`<em>${bcT('Worn','สวมอยู่')}</em>`:''}${ok?'<i class="fdot"></i>':''}</button>`;}).join('')+`</div>`;
