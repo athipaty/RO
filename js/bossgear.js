@@ -24,6 +24,9 @@ const RELICS={
   warblade:['warlord',{name:"Warlord's Greatblade",type:'weapon',wt:'sword',atk:200,b:{str:4,atkpct:5},lv:42,col:'#d86040'}],
   wyrmblade:['cinderwyrm',{name:'Wyrmfire Greatsword',type:'weapon',wt:'sword',atk:450,b:{str:5,atkpct:6},lv:88,col:'#ff7030'}],
   stormbowv:['voltaris',{name:'Voltaris Stormbow',type:'weapon',wt:'bow',atk:320,b:{dex:5,agi:4,aspd:6},lv:90,col:'#ffe060'}],
+  // (v2.3.785, player note, owner OK) maces and daggers had no boss weapon past Lv 66 while swords, axes, bows and wands did
+  stormmacev:['voltaris',{name:'Voltaris Stormmace',type:'weapon',wt:'mace',atk:400,matk:240,b:{int:5,healpct:15},lv:88,col:'#ffe060'}],
+  stormtalon:['voltaris',{name:'Voltaris Talon',type:'weapon',wt:'dagger',atk:440,b:{agi:5,crit:8},lv:88,col:'#ffe060'}],
   dragonplate:['ignarok',{name:'Ignarok Dragonplate',type:'armor',def:140,b:{vit:5,str:4,hppct:8,dmgred:5},lv:95,col:'#e04a2a'}]};
 for(const id in RELICS){const [boss,it]=RELICS[id],m=MOBS[boss];
   ITEMS[id]={...it,price:Math.round(it.lv*it.lv*15/100)*100,slots:2,g:it.type==='weapon'?'W':'A',boss:true,
@@ -34,11 +37,37 @@ for(const id in RELICS){const [boss,it]=RELICS[id],m=MOBS[boss];
 {const up={frostcap:{def:8,b:{vit:3,maxhp:200,dmgred:3}},turban:{def:4,b:{int:3,maxsp:40}},orchidcharm:{b:{int:5,dex:4,maxsp:100,cast:5}},
   prismheart:{b:{int:4,dex:4,luk:5,crit:6}},krakeneye:{b:{int:6,dex:6,maxsp:150,cast:6}},tempestplume:{def:14,b:{agi:6,dex:6,flee:18,aspd:6}}};
   for(const id in up)if(ITEMS[id])Object.assign(ITEMS[id],up[id]);}
+// the tempest roc's mace and dagger (v2.3.785): one drawing each for the hand and the bag; grip at 0,0, weapon up -y
+const bgInk=(g,c,w)=>{g.fillStyle=c;g.fill();g.lineWidth=w||1;g.strokeStyle='#20160f';g.stroke();};
+const bgBolt=(g,pts,w)=>{g.beginPath();pts.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.lineWidth=w;g.strokeStyle='#fff6a0';g.stroke();};
+const bgHalo=(g,x,y,r,col)=>{const h=g.createRadialGradient(x,y,1,x,y,r);h.addColorStop(0,col+'88');h.addColorStop(1,col+'00');g.fillStyle=h;g.beginPath();g.arc(x,y,r,0,7);g.fill();};
+function bgHilt(g,y0,y1){g.beginPath();g.roundRect(-1.4,y1,2.8,y0-y1,1);bgInk(g,'#2c3060');g.lineWidth=.8;g.strokeStyle='#e8c25a';for(let y=y1+1.6;y<y0-.6;y+=2.2){g.beginPath();g.moveTo(-1.3,y+.8);g.lineTo(1.3,y-.4);g.stroke();}
+  g.beginPath();g.arc(0,y0+1.2,1.9,0,7);bgInk(g,'#e8c25a');}
+// three feathers to a side
+function bgWing(g,s,x,y,k){for(const [l,a] of [[8.4,-.95],[7,-.45],[5.2,.05]]){g.save();g.translate(s*x,y);g.scale(s*k,k);g.rotate(a);g.beginPath();g.moveTo(0,-1.3);g.quadraticCurveTo(l*.6,-2.4,l,-.2);g.quadraticCurveTo(l*.55,1.7,0,1.3);g.closePath();bgInk(g,a<-.7?'#4a68b8':a<-.2?'#6f93dc':'#ffe08a',.9/k);g.restore();}}
+function bgStormMace(g){g.save();g.lineJoin='round';g.lineCap='round';const y=-19;bgHalo(g,0,y,13,'#7ac8ff');bgHilt(g,5,-13);
+  for(const s of [-1,1])bgWing(g,s,1.4,-11.2,.92);
+  g.beginPath();g.arc(0,y,5.7,0,7);const o=g.createRadialGradient(-1.8,y-2,.6,0,y,6);o.addColorStop(0,'#f2fbff');o.addColorStop(.5,'#8ad0ff');o.addColorStop(1,'#3a78d8');bgInk(g,o,1.1);
+  bgBolt(g,[[1.6,y-3.6],[-1.3,y-.2],[1.2,y+.3],[-1,y+3.6]],1.3);
+  // the roc's gold claws hold the storm
+  for(const s of [-1,1]){g.beginPath();g.moveTo(s*.8,-12.6);g.quadraticCurveTo(s*8.4,-14,s*7.2,y-1);g.quadraticCurveTo(s*6.2,y-5.6,s*2.6,y-7.4);g.quadraticCurveTo(s*4.8,y-3.4,s*4.9,y-.4);g.quadraticCurveTo(s*4.8,-14.8,s*.8,-14.8);g.closePath();bgInk(g,'#f0c850');}
+  g.beginPath();g.roundRect(-2.6,-14.6,5.2,3,1.2);bgInk(g,'#f0c850');g.restore();}
+function bgStormTalon(g){g.save();g.lineJoin='round';g.lineCap='round';bgHalo(g,1,-11,10,'#7ac8ff');bgHilt(g,4,-2);
+  g.beginPath();g.moveTo(-2.5,-3);g.quadraticCurveTo(-5,-13,4.6,-21.5);g.quadraticCurveTo(1.6,-13,2.5,-3);g.closePath();
+  const b=g.createLinearGradient(-3,0,3,0);b.addColorStop(0,'#fffbea');b.addColorStop(.5,'#ffe08a');b.addColorStop(1,'#7ab4f0');bgInk(g,b,1.1);
+  bgBolt(g,[[1.7,-17],[-.9,-12.2],[.7,-11.4],[-.4,-6]],1);
+  for(const s of [-1,1])bgWing(g,s,1.2,-2.6,.6);
+  g.beginPath();g.arc(0,-2.6,1.9,0,7);bgInk(g,'#7ac8ff');g.fillStyle='#fff';g.beginPath();g.arc(-.6,-3.2,.6,0,7);g.fill();g.restore();}
+if(typeof addEventListener==='function')addEventListener('load',()=>{if(typeof IV==='undefined'||!IV.art)return;
+  const icon=(f,k,dx,dy)=>g=>{g.save();g.translate(dx,dy);g.rotate(-Math.PI/4);g.scale(k,k);f(g);g.restore();if(IV.badge)IV.badge(g,'crown','#c8962a');};
+  IV.art.stormmacev=icon(bgStormMace,.94,23.4,23.4);IV.art.stormtalon=icon(bgStormTalon,1.12,22.4,22.6);
+  for(const k of ['stormmacev','stormtalon']){if(typeof ICON_CACHE!=='undefined')delete ICON_CACHE[k];if(typeof ICON_CANVAS!=='undefined')delete ICON_CANVAS[k];}});
 // how the relic weapons look
 if(typeof WA!=='undefined'&&typeof waSword==='function'){
   const L={antlerbow:{wood:'#c8a070',grip:'#4a3020',scale:1.1,tip:'#f0e0c0',feather:'#ffffff'},
     stormbowv:{wood:'#ffe060',grip:'#3a3050',scale:1.15,tip:'#ffffff',feather:'#a8d8ff'}};
   for(const id in L)if(typeof WA_BOW!=='undefined')WA_BOW[id]=L[id];
+  WA.stormmacev=()=>bgStormMace(ctx);WA.stormtalon=()=>bgStormTalon(ctx);
   WA.oathkeeper=()=>waSword({w:4.8,len:26,guard:8,blade:'#f4f0e4',gcol:'#d8b860',gem:'#60a0ff',grip:'#3a2a52',wrap:'#d8b860',pom:'#d8b860',glow:'#fff0b0'});
   WA.hollowblade=()=>waSword({w:5,len:27,guard:7.5,blade:'#c8c0e0',gcol:'#4a3a6a',gem:'#a060ff',grip:'#1a1428',wrap:'#4a3a6a',pom:'#4a3a6a',glow:'#b8a0ff'});
   WA.warblade=()=>waSword({w:5.4,len:28,guard:9,blade:'#d0d4dc',gcol:'#7a2a18',gem:'#ff6040',grip:'#3a1a10',wrap:'#7a2a18',pom:'#7a2a18',glow:'#ff9070'});

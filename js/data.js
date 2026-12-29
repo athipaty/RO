@@ -1,9 +1,10 @@
 "use strict";
 /* ================= constants & data ================= */
-const VERSION='2.3.784';
+const VERSION='2.3.785';
 // what players read on the update button and in the chat after updating (js/update.js). Newest first, 1-3 short lines a
 // version, strict JSON: [version, [Thai lines], [English lines]]. Players who skipped versions see the newest lines of those too.
 const WHATSNEW=[
+  ["2.3.785",["อาวุธบอสใหม่ 2 ชิ้นจาก Voltaris the Tempest Roc: กระบองและมีดสั้น Lv 88"],["Two new boss weapons from Voltaris the Tempest Roc: a mace and a dagger, Lv 88"]],
   ["2.3.784",["มอนสเตอร์ 8 ตัวของ Ashen Dunes และ Mossdeep Caverns B2 วาดใหม่","ร้านค้าไม่รับซื้อ Tongs Shard และ Sigil Tongs แล้ว จะได้ไม่เผลอขาย ยังขายที่กระดานตลาดได้","หน้ารถเข็นและหน้าตีของบอสบอกแผนที่ของบอส กระดานตลาดใส่ราคาต่อชิ้นได้"],["The 8 monsters of Ashen Dunes and Mossdeep Caverns B2 redrawn","Shops no longer buy Tongs Shards or Sigil Tongs, so none go by mistake (Market Board does)","Cart and boss gear pages name each boss's map; the Market Board takes a price per piece"]],
   ["2.3.783",["มอนสเตอร์ 7 ตัวของ Pinewatch Ridge และ Mossdeep Caverns B1 วาดใหม่"],["The 7 monsters of Pinewatch Ridge and Mossdeep Caverns B1 redrawn"]],
   ["2.3.782",["มอนสเตอร์ 8 ตัวของ Old Orchard และ Thornmere Wilds วาดใหม่"],["The 8 monsters of Old Orchard and Thornmere Wilds redrawn"]],
