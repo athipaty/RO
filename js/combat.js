@@ -74,11 +74,11 @@ function hurtPlayer(dmg,src){
 /* (v2.3.424, user request: bosses still easy alone) a high FLEE dodged almost every blow (FLEE 505 against a Lv 95 boss's
    HIT 202: 5%, the floor), so no boss could hurt a dodge build however much HP it had. A boss's blows still land at
    least BOSS_TOUGH.hitFloor of the time (js/bosstough.js): FLEE keeps paying off against everything else, and down to
-   that line against bosses. (v2.3.787, owner request) World bosses follow it too; their critical rules stay as they were. */
+   that line against bosses. (v2.3.787, owner request) World bosses follow it too. */
 function mobHitChance(d){const B=typeof BOSS_TOUGH!=='undefined'&&BOSS_TOUGH.hitFloor,fl=B&&d&&d.boss?((d.lv|0)<BOSS_TOUGH.minLv?B.low:d.mini?B.mini:B.boss):5;
   return clamp(85+d.hit-S.flee,fl,95);}
-// (v2.3.427) your critical chance against a monster: bosses resist it and cap it (BOSS_TOUGH.critRes/critCap)
-function mobCritChance(d,c){const B=typeof BOSS_TOUGH!=='undefined'&&BOSS_TOUGH.critRes;if(!B||!d||!d.boss||d.world)return c;
+// (v2.3.427) your critical chance against a monster: bosses resist it and cap it (BOSS_TOUGH.critRes/critCap); (v2.3.788, owner request) world bosses too
+function mobCritChance(d,c){const B=typeof BOSS_TOUGH!=='undefined'&&BOSS_TOUGH.critRes;if(!B||!d||!d.boss)return c;
   const k=(d.lv|0)<BOSS_TOUGH.minLv?'low':d.mini?'mini':'boss';return Math.max(0,Math.min(BOSS_TOUGH.critCap[k],c-B[k]));}
 function mobAttack(m){
   if(Math.random()*100<softCap(1+S.luk*.1,10,25)){floatT(P.x,P.y-30,'Lucky!','#7fe08a',14);fx.push({k:'ring',x:P.x,y:P.y,r:26,col:'#9ff0a8',t0:now,dur:.3});return;}
