@@ -1,9 +1,10 @@
 "use strict";
 /* ================= constants & data ================= */
-const VERSION='2.3.793';
+const VERSION='2.3.794';
 // what players read on the update button and in the chat after updating (js/update.js). Newest first, 1-3 short lines a
 // version, strict JSON: [version, [Thai lines], [English lines]]. Players who skipped versions see the newest lines of those too.
 const WHATSNEW=[
+  ["2.3.794",["มอนสเตอร์ 9 ตัวใน Mirelight Fen และ Molten Depths B1 วาดใหม่"],["9 monsters of Mirelight Fen and Molten Depths B1 have a new look"]],
   ["2.3.793",["มอนสเตอร์ 9 ตัวใน Saltspray Coast และ Hollowmoor วาดใหม่"],["9 monsters of Saltspray Coast and Hollowmoor have a new look"]],
   ["2.3.792",["มอนสเตอร์ 8 ตัวใน Tidewater Isle และ Ashfall Barrens วาดใหม่","มอนสเตอร์ 9 ตัวใน Frostpeak Pass และ Crystal Steppe วาดใหม่"],["8 monsters of Tidewater Isle and Ashfall Barrens have a new look","9 monsters of Frostpeak Pass and the Crystal Steppe too"]],
   ["2.3.791",["เปิดเกมครั้งแรกไวขึ้นมาก หน้าแรกขึ้นทันทีและกดเล่นได้เลย","มือถือที่ช้าสะดุดน้อยลงตอนเพิ่งเข้าแมพ เช่น Thornveil Jungle","มอนสเตอร์ 4 ตัวในเหมือง Quarry วาดใหม่"],["The first visit opens much faster: the first page is there at once","Slow phones stutter less on entering a map such as Thornveil Jungle","4 Quarry monsters have a new look"]],
