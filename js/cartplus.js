@@ -98,7 +98,7 @@ window.shopFromCart=()=>SHOP_SRC==='cart'&&hasCart()&&typeof panelKind!=='undefi
 window.shopSrcHtml=()=>hasCart()?`<div class="shopsrc" role="tablist"><button class="btn small${SHOP_SRC!=='cart'?' on':''}" data-act="shopsrc" data-arg="bag" role="tab" aria-selected="${SHOP_SRC!=='cart'}">🎒 ${T('Bag','กระเป๋า')} <span class="muted">${P.inv.length}</span></button><button class="btn small${SHOP_SRC==='cart'?' on':''}" data-act="shopsrc" data-arg="cart" role="tab" aria-selected="${SHOP_SRC==='cart'}">🛒 ${T('Cart','รถเข็น')} <span class="muted">${P.cart.length}</span></button></div>`:'';
 PANEL_ACTS.shopsrc=k=>{SHOP_SRC=k==='cart'?'cart':'bag';sfx('click');refreshPanel();};
 {const _cp=closePanel;closePanel=function(){SHOP_SRC='bag';return _cp.apply(this,arguments);};}
-PANEL_ACTS.sellc=i=>{const e=hasCart()&&P.cart[+i];if(!e||e.lk)return;const it=ITEMS[e.id],each=typeof sbEach==='function'?sbEach(e):sellValue(e.id),gear=it.type!=='use'&&it.type!=='etc'&&it.type!=='card';
+PANEL_ACTS.sellc=i=>{const e=hasCart()&&P.cart[+i];if(!e||e.lk||sbNoShop(e))return;const it=ITEMS[e.id],each=typeof sbEach==='function'?sbEach(e):sellValue(e.id),gear=it.type!=='use'&&it.type!=='etc'&&it.type!=='card';
   const desc=(gear&&typeof itemDesc==='function'?itemDesc(e,true):(it.desc||''))+(typeof sellSigHtml==='function'?sellSigHtml(e):'');
   const warn=typeof sbValuable==='function'&&sbValuable(e)?T('Valuable: once sold it is gone','ของมีค่า: ขายแล้วซื้อคืนไม่ได้'):(typeof sellRateNote==='function'?sellRateNote(e):'');
   const max=e.n!==undefined?Math.max(1,e.n):1,price=n=>typeof sellFor==='function'?sellFor(e,n):each*n;
@@ -118,6 +118,6 @@ const st=document.createElement('style');st.textContent=`
 .carttools .cartnote{flex-basis:100%;font-size:12px;opacity:.75}
 .cartrow .cartlk{min-width:34px;opacity:.55}.cartrow .cartlk.on{opacity:1;background:#6a4a1a!important;border-color:#e0b060!important}
 #panel .shopsrc{display:flex;gap:6px;margin:0 0 8px}#panel .shopsrc .btn{flex:1 1 0}
-#panel .stile.sell.culk{opacity:.6}#panel .stile.sell .culki{position:absolute;top:2px;right:3px;font-size:12px;font-style:normal}`;
+#panel .stile.sell.culk{opacity:.6}#panel .stile.sell.nobuy{opacity:.75}#panel .stile.sell.nobuy .sp{font-size:10.5px;white-space:nowrap}#panel .stile.sell .culki{position:absolute;top:2px;right:3px;font-size:12px;font-style:normal}`;
 document.head.appendChild(st);
 })();

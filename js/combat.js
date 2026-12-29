@@ -140,7 +140,7 @@ function canEquip(it){
 function useInv(i,want){
   const e=P.inv[i];if(!e||P.dead)return;const it=ITEMS[e.id];
   if(it.type==='use')return useItem(e.id);
-  if(it.type==='etc'){addLog(`${it.name} sells for ${sellValue(e.id)} gold at the General Store.`);return;}
+  if(it.noShop)return showItemCard(e.id);if(it.type==='etc'){addLog(`${it.name} sells for ${sellValue(e.id)} gold at the General Store.`);return;}
   if(it.type==='sigil'){openSocket(e.id);return;} // js/socket.js: pick the gear, then OK
   const why=canEquip(it);if(why){addLog(why,'l-bad');return;}
   // (v1.53.0) two accessory slots: a new accessory fills an empty one (the first, then the second)
