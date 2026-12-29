@@ -1,9 +1,10 @@
 "use strict";
 /* ================= constants & data ================= */
-const VERSION='2.3.779';
+const VERSION='2.3.780';
 // what players read on the update button and in the chat after updating (js/update.js). Newest first, 1-3 short lines a
 // version, strict JSON: [version, [Thai lines], [English lines]]. Players who skipped versions see the newest lines of those too.
 const WHATSNEW=[
+  ["2.3.780",["มอนสเตอร์ 8 ตัวของ Mistfall Vale และ Reedwater Marsh วาดใหม่ และเบาเครื่องกว่าเดิม"],["The 8 monsters of Mistfall Vale and Reedwater Marsh redrawn, and lighter to draw"]],
   ["2.3.779",["มอนสเตอร์ 8 ตัวของ Goldleaf Downs และ Bramblewind Hills วาดใหม่ และเบาเครื่องกว่าเดิม"],["The 8 monsters of Goldleaf Downs and Bramblewind Hills redrawn, and lighter to draw"]],
   ["2.3.778",["มอนสเตอร์ Whispering Woods วาดใหม่ 5 ตัว: Thornling Grey Lupe Mushcap Barkling Webspinner","ลื่นขึ้นเวลามีผู้เล่นอยู่ใกล้กันหลายคน และฉากสู้บอสวาดเบาลง"],["Whispering Woods redrawn: Thornling, Grey Lupe, Mushcap, Barkling and Webspinner","Smoother with many players close together, and boss fights are lighter to draw"]],
   ["2.3.777",["มอนสเตอร์ 13 ตัวของแมพรอบเมืองวาดใหม่ หน้าตาชัด หันได้ทุกทิศ เงาพอดีตัว"],["The 13 monsters of the maps round the town redrawn: clear faces, seen from every side"]],
