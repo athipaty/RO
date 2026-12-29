@@ -16,8 +16,8 @@ ITEMS.sigilbox={name:'Sigil Box',type:'use',price:800,col:'#b48cff',g:'✦',box:
 ITEMS.guildseal={name:'Guild Stone',type:'etc',price:2000,col:'#e8b04a',g:'✪',noAsk:true,desc:'A carved stone that a guild is founded on. Crafted at the Smithy from 5 Guild Stone Shards. It can be traded or sold on the Market Board.'};
 ITEMS.guildshard={name:'Guild Stone Shard',type:'etc',price:300,col:'#c8a878',g:'◆',noAsk:true,desc:'A piece of a guild stone, carried by bosses. Five of them make a Guild Stone at the Smithy. It can be traded or sold on the Market Board.'};
 // (v2.3.762, owner OK) Sigil Tongs take Radiant and boss sigils out of gear; Smith Garrow smelts them from shards bosses carry (js/sigiltongs.js)
-ITEMS.sigiltongs={name:'Sigil Tongs',type:'etc',price:5000,col:'#c4ccd8',g:'✦',noAsk:true,desc:'Dorn uses these up to lift a Radiant or boss sigil out of gear. Smelted by Smith Garrow in Aurelmark. It can be traded or sold on the Market Board.'};
-// (v2.3.784, user request) noShop: no shop buys the shards, so they are never sold by accident; players still trade them
+ITEMS.sigiltongs={name:'Sigil Tongs',type:'etc',price:5000,col:'#c4ccd8',g:'✦',noAsk:true,noShop:true,desc:'Dorn uses these up to lift a Radiant or boss sigil out of gear. Smelted by Smith Garrow in Aurelmark. It can be traded or sold on the Market Board; shops do not buy it.'};
+// (v2.3.784, user request) noShop: no shop buys the tongs or their shards, so they are never sold by accident; players still trade them
 ITEMS.tongshard={name:'Tongs Shard',type:'etc',price:500,col:'#a8b2c2',g:'◆',noAsk:true,noShop:true,desc:'A broken jaw of old Sigil Tongs, carried by bosses. Smith Garrow in Aurelmark smelts three into Sigil Tongs. It can be traded or sold on the Market Board; shops do not buy it.'};
 const TONG_DROP={boss:.15,world:1};
 const SHARD_DROP={mini:.12,boss:.35,world:1};

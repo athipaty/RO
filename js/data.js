@@ -4,7 +4,7 @@ const VERSION='2.3.784';
 // what players read on the update button and in the chat after updating (js/update.js). Newest first, 1-3 short lines a
 // version, strict JSON: [version, [Thai lines], [English lines]]. Players who skipped versions see the newest lines of those too.
 const WHATSNEW=[
-  ["2.3.784",["มอนสเตอร์ 8 ตัวของ Ashen Dunes และ Mossdeep Caverns B2 วาดใหม่","ร้านค้าไม่รับซื้อ Tongs Shard แล้ว จะได้ไม่เผลอขาย ยังแลกหรือขายที่กระดานตลาดได้"],["The 8 monsters of Ashen Dunes and Mossdeep Caverns B2 redrawn","Shops no longer buy Tongs Shards, so none are sold by mistake; the Market Board still does"]],
+  ["2.3.784",["มอนสเตอร์ 8 ตัวของ Ashen Dunes และ Mossdeep Caverns B2 วาดใหม่","ร้านค้าไม่รับซื้อ Tongs Shard และ Sigil Tongs แล้ว จะได้ไม่เผลอขาย ยังขายที่กระดานตลาดได้"],["The 8 monsters of Ashen Dunes and Mossdeep Caverns B2 redrawn","Shops no longer buy Tongs Shards or Sigil Tongs, so none go by mistake (Market Board does)"]],
   ["2.3.783",["มอนสเตอร์ 7 ตัวของ Pinewatch Ridge และ Mossdeep Caverns B1 วาดใหม่"],["The 7 monsters of Pinewatch Ridge and Mossdeep Caverns B1 redrawn"]],
   ["2.3.782",["มอนสเตอร์ 8 ตัวของ Old Orchard และ Thornmere Wilds วาดใหม่"],["The 8 monsters of Old Orchard and Thornmere Wilds redrawn"]],
   ["2.3.781",["มอนสเตอร์ 8 ตัวของ Amberfield Hollow และ Hollowbrook Glen วาดใหม่"],["The 8 monsters of Amberfield Hollow and Hollowbrook Glen redrawn"]],

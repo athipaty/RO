@@ -46,7 +46,7 @@ function sbClose(){if(SB.el)SB.el.hidden=true;SB.cb=null;}
 const sbLine=(e,n,gold)=>`<div class="row">${icon(ITEMS[e.id])}<div class="grow"><div class="nm" style="color:${rarityCol(e.id)}">${itemName(e)}${n>1||e.n!==undefined?` <span class="muted">×${n}</span>`:''}</div></div><span class="gold">${fmt(gold)}</span></div>`;
 
 /* ---- selling ---- */
-// (v2.3.784, user request) things no shop buys (Tongs Shards): a tap shows the item's card, which says what they are for
+// (v2.3.784, user request) things no shop buys (Tongs Shards, Sigil Tongs): a tap shows the item's card, which says what they are for
 const sbNoShop=e=>{if(!ITEMS[e.id].noShop)return false;sfx('click');if(typeof showItemCard==='function')showItemCard(e.id);return true;};
 PANEL_ACTS.sell=(i,cnt)=>{const e=P.inv[+i];if(!e||sbNoShop(e))return;const each=sbEach(e);
   const sellN=n=>{const k=P.inv.indexOf(e);if(k<0)return;n=e.n!==undefined?Math.min(n,e.n):1;const got=sellFor(e,n);sellRecord(e,n);P.gold+=got;sfx('coin');

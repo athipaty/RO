@@ -38,13 +38,13 @@ module.exports = async t => {
     t.ok(r.plainNoAsk && r.refAsk && r.refKept && r.refBack, 'plain gear sells in one tap; refined gear asks, and Sell goes through');
     t.ok(r.buyAsk && r.bought, 'a buy that takes a big part of your gold asks first');
     t.ok(r.off && r.noAsk && r.row, 'the Settings switch turns the questions off');
-    // (v2.3.784) no shop buys Tongs Shards: from the bag or the cart, one, a stack or all; other loot still sells
-    const n = await g.ev(() => { SETS.askSell = false; P.gold = 0; P.inv = []; giveItem('tongshard', 4); giveItem('shell', 2); openPanel('shop'); shopTab = 'sell'; PANEL_ACTS.shopcat('etc'); refreshPanel();
+    // (v2.3.784) no shop buys Tongs Shards or Sigil Tongs: from the bag or the cart, one, a stack or all; other loot still sells
+    const n = await g.ev(() => { SETS.askSell = false; P.gold = 0; P.inv = []; giveItem('tongshard', 4); giveItem('sigiltongs', 2); giveItem('shell', 2); openPanel('shop'); shopTab = 'sell'; PANEL_ACTS.shopcat('etc'); refreshPanel();
       const at = () => P.inv.findIndex(e => e.id === 'tongshard'), tile = !!panel.querySelector('.stile.nobuy'), qty = () => { const q = document.getElementById('qtyPick'); return !!q && !q.hidden; };
-      PANEL_ACTS.sellt(at()); const card = !qty() && !document.getElementById('itemCard').hidden; hideItemCard(); PANEL_ACTS.sell(at()); PANEL_ACTS.sell(at(), 4); PANEL_ACTS.sellstack(at()); const g0 = P.gold; hideItemCard();
+      PANEL_ACTS.sellt(at()); const card = !qty() && !document.getElementById('itemCard').hidden; hideItemCard(); PANEL_ACTS.sell(at()); PANEL_ACTS.sell(at(), 4); PANEL_ACTS.sellstack(at()); const st = P.inv.findIndex(e => e.id === 'sigiltongs'); PANEL_ACTS.sellt(st); PANEL_ACTS.sell(st, 2); PANEL_ACTS.sellstack(st); const g0 = P.gold; hideItemCard();
       PANEL_ACTS.sellall(); const o = { tile, card, g0, left: P.inv.map(e => e.id + e.n).join(), sold: P.gold > 0 }; const oc = window.hasCart, cart = P.cart;
       P.cart = [{ id: 'tongshard', n: 3 }]; PANEL_ACTS.sellc(0); PANEL_ACTS.cartsellall('etc'); o.cart = P.cart[0] && P.cart[0].n; P.cart = cart; hideItemCard(); SETS.askSell = true; closePanel(); return o; });
-    t.ok(n.tile && n.card && n.g0 === 0 && n.left === 'tongshard4' && n.sold && n.cart === 3, 'no shop buys Tongs Shards, other loot still sells ' + JSON.stringify(n));
+    t.ok(n.tile && n.card && n.g0 === 0 && n.left === 'tongshard4,sigiltongs2' && n.sold && n.cart === 3, 'no shop buys Tongs Shards or Sigil Tongs, other loot still sells ' + JSON.stringify(n));
     // (v2.3.477) every Sell tab has Sell all: it asks, sells what the tab shows, and keeps valuable gear
     const c = await g.ev(() => { const box = () => document.getElementById('sellAsk'); SETS.askSell = true; P.inv = []; P.gold = 0;
       for (const id of ['sword', 'club']) giveItem(id, 1); P.inv.push({ id: 'sword', uid: 4711, r: 4 }); giveItem('shell', 3);
