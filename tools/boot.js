@@ -19,8 +19,10 @@
   function away() { L.className += ' gone'; setTimeout(function () { if (/gone/.test(L.className)) L.remove(); }, 400); }
 
   // ---- the second file: stand-ins call __L[i]; until it is in, that fetches it on the spot
-  var parts = null, at = 0, ready = false, seen = 0, wants = null, stuck = false, G = window.__L = new Array(N);
-  window.__LD = function (i, f) { G[i] = window.__LREC ? function () { window.__LREC[i] = 1; return f.apply(this, arguments); } : f; };
+  var parts = null, at = 0, binds = [], ready = false, seen = 0, wants = null, stuck = false, G = window.__L = new Array(N);
+  window.__LD = function (i, f, get, set) { G[i] = window.__LREC ? function () { window.__LREC[i] = 1; return f.apply(this, arguments); } : f; if (get && !window.__LREC) { if (opened) direct([i, f, get, set]); else binds.push([i, f, get, set]); } };
+  // the name still means the stand-in (nobody wrapped or replaced it): from now on it means the real function
+  function direct(b) { try { var x = b[2](), t = String(x); if (t.length < 90 && t.indexOf('__L[' + b[0] + ']') > 0) { Object.assign(b[1], x); b[3](b[1]); } } catch (e) {} }
   function need(i) {
     if (!ready && !parts) { window.__LSYNC = (window.__LSYNC || 0) + 1; var x = new XMLHttpRequest(); x.open('GET', LATE, false); x.send(); if (x.status !== 200) throw new Error('game file not loaded yet'); parts = list(x.responseText); }
     lateRun(true);
@@ -50,7 +52,7 @@
 
   // ---- the first file
   function after() {
-    if (opened) return; opened = true; show(100); try { sessionStorage.removeItem('sh.bootre'); } catch (e) {}
+    if (opened) return; opened = true; binds.forEach(direct); binds = []; show(100); try { sessionStorage.removeItem('sh.bootre'); } catch (e) {}
     try { D.dispatchEvent(new Event('DOMContentLoaded', { bubbles: true })); } catch (e) {}
     if (D.readyState === 'complete') { try { window.dispatchEvent(new Event('load')); } catch (e) {} }
     var b = chosen && D.getElementById(chosen); press = null; if (b) b.click();

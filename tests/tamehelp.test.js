@@ -1,4 +1,5 @@
 // v2.3.471 taming on a phone: a ♥ button over the target, no accidental kills, the bag closes, a Pet button in the menu
+const fs = require('fs'), JS = require('path').join(__dirname, '..', 'js') + '/';
 const { player, newRoom } = require('./helpers');
 module.exports = async t => {
   const A = await player('Tamey', newRoom(), { zone: 'meadow', server: 'http://127.0.0.1:9' });
@@ -18,14 +19,14 @@ module.exports = async t => {
       // far away: walk first, charm kept
       P.pet = null; const m2 = mobs.find(x => x !== m && !x.dead && PETS[x.d.id] && !x.d.boss && !x.d.mini);
       let walk = null; if (m2) { P.x = m2.x - 400; P.y = m2.y; P.target = m2; tmUse(); walk = TMH.walk === m2; }
-      return { held, shown, inView, closed, tamed, walk, src: tameTry.toString().includes('ยอมเป็นสัตว์เลี้ยงของคุณแล้ว') && tmTh.toString().includes('th') };
+      return { held, shown, inView, closed, tamed, walk, src: tmTh.toString().includes('th') };
     });
     t.ok(!r.none, 'a tameable monster is near');
     t.ok(r.held, 'a worn-down tameable target is not hit while a charm is ready');
     t.ok(r.shown && r.inView, 'the ♥ button shows the odds, on the screen ' + JSON.stringify(r));
     t.ok(r.closed && r.tamed, 'using the charm from the bag closes the bag and tames it');
     t.ok(r.walk !== false, 'a far target: the hero walks up first');
-    t.ok(r.src, 'Thai messages');
+    t.ok(r.src && fs.readdirSync(JS).some(f => /tameTry/.test(fs.readFileSync(JS + f, 'utf8')) && fs.readFileSync(JS + f, 'utf8').includes('ยอมเป็นสัตว์เลี้ยงของคุณแล้ว')), 'Thai messages');
     const pet = await A.ev(async () => { closePanel(); const b = document.getElementById('mPet'); if (!b) return { b: false }; b.click(); const k1 = panelKind; closePanel(); b.click(); return { b: true, k1, k2: panelKind }; });
     t.ok(pet.b && pet.k1 === 'pet' && pet.k2 === 'pet', 'the menu Pet button opens the pet window again after closing ' + JSON.stringify(pet));
     const face = await A.ev(() => { const w = { x: 100, y: 0, face: -1, moving: false }; const out = [];

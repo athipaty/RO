@@ -6,6 +6,8 @@
 // Only functions that see nothing but the shared global scope are taken, so they mean the same in another file: one that
 // mentions a name of the block or function round it stays where it is. A stand-in that is called before the
 // second file has arrived fetches it there and then (js in tools/build.js), so nothing can be missing, only slower.
+// A name of the whole game that still means its stand-in is pointed straight at the real function once that is in (the last
+// two arguments of __LD), so calls made many times a frame do not go the long way round.
 // tools/firstscreen.json lists the functions the first screen does call (made by tools/firstscreen.js); a function that
 // is not in the list goes to the second file.
 const acorn = require("acorn");
@@ -59,8 +61,8 @@ function declared(list, to) {
 }
 // -> [{key, start, end, stub(id), impl}] for one file, in the order they stand
 function find(src, file, news) {
-  const ast = acorn.parse(src, { ecmaVersion: "latest" }), out = [], seen = new Map();
-  const add = (name, fn, start, end, stub, inner) => {
+  const ast = acorn.parse(src, { ecmaVersion: "latest" }), out = [], seen = new Map(); let decl = null; // decl: the const line at the top of the file we are in
+  const add = (name, fn, start, end, stub, inner, bind) => {
     if (fn.generator || fn.end - fn.start < MIN || news.has(name.split(".").pop())) return;
     if (tied(fn, fn.type === "ArrowFunctionExpression")) return;
     if (inner.size || (fn.type === "FunctionExpression" && fn.id)) { // names of the block round it (or its own): it has to stay
@@ -71,14 +73,14 @@ function find(src, file, news) {
     const key = file + "|" + name + (n > 1 ? "#" + n : "");
     const a = fn.async ? "async " : "";
     const impl = fn.type === "ArrowFunctionExpression" ? src.slice(fn.start, fn.end) : a + "function" + src.slice(src.indexOf("(", fn.id ? fn.id.end : fn.start), fn.end);
-    out.push({ key, start, end, stub, impl });
+    out.push({ key, start, end, stub, impl, bind: bind && !inner.has(bind.split(".")[0]) ? bind : null, decl });
   };
   const call = (id) => "(){return __L[" + id + "].apply(this,arguments)}";
   const nm = (n) => src.slice(n.start, n.end).replace(/\s+/g, "").slice(0, 60);
-  const visit = (n, name, inner) => {
+  const visit = (n, name, inner, bind) => {
     if (!n || typeof n.type !== "string") return;
-    if (n.type === "FunctionDeclaration") return add(n.id.name, n, n.start, n.end, (id) => "function " + n.id.name + call(id), inner);
-    if (isFn(n)) return add(name || "fn", n, n.start, n.end, (id) => "(function" + call(id) + ")", inner);
+    if (n.type === "FunctionDeclaration") return add(n.id.name, n, n.start, n.end, (id) => "function " + n.id.name + call(id), inner, inner.size ? null : n.id.name);
+    if (isFn(n)) return add(name || "fn", n, n.start, n.end, (id) => "(function" + call(id) + ")", inner, bind);
     if (n.type === "ClassDeclaration" || n.type === "ClassExpression" || n.type === "TemplateLiteral" || n.type === "TaggedTemplateExpression") return;
     if (n.type === "CallExpression" && isFn(n.callee)) { // (()=>{...})(): runs now, so look inside
       n.arguments.forEach((x) => visit(x, name, inner));
@@ -90,8 +92,8 @@ function find(src, file, news) {
     if (n.type === "BlockStatement") { const own = declared(n.body, new Set(inner)); n.body.forEach((x) => visit(x, name, own)); return; }
     if (n.type === "ForStatement" || n.type === "ForOfStatement" || n.type === "ForInStatement" || n.type === "SwitchStatement") inner = declared([n], new Set(inner));
     if (n.type === "CatchClause") { inner = new Set(inner); names(n.param, inner); }
-    if (n.type === "VariableDeclarator") return visit(n.init, n.id.type === "Identifier" ? n.id.name : name, inner);
-    if (n.type === "AssignmentExpression") return visit(n.right, nm(n.left), inner);
+    if (n.type === "VariableDeclarator") return visit(n.init, n.id.type === "Identifier" ? n.id.name : name, inner, decl && n.id.type === "Identifier" ? n.id.name : null);
+    if (n.type === "AssignmentExpression") return visit(n.right, nm(n.left), inner, n.operator !== "=" ? null : n.left.type === "Identifier" ? n.left.name : n.left.type === "MemberExpression" && !n.left.computed && n.left.object.type === "Identifier" ? n.left.object.name + "." + n.left.property.name : null);
     if (n.type === "CallExpression") { visit(n.callee, name, inner); n.arguments.forEach((x) => visit(x, (name ? name + "." : "") + nm(n.callee), inner)); return; }
     if (n.type === "Property") {
       if (n.kind !== "init") return;
@@ -101,7 +103,7 @@ function find(src, file, news) {
     }
     for (const k in n) { const v = n[k]; if (Array.isArray(v)) v.forEach((x) => visit(x, name, inner)); else if (v && typeof v === "object") visit(v, name, inner); }
   };
-  ast.body.forEach((n) => visit(n, "", new Set()));
+  ast.body.forEach((n) => { decl = n.type === "VariableDeclaration" ? n : null; visit(n, "", new Set()); });
   return out.sort((a, b) => a.start - b.start);
 }
 // sources: [{file, src}] -> {first:[src], late:[{file, src}], keys:[key of id 0, 1, ...]}
@@ -110,9 +112,11 @@ function split(sources, keep) {
   const first = [], late = [], keys = [];
   for (const { file, src } of sources) {
     let out = "", at = 0, l = "";
+    let was = null;
     for (const f of find(src, file, news)) {
       if (keep.has(f.key)) continue;
-      const id = keys.push(f.key) - 1; out += src.slice(at, f.start) + f.stub(id); at = f.end; l += "__LD(" + id + "," + f.impl + ");\n";
+      if (f.bind && f.decl && f.decl.kind === "const" && f.decl !== was) { was = f.decl; out += src.slice(at, was.start) + "let"; at = was.start + 5; } // a const could not be pointed at the real one
+      const id = keys.push(f.key) - 1; out += src.slice(at, f.start) + f.stub(id); at = f.end; l += "__LD(" + id + "," + f.impl + (f.bind ? ",()=>" + f.bind + ",f=>{" + f.bind + "=f}" : "") + ");\n";
     }
     first.push(out + src.slice(at)); if (l) late.push({ file, src: (/^\s*(\/\*[\s\S]*?\*\/\s*)?["']use strict["']/.test(src) ? '"use strict";' : "") + l });
   }
