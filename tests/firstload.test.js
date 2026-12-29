@@ -39,8 +39,8 @@ module.exports = async t => {
       t.ok(g.boot && /กำลังเตรียมโลก/.test(g.msg) && !g.run, 'starting before the second file is in: the loading screen ' + JSON.stringify(g));
       goL(); t.ok(await playing(page), 'then the game starts by itself'); await wait(1200);
       const e = await page.evaluate(() => ({ sync: window.__LSYNC || 0, boot: !!document.getElementById('bootL'), name: P.name })); t.ok(!e.sync && !e.boot && !page.errs.length, 'no file fetched on the spot, no errors ' + JSON.stringify(e) + page.errs.join(' | ')); await close(); }
-    { const { page, close } = await open({ badBr: true, lateFail: 1 }, '&lang=en'); const en = await page.evaluate(() => document.getElementById('cvP') && document.getElementById('cvP').textContent); t.ok(en === 'Play now' || en === null, 'in English when chosen: ' + en);
-      if (en) await page.evaluate(() => document.getElementById('cvA') && document.getElementById('cvA').click());
+    { const [f, goF] = hold(), { page, close } = await open({ badBr: true, lateFail: 1, first: f }, '&lang=en'); const en = await page.evaluate(() => document.getElementById('cvP') && document.getElementById('cvP').textContent); t.ok(en === 'Play now', 'in English when chosen: ' + en);
+      await page.tap('#cvA'); goF();
       await page.waitForFunction(() => window.__LSTATE && __LSTATE(), { timeout: 20000 }).catch(() => {});
       const r = await page.evaluate(() => ({ late: __LSTATE(), form: document.getElementById('acIn').getBoundingClientRect().width > 9 })); t.ok(r.late && r.form && !page.errs.length, 'a broken .br and a missing second file: plain files, asked again; "I have an account" opens the sign-in ' + JSON.stringify([r, hits[js], hits[late]]) + page.errs.join(' | ')); await close(); }
     { const { page, close } = await open({}); await page.evaluate(() => localStorage.setItem('sh.lastUser', 'someone')); const [f, goF] = hold(); mode = { first: f }; await page.goto(base, { waitUntil: 'domcontentloaded' });
