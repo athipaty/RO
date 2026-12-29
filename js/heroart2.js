@@ -11,7 +11,7 @@
    Colours are the fields of FIT3 (js/coolfit2.js to 6), so the wardrobe dyes work; no head gear. Slow devices get flat colours
    (haFlat). window.HERO_OLDART shows the drawing before. Looks only. */
 const HB_NOV={lin:'#f3e8cc',ves:'#a8693e',red:'#d2402e',lea:'#7c4a2b',gold:'#f0b93c',pant:'#6a5540',boot:'#6e4229',roll:'#5f8a6a'};
-const hbK=j=>j==='novice'?HB_NOV:(typeof OUTFITS!=='undefined'&&OUTFITS[j]&&OUTFITS[j][j])||FIT3[j];
+const hbK=j=>{if(j==='novice')return HB_NOV;const F=typeof OUTFITS!=='undefined'&&OUTFITS[baseOf(j)];return (F&&F[j])||FIT3[j];};
 const hbSkin=s=>[haMix(s,'#fffaf0',.6),haMix(s,'#fff4e4',.35),s,haMix(s,'#c07850',.34),haMix(s,'#a05c40',.5),haMix(s,'#4a2018',.74)];
 // a rounded limb through points: outline, colour, a lit edge
 function hbLimb(p,w,R){for(const [c,l] of [[R[5],w+1.4],[R[2],w]]){haPath(p);ctx.strokeStyle=c;ctx.lineWidth=l;ctx.stroke();}
@@ -123,7 +123,7 @@ function drawHeroNew(j,x,y,hair,face,walk,opt){const J=HBJ[j],R=hbRamps(j);
   const by=(sit?y-8.6+((opt.sitPose&&opt.sitPose.hip!==undefined?opt.sitPose.hip:6)+.6):ride?y-9.4+(opt.sit?7:0):y-10.6)-bob+GC-br*(sit?.3:.5),hx=x+f*.3,hy=by-20.9-Math.sin(now*2.2+sd-.6)*.25,sway=Math.sin(now*3+sd)*1.1+wk*1.5;LAST_HY=hy;
   const TR=walk&&HW_CUR?.25+.75*Math.abs(HW_CUR.x):1,v={x,y,by,f,sf,bk,sit,ride,walk,wk,sway,bw,R,skin:hbSkin(L.skin||'#f6d6b8'),fb:f*TR,blow:walk?3+Math.abs(wk)*2:0,m:bk?0:f*1.2,w:7.3*bw,q:5.6*bw};
   if(!HERO2_HI)shadow(x,y,12);ctx.lineJoin='round';ctx.lineCap='round';
-  if(!bk){J.back(v);haHairBack(hx,hy,sf,H,now,walk,Y,hat);}
+  if(bk&&J.under)J.under(v);if(!bk){J.back(v);haHairBack(hx,hy,sf,H,now,walk,Y,hat);}
   const D=R.pant,B=opt.shoes&&ITEMS[opt.shoes]&&ITEMS[opt.shoes].type==='shoes'&&/^#[0-9a-f]{6}$/i.test(ITEMS[opt.shoes].col)?haRamp(ITEMS[opt.shoes].col):R.boot,hip=by+1;
   if(ride){if(typeof M3!=='undefined'&&M3.legs)M3.rc={pant:D[2],boot:B[2]};else for(const k of [-sf,sf])hbRide(x,y,sf,k,D,B);}
   else if(sit){if(bk)for(const k of [-1,1])hbLimb([[x+k*3,by+1],[x+k*9,y-1.4]],4.8,D);}
@@ -132,9 +132,9 @@ function drawHeroNew(j,x,y,hair,face,walk,opt){const J=HBJ[j],R=hbRamps(j);
     const kx=(x+k*3.5+fx)/2+FV[0]*bend,ky=(hip+fy-2.2)/2+FV[1]*bend-bend*.3-.4,T=bk?.1:Math.abs(f),o=sf;
     ha([[x+k*3.3-2.6,hip-1],[x+k*3.3+2.6,hip-1],[kx+2.5,ky+1],[fx+2.1,fy-1],[fx-2.1,fy-1],[kx-2.5,ky+1]],D,[x+k*3.3-2.6,hip,x+k*3.3+3,hip+1],.7);
     ha([[fx-o*2.6,fy-2.4],[fx-o*3.2,fy+1.1,fx-o*1.8,fy+1.2],[fx+o*(1.6+T*2.6),fy+1.2],[fx+o*(3+T*2.6),fy+.9,fx+o*(2.4+T*2),fy-1],[fx+o*(1.8+T*.8),fy-2.6,fx+o*1.6,fy-3]],B,[fx-1,fy-3,fx+1,fy+1.4],.7,[[0,1],[.4,2],[1,4]]);
-    if(!J.robe){ha([[kx-2.8,ky+1],[kx+2.8,ky+1],[fx+2.4,fy-1.8],[fx,fy-1.2,fx-2.4,fy-1.8]],B,[kx-3,ky,kx+3.2,ky+1],.7);ha([[kx-3.1,ky-.2],[kx+3.1,ky-.2],[kx+3,ky+1.7],[kx-3,ky+1.7]],B,[kx-3,ky,kx+3,ky],.55,[[0,1],[.6,2],[1,3]]);}}
+    if(J.leg)J.leg(v,fx,fy,kx,ky);else if(!J.robe){ha([[kx-2.8,ky+1],[kx+2.8,ky+1],[fx+2.4,fy-1.8],[fx,fy-1.2,fx-2.4,fy-1.8]],B,[kx-3,ky,kx+3.2,ky+1],.7);ha([[kx-3.1,ky-.2],[kx+3.1,ky-.2],[kx+3,ky+1.7],[kx-3,ky+1.7]],B,[kx-3,ky,kx+3,ky],.55,[[0,1],[.6,2],[1,3]]);}}
   // ---- arms ----
-  const C=J.arm(R);if(C.skinlo)C.lo=v.skin;const hand=k=>{if(opt.hands){const h=opt.hands[k===sf?0:1];return [x+f*h[0],by+h[1]];}if(opt.cast)return [x+k*11.5*bw,by-17+Math.sin(now*9+k)*1.2];
+  const C=J.arm(R);if(C.skinlo)C.lo=v.skin;if(C.bare)C.up=v.skin;const hand=k=>{if(opt.hands){const h=opt.hands[k===sf?0:1];return [x+f*h[0],by+h[1]];}if(opt.cast)return [x+k*11.5*bw,by-17+Math.sin(now*9+k)*1.2];
     const sw=walk?-k*wk*3.8*HW_AMP*G.arm:0,hv=walk?hwStep(sw*f):null;return [x+k*9.9*bw+(hv?hv[0]:sw),by-3+(walk?Math.abs(wk)*-.6:0)+br*.3+(hv?hv[1]:0)];};
   const arm=k=>{const [a,b]=hand(k),[sx,sy]=hbArm(v,k,a,b,C);if(J.pad)J.pad(v,k,sx,sy);},first=!opt.sit&&!ride&&!opt.cast&&!opt.hands?sf:opt.cast&&!opt.hands?-1:-sf;
   if(bk)for(const k of [-sf,sf])arm(k);else arm(first);
