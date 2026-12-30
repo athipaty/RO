@@ -1,9 +1,10 @@
 "use strict";
 /* ================= constants & data ================= */
-const VERSION='2.3.796';
+const VERSION='2.3.797';
 // what players read on the update button and in the chat after updating (js/update.js). Newest first, 1-3 short lines a
 // version, strict JSON: [version, [Thai lines], [English lines]]. Players who skipped versions see the newest lines of those too.
 const WHATSNEW=[
+  ["2.3.797",["มอนสเตอร์ 8 ตัวใน Stormcrown Peaks และ Starfall Expanse วาดใหม่"],["8 monsters of Stormcrown Peaks and Starfall Expanse have a new look"]],
   ["2.3.796",["มอนสเตอร์ 8 ตัวใน Skyreach Glacier และ Duskwood วาดใหม่"],["8 monsters of Skyreach Glacier and Duskwood have a new look"]],
   ["2.3.795",["มอนสเตอร์ 10 ตัวใน Molten Depths B2–B3 และ Cinder Caldera วาดใหม่"],["10 monsters of Molten Depths B2–B3 and Cinder Caldera have a new look"]],
   ["2.3.794",["มอนสเตอร์ 9 ตัวใน Mirelight Fen และ Molten Depths B1 วาดใหม่"],["9 monsters of Mirelight Fen and Molten Depths B1 have a new look"]],
