@@ -14,7 +14,7 @@ module.exports = async t => {
     t.ok(told === 1, `the drawing error is reported once (${told})`);
     const w = await g.ev(async () => { enterZone('capital'); await new Promise(r => setTimeout(r, 300)); running = false;
       for (const b of Z.buildings.filter(b => b.kind === 'wall')) { P.x = (b.x + b.w / 2) * TILE; P.y = (b.y + b.h / 2) * TILE; render(); } running = true;
-      const walls = Z.buildings.filter(b => b.kind === 'wall').map(b => BLD_CACHE.map.get(b.x + ',' + b.y + ',' + b.name)).filter(Boolean);
+      const walls = Z.buildings.filter(b => b.kind === 'wall').map(b => BLD_CACHE.map.get(b.x + ',' + b.y)).filter(Boolean);
       let cleared = 0; const C = bldCacheClear; bldCacheClear = function () { cleared++; return C.apply(this, arguments); };
       for (let i = 0; i < BLD_CACHE.map.size; i++) await bldCacheCheck(true); bldCacheClear = C;
       return { walls: walls.length, all: Z.buildings.filter(b => b.kind === 'wall').length, cleared }; });

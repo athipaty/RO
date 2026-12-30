@@ -71,9 +71,11 @@ function tbSheet(kind){const old=TB_SHEET[kind];if(old&&old.c.width)return old;
     lay([[T[0],'rgba(50,24,20,.12)'],[T[1],'rgba(255,226,176,.2)'],[gr,'rgba(74,42,24,.26)',.9],[lo,'rgba(62,34,20,.46)',1.1],[hi,'rgba(255,236,200,.3)',.9]]);}
   else{for(let i=0;i<58;i++){const x=R()*L,y=R()*V,r=3+R()*6;T[i%2].moveTo(x+r,y);T[i%2].ellipse(x,y,r,r*.6,0,0,7);}lay([[T[0],'rgba(196,150,96,.1)'],[T[1],'rgba(255,255,255,.2)']]);}
   e.M=new DOMMatrix([1/K,0,0,1/K,0,0]);return TB_SHEET[kind]=e;}
+// one pattern to a sheet, kept: making it again for every wall was a good part of a building's cost
+function tbPat(e){return e.p||(e.p=ctx.createPattern(e.c,'repeat'));}
 function tbTexQ(A,B,C,D,kind,seed,L,V){const c=ctx,e=tbSheet(kind),sd=Math.abs(seed|0),roof=kind==='tiles'||kind==='slate';c.save();c.beginPath();c.moveTo(A.x,A.y);c.lineTo(B.x,B.y);c.lineTo(C.x,C.y);c.lineTo(D.x,D.y);c.closePath();
   c.transform((B.x-A.x)/L,(B.y-A.y)/L,(D.x-A.x)/V,(D.y-A.y)/V,A.x,A.y); // u to the right, v up; the path stays where it is
-  const p=c.createPattern(e.c,'repeat');p.setTransform(new DOMMatrix([1,0,0,1,-(sd*37%240),0]).multiply(e.M));c.fillStyle=p;c.fill();
+  const p=tbPat(e);p.setTransform(new DOMMatrix([1,0,0,1,-(sd*37%240),0]).multiply(e.M));c.fillStyle=p;c.fill();
   if(roof||V>18){const g=c.createLinearGradient(0,0,0,V);if(roof){g.addColorStop(0,'rgba(40,14,50,.2)');g.addColorStop(.45,'rgba(80,40,60,.05)');g.addColorStop(.5,'rgba(255,232,180,.02)');g.addColorStop(1,'rgba(255,232,180,.15)');}
     else{const a=Math.min(16,V*.3)/V,b=1-Math.min(12,V*.22)/V;g.addColorStop(0,'rgba(54,40,52,.24)');g.addColorStop(a,'rgba(54,40,52,0)');g.addColorStop(b,'rgba(54,36,60,0)');g.addColorStop(1,'rgba(54,36,60,.2)');}c.fillStyle=g;c.fill();}
   if(roof&&sd%3){const R=seeded(sd+3),u=L*(.1+R()*.75);c.fillStyle='rgba(112,156,70,.55)';c.beginPath();for(let k=0;k<7;k++){const x=u+(R()-.5)*16,y=2+R()*5,r=1.6+R()*1.8;c.moveTo(x+r,y);c.arc(x,y,r,0,7);}c.fill();} // a little moss at the eaves

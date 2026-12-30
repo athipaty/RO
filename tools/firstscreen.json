@@ -175,6 +175,7 @@
 "js/net.js|updateWho",
 "js/netcare.js|ncTick",
 "js/newbie.js|setInterval",
+"js/notebook.js|document.addEventListener",
 "js/npcfull.js|syncNpcFull",
 "js/outfits.js|outfitPart",
 "js/outfits_cleric.js|clericPart",

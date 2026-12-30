@@ -148,7 +148,7 @@ function bldCacheBlit(b,draw){if(window.__bldLive||typeof DPR!=='number'||!DPR)r
   // (v2.3.550) on phones the pictures are 1.5x, not 2x, and cut to their painted part (bldTrimSoon below)
   // (phones and tablets: 1.5x, see picDPR in render.js)
   const PD=picDPR();if(BLD_CACHE.zone!==zoneId||BLD_CACHE.dpr!==PD){BLD_CACHE.zone=zoneId;BLD_CACHE.dpr=PD;BLD_CACHE.map.clear();}
-  const key=b.x+','+b.y+','+b.name;let e=BLD_CACHE.map.get(key);
+  const key=b.x+','+b.y;let e=BLD_CACHE.map.get(key);
   if(!e){const X0=b.x*TILE,Y0=b.y*TILE,X1=(b.x+b.w)*TILE+30,Y1=(b.y+b.h)*TILE+30;
     const ps=[proj(X0,Y0),proj(X1,Y0),proj(X1,Y1),proj(X0,Y1)];
     let minX=Math.floor(Math.min(...ps.map(p=>p.x))-50),maxX=Math.ceil(Math.max(...ps.map(p=>p.x))+50),minY=Math.floor(Math.min(...ps.map(p=>p.y))-260),maxY=Math.ceil(Math.max(...ps.map(p=>p.y))+40);
