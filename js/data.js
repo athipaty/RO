@@ -4,7 +4,7 @@ const VERSION='2.3.806';
 // what players read on the update button and in the chat after updating (js/update.js). Newest first, 1-3 short lines a
 // version, strict JSON: [version, [Thai lines], [English lines]]. Players who skipped versions see the newest lines of those too.
 const WHATSNEW=[
-  ["2.3.806",["เมือง Hearthvale และ Aurelmark ปูพื้นใหม่ มีสวนดอกไม้ และเข้าเมืองเร็วขึ้น"],["Hearthvale and Aurelmark: new streets and flower gardens, and quicker to enter"]],
+  ["2.3.806",["เมือง Hearthvale และ Aurelmark ปูพื้นใหม่ มีสวนดอกไม้ และเข้าเมืองเร็วขึ้น","อาคารทุกหลังในสองเมืองสวยขึ้น หลังคา กำแพง และแสงเงาใหม่"],["Hearthvale and Aurelmark: new streets and flower gardens, and quicker to enter","Every building in both towns looks nicer: new roofs, walls and light"]],
   ["2.3.805",["ซิกิล The Gate Warden มีพลัง ★ ปิดประตู: ยิ่งโดนมอนรุม ยิ่งรับความเสียหายน้อยลง"],["The Gate Warden Sigil gets a ★ power: the more monsters near you, the less you are hurt"]],
   ["2.3.804",["หน้าแรกไม่ค้างแล้วถ้าแตะตอนกำลังโหลด และกดเล่นครั้งเดียวก็เข้าเลย"],["No more freeze if you tap while the game is loading, and one press on Play is enough"]],
   ["2.3.803",["หน้าสวมใส่มีกล่องใหม่ รวมพลังทั้งหมดจากซิกิลที่ใส่อยู่ และบอกว่าพลัง ★ ซ้อนได้กี่เท่าแล้ว"],["Equipment has a new box: all the power from your sigils, and how far each ★ has stacked"]],

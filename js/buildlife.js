@@ -21,7 +21,7 @@ function blGroundShade(){if(!Z||!Z.buildings)return;const T=TILE;
     if(c.x<camX-400||c.x>camX+VW+400||c.y<camY-300||c.y>camY+VH+300)continue;
     for(const [w,a] of [[14,.06],[8,.07],[4,.09]]){blQuad(blP(X0-2,Y1),blP(X1+w,Y1),blP(X1+w,Y1+w),blP(X0-2,Y1+w),`rgba(10,15,10,${a})`);
       blQuad(blP(X1,Y0-2),blP(X1+w,Y0-2),blP(X1+w,Y1),blP(X1,Y1),`rgba(10,15,10,${a})`);}}}
-if(typeof drawGround==='function'){const _dgBL=drawGround;drawGround=function(){try{if(Z&&P&&!(typeof ldBaked==='function'&&ldBaked()))blGroundShade();}catch(e){}return _dgBL.apply(this,arguments);};}
+if(typeof drawGround==='function'){const _dgBL=drawGround;drawGround=function(){try{if(Z&&P&&!(Z._iso&&Z._iso._sh)&&!(typeof ldBaked==='function'&&ldBaked()))blGroundShade();}catch(e){}return _dgBL.apply(this,arguments);};}
 
 /* ---- 3. windows ---- */
 // at night some windows go dark for a while and others light up (every window's glow and its light on the street)

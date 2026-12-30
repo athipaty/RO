@@ -113,8 +113,8 @@ const SIGN_CACHE=new Map();
 function signPic(name){const d=typeof DPR==='number'&&DPR?picDPR():1,key=name+'|'+d;let e=SIGN_CACHE.get(key);if(e&&e.c.width)return e;
   const m=document.createElement('canvas').getContext('2d');m.font='700 12px "Alegreya Sans",sans-serif';const tw=Math.ceil(m.measureText(name).width+14);
   const c=document.createElement('canvas');c.width=Math.ceil((tw+2)*d);c.height=Math.ceil(20*d);const g=c.getContext('2d');g.scale(d,d);g.translate(1,1);
-  g.fillStyle='#2b2216';g.fillRect(0,0,tw,18);g.strokeStyle='#b8924f';g.lineWidth=1;g.strokeRect(.5,.5,tw-1,17);
-  g.font='700 12px "Alegreya Sans",sans-serif';g.fillStyle='#efe6d2';g.textAlign='center';g.fillText(name,tw/2,13);
+  {const w=g.createLinearGradient(0,0,0,18);w.addColorStop(0,'#5d3d26');w.addColorStop(1,'#3d2617');g.fillStyle=w;g.beginPath();g.roundRect(.6,.6,tw-1.2,16.8,4);g.fill();g.strokeStyle='#e0b866';g.lineWidth=1.2;g.stroke();}
+  g.font='700 12px "Alegreya Sans",sans-serif';g.fillStyle='#fff3d6';g.textAlign='center';g.fillText(name,tw/2,13);
   e={c,w:tw+2,h:20};if(SIGN_CACHE.size>200)SIGN_CACHE.clear();SIGN_CACHE.set(key,e);return e;}
 function drawSign(b,h){if(!b.name)return;const p=proj((b.x+b.w/2)*TILE,(b.y+b.h)*TILE),sx=p.x,sy=p.y-h;
   // fonts may still be loading on the first frames: draw directly until they are, then use the picture
@@ -134,6 +134,15 @@ function drawSign(b,h){if(!b.name)return;const p=proj((b.x+b.w/2)*TILE,(b.y+b.h)
     try{drawSign(b,A?Math.min(A.h||60,60)-6:54);}catch(e){}};}
 
 /* ---- building pictures: each building's body drawn once and reused (it was the costliest part of a town frame) ---- */
+// (v2.3.806) one soft light over the finished picture: warm from the upper left, cool toward the lower right
+/* (v2.3.806) where each building's paint really is (left, top, right, bottom from its back corner), so its picture is made to
+   measure: about a third of the room, nothing to trim afterwards, and quicker to make. Made by `node tools/bldboxes.js`; run it
+   again when a building's shape changes (test bldlook says so). A building not listed gets the roomy picture, trimmed as before */
+const bldBoxKey=b=>[zoneId==='siege'?'town':zoneId,b.kind||(b.npc&&b.npc.role)||'',b.w,b.h,b.side||'',b.tower?1:0,b.towerEnd?1:0,b.side==='n'&&b.x===0?1:0].join('|');
+function bldBox(b){return bldBox.t[bldBoxKey(b)];}
+bldBox.t={'town|warp|7|5||0|0|0':[-132,-95,181,165],'town|heal|7|5||0|0|0':[-132,-187,181,166],'town|shop|7|4||0|0|0':[-108,-143,181,153],'town|smith|6|4||0|0|0':[-107,-144,169,140],'town|storage|6|4||0|0|0':[-107,-109,155,143],'town|job|8|5||0|0|0':[-132,-160,209,178],'town|arena|7|5||0|0|0':[-131,-39,181,155],'town|keep|5|5||0|0|0':[-132,-162,138,137],'town|stylist|6|4||0|0|0':[-106,-97,156,133],'town|spire|5|5||0|0|0':[-132,-184,131,130],'town|festival|5|4||0|0|0':[-107,-82,131,118],'town|fountain|4|4||0|0|0':[-93,-51,93,100],'town|wall|2|6|w|1|0|0':[-149,-185,65,101],'town|wall|2|5|w|0|0|0':[-125,-77,46,89],'town|wall|2|8|w|0|0|0':[-200,-78,46,126],'town|wall|2|9|w|0|1|0':[-244,-97,46,145],'town|gatetower|2|2||0|0|0':[-55,-134,54,52],'capital|palace|10|7||0|0|0':[-182,-152,255,229],'capital|smith|7|5||0|0|0':[-132,-147,180,166],'capital|fuse|6|5||0|0|0':[-131,-131,156,151],'capital|awaken|7|5||0|0|0':[-132,-75,180,159],'capital|shop|8|5||0|0|0':[-131,-146,206,178],'capital|stables|7|5||0|0|0':[-132,-87,180,165],'capital|library|10|6||0|0|0':[-156,-96,256,216],'capital|alchemy|6|5||0|0|0':[-132,-68,155,151],'capital|gemcut|7|5||0|0|0':[-131,-105,181,165],'capital|bandstand|5|5||0|0|0':[-132,-79,131,130],'capital|fountain|4|4||0|0|0':[-93,-51,93,99],'capital|wall|8|2|n|1|0|1':[-66,-204,198,126],'capital|wall|8|2|n|0|0|0':[-47,-78,199,126],'capital|wall|8|2|n|1|0|0':[-66,-186,199,126],'capital|wall|8|2|n|1|1|0':[-67,-186,217,132],'capital|wall|2|8|w|0|0|0':[-200,-77,46,127],'capital|wall|2|7|w|0|0|0':[-175,-77,46,114],'capital|wall|2|8|w|1|0|0':[-199,-185,65,126],'capital|wall|2|1|w|0|1|0':[-44,-197,49,45],'capital|wall|8|1|s|0|0|0':[-30,-39,205,118],'capital|wall|6|1|s|0|0|0':[-29,-38,151,90],'capital|wall|1|8|e|0|0|0':[-206,-38,28,117],'capital|wall|1|7|e|0|0|0':[-177,-38,28,102],'capital|gatetower|2|2||0|0|0':[-55,-134,54,52]};
+function bldLight(g,w,h){g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.globalCompositeOperation='source-atop';const l=g.createLinearGradient(w*.1,h*.12,w*.85,h*.95);
+  l.addColorStop(0,'rgba(255,238,196,.2)');l.addColorStop(.45,'rgba(255,238,196,0)');l.addColorStop(.6,'rgba(62,40,104,0)');l.addColorStop(1,'rgba(62,40,104,.17)');g.fillStyle=l;g.fillRect(0,0,w,h);}
 const BLD_CACHE={zone:null,dpr:0,map:new Map()};
 function bldCacheBlit(b,draw){if(window.__bldLive||typeof DPR!=='number'||!DPR)return false;
   // (v2.3.550) on phones the pictures are 1.5x, not 2x, and cut to their painted part (bldTrimSoon below)
@@ -142,14 +151,16 @@ function bldCacheBlit(b,draw){if(window.__bldLive||typeof DPR!=='number'||!DPR)r
   const key=b.x+','+b.y+','+b.name;let e=BLD_CACHE.map.get(key);
   if(!e){const X0=b.x*TILE,Y0=b.y*TILE,X1=(b.x+b.w)*TILE+30,Y1=(b.y+b.h)*TILE+30;
     const ps=[proj(X0,Y0),proj(X1,Y0),proj(X1,Y1),proj(X0,Y1)];
-    const minX=Math.floor(Math.min(...ps.map(p=>p.x))-50),maxX=Math.ceil(Math.max(...ps.map(p=>p.x))+50),minY=Math.floor(Math.min(...ps.map(p=>p.y))-260),maxY=Math.ceil(Math.max(...ps.map(p=>p.y))+40);
+    let minX=Math.floor(Math.min(...ps.map(p=>p.x))-50),maxX=Math.ceil(Math.max(...ps.map(p=>p.x))+50),minY=Math.floor(Math.min(...ps.map(p=>p.y))-260),maxY=Math.ceil(Math.max(...ps.map(p=>p.y))+40);
+    const o=ps[0],bx=!window.__bldFull&&bldBox(b),fit=!!bx;if(fit){minX=Math.floor(o.x+bx[0]);minY=Math.floor(o.y+bx[1]);maxX=Math.ceil(o.x+bx[2]);maxY=Math.ceil(o.y+bx[3]);}
     const c=document.createElement('canvas');c.width=Math.ceil((maxX-minX)*PD);c.height=Math.ceil((maxY-minY)*PD);const g=c.getContext('2d');
     if(!g||!c.width||!c.height)return false;g.setTransform(PD,0,0,PD,-minX*PD,-minY*PD);
-    const main=ctx,t0=now;ctx=g;now=0;try{draw();}catch(err){ctx=main;now=t0;return false;}finally{ctx=main;now=t0;}
+    const main=ctx,t0=now;ctx=g;now=0;poly.w=1.1;try{draw();}catch(err){ctx=main;now=t0;return false;}finally{ctx=main;now=t0;poly.w=0;}
+    bldLight(g,c.width,c.height);
     // a spot to check later that the picture was not wiped by the browser. (v2.3.147) the check spot is a marker pixel in the top-left corner (outside the building, 3% black: invisible), so it is
     // always painted; probing for a painted spot on the wall read the picture back up to 57 times and froze region changes
     g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.globalCompositeOperation='source-over';g.fillStyle='rgba(0,0,0,.03)';g.fillRect(0,0,1,1);
-    e={c,x:minX,y:minY,w:c.width/PD,h:c.height/PD,cx:0,cy:0};BLD_CACHE.map.set(key,e);bldTrimSoon(key,e,PD);}
+    e={c,x:minX,y:minY,w:c.width/PD,h:c.height/PD,cx:0,cy:0};BLD_CACHE.map.set(key,e);if(!fit)bldTrimSoon(key,e,PD);}
   // a building that hides your hero is drawn see-through (the caller sets globalAlpha), so your hero shows through it
   ctx.drawImage(e.c,e.x,e.y,e.w,e.h);return true;}
 
@@ -175,19 +186,21 @@ function bldTrimOne(key,e,PD){const c=e.c,S=4,gen=BLD_CACHE.gen;if(!c.width||BLD
     g.fillStyle='rgba(0,0,0,.03)';g.fillRect(0,0,1,1); // the wipe-check marker, in the new corner
     BLD_CACHE.map.set(key,{c:t,x:e.x+X0/PD,y:e.y+Y0/PD,w:W/PD,h:H/PD,cx:0,cy:0});c.width=c.height=0;}).catch(()=>{});}
 /* ---- keep the building pictures alive (phones can wipe pictures while the game is in the background) ---- */
+// the wall and roof sheets (js/townbldg.js) are pictures too: a phone that wiped the buildings wiped them as well
+function tbSheetsClear(){if(typeof TB_SHEET!=='undefined')for(const k in TB_SHEET)delete TB_SHEET[k];}
 function bldCacheClear(){BLD_CACHE.map.clear();BLD_CACHE.zone=null;BLD_CACHE.gen=(BLD_CACHE.gen||0)+1;if(typeof SIGN_CACHE!=='undefined')SIGN_CACHE.clear();}
 // a wiped picture reads as transparent at its marker pixel. (v2.3.147) read in the background (js/pixcheck.js), so the game
 // never waits for the graphics card; returns a Promise that settles once the check is done
 function bldCacheCheck(one){if(!BLD_CACHE.map.size)return Promise.resolve();
   // v1.40.7 one picture at a time, taking turns (a phone wipes them all together); all of them on coming back
   const all=[...BLD_CACHE.map.values()],list=one?[all[(bldCacheCheck.k=((bldCacheCheck.k||0)+1)%all.length)]]:all;
-  for(const e of list)if(!e.c.width){bldCacheClear();return Promise.resolve();}
+  for(const e of list)if(!e.c.width){tbSheetsClear();bldCacheClear();return Promise.resolve();}
   const gen=BLD_CACHE.gen;
   return pixRead(list.map(e=>({src:e.c,x:Math.max(0,Math.min(e.c.width-1,e.cx)),y:Math.max(0,Math.min(e.c.height-1,e.cy))})))
-    .then(px=>{if(BLD_CACHE.gen===gen&&px.some(d=>d[3]===0))bldCacheClear();}).catch(()=>{});}
+    .then(px=>{if(BLD_CACHE.gen===gen&&px.some(d=>d[3]===0)){tbSheetsClear();bldCacheClear();}}).catch(()=>{});}
 {const _ezB=enterZone;enterZone=function(){bldCacheClear();return _ezB.apply(this,arguments);};}
 // the other small pictures made once and reused (glows, loot beams, night lights): forget them too
-function smallPicsClear(){bldCacheClear();try{if(typeof GLOW_DOTS!=='undefined')GLOW_DOTS.clear();if(typeof BEAMS!=='undefined')BEAMS.clear();if(typeof NL_GLOW!=='undefined')NL_GLOW=null;if(typeof skyHoleC!=='undefined')skyHoleC=null;}catch(e){}}
+function smallPicsClear(){tbSheetsClear();bldCacheClear();try{if(typeof GLOW_DOTS!=='undefined')GLOW_DOTS.clear();if(typeof BEAMS!=='undefined')BEAMS.clear();if(typeof NL_GLOW!=='undefined')NL_GLOW=null;if(typeof skyHoleC!=='undefined')skyHoleC=null;}catch(e){}}
 const bldSoon=()=>smallPicsClear();
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)bldSoon();});addEventListener('pageshow',bldSoon);
 if(typeof cv!=='undefined'&&cv)cv.addEventListener('contextrestored',bldSoon);

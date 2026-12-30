@@ -50,7 +50,10 @@ if(typeof NPC_PANELS!=='undefined'&&!NPC_PANELS.includes('news'))NPC_PANELS.push
 const GN_STONE='#e4dccb',GN_STONER='#c4baa6',GN_GOLD='#e8c25a',GN_OL='#3a2716';
 // the roof of a gate tower (the same shape as js/capbldg.js cbGateTower draws)
 function gnTowerRoof(b){const W=CB_WALL,P=TB_P,X0=b.x*TILE,Y0=b.y*TILE,X1=(b.x+b.w)*TILE,Y1=(b.y+b.h)*TILE,x0=X0+6,x1=X1-6,y0=Y0+6,y1=Y1-6,H=104;
-  const ap=P((x0+x1)/2,(y0+y1)/2,H+42);poly([P(x0-4,y1+4,H),P(x1+4,y1+4,H),ap],W.roof,TB_OL);poly([P(x1+4,y1+4,H),P(x1+4,y0-4,H),ap],shade(W.roof,-25),TB_OL);
+  const ap=P((x0+x1)/2,(y0+y1)/2,H+42),e=BLD_CACHE.map.get(b.x+','+b.y+','+b.name),c=ctx;
+  // (v2.3.806) the roof is already in the tower's picture: copy just that part over the arch
+  if(e&&e.c.width&&BLD_CACHE.zone===zoneId){const q=[P(x0-4,y1+4,H),P(x1+4,y1+4,H),P(x1+4,y0-4,H)];c.save();c.beginPath();c.moveTo(ap.x,ap.y-7);q.forEach((p,i)=>c.lineTo(p.x+(i-1)*1.2,p.y+(i===1?1.2:.6)));c.closePath();c.clip();c.drawImage(e.c,e.x,e.y,e.w,e.h);c.restore();return;}
+  poly([P(x0-4,y1+4,H),P(x1+4,y1+4,H),ap],W.roof,TB_OL);poly([P(x1+4,y1+4,H),P(x1+4,y0-4,H),ap],shade(W.roof,-25),TB_OL);
   ctx.fillStyle=W.gold;ctx.beginPath();ctx.arc(ap.x,ap.y-3,3,0,7);ctx.fill();}
 function gnArch(b){const P=TB_P,c=ctx,T=TILE,x0=b.x*T+10,x1=(b.x+b.w)*T-10,yN=(b.y-4)*T-4,yS=b.y*T+6,L=yS-yN,h0=84,h1=102;
   const R=(u,h)=>P(x1,yS-u,h),TOP=(x,u)=>P(x,yS-u,h1);

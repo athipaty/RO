@@ -101,7 +101,9 @@ function twPaint(z){const W=z.w,H=z.h,T=TILE,t=z.t,PW=W*T,PH=H*T,cap=z.D===ZONES
     const inner=twPath(twLoops(F,.8));g.setLineDash([13,2]);g.strokeStyle=pal.band;g.globalAlpha=.55;g.lineWidth=6;g.stroke(inner);g.globalAlpha=1;g.setLineDash([]);
     g.strokeStyle='rgba(60,42,20,.16)';g.lineWidth=20;g.stroke(edge);g.restore();
     const [k0,k1,k2]=pal.kerb;g.strokeStyle=k0;g.lineWidth=9;g.stroke(edge);g.setLineDash([12,2.4]);g.strokeStyle=k1;g.lineWidth=7;g.stroke(edge);g.setLineDash([8.4,6]);g.lineDashOffset=-1.4;g.strokeStyle=k2;g.lineWidth=3;g.stroke(edge);g.setLineDash([]);g.lineDashOffset=0;}
-  g.restore();
+  // the shade at the foot of the buildings, the same as blGroundShade (js/buildlife.js) lays there on other maps
+  for(const b of z.buildings||[])if(blReal(b)){const X0=b.x*T,Y0=b.y*T,X1=(b.x+b.w)*T,Y1=(b.y+b.h)*T;for(const [w,a] of [[14,.06],[8,.07],[4,.09]]){g.fillStyle=`rgba(10,15,10,${a})`;g.fillRect(X0-2,Y1,X1-X0+w+2,w);g.fillRect(X1,Y0-2,w,Y1-Y0+2);}}
+  c._sh=1;g.restore();
   // 4. flowers, upright
   g.setTransform(1,0,0,1,c._ox,0);const sheet=twFlowerSheet(),st=[],nF=TW_FL().length,put=(x,y,k)=>st.push([(x-y)*ISO*T,(x+y)*ISO/2*T,k,Math.floor(R()*3)]);
   const grass=(x,y)=>{const v=at(x,y);return v===0||v===7;},road=(x,y)=>{const v=at(x,y);return v===1||v===6;},inB=(x,y)=>B.some(b=>x>=b.x&&x<b.x+b.w&&y>=b.y&&y<b.y+b.h),gate=(x,y)=>(z.portals||[]).some(p=>Math.hypot(p.x/T-x,p.y/T-y)<2.5);

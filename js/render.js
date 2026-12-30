@@ -36,7 +36,7 @@ function markPic(txt,col,ol,px,x,y,k){const key=txt+col+ol+px;let c=MARK_PICS.ge
 const ptSeen=pt=>{const p=proj(pt.x,pt.y);return p.x>camX-260&&p.x<camX+VW+260&&p.y>camY-80&&p.y<camY+VH+120;};
 function at(x,y,fn){const s=proj(x,y);ctx.save();ctx.translate(s.x-x,s.y-y);fn();ctx.restore();}
 const sface=(dx,dy)=>(dx-dy)<0?-1:1;
-function poly(pts,fill,stroke){ctx.beginPath();ctx.moveTo(pts[0].x,pts[0].y);for(let i=1;i<pts.length;i++)ctx.lineTo(pts[i].x,pts[i].y);ctx.closePath();if(fill){ctx.fillStyle=fill;ctx.fill();}if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=1.5;ctx.stroke();}}
+function poly(pts,fill,stroke){ctx.beginPath();ctx.moveTo(pts[0].x,pts[0].y);for(let i=1;i<pts.length;i++)ctx.lineTo(pts[i].x,pts[i].y);ctx.closePath();if(fill){ctx.fillStyle=fill;ctx.fill();}if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=poly.w||1.5;ctx.stroke();}}
 const SPR={};
 function sprite(theme,kind,v){const key=theme+kind+v;if(SPR[key])return SPR[key];
   const th=THEMES[theme],c=document.createElement('canvas');c.width=72;c.height=110;const g=c.getContext('2d');const ax=36,ay=100,R=seeded(7+v*13+kind.length);

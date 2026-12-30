@@ -28,9 +28,10 @@ const hvArenaGeo=b=>{const X0=b.x*TILE,Y0=b.y*TILE,X1=(b.x+b.w)*TILE,Y1=(b.y+b.h
   return{X0,Y0,X1,Y1,cx,cy,r,H:66,gate:{x0:cx-30,x1:cx+30,y0:cy+r-14,y1:cy+r+10,h:96}};};
 function hvArc(cx,cy,r,a,span,h0,h1,col){const P=TB_P,n=8,pts=[];for(let i=0;i<=n;i++){const t=a-span/2+span*i/n;pts.push(P(cx+Math.cos(t)*r,cy+Math.sin(t)*r,h0));}
   for(let i=n;i>=0;i--){const t=a-span/2+span*i/n,k=Math.sin(Math.PI*i/n);pts.push(P(cx+Math.cos(t)*r,cy+Math.sin(t)*r,h1-(h1-h0)*.28*(1-k)));}poly(pts,col,null);}
-function hvArena(b){const G=hvArenaGeo(b),{cx,cy,r,H,gate}=G,P=TB_P,c=ctx,st='#d8ccb4',stS='#b8a888',stT='#e8dcc4',red=b.roof||'#a8323a';
+function hvArena(b){const G=hvArenaGeo(b),{cx,cy,r,H,gate}=G,P=TB_P,c=ctx,st='#d8ccb4',stS='#b8a888',stT='#e8dcc4',red=tbRoof(b)||'#a8323a';
   poly(cbRing(cx+14,cy+10,r+8,0),'rgba(0,0,0,.18)');
-  cbCyl(cx,cy,r,0,H,st,null);
+  cbCyl(cx,cy,r,0,H,cbRound(cx,cy,r,st),null);
+  c.beginPath();for(let k=12,row=0;k<H;k+=12,row++){cbRing(cx,cy,r,k,-Math.PI/4,Math.PI*.75,24).forEach((p,i)=>i?c.lineTo(p.x,p.y):c.moveTo(p.x,p.y));for(let i=0;i<16;i++){const a=-Math.PI/4+(i+(row%2)*.5)*Math.PI/16,p=P(cx+Math.cos(a)*r,cy+Math.sin(a)*r,k),q=P(cx+Math.cos(a)*r,cy+Math.sin(a)*r,k+12);c.moveTo(p.x,p.y);c.lineTo(q.x,q.y);}}c.strokeStyle='rgba(110,90,74,.26)';c.lineWidth=.9;c.stroke();
   // the open top: the stone rim, the tiers of seats and the sand of the ring inside
   poly(cbRing(cx,cy,r,H),stT,TB_OL);poly(cbRing(cx,cy,r-10,H),'#9a8a70',null);
   for(let k=1;k<4;k++)poly(cbRing(cx,cy,r-10-k*7,H-k*6),k%2?'#b8a888':'#a89878',null);
@@ -50,7 +51,7 @@ function hvArena(b){const G=hvArenaGeo(b),{cx,cy,r,H,gate}=G,P=TB_P,c=ctx,st='#d
     tbDisc(s.x,s.y,6,6,red,TB_OL);
     for(const u of [6,W-6]){const p=F(u,40);c.fillStyle='#3a2a1a';c.fillRect(p.x-2,p.y-2,4,14);}}
 }
-function hvArenaLive(b){const G=hvArenaGeo(b),{cx,cy,r,H,gate}=G,c=ctx,t=now,red=b.roof||'#a8323a';
+function hvArenaLive(b){const G=hvArenaGeo(b),{cx,cy,r,H,gate}=G,c=ctx,t=now,red=tbRoof(b)||'#a8323a';
   // banners on poles round the rim, waving
   for(const a of [Math.PI*.1,Math.PI*.35,Math.PI*.65,Math.PI*.9,-Math.PI*.2,-Math.PI*.8]){const p=TB_P(cx+Math.cos(a)*r,cy+Math.sin(a)*r,H);
     c.strokeStyle='#3a2a1a';c.lineWidth=2;c.beginPath();c.moveTo(p.x,p.y);c.lineTo(p.x,p.y-34);c.stroke();
@@ -61,14 +62,14 @@ const hvArenaLights=b=>{const G=hvArenaGeo(b);return tbLit([[G.cx,G.gate.y1,54],
 
 /* ---- the Keep Tower ---- */
 const hvKeepGeo=b=>{const X0=b.x*TILE,Y0=b.y*TILE,X1=(b.x+b.w)*TILE,Y1=(b.y+b.h)*TILE,bx0=X0+26,bx1=X1-26,by0=Y0+14,byF=Y1-44;return{X0,Y0,X1,Y1,bx0,bx1,by0,byF,H:150};};
-function hvKeep(b){const G=hvKeepGeo(b),{X1,Y0,Y1,bx0,bx1,by0,byF,H}=G,P=TB_P,c=ctx,st='#b8b0a4',stR='#948c80',stT='#cfc8bc',pur=b.roof||'#5a3a8a',gold='#e8c25a';
+function hvKeep(b){const G=hvKeepGeo(b),{X1,Y0,Y1,bx0,bx1,by0,byF,H}=G,P=TB_P,c=ctx,st='#d2c8b8',stR='#aea392',stT='#e6dece',pur=tbRoof(b)||'#5a3a8a',gold='#e8c25a';
   poly([P(bx0,byF+20),P(X1+40,byF+20),P(X1+40,Y0+30),P(bx1,by0)],'rgba(0,0,0,.2)');
   // a stepped stone footing, then the tower
   tbBox(bx0-8,by0-4,bx1+8,byF+8,0,12,'#8a8478','#746e64','#a09a8e');
   tbBox(bx0,by0,bx1,byF,12,H,st,stR);const F=tbF(bx0,byF),R=tbR(bx1,byF),W=bx1-bx0,D=byF-by0;
   for(const [S,L] of [[F,W],[R,D]]){tbTex(S,0,12,L,H,'stone',L*5+b.x);for(const h of [56,104])tbQuad(S,0,h,L,h+4,stT);}
   // battlements on top, a wooden hoarding roof inside them
-  tbBox(bx0,by0,bx1,byF,H,H+4,stT,stR,stT);
+  tbBox(bx0,by0,bx1,byF,H,H+4,stT,stR,stT);tbTexQ(P(bx0+2,byF-2,H+4),P(bx1-2,byF-2,H+4),P(bx1-2,by0+2,H+4),P(bx0+2,by0+2,H+4),'stone',b.x+9,W-4,D-4);
   for(let u=0;u<W;u+=16)tbBox(bx0+u,byF-8,bx0+u+9,byF,H+4,H+18,st,stR,stT);
   for(let u=0;u<D;u+=16)tbBox(bx1-8,by0+u,bx1,by0+u+9,H+4,H+18,st,stR,stT);
   // arrow slits and a door under a stone arch
@@ -81,7 +82,7 @@ function hvKeep(b){const G=hvKeepGeo(b),{X1,Y0,Y1,bx0,bx1,by0,byF,H}=G,P=TB_P,c=
   tbIvy(R,8,12,70,b.x*3+1,10);
   // the flag pole (the flag is drawn live)
   const top=P((bx0+bx1)/2,(by0+byF)/2,H+4);c.strokeStyle='#3a3632';c.lineWidth=2.4;c.beginPath();c.moveTo(top.x,top.y);c.lineTo(top.x,top.y-54);c.stroke();tbDisc(top.x,top.y-55,2.6,2.6,gold);}
-function hvKeepLive(b){const G=hvKeepGeo(b),c=ctx,t=now,top=TB_P((G.bx0+G.bx1)/2,(G.by0+G.byF)/2,G.H+4),pur=b.roof||'#5a3a8a';
+function hvKeepLive(b){const G=hvKeepGeo(b),c=ctx,t=now,top=TB_P((G.bx0+G.bx1)/2,(G.by0+G.byF)/2,G.H+4),pur=tbRoof(b)||'#5a3a8a';
   const x=top.x,y=top.y-52;c.fillStyle=pur;c.strokeStyle='#2a1a3a';c.lineWidth=1;c.beginPath();c.moveTo(x,y);
   for(let i=0;i<=8;i++){const u=i/8;c.lineTo(x+u*34,y+Math.sin(t*4-u*5)*3*u);}for(let i=8;i>=0;i--){const u=i/8;c.lineTo(x+u*34,y+20-u*2+Math.sin(t*4-u*5)*3*u);}c.closePath();c.fill();c.stroke();
   const m={x:x+14,y:y+10+Math.sin(t*4-2)*1.2};c.fillStyle='#e8c25a';c.beginPath();c.moveTo(m.x,m.y-6);c.lineTo(m.x+4,m.y);c.lineTo(m.x,m.y+6);c.lineTo(m.x-4,m.y);c.closePath();c.fill();}
@@ -89,7 +90,7 @@ const hvKeepLights=b=>{const G=hvKeepGeo(b),xc=(G.bx0+G.bx1)/2;return tbLit([[xc
 
 /* ---- the Stylist ---- */
 const hvStyGeo=b=>{const X0=b.x*TILE,Y0=b.y*TILE,X1=(b.x+b.w)*TILE,Y1=(b.y+b.h)*TILE,bx0=X0+14,bx1=X1-22,by0=Y0+10,byF=Y1-40;return{X0,Y0,X1,Y1,bx0,bx1,by0,byF,H:62,RH:48};};
-function hvStylist(b){const G=hvStyGeo(b),{X1,Y0,Y1,bx0,bx1,by0,byF,H,RH}=G,P=TB_P,c=ctx,wall='#f6dfe8',wallR='#e0c2d0',trim='#ffffff',roof=b.roof||'#d86a9a',gold='#e8c25a';
+function hvStylist(b){const G=hvStyGeo(b),{X1,Y0,Y1,bx0,bx1,by0,byF,H,RH}=G,P=TB_P,c=ctx,wall='#f6dfe8',wallR='#e0c2d0',trim='#ffffff',roof=tbRoof(b)||'#d86a9a',gold='#e8c25a';
   poly([P(bx0,Y1-10),P(X1+16,Y1-10),P(X1+16,Y0+20),P(bx1,by0)],'rgba(0,0,0,.18)');
   tbBox(bx0,by0,bx1,byF,0,H,wall,wallR);const F=tbF(bx0,byF),R=tbR(bx1,byF),W=bx1-bx0,D=byF-by0;
   for(const [S,L] of [[F,W],[R,D]]){tbTex(S,0,0,L,H,'plaster',L*3+b.y);tbQuad(S,0,0,L,7,'#c8a8b8');tbQuad(S,0,H-5,L,H,trim);}
@@ -121,7 +122,7 @@ const hvStylistLights=b=>{const G=hvStyGeo(b);return tbLit([[G.bx0+40,G.byF,30],
 
 /* ---- the Festival Tent ---- */
 const hvTentGeo=b=>{const X0=b.x*TILE,Y0=b.y*TILE,X1=(b.x+b.w)*TILE,Y1=(b.y+b.h)*TILE,cx=(X0+X1)/2,cy=(Y0+Y1)/2-10,r=Math.min(X1-X0,Y1-Y0)/2-12;return{X0,Y0,X1,Y1,cx,cy,r,H:40,RH:58};};
-function hvTent(b){const G=hvTentGeo(b),{cx,cy,r,H,RH,Y1}=G,P=TB_P,c=ctx,pink=b.roof||'#e07ab0',cream='#fff4dc',gold='#f0c040';
+function hvTent(b){const G=hvTentGeo(b),{cx,cy,r,H,RH,Y1}=G,P=TB_P,c=ctx,pink=tbRoof(b)||'#e07ab0',cream='#fff4dc',gold='#f0c040';
   poly(cbRing(cx+10,cy+8,r+6,0),'rgba(0,0,0,.18)');
   // the striped wall, the front flaps tied open
   const n=16;for(let i=0;i<n;i++){const a0=i*Math.PI*2/n,a1=(i+1)*Math.PI*2/n;if(Math.sin((a0+a1)/2)<-.05)continue;

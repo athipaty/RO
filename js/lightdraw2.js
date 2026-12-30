@@ -6,7 +6,7 @@
    the shade at the foot of buildings. Awnings hold still there. Devices that keep up draw everything as before. */
 const LD2={pics:new Map(),px:0,made:0,copied:0,bld:null,on:false,flake:null};
 function ld2Clear(){for(const e of LD2.pics.values())freePic(e.c);LD2.pics.clear();LD2.px=0;if(LD2.flake)freePic(LD2.flake);LD2.flake=null;}
-{const _r=render;render=function(){const on=ldOn();if(on!==LD2.on){LD2.on=on;ld2Clear();if(!on&&typeof bldCacheClear==='function')bldCacheClear();}return _r.apply(this,arguments);};}
+{const _r=render;render=function(){const on=ldOn();if(on!==LD2.on){LD2.on=on;ld2Clear();}return _r.apply(this,arguments);};}
 {const _ez=enterZone;enterZone=function(){ld2Clear();return _ez.apply(this,arguments);};}
 // a kept picture of what draw() paints around the point (x,y): l,t,r,b = room on each side
 function ld2Pic(key,x,y,l,t,r,b,draw){const PD=picDPR();key+='|'+PD;let e=LD2.pics.get(key);
@@ -47,11 +47,8 @@ if(typeof drawSeason==='function'){const _ds=drawSeason;drawSeason=function(){if
   const S=FEST.snow,t=performance.now()/1000;while(S.length<70)S.push({x:Math.random(),y:Math.random(),v:.04+Math.random()*.06,r:1+Math.random()*1.8,p:Math.random()*7});
   for(const f of S){f.y+=f.v/60;if(f.y>1.02){f.y=-.02;f.x=Math.random();}const r=f.r*8/7;ctx.drawImage(c,f.x*VW+Math.sin(t+f.p)*10-r,f.y*VH-r,r*2,r*2);}};}
 
-/* ---- the foot of buildings: the grime goes into the building's picture, the shade on the ground into the ground's ---- */
+/* ---- the foot of buildings: the grime goes into the building's picture, the shade on the ground into the ground's ----
+   (v2.3.806) on every device: it looks the same and saves a dozen see-through shapes a building on every frame */
 if(typeof bldCacheBlit==='function'&&typeof blGrime==='function'){const _bc=bldCacheBlit,_gr=blGrime;
-  // (v2.3.766) switching on in the middle of a fight threw every building picture away at once: now the old pictures stay and
-  // are made again with the grime in them one at a time (b._ld2g: this building's picture has it)
-  bldCacheBlit=function(b,draw){if(!blReal(b))return _bc.apply(this,arguments);if(!LD2.on)return _bc.call(this,b,()=>{b._ld2g=false;draw();});
-    if(!b._ld2g&&LD.f-(LD2.swap||-99)>=30){LD2.swap=LD.f;BLD_CACHE.map.delete(b.x+','+b.y+','+b.name);}
-    const ok=_bc.call(this,b,()=>{b._ld2g=true;draw();_gr(b);});if(ok&&b._ld2g)LD2.bld=b;return ok;};
-  blGrime=function(b){if(LD2.on&&LD2.bld===b){LD2.bld=null;return;}return _gr.apply(this,arguments);};}
+  bldCacheBlit=function(b,draw){if(!blReal(b))return _bc.apply(this,arguments);const ok=_bc.call(this,b,()=>{draw();_gr(b);});if(ok)LD2.bld=b;return ok;};
+  blGrime=function(b){if(LD2.bld===b){LD2.bld=null;return;}return _gr.apply(this,arguments);};}

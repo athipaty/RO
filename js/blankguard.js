@@ -27,7 +27,7 @@ function bgPicsClear(){const empty=o=>{try{if(!o)return;if(typeof o.clear==='fun
   empty(typeof MR_TEX!=='undefined'&&MR_TEX);empty(typeof MARK_SPR!=='undefined'&&MARK_SPR);empty(typeof NPC_SPR!=='undefined'&&NPC_SPR);
   empty(typeof DSIGN_CACHE!=='undefined'&&DSIGN_CACHE);empty(typeof GLYPHS!=='undefined'&&GLYPHS);empty(typeof FLOATS!=='undefined'&&FLOATS);
   empty(typeof GLOW_DOTS!=='undefined'&&GLOW_DOTS);empty(typeof BEAMS!=='undefined'&&BEAMS);
-  try{if(typeof bldCacheClear==='function')bldCacheClear();}catch(e){}}
+  try{if(typeof tbSheetsClear==='function')tbSheetsClear();if(typeof bldCacheClear==='function')bldCacheClear();}catch(e){}}
 function bgCheck(){if(!running||!Z||BG.busy||document.hidden)return;if(typeof pixRead!=='function')return;
   const c=BG.cv||bgCanary();BG.busy=true;
   // the canary: 4×4 red; wiped means see-through
