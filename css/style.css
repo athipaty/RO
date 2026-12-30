@@ -1253,7 +1253,7 @@ body.touchui #combo{top:46%;right:auto;left:max(22px,env(safe-area-inset-left));
 .lootfly{position:fixed;width:26px;height:26px;z-index:30;pointer-events:none;filter:drop-shadow(0 2px 3px rgba(0,0,0,.6))}
 .gotloot{animation:gotLoot .35s ease-out}@keyframes gotLoot{40%{transform:scale(1.18)}100%{transform:scale(1)}}
 /* boss bar (js/feel3.js) */
-#bossBar{position:fixed;left:50%;transform:translateX(-50%);top:12px;z-index:8;width:min(440px,62vw);pointer-events:none;text-align:center}
+#bossBar{position:fixed;left:50%;transform:translateX(-50%);top:max(12px,env(safe-area-inset-top));z-index:8;width:min(440px,62vw);pointer-events:none;text-align:center}
 #bossBar[hidden]{display:none}
 #bossBar .bbn{font:800 14px "Alegreya Sans",sans-serif;color:#ffcf5a;text-shadow:0 2px 3px #000;letter-spacing:.5px}
 #bossBar .bbt{position:relative;height:12px;margin-top:2px;border-radius:7px;background:rgba(10,8,8,.8);border:1px solid rgba(255,190,90,.6);overflow:hidden;box-shadow:0 0 12px rgba(255,80,40,.35)}

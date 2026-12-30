@@ -55,3 +55,22 @@ const fitSoon=()=>{for(const ms of [50,200,500,900,1500])setTimeout(fitCanvas,ms
 addEventListener('orientationchange',fitSoon);if(screen.orientation)screen.orientation.addEventListener('change',fitSoon);
 if(window.visualViewport)visualViewport.addEventListener('resize',fitSoon);addEventListener('pageshow',fitSoon);
 setInterval(fitCanvas,500);
+
+/* ---- the black strip at the top of the installed app (v2.3.812, owner's picture) ----
+   Opened from its icon the app hides the phone's bars, but Android keeps the strip round the camera empty: a page is only
+   drawn behind the camera (viewport-fit=cover) once the page itself has gone full screen. So in the app, when part of the
+   screen is not ours, the first tap asks for it. The buttons already keep clear of the camera (safe-area-inset-top).
+   Leaving full screen with Back is respected for a minute; coming back from another app asks again at the next tap. */
+const EDGE={app:inStandalone()&&!isFull()&&!isIOS()&&/Android/i.test(navigator.userAgent),wait:0,hid:-1e9,mine:false,refit:false};
+// how much of the screen (CSS px) the page does not get, at the top and bottom or, sideways, at the ends
+function edgeGap(){const a=screen.width,b=screen.height,long=Math.max(a,b),short=Math.min(a,b),up=innerHeight>=innerWidth;return Math.round(Math.max(0,long-(up?innerHeight:innerWidth),up?0:short-innerHeight));}
+const edgeTyping=t=>/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement||{}).tagName||'')||!!(t&&t.closest&&t.closest('input,textarea,select,label'));
+function edgeWant(t){const g=edgeGap();return EDGE.app&&!isFull()&&performance.now()>=EDGE.wait&&g>=16&&g<=130&&!edgeTyping(t);}
+function edgeGo(t){if(!edgeWant(t))return false;const el=document.documentElement;if(!el.requestFullscreen)return false;EDGE.wait=performance.now()+60000;
+  try{const p=el.requestFullscreen({navigationUI:'hide'});if(p&&p.then)p.then(()=>{EDGE.mine=true;fitSoon();setTimeout(edgeRefit,900);}).catch(()=>{});}catch(e){}return true;}
+// still a strip: say "cover" once more, now that the page is full screen
+function edgeRefit(){if(EDGE.refit||!isFull()||edgeGap()<16)return;const m=document.querySelector('meta[name="viewport"]');if(!m)return;EDGE.refit=true;const c=m.content;
+  m.content=c.replace('viewport-fit=cover','viewport-fit=auto');setTimeout(()=>{m.content=c;fitSoon();},80);}
+if(EDGE.app){addEventListener('pointerup',ev=>edgeGo(ev.target),{capture:true,passive:true});
+  document.addEventListener('visibilitychange',()=>{EDGE.hid=performance.now();if(!document.hidden&&!isFull())EDGE.wait=0;});
+  document.addEventListener('fullscreenchange',()=>{if(isFull()||!EDGE.mine)return;EDGE.mine=false;const t=performance.now();EDGE.wait=document.hidden||t-EDGE.hid<1500?0:t+60000;});}

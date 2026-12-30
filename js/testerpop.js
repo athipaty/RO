@@ -34,7 +34,7 @@ setInterval(()=>tpopTick(),1000);
    gets a card with a button that opens the app (an intent: link to com.sigilheart.game; without the app it goes to its Play page).
    Once per visit, at most every 12 hours. It never promises more speed: the app runs the same game in the same Chrome engine. */
 const TPAPP={last:'sigilheart.tsopen',t:0,shown:false,url:'intent://ro-six-bay.vercel.app/#Intent;scheme=https;package=com.sigilheart.game;S.browser_fallback_url='+encodeURIComponent('https://play.google.com/store/apps/details?id=com.sigilheart.game')+';end'};
-const tpappWant=()=>{const d=devKind();return tsShow()&&tpopGet(TPOP.off)==='1'&&d.os==='Android'&&!d.app&&!(inStandalone()&&!isFull())&&Date.now()-(+tpopGet(TPAPP.last)||0)>=TPOP.every;};
+const tpappWant=()=>{const d=devKind();return tsShow()&&tpopGet(TPOP.off)==='1'&&d.os==='Android'&&!d.app&&!EDGE.app&&!(inStandalone()&&!isFull())&&Date.now()-(+tpopGet(TPAPP.last)||0)>=TPOP.every;};
 function tpappShow(){tpopHide();TPAPP.shown=true;tpopSet(TPAPP.last,String(Date.now()));const c=document.createElement('div');c.id='testerPop';c.className='tpapp';c.setAttribute('role','dialog');c.setAttribute('aria-label',tsT('Play in the app','เล่นในแอปกัน'));
   const li=(i,b,s)=>`<li><i>${i}</i><span><b>${b}</b><small>${s}</small></span></li>`;
   c.innerHTML=`<button class="tpx" data-ta="web" aria-label="${tsT('Close','ปิด')}">✕</button><div class="tph"><img src="img/icon-192.png" alt=""><div><h4>${tsT('Play in the app!','เล่นในแอปกันเถอะ!')}</h4><p>${tsT('You are in the browser, but you already have the app','ตอนนี้เล่นในเบราว์เซอร์อยู่ แต่คุณมีแอปแล้วนะ')}</p></div></div>
