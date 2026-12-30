@@ -25,10 +25,6 @@ if(typeof drawObj==='function'){const _do=drawObj;drawObj=function(o){const R=LD
   if(!ld2Pic(k,p.x,p.y,R[0],R[1],R[2],R[3],()=>_do.apply(self,a)))return _do.apply(this,arguments);};}
 const projFlat2=(x,y)=>(x+y)*ISO/2; // the height of a spot on flat land
 
-/* ---- the chapel tower's top (it is drawn again over the swinging bell) ---- */
-if(typeof tbChapelTop==='function'){const _ct=tbChapelTop;tbChapelTop=function(G){if(!LD2.on||ctx!==CTX_MAIN)return _ct.apply(this,arguments);
-  const p=TB_P((G.tx0+G.tx1)/2,(G.ty0+G.ty1)/2,G.TH+G.BH+6);if(!ld2Pic('chtop|'+G.tx0+'|'+G.ty0,p.x,p.y,60,G.SH+30,60,50,()=>_ct(G)))return _ct.apply(this,arguments);};}
-
 /* ---- ponds: four kinds of stone, and only those on the screen ---- */
 if(typeof pondLook==='function'){const _pl=pondLook,none={pads:[],stones:[]};
   // the usual drawing gets nothing to do while the switch is on; ours follows it

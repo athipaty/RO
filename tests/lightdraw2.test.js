@@ -8,8 +8,8 @@ module.exports = async t => {
     const off = await run(false), on = await run(true);
     t.ok(!off.on && off.copied === 0 && off.pics === 0, 'a device that keeps up draws the town live ' + JSON.stringify(off));
     t.ok(on.on && on.copied > 0 && on.mb < 10, 'a struggling one copies kept pictures ' + JSON.stringify(on));
-    // every kind of stall, bench, planter and crate, the tower top and the pond pieces fit their pictures
-    const cut = await g.ev(() => { window.__pbForce = true; render(); LD2.pics.clear(); const out = []; for (const z of ['town', 'capital']) { enterZone(z); render(); for (const o of Z.objs.filter(o => LD2_ROOM[o.ck])) drawObj(o); const b = Z.buildings.find(b => b.npc && b.npc.role === 'heal'); if (b && z === 'town') tbChapelTop(tbChapelGeo(b));
+    // every kind of stall, bench, planter and crate, the pond pieces fit their pictures
+    const cut = await g.ev(() => { window.__pbForce = true; render(); LD2.pics.clear(); const out = []; for (const z of ['town', 'capital']) { enterZone(z); render(); for (const o of Z.objs.filter(o => LD2_ROOM[o.ck])) drawObj(o); const b = Z.buildings.find(b => b.npc && b.npc.role === 'heal');
         const q = document.createElement('canvas'), x = q.getContext('2d', { willReadFrequently: true }); for (const [k, e] of LD2.pics) { const w = q.width = e.c.width, h = q.height = e.c.height; x.drawImage(e.c, 0, 0); const D = x.getImageData(0, 0, w, h).data; let edge = 0, fill = 0; for (let i = 3; i < D.length; i += 4) if (D[i] > 20) { fill++; const p = (i - 3) / 4, X = p % w, Y = (p / w) | 0; if (!X || !Y || X === w - 1 || Y === h - 1) edge++; } if (edge) out.push(k + ' cut ' + edge); if (fill < 8) out.push(k + ' empty'); } out.push('n' + LD2.pics.size); } return out; });
     t.ok(cut.length === 2 && cut.every(c => +c.slice(1) > 4), 'nothing is cut off at the edge of its picture ' + cut.join());
     const back = await run(false).catch(e => e.message); t.ok(back.copied === undefined || back.copied === 0, 'and live drawing comes back when it is switched off ' + JSON.stringify(back));

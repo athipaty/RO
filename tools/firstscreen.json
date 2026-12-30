@@ -6,6 +6,7 @@
 "js/autodesk.js|adPlace",
 "js/autodesk.js|setInterval",
 "js/battery.js|pwrIdle",
+"js/bldnew.js|bnWarm",
 "js/battlemode.js|addEventListener",
 "js/battlemode.js|bmLabels",
 "js/battlemode.js|window.addEventListener",
