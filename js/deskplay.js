@@ -12,7 +12,7 @@
 const DP={open:false,clean:false,sig:'',fight:0,chatT:0};
 const dpOn=()=>!document.body.classList.contains('touchui');
 const dpT=(en,th)=>typeof LANG!=='undefined'&&LANG==='th'?th:en;
-const DP_MAIN=['items','equip','skills','status','quests','worldmap','mToday'],DP_MORE=['mFriends','guild','mRanks','mPet','mAch','emote','mRide','mRoom','mShot','mSound','mFull','settings','adminBtn','dpClean','mExit'];
+const DP_MAIN=['items','equip','skills','status','quests','worldmap','mToday'],DP_MORE=['mBook','mFriends','guild','mRanks','mPet','mAch','emote','mRide','mRoom','mShot','mSound','mFull','settings','adminBtn','dpClean','mExit'];
 const DP_KEYS={today:['t','Today','mToday'],friends:['f','Friends','mFriends'],ranks:['l','Ranks','mRanks'],pet:['y','Pet','mPet'],equip:['u','Equipment','equip'],
   sound:['n','Music and sound on / off',''],clean:['v','Clear screen on / off','dpClean'],rows:['-','Extra skill rows on / off',''],battle:['=','Battle mode (/bm) on / off','']};
 const dpBtn=id=>document.getElementById(id)||document.querySelector(`#menu .dk[data-open="${id}"]`);
