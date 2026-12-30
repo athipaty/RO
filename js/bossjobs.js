@@ -202,7 +202,8 @@ if(typeof updateMob==='function'){const _umBJ=updateMob;updateMob=function(m,dt,
 // the bestiary: the move too
 if(typeof refreshPanel==='function'){const _rpBJ2=refreshPanel;refreshPanel=function(){_rpBJ2.apply(this,arguments);
   if(panelKind!=='mob'||!panel)return;const box=panel.querySelector('.bjob');if(!box||box.querySelector('.bjmv'))return;const d=MOBS[panelArg];if(!d)return;const F=BJ_FAM[bjFamily(d)],k=bjMoveKind(d);
-  const div=document.createElement('div');div.className='sub bjmv';div.innerHTML=`<b style="color:${F.col}">${esc(BJ_MOVE_NAME[k])}</b>: ${esc(BJ_MOVE_DESC[k][0].toUpperCase()+BJ_MOVE_DESC[k].slice(1))}.`;box.appendChild(div);};}
+  const div=document.createElement('div');div.className='sub bjmv';div.innerHTML=`<b style="color:${F.col}">${esc(BJ_MOVE_NAME[k])}</b>: ${esc(BJ_MOVE_DESC[k][0].toUpperCase()+BJ_MOVE_DESC[k].slice(1))}.`;box.appendChild(div);
+  if(mobSteady({d})){const st=document.createElement('div');st.className='sub bjst';st.innerHTML='<b>Unstoppable</b>: hits do not stop it from walking. Stun, freeze and slow still work.';box.appendChild(st);}};}
 if(typeof TH!=='undefined')for(const [k,v] of [['Titan Leap','กระโดดไททัน'],['Rampage','อาละวาด'],['Windwalk','ย่างลม'],['Blink','วาร์ป']])if(!TH[k])TH[k]=v;
 // a move ends on time even when the boss is off screen (not drawn)
 {const _upBJ=update;update=function(){const r=_upBJ.apply(this,arguments);try{for(const m of mobs)if(m.bjMv)bjMvPos(m);}catch(e){}return r;};}

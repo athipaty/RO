@@ -992,6 +992,8 @@ Only the newest rows were read. ⇒ อ่านเฉพาะข้อมู�
 One row per device and day, kept 90 days. {} ⇒ หนึ่งแถวต่อเครื่องต่อวัน เก็บ 90 วัน คนที่ใช้สองเครื่องนับสองครั้ง ไม่เก็บชื่อ บัญชี หรือแชท ผู้เล่นปิดได้ในตั้งค่า
 Nothing yet. Players are counted from game v2.3.699 on, after one minute of play. ⇒ ยังไม่มีข้อมูล เริ่มนับตั้งแต่ v2.3.699 หลังเล่นครบหนึ่งนาที
 now {} · highest {} ⇒ ตอนนี้ {1} · สูงสุด {2}
+Unstoppable ⇒ หยุดไม่อยู่
+: hits do not stop it from walking. Stun, freeze and slow still work. ⇒ : โดนตีก็ยังเดินต่อ แต่สตัน แช่แข็ง และทำให้ช้ายังใช้ได้
 Limits from the load test: {} ⇒ จากการทดสอบ: ลื่นถึงประมาณ 750 คน เล่นได้ถึงประมาณ 1,500 คน ถ้าเกินขีดจำกัดเซิร์ฟเวอร์จะแจ้งว่า "เต็ม"
 `;
 {const esc3=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),IDX=new Map(),ANY=[];

@@ -25,8 +25,11 @@ function dealMag(m,mult,el,ail){
   if(em!==1)elemHint(m,em);if(ail&&Math.random()<ail[1])ailMob(m,ail[0],ail[2]);
   hurtMob(m,em===0?0:Math.max(1,Math.round(dmg)),false,'mag');}
 function provoke(m){if(!m.dead){m.state='chase';m.aggroed=true;}}
+/* (v2.3.800, owner request) a hit makes a monster stumble for .22 s, so a fast bow nailed even the biggest boss to the spot.
+   High bosses (Lv 50+) and world bosses now keep walking through hits; stuns, freezes and slows still work. Same rule in the server's sim.js. */
+function mobSteady(m){const d=m&&m.d;return !!d&&!!(m.world||d.world||(d.boss&&d.lv>=50));}
 function knock(m,src){const dx=m.x-src.x,dy=m.y-src.y,sx=(dx-dy)*ISO,sy=(dx+dy)*ISO/2,n=Math.hypot(sx,sy)||1;
-  m.kbX=sx/n;m.kbY=sy/n;m.kbT=now;m.stunUntil=now+.22;fx.push({k:'spark',x:m.x,y:m.y-m.d.size*.9,t0:now,dur:.22,r:rnd(0,6)});}
+  m.kbX=sx/n;m.kbY=sy/n;m.kbT=now;if(!mobSteady(m))m.stunUntil=now+.22;fx.push({k:'spark',x:m.x,y:m.y-m.d.size*.9,t0:now,dur:.22,r:rnd(0,6)});}
 function hurtMob(m,dmg,crit,kind){m.hitF=now;m.myDmg=(m.myDmg||0)+dmg;const client=!!zoneHost();knock(m,P);
   if(client){const left=m.hp-dmg;m.hp=Math.max(1,left);sendHit(m,dmg,0);
     // our hits finished it: stop swinging now instead of waiting for the server to say so
