@@ -25,8 +25,9 @@ function btInfo(id){if(!P)return null;const th=btTh(),tt=s=>typeof thText==='fun
 function btHtml(i){const th=btTh(),pic=i.img?`<img src="${i.img}" alt="">`:`<span class="btg" style="${i.col?`--ac:${i.col}`:''}">${esc(i.glyph||'✦')}</span>`;
   return `<div class="hih">${pic}<div><b>${esc(i.name)}</b><span>${esc(i.sub||'')}</span></div></div>`+
     (i.desc?`<div class="hid">${esc(i.desc)}</div>`:'')+(i.stats&&i.stats.length?`<div class="bts">${i.stats.map(s=>`<i>${esc(s)}</i>`).join('')}</div>`:'')+
-    `<div class="btl"><span class="btbar"><span></span></span><b>${fmtSecs(Math.max(0,Math.ceil(i.left)))}</b> ${th?'เหลือ':'left'}</div>`;}
+    (i.left==null?'':`<div class="btl"><span class="btbar"><span></span></span><b>${fmtSecs(Math.max(0,Math.ceil(i.left)))}</b> ${th?'เหลือ':'left'}</div>`);}
 function btTick(){const c=document.getElementById('buffCard');if(!c||c.hidden||!BTIP.id)return;const i=btInfo(BTIP.id);if(!i){btHide();return;}
+  if(i.left==null){const q=c.querySelectorAll('.bts i');(i.stats||[]).forEach((s,k)=>{if(q[k]&&q[k].textContent!==s)q[k].textContent=s;});return;} // no countdown: it lasts while it holds, its numbers move (Hold the Gate)
   const b=c.querySelector('.btl b'),bar=c.querySelector('.btbar span'),v=fmtSecs(Math.max(0,Math.ceil(i.left)));if(b&&b.textContent!==v)b.textContent=v;
   const dur=i.dur||BTIP.dur0;if(bar&&dur)bar.style.width=Math.max(0,Math.min(100,i.left/dur*100))+'%';}
 // the visible on-screen things a card should not sit on (never the card itself, the game picture or the whole screen)

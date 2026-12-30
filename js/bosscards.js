@@ -27,6 +27,8 @@ const BC={
   gloomking:['Spore Burst','สปอร์ระเบิด','25% chance a skill bursts spores on the target: 150% ATK (Shadow) to all within 80px.','25% ที่สกิลจะปล่อยสปอร์ใส่เป้า: 150% ATK (มืด) ใส่ทุกตัวในระยะ 80px'],
   canyontyrant:['Rockslide','หินถล่ม','15% chance when a monster hits you: rocks fall on it for 120% ATK and stun it 1s.','15% เมื่อมอนสเตอร์ตีคุณ: หินหล่นใส่ 120% ATK และมึน 1 วินาที'],
   warlord:['War Cry','เสียงคำรามศึก','Every 10 hits you take: a roar gives +25% ATK for 6s.','โดนตีครบ 10 ครั้ง: คำรามได้ ATK +25% นาน 6 วินาที'],
+  // (v2.3.805, owner's choice of three) the last boss sigil without a power
+  gatewarden:['Hold the Gate','ปิดประตู','Each monster within 100px of you: 3% less damage taken, up to 5 of them (15%).','มอนสเตอร์ทุกตัวในระยะ 100px: รับความเสียหายน้อยลงตัวละ 3% นับได้ 5 ตัว (15%)'],
   rustforeman:['Overtime','ทำงานล่วงเวลา','Skill cooldowns are 10% shorter.','คูลดาวน์สกิลสั้นลง 10%'],
   orchidra:['Pollen Bloom','ละอองเกสร','Each skill you cast heals 2% Max HP.','ทุกสกิลที่ใช้ฟื้น HP 2%'],
   frostmatron:['Frostbite Aura','ออร่าน้ำแข็งกัด','Every 3s, monsters within 90px of you are slowed.','ทุก 3 วินาที มอนสเตอร์ในระยะ 90px จะช้าลง'],
@@ -135,6 +137,7 @@ function bcPoison(m,amt){for(let i=1;i<=3;i++)setTimeout(()=>{if(!m||m.dead||!P|
   return r;};}
 
 /* ---- hits you take ---- */
+const bcGateN=()=>bcK('gatewarden')&&P?Math.min(5,bcFoes(P.x,P.y,100).length):0; // Hold the Gate: how many count now
 {const _hpBC=hurtPlayer;hurtPlayer=function(dmg,src){
   if(!P||P.dead)return _hpBC.apply(this,arguments);
   const m=typeof SFX_ATK!=='undefined'?SFX_ATK:null;
@@ -144,6 +147,8 @@ function bcPoison(m,amt){for(let i=1;i<=3;i++)setTimeout(()=>{if(!m||m.dead||!P|
   let k=1;
   if(bcK('hornback')&&bcStill())k*=1-.12*bcK('hornback');
   if(bcK('paleregent')&&m&&Math.hypot(m.x-P.x,m.y-P.y)<=100+((m.d&&m.d.size)||0))k*=1-.1*bcK('paleregent');
+  {const n=bcGateN();if(n){k*=1-.03*n*bcK('gatewarden');
+    if(n>=3&&bcReady('gate',4)){const d=m&&m.x<P.x?-1:1;if(typeof FXK!=='undefined')fx.push({k:'bcGate',x:P.x,y:P.y,o:P,d,t0:now,dur:.8});bcSay(P.x,P.y-76,'Hold!','ปิดประตู!','#ffcf7a');}}}
   if(bcK('woolhorn')&&S&&dmg*(typeof HP_K!=='undefined'?HP_K:1)>S.maxhp*.15)k*=1-.3*Math.min(1.5,bcK('woolhorn'));
   if(k!==1)dmg=Math.max(1,Math.round(dmg*k));
   const HK=(typeof HP_K!=='undefined'?HP_K:1)*(1-((S&&S.dmgred)||0)/100)||1; // what the hit really takes off
