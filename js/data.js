@@ -1,9 +1,10 @@
 "use strict";
 /* ================= constants & data ================= */
-const VERSION='2.3.813';
+const VERSION='2.3.814';
 // what players read on the update button and in the chat after updating (js/update.js). Newest first, 1-3 short lines a
 // version, strict JSON: [version, [Thai lines], [English lines]]. Players who skipped versions see the newest lines of those too.
 const WHATSNEW=[
+  ["2.3.814",["ไอคอนเมนู ปุ่ม และแท็บใหม่ทั้งชุด เข้ากับเกมและเหมือนกันทุกมือถือ","ทางเดินในเมือง Hearthvale และ Aurelmark ปูหินเต็ม ไม่มีแถบหญ้าขวางแล้ว"],["New icons for the menu, buttons and tabs: one set, the same on every phone","Paved walkways in Hearthvale and Aurelmark: no more strips of grass across them"]],
   ["2.3.813",["ไอคอนไอเทมสวยขึ้นทั้งเกม: อาวุธ เกราะ รองเท้า ยา และของดรอป"],["Prettier item icons in the whole game: weapons, armour, boots, potions and loot"]],
   ["2.3.812",["ในแอป แตะหน้าจอครั้งแรกแล้วเกมเต็มจอจริง ไม่มีแถบดำด้านบน"],["In the app, the first tap fills the whole screen: no black strip at the top"]],
   ["2.3.811",["แก้ภาพในเกมเบลอค้างบนมือถือบางรุ่น โดยเฉพาะจอ 90 Hz"],["Fixed the world staying blurry on some phones, above all those with a 90 Hz screen"]],

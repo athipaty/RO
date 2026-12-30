@@ -64,6 +64,8 @@ body.touchui #menuX{width:34px;height:34px;border-radius:50%;border:1px solid rg
 body.touchui #menu{display:flex;flex-direction:column;gap:10px;width:100%}
 body.touchui .mgrp .mgh{display:block;font-family:Inter,var(--ui);font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#c8b27a;margin:0 0 5px 3px}
 body.touchui .mgrp .mgb{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
+/* (v2.3.814, owner request) the pet, used least, closes its group */
+body.touchui .mgrp .dk#mPet{order:30!important}
 body.touchui .mgrp .dk{height:62px;gap:3px;border-radius:14px;background:rgba(255,255,255,.06)!important;border:1px solid rgba(255,255,255,.12)!important;text-shadow:none!important}
 body.touchui .mgrp .dk:active{transform:scale(.96);background:rgba(255,215,122,.14)}
 body.touchui #dock .mgrp .dk i{font-size:0!important;line-height:1}

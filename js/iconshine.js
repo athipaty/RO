@@ -42,9 +42,12 @@ function ishHook(o){if(o._ish)return o;o._ish=true;const P0=CanvasRenderingConte
   return o;}
 const ishNorm=(()=>{const c=document.createElement('canvas').getContext('2d');return s=>{c.fillStyle='#000';c.fillStyle=s;return c.fillStyle;};})();
 function ishDraw(g,id,prev,self,args){const it=ITEMS[id];if(!it||window.ICONSHINE_OFF||it.type==='sigil')return false;
+  return ishPaint(g,o=>{const a=Array.prototype.slice.call(args);a[0]=o;prev.apply(self,a);},it);}
+// paint(o) draws flat on the 32 grid; the result, lit, fitted and shadowed, goes to g's 32x32 box (also js/uiicons.js)
+function ishPaint(g,paint,it){
   const S=ISH.S,M=ISH.M,N=(32+M*2)*S,L=ISH.depth;if(L>2)return false;const c=ISH.cs[L]||(ISH.cs[L]=document.createElement('canvas'));if(c.width!==N)c.width=c.height=N;
   const o=ishHook(c.getContext('2d',{willReadFrequently:true}));o.setTransform(1,0,0,1,0,0);o.globalAlpha=1;o.globalCompositeOperation='source-over';o.filter='none';o.shadowBlur=0;o.shadowColor='transparent';o.clearRect(0,0,N,N);o._glow=null;o.setTransform(S,0,0,S,M*S,M*S);
-  const off=window.ICONFIT_OFF;o.save();ISH.depth++;try{window.ICONFIT_OFF=true;const a=Array.prototype.slice.call(args);a[0]=o;prev.apply(self,a);}catch(e){return false;}finally{ISH.depth--;window.ICONFIT_OFF=off;o.restore();}
+  const off=window.ICONFIT_OFF;o.save();ISH.depth++;try{window.ICONFIT_OFF=true;paint(o);}catch(e){return false;}finally{ISH.depth--;window.ICONFIT_OFF=off;o.restore();}
   const d=o.getImageData(0,0,N,N).data;let x0=1e9,y0=1e9,x1=-1,y1=-1;for(let y=0;y<N;y+=2)for(let x=0,i=y*N*4+3;x<N;x+=2,i+=8)if(d[i]>70){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;}
   if(x1<0)return false;x0=Math.max(0,x0-3);y0=Math.max(0,y0-3);x1=Math.min(N,x1+4);y1=Math.min(N,y1+4);
   const w=(x1-x0)/S,h=(y1-y0)/S,k=it.type==='head'?Math.min(30/w,30/h,1):Math.min(29.4/w,29.4/h,1.6),X=16-w*k/2,Y=(it.type==='head'?16:15.7)-h*k/2;

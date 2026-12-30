@@ -237,6 +237,12 @@ function getZone(id){
   }
   if(typeof bgmLand==='function')bgmLand(zone,obst); // bigger regions and their places (js/bigmaps.js)
   roadEnds(zone);
+  // (v2.3.814, owner request) the towns: no thin strip of grass or flowers (one or two tiles) between two pieces of paving,
+  // where everyone walks across it; lawns and beds along the houses stay
+  if(D.theme==='town'){const pv=i=>t[i]===1||t[i]===6,gr=i=>t[i]===0||t[i]===7;
+    for(let go=1,k=0;go&&k<3;k++){go=0;const hit=[];for(let y=1;y<H-1;y++)for(let x=1;x<W-1;x++)for(const d of [1,W]){const i=y*W+x;if(!pv(i)||!gr(i+d))continue;
+      if(pv(i+2*d))hit.push(i+d);else if(gr(i+2*d)&&pv(i+3*d))hit.push(i+d,i+2*d);}
+      for(const i of hit){t[i]=6;go=1;}}}
   // reachable spawn tiles
   const seen=new Uint8Array(W*H), q=[]; const sx=Math.floor(zone.spawn.x/TILE), sy=Math.floor(zone.spawn.y/TILE);
   q.push(sy*W+sx); seen[sy*W+sx]=1; const spawnTiles=[];
