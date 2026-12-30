@@ -31,7 +31,7 @@ function offLavaTile(){const W=240,H=160,c=document.createElement('canvas');c.wi
   for(let i=0;i<22;i++){const x=r()*W,y=r()*H;each(x,y,()=>{g.transform(ISO,ISO/2,-ISO,ISO/2,0,0);g.fillStyle='rgba(255,200,80,.35)';g.fillRect(0,0,8,2);});}
   return {pat:g.createPattern(c,'repeat'),w:W,h:H};}
 function offMapLook(){if(Z._off)return Z._off;if(Z.D.tower)try{return Z._off={col:THEMES[Z.D.theme].water,pat:offLavaTile()};}catch(e){}const o={col:'#0b0d12',pat:null};Z._off=o;
-  try{const g=typeof isoGround==='function'?isoGround(Z):null;if(!g||!g.width||!g.height)return o;const nT=(Z.objs||[]).filter(t=>t.kind==='tree').length,nP=(Z.objs||[]).filter(t=>t.kind==='pine').length,trees=nP>nT?'pine':nT>0?'tree':false;
+  try{const g=typeof isoGround==='function'?isoGround(Z):null;if(!g||!g.width||!g.height)return o;const nT=(Z.objs||[]).filter(t=>t.kind==='tree').length,nP=(Z.objs||[]).filter(t=>t.kind==='pine').length,trees=nP>nT?'pine':nT>0||twOn(Z)?'tree':false; // (Aurelmark has no trees of its own: it had a dark void there)
     const W=120,H=Math.max(30,Math.round(120*g.height/g.width));
     pixRead([{src:g,x:0,y:0,w:g.width,h:g.height,ow:W,oh:H}]).then(px=>offMapPaint(o,px[0],W,H,trees)).catch(()=>{});}catch(e){}
   return o;}
@@ -77,7 +77,19 @@ function offForestTile(sh,trees){const W=240,H=168,c=document.createElement('can
   // a little dimmer than the map, so it reads as forest beyond the edge
   g.fillStyle='rgba(8,14,10,.26)';g.fillRect(0,0,W,H);
   return {pat:g.createPattern(c,'repeat'),w:W,h:H};}
-function offMapFill(){if(!Z)return;const o=offMapLook();ctx.fillStyle=o.col;ctx.fillRect(0,0,VW,VH);
+// (v2.3.806) with the whole screen inside the map its ground covers every bit of this: nothing to paint then
+function offMapHidden(){const g=Z._iso;if(!g||!g.width||Z._gkBad)return false;const m=12,W=Z.w*TILE,H=Z.h*TILE;
+  for(const X of [camX-m,camX+VW+m])for(const Y of [camY-m,camY+VH+m]){const a=(Y*2+X)/ISO/2,b=(Y*2-X)/ISO/2;if(a<0||b<0||a>W||b>H)return false;}return true;}
+// the towns: the forest goes once into the empty corners of the ground picture (a moment after the ground was made), so it is
+// not laid under the whole screen again on every frame
+function offMapBake(o){const c=Z._iso;if(!c||!c.width||c._off||!o.pat||!o.pat.pat||!twOn(Z)||(c._n=(c._n||0)+1)<20)return;c._off=1;
+  const g=c.getContext('2d');g.save();try{g.setTransform(1,0,0,1,c._ox,0);g.globalAlpha=1;g.globalCompositeOperation='destination-over';o.pat.pat.setTransform(new DOMMatrix());g.fillStyle=o.pat.pat;g.fillRect(-c._ox,0,c.width,c.height);}catch(e){}g.restore();}
+function offMapFill(){if(!Z)return;const o=offMapLook();offMapBake(o);if(offMapHidden())return;
+  // kept in the ground picture: only what sticks out past that picture is filled (m: room for the shake)
+  {const c=Z._iso;if(c&&c.width&&c._off&&!Z._gkBad&&o.pat){const m=8,l=m-camX-c._ox,t=m-camY,r=l+c.width-m*2,b=t+c.height-m*2,p=o.pat.pat,f=(x,y,x2,y2)=>{if(x2>x&&y2>y)ctx.fillRect(x,y,x2-x,y2-y);};
+    if(l<=0&&t<=0&&r>=VW&&b>=VH)return;try{p.setTransform(new DOMMatrix([1,0,0,1,-camX,-camY]));}catch(e){}ctx.fillStyle=p;
+    const L=Math.min(VW,Math.max(0,l)),R=Math.max(0,Math.min(VW,r));f(0,0,VW,t);f(0,b,VW,VH);f(0,Math.max(0,t),L,Math.min(VH,b));f(R,Math.max(0,t),VW,Math.min(VH,b));return;}}
+  ctx.fillStyle=o.col;ctx.fillRect(0,0,VW,VH);
   if(o.pat){const P2=o.pat.pat||o.pat,w=o.pat.w||160,h=o.pat.h||96;try{P2.setTransform(new DOMMatrix([1,0,0,1,-(camX%w),-(camY%h)]));}catch(e){}ctx.fillStyle=P2;ctx.fillRect(0,0,VW,VH);}}
 
 /* ---- 3. the district you are in: added to the region name, top right ("Aurelmark · Noble Gardens") ---- */

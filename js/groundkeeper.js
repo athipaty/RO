@@ -18,6 +18,7 @@ const _isoGroundGK=isoGround;
 isoGround=function(z){
   if(z._iso&&z._iso.width&&!z._gkBad)return z._iso;
   z._gkBad=false;gkFree(z._iso);z._iso=null;
+  if(twOn(z)){z._isoSrc=null;z.img=null;return z._iso=twPaint(z);} // the two towns: straight into the diamond view (js/townlook.js)
   if(!z.img||!z.img.width)renderZone(z,null);      // rebuild the flat map (same seed, same map)
   z._isoSrc=undefined;const c=_isoGroundGK(z);
   if(typeof softLayerDone==='function')softLayerDone(); // the shared layer of js/world.js

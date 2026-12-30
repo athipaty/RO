@@ -257,7 +257,13 @@ function renderZone(z, r){
   /* (v1.99.0) each tile's ground shade goes into a tiny picture laid under everything at the end, stretched smoothly, so
      the shades melt into each other instead of showing squares */
   const base=document.createElement('canvas');base.width=W;base.height=H;const bg=base.getContext('2d');
-  for(let y=0;y<H;y++)for(let x=0;x<W;x++){
+  /* (v2.3.806) the two towns paint their ground straight into the diamond view (js/townlook.js): here only what stands on it
+     and the minimap are made. The same draws from R, so every tree stays as it was */
+  const tw=typeof twOn==='function'&&twOn(z);if(tw){c.width=c.height=1;for(let y=0;y<H;y++)for(let x=0;x<W;x++){const v=z.t[y*W+x],px=x*TILE,py=y*TILE;let mc=th.g[0];
+    for(let k=v===1?13:v===7?16:v===3?9:7;k>0;k--)R();
+    if(v===1)mc=th.path;if(v===6)mc=th.cob;if(v===3)mc=th.water;if(v===5)mc='#5a4a3a';if(v===2||v===4){tops.push(v===4?[px,py,'rock']:[px,py]);mc=(v===4?th.rock:th.canopy)?.[0]||'#444';}
+    mg.fillStyle=mc;mg.fillRect(x,y,1,1);}}
+  else for(let y=0;y<H;y++)for(let x=0;x<W;x++){
     const v=z.t[y*W+x], px=x*TILE, py=y*TILE;
     bg.fillStyle=th.g[Math.floor(R()*th.g.length)]; bg.fillRect(x,y,1,1);
     // ground texture (a theme may borrow another's with tex)
@@ -276,7 +282,7 @@ function renderZone(z, r){
     if(v===5)mc='#5a4a3a';
     mg.fillStyle=mc; mg.fillRect(x,y,1,1);
   }
-  g.save();g.globalCompositeOperation='destination-over';g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';g.drawImage(base,0,0,W*TILE,H*TILE);g.restore();
+  if(!tw){g.save();g.globalCompositeOperation='destination-over';g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';g.drawImage(base,0,0,W*TILE,H*TILE);g.restore();}
   if(waters.length)softLayer(g,W,H,waters,4,1,lg=>{lg.fillStyle=th.water;for(let k=0;k<waters.length;k+=4)lg.fillRect(waters[k]-TILE/2,waters[k+1]-TILE/2,TILE*2,TILE*2);
     lg.fillStyle=th.lava?'rgba(255,200,80,.35)':'rgba(255,255,255,.18)';for(let k=0;k<waters.length;k+=4)lg.fillRect(waters[k]+waters[k+2],waters[k+1]+waters[k+3],8,2);});
   /* (v1.99.2) water you can wade: a pale sandy shallow at the shore, darker toward the middle */
@@ -298,7 +304,7 @@ function renderZone(z, r){
       z.objs.push({x:(fx+.5)*TILE,y:(fy+.5)*TILE,kind:'fence',n,end,v:0,sc:1});}}
   for(const s of z.signs||[])z.objs.push({x:s.x*TILE,y:s.y*TILE,kind:'dsign',name:s.name,v:0,sc:1});
   if(z.D.theme==='keep'){const [cx,cy]=KEEP_C;z.objs=z.objs.filter(o=>!(Math.abs(o.x-(cx*TILE+16))<1&&Math.abs(o.y-(cy*TILE+16))<1));z.objs.push({x:(cx+.5)*TILE,y:(cy+.5)*TILE,kind:'crystal',v:0,sc:1});}
-  z.img=c; z.mini=mini;
+  z.img=tw?null:c; z.mini=mini;
 }
 
 /* (v1.99.2 also water and paved stone) (v1.99.0) dirt paths with soft, slightly ragged edges instead of hard squares of brown on green: the path is painted
