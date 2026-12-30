@@ -51,11 +51,14 @@ function wlFx(g,L,y0,y1){const a=L.accent;g.save();g.lineCap='round';g.lineJoin=
 // ornate hilt for higher levels: gold trim and a gem
 function wlWrap(g,L,y0,len,h){const n=h%4;if(!n)return;g.save();g.fillStyle=(h>>3)%2?L.accent:'#2a1c14';
   for(let i=0;i<n;i++){const y=y0+len*(.25+i*.18);g.fillRect(-1.9,y,3.8,1.3);}g.restore();}
+const wlGrip=(g,y0,y1,w,cap)=>{g.beginPath();g.roundRect(-w,y0,w*2,y1-y0,1);fill(g,'#8a4f2e');g.save();g.beginPath();g.rect(-w,y0,w*2,y1-y0);g.clip();g.strokeStyle='#e0b27a';g.lineWidth=.8;for(let y=y0-1;y<y1+3;y+=2){g.beginPath();g.moveTo(-w,y+1.2);g.lineTo(w,y-1.2);g.stroke();}g.restore();if(cap){g.beginPath();g.arc(0,y1+.6,w+.5,0,7);fill(g,cap);}};
+// the shaded half of a blade: makes it an edge, not a strip
+const wlHalf=(g,pts)=>{poly(g,pts);g.fillStyle='rgba(30,30,80,.13)';g.fill();};
 const tierOf=it=>(it.lv||1)>=60?3:(it.lv||1)>=30?2:(it.lv||1)>=12?1:0;
 
 /* ---- the shapes (drawn at the icon centre, blade along -y, then rotated) ---- */
 function wlAxe(g,L,n,t){const big=/great|war|giant|splitter|maw|kraken/i.test(n),small=/hatchet|hand/i.test(n),cleaver=/cleaver/i.test(n),bearded=/beard/i.test(n),toothy=/maw|kraken|tusk|crack/i.test(n);
-  const hl=small?20:big?28:24,top=-hl/2-1,H=hashOf(n);g.beginPath();g.roundRect(-1.6,top,3.2,hl+2,1);fill(g,L.wood);wlWrap(g,L,top+4,hl,H);
+  const hl=small?20:big?28:24,top=-hl/2-1,H=hashOf(n);g.beginPath();g.roundRect(-1.9,top,3.8,hl+2,1);fill(g,L.wood);wlWrap(g,L,top+6,hl*.5,H);wlGrip(g,top+hl*.74,top+hl+1.4,2.1,t>=1?'#e0b84a':'#9aa0aa');
   const v=(H>>5)%3; // blade variant: 0 crescent, 1 straighter and taller, 2 with a back spike
   if(t>=1){g.beginPath();g.roundRect(-2.2,top+hl*.62,4.4,2.6,1);fill(g,L.accent);}
   const hy=top+1;
@@ -70,32 +73,32 @@ function wlAxe(g,L,n,t){const big=/great|war|giant|splitter|maw|kraken/i.test(n)
       g.strokeStyle=L.edge;g.lineWidth=1.3;g.beginPath();g.moveTo(-w+.3,hy+1);g.quadraticCurveTo(-w-1.4,hy+h*.5,-w+.3,hy+h-.6);g.stroke();}
     if(v===2&&!big){poly(g,[[-1,hy+1],[-6.5,hy+2.5],[-1,hy+4.5]]);fill(g,L.metal);}
     if(toothy){g.fillStyle=OL;for(let i=0;i<3;i++){const y=hy+2+i*3.2;poly(g,[[w+.6,y],[w-2,y+1.3],[w+.4,y+2.4]]);g.fill();}}}
-  if(t>=2)gemAt(g,0,hy+3,1.8,L.accent);
+  g.beginPath();g.roundRect(-2.7,hy,5.4,7,1.2);fill(g,t>=1?'#e0b84a':'#8a8f99');if(t>=2)gemAt(g,0,hy+3.4,1.8,L.accent);else{g.fillStyle='#fff4d8';g.beginPath();g.arc(0,hy+3.4,.9,0,7);g.fill();}
   wlFx(g,L,hy,hy+10);}
 function wlSword(g,L,n,t){const great=/great|giant|earth|claymore/i.test(n),curved=/saber|sabre|fang|scim|kraken|wing|katana/i.test(n),wavy=/flame|wyrm|pyre|fire|blaze/i.test(n);
-  const len=great?24:20,w=great?3.6:2.6,tip=-len+6;g.beginPath();
+  const len=great?24:21,w=great?4.4:3.4,tip=-len+6;g.beginPath();
   if(curved){g.moveTo(-w,6);g.quadraticCurveTo(-w-1,tip+6,w+2,tip-2);g.quadraticCurveTo(w-.5,tip+8,w,6);g.closePath();}
   else if(wavy){g.moveTo(-w,6);for(let y=6;y>tip+3;y-=4)g.quadraticCurveTo(-w-1.6,y-2,-w,y-4);g.lineTo(0,tip-1);g.lineTo(w,tip+3);for(let y=tip+3;y<6;y+=4)g.quadraticCurveTo(w+1.6,y+2,w,y+4);g.closePath();}
   else{g.moveTo(-w,6);g.lineTo(-w,tip+3);g.lineTo(0,tip-1);g.lineTo(w,tip+3);g.lineTo(w,6);g.closePath();}
-  fill(g,L.metal);g.strokeStyle=L.edge;g.lineWidth=1;g.beginPath();g.moveTo(0,tip+3);g.lineTo(0,4);g.stroke();
+  fill(g,L.metal);if(!curved)wlHalf(g,[[0,tip],[w-.4,tip+3.2],[w-.4,5.4],[0,5.4]]);g.strokeStyle=L.edge;g.lineWidth=1.2;g.beginPath();g.moveTo(curved?.6:-.5,tip+3.4);g.lineTo(-.5,4);g.stroke();
   const gw=great?9:t>=1?8:6.5;g.beginPath();if(t>=2){g.moveTo(-gw,6);g.quadraticCurveTo(-gw-1,3.5,-gw+1.5,4);g.lineTo(gw-1.5,4);g.quadraticCurveTo(gw+1,3.5,gw,6);g.lineTo(gw-1,8);g.lineTo(-gw+1,8);g.closePath();}else g.roundRect(-gw,5,gw*2,2.8,1);
-  fill(g,t>=1?['#e0b84a','#d8a83a','#c8ccd4','#b87a4a'][hashOf(n)%4]:'#8a8f99');g.beginPath();g.roundRect(-1.7,8,3.4,great?7:6,1);fill(g,L.wood);wlWrap(g,L,8,6,hashOf(n)>>2);gemAt(g,0,great?16:15,t>=2?2.2:1.8,t>=1?L.accent:'#b8924f');
+  fill(g,t>=1?['#e0b84a','#d8a83a','#c8ccd4','#b87a4a'][hashOf(n)%4]:'#8a8f99');wlGrip(g,8,great?15:14,1.8);gemAt(g,0,great?16.2:15.2,t>=2?2.2:1.8,t>=1?L.accent:'#b8924f');
   wlFx(g,L,tip+2,3);}
-function wlDagger(g,L,n,t){const curved=/kris|fang|curv|claw|hook/i.test(n),thin=/stiletto|needle|pin/i.test(n);const w=thin?1.4:2.2;g.beginPath();
+function wlDagger(g,L,n,t){const curved=/kris|fang|curv|claw|hook/i.test(n),thin=/stiletto|needle|pin/i.test(n);const w=thin?1.9:3;g.beginPath();
   if(curved){g.moveTo(-w,4);g.quadraticCurveTo(-w-2,-6,2.5,-13);g.quadraticCurveTo(w+.5,-5,w,4);g.closePath();}else{g.moveTo(-w,4);g.lineTo(-w*.8,-9);g.lineTo(0,-13.5);g.lineTo(w*.8,-9);g.lineTo(w,4);g.closePath();}
-  fill(g,L.metal);g.strokeStyle=L.edge;g.lineWidth=.9;g.beginPath();g.moveTo(0,-10);g.lineTo(0,2);g.stroke();
-  g.beginPath();g.roundRect(-5,4,10,2.4,1);fill(g,t>=1?'#e0b84a':'#7a7090');g.beginPath();g.roundRect(-1.5,6.4,3,6.5,1);fill(g,L.wood);gemAt(g,0,13.6,1.7,L.accent);wlFx(g,L,-11,2);}
+  fill(g,L.metal);if(!curved)wlHalf(g,[[0,-13],[w*.8-.3,-9],[w-.3,3.6],[0,3.6]]);g.strokeStyle=L.edge;g.lineWidth=1.1;g.beginPath();g.moveTo(-.3,-9.6);g.lineTo(-.3,2);g.stroke();
+  g.beginPath();g.roundRect(-5.6,4,11.2,2.8,1.3);fill(g,t>=1?'#e0b84a':'#8f97ac');wlGrip(g,6.8,12.6,1.7);gemAt(g,0,13.6,1.7,L.accent);wlFx(g,L,-11,2);}
 function wlMace(g,L,n,t){const hammer=/hammer|maul|mallet/i.test(n),star=/star|morning|spik|thorn|troll/i.test(n),flanged=/flange|bell|dawn|sun|holy/i.test(n);
-  g.beginPath();g.roundRect(-1.6,-4,3.2,19,1);fill(g,L.wood);wlWrap(g,L,-1,15,hashOf(n));if(t>=1){g.beginPath();g.roundRect(-2.2,9,4.4,2.4,1);fill(g,L.accent);}
+  g.beginPath();g.roundRect(-1.9,-4,3.8,19,1);fill(g,L.wood);wlWrap(g,L,-1,9,hashOf(n));wlGrip(g,8.6,14.4,2.1,t>=1?'#e0b84a':'#9aa0aa');g.beginPath();g.roundRect(-2.7,-3.4,5.4,2.6,1);fill(g,t>=1?'#e0b84a':'#8a8f99');
   if(hammer){g.beginPath();g.roundRect(-8,-12,16,8,2);fill(g,L.metal);g.beginPath();g.roundRect(-8,-12,4,8,1.5);fill(g,L.edge);}
   else if(flanged){for(let i=0;i<6;i++){g.save();g.translate(0,-8);g.rotate(i*Math.PI/3);poly(g,[[0,-1.5],[0,-7.5],[2.6,-5.5],[2.6,-1]]);fill(g,L.metal);g.restore();}g.beginPath();g.arc(0,-8,3,0,7);fill(g,L.accent);}
   else{g.beginPath();g.arc(0,-8,6.2,0,7);fill(g,L.metal);
     if(star){for(let i=0;i<8;i++){const a=i*Math.PI/4;poly(g,[[Math.cos(a-.25)*5.6,-8+Math.sin(a-.25)*5.6],[Math.cos(a)*9.2,-8+Math.sin(a)*9.2],[Math.cos(a+.25)*5.6,-8+Math.sin(a+.25)*5.6]]);fill(g,L.edge);}}
-    else for(let i=0;i<6;i++){const a=i*Math.PI/3;g.beginPath();g.arc(Math.cos(a)*6.2,-8+Math.sin(a)*6.2,1.6,0,7);fill(g,OL,false);}
-    g.fillStyle='rgba(255,255,255,.5)';g.beginPath();g.arc(-2,-10,1.8,0,7);g.fill();}
+    else for(let i=0;i<6;i++){const a=i*Math.PI/3;g.beginPath();g.arc(Math.cos(a)*6.2,-8+Math.sin(a)*6.2,1.8,0,7);fill(g,L.edge);}
+    g.fillStyle='rgba(255,255,255,.6)';g.beginPath();g.arc(-2,-10,1.8,0,7);g.fill();}
   if(t>=2)gemAt(g,0,-8,1.6,L.accent);wlFx(g,L,-13,-3);}
 function wlWand(g,L,n,t){const staff=/staff|rod|scepter/i.test(n),crystal=/crystal|quartz|prism|glacier|frost|ice/i.test(n),moon=/moon|crescent|night|dusk/i.test(n),star=/star|astral|comet/i.test(n);
-  g.beginPath();g.roundRect(-1.5,staff?-6:-4,3,staff?22:18,1.4);fill(g,L.wood);wlWrap(g,L,staff?-2:0,staff?18:14,hashOf(n));
+  g.beginPath();g.roundRect(-1.5,staff?-6:-4,3,staff?22:18,1.4);fill(g,L.wood);wlWrap(g,L,staff?-2:0,staff?12:9,hashOf(n));wlGrip(g,staff?9.6:8.6,staff?15:13.4,1.8,t>=1?'#e0b84a':'#9aa0aa');g.beginPath();g.moveTo(-2,-2);g.lineTo(2,-2);g.lineTo(3.6,-5.6);g.lineTo(-3.6,-5.6);g.closePath();fill(g,t>=1?'#e0b84a':L.accent);
   if(crystal){poly(g,[[0,-17],[4,-10],[0,-4],[-4,-10]]);fill(g,L.metal);shine(g,[[0,-16],[1.6,-10],[0,-7]]);}
   else if(moon){g.beginPath();g.arc(0,-10,6,Math.PI*.15,Math.PI*1.85);g.arc(2.4,-10,4.6,Math.PI*1.75,Math.PI*.25,true);g.closePath();fill(g,L.metal);}
   else if(star){g.beginPath();for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,k=i%2?2.6:6.4;g.lineTo(Math.cos(a)*k,-10+Math.sin(a)*k);}g.closePath();fill(g,L.metal);}
@@ -106,7 +109,7 @@ function wlBow(g,L,n,t){const long=/long|war|great/i.test(n),short=/short|hunter
   // drawn upright (no rotation): limbs arc to the left, the string on the right
   const R=long?15:short?11:13,cx=18-(long?3:1),cy=16,a0=Math.PI*.6,a1=Math.PI*1.4;
   g.lineCap='round';g.strokeStyle=OL;g.lineWidth=5;g.beginPath();g.arc(cx,cy,R,a0,a1);g.stroke();
-  g.strokeStyle=horn?L.metal:L.wood;g.lineWidth=3.2;g.beginPath();g.arc(cx,cy,R,a0,a1);g.stroke();
+  g.strokeStyle=horn?L.metal:L.wood;g.lineWidth=3.2;g.beginPath();g.arc(cx,cy,R,a0,a1);g.stroke();g.strokeStyle='rgba(255,240,200,.5)';g.lineWidth=.9;g.beginPath();g.arc(cx,cy,R+.8,a0+.1,a1-.1);g.stroke();
   const p0=[cx+Math.cos(a0)*R,cy+Math.sin(a0)*R],p1=[cx+Math.cos(a1)*R,cy+Math.sin(a1)*R];
   if(recurve){g.strokeStyle=horn?L.metal:L.wood;g.lineWidth=2.6;for(const [p,d] of [[p0,1],[p1,-1]]){g.beginPath();g.moveTo(p[0],p[1]);g.quadraticCurveTo(p[0]+3,p[1]+d*1,p[0]+3.5,p[1]-d*2.5);g.stroke();}}
   if(horn){g.strokeStyle=L.accent;g.lineWidth=1;for(let i=1;i<5;i++){const a=a0+(a1-a0)*i/5;g.beginPath();g.moveTo(cx+Math.cos(a)*(R-1.4),cy+Math.sin(a)*(R-1.4));g.lineTo(cx+Math.cos(a)*(R+1.4),cy+Math.sin(a)*(R+1.4));g.stroke();}}

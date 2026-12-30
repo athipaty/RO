@@ -28,6 +28,7 @@ function drawItemIcon(g,id){const it=ITEMS[id];if(!it)return;it.id=id;const c=it
     if(it.home){g.beginPath();g.roundRect(6,8,20,16,3);P_('#efe2bf');g.fillStyle=c;g.beginPath();g.arc(16,16,4,0,7);g.fill();
       for(const x of [5,27]){g.beginPath();g.ellipse(x,16,2.5,8.5,0,0,7);P_('#d9c79a');}return;}
     // a tonic bottle with its liquid
+    if(typeof potGlass==='function'){g.beginPath();g.roundRect(12.5,3,7,5,1.4);P_('#c8a070');potGlass(g,()=>{g.moveTo(13,8);g.lineTo(19,8);g.lineTo(19,11);g.bezierCurveTo(29.5,13,30,29.5,16,29.5);g.bezierCurveTo(2,29.5,2.5,13,13,11);g.closePath();},c,15);g.fillStyle='rgba(255,255,255,.75)';g.beginPath();g.ellipse(8.6,19,1.4,3.4,.25,0,7);g.fill();return;}
     g.beginPath();g.roundRect(12,3,8,6,1.5);P_('#c8a070');
     g.beginPath();g.moveTo(12,9);g.lineTo(20,9);g.lineTo(20,12);g.quadraticCurveTo(28,15,27,22);g.quadraticCurveTo(26,29,16,29);g.quadraticCurveTo(6,29,5,22);g.quadraticCurveTo(4,15,12,12);g.closePath();P_('rgba(220,235,245,.55)');
     g.save();g.clip();g.fillStyle=c;g.fillRect(3,it.cure?15:17,26,14);g.fillStyle=shade(c,.35);g.fillRect(3,it.cure?15:17,26,2.5);g.restore();
@@ -103,7 +104,18 @@ function drawItemIcon(g,id){const it=ITEMS[id];if(!it)return;it.id=id;const c=it
 // (v2.3.147) a CPU canvas: turning it into an image (bag, storage, shop) no longer waits for the graphics card
 function itemIconCanvas(id){if(ICON_CANVAS[id])return ICON_CANVAS[id];const c=document.createElement('canvas');const px=ITEMS[id]&&ITEMS[id].type==='sigil'?128:64; /* (v2.3.665) sigils are shown bigger */c.width=c.height=px;const g=c.getContext('2d',{willReadFrequently:true});g.scale(px/32,px/32);
   try{drawItemIcon(g,id);}catch(e){}ICON_CANVAS[id]=c;return c;}
-function itemIconURL(id){if(!ICON_CACHE[id])ICON_CACHE[id]=blobURL(itemIconCanvas(id).toDataURL());return ICON_CACHE[id];}
+// (v2.3.813) a small picture as a PNG file that is not squeezed: made straight from the pixels. Asking the browser for it
+// (toDataURL) squeezed it, turned it into text and back, and took longer than drawing the picture did.
+const iconPNG=(()=>{let T=null;const crc=(b,i,e)=>{let c=-1;for(;i<e;i++)c=T[(c^b[i])&255]^(c>>>8);return (c^-1)>>>0;};
+  return c=>{if(!T){T=new Uint32Array(256);for(let n=0;n<256;n++){let v=n;for(let k=0;k<8;k++)v=v&1?0xedb88320^(v>>>1):v>>>1;T[n]=v>>>0;}}
+    const w=c.width,h=c.height,row=w*4+1,raw=row*h,z=raw+11,px=c.getContext('2d').getImageData(0,0,w,h).data,b=new Uint8Array(8+25+12+z+12),v=new DataView(b.buffer);
+    b.set([137,80,78,71,13,10,26,10,0,0,0,13,73,72,68,82]);v.setUint32(16,w);v.setUint32(20,h);b[24]=8;b[25]=6;v.setUint32(29,crc(b,12,29));
+    v.setUint32(33,z);b.set([73,68,65,84,0x78,1,1,raw&255,raw>>8,~raw&255,(~raw>>8)&255],37);let o=48,A=1,B=0;
+    for(let y=0;y<h;y++){b[o++]=0;b.set(px.subarray(y*w*4,(y+1)*w*4),o);o+=w*4;}
+    for(let i=48;i<o;){const e=Math.min(o,i+3800);for(;i<e;i++){A+=b[i];B+=A;}A%=65521;B%=65521;}
+    v.setUint32(o,((B<<16)|A)>>>0);v.setUint32(o+4,crc(b,37,o+4));o+=8;b.set([0,0,0,0,73,69,78,68,174,66,96,130],o);
+    return URL.createObjectURL(new Blob([b],{type:'image/png'}));};})();
+function itemIconURL(id){if(!ICON_CACHE[id]){const c=itemIconCanvas(id);let u='';if(c.width<=64)try{u=iconPNG(c);}catch(e){}ICON_CACHE[id]=u||blobURL(c.toDataURL());}return ICON_CACHE[id];}
 // every window's item icon
 // items added by later modules (face gear, charms, festival prizes…) are tagged here the first time they are shown
 const itemIdOf=it=>{if(!it)return null;if(!it.id)for(const k in ITEMS)if(ITEMS[k]===it){it.id=k;break;}return it.id||null;};

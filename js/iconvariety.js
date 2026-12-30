@@ -38,7 +38,7 @@ const IV={};
  // draw an item as another picture would be drawn (the base look), then add to it
  const base=(g,id)=>{try{IV.prev(g,id);}catch(e){}};
  // a picture of the base item, recoloured (a canvas filter), so a pair is told apart at a glance
- const tinted=(g,id,filter)=>{const c=document.createElement('canvas');c.width=c.height=64;const q=c.getContext('2d');q.scale(2,2);base(q,id);g.save();g.setTransform(1,0,0,1,0,0);g.filter=filter;g.drawImage(c,0,0);g.restore();};
+ const tinted=(g,id,filter)=>{const n=g._ish?3:2,c=document.createElement('canvas');c.width=c.height=32*n;const q=c.getContext('2d');if(g._ish)ishHook(q);q.scale(n,n);base(q,id);if(q._glow)g._glow=q._glow;g.save();g.filter=filter;g.drawImage(c,0,0,32,32);g.restore();};
 
  /* ---------- monster drops and gathered things ---------- */
  const D={
@@ -217,6 +217,8 @@ const IV={};
   emberwalkers:['boot',{cuff:'#ff8a3a',extra:g=>{for(const [x,s] of [[10,1],[16,1.2],[22,.9]]){g.beginPath();g.moveTo(x,27);g.quadraticCurveTo(x+3*s,22,x,17-s*2);g.quadraticCurveTo(x-3*s,22,x,27);g.fillStyle='#ffb040';g.fill();}}}],
   antlerstride:['boot',{cuff:'#c8a070',extra:g=>{line(g,[[18,6],[23,1.5]],OLc,2.6);line(g,[[18,6],[23,1.5]],'#e8d8b0',1.4);line(g,[[21,3.6],[25,5]],OLc,2.2);line(g,[[21,3.6],[25,5]],'#e8d8b0',1.2);badge(g,'crown','#c8962a');}}],
   aurelsabatons:['greave',{gem:'#c8283a'}],stargreaves:['greave',{gem:'#f4ecff',extra:g=>{g.fillStyle='#fff';star(g,22,22,2.6,1,4);g.fill();}}],sungreaves:['greave',{gem:'#ff8a3a',extra:g=>{g.fillStyle='#ffcf5a';star(g,22,22,2.6,1.2,8);g.fill();}}]};
+ // js/iconnew.js draws some of these anew
+ IV.k={mix,F,line,poly,dot,star,badge};IV.arm=ARM;IV.foot=FOOT;
  // pairs told apart: the base look, recoloured, and a badge
  IV.pair={steelwand:['hue-rotate(80deg) saturate(1.3)','leaf','#3f8a3a'],sunmace:['hue-rotate(-25deg) saturate(1.5)','flame','#d8582a'],steeldagger:['saturate(0) brightness(1.2) contrast(1.1)','plus','#4a6a8a'],
   hollowblade:['hue-rotate(220deg) saturate(1.2) brightness(.9)','crown','#c8962a'],mirefang:['hue-rotate(90deg)','crown','#c8962a'],stormbowv:['hue-rotate(-140deg) saturate(1.6) brightness(1.1)','crown','#c8962a'],

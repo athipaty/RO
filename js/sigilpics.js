@@ -64,6 +64,9 @@ function iconWarmList(){const out=new Set();if(typeof P==='undefined'||!P)return
   const add=e=>{if(!e)return;if(e.id&&ITEMS[e.id])out.add(e.id);if(Array.isArray(e.s))for(const k of e.s)if(k&&ITEMS[k])out.add(k);};
   for(const arr of [P.inv,P.storage,P.cart])if(Array.isArray(arr))arr.forEach(add);
   if(P.eq)for(const k in P.eq)add(P.eq[k]);
+  // (v2.3.813) in town also what its shops sell, and what the brewing table shows, after your own things: they open with their pictures ready
+  try{if(typeof zoneId!=='undefined'&&(zoneId==='town'||zoneId==='capital'))for(const l of [SHOP,typeof ROYAL_SHOP!=='undefined'&&zoneId==='capital'?ROYAL_SHOP:[]])for(const id of l)if(ITEMS[id])out.add(id);
+    if(zoneId==='town'&&typeof BREWS!=='undefined')for(const b of BREWS){if(ITEMS[b[0]])out.add(b[0]);for(const id in b[2]||{})if(ITEMS[id])out.add(id);}}catch(e){}
   return [...out].filter(id=>!ICON_CACHE[id]);}
 const IW={q:[],busy:new Set()};
 // drawing is quick; the slow part, turning the drawing into an image, is done by the browser in the background (toBlob)
