@@ -22,7 +22,8 @@ module.exports = async t => {
     await g.ev(() => { MK.fit = false; MK.sort = 'new'; });
     for (const [n, w, h] of [['tall', 390, 844], ['wide', 844, 390], ['pc', 1200, 760]]) { await g.page.setViewport({ width: w, height: h, deviceScaleFactor: process.env.SHOTS ? 2 : 1 }); await wait(500); await g.ev(() => refreshPanel()); await wait(300); if (process.env.SHOTS) await g.page.screenshot({ path: `${process.env.SHOTS}/mk_${n}.png` });
       t.ok(await g.ev(() => panel.scrollWidth <= panel.clientWidth + 1 && [...panel.querySelectorAll('.mkcb')].every(b => b.getBoundingClientRect().height >= 40)), `fits ${w}x${h}`);
-      t.ok(await g.ev(() => panel.querySelector('.mkgrid .stile').getBoundingClientRect().top < Math.min(innerHeight, panel.getBoundingClientRect().bottom) - 30), 'goods are in sight without scrolling'); }
+      t.ok(await g.ev(() => panel.querySelector('.mkgrid .stile').getBoundingClientRect().top < Math.min(innerHeight, panel.getBoundingClientRect().bottom) - 30), 'goods are in sight without scrolling');
+      t.ok(await g.ev(() => { const a = panel.querySelector('.mkcs').getBoundingClientRect(), b = panel.querySelector('.mkgrid').getBoundingClientRect(); return a.right <= b.left && a.top < b.bottom && b.width > a.width; }), 'the kinds stand to the left of the goods'); }
     t.ok(g.page.errors.length === 0, 'no script errors' + g.page.errors.map(e => ': ' + e).join(''));
   } finally { await g.close(); }
 };

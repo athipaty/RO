@@ -2306,7 +2306,8 @@ body.touchui #panel[data-kind="library"] .cxcard .cxmob.cxleft>img:first-child{w
 .stile .slp i{width:10px;height:10px;border-radius:2px;border:1.5px solid #f6e2b4;box-sizing:border-box}
 .stile .slp i.on{background:#ffcf4a;border-color:#ffe9a0}
 /* (v2.3.815) the bag and the market show them too, on the lower edge of the picture: the name stands under it */
-.stile.bag .slp{bottom:auto;top:43px;right:auto;left:50%;transform:translateX(-50%);z-index:1}
+.stile.bag .slp{bottom:auto;top:47px;right:auto;left:50%;transform:translateX(-50%);z-index:1;padding:1.5px;gap:1.5px;border-radius:4px}
+.stile.bag .slp i{width:8px;height:8px;border-width:1.2px}
 
 /* ================= (v2.3.474, user request) the shop as one framed board =================
    Buy / Sell are folder tabs sitting on the board with the gold purse on the right; the kinds of goods run down the
