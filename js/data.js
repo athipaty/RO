@@ -1,9 +1,10 @@
 "use strict";
 /* ================= constants & data ================= */
-const VERSION='2.3.816';
+const VERSION='2.3.817';
 // what players read on the update button and in the chat after updating (js/update.js). Newest first, 1-3 short lines a
 // version, strict JSON: [version, [Thai lines], [English lines]]. Players who skipped versions see the newest lines of those too.
 const WHATSNEW=[
+  ["2.3.817",["เปิดเกมอีกครั้ง กลับเข้าฮีโร่เดิมทันที ไม่ต้องผ่านหน้าแรก"],["Open the game again and you are straight back on your hero, without the first page"]],
   ["2.3.816",["ผู้เล่นใหม่: ลูกศรสีทองที่พื้นนำทางไปทีละก้าว อ้อมบ้านและน้ำให้ แบบเดียวกับในกิลวอร์"],["New players: a gold arrow on the ground leads the way round houses, as in the guild war"]],
   ["2.3.815",["เกมลื่นขึ้น โดยเฉพาะแผนที่หญ้าเยอะ และหน้าวันนี้ สกิล เควส เปิดเร็วขึ้น","ตลาด: หมวดของอยู่ด้านซ้ายเหมือนร้านค้า และเห็นช่องซิกิลทั้งในตลาดและกระเป๋า","ถือมือถือแนวนอน ป้ายบุกเมืองไม่ทับปุ่มขี่ นั่ง และออโต้แล้ว"],["Smoother play, above all in grassy maps; Today, Skills and Quests open faster","Market: kinds on the left like the shop; sigil slots show there and in the bag","Phone held sideways: the attack sign no longer covers Ride, Sit and Auto"]],
   ["2.3.814",["ไอคอนเมนู ปุ่ม และแท็บใหม่ทั้งชุด เข้ากับเกมและเหมือนกันทุกมือถือ","ทางเดินในเมือง Hearthvale และ Aurelmark ปูหินเต็ม ไม่มีแถบหญ้าขวางแล้ว"],["New icons for the menu, buttons and tabs: one set, the same on every phone","Paved walkways in Hearthvale and Aurelmark: no more strips of grass across them"]],

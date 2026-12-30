@@ -20,7 +20,7 @@ module.exports = async t => {
     await fresh('sh.lastUser', 'hero'); const e = await see();
     t.ok(e.id && !e.play, 'a remembered ID: the sign-in window as before ' + JSON.stringify(e));
     await fresh(await g.ev(() => SAVE_KEY + '.s2'), JSON.stringify({ v: 1, p: { name: 'Old', lv: 9, cls: 'novice' } })); const f = await see();
-    t.ok(f.id && !f.play, 'a hero saved here: the sign-in window as before ' + JSON.stringify(f));
+    t.ok(f.chars && !f.id && !f.play, 'a guest hero saved here: the heroes, no sign-in window (v2.3.817) ' + JSON.stringify(f));
     const s = await g.ev(async () => { const src = []; const ap = document.head.appendChild; document.head.appendChild = n => { src.push(n.crossOrigin || 'plain'); setTimeout(() => src.length < 2 ? n.onerror() : n.onload(), 5); };
       try { await loadScript('x.js'); } finally { document.head.appendChild = ap; } return src; });
     t.ok(s.join() === 'anonymous,plain', 'a refused script is asked for once more the plain way ' + s);

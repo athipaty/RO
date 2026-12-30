@@ -35,6 +35,8 @@ async function preparePage(page, opts = {}) {
     page.on('request', r => { const u = r.url(); if (mq && /mqtt.*\.js/.test(u)) return r.respond({ status: 200, contentType: 'application/javascript', body: mq }); if (sio && /socket\.io(-client)?.*\.js/.test(u)) return r.respond({ status: 200, contentType: 'application/javascript', body: sio }); if (/^(file:|data:|blob:|https?:\/\/(localhost|127\.0\.0\.1)[:/])/.test(u)) r.continue(); else r.abort(); }); }
   // (v2.3.362) the game now opens on the sign-in window (js/gate.js); tests about everything else start past it, as if
   // "Play as a guest" was tapped this visit. opts.gate: true keeps the window (tests of the window itself).
+  // (v2.3.817) a reload stops at the first page, as after an hour away; opts.back: true goes straight back into the game
+  if (!opts.back) await page.evaluateOnNewDocument(() => { try { localStorage.removeItem('sh.back'); } catch (e) {} });
   if (!opts.gate) await page.evaluateOnNewDocument(() => { try { sessionStorage.setItem('sh.gate.pass', '1'); } catch (e) {} });
 }
 
@@ -57,8 +59,8 @@ async function openGame(room, opts = {}) {
 // open the game and start a brand new character
 // (v2.3.307) a real new hero starts in Greenmoss Meadow; tests written for the town start get town unless they pass
 // fresh: true (to stay where a new hero lands) or another zone
-async function player(name, room, { zone, server, camera, fresh, gate } = {}) {
-  const g = await openGame(room, { server, camera, gate });
+async function player(name, room, { zone, server, camera, fresh, gate, back } = {}) {
+  const g = await openGame(room, { server, camera, gate, back });
   await g.ev(n => { localStorage.clear(); document.getElementById('nameIn').value = n; document.getElementById('newBtn').click(); }, name);
   await wait(600);
   if (!zone && !fresh) zone = 'town';

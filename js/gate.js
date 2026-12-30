@@ -186,4 +186,6 @@ function gtChime(){try{if(typeof audioInit!=='function')return;audioInit();if(!A
 if(typeof TH!=='undefined')Object.assign(TH,{'Music and sound: on':'เพลงและเสียง: เปิด','Music and sound: off':'เพลงและเสียง: ปิด'});
 
 // first look: a saved login goes straight to the characters; a guest sees the gate once per visit
-gateSet(!ACC.token&&!gtPassed());
+// (v2.3.817) a guest with a hero saved here sees the hero, not an ID and password they never had ("Log in" is still there)
+const gtGuestHome=()=>{try{return !localStorage.getItem(GATE.USER)&&guestSlots().length>0;}catch(e){return false;}};
+gateSet(!ACC.token&&!gtPassed()&&!gtGuestHome());

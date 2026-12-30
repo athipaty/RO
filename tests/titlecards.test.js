@@ -23,7 +23,7 @@ module.exports = async t => {
     t.ok(r.name0 === 'Arrowa' && r.slot1 === 1 && r.name1 === 'New character' && r.newView && r.back === 0, '› goes to the next slot (an empty one shows the new-hero screen), ← goes back ' + JSON.stringify([r.name0, r.slot1, r.name1, r.back]));
     t.ok(r.inCard && r.tag === 'none', 'the looks sit in the hero card, and the story blurb is gone');
     t.ok(r.who === 'Playing as a guest' && r.formHidden && r.formOpen, 'the account bar says you play as a guest; Log in opens the sign-in window');
-    t.ok(r.gateFirst, 'a guest sees the sign-in window before the characters');
+    t.ok(!r.gateFirst, 'a guest with a hero saved here sees the characters, no sign-in window (v2.3.817)');
     t.ok(r.counts.hair === 18 && r.counts.eyes === 12 && r.counts.skin === 10 && r.counts.styles === 12 && r.counts.builds === 5, 'more choices for every look ' + JSON.stringify(r.counts));
     t.ok(g.page.errors.length === 0, 'no script errors' + g.page.errors.map(e => ': ' + e).join(''));
   } finally { await g.close(); }
