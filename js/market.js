@@ -45,7 +45,7 @@ function mkLowest(id){const b=MK.board;if(!b)return null;let each=0,count=0;
 const mkRow=(l,btn)=>`<div class="trrow mkrow">${mkPic(l.e.id)}<span class="trtx"><b style="color:${rarityCol(l.e.id)}">${esc(itemName(l.e))}${l.e.n!==undefined&&l.e.n>1?` <span class="trn">×${l.e.n}</span>`:''}</b><small>${itemDesc(l.e)}</small><small class="mkby">${esc(l.seller)}</small></span><span class="mkprice">${fmt(l.price)}<i class="coin"></i></span>${btn||''}</div>`;
 // (v2.3.465, user request: make it fit) listings are tiles (picture, count, +refine, name, price); a tap opens a card
 // with everything about it (stats, seller) and Buy (tap twice to confirm) or Take back
-const mkTile=l=>`<button class="stile bag mkt${l.mine?' mine':''}${MK.peek===l.k?' on':''}" data-act="mkpeek" data-arg="${l.k}" title="${esc(itemName(l.e))}">${mkPic(l.e.id)}${l.e.n!==undefined&&l.e.n>1?`<b class="cnt">${fmt(l.e.n)}</b>`:''}${l.e.r?`<b class="rf">+${l.e.r}</b>`:''}`+
+const mkTile=l=>`<button class="stile bag mkt${l.mine?' mine':''}${MK.peek===l.k?' on':''}" data-act="mkpeek" data-arg="${l.k}" title="${esc(itemName(l.e))}">${mkPic(l.e.id)}${Array.isArray(l.e.s)?slotPips(l.e.s):''}${l.e.n!==undefined&&l.e.n>1?`<b class="cnt">${fmt(l.e.n)}</b>`:''}${l.e.r?`<b class="rf">+${l.e.r}</b>`:''}`+
   `<span class="tn" style="color:${paperCol(l.e.id)}">${esc(tileName(l.e))}</span><span class="sp"><i class="coin"></i>${fmt(l.price)}</span>${l.mine?'<span class="mkme">yours</span>':''}</button>`;
 function mkCard(l){if(!l)return '';const ask=MK.buyAsk===l.k,can=P.gold>=l.price;
   const act=l.own?`<button class="btn" data-act="mkcancel" data-arg="${l.k}">Take back</button>`:l.mine?`<div class="muted">yours</div>`:
@@ -82,7 +82,7 @@ PANELS.market=()=>{const b=MK.board;const th=typeof LANG!=='undefined'&&LANG==='
     else{const cat=MK.cat||'all',inCat=e=>mkcIs(e,cat);
       h+=`<h3 class="trbagh">Your bag <span class="muted">· tap an item to sell (${nMine}/${b.max} listed)</span></h3>`+
         mkcTabs(P.inv,cat,'mkcat')+`<div class="trbag">`+
-      (P.inv.map((e,i)=>inCat(e)?`<button class="stile bag" data-act="mksel" data-arg="${i}" title="${esc(itemName(e))}">${mkPic(e.id)}${e.n!==undefined&&e.n>1?`<b class="cnt">${fmt(e.n)}</b>`:''}${e.r?`<b class="rf">+${e.r}</b>`:''}<span class="tn" style="color:${paperCol(e.id)}">${esc(tileName(e))}</span>${mkLowest(e.id)?'<span class="mkdot" title="Others are selling this"></span>':''}</button>`:'').join('')||'<p class="muted">Nothing here in your bag.</p>')+`</div>`;}}
+      (P.inv.map((e,i)=>inCat(e)?`<button class="stile bag" data-act="mksel" data-arg="${i}" title="${esc(itemName(e))}">${mkPic(e.id)}${Array.isArray(e.s)?slotPips(e.s):''}${e.n!==undefined&&e.n>1?`<b class="cnt">${fmt(e.n)}</b>`:''}${e.r?`<b class="rf">+${e.r}</b>`:''}<span class="tn" style="color:${paperCol(e.id)}">${esc(tileName(e))}</span>${mkLowest(e.id)?'<span class="mkdot" title="Others are selling this"></span>':''}</button>`:'').join('')||'<p class="muted">Nothing here in your bag.</p>')+`</div>`;}}
   else{
     if(!b.account)return h+`<p class="muted">Log in to sell on the market.</p>`;
     const p=b.purse||{gold:0,log:[]};

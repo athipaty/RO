@@ -252,13 +252,17 @@ function render(){
   const others=[];for(const o of NET.others.values())if(o.z===zoneId){if(!o.dead)others.push(o);if(onScr(o.rx,o.ry))items.push({o,x:o.rx,y:o.ry});
     if(typeof ghostLoot==='function')for(const l of ghostLoot(o))if(now>=l.t0&&onScr(l.x,l.y))items.push({l,x:l.x,y:l.y});}
   if(typeof petItems==='function')for(const it of petItems())if(onScr(it.x,it.y))items.push(it);
-  for(const ob of nearObjs()){/* far outside the screen by plain arithmetic first: proj looks up the land's height */const ax=(ob.x-ob.y)*ISO,ay=(ob.x+ob.y)*ISO/2;if(ax<camX-200||ax>camX+VW+200||ay<camY-130||ay>camY+VH+300)continue;const p=proj(ob.x,ob.y);if(ob.kind==='lwg'&&(p.x<camX-34||p.x>camX+VW+34||p.y<camY-8||p.y>camY+VH+44))continue; /* a tuft of grass is small */const big=ob.kind==='bmbig'?90:0;if(p.x>camX-90-big&&p.x<camX+VW+90+big&&p.y>camY-30&&p.y<camY+VH+130+big)items.push({ob,x:ob.x,y:ob.y});}
+  for(const ob of nearObjs()){/* far outside the screen by plain arithmetic first: proj looks up the land's height */const ax=(ob.x-ob.y)*ISO,ay=(ob.x+ob.y)*ISO/2;if(ax<camX-200||ax>camX+VW+200||ay<camY-130||ay>camY+VH+300)continue;
+    if(ob.kind==='lwg'){if(ob.off)continue;/* a tuft of grass is small, and stands still: its place is worked out once */let p=ob._gp;if(!p||p.L!==Z.lvd){p=proj(ob.x,ob.y);p.L=Z.lvd;ob._gp=p;}
+      if(p.x>=camX-34&&p.x<=camX+VW+34&&p.y>=camY-8&&p.y<=camY+VH+44)items.push({ob,x:ob.x,y:ob.y,gp:p});continue;}
+    const p=proj(ob.x,ob.y);const big=ob.kind==='bmbig'?90:0;if(p.x>camX-90-big&&p.x<camX+VW+90+big&&p.y>camY-30&&p.y<camY+VH+130+big)items.push({ob,x:ob.x,y:ob.y});}
   const order=drawOrder(items,Z.lvd?Z.buildings.concat(Z.lvd.nodes):Z.buildings);
   const pp=proj(P.x,P.y);
+  const G=typeof grassStart==='function'?grassStart():null;
   // (v2.3.675) one drawing that stops half way (an error caught inside it) used to leave the canvas moved and stretched, so
   // everything drawn after it, the hero too, went missing. Each thing now puts the canvas back whatever happens in it.
   const drawItem=it=>{const d0=CTX_D.n;try{drawItem1(it);}finally{while(CTX_D.n>d0){CTX_D.left++;CTX_MAIN.restore();}}};
-  const drawItem1=it=>{if(it.ob){const op=proj(it.ob.x,it.ob.y);const cover=!P.dead&&it.ob.x+it.ob.y>P.x+P.y&&Math.abs(op.x-pp.x)<34&&op.y-pp.y<95&&op.y>pp.y;
+  const drawItem1=it=>{if(it.gp&&grassTuft(it.ob,it.gp,G,pp))return;if(it.ob){const op=proj(it.ob.x,it.ob.y);const cover=!P.dead&&it.ob.x+it.ob.y>P.x+P.y&&Math.abs(op.x-pp.x)<34&&op.y-pp.y<95&&op.y>pp.y;
       if(cover){ctx.save();ctx.globalAlpha=.4;drawObj(it.ob);ctx.restore();}else drawObj(it.ob);}
     else if(it.l)at(it.l.x,it.l.y,()=>drawLoot(it.l));
     else if(it.pet)at(it.pet.x,it.pet.y,()=>drawPet(it.pet));

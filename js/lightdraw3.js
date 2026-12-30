@@ -6,7 +6,8 @@
    screen. Layers laid over each other give the same colours whichever way they are grouped, so it looks as before; only
    the cloud shadows now pass over names too. Devices that keep up draw everything as before. window.__lsOff compares. */
 const LS={c:null,n:0};
-const lsOn=()=>!window.__lsOff&&ldOn()&&ctx===CTX_MAIN&&!!hasSky();
+// (v2.3.815) on every device: it looks the same and saves painting the whole screen two to five times
+const lsOn=()=>!window.__lsOff&&ctx===CTX_MAIN&&!!hasSky();
 const lsClouds=typeof lwClouds==='function'?lwClouds:null;
 if(lsClouds)lwClouds=function(){if(lsOn())return;return lsClouds.apply(this,arguments);};
 // the empty sheet with the clouds and the sunlight on it; js/sky.js adds the night and the weather, then stamps it

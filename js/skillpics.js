@@ -78,5 +78,5 @@ function skartDraw(g,id){const sk=SKILLS[id],col=sk.col||'#c8c2b4';skartBack(g,c
   g.save();g.beginPath();g.arc(32,32,28,0,7);g.clip();skart.use(g);SKART[id](skart,col);g.restore();
   g.save();g.scale(2,2);skFrame(g,id,col);g.restore();}
 {const _url=skillIconURL;skillIconURL=function(id){if(SKILL_ICON_URL[id])return SKILL_ICON_URL[id];if(!SKART[id]||!SKILLS[id])return _url.apply(this,arguments);
-  try{const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d',{willReadFrequently:true});g.scale(2,2);skartDraw(g,id);return SKILL_ICON_URL[id]=c.toDataURL();}
+  try{const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d',{willReadFrequently:true});g.scale(2,2);skartDraw(g,id);return SKILL_ICON_URL[id]=iconPNG(c);}
   catch(e){return _url.apply(this,arguments);}};}

@@ -108,14 +108,15 @@ function itemIconCanvas(id){if(ICON_CANVAS[id])return ICON_CANVAS[id];const c=do
 // (toDataURL) squeezed it, turned it into text and back, and took longer than drawing the picture did.
 const iconPNG=(()=>{let T=null;const crc=(b,i,e)=>{let c=-1;for(;i<e;i++)c=T[(c^b[i])&255]^(c>>>8);return (c^-1)>>>0;};
   return c=>{if(!T){T=new Uint32Array(256);for(let n=0;n<256;n++){let v=n;for(let k=0;k<8;k++)v=v&1?0xedb88320^(v>>>1):v>>>1;T[n]=v>>>0;}}
-    const w=c.width,h=c.height,row=w*4+1,raw=row*h,z=raw+11,px=c.getContext('2d').getImageData(0,0,w,h).data,b=new Uint8Array(8+25+12+z+12),v=new DataView(b.buffer);
+    const w=c.width,h=c.height,row=w*4+1,raw=row*h,nb=Math.ceil(raw/65535)||1,z=raw+6+5*nb,px=c.getContext('2d').getImageData(0,0,w,h).data,b=new Uint8Array(8+25+12+z+12),v=new DataView(b.buffer);
     b.set([137,80,78,71,13,10,26,10,0,0,0,13,73,72,68,82]);v.setUint32(16,w);v.setUint32(20,h);b[24]=8;b[25]=6;v.setUint32(29,crc(b,12,29));
-    v.setUint32(33,z);b.set([73,68,65,84,0x78,1,1,raw&255,raw>>8,~raw&255,(~raw>>8)&255],37);let o=48,A=1,B=0;
-    for(let y=0;y<h;y++){b[o++]=0;b.set(px.subarray(y*w*4,(y+1)*w*4),o);o+=w*4;}
-    for(let i=48;i<o;){const e=Math.min(o,i+3800);for(;i<e;i++){A+=b[i];B+=A;}A%=65521;B%=65521;}
+    v.setUint32(33,z);b.set([73,68,65,84,0x78,1],37);let o=43,A=1,B=0;
+    const d=new Uint8Array(raw);for(let y=0,q=0;y<h;y++){q++;d.set(px.subarray(y*w*4,(y+1)*w*4),q);q+=w*4;}
+    for(let i=0;i<raw;){const e=Math.min(raw,i+3800);for(;i<e;i++){A+=d[i];B+=A;}A%=65521;B%=65521;}
+    for(let i=0;i<raw;i+=65535){const n=Math.min(65535,raw-i);b.set([i+n>=raw?1:0,n&255,n>>8,~n&255,(~n>>8)&255],o);b.set(d.subarray(i,i+n),o+5);o+=5+n;} // (v2.3.815) in pieces: pictures of any size
     v.setUint32(o,((B<<16)|A)>>>0);v.setUint32(o+4,crc(b,37,o+4));o+=8;b.set([0,0,0,0,73,69,78,68,174,66,96,130],o);
     return URL.createObjectURL(new Blob([b],{type:'image/png'}));};})();
-function itemIconURL(id){if(!ICON_CACHE[id]){const c=itemIconCanvas(id);let u='';if(c.width<=64)try{u=iconPNG(c);}catch(e){}ICON_CACHE[id]=u||blobURL(c.toDataURL());}return ICON_CACHE[id];}
+function itemIconURL(id){if(!ICON_CACHE[id]){const c=itemIconCanvas(id);let u='';try{u=iconPNG(c);}catch(e){}ICON_CACHE[id]=u||blobURL(c.toDataURL());}return ICON_CACHE[id];}
 // every window's item icon
 // items added by later modules (face gear, charms, festival prizes…) are tagged here the first time they are shown
 const itemIdOf=it=>{if(!it)return null;if(!it.id)for(const k in ITEMS)if(ITEMS[k]===it){it.id=k;break;}return it.id||null;};

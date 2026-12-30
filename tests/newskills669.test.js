@@ -9,7 +9,7 @@ module.exports = async t => { const g = await player('Nsk', newRoom(), { server:
       o.rl = Object.keys(CLASSES).filter(c => CLASSES[c].skills.includes('trinityrunes')).join();
       const act = c => CLASSES[c].skills.filter(s => SKILLS[s] && SKILLS[s].kind !== 'passive').length, by = {};
       for (const c in CLASSES) if (c !== 'novice') (by[CLASSES[c].tier || 1] = by[CLASSES[c].tier || 1] || []).push(act(c)); o.spread = Object.values(by).map(a => Math.max(...a) - Math.min(...a));
-      o.acts = JSON.stringify(Object.fromEntries(Object.keys(CLASSES).map(c => [c, act(c)]))); o.req = JSON.stringify([SKILL_REQ.galeshot, SKILL_REQ.trinityrunes]); o.icons = ['galeshot', 'trinityrunes'].every(i => /^data:image/.test(skillIconURL(i)) && SKART[i]);
+      o.acts = JSON.stringify(Object.fromEntries(Object.keys(CLASSES).map(c => [c, act(c)]))); o.req = JSON.stringify([SKILL_REQ.galeshot, SKILL_REQ.trinityrunes]); o.icons = ['galeshot', 'trinityrunes'].every(i => /^(data:image|blob:)/.test(skillIconURL(i)) && SKART[i]);
       o.desc = [1, 10].map(l => SKILLS.galeshot.desc(l) + SKILLS.trinityrunes.desc(l)).join(' ');
       const m = mobs.find(x => !x.dead && !x.d.boss); mobs = [m]; const um = updateMob; updateMob = function (q) { if (q === m) return; return um.apply(this, arguments); };
       m.d = { ...m.d, hp: 1e8, def: 0, flee: 0, atk: 0 }; m.hp = 1e8; const X = m.x, Y = m.y;

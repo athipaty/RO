@@ -12,7 +12,7 @@ module.exports = async t => {
         const u = c.toDataURL(); if (seen.has(u)) dup.push(id + '=' + seen.get(u)); seen.set(u, id); }
       const im = new Image(); im.src = skillIconURL('cleave'); await im.decode();
       const old = skillIconURL(Object.keys(SKILLS).find(i => !Object.hasOwn(SKART, i)));
-      return { n: ids.length, miss, bad, dup, avg: +(ms / Object.keys(SKART).length).toFixed(2), worst: +worst.toFixed(1), w: im.width, old: old.startsWith('data:image') }; });
+      return { n: ids.length, miss, bad, dup, avg: +(ms / Object.keys(SKART).length).toFixed(2), worst: +worst.toFixed(1), w: im.width, old: /^(data:image|blob:)/.test(old) }; });
     t.ok(r.n > 100 && !r.miss.length, 'all ' + r.n + ' job skills have a picture ' + r.miss.join());
     t.ok(!r.bad.length, 'they all draw ' + r.bad.join('; '));
     t.ok(!r.dup.length, 'no two are the same ' + r.dup.join());

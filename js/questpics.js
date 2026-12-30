@@ -8,8 +8,8 @@ function picCanvas(key,draw,w=44,h=44){if(QPIC[key])return QPIC[key];const c=doc
   const main=ctx;let ok=true;ctx=g;try{ok=draw(g)!==false;}catch(e){}finally{ctx=main;}const u=ok?picURL(c):'';if(!u){c.width=c.height=0;return '';}return QPIC[key]=u;}
 /* (v2.3.763, owner picture: no monsters on a Waystation card) the drawing can be fine and still come out empty when it is turned into a
    picture: the phone had no room for it, or its graphics restarted and wiped the drawing. '' then, so nobody keeps an empty one. */
-const PICB={};function picURL(c){const k=c.width+'x'+c.height;if(!PICB[k]){const b=document.createElement('canvas');b.width=c.width;b.height=c.height;b.getContext('2d',{willReadFrequently:true});const n=b.toDataURL();if(n.length>50)PICB[k]=n;}
-  const u=c.toDataURL();return u.length<50||u===PICB[k]?'':typeof blobURL==='function'?blobURL(u):u;}
+// (v2.3.815) looked at directly, and saved the quick way (iconPNG, js/icons.js): was turned into text twice
+function picURL(c){try{const a=new Uint32Array(c.getContext('2d').getImageData(0,0,c.width,c.height).data.buffer);let full=false;for(let i=0;i<a.length;i++)if(a[i]>>>24){full=true;break;}return full?iconPNG(c):'';}catch(e){return '';}}
 // a monster picture the phone could not open: forget it, show the paw print, and the timer below draws it again
 document.addEventListener('error',ev=>{const im=ev.target;if(!im||im.tagName!=='IMG'||!/^(blob|data):/.test(im.src))return;const s=im.src;
   let id=typeof SIGURL!=='undefined'?Object.keys(SIGURL).find(k=>SIGURL[k]===s):null;if(id)delete SIGURL[id];else{const k=Object.keys(QPIC).find(k=>k.startsWith('m:')&&QPIC[k]===s);if(!k)return;id=k.slice(2);delete QPIC[k];}
@@ -31,8 +31,8 @@ function mobPicURL(id){const d=MOBS[id];if(!d)return '';
     const zk=typeof BOSS3D!=='undefined'&&BOSS3D[id]&&BOSS3D[id].own?1.3:2; // the newly drawn bosses are taller and wider: leave room for wings and crowns
     s2.translate(S/2,S*(zk<2?.8:.68));s2.scale(zk,zk);const prev=ctx;ctx=s2;
     try{drawMob({d,x:0,y:0,face:1,ph:0,hp:d.hp,dead:false,hitF:-9,lunge:0,kbT:0,state:'idle',moving:false,slowUntil:0});}finally{ctx=prev;}
-    const px=s2.getImageData(0,0,S,S).data;let x0=S,y0=S,x1=-1,y1=-1;
-    for(let y=0;y<S;y++)for(let x=0;x<S;x++)if(px[(y*S+x)*4+3]>10){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;}
+    const px=new Uint32Array(s2.getImageData(0,0,S,S).data.buffer);let x0=S,y0=S,x1=-1,y1=-1;
+    for(let y=0,r=0;y<S;y++,r+=S){let l=-1;for(let x=0;x<S;x++)if((px[r+x]>>>24)>10){l=x;break;}if(l<0)continue;if(l<x0)x0=l;if(y<y0)y0=y;y1=y;for(let x=S-1;x>x1;x--)if((px[r+x]>>>24)>10){x1=x;break;}}
     if(x1<0){sc.width=sc.height=0;return false;}const bw=x1-x0+1,bh=y1-y0+1,out=g.canvas.width,pad=out*.07,k=Math.min((out-pad*2)/bw,(out-pad*2)/bh,1.6);
     g.setTransform(1,0,0,1,0,0);g.imageSmoothingQuality='high';g.drawImage(sc,x0,y0,bw,bh,(out-bw*k)/2,(out-bh*k)/2,bw*k,bh*k);sc.width=sc.height=0;
     const z=g.getImageData(0,0,out,out).data;for(let i=3;i<z.length;i+=16)if(z[i]>10)return;return false;})||mobWait(id);}
