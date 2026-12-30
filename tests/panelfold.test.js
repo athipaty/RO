@@ -9,6 +9,11 @@ module.exports = async t => {
     await p.setViewport({ width: 844, height: 390, isMobile: true, hasTouch: true, deviceScaleFactor: 1 });
     await p.goto(GAME + '?room=' + newRoom() + '&server=' + encodeURIComponent('http://127.0.0.1:9')); await wait(2000);
     await p.evaluate(() => { localStorage.clear(); document.getElementById('nameIn').value = 'Folder'; document.getElementById('newBtn').click(); }); await wait(2500);
+    // (v2.3.807) a narrow phone on its side: with the notes buttons in, nothing on the right is wider than the screen
+    const wide = await p.evaluate(async () => { const sleep = ms => new Promise(r => setTimeout(r, ms)); P.tut = 'done'; P.auto = false; for (const k in MOBS) achData().kk[k] = 25; enterZone('capital'); await sleep(300); const n = Z.npcs.find(n => n.role === 'library'); P.x = n.x + 30; P.y = n.y + 30; openNpc(n); await sleep(200);
+      const out = []; for (const k of ['beast', 'sig', 'gear', 'rcsets']) { PANEL_ACTS.cxtab(k); await sleep(120); const r = panel.querySelector('.pfr'), R = r.getBoundingClientRect().right, cards = [...r.querySelectorAll('.bxlist>*,.cxlist>*')]; if (r.scrollWidth > r.clientWidth + 1 || cards.some(c => c.getBoundingClientRect().right > R + 1) || (cards.length > 1 && cards[1].getBoundingClientRect().top <= cards[0].getBoundingClientRect().top)) out.push(k); }
+      PANEL_ACTS.cxtab('beast'); closePanel(); achData().kk = {}; return out; });
+    t.ok(!wide.length, 'the Library on its side: one to a row, nothing cut off on the right ' + wide);
     const r = await p.evaluate(async () => { const sleep = ms => new Promise(r => setTimeout(r, ms)); P.tut = 'done';
       enterZone('capital'); await sleep(400); const n = Z.npcs.find(n => n.role === 'library'); P.x = n.x + 30; P.y = n.y + 30; openNpc(n); await sleep(300);
       const rows = panel.querySelectorAll('.cxrow').length, shown = [...panel.querySelectorAll('.cxrow')].filter(e => e.getBoundingClientRect().height > 0).length, btns = panel.querySelectorAll('.pfbtn').length;

@@ -145,6 +145,8 @@ addEventListener('resize',()=>{if(panelKind&&P)setTimeout(()=>{try{const w=inner
 #panel.pftwo[data-kind="library"] .pfl>.say{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-bottom:8px}
 #panel.pftwo[data-kind="library"] .pfl>.cxrow{flex-direction:column;gap:3px;margin:4px 0 6px}#panel.pftwo[data-kind="library"] .pfl>.cxrow .cxlbl{width:auto;padding:0;font-size:10.5px}
 #panel.pftwo[data-kind="library"] .pfl>.cxrow .cxchips{gap:4px}#panel.pftwo[data-kind="library"] .pfl>.cxrow .cxchip{padding:3px 8px;min-height:26px;font-size:11.5px}#panel.pftwo[data-kind="library"] .pfl>.cxrow .cxchip>span{display:none}#panel.pftwo .pfr>.pfjob .cxchips{display:flex;flex-wrap:nowrap;gap:4px;overflow-x:auto;scrollbar-width:none;overscroll-behavior-x:contain}#panel.pftwo .pfr>.pfjob .cxchips::-webkit-scrollbar{display:none}
+/* (v2.3.807, owner report) a phone on its side: one to a row on the right. Two did not fit beside the notes button: the second was cut off */
+#panel.pftwo[data-kind="library"] .pfr{min-width:0;overflow-x:hidden}#panel.pftwo[data-kind="library"] .pfr :is(.bxlist,.cxlist){grid-template-columns:minmax(0,1fr)!important}
 #panel.pftwo>.pfl{min-width:0;overflow-x:hidden}#panel.pftwo .pfl h2{font-size:22px}
 /* (v2.3.10, user request) the store's buttons without counts: Use, Equip, Weapon, Warden... */
 #panel[data-kind="craft"] h3.fsec span.muted,#panel[data-kind="shop"] h3.fsec span.muted,#panel[data-kind="shop"] [data-act="shopcat"] span.muted,#panel[data-kind="shop"] .cxchip>span{display:none}
