@@ -8,9 +8,11 @@ const PING={every:3000,timeout:4000,fails:0};
 const pingCol=ms=>!ms?'#7d8798':ms<100?'#62d07a':ms<200?'#e8c25a':'#ef6a5a';
 const pingText=ms=>ms?` · ${Math.round(ms)} ms`:'';
 function pingTick(){const s=NET.sock;if(!s||!s.connected||document.hidden)return;const t0=performance.now();let done=false;
-  const to=setTimeout(()=>{if(done)return;done=true;if(++PING.fails>=2)NET.ping=0;pingShow();},PING.timeout);
+  const to=setTimeout(()=>{if(done)return;done=true;if(++PING.fails>=2){NET.ping=0;NET.pingLine=0;PING.last=null;}pingShow();},PING.timeout);
   try{s.emit('pingc',Date.now(),()=>{if(done)return;done=true;clearTimeout(to);PING.fails=0;const rtt=performance.now()-t0;
-    NET.ping=NET.ping?NET.ping*.6+rtt*.4:rtt;pingShow();});}catch(e){clearTimeout(to);}}
+    NET.ping=NET.ping?NET.ping*.6+rtt*.4:rtt;
+    // (v2.3.810) the best of the last ten: the line itself, without the moments this phone was busy (js/net.js netAhead)
+    const l=PING.last||(PING.last=[]);l.push(rtt);if(l.length>10)l.shift();NET.pingLine=Math.min(...l);pingShow();});}catch(e){clearTimeout(to);}}
 setInterval(pingTick,PING.every);setTimeout(pingTick,1500);
 
 // your own: a small coloured tag on the online badge

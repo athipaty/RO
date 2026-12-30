@@ -120,7 +120,7 @@ function ingest(p){
   o.mvNew=s.sp!==undefined;o.sp=clamp(fin(s.sp),0,800);o.vx=clamp(fin(s.vx),-800,800);o.vy=clamp(fin(s.vy),-800,800);o.mvOn=!!s.mv;
   o.wp=Array.isArray(s.wp)?s.wp.slice(0,4).map(w=>Array.isArray(w)?[clamp(fin(w[0]),0,4000),clamp(fin(w[1]),0,4000)]:null).filter(Boolean):null;
   o.x=clamp(fin(s.x),0,4000);o.y=clamp(fin(s.y),0,4000);if(!s.mv||o.face===undefined)o.face=s.f<0?-1:1;netSnap(o,fin(s.ts),o.z!==o.lastZ);o.lastZ=o.z;{const lv=clamp(Math.floor(fin(s.lv)),1,99);if(!fresh&&o.lv&&lv>o.lv&&typeof otherLevelUp==='function')otherLevelUp(o,lv);o.lv=lv;}
-  o.pg=clamp(Math.round(fin(s.pg)),0,9999);o.moving=!!s.mv;o.sitting=!!s.st;o.back=!!s.b;o.look=lookDecode(s.lk);o.wd=typeof wardParse==='function'&&s.wd?wardParse(s.wd):null;o.rb=s.rb===1?1:0;if(o.look&&s.bt>=1&&s.bt<BUILD_NAMES.length&&s.bt===Math.floor(s.bt))o.look.body=s.bt;o.vd=s.vd?clean(s.vd,30):null;o.dead=!!s.d;o.wid=typeof s.w==='string'&&ITEMS[s.w]&&ITEMS[s.w].type==='weapon'?s.w:null;o.guest=!!p.guest;
+  o.pg=clamp(Math.round(fin(s.pg)),0,9999);o.pn=clamp(Math.round(fin(s.pn)),0,9999);o.moving=!!s.mv;o.sitting=!!s.st;o.back=!!s.b;o.look=lookDecode(s.lk);o.wd=typeof wardParse==='function'&&s.wd?wardParse(s.wd):null;o.rb=s.rb===1?1:0;if(o.look&&s.bt>=1&&s.bt<BUILD_NAMES.length&&s.bt===Math.floor(s.bt))o.look.body=s.bt;o.vd=s.vd?clean(s.vd,30):null;o.dead=!!s.d;o.wid=typeof s.w==='string'&&ITEMS[s.w]&&ITEMS[s.w].type==='weapon'?s.w:null;o.guest=!!p.guest;
   {const hp0=o.hp;o.hurtT=(typeof hp0==='number'&&fin(s.hp)<hp0&&!s.d)?now:o.hurtT;if(s.d&&!o.wasDown)o.deadT=now;o.wasDown=!!s.d;}o.cs=typeof s.cs==='string'&&SKILLS[s.cs]?s.cs:null;o.ct=s.ct===1;o.ctt=s.ctt===1||s.ctt===3?s.ctt:2;o.ctd=typeof cdRead==='function'?cdRead(s.ctd):0;o.rd=typeof rideRead==='function'?rideRead(s.rd):null;o.cr=typeof chatroomRead==='function'?chatroomRead(s.cr):null;if(typeof bondRead==='function')bondRead(o,s);if(typeof groundRead==='function')groundRead(o,s);
   o.hat=typeof s.h==='string'&&ITEMS[s.h]&&ITEMS[s.h].type==='head'?s.h:null;o.fc=typeof s.fg==='string'&&ITEMS[s.fg]&&ITEMS[s.fg].type==='face'?s.fg:null;o.mo=typeof s.mg==='string'&&ITEMS[s.mg]&&ITEMS[s.mg].type==='mouth'?s.mg:null;o.ar=typeof s.ar==='string'&&ITEMS[s.ar]&&ITEMS[s.ar].type==='armor'?s.ar:null;o.sh=typeof s.sh==='string'&&ITEMS[s.sh]&&ITEMS[s.sh].type==='shoes'?s.sh:null;o.hp=clamp(fin(s.hp),0,100);o.mh=clamp(fin(s.mh),0,1e7);o.df=clamp(fin(s.df),0,1e5);o.fl=clamp(fin(s.fl),0,1e4);if(typeof pvpCounterIn==='function')pvpCounterIn(o,s);if(typeof hideIn==='function')hideIn(o,s);if(typeof awIn==='function')awIn(o,s);{const kd=s.kd===1&&!s.d;if(kd&&!o.kd)o.kdT=now;o.kd=kd;o.br=s.br===1?1:0;}o.pv=s.pv===1?1:0;o.al=Number.isInteger(s.al)&&s.al>0&&s.al<64?s.al:0;
   o.bot=s.bot===1; // (v2.3.309) a helper bot run by the server (worldbots.js): counted online (v2.3.310), listed as a helper in the who list
@@ -253,9 +253,14 @@ function netSnap(o,ts,jump){const t=Date.now(),st=ts>0?ts:t; // positions are ke
   if(ts>0){const off=t-ts; // our clock minus theirs, plus delivery time: track the fastest delivery seen
     o.offMin=o.offMin===undefined||off<o.offMin?off:o.offMin+(off-o.offMin)*.01;
     // the offset used for playback follows gently, so one quick update never makes the character lurch
-    o.off=o.off===undefined||Math.abs(o.offMin-o.off)>250?o.offMin:o.off+(o.offMin-o.off)*.05;}
+    o.off=o.off===undefined||Math.abs(o.offMin-o.off)>250?o.offMin:o.off+(o.offMin-o.off)*(o.offMin<o.off?.15:.05);} // (v2.3.810) sooner when the line turns out quicker than it first looked
   else o.off=0;
   const b=o.buf||(o.buf=[]),last=b[b.length-1];
+  // (v2.3.810) they have just reached the spot they tapped: the last update of a walk still says "walking" but has no road any
+  // more, and guessing on from it carried them past the spot and back
+  if(last&&!jump&&last.wp&&last.wp.length&&o.mvOn&&!(o.wp&&o.wp.length)){const e=last.wp[last.wp.length-1];if(Math.hypot(e[0]-o.x,e[1]-o.y)<16){o.mvOn=false;o.vx=o.vy=0;}}
+  // walking, yet on the same spot as the update before: something is in their way, so they are not guessed through it
+  const mv0=o.mvOn;if(last&&!jump&&mv0&&last.mv0&&st-last.t>70&&Math.hypot(o.x-last.x,o.y-last.y)<2){o.mvOn=false;o.vx=o.vy=0;}
   // fit the playback delay to this connection: time between updates + how late updates arrive + a margin
   // how late updates arrive: rises a third of the way toward a late one (one spike no longer sets it), then fades
   if(ts>0){const late=t-ts-o.offMin,j=o.jit||0;o.jit=late>j?j+(late-j)*.35:j*.97;}
@@ -264,8 +269,19 @@ function netSnap(o,ts,jump){const t=Date.now(),st=ts>0?ts:t; // positions are ke
   o.dTarget=clamp((o.int||120)*.5+(o.jit||0)*.8+25,70,500);
   if(jump||!last){b.length=0;b.push({t:st-1,x:o.x,y:o.y});}
   else if(st-last.t>300&&(last.x!==o.x||last.y!==o.y))b.push({t:st-110,x:last.x,y:last.y}); // starting to walk after standing still: ease in
-  if(last&&st<=last.t)return;const was=o.mvNew&&b.length?netPosC(o):null;b.push({t:st,x:o.x,y:o.y,mv:o.mvOn,vx:o.vx,vy:o.vy,wp:o.wp,sp:o.sp,nw:o.mvNew});
+  if(last&&st<=last.t)return;const was=o.mvNew&&b.length?netPosC(o):null;b.push({t:st,x:o.x,y:o.y,mv:o.mvOn,mv0,vx:o.vx,vy:o.vy,wp:o.wp,sp:o.sp,nw:o.mvNew});
   if(was){const nw=netPosRaw(o),dx=was[0]-nw[0],dy=was[1]-nw[1];o.corr=Math.hypot(dx,dy)<80?{x:dx,y:dy,t:Date.now()}:null;}if(b.length>20)b.splice(0,b.length-20);}
+// (v2.3.810, owner: "make it smooth and fast when I play with another player") an update is already old when it gets here: it
+// travelled from their phone to the server and from the server to mine. Both pings (the best of the last ten: a busy phone answers late) are known, so show them most of that
+// time further along their walk: where they are now, not where they were. At most NET_AHEAD_MAX ms, so that a stop or a
+// turn on a bad connection is never far off.
+const NET_AHEAD_MAX=130;
+function netAhead(o){const p=typeof NET!=='undefined'&&NET.ping?fin(NET.pingLine)||fin(NET.ping):0;if(!(p>0)||window.__noAhead)return 0;
+  const way=(p+Math.min(600,o.pn||fin(o.pg)))/2;
+  // walking to a spot they tapped (or on their own): the road and its end are known, so nothing can overshoot and the whole
+  // delay is made up, the cushion for uneven delivery (lead) and the glide in netTick included. With the stick: 80% of the trip
+  const want=o.wp&&o.wp.length?Math.min(NET_AHEAD_MAX+80,way+fin(o.lead)+22):Math.min(NET_AHEAD_MAX,way*.8);
+  o.ahead=o.ahead===undefined?want:o.ahead+(want-o.ahead)*.05;return o.ahead;}
 // where a walk sent at e has got to dt seconds later: along the tapped path at their speed, or straight on
 function netAdvance(e,dt){if(dt<=0||!(e.mv||e.vx||e.vy))return [e.x,e.y];
   if(e.mv&&e.wp&&e.wp.length&&e.sp){let x=e.x,y=e.y,rem=e.sp*dt;for(const [wx,wy] of e.wp){const d=Math.hypot(wx-x,wy-y);if(d>=rem)return [x+(wx-x)/d*rem,y+(wy-y)/d*rem];x=wx;y=wy;rem-=d;}return [x,y];}
@@ -278,11 +294,15 @@ function netPosC(o){const p=netPosRaw(o),c=o.corr;if(!c)return p;const k=1-(Date
 function netPos(o){let p=netPosC(o);const t=Date.now(),s=o.shown,l=o.buf&&o.buf[o.buf.length-1];
   if(s&&l&&t-s.t<250){const dx=p[0]-s.x,dy=p[1]-s.y,d=Math.hypot(dx,dy),vx=fin(l.vx),vy=fin(l.vy),v=Math.hypot(vx,vy)||fin(l.sp);
     if(d>0&&d<80&&v>5&&(l.mv||vx||vy)){if((vx||vy)&&dx*vx+dy*vy<0)p=[s.x,s.y];
-      else{const mx=v*1.5*(t-s.t)/1000+.5;if(d>mx)p=[s.x+dx/d*mx,s.y+dy/d*mx];}}}
+      else{const mx=v*1.5*(t-s.t)/1000+.5;if(d>mx)p=[s.x+dx/d*mx,s.y+dy/d*mx];}
+      if(vx||vy)o.wd0=[vx,vy];}
+    // (v2.3.810) they stopped and I had already walked them a few steps further: they stand still there and settle back so slowly
+    // that nobody sees it, instead of sliding backwards
+    else if(d>0&&d<70&&!l.mv&&o.wd0&&dx*o.wd0[0]+dy*o.wd0[1]<0){const mx=25*(t-s.t)/1000;if(d>mx)p=[s.x+dx/d*mx,s.y+dy/d*mx];}}
   o.shown={x:p[0],y:p[1],t};return p;}
 function netPosRaw(o){const b=o.buf;if(!b||!b.length)return [o.x,o.y];
   // players on v1.19.6+ send their walk: show them where they are now (plus a small cushion for uneven delivery)
-  {const l=b[b.length-1];if(l.nw){const want=clamp((o.jit||0)*.5+20,20,120);o.lead=o.lead===undefined?want:o.lead+(want-o.lead)*.03;const td=Date.now()-(o.off||0)-o.lead;
+  {const l=b[b.length-1];if(l.nw){const want=clamp((o.jit||0)*.5+20,20,120);o.lead=o.lead===undefined?want:o.lead+(want-o.lead)*.03;const td=Date.now()-(o.off||0)-o.lead+netAhead(o);
     if(td>=l.t)return netAdvance(l,Math.min(.5,(td-l.t)/1000));
     for(let i=b.length-1;i>0;i--){const a=b[i-1],c=b[i];if(td>=a.t&&td<=c.t){if(Math.hypot(c.x-a.x,c.y-a.y)>300)return [c.x,c.y];const k=(td-a.t)/Math.max(1,c.t-a.t);return [a.x+(c.x-a.x)*k,a.y+(c.y-a.y)*k];}}
     return [b[0].x,b[0].y];}}
@@ -303,7 +323,7 @@ function netFighting(){return !!(P&&!P.dead&&((P.target&&!P.target.dead&&!P.targ
 function netTick(dt){
   for(const o of NET.others.values()){if(o.z!==zoneId)continue;const[nx,ny]=netPos(o),dx=nx-o.rx,dy=ny-o.ry,d=Math.hypot(dx,dy);
     // small corrections (a guess that was a little off) glide in over a few frames; big moves land at once
-    if(d<36&&d>0){const k=Math.min(1,dt*22);o.rx+=dx*k;o.ry+=dy*k;}else{o.rx=nx;o.ry=ny;}
+    if(d<36&&d>0){const k=Math.min(1,dt*(o.mvOn?40:16));o.rx+=dx*k;o.ry+=dy*k;}else{o.rx=nx;o.ry=ny;}
     if(o.moving||d>.5)o.walkT+=dt;
     // (v2.3.311) only a hero who is walking turns with the walk: a standing hero keeps the facing they sent, so the
     // small glide that settles a guess no longer spins them left and right
@@ -325,7 +345,7 @@ function netTick(dt){
   const idle=!P.moving&&!P.target&&!P.casting&&!(P.path&&P.path.length)&&!netFighting()&&!(typeof pvpOn==='function'&&pvpOn());
   NET.sendT=rn+(NET.viaBroker?.15:(typeof pvpOn==='function'&&pvpOn()?.066:netFighting()?.08:idle?.5:.125));NET.sentAt=now;NET.sentRt=rn;
   if(typeof netFresh==='function'){NET.hits=netFresh(NET.hits);NET.vh=netFresh(NET.vh);NET.evs=netFresh(NET.evs);}
-  const s={v:1,dz:2,dm:1,n:P.name,c:P.cls,z:zoneId,x:Math.round(P.x),y:Math.round(P.y),f:P.face,b:P.back?1:0,lk:lookCode(P.look),...(P.ward&&typeof wardCode==='function'&&(P.ward.dye||P.ward.cape||P.ward.hat)?{wd:wardCode(P.ward)}:{}),rb:P.reborn?1:0,j3:CLASSES[P.cls]&&CLASSES[P.cls].tier===3?1:0,bt:P.look&&P.look.body?P.look.body:0,lv:P.lv,pg:NET.ping?Math.round(NET.ping/10)*10:0,mv:P.moving?1:0,sp:Math.round(S?S.speed:145),...(NET.pv&&NET.pv.on?{vx:Math.round(NET.pv.vx),vy:Math.round(NET.pv.vy)}:{}),...(P.moving&&P.path&&P.path.length?{wp:P.path.slice(0,4).map(w=>[Math.round(w.x),Math.round(w.y)])}:{}),st:P.sitting?1:0,d:P.dead?1:0,
+  const s={v:1,dz:2,dm:1,n:P.name,c:P.cls,z:zoneId,x:Math.round(P.x),y:Math.round(P.y),f:P.face,b:P.back?1:0,lk:lookCode(P.look),...(P.ward&&typeof wardCode==='function'&&(P.ward.dye||P.ward.cape||P.ward.hat)?{wd:wardCode(P.ward)}:{}),rb:P.reborn?1:0,j3:CLASSES[P.cls]&&CLASSES[P.cls].tier===3?1:0,bt:P.look&&P.look.body?P.look.body:0,lv:P.lv,pg:NET.ping?Math.round(NET.ping/10)*10:0,...(NET.ping&&NET.pingLine?{pn:Math.max(10,Math.round(NET.pingLine/10)*10)}:{}),mv:P.moving?1:0,sp:Math.round(S?S.speed:145),...(NET.pv&&NET.pv.on?{vx:Math.round(NET.pv.vx),vy:Math.round(NET.pv.vy)}:{}),...(P.moving&&P.path&&P.path.length?{wp:P.path.slice(0,4).map(w=>[Math.round(w.x),Math.round(w.y)])}:{}),st:P.sitting?1:0,d:P.dead?1:0,
     w:P.eq.weapon?P.eq.weapon.id:null,h:P.eq.head?P.eq.head.id:null,fg:P.eq.face?P.eq.face.id:null,mg:P.eq.mouth?P.eq.mouth.id:null,sh:P.eq.shoes?P.eq.shoes.id:null,ar:P.eq.armor?P.eq.armor.id:null,hp:Math.round(P.hp/Math.max(1,S?S.maxhp:1)*100),mh:S?Math.round(S.maxhp):0,df:S?Math.round(S.def):0,fl:S?Math.round(S.flee):0,...(typeof pvpCounterOut==='function'?pvpCounterOut():{}),...(typeof hideOut==='function'?hideOut():{}),...(typeof awOut==='function'?awOut():{}),...(typeof pvpDowned==='function'&&pvpDowned()?{kd:1}:{}),...(typeof brawlOn==='function'&&brawlOn()?{br:1}:{}),...(typeof pvpSrvOn==='function'&&pvpSrvOn()?{pv:1}:{}),ch:NET.myChat,em:NET.myEmote||null,
     id:NET.myId,zt:NET.zt,vd:typeof TR!=='undefined'&&TR.vend&&!TR.again?TR.vend.title:null,hd:document.hidden?1:0,hx:NET.hits};if(NET.sp&&NET.sp.length)s.sp=NET.sp;if(NET.sc&&NET.sc.length)s.sc=NET.sc;if(NET.rf)s.rf=NET.rf;if(typeof groundPresence==='function'){const g=groundPresence();if(g)s.gz=g;}if(NET.vh&&NET.vh.length)s.hv=NET.vh;{const t=P.target;if(t&&!t.dead&&!t.pvp&&mobs[t.idx]===t)s.tg=t.idx;}if(loot.length&&typeof myGroundLoot==='function'){const gl=myGroundLoot();if(gl.length)s.gl=gl;}if(NET.dl&&NET.dl.length)s.dl=NET.dl;if(typeof petPresence==='function'){const pt=petPresence();if(pt)s.pt=pt;}if(typeof myTitle==='function'){const ti=myTitle();if(ti)s.ti=ti;}if(P.casting&&P.casting.id)s.cs=P.casting.id;if(typeof ridePresence==='function'){const rd=ridePresence();if(rd)s.rd=rd;}if(typeof chatroomPresence==='function'){const cr=chatroomPresence();if(cr)s.cr=cr;}if(typeof cartPresence==='function'&&cartPresence()){s.ct=1;if(typeof cartTier==='function')s.ctt=cartTierOf(P);if(s.ctt===3&&typeof cdSend==='function'){const cd=cdSend();if(cd)s.ctd=cd;}};if(typeof bondPresence==='function'){s.bdv=1;const bd=bondPresence();if(bd)s.bd=bd;}
   if(!zoneHost()&&othersHere()&&mobs.length){s.ev=NET.evs;

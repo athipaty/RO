@@ -484,7 +484,7 @@ function drawHuman(x,y,body,hair,face,walk,opt={}){
     if(st===2){ctx.fillStyle=hair;ctx.beginPath();ctx.ellipse(x,hy+10+Math.sin(now*4+L.seed)*.8,4.5,9.5,0,0,7);fs();}}
   else{ctx.fillStyle=L.skin;ctx.beginPath();ctx.ellipse(x,hy,12.5,12,0,0,7);fs();}
   if(!bk){ // face
-  const ex=x+f*2.6,ey=hy+2.5,blink=((now+L.seed)%4.2)<.12;
+  const ex=x+f*2.6,ey=hy+2.5,blink=HA.eyes?HA.eyes<0:((now+L.seed)%4.2)<.12;
   for(const k of [-1,1]){const cx=ex+k*4.8,far=k===-f,w=far?2:2.5;
     if(opt.sit||blink){ctx.strokeStyle=OL;ctx.lineWidth=1.4;ctx.beginPath();if(opt.sit)ctx.arc(cx,ey+1,2.3,Math.PI*1.15,Math.PI*1.85);else{ctx.moveTo(cx-w,ey);ctx.lineTo(cx+w,ey);}ctx.stroke();continue;}
     ctx.fillStyle='#fff';ctx.beginPath();ctx.ellipse(cx,ey,w+.6,4,0,0,7);ctx.fill();

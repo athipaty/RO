@@ -1,9 +1,10 @@
 "use strict";
 /* ================= constants & data ================= */
-const VERSION='2.3.809';
+const VERSION='2.3.810';
 // what players read on the update button and in the chat after updating (js/update.js). Newest first, 1-3 short lines a
 // version, strict JSON: [version, [Thai lines], [English lines]]. Players who skipped versions see the newest lines of those too.
 const WHATSNEW=[
+  ["2.3.810",["เล่นกับเพื่อนลื่นขึ้น เห็นเพื่อนเดินใกล้ตำแหน่งจริงมากขึ้น ไม่ตามหลัง","คนเยอะก็ลื่นขึ้น เครื่องวาดผู้เล่นคนอื่นเบาลงมาก"],["Smoother with friends: you see them much closer to where they really are","Crowds run smoother: other players are much lighter to draw"]],
   ["2.3.809",["เมืองหลวง Aurelmark กลายเป็นเมืองปราสาทหิน สร้างใหม่ทุกหลัง อยู่ที่เดิมทุกหลัง"],["Aurelmark is a stone castle town now: every building built anew, each where it was"]],
   ["2.3.808",["Hearthvale กลายเป็นหมู่บ้านเห็ด อาคารทั้ง 11 หลังสร้างใหม่หมด อยู่ที่เดิมทุกหลัง"],["Hearthvale is a mushroom village now: all 11 buildings built anew, each where it was"]],
   ["2.3.807",["ปราบมอนครบ 15 ชนิด รับสมุดความรู้ฟรีจาก Oren ไว้เปิดค้นข้อมูลได้ทุกที่","ปักหมุด 📌 ของที่กำลังหา แล้วดูได้ว่าดรอปจากตัวไหน แผนที่ไหน"],["Defeat 15 kinds of monster and Oren gives you a Notebook to read anywhere","Pin 📌 what you are looking for and see who drops it, and where"]],

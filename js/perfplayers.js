@@ -15,6 +15,7 @@ function pcrowdOn(){if(PCROWD.frame===now)return PCROWD.on;PCROWD.frame=now;
   PCROWD.near=n;return PCROWD.on=n>=pcrowdMin()||(typeof BS!=='undefined'&&BS.level>=2&&n>=3);}
 // with the new hero art (the default; ?hero2=0 is the classic art) each hero costs more to draw, so pictures start from 3 players nearby instead of 6
 const pcrowdMin=()=>typeof HERO2_ON!=='undefined'&&HERO2_ON?3:6;
+const pcDraw=drawOther; // one other player, drawn for real
 {const _doPC=drawOther;drawOther=function(o){
   if(!o||!o.peer||!pcrowdOn())return _doPC.apply(this,arguments);
   let e=PCROWD.pics.get(o.peer);const dp=DPR,tick=Math.floor(now*pcRate(o)+(e?e.ph:0)),sz=o.rd||o.ct?'b':'s',[W,H,OX,OY]=PC_SZ[sz];
@@ -52,3 +53,48 @@ function pcRate(o){const r=pcCalm(o)?Math.min(PC_CALM,pcHz()):pcHz(),e=PCROWD.pi
     if(e&&PC_BUDGET.allow&&!PC_BUDGET.allow.has(o.peer)&&e.tick>=0&&typeof pcrowdOn==='function'&&pcrowdOn()){const t=e.tick;e.tick=Math.floor(now*pcRate(o)+e.ph);
       const r=_doPB.apply(this,arguments);if(e.tick===Math.floor(now*pcRate(o)+e.ph)&&PCROWD.pics.get(o.peer)===e)e.tick=t;return r;}
     const d0=PCROWD.draws,r=_doPB.apply(this,arguments);const e2=o&&o.peer&&PCROWD.pics.get(o.peer);if(e2&&PCROWD.draws>d0)e2.drawnAt=now;return r;};}
+/* ================= steps are drawn once (v2.3.810, owner: "make it smooth and fast when I play with another player") =================
+   Even 15 times a second, drawing everybody's picture again was most of what a crowd cost. But a walk repeats itself every
+   couple of steps, and standing is one breath over and over. So with 5 or more players nearby (or when the game has to
+   work hard) each step of a player's walk is drawn once, kept as a small picture, and shown again the next time that step
+   comes round. Attacks, spells, mounts, carts, turning round, starting and stopping are drawn as before. A picture
+   is drawn again now and then (one every few frames at most), and at once when their look changes. window.__stepBook = false turns it off (tests). */
+const SBK={N:8,M:5,BREATH:2*Math.PI/2.2,AGE:8,redo:0,f:0,bytes:0,MAX:typeof navigator!=='undefined'&&navigator.deviceMemory&&navigator.deviceMemory<=2?14e6:36e6,sets:new Map(),left:0,made:0,shown:0};
+function sbDrop(k){const e=SBK.sets.get(k);if(!e)return;for(const p of e.p.values()){SBK.bytes-=p.b;freePic(p.c);}SBK.sets.delete(k);}
+function sbClear(){for(const k of [...SBK.sets.keys()])sbDrop(k);SBK.bytes=0;}
+const sbOn=()=>window.__stepBook!==false&&(PCROWD.near>=5||(typeof BS!=='undefined'&&BS.level>=1));
+function sbSig(o,e){if(e.look!==o.look){e.look=o.look;e.ls=JSON.stringify(o.look||0);}if(e.wd!==o.wd){e.wd=o.wd;e.ws=JSON.stringify(o.wd||0);}
+  return [o.n,o.cls,o.hat,o.fc,o.mo,o.sh,o.ar,o.wid,o.rb,e.ls,e.ws,DPR,PCROWD.near>6?1:0,typeof slowDevice==='function'&&slowDevice()?1:0].join();}
+// one step, drawn by the real drawing code with the legs and the clock set to that moment
+function sbPose(o,e,i,p,shut){const [W,H,OX,OY]=PC_SZ.s,g=p.c.getContext('2d'),main=ctx,keep=now,step=2*Math.PI/12;
+  g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,p.c.width,p.c.height);g.setTransform(DPR,0,0,DPR,0,0);
+  const rate=typeof walkGait==='function'?walkGait(o.cls).rate||1:1,f=(i+.5)/(o.moving?SBK.N:SBK.M);
+  const q=Object.assign({},o,{rx:OX,ry:OY,swingT:0,lungeT:0,atkFaceT:0,hurtT:0,act:null,walkT:o.moving?(f+1)*step/rate:0});
+  // the walk's own memory (js/herowalk.js): already facing this way and in full stride, no turn or first step in the picture
+  if(typeof HW!=='undefined'){const r=HW.m.get(o.n)||{x:OX,y:OY,hx:o.face<0?-1:1,hy:0};Object.assign(r,{x:OX,y:OY,face:o.face<0?-1:1,turnT:-9,startT:-9,stopT:-9,mv:o.moving?1:0});HW.m.set(o.n,r);}
+  try{now=e.t0+(o.moving?f*step:f*SBK.BREATH);ctx=g;HA.thin=PCROWD.near>6;HA.eyes=shut?-1:1;pcDraw(q);}catch(err){}finally{HA.thin=false;HA.eyes=0;ctx=main;now=keep;}
+  p.at=now;SBK.made++;}
+{const _doSB=drawOther;drawOther=function(o){
+  if(!o||!o.peer||!pcrowdOn()||!sbOn())return _doSB.apply(this,arguments);
+  let e=SBK.sets.get(o.peer);if(!e){e={p:new Map(),t0:Math.floor(now),key:'',hold:now+.25};SBK.sets.set(o.peer,e);}e.seen=now;
+  // turning round, starting and stopping have their own little movement: those are drawn live
+  const st=(o.face<0?'l':'r')+(o.moving?'m':o.sitting?'t':'s')+(o.back?'b':'');if(st!==e.st){e.st=st;e.hold=now+.27;}
+  if(now<e.hold||o.rd||o.ct||!pcCalm(o.moving?Object.assign(Object.create(o),{moving:false}):o))return _doSB.apply(this,arguments);
+  const sig=sbSig(o,e);if(sig!==e.sig){for(const p of e.p.values()){SBK.bytes-=p.b;freePic(p.c);}e.p.clear();e.sig=sig;}
+  const n=o.moving?SBK.N:SBK.M,ph=o.moving?gaitWalk(o)*12/(2*Math.PI):now/SBK.BREATH+(e.t0*.37)%1,i=Math.floor((ph-Math.floor(ph))*n)%n,[W,H,OX,OY]=PC_SZ.s;
+  // eyes stay open in the steps (a blink kept in one would come back every step); who stands blinks with a picture of its own
+  const shut=!o.moving&&!o.back&&(now+e.t0*.37%4)%4.2<.12,key=st+(shut?'x':i);
+  let p=e.p.get(key);
+  if(!p||(SBK.redo>0&&now-p.at>SBK.AGE)){
+    if(!p&&SBK.left<=0)for(let k=1;k<n&&!p;k++)p=e.p.get(st+(i+n-k)%n); // no time left this frame: the step before it
+    else{if(p)SBK.redo--;else{const w=Math.ceil(W*DPR),h=Math.ceil(H*DPR),b=w*h*4;
+        if(SBK.bytes+b>SBK.MAX)for(const [k,v] of e.p)if(!k.startsWith(st)){SBK.bytes-=v.b;freePic(v.c);e.p.delete(k);} // room: the other way round goes first
+        if(SBK.bytes+b>SBK.MAX)return _doSB.apply(this,arguments);
+        const c=document.createElement('canvas');c.width=w;c.height=h;p={c,b};e.p.set(key,p);SBK.bytes+=b;}
+      SBK.left--;sbPose(o,e,shut?0:i,p,shut);}
+    if(!p)return _doSB.apply(this,arguments);}
+  const pc=PCROWD.pics.get(o.peer);if(pc)pc.tick=-1; // its own picture is old now: drawn anew when it is needed again
+  SBK.shown++;ctx.drawImage(p.c,o.rx-OX,o.ry-OY,W,H);};}
+{const _rSB=render;render=function(){SBK.redo=(SBK.f=SBK.f+1&3)?0:1;SBK.left=typeof BS!=='undefined'&&BS.level>=1?2:3;
+    if(SBK.sets.size&&now-(SBK.sweep||0)>2){SBK.sweep=now;for(const [k,e] of SBK.sets)if(now-e.seen>4)sbDrop(k);}return _rSB.apply(this,arguments);};}
+if(typeof gkClearCaches==='function'){const _gkcS=gkClearCaches;gkClearCaches=function(){try{sbClear();}catch(e){}return _gkcS.apply(this,arguments);};}
