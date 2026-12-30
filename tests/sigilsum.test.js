@@ -3,9 +3,10 @@ const { player, wait, newRoom } = require('./helpers');
 module.exports = async t => {
   const g = await player('Summed', newRoom(), { server: 'http://127.0.0.1:9' });
   try {
+    await g.ev(() => save(true)); const u = g.page.url(); await g.page.goto(u + (u.includes('?') ? '&' : '?') + 'lang=th'); await wait(1500);
+    for (let i = 0; i < 40 && !await g.ev(() => { if (running && P) return true; const b = [...document.querySelectorAll('button')].find(b => /เล่นต่อ|เริ่มการผจญภัยใหม่/.test(b.textContent) && b.offsetParent); if (b) b.click(); return false; }).catch(() => false); i++) await wait(300);
     await g.page.setViewport({ width: 360, height: 740, deviceScaleFactor: 1 });
-    const u = g.page.url(); await g.page.goto(u + (u.includes('?') ? '&' : '?') + 'lang=th'); await wait(1500);
-    for (let i = 0; i < 40 && !await g.ev(() => { if (running && P) return true; const b = [...document.querySelectorAll('button')].find(b => /เล่นต่อ/.test(b.textContent) && b.offsetParent); if (b) b.click(); return false; }).catch(() => false); i++) await wait(300);
+    const at = await g.ev(() => running && P ? '' : [...document.querySelectorAll('button')].filter(b => b.offsetParent).map(b => b.textContent.trim()).join('|')); if (at) t.ok(false, 'not in the game: ' + at);
     const r = await g.ev(async () => { const o = {}; P.tut = 'done'; P.lv = 90; P.pet = null; P.buffs = {}; const any = k => Object.keys(ITEMS).find(i => ITEMS[i].type === k), W = 'warlord_sig', Q = 'scarabqueen_sig';
       const wear = s => { P.eq = { weapon: { id: any('weapon'), uid: 1, r: 0, s }, armor: null, accessory: null, acc2: null, head: null, face: null, mouth: null, shoes: null }; S = computeStats(); };
       const box = () => { openPanel('equip'); refreshPanel(); return panel.querySelector('.sgsum'); };

@@ -12,7 +12,7 @@
   function cover() {
     var isNew = false; try { isNew = /^https?:/.test(location.protocol); for (var i = 0; i < localStorage.length; i++) if (/^(embervale\.(save|account)|sh\.lastUser)/.test(localStorage.key(i))) isNew = false; if (sessionStorage.getItem('sh.gate.pass')) isNew = false; } catch (e) { isNew = false; }
     if (!isNew) return; if (!th) L.querySelectorAll('[data-en]').forEach(function (e) { e.textContent = e.getAttribute('data-en'); });
-    L.className = 'cv'; L.querySelectorAll('#cvB button').forEach(function (b) { b.onclick = function () { if (press) return; chosen = b.id === 'cvP' ? 'gnPlay' : 'gnHave'; b.className = 'w'; press = b; show(now); }; });
+    L.className = 'cv'; L.querySelectorAll('#cvB button').forEach(function (b) { b.onclick = function () { if (press || chosen) return; chosen = b.id === 'cvP' ? 'gnPlay' : 'gnHave'; if (opened) { D.getElementById(chosen).click(); return; } /* pressed while the game was opening: it arrives just after (v2.3.804) */ b.className = 'w'; press = b; show(now); }; });
   }
   function parsed(fn) { if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', fn, { once: true }); else fn(); }
   function add(t) { var e = D.createElement('script'); e.text = t; D.head.appendChild(e); }

@@ -14,6 +14,16 @@ async function one(browser, { w, h, touch, lang, gate, hero }, seen) {
   const note = async () => { for (const i of await page.evaluate(() => Object.keys(window.__LREC || {})).catch(() => [])) seen.add(+i); };
   const open = async () => { await page.goto(process.env.GAME_URL + "?server=http://127.0.0.1:9&room=fs"); await wait(1500); await note(); };
   await open();
+  // real fingers, mouse, wheel and keys (v2.3.804: b.click() below never sends these, and a tap on the page fetched the whole second file on the spot)
+  const real = async () => {
+    if (touch) { for (const [x, y] of [[w / 2, 12], [12, h - 12], [w / 2, h / 2]]) { await page.touchscreen.tap(x, y); await wait(60); } }
+    else { await page.mouse.move(40, 40); await page.mouse.move(w / 2, 14, { steps: 4 }); await page.mouse.click(14, h - 14); await page.mouse.click(14, h - 14, { button: "right" }); await page.mouse.wheel({ deltaY: 120 }); }
+    for (const k of ["a", "Tab", "Escape", "Shift", "ArrowDown", "1", "Backspace"]) await page.keyboard.press(k);
+    await page.evaluate(() => { const i = [...document.querySelectorAll("input")].find((e) => e.getBoundingClientRect().width > 3); if (i) i.focus(); }); await page.keyboard.type("Mali 1"); await page.keyboard.press("Backspace");
+    await page.evaluate(() => { for (const t of ["blur", "focus", "resize", "orientationchange", "online", "offline"]) window.dispatchEvent(new Event(t)); document.dispatchEvent(new Event("visibilitychange")); window.dispatchEvent(new PageTransitionEvent("pageshow")); });
+    if (touch) { await page.setViewport({ width: h, height: w, hasTouch: true, isMobile: true }); await wait(250); await page.setViewport({ width: w, height: h, hasTouch: true, isMobile: true }); }
+    await wait(250); await note(); if (await page.evaluate(() => typeof running !== "undefined" && running).catch(() => true)) await open(); };
+  await real();
   // a returning player sees their hero: every job, walking about on the card, bare-handed and armed
   if (hero) {
     const jobs = await page.evaluate(() => Object.keys(CLASSES));

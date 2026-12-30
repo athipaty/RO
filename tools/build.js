@@ -66,7 +66,7 @@ function copyTree(from, to) {
     `#bootL img{width:84px;height:84px;border-radius:20px;box-shadow:0 0 40px rgba(255,170,80,.35)}#bootL b{font:700 34px/1 Georgia,serif;color:#ffd27a;letter-spacing:.01em}` +
     `#bootL #bootB{display:block;width:min(280px,70vw);height:10px;min-height:0;max-height:10px;padding:0;margin:0;border-radius:99px;background:rgba(255,255,255,.1);overflow:hidden;box-shadow:inset 0 0 0 1px rgba(255,210,122,.25)}` +
     `#bootL #bootI{display:block;position:static;height:100%;width:3%;margin:0;padding:0;border-radius:99px;background:linear-gradient(90deg,#f0b54a,#ff7a45);transition:width .2s}` +
-    `#bootL #bootT{opacity:.8;font-variant-numeric:tabular-nums}#bootL.gone{opacity:0;pointer-events:none}</style>` +
+    `#bootL #bootT{opacity:.8;font-variant-numeric:tabular-nums}#bootL.gone{opacity:0;pointer-events:none}#bootL.cv.gone #cvB button{pointer-events:auto}</style>` +
     `<script>${bootJs.trim()}</script>`;
   if (!html.includes("<body>\n")) throw new Error("<body> not found");
   html = html.replace("<body>\n", () => "<body>\n" + boot + "\n<!--boot-->");
