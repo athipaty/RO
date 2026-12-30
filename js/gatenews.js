@@ -48,7 +48,7 @@ if(typeof NPC_PANELS!=='undefined'&&!NPC_PANELS.includes('news'))NPC_PANELS.push
 
 /* ---- the arch: drawn with the near (south) gate tower, live so the ticker moves ---- */
 const GN_STONE='#e4dccb',GN_STONER='#c4baa6',GN_GOLD='#e8c25a',GN_OL='#3a2716';
-// the roof of a gate tower (the same shape as js/capbldg.js cbGateTower draws)
+// the roof of a gate tower (the same shape as js/castle.js kstGate draws)
 function gnTowerRoof(b){const W=CB_WALL,P=TB_P,X0=b.x*TILE,Y0=b.y*TILE,X1=(b.x+b.w)*TILE,Y1=(b.y+b.h)*TILE,x0=X0+6,x1=X1-6,y0=Y0+6,y1=Y1-6,H=104;
   const ap=P((x0+x1)/2,(y0+y1)/2,H+42),e=BLD_CACHE.map.get(b.x+','+b.y),c=ctx;
   // (v2.3.806) the roof is already in the tower's picture: copy just that part over the arch

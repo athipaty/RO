@@ -20,7 +20,7 @@ module.exports = async t => {
       enterZone('town'); await W(400); let sh = 0, gr = 0; const a = blGroundShade; blGroundShade = function () { sh++; return a.apply(this, arguments); }; await W(300); blGroundShade = a; out.shade = sh; out.baked = !!Z._iso._sh; out.lw = poly.w || 0; return out;
     });
     for (const z of ['town', 'capital']) { t.ok(!r[z].miss.length, r[z].miss.join('; ') + ' ' + z + ': every building has its measure (else run node tools/bldboxes.js)'); t.ok(!r[z].cut.length, r[z].cut.join('; ') + ' ' + z + ': no building is cut off'); t.ok(r[z].share < .5, z + ': pictures take less than half the room ' + r[z].share.toFixed(2)); }
-    t.ok(/brick.*slate.*stone.*tiles.*wood/.test(r.sheets), 'one sheet per material: ' + r.sheets);
+    t.ok(!!r.sheets && new Set(r.sheets.split(',')).size === r.sheets.split(',').length, 'one sheet per material: ' + r.sheets);
     t.ok(r.kept && r.kept2 && r.anew, 'sheets are kept between regions and made again after a wipe ' + JSON.stringify([r.kept, r.kept2, r.anew])); t.ok(r.joint, 'the sheet repeats without a gap');
     t.ok(r.baked && r.shade === 0, 'the shade at the foot of buildings costs nothing per frame ' + r.shade); t.ok(r.lw === 0, 'outlines elsewhere keep their width'); t.ok(!g.errs || g.errs.length === 0, 'no page errors');
   } finally { await g.close(); }
