@@ -4,7 +4,7 @@
    heading per kind; picking a kind shows only that. Beside it: the order (newest, cheapest, dearest) and "Fits me", gear
    my job and level can wear. The Sell tab's bag uses the same kinds. js/market.js calls mkcBrowse, mkcTabs and mkcIs. */
 const MKC=[['weapon','Weapons','อาวุธ','bastion',t=>t==='weapon'],['armor','Armour','เกราะ','plate',t=>t==='armor'],['head','Head','หมวก/หน้า','strawhat',t=>t==='head'||t==='face'||t==='mouth'],
-  ['shoes','Shoes','รองเท้า','leatherboots',t=>t==='shoes'],['accessory','Accessories','เครื่องประดับ','ring',t=>t==='accessory'],['sigil','Sigils','ซิจิล','sproutling_sig',t=>t==='sigil'],
+  ['shoes','Shoes','รองเท้า','leatherboots',t=>t==='shoes'],['accessory','Accessories','เครื่องประดับ','ring',t=>t==='accessory'],['sigil','Sigils','ซิกิล','sproutling_sig',t=>t==='sigil'],
   ['use','Use','ของใช้','red',t=>t==='use'],['etc','Materials','วัตถุดิบ','shell',()=>true]];
 const MKC_SORT=[['new','Newest','ใหม่สุด'],['low','Cheapest','ถูกสุด'],['high','Dearest','แพงสุด']];
 const mkcTh=()=>typeof LANG!=='undefined'&&LANG==='th';

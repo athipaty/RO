@@ -52,7 +52,7 @@ if(typeof CAP_BLD!=='undefined')CAP_BLD.bandstand={body:amBand,live:amBandLive,l
 
 /* ---- Thai ---- */
 if(typeof DSIGN_TH!=='undefined')Object.assign(DSIGN_TH,{"Artisans' Row":'ย่านช่างฝีมือ','Market Gate':'ประตูตลาด'});
-if(typeof TH!=='undefined')Object.assign(TH,{'The Forge Royal, the Sigil Forge and the Hall of Awakening':'โรงตีเหล็กหลวง โรงหลอมซิจิล และหอแห่งการตื่นรู้',
+if(typeof TH!=='undefined')Object.assign(TH,{'The Forge Royal, the Sigil Forge and the Hall of Awakening':'โรงตีเหล็กหลวง โรงหลอมซิกิล และหอแห่งการตื่นรู้',
   'The Aurel Market and the Royal Stables, by the road to Hearthvale':'ตลาดออเรลและคอกม้าหลวง ริมถนนไปเฮิร์ธเวล',
   'The Dye & Wardrobe, the bandstand and the pond':'ร้านย้อมสีกับตู้เสื้อผ้า ศาลาดนตรี และสระน้ำ',
   'The Grand Library, the Alchemist and Seer Valen':'หอสมุดใหญ่ นักเล่นแร่แปรธาตุ และผู้หยั่งรู้วาเลน'});

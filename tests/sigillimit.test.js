@@ -22,7 +22,7 @@ module.exports = async t => {
       const bf = P.buffs = { x: { until: now + 99, b: { aspd: 50 } } }; S = computeStats(); const d = S.delay; slRead(); o.clean = P.buffs === bf && S.delay === d;
       P.buffs = {}; wear(W); openPanel('fuse'); PANEL_ACTS.sotab('out'); o.ok = !!panel.querySelector('.slok') && !panel.querySelector('.sltag');
       const gr = sigs.find(i => i.id === 'skygriffin_sig'); wear(gr.id, gr.id, gr.id, W, W, W); refreshPanel(); await new Promise(q => setTimeout(q, 200)); o.over = /(^|\D)3 sigils, 1 more/.test(panel.querySelector('.slbox').textContent); o.box = panel.querySelectorAll('.slbox .slr:not(.slhd)').length; o.none = panel.querySelectorAll('.sltag.none').length;
-      const pr = panel.getBoundingClientRect(); o.out = [...panel.querySelectorAll('.slbox *, .sltag')].filter(e => e.getBoundingClientRect().right > pr.right).length;
+      giveItem('sigiltongs', 20); refreshPanel(); const pr = panel.getBoundingClientRect(); o.out = [...panel.querySelectorAll('.slbox *, .sltag')].filter(e => e.getBoundingClientRect().right > pr.right).length;
       const wn = () => panel.querySelectorAll('.sltag.none').length, x = panel.querySelectorAll('.sobtn')[3]; window.FUSEFX_OFF = true; x.click(); panel.querySelector('[data-act="sogo"]').click(); o.after = wn(); return o; });
     t.ok(r.n >= 15 && !r.bad.length, `every limited bonus (${r.n}) shows what the hero really has ` + r.bad.join('; '));
     t.ok(!r.marg.length, 'and what one sigil really adds is the difference it makes when taken out ' + r.marg.join('; '));

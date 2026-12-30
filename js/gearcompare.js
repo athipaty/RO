@@ -55,7 +55,7 @@ function gearCompare(e){const it=ITEMS[e.id];if(!it||!['weapon','armor','head','
         d.verdict=!d.up&&!d.down?'same':d.up&&!d.down?'better':d.down&&!d.up?'worse':'mixed';}
       return {slot,cur,...d};});
     const order=['better','mixed','same','worse'],best=rows.map(x=>x.verdict).sort((a,b)=>order.indexOf(a)-order.indexOf(b))[0];
-    const html=rows.map(x=>{const vs=x.cur?(gcTh()?'เทียบกับ ':'vs ')+esc(ITEMS[x.cur.id].name)+(gcSigs(x.cur)?(gcTh()?` (มีซิจิล ${gcSigs(x.cur)})`:` (with ${gcSigs(x.cur)} sigil${gcSigs(x.cur)>1?'s':''})`):'')+(rows.length>1?(x.slot==='acc2'?' (II)':' (I)'):''):(gcTh()?'ช่องนี้ว่าง':'slot empty');
+    const html=rows.map(x=>{const vs=x.cur?(gcTh()?'เทียบกับ ':'vs ')+esc(ITEMS[x.cur.id].name)+(gcSigs(x.cur)?(gcTh()?` (มีซิกิล ${gcSigs(x.cur)})`:` (with ${gcSigs(x.cur)} sigil${gcSigs(x.cur)>1?'s':''})`):'')+(rows.length>1?(x.slot==='acc2'?' (II)':' (I)'):''):(gcTh()?'ช่องนี้ว่าง':'slot empty');
       const chips=x.out.length?x.out.map(c=>`<span class="gcchip ${c.good?'up':'dn'}${c.slot?' sl':''}">${c.slot?'◇ ':''}${c.l} ${c.n}</span>`).join(''):`<span class="gcchip eq">${gcTh()?'ค่าสถานะไม่เปลี่ยน':'no stat change'}</span>`;
       return `<div class="gcline">${rows.length>1?gcBadge(x.verdict):''}<span class="gcvs">${vs}</span>${chips}</div>`;}).join('');
     r={verdict:best,badge:gcBadge(best),html};}

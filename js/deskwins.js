@@ -39,7 +39,7 @@ ${K('buildguide')} .bgcard.bgtwo{display:grid;grid-template-columns:1fr 1fr;gap:
 ${K('craft')} .crboard .sgrid>.row{margin:0}${K('craft')} .crboard .sgrid:has(>.row){display:grid;grid-template-columns:1fr 1fr;gap:8px;align-content:start}${K('craft')} .crboard .sgrid:has(>.row)>:not(.row){grid-column:1/-1}
 ${K('job')} .advlist{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:stretch}${K('job')} .advlist>.advcard{margin:0}
 ${K('awaken')}.pftwo:not([hidden]){grid-template-columns:1fr 1fr}
-${K('equip')}:not([hidden]){display:grid!important;grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);gap:0 20px;align-items:start;grid-auto-rows:min-content}${K('equip')}>:is(h2,.sub,#winTabs){grid-column:1/-1}${K('equip')}>.eqgrid{grid-column:1;grid-row:3/span 6}${K('equip')}>:is(.sptw,.dv){grid-column:2}${K('equip')}>.dv{display:grid;grid-template-columns:1fr;font-size:13px}
+${K('equip')}:not([hidden]){display:grid!important;grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);gap:0 20px;align-items:start;grid-auto-rows:min-content}${K('equip')}>:is(h2,.sub,#winTabs){grid-column:1/-1}${K('equip')}>.eqgrid{grid-column:1;grid-row:3/span 6}${K('equip')}>:is(.sptw,.dv,.sgsum){grid-column:2}${K('equip')}>.dv{display:grid;grid-template-columns:1fr;font-size:13px}
 /* maps: the picture beside what it says, as tall as the window */
 ${D}:is([data-kind="warp"],[data-kind="waystone"]) .wsmw{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:0 18px;align-items:start}
 ${D}:is([data-kind="warp"],[data-kind="waystone"]) .wsmscroll.big{max-height:min(50vh,470px)}

@@ -47,11 +47,11 @@ Object.assign(TH,{
   '"Leave it with me, love. It\'ll be right here when you come back."':'"ฝากไว้กับข้าได้เลยจ้ะ กลับมาเมื่อไหร่ก็อยู่ตรงนี้"',
   '"Bring me ore and gold and I\'ll make that blade sing. Up to +4 never fails. Past that, a bad strike knocks it back a level, but it never breaks."':'"เอาแร่กับโกลด์มา แล้วข้าจะทำให้ใบมีดนั่นร้องเพลง ถึง +4 ไม่มีวันพลาด เกินกว่านั้น ถ้าตีพลาดจะลดลงหนึ่งขั้น แต่ของไม่มีวันพัง"',
   '"Every creature you defeat, I write down. Defeat ten of a kind and I\'ll share all I know: drops, weaknesses, the lot." — Oren':'"ทุกสิ่งมีชีวิตที่เจ้าปราบ ข้าจดไว้หมด ปราบชนิดเดียวกันครบสิบตัว แล้วข้าจะบอกทุกอย่างที่รู้ ทั้งของดรอป จุดอ่อน ทุกอย่าง" — Oren',
-  '"Every piece of gear can hold up to four sigils, if you trust my hand. I cut one new slot at a time. The deeper I go, the likelier the stone resists, but I never break your gear, only my fee."':'"อุปกรณ์ทุกชิ้นใส่ซิจิลได้ถึงสี่ช่อง ถ้าเจ้าไว้ใจฝีมือข้า ข้าเจียระไนเพิ่มทีละช่อง ยิ่งลึกยิ่งมีโอกาสที่หินจะต้านทาน แต่ข้าไม่เคยทำของเจ้าพัง เสียแค่ค่าจ้างเท่านั้น"',
+  '"Every piece of gear can hold up to four sigils, if you trust my hand. I cut one new slot at a time. The deeper I go, the likelier the stone resists, but I never break your gear, only my fee."':'"อุปกรณ์ทุกชิ้นใส่ซิกิลได้ถึงสี่ช่อง ถ้าเจ้าไว้ใจฝีมือข้า ข้าเจียระไนเพิ่มทีละช่อง ยิ่งลึกยิ่งมีโอกาสที่หินจะต้านทาน แต่ข้าไม่เคยทำของเจ้าพัง เสียแค่ค่าจ้างเท่านั้น"',
   '"No festival right now, friend. Come back when the town is dressed up! Here\'s when they are:"':'"ตอนนี้ยังไม่มีเทศกาลนะเพื่อน กลับมาตอนเมืองประดับประดาสิ! นี่คือกำหนดการ:"',
   '"Some heroes walk the long road twice, and walk it stronger. Give up your years of experience and I will give you a second beginning."':'"วีรบุรุษบางคนเดินเส้นทางอันยาวไกลถึงสองครั้ง และแข็งแกร่งกว่าเดิม สละประสบการณ์ทั้งหมดของเจ้า แล้วข้าจะมอบจุดเริ่มต้นใหม่ให้"',
   '“You\'ve earned it. Choose your calling. The choice is for life, so choose with care.” — Corvin':'“เจ้าสมควรได้รับมัน เลือกอาชีพของเจ้า ทางเลือกนี้ติดตัวไปตลอดชีวิต จงเลือกอย่างรอบคอบ” — Corvin',
-  'Sigilheart is a click-to-move action RPG. Hunt monsters for experience, gold, loot and rare sigils.':'Sigilheart คือเกมแอ็กชัน RPG แบบคลิกเพื่อเดิน ล่ามอนสเตอร์เพื่อรับค่าประสบการณ์ ไอเทม และซิจิลหายาก',
+  'Sigilheart is a click-to-move action RPG. Hunt monsters for experience, gold, loot and rare sigils.':'Sigilheart คือเกมแอ็กชัน RPG แบบคลิกเพื่อเดิน ล่ามอนสเตอร์เพื่อรับค่าประสบการณ์ ไอเทม และซิกิลหายาก',
   'Rewards: ':'รางวัล: ','Then talk to':'แล้วไปคุยกับ','Talk to':'คุยกับ','Return to':'กลับไปหา',
 });
 TH_PAT.push(

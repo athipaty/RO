@@ -10,7 +10,7 @@
    Sigilheart, following the Sound effects switch and volume. The box itself is opened by js/boxes.js as before. */
 const BOXPOP={el:null,timer:0,stage:0};
 const bpTh=()=>typeof LANG!=='undefined'&&LANG==='th';
-const BP_KIND={weapon:['Weapon','อาวุธ'],armor:['Armour','ชุดเกราะ'],head:['Headgear','หมวก'],shoes:['Shoes','รองเท้า'],accessory:['Accessory','เครื่องประดับ'],sigil:['Sigil','ซิจิล']};
+const BP_KIND={weapon:['Weapon','อาวุธ'],armor:['Armour','ชุดเกราะ'],head:['Headgear','หมวก'],shoes:['Shoes','รองเท้า'],accessory:['Accessory','เครื่องประดับ'],sigil:['Sigil','ซิกิล']};
 function bpStyle(){if(document.getElementById('bpCss'))return;const s=document.createElement('style');s.id='bpCss';s.textContent=`
 #boxPop{position:fixed;inset:0;z-index:100000;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 46%,rgba(var(--bpc),.28),rgba(8,6,14,.78) 62%);animation:bpIn .25s ease-out;touch-action:manipulation;-webkit-user-select:none;user-select:none}
 #boxPop .bpWrap{position:relative;width:min(300px,82vw);display:flex;flex-direction:column;align-items:center;text-align:center;font-family:inherit}
@@ -147,7 +147,7 @@ function boxPop(boxId,got){try{if(typeof document==='undefined'||!got||!ITEMS[go
   let conf='';if(rare)for(let i=0;i<26;i++){const an=Math.random()*6.283,d=110+Math.random()*120;conf+=`<i class="bpConf" style="--dx:${Math.round(Math.cos(an)*d)}px;--dy:${Math.round(Math.sin(an)*d+60)}px;--rot:${Math.round(Math.random()*720-360)}deg;background:${['#ffd76a','#ff7a9a','#8ad8ff','#b8ff7a','#fff'][i%5]};animation-delay:${(Math.random()*.15).toFixed(2)}s"></i>`;}
   const sub=`${th?k[1]:k[0]}${g.lv?` · Lv ${g.lv}`:''}`,ns=got.slots|0,extra=got.slots!=null?Math.max(0,ns-(got.base|0)):0;
   // the sigil slots as gems: the usual ones plain, the extra ones gold and glowing, with "+N slots!"
-  const slotRow=got.slots==null?'':`<div class="bpSlots">${ns?Array.from({length:ns},(_,i)=>`<i class="${i>=ns-extra?'x':''}" style="animation-delay:${(.45+i*.16).toFixed(2)}s"></i>`).join(''):`<span>${th?'ไม่มีช่องซิจิล':'No sigil slots'}</span>`}${extra?`<b style="animation-delay:${(.5+ns*.16).toFixed(2)}s">${th?`+${extra} ช่อง!`:`+${extra} slot${extra>1?'s':''}!`}</b>`:''}</div>`;
+  const slotRow=got.slots==null?'':`<div class="bpSlots">${ns?Array.from({length:ns},(_,i)=>`<i class="${i>=ns-extra?'x':''}" style="animation-delay:${(.45+i*.16).toFixed(2)}s"></i>`).join(''):`<span>${th?'ไม่มีช่องซิกิล':'No sigil slots'}</span>`}${extra?`<b style="animation-delay:${(.5+ns*.16).toFixed(2)}s">${th?`+${extra} ช่อง!`:`+${extra} slot${extra>1?'s':''}!`}</b>`:''}</div>`;
   el.innerHTML=`<div class="bpFlash"></div><div class="bpWrap"><div class="bpStage"><div class="bpRays"></div><div class="bpGlow"></div>${conf}
     <canvas class="bpCv" width="520" height="480"></canvas></div>
     <div class="bpInfo"><div class="bpRare">${th?'หายาก!':'RARE!'}</div><div class="bpName">${esc((got.r?`+${got.r} `:'')+g.name)}</div><div class="bpSub">${esc(sub)}</div>${slotRow}</div>

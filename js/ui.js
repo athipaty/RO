@@ -116,7 +116,7 @@ function togglePanel(kind){if(panelKind===kind)closePanel();else openPanel(kind)
 function wtLine(e){const w=itemWeight(e.id),n=e.n||1;return `<div class="ds wtln">Weight ${fmt(w)}${n>1?` · ×${n} = ${fmt(w*n)}`:''}</div>`;}
 // (v2.3.472, user request) shop tiles show a piece's sigil slots: a gold box holds a sigil, an empty box is free
 function slotPips(sl){if(!sl||!sl.length)return '';const th=typeof LANG!=='undefined'&&LANG==='th',full=sl.filter(x=>x&&ITEMS[x]).length;
-  return `<b class="slp" title="${th?`ช่องซิจิล ${sl.length} (ใส่แล้ว ${full})`:`${sl.length} sigil slot${sl.length>1?'s':''}${full?`, ${full} filled`:''}`}">`+sl.map(x=>`<i class="${x&&ITEMS[x]?'on':''}"></i>`).join('')+`</b>`;}
+  return `<b class="slp" title="${th?`ช่องซิกิล ${sl.length} (ใส่แล้ว ${full})`:`${sl.length} sigil slot${sl.length>1?'s':''}${full?`, ${full} filled`:''}`}">`+sl.map(x=>`<i class="${x&&ITEMS[x]?'on':''}"></i>`).join('')+`</b>`;}
 function icon(it){return `<span class="ico" style="background:${it.col}">${it.g}</span>`;}
 // the sigil slots of a piece of gear as pictures: a socketed sigil opens its item card when tapped, an empty slot is a dashed box
 function sigStripHtml(e){if(!e||!Array.isArray(e.s)||!e.s.length)return '';

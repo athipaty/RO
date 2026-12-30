@@ -28,7 +28,7 @@ function rclSetHtml(s,forge){const worn=rcWorn(s.id),zn=(()=>{const seen=new Set
 /* (v2.3.472, user request: "make this page fit like the afternoon") Forge → Map Sets uses the same compact cards:
    three piece tiles (✅ ready to forge, 🔒 recipe not learned); a tap opens the piece with its slots, materials,
    gold and the Forge (or Buy recipe) button. Pieces you own, with the prism's Add slot button, sit under the card. */
-function rclSlots(it){const n=it.slots||1;return `<div class="rcslot">${'<i class="on"></i>'.repeat(n)}${'<i></i>'.repeat(Math.max(0,3-n))}<em>${esc(rcT(`${n} sigil slot · lucky forge: 2–3`,`${n} ช่องซิจิล · ตีโชคดีได้ 2–3`))}</em></div>`;}
+function rclSlots(it){const n=it.slots||1;return `<div class="rcslot">${'<i class="on"></i>'.repeat(n)}${'<i></i>'.repeat(Math.max(0,3-n))}<em>${esc(rcT(`${n} sigil slot · lucky forge: 2–3`,`${n} ช่องซิกิล · ตีโชคดีได้ 2–3`))}</em></div>`;}
 function rclForgeBtn(pid){const pc=RC_PIECE[pid];if(rcKnown(pid)){const ok=rcCanMake(pc.r)&&rcAtSmith();return `<button class="btn rcgo" data-act="rcmake" data-arg="${pid}" ${ok?'':'disabled'}>${rcT('Forge','ตีเหล็ก')}</button>`;}
   return `<div class="ds rcneed">📜 ${esc(rcT('Buy the recipe from Brannoc, or find its scroll on elites and bosses of this map.','ซื้อสูตรจากบรานน็อค หรือหาม้วนสูตรจากอีลีทและบอสในแผนที่นี้'))}</div><button class="btn rcgo" data-act="rcbuy" data-arg="${pid}" ${rcAtSmith()&&P.gold>=rcRecipePrice(pid)?'':'disabled'}>📜 ${rcT('Buy recipe','ซื้อสูตร')} · ${fmt(rcRecipePrice(pid))}g</button>`;}
 function rclForgeSet(s){let h=rclSetHtml(s,true);const rd=rcReady(s).ready;

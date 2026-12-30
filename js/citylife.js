@@ -96,7 +96,7 @@ const FOLK_SAY={en:['Fine day in the capital, isn\'t it?','Have you seen the fou
   'Mind the guards, they never smile.','I came all the way from Hearthvale for the market.','The Sigil Forge hums at midnight. Strange place.',
   'If you are strong enough, the Seer may show you a second life.','My feet ache. Too many cobblestones.'],
   th:['วันนี้อากาศดีในเมืองหลวงนะ','เคยเห็นน้ำพุตอนกลางคืนไหม มันเรืองแสงด้วย','ว่ากันว่าหอสมุดมีหนังสือเรื่องมอนสเตอร์ทุกตัว',
-  'ระวังทหารยามหน่อย พวกเขาไม่เคยยิ้มเลย','ฉันเดินทางมาจากเฮิร์ธเวลเพื่อมาตลาดนี่แหละ','โรงหลอมซิจิลมีเสียงหึ่งๆ ตอนเที่ยงคืน แปลกดี',
+  'ระวังทหารยามหน่อย พวกเขาไม่เคยยิ้มเลย','ฉันเดินทางมาจากเฮิร์ธเวลเพื่อมาตลาดนี่แหละ','โรงหลอมซิกิลมีเสียงหึ่งๆ ตอนเที่ยงคืน แปลกดี',
   'ถ้าเก่งพอ ท่านผู้หยั่งรู้อาจพาไปเกิดใหม่ได้นะ','เมื่อยเท้าจัง ถนนหินเยอะเกินไป']};
 function folkAdd(z){for(const f of FOLK){const x=(f.at[0]+.5)*TILE,y=(f.at[1]+.5)*TILE;
   z.npcs.push({name:f.name,role:'folk',folk:true,col:f.col,hair:f.hair,x,y,hx:x,hy:y,tx:x,ty:y,face:1,walk:0,rest:1+Math.random()*3,arrived:true,moving:false});}}
@@ -121,7 +121,7 @@ const folkOk=(x,y)=>{try{const tx=Math.floor(x/TILE),ty=Math.floor(y/TILE);if(Z.
   if(typeof bubbleSay==='function')bubbleSay(n,L[(Math.random()*L.length)|0]);};}
 if(typeof TH!=='undefined')Object.assign(TH,{'Strolling Noble':'ขุนนางเดินเล่น','Flower Seller':'แม่ค้าดอกไม้','Young Squire':'อัศวินฝึกหัด','Travelling Bard':'นักกวีพเนจร',
   'Scribe Apprentice':'อาลักษณ์ฝึกหัด','Market Porter':'คนแบกของ','Old Gardener':'คนสวนชรา','Gate Guard':'ทหารยามประตู',
-  'Shops and the Dye & Wardrobe':'ร้านค้าและร้านย้อมสีกับตู้เสื้อผ้า','The Grand Library':'หอสมุดใหญ่','The Hall of Awakening and the Sigil Forge':'หอปลุกพลังและโรงหลอมซิจิล',
+  'Shops and the Dye & Wardrobe':'ร้านค้าและร้านย้อมสีกับตู้เสื้อผ้า','The Grand Library':'หอสมุดใหญ่','The Hall of Awakening and the Sigil Forge':'หอปลุกพลังและโรงหลอมซิกิล',
   'The Forge Royal and the road east to Hearthvale':'โรงตีเหล็กหลวงและถนนไปทางตะวันออกสู่เฮิร์ธเวล','Market Lane':'ย่านตลาด'});
 
 /* ---- 5. pond rims: small stones along the water's edge, and a few lily pads ---- */

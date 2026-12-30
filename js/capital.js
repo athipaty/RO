@@ -32,7 +32,7 @@ PANELS.gemcut=()=>{const th=typeof LANG!=='undefined'&&LANG==='th';
   h+=`<div class="sub">${th?'ช่องที่เคยเจาะไว้แล้วยังอยู่ครบ':'Slots she cut before stay on your gear.'}</div>`;
   h+=`<h3>${th?'ทำอะไรต่อได้บ้าง':'Where to go instead'}</h3>`;
   h+=`<div class="row"><div class="grow"><div class="nm">${th?'หอแห่งการปลุกพลัง (ลิโอร่า)':'Hall of Awakening (Awakener Liora)'}</div><div class="ds">${th?'ปลุกพลังอุปกรณ์ให้ได้บัฟพิเศษ':'Awaken gear for a bonus line of its own'}</div></div><button class="btn small" data-act="selaway" data-arg="Awakener Liora">${th?'นำทาง':'Show the way'}</button></div>`;
-  h+=`<div class="row"><div class="grow"><div class="nm">${th?'โรงหลอมซิจิล (ดอร์น)':'Sigil Forge (Sigilwright Dorn)'}</div><div class="ds">${th?'หลอมซิกิล 3 อันเป็นอันใหม่ และถอดซิกิลออกจากอุปกรณ์':'Fuse three spare sigils into a new one, or take sigils out of gear'}</div></div><button class="btn small" data-act="selaway" data-arg="Sigilwright Dorn">${th?'นำทาง':'Show the way'}</button></div>`;
+  h+=`<div class="row"><div class="grow"><div class="nm">${th?'โรงหลอมซิกิล (ดอร์น)':'Sigil Forge (Sigilwright Dorn)'}</div><div class="ds">${th?'หลอมซิกิล 3 อันเป็นอันใหม่ และถอดซิกิลออกจากอุปกรณ์':'Fuse three spare sigils into a new one, or take sigils out of gear'}</div></div><button class="btn small" data-act="selaway" data-arg="Sigilwright Dorn">${th?'นำทาง':'Show the way'}</button></div>`;
   return h;};
 PANEL_ACTS.gemcut=()=>{};
 PANEL_ACTS.selaway=name=>{if(typeof tdShowWay==='function')tdShowWay({zone:'capital',npc:name,text:(typeof LANG!=='undefined'&&LANG==='th'?'ไปหา ':'Talk to ')+name});else closePanel();};

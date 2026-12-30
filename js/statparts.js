@@ -5,7 +5,7 @@
    it, and your buffs (and pet) right now. Each part is the real difference computeStats() makes when that layer is
    taken away (buffs first, then sigils, gear and skills), so the parts always add up to the total shown. */
 const SP_STATS=[['atk','ATK'],['matk','MATK'],['def','DEF'],['hit','HIT'],['flee','FLEE'],['crit','CRIT'],['aspd','ASPD']];
-const SP_TH={base:'พื้นฐาน',skills:'สกิล',gear:'อุปกรณ์',sigils:'ซิจิล',buffs:'บัฟ','Attacks/sec':'โจมตี/วิ'};
+const SP_TH={base:'พื้นฐาน',skills:'สกิล',gear:'อุปกรณ์',sigils:'ซิกิล',buffs:'บัฟ','Attacks/sec':'โจมตี/วิ'};
 const spRead=s=>{const o={};for(const [k] of SP_STATS)o[k]=k==='aspd'?aspdOf(s.delay):(+s[k]||0);return o;};
 function statParts(){const eq=P.eq,sk=P.skills,bf=P.buffs,pet=P.pet;let out=null;
   try{const full=spRead(computeStats());
@@ -20,7 +20,7 @@ function statPartsHtml(){const th=typeof LANG!=='undefined'&&LANG==='th',L=k=>th
   const f=(k,v)=>k==='crit'?(+v.toFixed(1)).toString():String(Math.round(v));
   const z=(k,v)=>k==='crit'?Math.abs(v)<.05:Math.abs(v)<.5;
   // (v1.94.2) a table: one row per stat, a column for each part (base, skills, gear, sigils, buffs) and the total
-  const PARTS=['base','skills','gear','sigils','buffs'],HEAD={base:['Base','ฐาน'],skills:['Skill','สกิล'],gear:['Gear','ของ'],sigils:['Sigil','ซิจิล'],buffs:['Buff','บัฟ']};
+  const PARTS=['base','skills','gear','sigils','buffs'],HEAD={base:['Base','ฐาน'],skills:['Skill','สกิล'],gear:['Gear','ของ'],sigils:['Sigil','ซิกิล'],buffs:['Buff','บัฟ']};
   const SHORT={};
   let h=`<div class="sptw"><table class="spt2"><thead><tr><th></th>`+PARTS.map(p=>`<th class="sp-${p}">${HEAD[p][th?1:0]}</th>`).join('')+`<th>${th?'รวม':'Total'}</th></tr></thead><tbody>`;
   for(const [k,name] of SP_STATS){const p=parts[k];
