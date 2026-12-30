@@ -1,9 +1,10 @@
 "use strict";
 /* ================= constants & data ================= */
-const VERSION='2.3.800';
+const VERSION='2.3.801';
 // what players read on the update button and in the chat after updating (js/update.js). Newest first, 1-3 short lines a
 // version, strict JSON: [version, [Thai lines], [English lines]]. Players who skipped versions see the newest lines of those too.
 const WHATSNEW=[
+  ["2.3.801",["วาดสัตว์ขี่ใหม่ครบ 4 ตัว: Meadow Hopper, Grey Lupe, Aurel Stag, Emberdrake"],["All 4 mounts drawn anew: Meadow Hopper, Grey Lupe, Aurel Stag, Emberdrake"]],
   ["2.3.800",["บอส Lv 50 ขึ้นไปและบอสโลก เดินต่อได้แม้โดนยิงรัวๆ (สตันและแช่แข็งยังใช้ได้)"],["Bosses of Lv 50+ and world bosses keep walking while hit (stun and freeze still work)"]],
   ["2.3.799",["มอนสเตอร์ 6 ตัวใน Barrow Deeps ทั้ง 2 ชั้น วาดใหม่"],["6 monsters of the Barrow Deeps, both floors, have a new look"]],
   ["2.3.798",["มอนสเตอร์ 10 ตัวใน Sunken Grotto ทั้ง 3 ชั้น วาดใหม่"],["10 monsters of the Sunken Grotto, all 3 floors, have a new look"]],

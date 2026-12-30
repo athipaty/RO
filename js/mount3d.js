@@ -107,15 +107,18 @@ function drawMount3d(p,k,O){const L=(O&&O.L)||MOUNT_LOOK[k],R=O&&O.R&&M3_RIG[k]?
   const poly=(pts,fill,stroke,lw)=>{const o=pts.map(q=>pt(q[0],q[1],q[2]));c.beginPath();o.forEach((q,i)=>i?c.lineTo(q.x,q.y):c.moveTo(q.x,q.y));c.closePath();if(fill){c.fillStyle=fill;c.fill();}if(stroke){c.strokeStyle=stroke;c.lineWidth=lw||1.3;c.stroke();}return o;};
   const topAt=(a)=>{let best=R.spine[0];for(const s of R.spine)if(Math.abs(s[0]-a)<Math.abs(best[0]-a))best=s;return up+best[2]+best[1];};
 
+  // (v2.3.801) the steed you ride drawn anew (js/mountnew.js); bosses and monsters on these bodies keep their own
+  const N=!O&&!window.MOUNT_OLDART&&typeof MTN!=='undefined'?MTN[k]:null,G=N?{pt,add,up,topAt,sideD,nearB,mv,ph,ph0,gal,v:mtV(th,p,mv,key),spine:()=>R.spine.map(q=>[q[0],0,up+q[2],q[1]])}:null;
+
   // ---- legs ----
   if(k==='hopper'){const air=mv?Math.max(0,Math.sin(ph0)):0,reach=mv?Math.max(0,Math.sin(ph0+.6)):0;
     {const land=air<=0;if(mv&&land&&!LV.steps[0]&&!(O&&O.noDust)){for(const bb of [-6,6]){const f0=pt(-5,bb,0);if(MART&&MART.dust)MART.dust.push({x:f0.x,y:f0.y,t0:now,r:rnd(3,5)});}if(!O&&p===P)m3Step(k,false,.6);}LV.steps[0]=mv&&land?1:0;}
     for(const b of [-1,1]){const sd=sideD(b*6),dk=sd<0;
       // big hind foot and thigh: tucked under on landing, stretched back in the air
-      add(pt(-8,b*7,0).d-.5,()=>{const ha=-8,fa=-5-air*8,fl=air*4;limb([[ha,b*7,up-6],[ha-3+air*2,b*7.5,up-12+air*3],[fa,b*7.5,fl]],R.thigh[0],dk?L.dark:L.body);
+      add(pt(-8,b*7,0).d-.5,()=>{if(N)return N.hind(G,b,dk,air);const ha=-8,fa=-5-air*8,fl=air*4;limb([[ha,b*7,up-6],[ha-3+air*2,b*7.5,up-12+air*3],[fa,b*7.5,fl]],R.thigh[0],dk?L.dark:L.body);
         limb([[fa-2,b*7.5,fl],[fa+9-air*3,b*7.5,fl+air*3]],5.5,dk?L.dark:L.body);});
       // small front paws reach forward in the air
-      add(pt(9,b*4.5,0).d,()=>{const fa=11+reach*6,fl=air*6;limb([[9,b*4.5,up-5],[10+reach*3,b*4.6,up-12+reach*2],[fa,b*4.6,fl]],4.6,dk?L.dark:L.body);
+      add(pt(9,b*4.5,0).d,()=>{if(N)return N.fore(G,b,dk,reach,air);const fa=11+reach*6,fl=air*6;limb([[9,b*4.5,up-5],[10+reach*3,b*4.6,up-12+reach*2],[fa,b*4.6,fl]],4.6,dk?L.dark:L.body);
         const o=pt(fa+1.5,b*4.6,fl);c.fillStyle=L.belly;c.beginPath();c.ellipse(o.x,o.y,3.2,1.9,0,0,7);c.fill();});}}
   else{const beats=[[R.hips[0],-1,0],[R.hips[1],-1,Math.PI*.5],[R.hips[0],1,Math.PI],[R.hips[1],1,Math.PI*1.5]],strd=R.stride*(.55+gal*.45),lft=R.lift*(walk&&B3_SOFT?.42:.6+gal*.55);
     beats.forEach(([ha,b,o],li)=>{const front=ha>0,s=Math.sin(ph+o),cc=Math.cos(ph+o),sw=mv?s*strd:0,lf=mv?Math.max(0,cc)*lft:0,hipUp=up-3+(front?pitch:-pitch)*.5,bb=b*R.hw;
@@ -126,6 +129,7 @@ function drawMount3d(p,k,O){const L=(O&&O.L)||MOUNT_LOOK[k],R=O&&O.R&&M3_RIG[k]?
       add(pt(ha,bb,hipUp).d,()=>{const fa=ha+sw,col=O&&O.legs?O.legs[dk?1:0]:dk?L.dark:L.body,H2=hipUp+2;let J;
         if(front)J=[[ha,bb,H2],[ha-1.2+sw*.3,bb,H2*.5+lf*.45],[fa-lf*.55,bb,4+lf*1.05],[fa,bb,lf]];          // shoulder, elbow, wrist, paw
         else J=[[ha,bb,H2],[ha+3.2+sw*.35,bb,H2*.6+lf*.35],[ha-3.6+sw*.8-lf*.35,bb,H2*.3+lf*.55],[fa,bb,lf]]; // hip, stifle, hock, paw
+        if(N)return N.leg(G,J.map(q=>pt(q[0],q[1],q[2])),front,dk,pt(fa+2.2,bb,lf));
         const tl=m3LimbSmooth;m3LimbSmooth=true;let o;try{o=limb(J,R.thigh[front?1:0]*1.05,col);}finally{m3LimbSmooth=tl;}
         const f=o[3];
         // hoof, paw or claws
@@ -135,7 +139,7 @@ function drawMount3d(p,k,O){const L=(O&&O.L)||MOUNT_LOOK[k],R=O&&O.R&&M3_RIG[k]?
 
   // ---- tail ----
   {const tw=mv?ph*1.5:now*(k==='greylupe'?5.5:2);
-    if(O&&O.noTail){} // (v2.3.588) a boar on the wolf body draws its own little tail
+    if(N)N.tail(G);else if(O&&O.noTail){} // (v2.3.588) a boar on the wolf body draws its own little tail
     else if(k==='greylupe'){const ch=[];for(let i=0;i<7;i++){const t=i/6;ch.push([-18-t*19,Math.sin(tw-i*.7)*t*4.5,up+4-t*2+Math.sin(tw-i*.5)*t*2.5]);}
       add(pt(-19,0,up).d-.2,()=>{taper(ch,8.5,3,L.mane);taper(ch.slice(0,5),2.4,1,'rgba(150,156,168,.55)',true);});}
     else if(k==='emberdrake'){const ch=[];for(let i=0;i<9;i++){const t=i/8;ch.push([-19-t*32,Math.sin(tw-i*.6)*t*7,up+2-t*9,6.5-t*4.6]);}
@@ -145,7 +149,7 @@ function drawMount3d(p,k,O){const L=(O&&O.L)||MOUNT_LOOK[k],R=O&&O.R&&M3_RIG[k]?
     else add(pt(-20,0,up).d-.2,()=>group([[-20,0,up+3,5.5,L.belly,'#e0d0b8','#ffffff']]));}
 
   // ---- wings (Emberdrake): folded at the sides, they lift and beat as it runs ----
-  if(k==='emberdrake'&&!(O&&O.noWings)){const beat=mv?Math.sin(ph*1.5)*.5+.3:Math.sin(now*1.2)*.08; // (v2.3.588) O.noWings: a lizard on this body
+  if(N){if(N.wings)N.wings(G);}else if(k==='emberdrake'&&!(O&&O.noWings)){const beat=mv?Math.sin(ph*1.5)*.5+.3:Math.sin(now*1.2)*.08; // (v2.3.588) O.noWings: a lizard on this body
     for(const b of [-1,1]){const dk=sideD(b)<0,W=b*1;
       // (v2.3.454) a boss's wings: real bat-like wings, a bony arm and fingers with thin skin stretched between them,
       // the free edge scalloped between the finger tips, and light glowing through the skin
@@ -165,7 +169,7 @@ function drawMount3d(p,k,O){const L=(O&&O.L)||MOUNT_LOOK[k],R=O&&O.R&&M3_RIG[k]?
         poly([sh,...tips,[-8,W*8,top-3]],dk?'#6a1a12':'#8a2418',OL,1.4);c.strokeStyle='#4a1008';c.lineWidth=1;for(const t of tips.slice(0,3)){const a0=pt(...sh),a1=pt(...t);c.beginPath();c.moveTo(a0.x,a0.y);c.lineTo(a1.x,a1.y);c.stroke();}});}}
 
   // ---- body ----
-  add(pt(0,0,up).d,()=>{const sp=[];R.spine.forEach((q,i)=>{sp.push([q[0],0,up+q[2],q[1]]);if(i>0&&i<R.spine.length-1||k==='hopper')for(const b of [-1,1])sp.push([q[0],b*q[1]*.42,up+q[2]-1.2,q[1]*.8]);});group(sp);
+  add(pt(0,0,up).d,()=>{if(N)return N.body(G);const sp=[];R.spine.forEach((q,i)=>{sp.push([q[0],0,up+q[2],q[1]]);if(i>0&&i<R.spine.length-1||k==='hopper')for(const b of [-1,1])sp.push([q[0],b*q[1]*.42,up+q[2]-1.2,q[1]*.8]);});group(sp);
     if(k==='hopper')group([[-10,nearB*6,up-3,8.5]]); // the near haunch
     // a soft light along the back
     if(O&&O.smooth){const sp2=R.spine.slice(1,-1).map(s=>[s[0],0,up+s[2]+s[1]*.62]);c.strokeStyle='rgba(255,255,255,.13)';c.lineWidth=3.2*Z;c.beginPath();sp2.map(q=>pt(...q)).forEach((o,i)=>i?c.lineTo(o.x,o.y):c.moveTo(o.x,o.y));c.stroke();}
@@ -180,7 +184,7 @@ function drawMount3d(p,k,O){const L=(O&&O.L)||MOUNT_LOOK[k],R=O&&O.R&&M3_RIG[k]?
     const nb=nearB*8.5;poly([[sa-10,nb,top-2.5],[sa+10,nb,top-2.5],[sa+8.5,nb*1.08,top-11],[sa-8.5,nb*1.08,top-11]],L.blanket,OL,1.2);
     limb([[sa-8.5,nb*1.09,top-10],[sa+8.5,nb*1.09,top-10]],1.6,L.trim);
     poly(ring(11,8.6,top-1.5),L.blanket,OL,1.2);c.strokeStyle=L.trim;c.lineWidth=1.4;{const o=ring(9.5,7.2,top-1.2).map(q=>pt(...q));c.beginPath();o.forEach((q,i)=>i?c.lineTo(q.x,q.y):c.moveTo(q.x,q.y));c.closePath();c.stroke();}
-    poly(ring(7,5,top),'#5a3a22',OL,1.1);c.fillStyle='rgba(255,255,255,.18)';{const o=pt(sa+1.5,0,top+.4);c.beginPath();c.ellipse(o.x,o.y,3,1.3,0,0,7);c.fill();}
+    if(!N||M3.icon){poly(ring(7,5,top),'#5a3a22',OL,1.1);c.fillStyle='rgba(255,255,255,.18)';{const o=pt(sa+1.5,0,top+.4);c.beginPath();c.ellipse(o.x,o.y,3,1.3,0,0,7);c.fill();}} // under a rider the seat is never seen
     limb([[sa+1,nearB*8.8,top-4],[sa+1.5,nearB*9.2,top-15]],1,'#3a2a1a');const st=pt(sa+1.5,nearB*9.2,top-16.5);c.strokeStyle=L.trim;c.lineWidth=1.4;c.beginPath();c.arc(st.x,st.y,1.8,0,7);c.stroke();});
 
   // ---- (v2.3.513, user request: "not like a real ride") the rider sits astride and faces where the mount goes ----
@@ -196,7 +200,7 @@ function drawMount3d(p,k,O){const L=(O&&O.L)||MOUNT_LOOK[k],R=O&&O.R&&M3_RIG[k]?
     if(dk)return;
     limb([knee,ankle],4.2,pc);limb([ankle,toe],3.6,bc);
     if(!dk){c.fillStyle='rgba(255,255,255,.14)';const k0=pt(...knee);c.beginPath();c.arc(k0.x-.6,k0.y-.8,1.6,0,7);c.fill();}};
-  if(!O){add(pt(sa,-nearB*6,top-6).d,()=>riderLeg(-nearB,M3.rcLast&&M3.rcLast.get(key)));M3.legs=true;
+  if(!O){if(!M3.icon)add(pt(sa,-nearB*6,top-6).d,()=>riderLeg(-nearB,M3.rcLast&&M3.rcLast.get(key)));M3.legs=true;
     const h0=pt(0,0,up),h1=pt(10,0,up),hx=h1.x-h0.x,hy=h1.y-h0.y;M3.rf=Math.abs(hx)>1.2?(hx>0?1:-1):(p.face<0?-1:1);M3.rb=hy<-2.5;
     const s0=pt(sa,0,0);M3.seat={dx:s0.x-x,dy:s0.y-y};
     // the rider rides the stride a beat late (the body goes up, the rider follows), leans forward at a gallop and into turns
@@ -205,18 +209,18 @@ function drawMount3d(p,k,O){const L=(O&&O.L)||MOUNT_LOOK[k],R=O&&O.R&&M3_RIG[k]?
   M3.galNow=gal;const H=m3Head(k,L,R,up-((O&&O.drop)||0),mv,ph,ph0,pt,sideD); // (v2.3.453) drop: a boss carries its head low, like a hunter
   if(O&&O.headMod)try{O.headMod(H,{pt,sideD,L,up,mv,ph});}catch(e){} // (v2.3.454) a boss's own head shape
   const headD=pt(H.head[0],0,H.head[2]).d,front=headD>6;
-  const drawHeadBack=()=>{H.back(c,group,limb,poly,OL);};
-  const drawHeadFront=()=>{group(H.balls);H.face(c,OL,headD);};
+  if(N)G.H=H;const drawHeadBack=()=>{if(N){if(N.back)N.back(G);return;}H.back(c,group,limb,poly,OL);};
+  const drawHeadFront=()=>{if(N)return N.head(G);group(H.balls);H.face(c,OL,headD);};
   add(pt(H.neck[0],0,H.neck[1]).d,()=>{drawHeadBack();if(!front)drawHeadFront();});
   // the reins, from the seat to the mouth
-  if(!O)add(pt(0,0,up).d+.02,()=>{const m=H.mouth;c.strokeStyle='#5a3a22';c.lineWidth=1;for(const b of [-1,1]){const a0=pt(sa+8,b*2.6,top+9+bob*.4),a1=pt(m[0],b*2.5,m[2]);c.beginPath();c.moveTo(a0.x,a0.y);c.quadraticCurveTo((a0.x+a1.x)/2,(a0.y+a1.y)/2+4-gal*2.5,a1.x,a1.y);c.stroke();}});
+  if(!O)add(pt(0,0,up).d+.02,()=>{if(N)return mtReins(G,sa,top,bob);const m=H.mouth;c.strokeStyle='#5a3a22';c.lineWidth=1;for(const b of [-1,1]){const a0=pt(sa+8,b*2.6,top+9+bob*.4),a1=pt(m[0],b*2.5,m[2]);c.beginPath();c.moveTo(a0.x,a0.y);c.quadraticCurveTo((a0.x+a1.x)/2,(a0.y+a1.y)/2+4-gal*2.5,a1.x,a1.y);c.stroke();}});
 
   if(O){if(front)add(headD,drawHeadFront);if(O.deco)try{O.deco({add,pt,c,up,H,headD,front,sideD,topAt,group,limb,poly,ball,taper,OL,L,R,mv,ph,ph0,nearB});}catch(e){}}
   items.sort((A,B)=>A.d-B.d);{const tl=m3LimbSmooth;if(!O)m3LimbSmooth=true;try{for(const it of items){try{it.fn();}catch(e){}}}finally{m3LimbSmooth=tl;}}
   c.restore();
   // a head that faces you is drawn after the rider, in front of the rider's lap
   // (v2.3.513) the rider's legs, one down each side, over the saddle blanket (js/hero2.js h2RideLegs)
-  if(!O)M3.pend={p,fn:()=>{c.save();c.lineJoin='round';c.lineCap='round';try{const rc=M3.rc;if(rc){(M3.rcLast||(M3.rcLast=new Map())).set(key,rc);if(M3.rcLast.size>200)M3.rcLast.clear();}const tl=m3LimbSmooth;m3LimbSmooth=true;try{riderLeg(nearB,rc);if(front)drawHeadFront();}finally{m3LimbSmooth=tl;}}finally{c.restore();M3.rc=null;}}};
+  if(!O)M3.pend={p,fn:()=>{c.save();c.lineJoin='round';c.lineCap='round';try{const rc=M3.rc;if(rc){(M3.rcLast||(M3.rcLast=new Map())).set(key,rc);if(M3.rcLast.size>200)M3.rcLast.clear();}const tl=m3LimbSmooth;m3LimbSmooth=true;try{if(!M3.icon)riderLeg(nearB,rc);if(front)drawHeadFront();}finally{m3LimbSmooth=tl;}}finally{c.restore();M3.rc=null;}}};
 
   // dust, sparkles and embers kick up from the hind feet
   if(mv&&!(O&&O.noDust)){const h=pt(-16,0,0);if(Math.random()<.5)MART.dust.push({x:h.x+rnd(-3,3),y:h.y-1+rnd(-2,2),t0:now,r:rnd(3,6)});
