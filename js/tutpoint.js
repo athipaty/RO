@@ -10,8 +10,8 @@
      grow    the easiest monster, after a few seconds without a fight
      loot    the nearest thing on the ground
      stats   the Stats button once there are points to spend, then a + button
-   With a window open that the step does not need, the hand points at its ✕. A target off screen gets the hand at the
-   edge of the screen, pointing the way; one hidden under a button or box gets it on the nearest open ground. It never catches taps (pointer-events: none) and goes when the tips end. */
+   With a window open that the step does not need, the hand points at its ✕. A target off screen is left
+   to the arrow at the hero's feet (js/footarrow.js); one hidden under a button or box gets it on the nearest open ground. It never catches taps (pointer-events: none) and goes when the tips end. */
 const TP={ring:null,hand:null,q:0,dom:null,k:''};
 const tpVis=e=>!!(e&&!e.disabled&&e.getClientRects().length&&getComputedStyle(e).visibility!=='hidden');
 const tpFirst=sel=>{for(const e of document.querySelectorAll(sel))if(tpVis(e))return e;return null;};
@@ -68,16 +68,17 @@ function tpPlace(x,y,r,off,drag,bw,bh){tpEls();const W=innerWidth,H=innerHeight,
   const R=off?0:bh?bh/2:r,hx=cx+dx*(R+26),hy=cy+dy*(R+26),ang=Math.atan2(-dx,dy)*180/Math.PI;
   TP.ring.hidden=off;TP.ring.classList.toggle('box',!!bw);if(!off){const w=bw||r*2,h=bh||r*2;TP.ring.style.width=Math.round(w)+'px';TP.ring.style.height=Math.round(h)+'px';TP.ring.style.transform=`translate(${Math.round(x-w/2)}px,${Math.round(y-h/2)}px)`;}
   TP.hand.hidden=false;TP.hand.style.transform=`translate(${Math.round(hx)}px,${Math.round(hy)}px) rotate(${Math.round(ang)}deg)`;TP.hand.classList.toggle('drag',!!drag);}
-function tpFrame(){requestAnimationFrame(tpFrame);
+function tpFrame(){requestAnimationFrame(tpFrame);TP.w=null;
   try{const on=P&&running&&!P.dead&&typeof P.tut==='number'&&TUT_STEPS[P.tut]&&!(typeof SETS!=='undefined'&&SETS&&SETS.tutHand===false);
     if(!on){tpHide();return;}
     const k=TUT_STEPS[P.tut].k,t=performance.now();
     if(t-TP.q>250||TP.k!==k){TP.q=t;TP.k=k;TP.dom=tpDom(k);}
     const zc=document.getElementById('zoneCard');if(zc&&zc.classList.contains('show')&&zc.classList.contains('zcnew')){tpHide();TP.k=k;return;}
     if(TP.dom&&tpVis(TP.dom)){const r=TP.dom.getBoundingClientRect();const round=r.width<70&&r.height<70&&Math.abs(r.width-r.height)<14;tpPlace(r.left+r.width/2,r.top+r.height/2,Math.max(r.width,r.height)/2+8,false,false,round?0:r.width+14,round?0:r.height+12);return;}
-    const w=tpWorld(k);if(!w||typeof proj!=='function'){tpHide();TP.k=k;return;}
+    const w=TP.w=tpWorld(k);if(!w||typeof proj!=='function'){tpHide();TP.k=k;return;}
     const cr=cv.getBoundingClientRect(),z=VW?cv.clientWidth/VW:1,q=proj(w.x,w.y),sx=cr.left+(q.x-camX)*z,sy=cr.top+(q.y-w.h-camY)*z;
     let off=sx<cr.left+10||sx>cr.right-10||sy<cr.top+10||sy>cr.bottom-10;
+    if(off&&!w.walk&&typeof FA!=='undefined'){tpHide();TP.k=k;return;} // (v2.3.816) the arrow at the feet leads there, round the houses (js/footarrow.js)
     // on screen but under a button or box (phones: the status box, the round buttons): the hand stands on the nearest
     // open ground on the way there and points on toward it
     let px=off?Math.max(34,Math.min(innerWidth-34,sx)):sx,py=off?Math.max(74,Math.min(innerHeight-74,sy)):sy;

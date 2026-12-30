@@ -63,9 +63,7 @@ function wfGoal(){if(!wfOn()||!P||P.dead||!gwField())return null;const W=GW.war;
 function wfAim(g){const f=v=>Math.floor(v/TILE);if(now-WF.at>.6||!WF.goal||WF.goal.k!==g.k){WF.at=now;WF.goal=g;WF.path=findPath(f(P.x),f(P.y),f(g.x),f(g.y))||null;}
   if(WF.path)for(const q of WF.path)if(Math.hypot(q.x-P.x,q.y-P.y)>110)return q;return g;}
 function wfArrow(){const g=wfGoal();if(!g||Math.hypot(g.x-P.x,g.y-P.y)<g.near)return;const a=wfAim(g),p=proj(P.x,P.y),q=proj(a.x,a.y),an=Math.atan2((q.y-p.y)*2,q.x-p.x),c=g.k==='warden'?'#ff9a6a':g.k==='stairs'?'#ffe08a':'#8fe0ff',b=Math.sin(now*5)*3;
-  // it lies on the ground round the hero's feet: a circle squeezed to half its height
-  ctx.save();ctx.translate(p.x,p.y);ctx.scale(1,.5);ctx.rotate(an);ctx.translate(74+b,0);ctx.lineJoin='round';
-  for(const [w,s] of [[7,'rgba(12,10,20,.75)'],[0,c]]){ctx.beginPath();ctx.moveTo(22,0);ctx.lineTo(-6,-17);ctx.lineTo(0,0);ctx.lineTo(-6,17);ctx.closePath();if(w){ctx.strokeStyle=s;ctx.lineWidth=w;ctx.stroke();}else{ctx.fillStyle=s;ctx.fill();}}ctx.restore();}
+  faShape(p.x,p.y,an,c,b);} // it lies on the ground round the hero's feet (js/footarrow.js)
 {const _df=drawFx;drawFx=function(){const r=_df.apply(this,arguments);try{wfArrow();}catch(e){}return r;};}
 
 /* ---- the flag and its ring ---- */

@@ -105,7 +105,7 @@ const GOAL_NEAR=220; // screen px from the hero within which the arrow gives way
     /* (v1.82.0) on every screen the arrow circles close around the hero like a compass, just outside the body: on the
        screen edge it sat among the buttons and boxes and was far from where you look (upright phones had this since
        v1.21.3, at a wider ring) */
-    if(!onS||far){const hp=proj(P.x,P.y),hx=hp.x-camX,hy=hp.y-camY-22,ang=Math.atan2(sy-hy,sx-hx),R=56,ax=hx+Math.cos(ang)*R,ay=hy+Math.sin(ang)*R*.78;
+    if((!onS||far)&&!(typeof FA!=='undefined'&&FA.on)){const hp=proj(P.x,P.y),hx=hp.x-camX,hy=hp.y-camY-22,ang=Math.atan2(sy-hy,sx-hx),R=56,ax=hx+Math.cos(ang)*R,ay=hy+Math.sin(ang)*R*.78;
       const pulse=.8+.2*Math.sin(now*4),nudge=Math.sin(now*5)*2.5;ctx.translate(ax+Math.cos(ang)*nudge,ay+Math.sin(ang)*nudge*.78);ctx.rotate(ang);ctx.globalAlpha=pulse;
       ctx.fillStyle='rgba(14,18,26,.6)';ctx.beginPath();ctx.arc(-4,0,11,0,7);ctx.fill();
       ctx.fillStyle='#ffcf5a';ctx.strokeStyle='rgba(30,20,8,.9)';ctx.lineWidth=1.8;ctx.beginPath();ctx.moveTo(8,0);ctx.lineTo(-7,-7);ctx.lineTo(-3,0);ctx.lineTo(-7,7);ctx.closePath();ctx.stroke();ctx.fill();}
