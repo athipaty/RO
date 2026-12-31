@@ -4,7 +4,7 @@ Read this first if you are a new Claude session picking up this project. It cove
 
 ## Start here (state on 2026-12-30)
 
-- Live game: 2.3.818 (commit 7dce74a). Waiting for the owner's OK to go live: 2.3.819 (Novice swings).
+- Live game: 2.3.819 (commit cc343db).
 - The live site deploys from `ccr-1d037283-iaccc1`; work branch `claude/lucid-cray-mj5qa1`. Push both, never force, fetch first (another session may push too).
 - The way of working: make it locally, show a before/after picture, measure that nothing got slower, commit, ask once. "push" from the owner means: push, check the live page, then go on.
 - Speed comes first for the owner: nothing prettier may be slower than before.
