@@ -175,22 +175,27 @@ function drawWardenNew(x,y,hair,face,walk,opt){
     ha([[kx-3,ky+.4],[kx+3,ky+.4],[fx+2.5,fy-2],[fx,fy-1.3,fx-2.5,fy-2]],M,[kx-3,ky,kx+3.2,ky+1.4],.7,HA_M);haL([[fx-2.3,fy-2.6],[fx,fy-1.9,fx+2.3,fy-2.6]],A[2],.7);
     if(!bk){ha([[kx+f*.3,ky-2.3],[kx+2.9,ky-.4],[kx+1.4+f*.3,ky+1.9],[kx-1.4+f*.3,ky+1.9],[kx-2.9,ky-.4]],M,[kx-2.6,ky-2,kx+2.4,ky+2],.65,HA_M);haL([[kx-2.2,ky-.6],[kx+f*.3,ky-1.7],[kx+2.2,ky-.6]],A[2],.6);}}
   // ---- arms ----
-  const hand=k=>{if(opt.hands){const h=opt.hands[k===sf?0:1];return [x+f*h[0],by+h[1]];}if(opt.cast)return [x+k*11.5*bw,by-17+Math.sin(now*9+k)*1.2];
+  const WP=opt.wp&&!sit&&!ride?opt.wp:null,hand=k=>{if(WP&&WP.o&&k!==WP.k)return [x+sf*WP.o.lu,by-WP.o.lh];if(opt.hands&&!WP){const h=opt.hands[k===sf?0:1];return [x+f*h[0],by+h[1]];}if(opt.cast)return [x+k*11.5*bw,by-17+Math.sin(now*9+k)*1.2];
     const sw=walk?-k*wk*3.8*HW_AMP*G.arm:0,hv=walk?hwStep(sw*f):null;return [x+k*9.9*bw+(hv?hv[0]:sw),by-3+(walk?Math.abs(wk)*-.6:0)+br*.3+(hv?hv[1]:0)];};
-  const arm=k=>{const sx=x+k*7.8*bw,sy=by-12,[ax,ay]=hand(k),L0=Math.hypot(ax-sx,ay-sy)||1,ang=Math.atan2(ay-sy,ax-sx),o=k,big=k===-sf;
+  const arm=k=>{const sx=x+k*7.8*bw,sy=by-12,[ax,ay]=hand(k),L0=Math.hypot(ax-sx,ay-sy)||1,ang=Math.atan2(ay-sy,ax-sx);
     ctx.save();ctx.translate(sx,sy);ctx.rotate(ang);const up=k<0?1:-1; // lit from the left
     ha([[-1,-2.7],[L0*.55,-2.2],[L0*.55,2.2],[-1,2.7]],N,[0,2.6*up,0,-2.6*up],.7);
     ha([[L0*.42,-3.1],[L0*.86,-2.1],[L0*.86,2.1],[L0*.42,3.1],[L0*.34,0]],M,[0,3*up,0,-3*up],.7,HA_M);haL([[L0*.47,-2.7],[L0*.41,0],[L0*.47,2.7]],A[2],.75);ctx.restore();
     // a steel gauntlet: a leather palm under plated knuckles
     ctx.beginPath();ctx.arc(ax,ay-.2,2.6,0,7);if(HA.flat)ctx.fillStyle=M[2];else{const g=ctx.createRadialGradient(ax-1,ay-1.4,.2,ax,ay,3);g.addColorStop(0,M[0]);g.addColorStop(.35,M[1]);g.addColorStop(.7,M[3]);g.addColorStop(1,M[4]);ctx.fillStyle=g;}ctx.fill();ctx.strokeStyle=M[5];ctx.lineWidth=.7;ctx.stroke();
     if(!bk){haL([[ax-1.9,ay-.6],[ax,ay+.3,ax+2,ay-.7]],M[4],.5);haL([[ax+sf*.4,ay+.2],[ax+sf*.5,ay+1.9]],M[4],.45);}
-    // shoulders: one great swept plate over two, and a small one on the sword side
+    plate(k,sx,sy);};
+  // shoulders: one great swept plate over two, and a small one on the sword side
+  const plate=(k,sx,sy)=>{const o=k,big=k===-sf;
     const Q=(p,R,st,lw)=>ha(p.map(z=>z.map((v,i)=>i%2?sy+v:sx+o*v)),R,[sx-3.5,sy-6,sx+5,sy+6],lw===undefined?.75:lw,st),q=(p,c,w)=>haL(p.map(z=>z.map((v,i)=>i%2?sy+v:sx+o*v)),c,w);
     if(big){Q([[-2,2],[6.4,2.6,8.2,7.4],[3,8.2,-1.4,5.6]],M,[[0,2],[1,4]]);Q([[-3,0],[6.6,-.6,9.6,4.6],[4,6,-2.6,3.4]],M,[[0,1],[.5,2],[1,4]]);q([[8.6,4.5],[3.6,5.2,-1.8,2.9]],A[2],.8);
       Q([[-4.2,1.2],[-4,-4.4,2.4,-5],[7.4,-5.2,12,-8.6],[11.8,-1.6,8.8,2.6],[3,3.4,-4.2,1.2]],M,HA_M);q([[-3.2,.5],[3,2.4,8.2,1.7],[10.4,-1.6,11.1,-6.2]],A[4],1.7);q([[-3.2,.5],[3,2.4,8.2,1.7],[10.4,-1.6,11.1,-6.2]],A[1],1);q([[-2.6,-1.8],[-.6,-4,4.4,-3.9]],'#ffffff',.8);
       ctx.beginPath();ctx.arc(sx+o*3.8,sy-1.1,1.35,0,7);ctx.fillStyle=A[2];ctx.fill();ctx.strokeStyle=A[5];ctx.lineWidth=.5;ctx.stroke();ctx.beginPath();ctx.arc(sx+o*3.8-.4,sy-1.5,.45,0,7);ctx.fillStyle=A[0];ctx.fill();}
     else{Q([[-2.6,1],[4.6,.6,6.6,5.2],[2,6,-2,3.8]],M,[[0,2],[1,4]]);Q([[-3.4,1.4],[-3,-3.6,2.2,-3.8],[6,-2.8,6.6,2.6],[2,3,-3.4,1.4]],M,HA_M);q([[-2.6,.8],[2,2.1,5.7,1.8]],A[1],.9);q([[-2,-1.4],[-.4,-2.9,2.6,-2.8]],'#ffffff',.6);}};
-  const first=!sit&&!ride&&!opt.cast&&!opt.hands?sf:opt.cast&&!opt.hands?-1:-sf;if(bk){for(const k of [-sf,sf])arm(k);}else arm(first);
+  const first=!sit&&!ride&&!opt.cast&&!opt.hands?sf:opt.cast&&!opt.hands?-1:-sf;
+  // (v2.3.820) the sword in the right fist, arm and all (js/jobswing.js)
+  const VA={x,by,bw,walk,wk,skin:M},CA={up:N,lo:M,glove:M},right=n=>{const q=rightArmDraw(VA,WP,CA,hand(WP.k),n);if(n!==2)plate(WP.k,q[0],q[1]);};
+  if(WP){if(!WP.near)right(0);if(bk||WP.near)arm(-WP.k);}else if(bk){for(const k of [-sf,sf])arm(k);}else arm(first);
   // ---- hip plates in two layers that leave the legs free, a tabard with the sworn blade ----
   const wv=sway*.16;
   for(const k of [-1,1]){const T1=(d,e,R,st)=>ha([[x+k*2.8,by-.8],[x+k*7.2,by-.8],[x+k*(9.4+d)+wv,by+2.2+e],[x+k*(7.4+d)+wv,by+4.4+e],[x+k*(3.6+d*.4)+wv,by+2.8+e]],R,[x+k*5-3.4,by-1,x+k*5+4,by+4+e],.7,st);
@@ -211,11 +216,12 @@ function drawWardenNew(x,y,hair,face,walk,opt){
   if(!bk)ha([[x+m-2,by-1.7],[x+m+2,by-1.7],[x+m+1.5,by+1.3],[x+m,by+2.1],[x+m-1.5,by+1.3]],A,[x+m-2,by-2,x+m+2,by+2],.55,[[0,0],[.4,1],[1,3]]);
   else{cape();if(!sit)sheathD();}
   if(!bk&&sit)haSitLegs(x,y,sf,D,M,A);
-  if(!bk)arm(-first);
+  if(!bk){if(!WP)arm(-first);else if(!WP.near)arm(-WP.k);if(WP&&WP.near)right(1);}
   // ---- collar and head ----
   if(!bk){ha([[x-6.4,by-15.4],[x-6.6,by-11.6,x+m,by-9.6],[x+6.6,by-11.6,x+6.4,by-15.4]],N,[x-6,by-15,x+6,by-10],.7,[[0,2],[1,4]]);haL([[x-5.6,by-13],[x-4,by-11,x+m,by-10.5],[x+4,by-11,x+5.6,by-13]],A[1],.7);
     const fc=haFace(hx,hy,f,sf,L,H,{down:typeof HERO_DOWN!=='undefined'&&HERO_DOWN,shout:!!HW_ATK&&HW_ATK.crouch>1.2,shut:!!opt.sit});haHairFront(hx,hy,sf,H,now,walk,fc,Y,hat);}
-  else haHairRear(hx,hy,sf,H,now,walk,Y,hat);
+  else{if(WP&&WP.near)right(1);haHairRear(hx,hy,sf,H,now,walk,Y,hat);}
+  if(WP&&WP.near)right(2);
   const raw=ctx;if(HA.lit)ctx=HA.lit;
   if(!bk&&(opt.fc||opt.mo)&&typeof drawFaceGear==='function')drawFaceGear(opt.fc,opt.mo,hx,hy,sf);
   if(JH&&typeof jobHead==='function')jobHead(opt.cls,hx,hy,f,bk);

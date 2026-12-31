@@ -50,13 +50,19 @@ function rightArmDraw(v,W,C,restHand,part){const {x,by,bw}=v,o=W.o,f=W.f,sx=x+W.
   let dx=hx-sx,dy=hy-sy,d=Math.hypot(dx,dy)||1;const MAX=15;if(d>MAX){hx=sx+dx*MAX/d;hy=sy+dy*MAX/d;dx=hx-sx;dy=hy-sy;d=MAX;}
   // the elbow: hangs down, out from the body
   const B=Math.max(5,d*.54),e=Math.sqrt(Math.max(0,B*B-d*d/4)),nx=-dy/d,ny=dx/d,s=ny>0?1:-1,ex=(sx+hx)/2+nx*e*s,ey=(sy+hy)/2+ny*e*s;
-  if(part!==1&&W.o0){let d0=W.o0.a-o.a;d0=Math.max(-2.1,Math.min(2.1,d0));if(Math.abs(d0)>.12){const R=25,a1=(f>0?a:-a)-Math.PI/2,a0=a1+(f>0?d0:-d0),cc=a0>a1;ctx.fillStyle='rgba(255,246,220,.55)';ctx.beginPath();ctx.arc(hx,hy,R,a0,a1,cc);ctx.arc(hx,hy,R*.45,a1,a0,!cc);ctx.closePath();ctx.fill();
-    const a2=a1+(a0-a1)*.4;ctx.fillStyle='rgba(255,255,255,.8)';ctx.beginPath();ctx.arc(hx,hy,R+1,a2,a1,cc);ctx.arc(hx,hy,R*.8,a1,a2,!cc);ctx.closePath();ctx.fill();}}
+  if(part!==1&&W.o0){let d0=W.o0.a-o.a;d0=Math.max(-2.1,Math.min(2.1,d0));if(Math.abs(d0)>.12){const R=25,a1=(f>0?a:-a)-Math.PI/2,a0=a1+(f>0?d0:-d0),cc=a0>a1;ctx.fillStyle=W.col?rgba(W.col,.55):'rgba(255,246,220,.55)';ctx.beginPath();ctx.arc(hx,hy,R,a0,a1,cc);ctx.arc(hx,hy,R*.45,a1,a0,!cc);ctx.closePath();ctx.fill();
+    const a2=a1+(a0-a1)*.4;ctx.fillStyle='rgba(255,255,255,.8)';ctx.beginPath();ctx.arc(hx,hy,R+1,a2,a1,cc);ctx.arc(hx,hy,R*.8,a1,a2,!cc);ctx.closePath();ctx.fill();}
+    // a stab leaves lines of speed along the blade instead (js/jobswing.js)
+    else if(W.job){const g=Math.hypot(o.u-W.o0.u,o.h-W.o0.h);if(g>3){const c=f*Math.sin(a),n=-Math.cos(a),L=Math.min(30,10+g*2);ctx.strokeStyle=rgba(W.col,.7);ctx.lineCap='round';for(const [q,l,w] of [[-5,.7,1.2],[0,1,2],[5,.7,1.2]]){ctx.lineWidth=w;ctx.beginPath();ctx.moveTo(hx+c*26-n*q,hy+n*26+c*q);ctx.lineTo(hx+c*(26-L*l)-n*q,hy+n*(26-L*l)+c*q);ctx.stroke();}}}}
   if(part!==1){ctx.save();ctx.translate(hx,hy);ctx.scale(f,1);ctx.rotate(a);drawWeaponShape(W.w,a);ctx.restore();}
   ctx.lineCap='round';ctx.lineJoin='round';
-  if(part!==2){hbLimb([[sx,sy],[ex,ey],[hx,hy]],3.6,C.lo||C.up);hbLimb([[sx,sy],[sx+(ex-sx)*.9,sy+(ey-sy)*.9]],4.6,C.up);if(part===1)return;}
-  const G=C.glove||v.skin,r=2.7;ctx.beginPath();ctx.arc(hx,hy,r,0,7);ctx.fillStyle=G[2];ctx.fill();ctx.strokeStyle=G[5];ctx.lineWidth=.7;ctx.stroke();
-  const ca=Math.cos(a),sa=Math.sin(a)*f;for(const q of [-.9,.6])haL([[hx+f*ca*2-sa*-q,hy+sa*f*2+ca*q],[hx-f*ca*.4-sa*-q,hy-sa*f*.4+ca*q]],G[4],.5);}
+  if(part!==2){hbLimb([[sx,sy],[ex,ey],[hx,hy]],3.6,C.lo||C.up);hbLimb([[sx,sy],[sx+(ex-sx)*.9,sy+(ey-sy)*.9]],4.6,C.up);
+    if(W.job&&(C.bell||C.cuff)){const l=Math.hypot(hx-ex,hy-ey)||1,c=(hx-ex)/l,n=(hy-ey)/l,X=(u,v)=>[ex+c*u*l-n*v,ey+n*u*l+c*v]; // a wide sleeve or a cuff at the wrist
+      if(C.bell)ha([X(-.1,-2.4),[...X(.4,-2.8),...X(.86,-4.4)],[...X(.94,0),...X(.86,4.4)],[...X(.4,2.8),...X(-.1,2.4)]],C.up,[...X(0,-3),...X(0,3)],.7);
+      if(C.cuff)haL([X(.78,C.bell?-3.8:-2),X(.78,C.bell?3.8:2)],C.cuff[C.bell?1:2],C.bell?1.5:2.6);}
+    if(part===1)return [sx,sy,hx,hy];}
+  const G=C.glove||v.skin,r=W.job&&C.r||2.7;ctx.beginPath();ctx.arc(hx,hy,r,0,7);ctx.fillStyle=G[2];ctx.fill();ctx.strokeStyle=G[5];ctx.lineWidth=.7;ctx.stroke();
+  const ca=Math.cos(a),sa=Math.sin(a)*f;for(const q of [-.9,.6])haL([[hx+f*ca*2-sa*-q,hy+sa*f*2+ca*q],[hx-f*ca*.4-sa*-q,hy-sa*f*.4+ca*q]],G[4],.5);return [sx,sy,hx,hy];}
 {const _ba=basicAttack;basicAttack=function(t){const r=_ba.apply(this,arguments);
   if(NVF.on&&P&&P.cls==='novice'&&P.meleeHit&&P.swingT===now){P.nvK=P.nvT&&now-P.nvT<3?((P.nvK|0)+1)%3:0;P.nvT=now;
     P.swingDur=Math.min(NVF.DUR,Math.max(.16,S.delay*.62));P.meleeHit.at=now+P.swingDur*NVF_HIT;}

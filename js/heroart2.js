@@ -143,13 +143,13 @@ function drawHeroNew(j,x,y,hair,face,walk,opt){const J=HBJ[j],R=hbRamps(j);
   const C=J.arm(R);if(C.skinlo)C.lo=v.skin;if(C.bare)C.up=v.skin;const WP=opt.wp&&!opt.sit&&!ride?opt.wp:null,hand=k=>{if(WP&&WP.o&&k!==WP.k)return [x+sf*WP.o.lu,by-WP.o.lh];if(opt.hands&&!WP){const h=opt.hands[k===sf?0:1];return [x+f*h[0],by+h[1]];}if(opt.cast)return [x+k*11.5*bw,by-17+Math.sin(now*9+k)*1.2];
     const sw=walk?-k*wk*3.8*HW_AMP*G.arm:0,hv=walk?hwStep(sw*f):null;return [x+k*9.9*bw+(hv?hv[0]:sw),by-3+(walk?Math.abs(wk)*-.6:0)+br*.3+(hv?hv[1]:0)];};
   const arm=k=>{const [a,b]=hand(k),[sx,sy]=hbArm(v,k,a,b,C);if(J.pad)J.pad(v,k,sx,sy,a,b);},first=!opt.sit&&!ride&&!opt.cast&&!opt.hands?sf:opt.cast&&!opt.hands?-1:-sf;
-  const right=n=>rightArmDraw(v,WP,C,hand(WP.k),n);
+  const right=n=>{const q=rightArmDraw(v,WP,C,hand(WP.k),n);if(WP.job&&n!==2&&J.pad)J.pad(v,WP.k,...q);};
   if(WP){if(!WP.near)right(0);if(bk||WP.near)arm(-WP.k);}else if(bk)for(const k of [-sf,sf])arm(k);else arm(first);
   J.low(v);J.body(v);J.belt(v);if(bk&&J.rear)J.rear(v);else if(bk)J.back(v);
   if(!bk&&sit)hbSit(x,y,sf,(opt.sitPose&&opt.sitPose.legs)||J.sit,D,B);
   if(!bk){if(!WP)arm(-first);else if(!WP.near)arm(-WP.k);J.neck(v);if(WP&&WP.near)right(1);const fc=haFace(hx,hy,tn,sf,L,H,{down:typeof HERO_DOWN!=='undefined'&&HERO_DOWN,shout:!!HW_ATK&&HW_ATK.crouch>1.2,shut:!!opt.sit});haHairFront(hx,hy,sf,H,now,walk,fc,Y,hat);}
   else{if(WP&&WP.near)right(1);if(tq>.2){/* a little of the cheek shows past the hair */ctx.beginPath();ctx.ellipse(hx+sf*5.2,hy+4.4,9.2,7,sf*-.15,0,7);ctx.fillStyle=HA.flat?L.skin:v.skin[2];ctx.fill();ctx.strokeStyle=v.skin[5];ctx.lineWidth=.75;ctx.stroke();}haHairRear(hx-sf*Math.max(0,tq)*2.4,hy,sf,H,now,walk,Y,hat);}
-  if(WP&&WP.near)right(2);
+  if(WP&&WP.near){if(WP.late)WP.late=()=>right(2);else right(2);}
   const raw=ctx;if(HA.lit)ctx=HA.lit;
   if(!bk&&(opt.fc||opt.mo)&&typeof drawFaceGear==='function')drawFaceGear(opt.fc,opt.mo,hx+(tn-f)*2.7,hy,sf);
   if(JH&&typeof jobHead==='function')jobHead(opt.cls,hx,hy,f,bk);

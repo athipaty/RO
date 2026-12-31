@@ -490,7 +490,7 @@ function drawHuman2(x,y,body,hair,face,walk,opt={}){
     ctx.strokeStyle='rgba(0,0,0,.2)';ctx.lineWidth=1.2;for(const k of [-7,-2.5,2.5,7]){ctx.beginPath();ctx.moveTo(x+k*.5,hy-10);ctx.quadraticCurveTo(x+k*1.15,hy,x+k,hy+10);ctx.stroke();}
     ctx.strokeStyle=OL;ctx.lineWidth=1.5;if(st===2){ctx.fillStyle=hair;ctx.beginPath();ctx.ellipse(x,hy+10+Math.sin(now*4+sd)*.8,4.5,9.5,0,0,7);fs();}}
   else{ctx.fillStyle=L.skin;ctx.beginPath();ctx.ellipse(x,hy,12.5,12,0,0,7);fs();}
-  if(!bk){const ex=x+f*2.6,ey=hy+2.5,blink=HA.eyes?HA.eyes<0:((now+sd)%4.2)<.12;
+  if(!bk){const ex=x+f*2.6,ey=hy+2.5,blink=typeof HA!=='undefined'&&HA.eyes?HA.eyes<0:((now+sd)%4.2)<.12;
     for(const k of [-1,1]){const cx=ex+k*4.8,far=k===-sf,w=far?2:2.5;
       if(HERO_DOWN){ctx.strokeStyle=OL;ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(cx,ey-1,2.6,Math.PI*.12,Math.PI*.88);ctx.stroke();continue;}
       if(opt.sit||blink){ctx.strokeStyle=OL;ctx.lineWidth=1.4;ctx.beginPath();if(opt.sit)ctx.arc(cx,ey+1,2.3,Math.PI*1.15,Math.PI*1.85);else{ctx.moveTo(cx-w,ey);ctx.lineTo(cx+w,ey);}ctx.stroke();continue;}

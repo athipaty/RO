@@ -1,9 +1,10 @@
 "use strict";
 /* ================= constants & data ================= */
-const VERSION='2.3.819';
+const VERSION='2.3.820';
 // what players read on the update button and in the chat after updating (js/update.js). Newest first, 1-3 short lines a
 // version, strict JSON: [version, [Thai lines], [English lines]]. Players who skipped versions see the newest lines of those too.
 const WHATSNEW=[
+["2.3.820",["ทุกอาชีพสายประชิดมีท่าฟันของตัวเองแล้ว อาชีพละ 3 ท่าสลับกันไป","อาวุธอยู่ในมือขวาเสมอ แขนขยับไปพร้อมกับอาวุธ"],["Every close-combat job now swings its own way, three moves in turn","The weapon stays in the right hand and the arm moves with it"]],
   ["2.3.819",["ท่าตีใหม่ของ Novice: ง้างแขนจริง หวด 3 ท่าสลับกัน และหันครบ 4 ทิศชัดขึ้น"],["New Novice attacks: a real wind-up, three swings in turn, and a clearer turn to each side"]],
   ["2.3.818",["มงกุฎฟรี Sigilheart Crown รับได้ถึง 31 มกราคมแล้ว! แตะ 🎉 ด้านบนจอ"],["The free Sigilheart Crown now stays until 31 January. Tap 🎉 at the top"]],
   ["2.3.817",["เปิดเกมอีกครั้ง กลับเข้าฮีโร่เดิมทันที ไม่ต้องผ่านหน้าแรก"],["Open the game again and you are straight back on your hero, without the first page"]],

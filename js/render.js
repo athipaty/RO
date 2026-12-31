@@ -488,7 +488,7 @@ function drawHuman(x,y,body,hair,face,walk,opt={}){
     if(st===2){ctx.fillStyle=hair;ctx.beginPath();ctx.ellipse(x,hy+10+Math.sin(now*4+L.seed)*.8,4.5,9.5,0,0,7);fs();}}
   else{ctx.fillStyle=L.skin;ctx.beginPath();ctx.ellipse(x,hy,12.5,12,0,0,7);fs();}
   if(!bk){ // face
-  const ex=x+f*2.6,ey=hy+2.5,blink=HA.eyes?HA.eyes<0:((now+L.seed)%4.2)<.12;
+  const ex=x+f*2.6,ey=hy+2.5,blink=typeof HA!=='undefined'&&HA.eyes?HA.eyes<0:((now+L.seed)%4.2)<.12;
   for(const k of [-1,1]){const cx=ex+k*4.8,far=k===-f,w=far?2:2.5;
     if(opt.sit||blink){ctx.strokeStyle=OL;ctx.lineWidth=1.4;ctx.beginPath();if(opt.sit)ctx.arc(cx,ey+1,2.3,Math.PI*1.15,Math.PI*1.85);else{ctx.moveTo(cx-w,ey);ctx.lineTo(cx+w,ey);}ctx.stroke();continue;}
     ctx.fillStyle='#fff';ctx.beginPath();ctx.ellipse(cx,ey,w+.6,4,0,0,7);ctx.fill();
@@ -699,7 +699,7 @@ function drawPlayerBody(P,wid){
   const by=drawHuman(P.x,P.y,c.col,c.hair,P.face,P.moving?gaitWalk(P):0,{wp:RA,gait:typeof walkGait==='function'?walkGait(P.cls):null,...(SP?{sitPose:SP,hands:SP.hands}:{}),...(RP?{hands:RP.hands}:{}),sit:P.sitting,ride:!!P._rider,cast:(!!P.casting||!!(P._rel&&now-P._rel.t<.32))&&!BOWH,rel:P._rel&&!P.casting&&now-P._rel.t<.32?1-(now-P._rel.t)/.32:0,...(BOWH?{hands:BOWH}:{}),hat,fc,mo,shoes:P.shoes!==undefined?P.shoes:(P.eq&&P.eq.shoes?P.eq.shoes.id:null),look:lookOf(P.name,P.look),outfit:baseOf(P.cls),cls:P.cls,back:!!P.back,armor:P.armor!==undefined?P.armor:(P.eq&&P.eq.armor?P.eq.armor.id:null)});
   drawJobMantle(c,P.x,P.y+(P.sitting?6:0),P.face,!!P.back);
   // the hand shield: with the new Warden outfits (js/hero2.js WARDEN_V2) only the Bulwark carries one; the Warden is a plain swordsman
-  if(P.cls==='bulwark'&&typeof f3shield==='function'&&!window.FIT3_OFF){if(!P._rider)f3shield(P.x,by,P.face<0?-1:1,!!P.back);}
+  if(P.cls==='bulwark'&&typeof f3shield==='function'&&!window.FIT3_OFF){if(!P._rider){if(RA){/* (v2.3.820) on the left arm, moving with it */const o=RA.o;ctx.save();if(o)ctx.translate(RA.f*o.lu+RA.k*9.9,3-o.lh);f3shield(P.x,by,RA.k,!!P.back);ctx.restore();if(typeof RA.late==='function')RA.late();}else f3shield(P.x,by,P.face<0?-1:1,!!P.back);}}
   else if(baseOf(P.cls)==='warden'&&(typeof WARDEN_V2==='undefined'||!WARDEN_V2||P.cls==='bulwark')){ctx.fillStyle='#9aa0aa';ctx.strokeStyle='#2a1c14';ctx.lineWidth=1.5;ctx.beginPath();ctx.roundRect(P.x-P.face*13-5,by-14,10,14,3);ctx.fill();ctx.stroke();ctx.fillStyle='#e8c25a';ctx.beginPath();ctx.arc(P.x-P.face*13,by-7,2,0,7);ctx.fill();}
   if(sheath&&P.back)drawSlung(P,w);
   if(!w||sheath||RA)return;
