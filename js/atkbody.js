@@ -42,6 +42,7 @@ function atkFlash(x,y,r,col,a){ctx.save();ctx.globalAlpha*=a;ctx.translate(x,y);
   if(B.fl>0&&A[5]&&!p.back){try{const isW=!!w&&w.wt==='wand';
     // the weapon tip at the moment of the blow: the hand (as js/render.js drawHeld places it) plus the weapon's length along its angle
     const hp=typeof hitPose==='function'?hitPose(p,A[1],w):null,o=hp||{push:12,ang:2.15,lift:0,reach:0},L=isW?17:16;
-    const hx=p.x+f*((o.push||0)+11-(o.lift||0)*15+(o.reach||0)),hy=p.y-12-(o.lift||0)*9,tx=hx+f*L*Math.sin(o.ang),ty=hy-L*Math.cos(o.ang);
+    const pu=o.push||0,ax=o.aim&&(p.lgX||p.lgY),px=ax?p.lgX*pu:f*pu,py=ax?p.lgY*pu:0,dv=typeof D8V!=='undefined'&&D8V&&D8V.dir?d8Tip(p,o,L,isW):null; // (v2.3.820) the step goes the way of the blow
+    const hx=p.x+px+f*(11-(o.lift||0)*15+(o.reach||0)),hy=p.y-12+py-(o.lift||0)*9,tx=dv?p.x+px+dv[0]:hx+f*L*Math.sin(o.ang),ty=dv?p.y-9+py+dv[1]:hy-L*Math.cos(o.ang);
     atkFlash(tx,ty,(isW?7:9)*A[5]*(.6+.4*B.fl),A[6],B.fl);}catch(e){}}
   return r;};}

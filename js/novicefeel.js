@@ -46,7 +46,8 @@ function rightArm(p,w){
   return {...S,w,o,o0,rest:R.a};}
 // part 1 = the arm, 2 = the weapon and the fist (over the head when the arm is the near one), 0 = both
 function rightArmDraw(v,W,C,restHand,part){const {x,by,bw}=v,o=W.o,f=W.f,sx=x+W.k*7.4*bw+(o?o.s*f:0),sy=by-12;let hx,hy,a=W.rest;
-  if(o){hx=x+f*o.u;hy=by-o.h;a=o.a;}else{[hx,hy]=restHand;a+=v.walk?v.wk*.12*f:Math.sin(now*2.2)*.02;}
+  const sh=typeof D8V!=='undefined'&&D8V&&D8V.side?W.k*7.4*(bw-1):0; // from the side the shoulders are close together
+  if(o){hx=x+f*o.u+sh;hy=by-o.h;a=o.a;}else{[hx,hy]=restHand;a+=v.walk?v.wk*.12*f:Math.sin(now*2.2)*.02;}
   let dx=hx-sx,dy=hy-sy,d=Math.hypot(dx,dy)||1;const MAX=15;if(d>MAX){hx=sx+dx*MAX/d;hy=sy+dy*MAX/d;dx=hx-sx;dy=hy-sy;d=MAX;}
   // the elbow: hangs down, out from the body
   const B=Math.max(5,d*.54),e=Math.sqrt(Math.max(0,B*B-d*d/4)),nx=-dy/d,ny=dx/d,s=ny>0?1:-1,ex=(sx+hx)/2+nx*e*s,ey=(sy+hy)/2+ny*e*s;

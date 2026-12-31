@@ -72,13 +72,13 @@ function sbPose(o,e,i,p,shut){const [W,H,OX,OY]=PC_SZ.s,g=p.c.getContext('2d'),m
   const q=Object.assign({},o,{rx:OX,ry:OY,swingT:0,lungeT:0,atkFaceT:0,hurtT:0,act:null,walkT:o.moving?(f+1)*step/rate:0});
   // the walk's own memory (js/herowalk.js): already facing this way and in full stride, no turn or first step in the picture
   if(typeof HW!=='undefined'){const r=HW.m.get(o.n)||{x:OX,y:OY,hx:o.face<0?-1:1,hy:0};Object.assign(r,{x:OX,y:OY,face:o.face<0?-1:1,turnT:-9,startT:-9,stopT:-9,mv:o.moving?1:0});HW.m.set(o.n,r);}
-  try{now=e.t0+(o.moving?f*step:f*SBK.BREATH);ctx=g;HA.thin=PCROWD.near>6;HA.eyes=shut?-1:1;pcDraw(q);}catch(err){}finally{HA.thin=false;HA.eyes=0;ctx=main;now=keep;}
+  try{D8.snap=1;now=e.t0+(o.moving?f*step:f*SBK.BREATH);ctx=g;HA.thin=PCROWD.near>6;HA.eyes=shut?-1:1;pcDraw(q);}catch(err){}finally{D8.snap=0;HA.thin=false;HA.eyes=0;ctx=main;now=keep;}
   p.at=now;SBK.made++;}
 {const _doSB=drawOther;drawOther=function(o){
   if(!o||!o.peer||!pcrowdOn()||!sbOn())return _doSB.apply(this,arguments);
   let e=SBK.sets.get(o.peer);if(!e){e={p:new Map(),t0:Math.floor(now),key:'',hold:now+.25};SBK.sets.set(o.peer,e);}e.seen=now;
   // turning round, starting and stopping have their own little movement: those are drawn live
-  const st=(o.face<0?'l':'r')+(o.moving?'m':o.sitting?'t':'s')+(o.back?'b':'');if(st!==e.st){e.st=st;e.hold=now+.27;}
+  const st=(o.face<0?'l':'r')+(o.moving?'m':o.sitting?'t':'s')+(o.back?'b':'')+(typeof d8Of==='function'?d8Of(o.n,o.face,o.back).d:'');if(st!==e.st){e.st=st;e.hold=now+.27;}
   if(now<e.hold||o.rd||o.ct||!pcCalm(o.moving?Object.assign(Object.create(o),{moving:false}):o))return _doSB.apply(this,arguments);
   const sig=sbSig(o,e);if(sig!==e.sig){for(const p of e.p.values()){SBK.bytes-=p.b;freePic(p.c);}e.p.clear();e.sig=sig;}
   const n=o.moving?SBK.N:SBK.M,ph=o.moving?gaitWalk(o)*12/(2*Math.PI):now/SBK.BREATH+(e.t0*.37)%1,i=Math.floor((ph-Math.floor(ph))*n)%n,[W,H,OX,OY]=PC_SZ.s;

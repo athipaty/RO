@@ -8,15 +8,15 @@ const H3_OL='#2a1c14';
 let H3_BK=false; // seen from behind: the front gems and badges are hidden
 const h3FS=()=>{ctx.fill();ctx.stroke();};
 // a point on a ring round the head: a=PI/2 is the front, turned toward the face by -f*.35
-function h3P(x,cy,R,ry,a,f){const t=a-f*.35;return [x+Math.cos(t)*R,cy+Math.sin(t)*ry,Math.sin(t)];}
+function h3P(x,cy,R,ry,a,f){const t=a-(f&&H8_Y!==null?H8_Y:f*.35);return [x+Math.cos(t)*R,cy+Math.sin(t)*ry,Math.sin(t)];}
 // draw one band of a ring between angles a0..a1 (front band: 0..PI; back: PI..2PI), h tall, colour col
 function h3Band(x,cy,R,ry,h,a0,a1,col,f,trim){ctx.fillStyle=col;ctx.strokeStyle=H3_OL;ctx.lineWidth=1.3;ctx.beginPath();const N=20;
   for(let i=0;i<=N;i++){const a=a0+(a1-a0)*i/N,[px,py]=h3P(x,cy,R,ry,a,0);i?ctx.lineTo(px,py):ctx.moveTo(px,py);}
   for(let i=N;i>=0;i--){const a=a0+(a1-a0)*i/N,[px,py]=h3P(x,cy,R,ry,a,0);ctx.lineTo(px,py-h);}ctx.closePath();h3FS();
   if(trim){ctx.strokeStyle=trim;ctx.lineWidth=.9;ctx.beginPath();for(let i=0;i<=N;i++){const a=a0+(a1-a0)*i/N,[px,py]=h3P(x,cy,R,ry,a,0);i?ctx.lineTo(px,py-h*.5):ctx.moveTo(px,py-h*.5);}ctx.stroke();}}
 // the points of a crown, round the ring; front ones big, back ones smaller and darker
-function h3Points(x,cy,R,ry,h,n,f,o,back){for(let i=0;i<n;i++){const a=(back?Math.PI:0)+Math.PI*(i+.5)/n;const [px,py,dep]=h3P(x,cy,R,ry,a,f);
-    if(back?dep>0:dep<0)continue;const w=(o.w||3.4)*(.45+.55*Math.abs(dep)),mid=1-Math.abs(i-(n-1)/2)/n,H=(o.ph||7)*(.7+.6*mid)*(back?.75:1);
+function h3Points(x,cy,R,ry,h,n,f,o,back){const N=H8_Y===null?n:n*2;for(let i=0;i<N;i++){const a=(back&&N===n?Math.PI:0)+Math.PI*(i+.5)/n;const [px,py,dep]=h3P(x,cy,R,ry,a,f);
+    if(back?dep>0:dep<0)continue;const w=(o.w||3.4)*(.45+.55*Math.abs(dep)),mid=1-Math.abs(i%n-(n-1)/2)/n,H=(o.ph||7)*(.7+.6*mid)*(back?.75:1);
     ctx.save();ctx.translate(px,py-h+.4);ctx.fillStyle=back?(o.pc2||o.pc):o.pc;ctx.strokeStyle=H3_OL;ctx.lineWidth=1.2;ctx.beginPath();
     if(o.shape==='wave'){ctx.moveTo(-w,0);ctx.quadraticCurveTo(-w*1.1,-H*.8,w*.2,-H);ctx.quadraticCurveTo(w*1.2,-H*.9,w*.6,-H*.55);ctx.quadraticCurveTo(-w*.1,-H*.6,w,0);}
     else if(o.shape==='flame'){ctx.moveTo(-w,0);ctx.quadraticCurveTo(-w*1.1,-H*.5,0,-H);ctx.quadraticCurveTo(w*.2,-H*.6,w*.5,-H*.75);ctx.quadraticCurveTo(w*1.1,-H*.4,w,0);}
@@ -71,39 +71,39 @@ Object.assign(HAT2,{
   // ---- circlets and wreaths ----
   eagleplume(x,hy,f,bk){const s=f<0?-1:1,cy=hy+H3C.cy;h3Ring(x,cy,H3C.R,H3C.ry,f,2.6,'#7a5432','#5a3a22',front=>{
       if(front){const [px,py,d]=h3P(x,cy,H3C.R,H3C.ry,Math.PI/2,f);if(d>.2&&!H3_BK){ctx.fillStyle='#e8c25a';ctx.strokeStyle=H3_OL;ctx.lineWidth=1;ctx.beginPath();ctx.roundRect(px-2,py-1.8,4,3.6,1);h3FS();}}});
-    const [px,py]=h3P(x,cy,H3C.R,H3C.ry,Math.PI*(s>0?.85:.15),f);h3Feather(px,py,-Math.PI/2-s*.75+H2_SW*.04,22,'#f0e4cc','#8a5a32','#4a3020');return true;},
+    const [px,py]=H8_Y!==null&&bk?[x+s*H3C.R*.9,cy+1]:h3P(x,cy,H3C.R,H3C.ry,Math.PI*(s>0?.85:.15),f);h3Feather(px,py,-Math.PI/2-(H8_Y!==null&&bk?-s:s)*.75+H2_SW*.04,22,'#f0e4cc','#8a5a32','#4a3020');return true;},
   reedcrown(x,hy,f,bk){const cy=hy+H3C.cy;
-    for(const [a,L] of [[.08,10],[.5,13],[.92,9]]){const [px,py]=h3P(x,cy,H3C.R,H3C.ry,Math.PI*a,f);const sw=H2_SW*.5;ctx.strokeStyle=H3_OL;ctx.lineWidth=3.2;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(px,py);ctx.quadraticCurveTo(px,py-L*.5,px+sw,py-L);ctx.stroke();ctx.strokeStyle='#6a9a3a';ctx.lineWidth=1.8;ctx.stroke();
+    for(const [a,L] of [[.08,10],[.5,13],[.92,9]]){let [px,py,d]=h3P(x,cy,H3C.R,H3C.ry,Math.PI*a,f);if(d<-.2)py+=1.5;const sw=H2_SW*.5;ctx.strokeStyle=H3_OL;ctx.lineWidth=3.2;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(px,py);ctx.quadraticCurveTo(px,py-L*.5,px+sw,py-L);ctx.stroke();ctx.strokeStyle='#6a9a3a';ctx.lineWidth=1.8;ctx.stroke();
       ctx.fillStyle='#7a4a2a';ctx.strokeStyle=H3_OL;ctx.lineWidth=1;ctx.beginPath();ctx.ellipse(px+sw,py-L-1,2.2,4,0,0,7);h3FS();}
     h3Ring(x,cy,H3C.R,H3C.ry,f,3.4,'#a8c878','#7a9a50',front=>{if(!front)return;ctx.strokeStyle='rgba(60,90,30,.6)';ctx.lineWidth=.8;for(let i=0;i<10;i++){const [px,py]=h3P(x,cy,H3C.R,H3C.ry,Math.PI*(i+.5)/10,0);ctx.beginPath();ctx.moveTo(px-1.3,py-1.4);ctx.lineTo(px+1.3,py+1.4);ctx.stroke();}});return true;},
   antlercrown(x,hy,f,bk){const cy=hy+H3C.cy;
-    for(const k of [-1,1]){const [px,py]=h3P(x,cy,H3C.R,H3C.ry,k>0?Math.PI*.02:Math.PI*.98,f);ctx.save();ctx.translate(px,py-1);ctx.rotate(k*.25+H2_SW*.02);ctx.lineCap='round';
+    for(const k of H8_Y>0?[-1,1].reverse():[-1,1]){const [px,py,d]=h3P(x,cy,H3C.R,H3C.ry,k>0?Math.PI*.02:Math.PI*.98,f);ctx.save();ctx.translate(px,py-1-(d<-.5?2.5:0));if(H8_Y!==null)ctx.scale(k*h8Out(k),1);ctx.rotate(k*.25+H2_SW*.02);ctx.lineCap='round';
       for(const [lw,c] of [[4,H3_OL],[2.2,'#d8bc8a']]){ctx.lineWidth=lw;ctx.strokeStyle=c;ctx.beginPath();ctx.moveTo(0,0);ctx.quadraticCurveTo(k*3,-8,k*8,-15);ctx.moveTo(k*2,-6);ctx.lineTo(-k*1.5,-11);ctx.moveTo(k*5,-11);ctx.lineTo(k*3.5,-17);ctx.moveTo(k*6.5,-13);ctx.lineTo(k*11.5,-15.5);ctx.stroke();}ctx.restore();}
     h3Ring(x,cy,H3C.R,H3C.ry,f,2.8,'#7a5432','#5a3a22',front=>{if(!front)return;const [px,py,d]=h3P(x,cy,H3C.R,H3C.ry,Math.PI/2,f);if(d>.2&&!H3_BK)h3Gem(px,py,1.6,'#e8c25a');});return true;},
   tempestplume(x,hy,f,bk){const s=f<0?-1:1,cy=hy+H3C.cy;
-    for(let i=0;i<3;i++){const [px,py]=h3P(x,cy,H3C.R,H3C.ry,Math.PI*(s>0?.9:.1),f);h3Feather(px,py,-Math.PI/2-s*(.35+i*.32)+H2_SW*.04,15-i*1.5,'#9adcf8',null,'#4aa8e0');}
+    for(let i=0;i<3;i++){const [px,py]=H8_Y!==null&&bk?[x+s*H3C.R*.9,cy+1]:h3P(x,cy,H3C.R,H3C.ry,Math.PI*(s>0?.9:.1),f);h3Feather(px,py,-Math.PI/2-(H8_Y!==null&&bk?-s:s)*(.35+i*.32)+H2_SW*.04,15-i*1.5,'#9adcf8',null,'#4aa8e0');}
     h3Ring(x,cy,H3C.R,H3C.ry,f,2.8,'#dfe3ea','#a8b0bc',front=>{if(!front)return;const [px,py,d]=h3P(x,cy,H3C.R,H3C.ry,Math.PI/2,f);if(d>.2&&!H3_BK){ctx.fillStyle='#f0d040';ctx.strokeStyle=H3_OL;ctx.lineWidth=.9;ctx.beginPath();ctx.moveTo(px+1,py-4);ctx.lineTo(px-2,py+.4);ctx.lineTo(px,py+.4);ctx.lineTo(px-1,py+4);ctx.lineTo(px+2.2,py-.6);ctx.lineTo(px+.2,py-.6);ctx.closePath();h3FS();}});
-    if(Math.sin(now*4)>.6){const [px,py]=h3P(x,cy,H3C.R,H3C.ry,Math.PI*(s>0?.9:.1),f);ctx.strokeStyle='#f0e050';ctx.lineWidth=1.3;ctx.beginPath();ctx.moveTo(px-s*10,py-18);ctx.lineTo(px-s*7,py-14);ctx.lineTo(px-s*9,py-13);ctx.lineTo(px-s*6,py-9);ctx.stroke();}
+    if(Math.sin(now*4)>.6&&!(H8_Y!==null&&bk)){const [px,py]=h3P(x,cy,H3C.R,H3C.ry,Math.PI*(s>0?.9:.1),f);ctx.strokeStyle='#f0e050';ctx.lineWidth=1.3;ctx.beginPath();ctx.moveTo(px-s*10,py-18);ctx.lineTo(px-s*7,py-14);ctx.lineTo(px-s*9,py-13);ctx.lineTo(px-s*6,py-9);ctx.stroke();}
     return true;},
   arcanecirclet(x,hy,f,bk){const cy=hy+H3C.cy;
     for(let i=0;i<3;i++){const a=now*1.2+i*2.09,px=x+Math.cos(a)*19,py=cy-6+Math.sin(a)*4;ctx.globalAlpha=.5+.4*Math.sin(a);ctx.fillStyle='#c8a8ff';ctx.beginPath();ctx.arc(px,py,1.7,0,7);ctx.fill();}ctx.globalAlpha=1;
     h3Ring(x,cy,H3C.R,H3C.ry,f,2.6,'#e8c25a','#a88a3a',front=>{if(!front)return;const [px,py,d]=h3P(x,cy,H3C.R,H3C.ry,Math.PI/2,f);if(d>.2&&!H3_BK){ctx.globalAlpha=.4+.2*Math.sin(now*3);ctx.fillStyle='#b090ff';ctx.beginPath();ctx.arc(px,py-1,5.5,0,7);ctx.fill();ctx.globalAlpha=1;h3Gem(px,py-1,3,'#9a70e0','diamond');}});return true;},
   blossomcrown(x,hy,f,bk){const cy=hy+H3C.cy;h3Ring(x,cy,H3C.R,H3C.ry,f,2.4,'#5a9a3a','#3e7a2a',front=>{
-      for(let i=0;i<7;i++){const a=(front?0:Math.PI)+Math.PI*(i+.5)/7,[px,py,d]=h3P(x,cy,H3C.R,H3C.ry,a,f);if(front?d<0:d>0)continue;
+      for(let i=0;i<(H8_Y===null?7:14);i++){const a=(front?0:Math.PI)+Math.PI*(i+.5)/7,[px,py,d]=h3P(x,cy,H3C.R,H3C.ry,a,f);if(front?d<0:d>0)continue;
         h3Leaf(px,py,(i%2?-.6:.6)+Math.PI*(i%2),4.5,'#6ab850');h3Flower(px,py-1.4,front?3.2:2.4,i%2?'#f8a8c8':'#fcc8dc','#ffe07a');}});return true;},
   breezecirclet(x,hy,f,bk){const cy=hy+H3C.cy;h3Ring(x,cy,H3C.R,H3C.ry,f,2.2,'#5a9a3a','#3e7a2a',front=>{
-      for(let i=0;i<8;i++){const a=(front?0:Math.PI)+Math.PI*(i+.5)/8,[px,py,d]=h3P(x,cy,H3C.R,H3C.ry,a,f);if(front?d<0:d>0)continue;
+      for(let i=0;i<(H8_Y===null?8:16);i++){const a=(front?0:Math.PI)+Math.PI*(i+.5)/8,[px,py,d]=h3P(x,cy,H3C.R,H3C.ry,a,f);if(front?d<0:d>0)continue;
         h3Leaf(px,py,-Math.PI/2+(i%2?-.7:.7)+H2_SW*.05,6.5,i%2?'#7fc860':'#5aa848');if(front&&i%3===1)h3Flower(px,py-1,2.6,'#ffffff','#ffd84a',6);}});
     for(let i=0;i<2;i++){const q=(now*.35+i*.5)%1,px=x+(i?1:-1)*(16+q*10),py=cy-4-q*8+Math.sin(now*3+i)*2;ctx.globalAlpha=1-q;h3Leaf(px,py,now*2+i,4,'#8ad870');}ctx.globalAlpha=1;return true;},
   aurelcirclet(x,hy,f,bk){const cy=hy+H3C.cy;h3Ring(x,cy,H3C.R,H3C.ry,f,2.4,'#e8c25a','#a88a3a',front=>{
-      for(let i=0;i<8;i++){const a=(front?0:Math.PI)+Math.PI*(i+.5)/8,[px,py,d]=h3P(x,cy,H3C.R,H3C.ry,a,f);if(front?d<0:d>0)continue;const side=Math.cos(a-f*.35)>0?1:-1;h3Leaf(px,py,-Math.PI/2-side*.9,5.5,'#f0cc5a');}
+      for(let i=0;i<(H8_Y===null?8:16);i++){const a=(front?0:Math.PI)+Math.PI*(i+.5)/8,[px,py,d]=h3P(x,cy,H3C.R,H3C.ry,a,f);if(front?d<0:d>0)continue;const side=Math.cos(a-f*.35)>0?1:-1;h3Leaf(px,py,-Math.PI/2-side*.9,5.5,'#f0cc5a');}
       if(front){const [px,py,d]=h3P(x,cy,H3C.R,H3C.ry,Math.PI/2,f);if(d>.2&&!H3_BK){ctx.fillStyle='#e8e0c8';ctx.strokeStyle=H3_OL;ctx.lineWidth=1.1;ctx.beginPath();ctx.moveTo(px-3.2,py);ctx.lineTo(px-3.2,py-6);ctx.lineTo(px,py-10);ctx.lineTo(px+3.2,py-6);ctx.lineTo(px+3.2,py);ctx.closePath();h3FS();
         ctx.strokeStyle='#e8c25a';ctx.lineWidth=1.1;ctx.beginPath();ctx.moveTo(px,py-8);ctx.lineTo(px,py-1.5);ctx.moveTo(px-1.8,py-5.5);ctx.lineTo(px+1.8,py-5.5);ctx.stroke();}}});return true;},
   viperfang(x,hy,f,bk){const cy=hy+H3C.cy;
     if(!bk){const [px,py]=h3P(x,cy,H3C.R,H3C.ry,Math.PI/2,f);for(let i=0;i<7;i++){const a=-Math.PI/2+(i-3)*.32+H2_SW*.03;h3Leaf(px,py-1,a,11-Math.abs(i-3)*1.2,i%2?'#3e8a3a':'#5aa848');}}
     h3Ring(x,cy,H3C.R,H3C.ry,f,3.4,'#7a4a2a','#5a3420',front=>{if(!front)return;for(let i=0;i<5;i++){const [px,py,d]=h3P(x,cy,H3C.R,H3C.ry,Math.PI*(.18+i*.16),f);if(d>.1)h3Gem(px,py,1.5*(.6+.4*d),i===2?'#e83a2a':'#f0c040');}});return true;},
   glenmoss(x,hy,f,bk){const cy=hy+H3C.cy;h3Ring(x,cy,H3C.R,H3C.ry,f,4,'#4a8a3a','#2e6a26',front=>{
-      for(let i=0;i<4;i++){const a=(front?0:Math.PI)+Math.PI*(i+.5)/4,[px,py,d]=h3P(x,cy,H3C.R,H3C.ry,a,f);if(front?d<0:d>0)continue;const sc=front?1:.75;
+      for(let i=0;i<(H8_Y===null?4:8);i++){const a=(front?0:Math.PI)+Math.PI*(i+.5)/4,[px,py,d]=h3P(x,cy,H3C.R,H3C.ry,a,f);if(front?d<0:d>0)continue;const sc=front?1:.75;
         ctx.strokeStyle=H3_OL;ctx.lineWidth=1;ctx.fillStyle='#f4ecd8';ctx.beginPath();ctx.roundRect(px-1,py-4*sc,2,4*sc,.6);h3FS();ctx.fillStyle=i%2?'#d83a2a':'#e8a040';ctx.beginPath();ctx.ellipse(px,py-4*sc,3.2*sc,2.2*sc,0,Math.PI,0);ctx.closePath();h3FS();
         ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(px-1*sc,py-5*sc,.6,0,7);ctx.arc(px+1.2*sc,py-4.6*sc,.5,0,7);ctx.fill();}
       if(front){const [px,py,d]=h3P(x,cy,H3C.R,H3C.ry,Math.PI/2,f);if(d>.2&&!H3_BK){ctx.globalAlpha=.4+.2*Math.sin(now*2.5);ctx.fillStyle='#8ae0ff';ctx.beginPath();ctx.arc(px,py,4.5,0,7);ctx.fill();ctx.globalAlpha=1;h3Gem(px,py,2.4,'#8ae0ff');}}});
@@ -134,10 +134,10 @@ Object.assign(HAT2,{
     ctx.strokeStyle=H3_OL;ctx.lineWidth=1.4;ctx.fillStyle='#c86a1a';ctx.beginPath();ctx.moveTo(x-17,hy+.5);ctx.quadraticCurveTo(x,hy-5,x+17,hy+.5);ctx.lineTo(x+16.4,hy-2.4);ctx.quadraticCurveTo(x,hy-8,x-16.4,hy-2.4);ctx.closePath();h3FS();
     ctx.fillStyle='#5a7a2a';ctx.beginPath();ctx.moveTo(x-1.6,hy-22);ctx.quadraticCurveTo(x-1,hy-27,x+s*3,hy-28.6);ctx.lineTo(x+s*3.6,hy-26.6);ctx.quadraticCurveTo(x+1.6,hy-26,x+1.8,hy-22);ctx.closePath();h3FS();
     h3Leaf(x+1,hy-24,-s*.6+H2_SW*.04,8,'#6ab850');
-    if(!bk){const g=.7+.3*Math.sin(now*6)*Math.sin(now*2.3),cx=x+f*3;ctx.fillStyle=`rgba(255,${200+30*g|0},80,1)`;ctx.strokeStyle=H3_OL;ctx.lineWidth=1;
+    if(H8_Y===null?!bk:Math.cos(H8_Y)>-.1){const g=.7+.3*Math.sin(now*6)*Math.sin(now*2.3),q=H8_Y===null||Math.abs(H8_Y)<.6?1:.6,cx=q===1?x+f*3:x+(H8_Y>0?9:-9);ctx.save();ctx.translate(cx,0);ctx.scale(q,1);ctx.translate(-cx,0);ctx.fillStyle=`rgba(255,${200+30*g|0},80,1)`;ctx.strokeStyle=H3_OL;ctx.lineWidth=1;
       for(const k of [-1,1]){ctx.beginPath();ctx.moveTo(cx+k*6.5,hy-11);ctx.lineTo(cx+k*3,hy-11);ctx.lineTo(cx+k*4.8,hy-15);ctx.closePath();h3FS();}
       ctx.beginPath();ctx.moveTo(cx-6,hy-7.6);ctx.lineTo(cx+6,hy-7.6);ctx.lineTo(cx+3,hy-5.8);ctx.lineTo(cx+1,hy-7);ctx.lineTo(cx-1,hy-5.8);ctx.lineTo(cx-3,hy-7);ctx.closePath();h3FS();
-      ctx.globalAlpha=.25*g;ctx.fillStyle='#ffd060';ctx.beginPath();ctx.ellipse(cx,hy-10,11,7,0,0,7);ctx.fill();ctx.globalAlpha=1;}
+      ctx.globalAlpha=.25*g;ctx.fillStyle='#ffd060';ctx.beginPath();ctx.ellipse(cx,hy-10,11,7,0,0,7);ctx.fill();ctx.globalAlpha=1;ctx.restore();}
     ctx.fillStyle='rgba(255,255,255,.3)';ctx.beginPath();ctx.ellipse(x-f*9,hy-15,2.6,4.6,-f*.3,0,7);ctx.fill();return true;},
   lanternhat(x,hy,f,bk){ctx.strokeStyle=H3_OL;ctx.lineWidth=1.4;const g=.75+.25*Math.sin(now*3)*Math.sin(now*1.7);
     ctx.globalAlpha=.25*g;ctx.fillStyle='#ffc860';ctx.beginPath();ctx.ellipse(x,hy-12,22,16,0,0,7);ctx.fill();ctx.globalAlpha=1;
@@ -148,7 +148,7 @@ Object.assign(HAT2,{
     ctx.strokeStyle='#c83a2a';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x,hy-24);ctx.lineTo(x,hy-27);ctx.stroke();ctx.fillStyle='#c83a2a';ctx.strokeStyle=H3_OL;ctx.lineWidth=1;ctx.beginPath();ctx.arc(x,hy-28,1.8,0,7);h3FS();
     return true;},
   bogwitch(x,hy,f,bk){ctx.strokeStyle=H3_OL;ctx.lineWidth=1.4;const sw=H2_SW*.4;
-    ctx.fillStyle='#3e7a3a';ctx.beginPath();ctx.moveTo(x-23,hy-3+sw);ctx.quadraticCurveTo(x-22,hy-12,x,hy-12.5);ctx.quadraticCurveTo(x+22,hy-12,x+23,hy-3-sw);ctx.quadraticCurveTo(x+12,hy-.5,x+3,hy-2);ctx.lineTo(x,hy-7);ctx.lineTo(x-3,hy-2);ctx.quadraticCurveTo(x-12,hy-.5,x-23,hy-3+sw);ctx.closePath();h3FS();   // the lily pad draped over, with its notch
+    ctx.fillStyle='#3e7a3a';ctx.beginPath();ctx.moveTo(x-23,hy-3+sw);ctx.quadraticCurveTo(x-22,hy-12,x,hy-12.5);ctx.quadraticCurveTo(x+22,hy-12,x+23,hy-3-sw);ctx.quadraticCurveTo(x+12,hy-.5,x+3,hy-2);ctx.lineTo(x,hy-(H8_Y===null||Math.abs(H8_Y)<.6?7:2));ctx.lineTo(x-3,hy-2);ctx.quadraticCurveTo(x-12,hy-.5,x-23,hy-3+sw);ctx.closePath();h3FS();   // the lily pad draped over, with its notch
     ctx.strokeStyle='rgba(20,60,20,.5)';ctx.lineWidth=.8;for(const a of [-2.6,-2.1,-1.6,-1.1,-.6]){ctx.beginPath();ctx.moveTo(x,hy-9);ctx.lineTo(x+Math.cos(a)*20,hy-6+Math.sin(a)*-1.5+3);ctx.stroke();}
     ctx.strokeStyle=H3_OL;ctx.lineWidth=1.4;ctx.fillStyle='#4e8a3a';ctx.beginPath();ctx.moveTo(x-12,hy-10);ctx.quadraticCurveTo(x-12,hy-21,x,hy-21.5);ctx.quadraticCurveTo(x+12,hy-21,x+12,hy-10);ctx.quadraticCurveTo(x,hy-13,x-12,hy-10);ctx.closePath();h3FS();
     const px=x-f*5,py=hy-20;for(let i=0;i<6;i++){const a=-Math.PI/2+(i-2.5)*.42;ctx.fillStyle=i%2?'#f8c8e0':'#fce0ee';ctx.beginPath();ctx.ellipse(px+Math.cos(a)*3,py+Math.sin(a)*3,1.8,3.6,a+Math.PI/2,0,7);h3FS();}
@@ -163,7 +163,7 @@ Object.assign(HAT2,{
       ctx.fillStyle='rgba(255,255,255,.6)';ctx.beginPath();ctx.ellipse(gx-1,gy-1,1.1,.7,-.5,0,7);ctx.fill();}
     return true;}});
 // every drawing here learns whether it is seen from behind
-for(const k of ['crown','moltencrown','ambercrown','tidecrown','hollowcrown','regentcrown','sirencrown','sigilcrown','pearlcrest','eagleplume','reedcrown','antlercrown','tempestplume','arcanecirclet','blossomcrown','breezecirclet','aurelcirclet','viperfang','glenmoss','thornhelm','rimehalo','starfall','gourdhat','lanternhat','bogwitch','redrockvisor']){const fn=HAT2[k];HAT2[k]=(x,hy,f,bk)=>{H3_BK=!!bk;return fn(x,hy,f,bk);};}
+for(const k of ['crown','moltencrown','ambercrown','tidecrown','hollowcrown','regentcrown','sirencrown','sigilcrown','pearlcrest','eagleplume','reedcrown','antlercrown','tempestplume','arcanecirclet','blossomcrown','breezecirclet','aurelcirclet','viperfang','glenmoss','thornhelm','rimehalo','starfall','gourdhat','lanternhat','bogwitch','redrockvisor']){const fn=HAT2[k];HAT2[k]=(x,hy,f,bk)=>{H3_BK=!!bk&&H8_Y===null;return fn(x,hy,f,bk);};}
 // the region-chest hats use their own ids; point them at the drawings above
 for(const [id,fn] of Object.entries({rc_meadow_h:'breezecirclet',rc_fen_h:'bogwitch',rc_grotto_h:'pearlcrest',rc_starfall_h:'starfall',rc_ruins_h:'aurelcirclet',
   rc_jungle_h:'viperfang',rc_thornmere_h:'thornhelm',rc_canyon_h:'redrockvisor',rc_glen_h:'glenmoss',rc_coast_h:'sirencrown'}))HAT2[id]=HAT2[fn];

@@ -116,6 +116,6 @@ for(const [f,a] of Object.entries({warden:[.41,.52,3.2,5,1.25,1.3,'#ffe0a0'],cle
   if(!m||q<=m[0]||q>=m[1]+.12)return _db.apply(this,arguments);
   const f0=p.face,b0=p.back,f=f0<0?-1:1,b=b0?-1:1,t=HIT_SEG(q,m[0],m[1]),i=Math.min(3,Math.floor(t*4+.5)%4),d=f*b,A1=Math.atan2(b,f)+d*t*NVF_TAU,al=q>m[1]?1-(q-m[1])/.12:1,x=p.x,y=p.y-17,n=9,len=Math.min(2.6,t*NVF_TAU);
   const trail=front=>{ctx.save();ctx.lineCap='round';for(let k=0;k<n;k++){const a=A1-d*len*k/n,a2=A1-d*len*(k+1.1)/n,z=Math.sin((a+a2)/2)>0;if(z!==front)continue;ctx.strokeStyle=rgba(k<2?'#ffffff':J.col,.75*al*(1-k/n));ctx.lineWidth=6*(1-k/n)+1;ctx.beginPath();ctx.ellipse(x,y,33,13,0,a,a2,d>0);ctx.stroke();}ctx.restore();};
-  trail(false);p.face=i===1||i===2?-f:f;p.back=i>=2?!b0:b0;let r;try{r=_db.apply(this,arguments);}finally{p.face=f0;p.back=b0;}trail(true);return r;};}
+  const v0=D8V,t0=HW_TURN;D8V=null;HW_TURN=null;trail(false);p.face=i===1||i===2?-f:f;p.back=i>=2?!b0:b0;let r;try{r=_db.apply(this,arguments);}finally{p.face=f0;p.back=b0;D8V=v0;HW_TURN=t0;}trail(true);return r;};}
 // a harder recoil from the third move (seen only: where the monster stands does not change)
 {const _kn=knock;knock=function(m,src){const r=_kn.apply(this,arguments);if(src===P&&jswSet(P)&&P.nvK===2)m.kbA=12;return r;};}

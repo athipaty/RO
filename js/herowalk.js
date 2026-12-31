@@ -21,11 +21,11 @@ function hwHeading(key,p){let r=HW.m.get(key);if(!r){r={x:p.x,y:p.y,hx:p.face<0?
 {const _dp=drawPlayer;drawPlayer=function(p){
   const key=p&&!p.held?hwKey(p):null,rid=p&&(p===P?(typeof riding==='function'&&riding()):!!p.riding);
   if(!key||p.dead||p.sitting||rid||p._rider){HW_CUR=null;return _dp.apply(this,arguments);}
-  const r=hwHeading(key,p),prev=HW_CUR;HW_CUR=p.moving?{x:r.hx,y:r.hy}:null;
+  const r=hwHeading(key,p),prev=HW_CUR;HW_CUR=p.moving?(typeof D8V!=='undefined'&&D8V&&(D8V.hx||D8V.hy)?{x:D8V.hx,y:D8V.hy}:{x:r.hx,y:r.hy}):null;
   /* (v2.3.359, the user found the squeeze unreal) a real turn: the head, face, hair, arms and legs swing round from one
      side through facing you to the other (the drawing takes the facing as a number between -1 and 1), the hat, face gear
      and weapon change sides at the middle, when the hero looks straight at you */
-  const fc=hwFacing(r),pT=HW_TURN,of=p.face;
+  const fc=typeof D8V!=='undefined'&&D8V?D8V.f:hwFacing(r),pT=HW_TURN,of=p.face;
   /* (v2.3.561, user request: the walk did not look natural) the hero leans a little into the way they walk, squashes a
      touch as each foot lands, eases into the first steps and settles with a small dip on stopping (all about the feet) */
   const W2=typeof WALK2!=='undefined'&&WALK2,dt=Math.min(.1,Math.max(0,now-(r.lt||now)));r.lt=now;

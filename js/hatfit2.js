@@ -7,6 +7,7 @@
    hat2(id,x,hy,f,bk) draws one and returns true, or returns false so the old hat is drawn.
    window.HAT2_OFF = true goes back to the old hats (for comparing). */
 const H2_OL='#2a1c14';
+let H8_Y=null; // (v2.3.820) how far the head is turned: 0 to you, PI/2 to the right, PI away; null = the old way (js/hatdir8.js sets it)
 const h2FS=()=>{ctx.fill();ctx.stroke();};
 // a dome over the head, from the brow (hy+b) up to hy-top, w wide
 function h2Dome(x,hy,w,top,b,col){ctx.fillStyle=col;ctx.beginPath();ctx.moveTo(x-w,hy+b);ctx.quadraticCurveTo(x-w-.6,hy-top,x,hy-top-.4);ctx.quadraticCurveTo(x+w+.6,hy-top,x+w,hy+b);
@@ -28,7 +29,7 @@ const HAT2={
     const leaf=(a,rot,L,col)=>{const [px,py]=pt(a);ctx.save();ctx.translate(px,py);ctx.rotate(rot+sw);ctx.fillStyle=col;ctx.strokeStyle=H2_OL;ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(0,0);ctx.quadraticCurveTo(L*.5,-L*.45,L,0);ctx.quadraticCurveTo(L*.5,L*.4,0,0);ctx.closePath();h2FS();ctx.restore();};
     leaf(Math.PI*.12,-.6,5.5,'#7fc860');leaf(Math.PI*.88,Math.PI+.6,5.5,'#6ab850');leaf(Math.PI*.5,-1.9,4.6,'#7fc860');
     // the rose, on the far side of the face
-    if(!bk||true){const [px,py]=pt(Math.PI*(s>0?.72:.28));ctx.fillStyle='#b81e3a';ctx.strokeStyle=H2_OL;ctx.lineWidth=1.1;
+    const rA=H8_Y===null?Math.PI*(s>0?.72:.28):Math.PI/2-H8_Y+s*.95;if(Math.sin(rA)>-.2){const [px,py]=pt(rA);ctx.fillStyle='#b81e3a';ctx.strokeStyle=H2_OL;ctx.lineWidth=1.1;
       for(let i=0;i<5;i++){const a=i/5*Math.PI*2+.3;ctx.beginPath();ctx.ellipse(px+Math.cos(a)*1.9,py-1+Math.sin(a)*1.6,2.1,1.7,a,0,7);h2FS();}
       ctx.fillStyle='#e04a6a';ctx.beginPath();ctx.arc(px,py-1,1.9,0,7);h2FS();ctx.strokeStyle='#8a1428';ctx.lineWidth=.6;ctx.beginPath();ctx.arc(px,py-1,1,0,4.5);ctx.stroke();
       ctx.fillStyle='rgba(255,255,255,.4)';ctx.beginPath();ctx.ellipse(px-1.4,py-2.6,.9,.5,-.4,0,7);ctx.fill();}
@@ -124,7 +125,7 @@ const HAT2={
     ctx.fillStyle='#8a5a2e';ctx.beginPath();ctx.ellipse(x,hy-3,19.5,4.6,0,0,7);h2FS();
     h2Dome(x,hy-3,14.6,17,0,'#b8763a');
     ctx.fillStyle='rgba(0,0,0,.12)';ctx.beginPath();ctx.moveTo(x+f*4,hy-20);ctx.quadraticCurveTo(x+f*15,hy-17,x+f*14.6,hy-3.4);ctx.quadraticCurveTo(x+f*9,hy-6,x+f*5,hy-6.2);ctx.closePath();ctx.fill();
-    ctx.fillStyle='#c8864a';ctx.beginPath();ctx.moveTo(x-2.2,hy-20.2);ctx.quadraticCurveTo(x,hy-21,x+2.2,hy-20.2);ctx.lineTo(x+2,hy-6.4);ctx.lineTo(x-2,hy-6.4);ctx.closePath();h2FS(); // ridge
+    if(H8_Y===null||Math.abs(Math.cos(H8_Y))>.5){ctx.fillStyle='#c8864a';ctx.beginPath();ctx.moveTo(x-2.2,hy-20.2);ctx.quadraticCurveTo(x,hy-21,x+2.2,hy-20.2);ctx.lineTo(x+2,hy-6.4);ctx.lineTo(x-2,hy-6.4);ctx.closePath();h2FS();} // ridge
     ctx.fillStyle='#8a5a2e';ctx.beginPath();ctx.ellipse(x,hy-3,19.5,4.6,0,0,Math.PI);ctx.quadraticCurveTo(x,hy-.8,x+19.5,hy-3);ctx.closePath();ctx.fill();ctx.beginPath();ctx.ellipse(x,hy-3,19.5,4.6,0,0,Math.PI);ctx.stroke();
     if(!bk){ctx.fillStyle='#4a4a52';ctx.beginPath();ctx.roundRect(x+f*5-4,hy-14,8,7,1.6);h2FS();
       ctx.globalAlpha=.35+.15*Math.sin(now*3);ctx.fillStyle='#ffe890';ctx.beginPath();ctx.arc(x+f*5,hy-10.5,6,0,7);ctx.fill();ctx.globalAlpha=1;

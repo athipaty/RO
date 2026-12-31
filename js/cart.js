@@ -113,5 +113,5 @@ function drawCart(p,d){if(d===undefined)d=cartHeading(p);
   ctx.restore();}
 // behind the hero, or in front when the hero walks up the screen (the cart is then nearer the camera)
 {const _dpCart=drawPlayer;drawPlayer=function(p,wid){let show=false,d=0;try{show=(p===P?cartPresence():!!p.ct)&&!p.dead&&!p.sitting;if(show)d=cartHeading(p);}catch(e){show=false;}
-  const front=show&&(d===5||d===7);if(show&&!front)try{drawCart(p,d);}catch(e){}
+  const front=show&&(d===5||d===6||d===7);if(show&&!front)try{drawCart(p,d);}catch(e){}
   const r=_dpCart.apply(this,arguments);if(front)try{drawCart(p,d);}catch(e){}return r;};}

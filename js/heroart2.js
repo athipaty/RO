@@ -124,36 +124,39 @@ const HERO_TURN={}; // a job's stronger turn to the side (js/novicefeel.js)
 function drawHeroNew(j,x,y,hair,face,walk,opt){const J=HBJ[j],R=hbRamps(j);
   const ride=!!opt.ride,sit=!!opt.sit&&!ride,L=opt.look||{style:0,eye:'#5a3a22',skin:'#f6d6b8',seed:0},H=haRamp(L.hair||hair),f=HW_TURN!==null&&!opt.sit&&!ride?HW_TURN:face<0?-1:1,sf=f<0?-1:1,bk=!!opt.back,sd=L.seed||0,bw=(BUILD_W[L.body|0]||1)*(J.stout||1),Y=HA_HAIR[L.style|0]||HA_HAIR[0],JH=!opt.hat&&window.JOBHEAD_ON&&!window.JOBHEAD_OFF,hat=JH||!!opt.hat&&!HA_SMALL.has(opt.hat);HA.flat=haFlat();
   // (v2.3.819) tn: how far the body and face turn to the side they face (1 = the slight turn of before)
-  const tn=(HERO_TURN[j]&&!sit&&!ride?HERO_TURN[j]:1)*f,tq=Math.abs(tn)-1;
+  const SD=typeof D8V!=='undefined'&&D8V&&D8V.side&&!bk&&!sit&&!ride?1:0,tn=SD?sf*2:(HERO_TURN[j]&&!sit&&!ride?HERO_TURN[j]:1)*f,tq=SD?.9:Math.abs(tn)-1,LW=SD?.36:1; // (v2.3.820) SD: from the side (js/dir8.js)
+  const sq=fn=>{if(!SD)return fn();ctx.save();ctx.translate(x-sf*.6,0);ctx.scale(.76,1);ctx.translate(-x,0);try{fn();}finally{ctx.restore();}};
   const G=(WALK2&&WALK_JOB&&walk&&HW_GAIT)||opt.gait||{leg:1,bob:1,arm:1},GC=(walk&&G.crouch?G.crouch*HW_AMP:0)+(HW_ATK?HW_ATK.crouch:0),wk=walk?Math.sin(walk*12):0,bob=walk?(1-Math.abs(wk))*2.2*HW_AMP*G.bob:0,br=walk?0:Math.sin(now*2.2+sd);
-  const by=(sit?y-8.6+((opt.sitPose&&opt.sitPose.hip!==undefined?opt.sitPose.hip:6)+.6):ride?y-9.4+(opt.sit?7:0):y-10.6)-bob+GC-br*(sit?.3:.5),hx=x+tn*.3,hy=by-20.9-Math.sin(now*2.2+sd-.6)*.25,sway=Math.sin(now*3+sd)*1.1+wk*1.5;LAST_HY=hy;
+  const by=(sit?y-8.6+((opt.sitPose&&opt.sitPose.hip!==undefined?opt.sitPose.hip:6)+.6):ride?y-9.4+(opt.sit?7:0):y-10.6)-bob+GC-br*(sit?.3:.5),hx=x+(SD?0:tn*.3),hy=by-20.9-Math.sin(now*2.2+sd-.6)*.25,sway=Math.sin(now*3+sd)*1.1+wk*1.5;LAST_HY=hy;
   const TR=walk&&HW_CUR?.25+.75*Math.abs(HW_CUR.x):1,v={x,y,by,f:tn,tq,sf,bk,sit,ride,walk,wk,sway,bw,R,skin:hbSkin(L.skin||'#f6d6b8'),fb:f*TR,blow:walk?3+Math.abs(wk)*2:0,m:bk?0:tn*1.2,w:7.3*bw,q:5.6*bw};
   if(!HERO2_HI)shadow(x,y,12);ctx.lineJoin='round';ctx.lineCap='round';
-  if(bk&&J.under)J.under(v);if(!bk){J.back(v);haHairBack(hx,hy,sf,H,now,walk,Y,hat);}
+  if(bk&&J.under)J.under(v);if(!bk){sq(()=>J.back(v));if(!SD)haHairBack(hx,hy,sf,H,now,walk,Y,hat);}
+  if(SD)v.bw=bw*D8_ARM;
   const D=R[J.pantF]||R.pant,B=opt.shoes&&ITEMS[opt.shoes]&&ITEMS[opt.shoes].type==='shoes'&&/^#[0-9a-f]{6}$/i.test(ITEMS[opt.shoes].col)?haRamp(ITEMS[opt.shoes].col):R.boot,hip=by+1;
   if(ride){if(typeof M3!=='undefined'&&M3.legs)M3.rc={pant:D[2],boot:B[2]};else for(const k of [-sf,sf])hbRide(x,y,sf,k,D,B);}
   else if(sit){if(bk)for(const k of [-1,1])hbLimb([[x+k*3,by+1],[x+k*9,y-1.4]],4.8,D);}
   else for(const k of (walk&&HW_CUR&&Math.abs(HW_CUR.y)>.3?(wk*f*HW_CUR.y>0?[-1,1]:[1,-1]):bk?[-sf,sf]:[sf,-sf])){
-    const s=k*wk*4.8*HW_AMP*G.leg+k*(opt.stance||0)+(HW_ATK?k*HW_ATK.stance*(k*f>0?1:.55):0),lift=walk?Math.max(0,k*f*Math.cos(walk*12))*3.4*HW_AMP*(G.lift||1):0,hv=walk?hwStep(s*f):null,fx=x+k*3.7+(hv?hv[0]:s),fy=y-1.2-lift+(hv?hv[1]:0),FV=HW_CUR?[HW_CUR.x,HW_CUR.y*.85]:[f,0],bend=walk?.8+lift*.75+GC*.7:HW_ATK?.4+GC*.9:0;
-    const kx=(x+k*3.5+fx)/2+FV[0]*bend,ky=(hip+fy-2.2)/2+FV[1]*bend-bend*.3-.4,T=bk?.1+Math.max(0,tq)*.8:Math.abs(tn),o=sf;
-    ha([[x+k*3.3-2.6,hip-1],[x+k*3.3+2.6,hip-1],[kx+2.5,ky+1],[fx+2.1,fy-1],[fx-2.1,fy-1],[kx-2.5,ky+1]],D,[x+k*3.3-2.6,hip,x+k*3.3+3,hip+1],.7);
+    const s=k*wk*4.8*HW_AMP*G.leg+k*(opt.stance||0)+(HW_ATK?k*HW_ATK.stance*(k*f>0?1:.55):0),lift=walk?Math.max(0,k*f*Math.cos(walk*12))*3.4*HW_AMP*(G.lift||1):0,hv=walk?hwStep(s*f):null,fx=x+k*3.7*LW+(hv?hv[0]:s),fy=y-1.2-lift+(hv?hv[1]:0),FV=HW_CUR?[HW_CUR.x,HW_CUR.y*.85]:[f,0],bend=walk?.8+lift*.75+GC*.7:HW_ATK?.4+GC*.9:0;
+    const kx=(x+k*3.5*LW+fx)/2+FV[0]*bend,ky=(hip+fy-2.2)/2+FV[1]*bend-bend*.3-.4,T=bk?.1+Math.max(0,tq)*.8:Math.min(1.45,Math.abs(tn)),o=sf;
+    ha([[x+k*3.3*LW-2.6,hip-1],[x+k*3.3*LW+2.6,hip-1],[kx+2.5,ky+1],[fx+2.1,fy-1],[fx-2.1,fy-1],[kx-2.5,ky+1]],D,[x+k*3.3*LW-2.6,hip,x+k*3.3*LW+3,hip+1],.7);
     ha([[fx-o*2.6,fy-2.4],[fx-o*3.2,fy+1.1,fx-o*1.8,fy+1.2],[fx+o*(1.6+T*2.6),fy+1.2],[fx+o*(3+T*2.6),fy+.9,fx+o*(2.4+T*2),fy-1],[fx+o*(1.8+T*.8),fy-2.6,fx+o*1.6,fy-3]],B,[fx-1,fy-3,fx+1,fy+1.4],.7,[[0,1],[.4,2],[1,4]]);
     if(J.leg)J.leg(v,fx,fy,kx,ky);else if(!J.robe){ha([[kx-2.8,ky+1],[kx+2.8,ky+1],[fx+2.4,fy-1.8],[fx,fy-1.2,fx-2.4,fy-1.8]],B,[kx-3,ky,kx+3.2,ky+1],.7);ha([[kx-3.1,ky-.2],[kx+3.1,ky-.2],[kx+3,ky+1.7],[kx-3,ky+1.7]],B,[kx-3,ky,kx+3,ky],.55,[[0,1],[.6,2],[1,3]]);}}
   // ---- arms ----
-  const C=J.arm(R);if(C.skinlo)C.lo=v.skin;if(C.bare)C.up=v.skin;const WP=opt.wp&&!opt.sit&&!ride?opt.wp:null,hand=k=>{if(WP&&WP.o&&k!==WP.k)return [x+sf*WP.o.lu,by-WP.o.lh];if(opt.hands&&!WP){const h=opt.hands[k===sf?0:1];return [x+f*h[0],by+h[1]];}if(opt.cast)return [x+k*11.5*bw,by-17+Math.sin(now*9+k)*1.2];
-    const sw=walk?-k*wk*3.8*HW_AMP*G.arm:0,hv=walk?hwStep(sw*f):null;return [x+k*9.9*bw+(hv?hv[0]:sw),by-3+(walk?Math.abs(wk)*-.6:0)+br*.3+(hv?hv[1]:0)];};
+  const C=J.arm(R);if(C.skinlo)C.lo=v.skin;if(C.bare)C.up=v.skin;const WP=opt.wp&&!opt.sit&&!ride?opt.wp:null,hand=k=>{if(WP&&WP.o&&k!==WP.k)return d8Hand(WP,x,by,sf);if(opt.hands&&!WP){const h=opt.hands[k===sf?0:1];return [x+f*h[0],by+h[1]];}if(opt.cast)return [x+k*11.5*v.bw+(SD?sf*5:0),by-17+Math.sin(now*9+k)*1.2];
+    const sw=walk?-k*wk*3.8*HW_AMP*G.arm:0,hv=walk?hwStep(sw*f):null;return [x+k*9.9*v.bw+(hv?hv[0]:sw),by-3+(walk?Math.abs(wk)*-.6:0)+br*.3+(hv?hv[1]:0)];};
   const arm=k=>{const [a,b]=hand(k),[sx,sy]=hbArm(v,k,a,b,C);if(J.pad)J.pad(v,k,sx,sy,a,b);},first=!opt.sit&&!ride&&!opt.cast&&!opt.hands?sf:opt.cast&&!opt.hands?-1:-sf;
   const right=n=>{const q=rightArmDraw(v,WP,C,hand(WP.k),n);if(WP.job&&n!==2&&J.pad)J.pad(v,WP.k,...q);};
   if(WP){if(!WP.near)right(0);if(bk||WP.near)arm(-WP.k);}else if(bk)for(const k of [-sf,sf])arm(k);else arm(first);
-  J.low(v);J.body(v);J.belt(v);if(bk&&J.rear)J.rear(v);else if(bk)J.back(v);
+  v.bw=bw;sq(()=>{J.low(v);J.body(v);J.belt(v);});if(SD)v.bw=bw*D8_ARM;if(bk&&J.rear)J.rear(v);else if(bk)J.back(v);
   if(!bk&&sit)hbSit(x,y,sf,(opt.sitPose&&opt.sitPose.legs)||J.sit,D,B);
-  if(!bk){if(!WP)arm(-first);else if(!WP.near)arm(-WP.k);J.neck(v);if(WP&&WP.near)right(1);const fc=haFace(hx,hy,tn,sf,L,H,{down:typeof HERO_DOWN!=='undefined'&&HERO_DOWN,shout:!!HW_ATK&&HW_ATK.crouch>1.2,shut:!!opt.sit});haHairFront(hx,hy,sf,H,now,walk,fc,Y,hat);}
+  if(!bk){if(!WP)arm(-first);else if(!WP.near)arm(-WP.k);sq(()=>J.neck(v));if(WP&&WP.near)right(1);const fc=SD?haFaceSide(hx,hy,sf,L,H,{down:typeof HERO_DOWN!=='undefined'&&HERO_DOWN,shout:!!HW_ATK&&HW_ATK.crouch>1.2}):haFace(hx,hy,tn,sf,L,H,{down:typeof HERO_DOWN!=='undefined'&&HERO_DOWN,shout:!!HW_ATK&&HW_ATK.crouch>1.2,shut:!!opt.sit});if(SD)haHairSide(hx,hy,sf,H,now,walk,fc,Y,hat,L.skin);else haHairFront(hx,hy,sf,H,now,walk,fc,Y,hat);}
   else{if(WP&&WP.near)right(1);if(tq>.2){/* a little of the cheek shows past the hair */ctx.beginPath();ctx.ellipse(hx+sf*5.2,hy+4.4,9.2,7,sf*-.15,0,7);ctx.fillStyle=HA.flat?L.skin:v.skin[2];ctx.fill();ctx.strokeStyle=v.skin[5];ctx.lineWidth=.75;ctx.stroke();}haHairRear(hx-sf*Math.max(0,tq)*2.4,hy,sf,H,now,walk,Y,hat);}
   if(WP&&WP.near){if(WP.late)WP.late=()=>right(2);else right(2);}
   const raw=ctx;if(HA.lit)ctx=HA.lit;
-  if(!bk&&(opt.fc||opt.mo)&&typeof drawFaceGear==='function')drawFaceGear(opt.fc,opt.mo,hx+(tn-f)*2.7,hy,sf);
+  if(!bk&&(opt.fc||opt.mo)&&typeof drawFaceGear==='function')SD?d8Gear(opt.fc,opt.mo,hx,hy,sf):drawFaceGear(opt.fc,opt.mo,hx+(tn-sf)*2.7,hy,sf);
+  else if(bk&&(opt.fc||opt.mo)&&typeof h8GearBack==='function')h8GearBack(opt.fc,opt.mo,hx,hy);
   if(JH&&typeof jobHead==='function')jobHead(opt.cls,hx,hy,f,bk);
-  if(opt.hat&&!(typeof hat2==='function'&&hat2(opt.hat,hx,hy,f,bk,walk,G,sd)))hero2Hat(opt.hat,hx,hy,sf,bk,walk,G,sd,sit);
+  if(opt.hat&&!(typeof hat2==='function'&&hat2(opt.hat,hx,hy,Math.abs(f)<.6?sf*.6:f,bk,walk,G,sd)))hero2Hat(opt.hat,hx,hy,sf,bk,walk,G,sd,sit);
   ctx=raw;return by;}
 {const _dhB=drawHuman2;drawHuman2=function(x,y,body,hair,face,walk,opt={}){if(window.HERO_OLDART||window.FIT3_OFF||!Object.prototype.hasOwnProperty.call(HBJ,opt.cls))return _dhB.apply(this,arguments);
   const c=ctx,raw=typeof H3V!=='undefined'&&H3V.c;HA.lit=raw?c:null;if(raw)ctx=raw;ctx.save();try{return drawHeroNew(opt.cls,x,y,hair,face,walk,opt);}finally{ctx.restore();ctx=c;HA.flat=false;}};}

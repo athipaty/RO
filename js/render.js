@@ -572,7 +572,7 @@ function drawPlayer(P,wid){
     lean=G.lean+G.roll*Math.sin(ph)*(P.face||1);hop=G.lift+(G.lift?Math.sin(ph*.5)*.4:0);}}
   const lg=!body&&!hp&&P.lungeT&&now-P.lungeT<.2?Math.sin((now-P.lungeT)/.2*Math.PI)*7:0,hr=P.hurtT&&now-P.hurtT<.2?Math.sin((now-P.hurtT)/.2*Math.PI*3)*2.5:0;
   if(!lg&&!hr&&!push&&!lean&&!hop&&sx===1)return drawPlayerBody(P,wid);
-  const aim=hp&&hp.aim&&(P.lgX||P.lgY),dX=hp&&!aim?(P.face||1):(P.lgX||0),dY=hp&&!aim?0:(P.lgY||0);
+  const aim=hp&&hp.aim&&(P.lgX||P.lgY),DV=hp&&!aim&&typeof D8V!=='undefined'&&D8V&&D8V.dir||0,dX=DV?0:hp&&!aim?(P.face||1):(P.lgX||0),dY=DV?DV*.7:hp&&!aim?0:(P.lgY||0); // DV: a skill aimed down or up the screen steps that way
   // one pose: step (push), hop or crouch, lean around the feet, and a horizontal turn (sx, the Ravager's spin)
   const pose=(off,alpha)=>{ctx.save();if(alpha<1)ctx.globalAlpha*=alpha;ctx.translate(dX*(lg+push-off)+hr,dY*(lg+push)-hop);
     if(lean){ctx.translate(P.x,P.y);ctx.rotate(lean*(P.face||1));ctx.translate(-P.x,-P.y);}
@@ -609,7 +609,7 @@ function bowPhase(p){if(p.bowT&&now-p.bowT<(p.bowDur||.4))return (now-p.bowT)/(p
 function bowShotGeo(P,by,k){const f=P.face||1,R=BOW_RELEASE_V,ease=x=>1-(1-x)*(1-x),adv=typeof hitAdvOf==='function'?hitAdvOf(P.cls):P.cls;
   const BS={sharpshooter:{pull:1.2,lift:7,tilt:-.55,kick:2.2},wildstalker:{pull:.8,lift:4,tilt:.45,kick:1,low:3},falconer:{pull:.45,lift:13,tilt:-.35,kick:.6,reach:4}}[adv]||{pull:1,lift:10,tilt:0,kick:1};
   const up=k<R?ease(k/R):k<.75?1:1-ease((k-.75)/.25),pull=(k<R?ease(k/R)*10:Math.max(0,10-(k-R)*140))*BS.pull,recoil=k>R&&k<R+.12?Math.sin((k-R)/.12*Math.PI)*2.2*BS.kick:0;
-  const x=P.x+f*(9+up*(7+(BS.reach||0))-recoil),y=by-4-up*BS.lift+(BS.low||0)*up,r=-.12*up+BS.tilt*up,c=Math.cos(r),s=Math.sin(r);
+  const D=typeof D8V!=='undefined'&&D8V&&D8V.dir||0,[x,y,r]=D?d8Bow(P.x,by,f,D,up,recoil,BS):[P.x+f*(9+up*(7+(BS.reach||0))-recoil),by-4-up*BS.lift+(BS.low||0)*up,-.12*up+BS.tilt*up],c=Math.cos(r),s=Math.sin(r);
   const sx=Math.cos(1.25)*14-pull,at=(px)=>[x+f*px*c,y+px*s];
   return {x,y,r,up,pull,grip:at(14),str:at(sx)};}
 function drawBowShot(P,w,by,k){const f=P.face||1,R=BOW_RELEASE_V,ease=x=>1-(1-x)*(1-x);
@@ -617,13 +617,13 @@ function drawBowShot(P,w,by,k){const f=P.face||1,R=BOW_RELEASE_V,ease=x=>1-(1-x)
   // shoots low and fast, the Falconer only half draws and throws its arm out to send the falcon
   const adv=typeof hitAdvOf==='function'?hitAdvOf(P.cls):P.cls,BS={sharpshooter:{pull:1.2,lift:7,tilt:-.55,kick:2.2},wildstalker:{pull:.8,lift:4,tilt:.45,kick:1,low:3},falconer:{pull:.45,lift:13,tilt:-.35,kick:.6,reach:4}}[adv]||{pull:1,lift:10,tilt:0,kick:1};
   const up=k<R?ease(k/R):k<.75?1:1-ease((k-.75)/.25),pull=(k<R?ease(k/R)*10:Math.max(0,10-(k-R)*140))*BS.pull,recoil=k>R&&k<R+.12?Math.sin((k-R)/.12*Math.PI)*2.2*BS.kick:0;
-  const x=P.x+f*(9+up*(7+(BS.reach||0))-recoil),y=by-4-up*BS.lift+(BS.low||0)*up;
+  const D=typeof D8V!=='undefined'&&D8V&&D8V.dir||0,[x,y,rt]=D?d8Bow(P.x,by,f,D,up,recoil,BS):[P.x+f*(9+up*(7+(BS.reach||0))-recoil),by-4-up*BS.lift+(BS.low||0)*up,-.12*up+BS.tilt*up]; // (v2.3.820) up and down the screen too (js/dir8.js)
   // the release, once per shot: a crack and flash, a second arrow, or a burst of feathers
   {const key=P.bowT||P.swingT||0;if(k>=R&&P._bowRel!==key&&typeof fx!=='undefined'){P._bowRel=key;const t=P.target,tx=t&&!t.dead?t.x:P.x+f*160,ty=t&&!t.dead?t.y:P.y;
     if(adv==='sharpshooter'){fx.push({k:'ring',x:x+f*14,y,r:16,col:'#ffe9a0',t0:now,dur:.25});fx.push({k:'ring',x:x+f*14,y,r:30,col:'rgba(255,233,160,.5)',t0:now+.04,dur:.3});}
     else if(adv==='wildstalker')fx.push({k:'streak',x0:x,y0:y,x:tx,y:ty,col:'#c8ff80',w:5,dur:.2,t0:now+.08,seed:2});
     else if(adv==='falconer')fx.push({k:'motes',x:x+f*10,y,col:'#e8dcc0',col2:'#a8885a',shape:'leaf',n:9,r:16,dur:.6,t0:now});}}
-  ctx.save();ctx.translate(x,y);ctx.scale(f,1);ctx.rotate(-.12*up+BS.tilt*up);
+  ctx.save();ctx.translate(x,y);ctx.scale(f,1);ctx.rotate(rt);
   // the bow's own look (js/weaponart.js), or the plain bow
   let BT=null;if(typeof bowLimbsArt==='function')BT=bowLimbsArt(w,14,1.25);
   else{ctx.lineCap='round';ctx.strokeStyle='#8a5a2a';ctx.lineWidth=2.6;ctx.beginPath();ctx.arc(0,0,14,-1.25,1.25);ctx.stroke();
@@ -635,7 +635,8 @@ function drawBowShot(P,w,by,k){const f=P.face||1,R=BOW_RELEASE_V,ease=x=>1-(1-x)
   ctx.restore();}
 const BOW_RELEASE_V=.42,BOW_IDLE_LEAN=.22;
 function drawSlung(P,w){const f=P.face||1,by=P.y-7+(P.sitting?7:0);ctx.save();
-  if(w.wt==='bow'){ctx.translate(P.x+f*(P.back?0:6),by-13);ctx.scale(f,1);ctx.rotate(-.5);drawWeaponShape(w,0);}
+  if(w.wt==='bow'){ctx.translate(P.x+f*(P.back?0:typeof D8V!=='undefined'&&D8V&&D8V.side?-6:6),by-13);ctx.scale(f,1);ctx.rotate(-.5);drawWeaponShape(w,0);}
+  else if(typeof D8V!=='undefined'&&D8V&&D8V.side){ctx.translate(P.x-f*7,by-17);ctx.scale(f,1);ctx.rotate(Math.PI+.2);ctx.translate(0,8);drawWeaponShape(w,0);} // (v2.3.820) from the side it hangs down the back
   else if(!P.back){ctx.translate(P.x+f*11,by-14);ctx.scale(f,1);ctx.rotate(Math.PI+.6);ctx.translate(0,8);drawWeaponShape(w,0);}
   // seen from behind (walking up): the handle over the shoulder on the side the hero faces and the end of the weapon
   // pointing to the other side (up-right: handle on the right shoulder, end toward the left; up-left the opposite)
@@ -662,6 +663,7 @@ function drawPlayerBody(P,wid){
     if(!ranged&&p>=0){if(p<.3){const k=ease3(p/.3);ang=.6-1.6*k;lift=k;}else if(p<.55){const k=easeOut((p-.3)/.25);ang=-1+3.15*k;lift=1-k;}else{const k=ease3(Math.min(1,(p-.55)/.7));ang=2.15-1.55*k;}}
     const hp=p>=0&&W.bow<0&&typeof hitPose==='function'?hitPose(P,p,w):null;let reach=0;if(hp){ang=hp.ang;lift=hp.lift;reach=hp.reach||0;}
     W.behind=W.bow<0&&(!ranged||w.wt==='wand')&&p>=0&&ang<.15&&lift>.15;
+    const DV=p>=0&&W.bow<0&&typeof D8V!=='undefined'&&D8V&&D8V.dir?d8Wand(P,ang,lift,reach):null;if(DV)W.behind=DV.back; // (v2.3.820)
     // standing or walking (not attacking, casting or seen from behind) the weapon is in the hand on the side the hero
     // faces, which is behind the body, so the weapon is too; it comes out in front when the hero attacks
     if(p<0&&W.bow<0&&!P.casting&&!P.back&&!P.sitting&&w.wt!=='bow')W.behind=true;
@@ -678,6 +680,7 @@ function drawPlayerBody(P,wid){
            S and E), the whole bow outside the body, the hand over its inner side */
         const hx=P.x+P.face*9.6+wX,hy=by-3+wY;ctx.save();ctx.translate(hx,hy);ctx.scale(P.face,1);ctx.rotate(BOW_IDLE_LEAN);drawWeaponShape(w,0);ctx.restore();
         ctx.fillStyle=(typeof lookOf==='function'&&(lookOf(P.name,P.look)||{}).skin)||'#f6d6b8';ctx.strokeStyle='#2a1c14';ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(hx,hy,2.7,0,7);ctx.fill();ctx.stroke();return;}
+      if(DV){ctx.save();ctx.translate(P.x+DV.x,by+DV.y);ctx.scale(P.face,1);ctx.rotate(DV.a*P.face);ctx.scale(1,DV.l);drawWeaponShape(w,ang);ctx.restore();return;}
       ctx.save();ctx.translate(P.x+P.face*(11-lift*15+reach)+wX,by-3-lift*9-castUp+wY);ctx.scale(P.face,1);
       // the smear the blade leaves behind as it comes down
       if(!ranged&&p>=.3&&p<.8&&ang>.1&&(typeof actSmear!=='function'||actSmear(P))){const al=p<.55?1:1-(p-.55)/.25,a1=ang-Math.PI/2,a0=Math.max(-.15,ang-2.2)-Math.PI/2,R=w.wt==='sword'||w.wt==='axe'?27:22;
@@ -691,7 +694,8 @@ function drawPlayerBody(P,wid){
     if(p<0&&W.bow<0&&P.back&&!P.casting&&!P.sitting&&['novice','warden','cleric','arcanist','ranger','shade'].includes(baseOf(P.cls))){W.behind=false;
       drawHeld=by=>{const st=P.moving?Math.sin(gaitWalk(P)*12):0;ctx.save();ctx.translate(P.x+P.face*9+wX,by-4-Math.abs(ws)*.25+wY);ctx.scale(P.face,1);const isBow=w.wt==='bow',a=isBow?.22+st*.1:.55+st*.28;ctx.rotate(a);
         drawWeaponShape(w,isBow?0:a); /* the bow undoes the turn it is given, so it gets 0 to keep the lean */ctx.fillStyle=(typeof haHand==='function'&&haHand(P))||(lookOf(P.name,P.look)||{}).skin||'#f6d6b8';ctx.strokeStyle='#2a1c14';ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(0,0,2.6,0,7);ctx.fill();ctx.stroke();ctx.restore();};}
-    if(W.behind)drawHeld(P.y-(typeof HERO2_ON!=='undefined'&&HERO2_ON?9:7)+(P.sitting?6:0));}
+    if(W.bow>=0&&typeof D8V!=='undefined'&&D8V&&D8V.dir<0){W.behind=true;drawBowShot(P,w,P.y-9,W.bow);} // shooting away from you: the bow is beyond the body
+    else if(W.behind)drawHeld(P.y-(typeof HERO2_ON!=='undefined'&&HERO2_ON?9:7)+(P.sitting?6:0));}
   const SP=P.sitting&&!P._rider&&typeof sitPoseOf==='function'?sitPoseOf(P.cls):null;
   const RP=P._rider&&typeof ridePoseOf==='function'?ridePoseOf(P.cls):null;
   // (v1.69.0) shooting: the front hand on the grip, the back hand on the drawn string (hand offsets are x+face*dx, by+dy)
@@ -699,7 +703,7 @@ function drawPlayerBody(P,wid){
   const by=drawHuman(P.x,P.y,c.col,c.hair,P.face,P.moving?gaitWalk(P):0,{wp:RA,gait:typeof walkGait==='function'?walkGait(P.cls):null,...(SP?{sitPose:SP,hands:SP.hands}:{}),...(RP?{hands:RP.hands}:{}),sit:P.sitting,ride:!!P._rider,cast:(!!P.casting||!!(P._rel&&now-P._rel.t<.32))&&!BOWH,rel:P._rel&&!P.casting&&now-P._rel.t<.32?1-(now-P._rel.t)/.32:0,...(BOWH?{hands:BOWH}:{}),hat,fc,mo,shoes:P.shoes!==undefined?P.shoes:(P.eq&&P.eq.shoes?P.eq.shoes.id:null),look:lookOf(P.name,P.look),outfit:baseOf(P.cls),cls:P.cls,back:!!P.back,armor:P.armor!==undefined?P.armor:(P.eq&&P.eq.armor?P.eq.armor.id:null)});
   drawJobMantle(c,P.x,P.y+(P.sitting?6:0),P.face,!!P.back);
   // the hand shield: with the new Warden outfits (js/hero2.js WARDEN_V2) only the Bulwark carries one; the Warden is a plain swordsman
-  if(P.cls==='bulwark'&&typeof f3shield==='function'&&!window.FIT3_OFF){if(!P._rider){if(RA){/* (v2.3.820) on the left arm, moving with it */const o=RA.o;ctx.save();if(o)ctx.translate(RA.f*o.lu+RA.k*9.9,3-o.lh);f3shield(P.x,by,RA.k,!!P.back);ctx.restore();if(typeof RA.late==='function')RA.late();}else f3shield(P.x,by,P.face<0?-1:1,!!P.back);}}
+  if(P.cls==='bulwark'&&typeof f3shield==='function'&&!window.FIT3_OFF){if(!P._rider){if(RA){/* (v2.3.820) on the left arm, moving with it */const o=RA.o;ctx.save();if(o){const q=d8Hand(RA,0,0,RA.f);ctx.translate(q[0]+RA.k*9.9,3+q[1]);}else if(D8V&&D8V.side)ctx.translate(RA.k*6.4,0);f3shield(P.x,by,RA.k,!!P.back);ctx.restore();if(typeof RA.late==='function')RA.late();}else f3shield(P.x,by,P.face<0?-1:1,!!P.back);}}
   else if(baseOf(P.cls)==='warden'&&(typeof WARDEN_V2==='undefined'||!WARDEN_V2||P.cls==='bulwark')){ctx.fillStyle='#9aa0aa';ctx.strokeStyle='#2a1c14';ctx.lineWidth=1.5;ctx.beginPath();ctx.roundRect(P.x-P.face*13-5,by-14,10,14,3);ctx.fill();ctx.stroke();ctx.fillStyle='#e8c25a';ctx.beginPath();ctx.arc(P.x-P.face*13,by-7,2,0,7);ctx.fill();}
   if(sheath&&P.back)drawSlung(P,w);
   if(!w||sheath||RA)return;
