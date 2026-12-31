@@ -38,7 +38,7 @@ function crowdOn(){if(CROWD.frame===now)return CROWD.on;CROWD.frame=now;
     const q={...m,x:ox,y:oy,ph:0,kbT:0,lunge:yell?m.lunge:0,hitF:fl?m.hitF:-9,dying:0};const main=ctx,n0=now;ctx=g;if(bk){now=6000+tick/12;q.hitF=fl?now:-9;if(sl)q.slowUntil=now+9;if(ai)q.ailUntil=now+9;}
     try{_dmCrowd.call(this,q);}finally{ctx=main;now=n0;}e.tick=tick;CROWD.draws++;}
   // each monster's own knockback and lunge, as drawMob would have moved it
-  const lunge=!window.MS_ON&&m.lunge&&now-m.lunge<.18?Math.sin((now-m.lunge)/.18*Math.PI)*6*m.face:0,kb=m.kbT&&now-m.kbT<.25?Math.sin((now-m.kbT)/.25*Math.PI)*7:0;
+  const lunge=!window.MS_ON&&m.lunge&&now-m.lunge<.18?Math.sin((now-m.lunge)/.18*Math.PI)*6*m.face:0,kb=m.kbT&&now-m.kbT<.25?Math.sin((now-m.kbT)/.25*Math.PI)*(m.kbA||7):0;
   ctx.drawImage(e.c,m.x-ox+lunge+(m.kbX||0)*kb,m.y-oy+(m.kbY||0)*kb,W,H);};}
 // the browser dropping its graphics wipes these too
 if(typeof gkClearCaches==='function'){const _gkc=gkClearCaches;gkClearCaches=function(){try{crowdClear();}catch(e){}return _gkc.apply(this,arguments);};}

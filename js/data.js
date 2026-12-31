@@ -1,9 +1,10 @@
 "use strict";
 /* ================= constants & data ================= */
-const VERSION='2.3.818';
+const VERSION='2.3.819';
 // what players read on the update button and in the chat after updating (js/update.js). Newest first, 1-3 short lines a
 // version, strict JSON: [version, [Thai lines], [English lines]]. Players who skipped versions see the newest lines of those too.
 const WHATSNEW=[
+  ["2.3.819",["มือใหม่ตีเร็วและมันขึ้น: ท่าหวด 3 จังหวะ และไม่พลาดมอนสเตอร์ตัวแรกๆ"],["Novices fight faster: three swings in a row, and no misses on the first monsters"]],
   ["2.3.818",["มงกุฎฟรี Sigilheart Crown รับได้ถึง 31 มกราคมแล้ว! แตะ 🎉 ด้านบนจอ"],["The free Sigilheart Crown now stays until 31 January. Tap 🎉 at the top"]],
   ["2.3.817",["เปิดเกมอีกครั้ง กลับเข้าฮีโร่เดิมทันที ไม่ต้องผ่านหน้าแรก"],["Open the game again and you are straight back on your hero, without the first page"]],
   ["2.3.816",["ผู้เล่นใหม่: ลูกศรสีทองที่พื้นนำทางไปทีละก้าว อ้อมบ้านและน้ำให้ แบบเดียวกับในกิลวอร์"],["New players: a gold arrow on the ground leads the way round houses, as in the guild war"]],

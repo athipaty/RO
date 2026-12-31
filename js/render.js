@@ -572,7 +572,7 @@ function drawPlayer(P,wid){
     lean=G.lean+G.roll*Math.sin(ph)*(P.face||1);hop=G.lift+(G.lift?Math.sin(ph*.5)*.4:0);}}
   const lg=!body&&!hp&&P.lungeT&&now-P.lungeT<.2?Math.sin((now-P.lungeT)/.2*Math.PI)*7:0,hr=P.hurtT&&now-P.hurtT<.2?Math.sin((now-P.hurtT)/.2*Math.PI*3)*2.5:0;
   if(!lg&&!hr&&!push&&!lean&&!hop&&sx===1)return drawPlayerBody(P,wid);
-  const dX=hp?(P.face||1):(P.lgX||0),dY=hp?0:(P.lgY||0);
+  const aim=hp&&hp.aim&&(P.lgX||P.lgY),dX=hp&&!aim?(P.face||1):(P.lgX||0),dY=hp&&!aim?0:(P.lgY||0);
   // one pose: step (push), hop or crouch, lean around the feet, and a horizontal turn (sx, the Ravager's spin)
   const pose=(off,alpha)=>{ctx.save();if(alpha<1)ctx.globalAlpha*=alpha;ctx.translate(dX*(lg+push-off)+hr,dY*(lg+push)-hop);
     if(lean){ctx.translate(P.x,P.y);ctx.rotate(lean*(P.face||1));ctx.translate(-P.x,-P.y);}
@@ -659,7 +659,7 @@ function drawPlayerBody(P,wid){
     if(relK>0){ang=.55+.35*(1-relK);castUp=6+10*relK;lift=-.45*relK;}
     if(P.casting&&!sw){const fm=typeof baseOf==='function'?baseOf(P.cls):P.cls;ang=fm==='cleric'?-.05:.08;castUp=fm==='arcanist'?17:fm==='cleric'?24:9;castUp+=Math.sin(now*9)*1.2;} // (v2.3.318) the staff hand held high while casting
     if(!ranged&&p>=0){if(p<.3){const k=ease3(p/.3);ang=.6-1.6*k;lift=k;}else if(p<.55){const k=easeOut((p-.3)/.25);ang=-1+3.15*k;lift=1-k;}else{const k=ease3(Math.min(1,(p-.55)/.7));ang=2.15-1.55*k;}}
-    const hp=p>=0&&W.bow<0&&typeof hitPose==='function'?hitPose(P,p,w):null;let reach=0;if(hp){ang=hp.ang;lift=hp.lift;reach=hp.reach||0;}
+    const hp=p>=0&&W.bow<0&&typeof hitPose==='function'?hitPose(P,p,w):null;let reach=0;if(hp){ang=hp.ang;lift=hp.lift;reach=hp.reach||0;castUp+=hp.up||0;}
     W.behind=W.bow<0&&(!ranged||w.wt==='wand')&&p>=0&&ang<.15&&lift>.15;
     // standing or walking (not attacking, casting or seen from behind) the weapon is in the hand on the side the hero
     // faces, which is behind the body, so the weapon is too; it comes out in front when the hero attacks
@@ -679,9 +679,9 @@ function drawPlayerBody(P,wid){
         ctx.fillStyle=(typeof lookOf==='function'&&(lookOf(P.name,P.look)||{}).skin)||'#f6d6b8';ctx.strokeStyle='#2a1c14';ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(hx,hy,2.7,0,7);ctx.fill();ctx.stroke();return;}
       ctx.save();ctx.translate(P.x+P.face*(11-lift*15+reach)+wX,by-3-lift*9-castUp+wY);ctx.scale(P.face,1);
       // the smear the blade leaves behind as it comes down
-      if(!ranged&&p>=.3&&p<.8&&ang>.1&&(typeof actSmear!=='function'||actSmear(P))){const al=p<.55?1:1-(p-.55)/.25,a1=ang-Math.PI/2,a0=Math.max(-.15,ang-2.2)-Math.PI/2,R=w.wt==='sword'||w.wt==='axe'?27:22;
-        ctx.fillStyle=`rgba(255,246,220,${.5*al})`;ctx.beginPath();ctx.arc(0,0,R,a0,a1);ctx.arc(0,0,R*.45,a1,a0,true);ctx.closePath();ctx.fill();
-        ctx.fillStyle=`rgba(255,255,255,${.75*al})`;ctx.beginPath();ctx.arc(0,0,R+1,Math.max(a0,a1-.7),a1);ctx.arc(0,0,R*.8,a1,Math.max(a0,a1-.7),true);ctx.closePath();ctx.fill();}
+      if(!ranged&&p>=(hp&&hp.sm||.3)&&p<.8&&(ang>.1||hp&&hp.sm)&&(typeof actSmear!=='function'||actSmear(P))){const al=p<.55?1:1-(p-.55)/.25,a1=ang-Math.PI/2,a0=(hp&&hp.rev?Math.min(2.7,ang+1.9):Math.max(-.15,ang-2.2))-Math.PI/2,cc=!!(hp&&hp.rev),R=w.wt==='sword'||w.wt==='axe'?27:22;
+        ctx.fillStyle=`rgba(255,246,220,${.5*al})`;ctx.beginPath();ctx.arc(0,0,R,a0,a1,cc);ctx.arc(0,0,R*.45,a1,a0,!cc);ctx.closePath();ctx.fill();
+        const a2=cc?Math.min(a0,a1+.7):Math.max(a0,a1-.7);ctx.fillStyle=`rgba(255,255,255,${.75*al})`;ctx.beginPath();ctx.arc(0,0,R+1,a2,a1,cc);ctx.arc(0,0,R*.8,a1,a2,!cc);ctx.closePath();ctx.fill();}
       ctx.rotate(ang);drawWeaponShape(w,ang);ctx.restore();}; // (v1.69.0) a resting bow leans, tip forward
     // every first job (and their callings) seen from behind (heading up), standing or walking and not attacking,
     // holds the weapon (club, axe, mace, wand; the bow upright, leaning a little) in the hand on
@@ -763,7 +763,7 @@ function drawMob(m){
   const d=m.d,s=d.size,x=m.x,f=m.face,t=now+m.ph;let y=m.y;
   const flash=now-m.hitF<.12;
   const lunge=!window.MS_ON&&m.lunge&&now-m.lunge<.18?Math.sin((now-m.lunge)/.18*Math.PI)*6*f:0;
-  const kb=m.kbT&&now-m.kbT<.25?Math.sin((now-m.kbT)/.25*Math.PI)*7:0;
+  const kb=m.kbT&&now-m.kbT<.25?Math.sin((now-m.kbT)/.25*Math.PI)*(m.kbA||7):0;
   ctx.save();ctx.translate(lunge+(m.kbX||0)*kb,(m.kbY||0)*kb);
   const col=flash?'#ffffff':d.col, dark=flash?'#ffffff':shade(d.col,-45);
   if(m.slowUntil>now){ctx.globalAlpha=.85;}
