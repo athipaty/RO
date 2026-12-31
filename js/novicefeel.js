@@ -1,14 +1,10 @@
 "use strict";
-/* ================= the first fights feel alive (v2.3.819, owner request) =================
-   New players said the Novice stood still between swings. Two parts:
-   1. Picture only: three different swings in turn (over the shoulder, up from behind, a jump and a slam), each drawn back first, the arm with it, a step toward
-      the monster, a harder recoil, a clearer hit, and a walk with more weight. Other Novices on screen show them too.
-   2. Numbers, approved by the owner: a Novice up to Lv 10 (not reborn) attacks 1.6 times as fast, and never misses
-      monsters up to Lv 6. Damage per hit is unchanged. */
-const NVF={LV:10,SPD:1.6,SURE:6,DUR:.6,on:true};
-const nvfNew=()=>!!P&&P.cls==='novice'&&!P.reborn&&(P.lv||1)<=NVF.LV;
-{const _cs=computeStats;computeStats=function(){const s=_cs.apply(this,arguments);if(s&&nvfNew())s.delay/=NVF.SPD;return s;};}
-{const _dp=dealPhys;dealPhys=function(m,mult,o){if(m&&m.d&&!m.pvp&&!m.d.boss&&m.d.lv<=NVF.SURE&&nvfNew()&&!(o&&o.sure))o={...(o||{}),sure:true};return _dp.call(this,m,mult,o);};}
+/* ================= the Novice's swings (v2.3.819, owner request) =================
+   New players said the Novice stood still between swings. Picture only: three different swings in turn (over the
+   shoulder, up from behind, a jump and a slam), each drawn back first, the arm with it, a step toward the monster, a
+   harder recoil and a clearer hit. Other Novices on screen show them too. Attack speed, misses and damage are as before
+   (the owner chose the new swings only, no number changes). */
+const NVF={DUR:.6,on:true};
 /* ---- the right arm (owner: "from every side the weapon must be in the right hand", "the arm does not follow the weapon") ----
    The weapon is always in the hero's own right hand: on the screen's left seen from the front, on its right seen from
    behind. Shoulder, elbow and hand are worked out each frame and the weapon sits in the fist, so nothing floats.
@@ -73,7 +69,5 @@ function rightArmDraw(v,W,C,restHand,part){const {x,by,bw}=v,o=W.o,f=W.f,sx=x+W.
     fxF({k:'crescent',x:t.x,y:t.y,ang:P.nvK===1?(left?-2.2:-.9):left?2.2:.5,r:big?30:23,w:big?9:6,col:big?'#ffc04a':'#ffe6a8',dur:.24,h:H});
     if(big){fxF({k:'flare',x:t.x,y:t.y,col:'#ffe08a',r:28,dur:.24,h:H});fx.push({k:'poof',x:t.x,y:t.y,col:'#d8c8a0',t0:now,dur:.4});}
   }catch(e){}return r;};}
-/* ---- a walk with more weight ---- */
-if(typeof HERO2_GAIT!=='undefined')Object.assign(HERO2_GAIT.novice,{leg:1.12,bob:1.45,arm:1.25,lift:1.3,lean:1.35,squash:1.7});
 /* ---- a truer three-quarter turn (owner: "it must show the up-right, up-left, down-right and down-left sides") ---- */
 if(typeof HERO_TURN!=='undefined')HERO_TURN.novice=1.55;
