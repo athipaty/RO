@@ -3,7 +3,7 @@
    Sigilheart launches on Google Play on 9 January 2027 (Thailand time, like the other events in js/events.js).
    1. Launch Week, 9-15 January: +100% EXP for everyone (double EXP), shown under the minimap like EXP Weekend and
       stacking with it and with Golden Hour.
-   2. The launch gift: (v2.3.468, user request) from 16 December 2026 until the end of 9 January 2027, every hero finds a 🎉 pill
+   2. The launch gift: (v2.3.468, user request) from 16 December 2026 until the end of 31 January 2027 (v2.3.818, owner request; it was 9 January), every hero finds a 🎉 pill
       at the top. Tapping it gives the Sigilheart Crown (a launch-only hat: a gold crown with a ruby heart, all stats +3, one sigil slot; its look is
       unlocked at the Dye & Wardrobe too), 10 tonics for your level and 2 hours of the Daily Blessing (+25% EXP).
       One gift per hero (P.launchGift).
@@ -13,7 +13,7 @@
 const LE_START=Date.UTC(2027,0,9)-EV_TZ;      // 9 Jan 2027 00:00, Thailand time
 const LE_WEEK_END=Date.UTC(2027,0,16)-EV_TZ;  // Launch Week: 9-15 January
 const LE_GIFT_START=Date.UTC(2026,11,16)-EV_TZ; // (v2.3.468) log in from today to get the launch gift...
-const LE_GIFT_END=Date.UTC(2027,0,10)-EV_TZ;     // ...until the end of launch day, 9 January (Thailand time)
+const LE_GIFT_END=Date.UTC(2027,1,1)-EV_TZ;      // ...until the end of 31 January (Thailand time)
 const LE={now:()=>Date.now()};                // the clock (tests move it)
 const leTh=()=>typeof LANG!=='undefined'&&LANG==='th';
 const leLive=()=>LP_OUT; // (v2.3.749) the app is public on Google Play (js/launchposter.js), no longer a date
@@ -27,7 +27,7 @@ if(typeof SAVE_EXTRA!=='undefined')SAVE_EXTRA.push('launchGift');
 
 /* ---- 2. the launch gift ---- */
 ITEMS.sigilcrown={name:'Sigilheart Crown',type:'head',def:3,b:{str:3,agi:3,vit:3,int:3,dex:3,luk:3},price:500,lv:1,slots:1,col:'#e0213f',g:'^',keep:true,
-  desc:leTh()?'ของขวัญล็อกอินฉลองเปิดตัว (รับได้ถึง 9 ม.ค. 2570): ขอบคุณที่อยู่กับเราตั้งแต่วันแรก! ค่าสถานะทั้งหมด +3 และปลดล็อกรูปลักษณ์ที่ร้านย้อมสีและตู้เสื้อผ้าด้วย':'Launch log-in gift (until 9 January 2027): thank you for being here from day one! All stats +3. Its look is also unlocked at the Dye & Wardrobe.'};
+  desc:leTh()?'ของขวัญล็อกอินฉลองเปิดตัว (รับได้ถึง 31 ม.ค. 2570): ขอบคุณที่อยู่กับเราตั้งแต่วันแรก! ค่าสถานะทั้งหมด +3 และปลดล็อกรูปลักษณ์ที่ร้านย้อมสีและตู้เสื้อผ้าด้วย':'Launch log-in gift (until 31 January 2027): thank you for being here from day one! All stats +3. Its look is also unlocked at the Dye & Wardrobe.'};
 if(typeof HAT_ART!=='undefined')HAT_ART.sigilcrown=function(c,x,hy,f){
   // (v2.3.468) a richer crown: red velvet inside, five gold points with pearls, a curved band set with sapphires,
   // a faceted ruby heart in a gold setting, and a twinkle that hops from point to point
@@ -92,7 +92,7 @@ setInterval(()=>{try{lePill();}catch(e){}},1000);
 // (v2.3.749) the double EXP week and the gift are told by their own dates, whether the app is out yet or not
 function lePost(){const wk=LE.now()<LE_START?[' Celebration Week, 9-15 January: double EXP for everyone!',' สัปดาห์ฉลอง 9-15 มกราคม EXP x2 สำหรับทุกคน!']:
     leWeek()?[' Celebration Week is on until 15 January: double EXP for everyone!',' สัปดาห์ฉลองถึง 15 มกราคม EXP x2 สำหรับทุกคน!']:['',''],
-  gf=leGiftOpen()?[' Tap 🎉 at the top of the screen for a free gift, the Sigilheart Crown (all stats +3), until 9 January.',' แตะ 🎉 ด้านบนจอ รับฟรี Sigilheart Crown ค่าสถานะทั้งหมด +3 ถึง 9 มกราคมนี้']:['',''];
+  gf=leGiftOpen()?[' Tap 🎉 at the top of the screen for a free gift, the Sigilheart Crown (all stats +3), until 31 January.',' แตะ 🎉 ด้านบนจอ รับฟรี Sigilheart Crown ค่าสถานะทั้งหมด +3 ถึง 31 มกราคมนี้']:['',''];
   const p=leLive()?{...LP_POST,title:"We're live on Google Play!",titleTh:'เปิดให้เล่นบน Google Play แล้ว!',
     text:'Sigilheart is out now on Google Play! Thank you for playing!',textTh:'Sigilheart เปิดให้เล่นบน Google Play แล้ว! ขอบคุณที่มาเล่นนะ!'}:LP_POST;
   return {...p,text:p.text+wk[0]+gf[0],textTh:p.textTh+wk[1]+gf[1]};}
