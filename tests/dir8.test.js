@@ -13,6 +13,8 @@ module.exports = async t => {
         const D = c.getImageData(0, 0, 240, 240).data; let h = 0, px = 0; for (let i = 0; i < D.length; i += 4) if (D[i + 3] > 200) { h = (h * 31 + i + (D[i] >> 4) * 256 + (D[i + 1] >> 4) * 16 + (D[i + 2] >> 4)) | 0; px++; } if (px < 2000) o.bad.push(cls + d + ' small ' + px); return h; };
       try { const jobs = Object.keys(CLASSES).filter(k => !JOB_RETIRE[k]); o.jobs = jobs.length;
         for (const cls of jobs) for (const q of [{}, { moving: true, walkT: .13 }, CLASSES[cls].weapons.includes('bow') ? { bowT: 50.15 } : { swingT: 50, swingDur: .6, lungeT: 50, nvK: 0, _hfx: 50 }]) { const s = new Set(); for (let d = 0; d < 8; d++) s.add(shot(cls, d, q)); if (s.size < 8) o.same.push(cls + s.size); }
+        // sitting, and every job on every mount (v2.3.821)
+        o.rest = []; o.mounts = Object.keys(MOUNTS).length; for (const cls of jobs) for (const q of [{ sitting: true }, ...Object.keys(MOUNTS).map(k => ({ riding: k }))]) { const s = new Set(); for (let d = 0; d < 8; d++) { M3.ang.clear(); s.add(shot(cls, d, q)); if (q.riding) { const w = d * Math.PI / 4, e = Math.cos(M3.yaw - w); if (e < .99) o.rest.push(cls + q.riding + d + ' looks ' + M3.yaw.toFixed(2)); } } if (s.size < 8) o.rest.push(cls + (q.riding || 'sit') + s.size); }
         for (const d of [0, 4, 2, 6]) { const s = new Set(); for (let i = 0; i < 12; i++) s.add(shot('warden', d, {}, i)); if (s.size < 12) o.hair.push(d + ':' + s.size); }
         for (const m of Object.keys(ACT_M)) for (const d of [0, 2, 6]) shot('cleric', d, { act: { ...actMake('smite', 'cleric'), m, t0: 50.3 - ACT_M[m].dur * .5, dur: ACT_M[m].dur } });
         // everything worn on the head: hat2 falls back quietly when a picture fails, so ask the pictures themselves
@@ -32,6 +34,7 @@ module.exports = async t => {
       faceTo(P, 100, 100); o.me = D8.m.get('me').d; return o; });
     t.ok(!r.bad.length, `every job draws from every side (${r.jobs} jobs, ${r.n} pictures) ` + r.bad.slice(0, 4));
     t.ok(!r.same.length, 'eight different pictures standing, walking and striking ' + r.same.slice(0, 5));
+    t.ok(!r.rest.length, `eight different pictures sitting and on each mount (${r.mounts}), the mount going the same way ` + r.rest.slice(0, 5));
     t.ok(!r.hair.length, 'twelve different heads of hair from the new sides ' + r.hair);
     t.ok(!r.gsame.length, `hats, glasses, masks and scarves turn too (${r.gear}) ` + r.gsame.slice(0, 5)); t.ok(!r.hood.length, 'hoods are open in front and closed behind ' + r.hood);
     t.ok(r.off, 'the switch gives the four sides back');

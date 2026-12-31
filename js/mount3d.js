@@ -12,7 +12,7 @@
    Gaits: the Grey Lupe and the Aurel Stag in a four-beat gallop, the Emberdrake in a low prowl with its wings
    beating and its tail swaying, the Meadow Hopper in a bound (front paws reach, big hind feet push off together).
    The stable keeps its side pictures. All original artwork, drawn in code. */
-const M3={ang:new Map(),t:new Map(),pend:null,legs:false,rc:null,rcLast:new Map(),rf:0,rb:false,live:new Map(),cur:null,seat:null};
+const M3={ang:new Map(),t:new Map(),pend:null,legs:false,rc:null,rcLast:new Map(),rf:0,rb:false,yaw:0,live:new Map(),cur:null,seat:null};
 // the heading on the map (an angle on the ground); standing still it follows the hero's own slant
 function m3Heading(key,p){const f=p.face<0?-1:1,b=!!p.back,def=b?(f>0?-Math.PI/2:Math.PI):(f>0?0:Math.PI/2);
   let want=p.lookAt?Math.atan2(p.lookAt.y-p.y,p.lookAt.x-p.x):def;const last=MART.lastPos.get(key); // (v2.3.449) lookAt: a boss turns to the one it fights
@@ -49,7 +49,7 @@ const M3_RIDE={emberdrake:{up:27,stride:14,cad:20,lift:10,spine:[[-18,7,0],[-10,
 // (v2.3.446) O: a boss drawn on a mount's body (js/boss3d.js): its own look (L, OL), no saddle, its own key, a stride scaled
 // to its size (k), and decorations (deco) added in depth order with the rest
 function drawMount3d(p,k,O){const L=(O&&O.L)||MOUNT_LOOK[k],R=O&&O.R&&M3_RIG[k]?Object.assign({},M3_RIG[k],O.R):!O&&M3_RIDE[k]||M3_RIG[k];if(!L||!R)return 0;
-  const key=(O&&O.key)||(p===P?'me':(p.name||'?')),c=ctx,x=p.x,y=p.y,th=m3Heading(key,p);let mv=!!p.moving;
+  const key=(O&&O.key)||(p===P?'me':(p.name||'?')),c=ctx,x=p.x,y=p.y,th=m3Heading(key,!O&&typeof d8Mount==='function'?d8Mount(p):p);let mv=!!p.moving;if(!O)M3.yaw=Math.atan2((Math.cos(th)+Math.sin(th))*.7,Math.cos(th)-Math.sin(th));
   // (v2.3.518) how fast it goes (px/s, smoothed), how much of a gallop that is (0 walk .. 1 full gallop) and how fast it turns
   const LV=M3.live.get(key)||{x,y,t:now,v:0,a:th,w:0,steps:[0,0,0,0],ear:0};{const dt=Math.max(.001,Math.min(.1,now-LV.t)),d=Math.hypot(x-LV.x,y-LV.y);
     const v=d<40?d/dt:LV.v,k1=1-Math.exp(-dt*6);LV.v+=((mv?v:0)-LV.v)*k1;let da=th-LV.a;while(da>Math.PI)da-=2*Math.PI;while(da<-Math.PI)da+=2*Math.PI;
@@ -191,7 +191,8 @@ function drawMount3d(p,k,O){const L=(O&&O.L)||MOUNT_LOOK[k],R=O&&O.R&&M3_RIG[k]?
   // the legs belong to the mount's 3D space: each thigh over its side of the back, the knee bent forward, the shin down the
   // flank to the stirrup, the boot in it pointing ahead. The far leg goes in with the body (the body hides all but the
   // thigh over the back); the near one is drawn after the rider, over the saddle blanket.
-  const riderLeg=(b,rc)=>{const dk=b!==nearB,pc=rc&&rc.pant||'#4a3a2e',bc=rc&&rc.boot||'#3a2a20',sh=(col,v)=>typeof shade==='function'?shade(col,v):col;
+  const both=!O&&!M3.icon&&!window.DIR8_OFF&&Math.abs(Math.cos(M3.yaw))<.3; // (v2.3.821) straight on or straight from behind: a leg down each side
+  const riderLeg=(b,rc,full)=>{const dk=b!==nearB&&!full,pc=rc&&rc.pant||'#4a3a2e',bc=rc&&rc.boot||'#3a2a20',sh=(col,v)=>typeof shade==='function'?shade(col,v):col;
     // (v2.3.572, user request) the thigh starts low, at the rider's seat (it came out of the waist)
     const hip=[sa,b*4.6,top-6],knee=[sa+6.5,b*8.8,top-8.5],ankle=[sa+2,b*9.4,top-16],toe=[sa+6.5,b*9.4,top-16.7];
     limb([hip,knee],5,dk?sh(pc,-22):pc);
@@ -220,7 +221,7 @@ function drawMount3d(p,k,O){const L=(O&&O.L)||MOUNT_LOOK[k],R=O&&O.R&&M3_RIG[k]?
   c.restore();
   // a head that faces you is drawn after the rider, in front of the rider's lap
   // (v2.3.513) the rider's legs, one down each side, over the saddle blanket (js/hero2.js h2RideLegs)
-  if(!O)M3.pend={p,fn:()=>{c.save();c.lineJoin='round';c.lineCap='round';try{const rc=M3.rc;if(rc){(M3.rcLast||(M3.rcLast=new Map())).set(key,rc);if(M3.rcLast.size>200)M3.rcLast.clear();}const tl=m3LimbSmooth;m3LimbSmooth=true;try{if(!M3.icon)riderLeg(nearB,rc);if(front)drawHeadFront();}finally{m3LimbSmooth=tl;}}finally{c.restore();M3.rc=null;}}};
+  if(!O)M3.pend={p,fn:()=>{c.save();c.lineJoin='round';c.lineCap='round';try{const rc=M3.rc;if(rc){(M3.rcLast||(M3.rcLast=new Map())).set(key,rc);if(M3.rcLast.size>200)M3.rcLast.clear();}const tl=m3LimbSmooth;m3LimbSmooth=true;try{if(!M3.icon){if(both)riderLeg(-nearB,rc,1);riderLeg(nearB,rc);}if(front)drawHeadFront();}finally{m3LimbSmooth=tl;}}finally{c.restore();M3.rc=null;}}};
 
   // dust, sparkles and embers kick up from the hind feet
   if(mv&&!(O&&O.noDust)){const h=pt(-16,0,0);if(Math.random()<.5)MART.dust.push({x:h.x+rnd(-3,3),y:h.y-1+rnd(-2,2),t0:now,r:rnd(3,6)});

@@ -146,11 +146,11 @@ function haSitLegs(x,y,f,D,M,A){const leg=(hx,hy,kx,ky,ax,ay,up)=>{const seg=(a,
     ha([[kx,ky-3],[kx+2.9,ky-.4],[kx+1.4,ky+2.4],[kx-1.4,ky+2.4],[kx-2.9,ky-.4]],M,[kx-2.6,ky-2,kx+2.4,ky+2],.65,HA_M);haL([[kx-2,ky-.6],[kx,ky-2],[kx+2,ky-.6]],A[2],.6);};
   leg(x+f*1,y-3.6,x+f*11.4,y-2.6,x+f*18.6,y-1);leg(x-f*2,y-3.6,x+f*6.6,y-10,x+f*8.6,y-1,1);}
 function drawWardenNew(x,y,hair,face,walk,opt){
-  const sitting=opt.sit||opt.ride,L=opt.look||{style:0,eye:'#5a3a22',skin:'#f6d6b8',seed:0},H=haRamp(L.hair||hair),f=HW_TURN!==null&&!sitting?HW_TURN:face<0?-1:1,sf=f<0?-1:1,bk=!!opt.back,sd=L.seed||0,bw=BUILD_W[L.body|0]||1,{navy:N,steel:M,gold:A,lea:B,dark:D}=haPal(),ride=!!opt.ride,sit=!!opt.sit&&!ride,Y=HA_HAIR[L.style|0]||HA_HAIR[0],JH=!opt.hat&&window.JOBHEAD_ON&&!window.JOBHEAD_OFF,hat=JH||!!opt.hat&&!HA_SMALL.has(opt.hat);HA.flat=haFlat();
+  const sitting=opt.sit||opt.ride,L=opt.look||{style:0,eye:'#5a3a22',skin:'#f6d6b8',seed:0},H=haRamp(L.hair||hair),f=HW_TURN!==null&&!sitting?HW_TURN:sitting&&typeof D8V!=='undefined'&&D8V?D8V.f:face<0?-1:1,sf=f<0?-1:1,bk=!!opt.back,sd=L.seed||0,bw=BUILD_W[L.body|0]||1,{navy:N,steel:M,gold:A,lea:B,dark:D}=haPal(),ride=!!opt.ride,sit=!!opt.sit&&!ride,Y=HA_HAIR[L.style|0]||HA_HAIR[0],JH=!opt.hat&&window.JOBHEAD_ON&&!window.JOBHEAD_OFF,hat=JH||!!opt.hat&&!HA_SMALL.has(opt.hat);HA.flat=haFlat();
   const G=(WALK2&&WALK_JOB&&walk&&HW_GAIT)||opt.gait||{leg:1,bob:1,arm:1},GC=(walk&&G.crouch?G.crouch*HW_AMP:0)+(HW_ATK?HW_ATK.crouch:0),wk=walk?Math.sin(walk*12):0,bob=walk?(1-Math.abs(wk))*2.2*HW_AMP*G.bob:0,br=walk?0:Math.sin(now*2.2+sd);
   const by=(sit?y-8.6+((opt.sitPose&&opt.sitPose.hip!==undefined?opt.sitPose.hip:6)+.6):ride?y-9.4+(opt.sit?7:0):y-10.6)-bob+GC-br*(sit?.3:.5),hx=x+(typeof D8V!=='undefined'&&D8V&&D8V.side?0:f*.3),hy=by-20.9-Math.sin(now*2.2+sd-.6)*.25,sway=Math.sin(now*3+sd)*1.1+wk*1.5;LAST_HY=hy;
   const TR=walk&&HW_CUR?.25+.75*Math.abs(HW_CUR.x):1,fb=f*TR,blow=walk?3+Math.abs(wk)*2:0;
-  const SD=typeof D8V!=='undefined'&&D8V&&D8V.side&&!bk&&!sitting?1:0,LW=SD?.36:1,ab=SD?bw*D8_ARM:bw; // (v2.3.820) from the side (js/dir8.js)
+  const SD=typeof D8V!=='undefined'&&D8V&&D8V.side&&!bk?1:0,LW=SD?.36:1,ab=SD?bw*D8_ARM:bw; // (v2.3.820) from the side (js/dir8.js)
   const sq=fn=>{if(!SD)return fn();ctx.save();ctx.translate(x-sf*.6,0);ctx.scale(.76,1);ctx.translate(-x,0);try{fn();}finally{ctx.restore();}};
   if(!HERO2_HI)shadow(x,y,12);ctx.lineJoin='round';ctx.lineCap='round';
   // ---- the cape: off the shield shoulder, folds, a gold hem, a darker lining ----
@@ -167,6 +167,7 @@ function drawWardenNew(x,y,hair,face,walk,opt){
   if(!bk&&!SD)haHairBack(hx,hy,sf,H,now,walk,Y,hat);
   // ---- legs ----
   const hip=by+1;if(ride){const pant=D[2],boot=M[3];if(typeof M3!=='undefined'&&M3.legs)M3.rc={pant,boot};else for(const k of [-sf,sf])haRideLeg(x,y,sf,k,D,M,A);}
+  else if(sit&&typeof D8V!=='undefined'&&D8V&&(D8V.side||D8V.dir))d8SitLegs(x,y,by,sf,'stretch',D,M,A,0);
   else if(sit&&bk){for(const k of [-1,1])ha([[x+k*2,by-1],[x+k*7,by-.6],[x+k*11,by+2.4,x+k*8,y+.6],[x+k*2,y+.8]],D,[x-8,by,x+8,y],.7);}
   else if(!sit)for(const k of (walk&&HW_CUR&&Math.abs(HW_CUR.y)>.3?(wk*f*HW_CUR.y>0?[-1,1]:[1,-1]):bk?[-sf,sf]:[sf,-sf])){
     const s=k*wk*4.8*HW_AMP*G.leg+k*(opt.stance||0)+(HW_ATK?k*HW_ATK.stance*(k*f>0?1:.55):0),lift=walk?Math.max(0,k*f*Math.cos(walk*12))*3.4*HW_AMP*(G.lift||1):0,hv=walk?hwStep(s*f):null,fx=x+k*3.7*LW+(hv?hv[0]:s),fy=y-1.2-lift+(hv?hv[1]:0),FV=HW_CUR?[HW_CUR.x,HW_CUR.y*.85]:[f,0],bend=walk?.8+lift*.75+GC*.7:HW_ATK?.4+GC*.9:0;
@@ -177,7 +178,7 @@ function drawWardenNew(x,y,hair,face,walk,opt){
     ha([[kx-3,ky+.4],[kx+3,ky+.4],[fx+2.5,fy-2],[fx,fy-1.3,fx-2.5,fy-2]],M,[kx-3,ky,kx+3.2,ky+1.4],.7,HA_M);haL([[fx-2.3,fy-2.6],[fx,fy-1.9,fx+2.3,fy-2.6]],A[2],.7);
     if(!bk){ha([[kx+f*.3,ky-2.3],[kx+2.9,ky-.4],[kx+1.4+f*.3,ky+1.9],[kx-1.4+f*.3,ky+1.9],[kx-2.9,ky-.4]],M,[kx-2.6,ky-2,kx+2.4,ky+2],.65,HA_M);haL([[kx-2.2,ky-.6],[kx+f*.3,ky-1.7],[kx+2.2,ky-.6]],A[2],.6);}}
   // ---- arms ----
-  const WP=opt.wp&&!sit&&!ride?opt.wp:null,hand=k=>{if(WP&&WP.o&&k!==WP.k)return d8Hand(WP,x,by,sf);if(opt.hands&&!WP){const h=opt.hands[k===sf?0:1];return [x+f*h[0],by+h[1]];}if(opt.cast)return [x+k*11.5*ab+(SD?sf*5:0),by-17+Math.sin(now*9+k)*1.2];
+  const WP=opt.wp&&!sit&&!ride?opt.wp:null,hand=k=>{const h8=(sit||ride)&&typeof D8V!=='undefined'&&D8V&&d8Rest(k,opt,x,y,by,sf,'stretch');if(h8)return h8;if(WP&&WP.o&&k!==WP.k)return d8Hand(WP,x,by,sf);if(opt.hands&&!WP){const h=opt.hands[k===sf?0:1];return [x+f*h[0],by+h[1]];}if(opt.cast)return [x+k*11.5*ab+(SD?sf*5:0),by-17+Math.sin(now*9+k)*1.2];
     const sw=walk?-k*wk*3.8*HW_AMP*G.arm:0,hv=walk?hwStep(sw*f):null;return [x+k*9.9*ab+(hv?hv[0]:sw),by-3+(walk?Math.abs(wk)*-.6:0)+br*.3+(hv?hv[1]:0)];};
   const arm=k=>{const sx=x+k*7.8*ab,sy=by-12,[ax,ay]=hand(k),L0=Math.hypot(ax-sx,ay-sy)||1,ang=Math.atan2(ay-sy,ax-sx);
     ctx.save();ctx.translate(sx,sy);ctx.rotate(ang);const up=k<0?1:-1; // lit from the left
@@ -197,7 +198,7 @@ function drawWardenNew(x,y,hair,face,walk,opt){
   const first=!sit&&!ride&&!opt.cast&&!opt.hands?sf:opt.cast&&!opt.hands?-1:-sf;
   // (v2.3.820) the sword in the right fist, arm and all (js/jobswing.js)
   const VA={x,by,bw:ab,walk,wk,skin:M},CA={up:N,lo:M,glove:M},right=n=>{const q=rightArmDraw(VA,WP,CA,hand(WP.k),n);if(n!==2)plate(WP.k,q[0],q[1]);};
-  if(WP){if(!WP.near)right(0);if(bk||WP.near)arm(-WP.k);}else if(bk){for(const k of [-sf,sf])arm(k);}else arm(first);
+  const late=(sit||ride)&&typeof D8V!=='undefined'&&D8V&&D8V.dir>0;if(WP){if(!WP.near)right(0);if(bk||WP.near)arm(-WP.k);}else if(bk){for(const k of [-sf,sf])arm(k);}else if(!late)arm(first);
   // ---- hip plates in two layers that leave the legs free, a tabard with the sworn blade ----
   const wv=sway*.16;if(SD){ctx.save();ctx.translate(x-sf*.6,0);ctx.scale(.76,1);ctx.translate(-x,0);}
   for(const k of [-1,1]){const T1=(d,e,R,st)=>ha([[x+k*2.8,by-.8],[x+k*7.2,by-.8],[x+k*(9.4+d)+wv,by+2.2+e],[x+k*(7.4+d)+wv,by+4.4+e],[x+k*(3.6+d*.4)+wv,by+2.8+e]],R,[x+k*5-3.4,by-1,x+k*5+4,by+4+e],.7,st);
@@ -218,11 +219,11 @@ function drawWardenNew(x,y,hair,face,walk,opt){
   if(!bk)ha([[x+m-2,by-1.7],[x+m+2,by-1.7],[x+m+1.5,by+1.3],[x+m,by+2.1],[x+m-1.5,by+1.3]],A,[x+m-2,by-2,x+m+2,by+2],.55,[[0,0],[.4,1],[1,3]]);
   else{cape();if(!sit)sheathD();}
   if(SD)ctx.restore();
-  if(!bk&&sit)haSitLegs(x,y,sf,D,M,A);
-  if(!bk){if(!WP)arm(-first);else if(!WP.near)arm(-WP.k);if(WP&&WP.near)right(1);}
+  if(!bk&&sit)if(typeof D8V!=='undefined'&&D8V&&(D8V.side||D8V.dir))d8SitLegs(x,y,by,sf,'stretch',D,M,A,1);else haSitLegs(x,y,sf,D,M,A);
+  if(!bk){if(!WP){if(late)arm(first);arm(-first);}else if(!WP.near)arm(-WP.k);if(WP&&WP.near)right(1);}
   // ---- collar and head ----
   if(!bk){sq(()=>{ha([[x-6.4,by-15.4],[x-6.6,by-11.6,x+m,by-9.6],[x+6.6,by-11.6,x+6.4,by-15.4]],N,[x-6,by-15,x+6,by-10],.7,[[0,2],[1,4]]);haL([[x-5.6,by-13],[x-4,by-11,x+m,by-10.5],[x+4,by-11,x+5.6,by-13]],A[1],.7);});
-    const fc=SD?haFaceSide(hx,hy,sf,L,H,{down:typeof HERO_DOWN!=='undefined'&&HERO_DOWN,shout:!!HW_ATK&&HW_ATK.crouch>1.2}):haFace(hx,hy,f,sf,L,H,{down:typeof HERO_DOWN!=='undefined'&&HERO_DOWN,shout:!!HW_ATK&&HW_ATK.crouch>1.2,shut:!!opt.sit});if(SD)haHairSide(hx,hy,sf,H,now,walk,fc,Y,hat,L.skin);else haHairFront(hx,hy,sf,H,now,walk,fc,Y,hat);}
+    const fc=SD?haFaceSide(hx,hy,sf,L,H,{down:typeof HERO_DOWN!=='undefined'&&HERO_DOWN,shout:!!HW_ATK&&HW_ATK.crouch>1.2,shut:!!opt.sit}):haFace(hx,hy,f,sf,L,H,{down:typeof HERO_DOWN!=='undefined'&&HERO_DOWN,shout:!!HW_ATK&&HW_ATK.crouch>1.2,shut:!!opt.sit});if(SD)haHairSide(hx,hy,sf,H,now,walk,fc,Y,hat,L.skin);else haHairFront(hx,hy,sf,H,now,walk,fc,Y,hat);}
   else{if(WP&&WP.near)right(1);haHairRear(hx,hy,sf,H,now,walk,Y,hat);}
   if(WP&&WP.near)right(2);
   const raw=ctx;if(HA.lit)ctx=HA.lit;

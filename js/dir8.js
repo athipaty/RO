@@ -8,8 +8,9 @@
      D8V       the picture being drawn: {d, side, dir (1 to you, -1 away, 0 otherwise), f}; null = as before
      from the side: the body is slimmer and the head is a true profile (haFaceSide, haHairSide)
      to you and away: d8Proj draws a swing foreshortened, down or up the screen
-   Nothing is sent: everyone's direction comes from how they move and strike. Sitting, riding, lying down and the pictures in
-   the menus keep their old sides. window.DIR8_OFF shows the four sides. Looks only. */
+   (v2.3.821) sitting (d8SitLegs, d8Rest) and riding (d8Ride: the way the mount really goes, js/mount3d.js) have all eight too.
+   Nothing is sent: everyone's direction comes from how they move and strike. Lying down and the pictures in the menus keep
+   their old sides. window.DIR8_OFF shows the four sides. Looks only. */
 const D8={m:new Map(),TURN:.16,snap:0};
 let D8V=null;
 const d8Key=p=>p===P||(P&&p&&p.name===P.name)?'me':p&&p.name||null;
@@ -29,13 +30,38 @@ function d8YawNow(r){const k=(now-r.t)/D8.TURN,z=r.to*Math.PI/4;if(!(k>=0&&k<1))
 function d8View(yaw){const c=Math.cos(yaw),s=Math.sin(yaw),d=((Math.round(yaw/(Math.PI/4))%8)+8)%8;
   if(Math.abs(s)<.36)return {d,side:1,dir:0,f:c<0?-1:1,bk:false,yaw};
   const f=Math.abs(c)>.69?(c<0?-1:1):c/.7071;return {d,side:0,dir:Math.abs(c)<.36?(s<0?-1:1):0,f,bk:s<0,yaw};}
+const d8Has=p=>!window.DIR8_OFF&&p&&!p.held&&!p.stand&&!p.dead&&CLASSES[p.cls]&&(p.cls==='warden'||Object.prototype.hasOwnProperty.call(HBJ,p.cls))&&!window.HERO_OLDART&&!window.FIT3_OFF&&HERO2_ON?d8Key(p):null;
 {const _dp=drawPlayer;drawPlayer=function(p){
-  const key=!window.DIR8_OFF&&p&&!p.held&&!p.stand&&!p.dead&&!p.sitting&&!p._rider&&CLASSES[p.cls]&&(p.cls==='warden'||Object.prototype.hasOwnProperty.call(HBJ,p.cls))&&!window.HERO_OLDART&&!window.FIT3_OFF&&HERO2_ON&&!(p===P?typeof riding==='function'&&riding():p.riding)?d8Key(p):null;
+  const key=!(p&&p._rider)&&!(p===P?typeof riding==='function'&&riding():p&&p.riding)?d8Has(p):null;
   if(!key){if(!D8V)return _dp.apply(this,arguments);const v0=D8V;D8V=null;try{return _dp.apply(this,arguments);}finally{D8V=v0;}}
   const f0=p.face,b0=p.back,v0=D8V,r=d8Of(key,f0,b0,p.lungeT,p.lgX,p.lgY),v=d8View(d8Yaw(r));
   v.hx=r.hx;v.hy=r.hy;if(v.dir&&Math.abs(v.f)<.06)v.f=f0<0?-.04:.04;
   D8V=v;p.face=v.f<0?-1:1;p.back=v.bk;
   try{return _dp.apply(this,arguments);}finally{D8V=v0;p.face=f0;p.back=b0;}};}
+/* ---- riding ---- */
+// the mount standing still keeps the way it went (js/mount3d.js turned it to one of the four corners): p with that heading on the ground
+function d8Mount(p){const key=!p.moving&&p.head==null?d8Has(p):null;if(!key)return p;const a=d8Of(key,p.face,p.back).d*Math.PI/4,sx=Math.cos(a),sy=Math.sin(a)/1.4;return Object.assign(Object.create(p),{head:Math.atan2(2*sy-sx,2*sy+sx)});}
+// the rider (js/mount.js): turned with the mount, all the way round
+function d8Ride(p,go){if(!d8Has(p)||typeof M3==='undefined'||!M3.seat)return go(p);const v=d8View(M3.yaw),v0=D8V;v.hx=v.hy=0;if(v.dir&&Math.abs(v.f)<.06)v.f=v.f<0?-.04:.04;D8V=v;try{return go(Object.assign({},p,{face:v.f<0?-1:1,back:v.bk}));}finally{D8V=v0;}}
+const d8Lean=()=>D8V&&D8V.dir?Math.abs(D8V.f)*.5:1; // leaning forward hardly shows straight on
+
+/* ---- sitting and riding: legs and hands from the side, straight on and from behind ---- */
+// knee and foot of the near leg (A) and the far one (B): forward, out to the side, up from the ground; the hands: on the knee (1) or where
+const D8_SIT={cross:{A:[[4,10,3.4],[6.5,-3,1.4]],B:[[4,10,3.4],[7.5,-3,1]],h:[1,1]},lotus:{A:[[4,10,3],[5,-3.4,3]],B:[[4,10,3],[6,-3.4,2.4]],h:[1,1]},knees:{A:[[8,3.6,10.6],[11,3.6,1.6]],B:[[8,3.6,10.6],[11,3.6,1.6]],h:[1,1]},
+  seiza:{A:[[9.5,3.4,2.4],[-7,3.2,1.2]],B:[[9.5,3.4,2.4],[-7,3.2,1.2]],h:[[5,2.6,6],[5,2.6,6]]},wide:{A:[[6.5,10,7.4],[10,12.6,1.6]],B:[[6.5,10,7.4],[10,12.6,1.6]],h:[1,1]},kneel:{A:[[8,4,10],[9,4,1.6]],B:[[2.4,4.6,2],[-9.5,4.4,1.4]],h:[1,[2,6.4,6]]},
+  squat:{A:[[8,7.6,10],[5,6.6,1.6]],B:[[8,7.6,10],[5,6.6,1.6]],h:[1,1]},side:{A:[[8,2,2.6],[-1,8,1.4]],B:[[9,-1,2],[3,-9,1.2]],h:[[5,3,6],[-3,9,1.6]]},stretch:{A:[[8,4.4,10],[9.5,4.4,1.6]],B:[[9.5,3.8,3],[17.5,4,2.6]],h:[1,[-7,8,2]]}};
+// (forward, out, up) on the screen; k: that side of the body
+function d8At(x,y,sf,k,q){const c=Math.cos(D8V.yaw),s=Math.sin(D8V.yaw);return [x+q[0]*c+k*q[1]*Math.abs(s),y+q[0]*.5*s+(k===sf?1:-1)*q[1]*.26*Math.abs(c)-q[2]];}
+function d8SitLegs(x,y,by,sf,kind,D,B,G,part){const K=D8_SIT[kind]||D8_SIT.cross,away=D8V.dir<0;for(const k of [-sf,sf]){const near=k===sf||D8V.dir;if((away?0:near?1:0)!==part)continue;
+    const q=k===sf?K.A:K.B,h=d8At(x,by+2,sf,k,[0,3.2,0]),kn=d8At(x,y,sf,k,q[0]),ft=d8At(x,y,sf,k,q[1]),back=q[1][0]<q[0][0]-6,shin=()=>{hbLimb([kn,ft],G?4.4:4.6,G?B:D);if(!G)hbLimb([[kn[0]*.45+ft[0]*.55,kn[1]*.45+ft[1]*.55],ft],4.8,B);else haL([[ft[0]-2,ft[1]-2],[ft[0]+2,ft[1]-2]],G[2],.8);},
+      foot=()=>{if(D8V.side)hbShoe(ft[0]+sf*(back?-1.4:1),ft[1]+.2,back?-sf:sf,B,kind==='stretch'&&k!==sf);else ha([[ft[0]-2.8,ft[1]+.6],[ft[0]-3,ft[1]-3.4,ft[0],ft[1]-3.4],[ft[0]+3,ft[1]-3.4,ft[0]+2.8,ft[1]+.6],[ft[0]+2.6,ft[1]+2.2,ft[0],ft[1]+2.2],[ft[0]-2.6,ft[1]+2.2,ft[0]-2.8,ft[1]+.6]],B,[ft[0]-1,ft[1]-3,ft[0]+1,ft[1]+2],.7,[[0,1],[.45,2],[1,4]]);};
+    if(back){foot();shin();hbLimb([h,kn],5,D);}else{hbLimb([h,kn],5,D);shin();foot();}
+    if(G){ctx.beginPath();ctx.arc(kn[0],kn[1]-.4,2.7,0,7);ctx.fillStyle=B[1];ctx.fill();ctx.strokeStyle=B[5];ctx.lineWidth=.7;ctx.stroke();haL([[kn[0]-2,kn[1]-.2],[kn[0],kn[1]-1.6],[kn[0]+2,kn[1]-.2]],G[2],.7);}}}
+// where a hand rests; null: as in the four old sides
+function d8Rest(k,opt,x,y,by,sf,kind){if(!D8V.side&&!D8V.dir)return null;const i=k===sf?0:1,h=opt.hands&&opt.hands[i],S=D8V.side;
+  if(opt.ride){if(!h)return null;const u=h[0];if(S)return [x+sf*(u>0?u*.82+1:h[1]<-5?u*.8:u*.3),by+h[1]-(i?1:0)];return u>0?(D8V.dir>0?[x+k*3.2,by+h[1]]:[x+k*7.6,by-3]):[x+k*Math.abs(u),by+h[1]];}
+  const P=opt.sitPose;if(P&&P.hands2){const [u,v]=P.hands2[i],m=Math.abs(u);return S?[x+sf*(m<3?6+(i?-.6:.6):Math.max(5,m*.9)),by+v]:[x+k*(m<3?(D8V.dir>0?1.5:7):m),by+v+(D8V.dir>0?1:0)];} // held its own way: praying, a raised hand
+  const K=D8_SIT[(P&&P.legs)||kind]||D8_SIT.cross,q=K.h[i],n=(i?K.B:K.A)[0];return d8At(x,y,sf,k,q===1?[n[0]-1.4,n[1]*.94,n[2]+2.6]:q);}
 // your hero: how it moves, or where it was told to look
 {const _up=update;update=function(){const r=_up.apply(this,arguments);if(P)try{const q=d8Rec('me',P.face,P.back);if(q.x===undefined){q.x=P.x;q.y=P.y;}d8Track(q,P.x,P.y,P.moving);}catch(e){}return r;};}
 {const _ft=faceTo;faceTo=function(e,dx,dy){const r=_ft.apply(this,arguments);if(e===P&&Math.hypot(dx,dy)>1){const q=d8Rec('me',P.face,P.back);d8Turn(q,dx-dy,(dx+dy)/2);q.hx=q.hy=0;}return r;};}
