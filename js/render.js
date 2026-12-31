@@ -651,7 +651,8 @@ function drawPlayerBody(P,wid){
   /* the weapon's pose is worked out before the body: while it is raised behind the head (the wind-up) it is drawn
      first so it passes behind the face instead of over it */
   const W={behind:false,bow:-1};let drawHeld=()=>{};
-  if(w&&!sheath){const sd=P.swingDur||.2,sw=P.swingT&&now-P.swingT<sd?(now-P.swingT)/sd:0,ranged=w.wt==='bow'||w.wt==='wand',p=swingPhase(P);
+  const RA=w&&!sheath&&typeof rightArm==='function'?rightArm(P,w):null; // (v2.3.819) the weapon in the right fist, arm and all (js/novicefeel.js)
+  if(w&&!sheath&&!RA){const sd=P.swingDur||.2,sw=P.swingT&&now-P.swingT<sd?(now-P.swingT)/sd:0,ranged=w.wt==='bow'||w.wt==='wand',p=swingPhase(P);
     if(w.wt==='bow')W.bow=bowPhase(P);
     // held low at the side, tilted forward. Ranged: a small lift. Melee: raised over the shoulder, a fast arc down, then back.
     let ang=sw?(sw<.3?.6-sw/.3*.7:-.1+(sw-.3)/.7*1.9):.6,lift=0;
@@ -659,7 +660,7 @@ function drawPlayerBody(P,wid){
     if(relK>0){ang=.55+.35*(1-relK);castUp=6+10*relK;lift=-.45*relK;}
     if(P.casting&&!sw){const fm=typeof baseOf==='function'?baseOf(P.cls):P.cls;ang=fm==='cleric'?-.05:.08;castUp=fm==='arcanist'?17:fm==='cleric'?24:9;castUp+=Math.sin(now*9)*1.2;} // (v2.3.318) the staff hand held high while casting
     if(!ranged&&p>=0){if(p<.3){const k=ease3(p/.3);ang=.6-1.6*k;lift=k;}else if(p<.55){const k=easeOut((p-.3)/.25);ang=-1+3.15*k;lift=1-k;}else{const k=ease3(Math.min(1,(p-.55)/.7));ang=2.15-1.55*k;}}
-    const hp=p>=0&&W.bow<0&&typeof hitPose==='function'?hitPose(P,p,w):null;let reach=0;if(hp){ang=hp.ang;lift=hp.lift;reach=hp.reach||0;castUp+=hp.up||0;}
+    const hp=p>=0&&W.bow<0&&typeof hitPose==='function'?hitPose(P,p,w):null;let reach=0;if(hp){ang=hp.ang;lift=hp.lift;reach=hp.reach||0;}
     W.behind=W.bow<0&&(!ranged||w.wt==='wand')&&p>=0&&ang<.15&&lift>.15;
     // standing or walking (not attacking, casting or seen from behind) the weapon is in the hand on the side the hero
     // faces, which is behind the body, so the weapon is too; it comes out in front when the hero attacks
@@ -679,9 +680,9 @@ function drawPlayerBody(P,wid){
         ctx.fillStyle=(typeof lookOf==='function'&&(lookOf(P.name,P.look)||{}).skin)||'#f6d6b8';ctx.strokeStyle='#2a1c14';ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(hx,hy,2.7,0,7);ctx.fill();ctx.stroke();return;}
       ctx.save();ctx.translate(P.x+P.face*(11-lift*15+reach)+wX,by-3-lift*9-castUp+wY);ctx.scale(P.face,1);
       // the smear the blade leaves behind as it comes down
-      if(!ranged&&p>=(hp&&hp.sm||.3)&&p<.8&&(ang>.1||hp&&hp.sm)&&(typeof actSmear!=='function'||actSmear(P))){const al=p<.55?1:1-(p-.55)/.25,a1=ang-Math.PI/2,a0=(hp&&hp.rev?Math.min(2.7,ang+1.9):Math.max(-.15,ang-2.2))-Math.PI/2,cc=!!(hp&&hp.rev),R=w.wt==='sword'||w.wt==='axe'?27:22;
-        ctx.fillStyle=`rgba(255,246,220,${.5*al})`;ctx.beginPath();ctx.arc(0,0,R,a0,a1,cc);ctx.arc(0,0,R*.45,a1,a0,!cc);ctx.closePath();ctx.fill();
-        const a2=cc?Math.min(a0,a1+.7):Math.max(a0,a1-.7);ctx.fillStyle=`rgba(255,255,255,${.75*al})`;ctx.beginPath();ctx.arc(0,0,R+1,a2,a1,cc);ctx.arc(0,0,R*.8,a1,a2,!cc);ctx.closePath();ctx.fill();}
+      if(!ranged&&p>=.3&&p<.8&&ang>.1&&(typeof actSmear!=='function'||actSmear(P))){const al=p<.55?1:1-(p-.55)/.25,a1=ang-Math.PI/2,a0=Math.max(-.15,ang-2.2)-Math.PI/2,R=w.wt==='sword'||w.wt==='axe'?27:22;
+        ctx.fillStyle=`rgba(255,246,220,${.5*al})`;ctx.beginPath();ctx.arc(0,0,R,a0,a1);ctx.arc(0,0,R*.45,a1,a0,true);ctx.closePath();ctx.fill();
+        ctx.fillStyle=`rgba(255,255,255,${.75*al})`;ctx.beginPath();ctx.arc(0,0,R+1,Math.max(a0,a1-.7),a1);ctx.arc(0,0,R*.8,a1,Math.max(a0,a1-.7),true);ctx.closePath();ctx.fill();}
       ctx.rotate(ang);drawWeaponShape(w,ang);ctx.restore();}; // (v1.69.0) a resting bow leans, tip forward
     // every first job (and their callings) seen from behind (heading up), standing or walking and not attacking,
     // holds the weapon (club, axe, mace, wand; the bow upright, leaning a little) in the hand on
@@ -695,13 +696,13 @@ function drawPlayerBody(P,wid){
   const RP=P._rider&&typeof ridePoseOf==='function'?ridePoseOf(P.cls):null;
   // (v1.69.0) shooting: the front hand on the grip, the back hand on the drawn string (hand offsets are x+face*dx, by+dy)
   let BOWH=null;if(w&&w.wt==='bow'&&W.bow>=0&&!SP&&!P._rider){const bY=P.y-9,g=bowShotGeo(P,bY,W.bow),f=P.face||1;BOWH=[[(g.grip[0]-P.x)*f-1,g.grip[1]-bY+2],[(g.str[0]-P.x)*f,g.str[1]-bY+2]];}
-  const by=drawHuman(P.x,P.y,c.col,c.hair,P.face,P.moving?gaitWalk(P):0,{gait:typeof walkGait==='function'?walkGait(P.cls):null,...(SP?{sitPose:SP,hands:SP.hands}:{}),...(RP?{hands:RP.hands}:{}),sit:P.sitting,ride:!!P._rider,cast:(!!P.casting||!!(P._rel&&now-P._rel.t<.32))&&!BOWH,rel:P._rel&&!P.casting&&now-P._rel.t<.32?1-(now-P._rel.t)/.32:0,...(BOWH?{hands:BOWH}:{}),hat,fc,mo,shoes:P.shoes!==undefined?P.shoes:(P.eq&&P.eq.shoes?P.eq.shoes.id:null),look:lookOf(P.name,P.look),outfit:baseOf(P.cls),cls:P.cls,back:!!P.back,armor:P.armor!==undefined?P.armor:(P.eq&&P.eq.armor?P.eq.armor.id:null)});
+  const by=drawHuman(P.x,P.y,c.col,c.hair,P.face,P.moving?gaitWalk(P):0,{wp:RA,gait:typeof walkGait==='function'?walkGait(P.cls):null,...(SP?{sitPose:SP,hands:SP.hands}:{}),...(RP?{hands:RP.hands}:{}),sit:P.sitting,ride:!!P._rider,cast:(!!P.casting||!!(P._rel&&now-P._rel.t<.32))&&!BOWH,rel:P._rel&&!P.casting&&now-P._rel.t<.32?1-(now-P._rel.t)/.32:0,...(BOWH?{hands:BOWH}:{}),hat,fc,mo,shoes:P.shoes!==undefined?P.shoes:(P.eq&&P.eq.shoes?P.eq.shoes.id:null),look:lookOf(P.name,P.look),outfit:baseOf(P.cls),cls:P.cls,back:!!P.back,armor:P.armor!==undefined?P.armor:(P.eq&&P.eq.armor?P.eq.armor.id:null)});
   drawJobMantle(c,P.x,P.y+(P.sitting?6:0),P.face,!!P.back);
   // the hand shield: with the new Warden outfits (js/hero2.js WARDEN_V2) only the Bulwark carries one; the Warden is a plain swordsman
   if(P.cls==='bulwark'&&typeof f3shield==='function'&&!window.FIT3_OFF){if(!P._rider)f3shield(P.x,by,P.face<0?-1:1,!!P.back);}
   else if(baseOf(P.cls)==='warden'&&(typeof WARDEN_V2==='undefined'||!WARDEN_V2||P.cls==='bulwark')){ctx.fillStyle='#9aa0aa';ctx.strokeStyle='#2a1c14';ctx.lineWidth=1.5;ctx.beginPath();ctx.roundRect(P.x-P.face*13-5,by-14,10,14,3);ctx.fill();ctx.stroke();ctx.fillStyle='#e8c25a';ctx.beginPath();ctx.arc(P.x-P.face*13,by-7,2,0,7);ctx.fill();}
   if(sheath&&P.back)drawSlung(P,w);
-  if(!w||sheath)return;
+  if(!w||sheath||RA)return;
   if(W.behind)return;
   if(W.bow>=0){drawBowShot(P,w,by,W.bow);return;}
   drawHeld(by);

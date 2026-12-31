@@ -56,7 +56,7 @@ function hbPouch(v,R,G,dx=6.2,w=2.5){if(v.sit)return;const {x,by,sf}=v,a=x-sf*dx
 const HBJ={
   novice:{sit:'cross',R:['lin','ves','red','lea','gold','pant','boot','roll'],
     arm:R=>({up:R.lin,lo:null,skinlo:1,roll:R.lin}),
-    back(v){const {x,by,sf,R}=v,s=v.bk?0:-sf*4.6;if(!v.sit||v.bk){const a=x+s,b=by-8;ha([[a-6.6,b-4.6],[a+6.6,b-4.6],[a+7.4,b+5,a+5.6,b+6],[a-5.6,b+6],[a-7.4,b+5,a-6.6,b-4.6]],R.lea,[a-6,b-4,a+6,b+6],.75);ha([[a-6.9,b-5],[a+6.9,b-5],[a+6.4,b-.4],[a,b+1.4,a-6.4,b-.4]],R.lea,[a-6,b-5,a+5,b],.65,[[0,1],[1,2]]);
+    back(v){const {x,by,sf,R}=v,s=v.bk?-sf*Math.max(0,v.tq||0)*3.4:-sf*4.6;if(!v.sit||v.bk){const a=x+s,b=by-8;ha([[a-6.6,b-4.6],[a+6.6,b-4.6],[a+7.4,b+5,a+5.6,b+6],[a-5.6,b+6],[a-7.4,b+5,a-6.6,b-4.6]],R.lea,[a-6,b-4,a+6,b+6],.75);ha([[a-6.9,b-5],[a+6.9,b-5],[a+6.4,b-.4],[a,b+1.4,a-6.4,b-.4]],R.lea,[a-6,b-5,a+5,b],.65,[[0,1],[1,2]]);
         for(const k of [-3,3]){haL([[a+k,b-3.6],[a+k,b+2.6]],R.lea[4],1.3);ctx.beginPath();ctx.arc(a+k,b+1.2,.8,0,7);ctx.fillStyle=R.gold[1];ctx.fill();}
         hbLimb([[a-7,b+7.4],[a+7,b+7.4]],4,R.roll);for(const k of [-3.6,3.6])haL([[a+k,b+5.4],[a+k,b+9.4]],R.lea[4],1);}
       hbTails(v,R.red,6,-11.6,13,3.4);},
@@ -120,11 +120,14 @@ const HBJ={
 };
 const hbPal=new WeakMap();
 function hbRamps(j){const K=hbK(j);let r=hbPal.get(K);if(!r){r={};for(const k of HBJ[j].R)r[k]=haRamp(K[k]);hbPal.set(K,r);}return r;}
+const HERO_TURN={}; // a job's stronger turn to the side (js/novicefeel.js)
 function drawHeroNew(j,x,y,hair,face,walk,opt){const J=HBJ[j],R=hbRamps(j);
   const ride=!!opt.ride,sit=!!opt.sit&&!ride,L=opt.look||{style:0,eye:'#5a3a22',skin:'#f6d6b8',seed:0},H=haRamp(L.hair||hair),f=HW_TURN!==null&&!opt.sit&&!ride?HW_TURN:face<0?-1:1,sf=f<0?-1:1,bk=!!opt.back,sd=L.seed||0,bw=(BUILD_W[L.body|0]||1)*(J.stout||1),Y=HA_HAIR[L.style|0]||HA_HAIR[0],JH=!opt.hat&&window.JOBHEAD_ON&&!window.JOBHEAD_OFF,hat=JH||!!opt.hat&&!HA_SMALL.has(opt.hat);HA.flat=haFlat();
+  // (v2.3.819) tn: how far the body and face turn to the side they face (1 = the slight turn of before)
+  const tn=(HERO_TURN[j]&&!sit&&!ride?HERO_TURN[j]:1)*f,tq=Math.abs(tn)-1;
   const G=(WALK2&&WALK_JOB&&walk&&HW_GAIT)||opt.gait||{leg:1,bob:1,arm:1},GC=(walk&&G.crouch?G.crouch*HW_AMP:0)+(HW_ATK?HW_ATK.crouch:0),wk=walk?Math.sin(walk*12):0,bob=walk?(1-Math.abs(wk))*2.2*HW_AMP*G.bob:0,br=walk?0:Math.sin(now*2.2+sd);
-  const by=(sit?y-8.6+((opt.sitPose&&opt.sitPose.hip!==undefined?opt.sitPose.hip:6)+.6):ride?y-9.4+(opt.sit?7:0):y-10.6)-bob+GC-br*(sit?.3:.5),hx=x+f*.3,hy=by-20.9-Math.sin(now*2.2+sd-.6)*.25,sway=Math.sin(now*3+sd)*1.1+wk*1.5;LAST_HY=hy;
-  const TR=walk&&HW_CUR?.25+.75*Math.abs(HW_CUR.x):1,v={x,y,by,f,sf,bk,sit,ride,walk,wk,sway,bw,R,skin:hbSkin(L.skin||'#f6d6b8'),fb:f*TR,blow:walk?3+Math.abs(wk)*2:0,m:bk?0:f*1.2,w:7.3*bw,q:5.6*bw};
+  const by=(sit?y-8.6+((opt.sitPose&&opt.sitPose.hip!==undefined?opt.sitPose.hip:6)+.6):ride?y-9.4+(opt.sit?7:0):y-10.6)-bob+GC-br*(sit?.3:.5),hx=x+tn*.3,hy=by-20.9-Math.sin(now*2.2+sd-.6)*.25,sway=Math.sin(now*3+sd)*1.1+wk*1.5;LAST_HY=hy;
+  const TR=walk&&HW_CUR?.25+.75*Math.abs(HW_CUR.x):1,v={x,y,by,f:tn,tq,sf,bk,sit,ride,walk,wk,sway,bw,R,skin:hbSkin(L.skin||'#f6d6b8'),fb:f*TR,blow:walk?3+Math.abs(wk)*2:0,m:bk?0:tn*1.2,w:7.3*bw,q:5.6*bw};
   if(!HERO2_HI)shadow(x,y,12);ctx.lineJoin='round';ctx.lineCap='round';
   if(bk&&J.under)J.under(v);if(!bk){J.back(v);haHairBack(hx,hy,sf,H,now,walk,Y,hat);}
   const D=R[J.pantF]||R.pant,B=opt.shoes&&ITEMS[opt.shoes]&&ITEMS[opt.shoes].type==='shoes'&&/^#[0-9a-f]{6}$/i.test(ITEMS[opt.shoes].col)?haRamp(ITEMS[opt.shoes].col):R.boot,hip=by+1;
@@ -132,21 +135,23 @@ function drawHeroNew(j,x,y,hair,face,walk,opt){const J=HBJ[j],R=hbRamps(j);
   else if(sit){if(bk)for(const k of [-1,1])hbLimb([[x+k*3,by+1],[x+k*9,y-1.4]],4.8,D);}
   else for(const k of (walk&&HW_CUR&&Math.abs(HW_CUR.y)>.3?(wk*f*HW_CUR.y>0?[-1,1]:[1,-1]):bk?[-sf,sf]:[sf,-sf])){
     const s=k*wk*4.8*HW_AMP*G.leg+k*(opt.stance||0)+(HW_ATK?k*HW_ATK.stance*(k*f>0?1:.55):0),lift=walk?Math.max(0,k*f*Math.cos(walk*12))*3.4*HW_AMP*(G.lift||1):0,hv=walk?hwStep(s*f):null,fx=x+k*3.7+(hv?hv[0]:s),fy=y-1.2-lift+(hv?hv[1]:0),FV=HW_CUR?[HW_CUR.x,HW_CUR.y*.85]:[f,0],bend=walk?.8+lift*.75+GC*.7:HW_ATK?.4+GC*.9:0;
-    const kx=(x+k*3.5+fx)/2+FV[0]*bend,ky=(hip+fy-2.2)/2+FV[1]*bend-bend*.3-.4,T=bk?.1:Math.abs(f),o=sf;
+    const kx=(x+k*3.5+fx)/2+FV[0]*bend,ky=(hip+fy-2.2)/2+FV[1]*bend-bend*.3-.4,T=bk?.1+Math.max(0,tq)*.8:Math.abs(tn),o=sf;
     ha([[x+k*3.3-2.6,hip-1],[x+k*3.3+2.6,hip-1],[kx+2.5,ky+1],[fx+2.1,fy-1],[fx-2.1,fy-1],[kx-2.5,ky+1]],D,[x+k*3.3-2.6,hip,x+k*3.3+3,hip+1],.7);
     ha([[fx-o*2.6,fy-2.4],[fx-o*3.2,fy+1.1,fx-o*1.8,fy+1.2],[fx+o*(1.6+T*2.6),fy+1.2],[fx+o*(3+T*2.6),fy+.9,fx+o*(2.4+T*2),fy-1],[fx+o*(1.8+T*.8),fy-2.6,fx+o*1.6,fy-3]],B,[fx-1,fy-3,fx+1,fy+1.4],.7,[[0,1],[.4,2],[1,4]]);
     if(J.leg)J.leg(v,fx,fy,kx,ky);else if(!J.robe){ha([[kx-2.8,ky+1],[kx+2.8,ky+1],[fx+2.4,fy-1.8],[fx,fy-1.2,fx-2.4,fy-1.8]],B,[kx-3,ky,kx+3.2,ky+1],.7);ha([[kx-3.1,ky-.2],[kx+3.1,ky-.2],[kx+3,ky+1.7],[kx-3,ky+1.7]],B,[kx-3,ky,kx+3,ky],.55,[[0,1],[.6,2],[1,3]]);}}
   // ---- arms ----
-  const C=J.arm(R);if(C.skinlo)C.lo=v.skin;if(C.bare)C.up=v.skin;const hand=k=>{if(opt.hands){const h=opt.hands[k===sf?0:1];return [x+f*h[0],by+h[1]];}if(opt.cast)return [x+k*11.5*bw,by-17+Math.sin(now*9+k)*1.2];
+  const C=J.arm(R);if(C.skinlo)C.lo=v.skin;if(C.bare)C.up=v.skin;const WP=opt.wp&&!opt.sit&&!ride?opt.wp:null,hand=k=>{if(WP&&WP.o&&k!==WP.k)return [x+sf*WP.o.lu,by-WP.o.lh];if(opt.hands&&!WP){const h=opt.hands[k===sf?0:1];return [x+f*h[0],by+h[1]];}if(opt.cast)return [x+k*11.5*bw,by-17+Math.sin(now*9+k)*1.2];
     const sw=walk?-k*wk*3.8*HW_AMP*G.arm:0,hv=walk?hwStep(sw*f):null;return [x+k*9.9*bw+(hv?hv[0]:sw),by-3+(walk?Math.abs(wk)*-.6:0)+br*.3+(hv?hv[1]:0)];};
   const arm=k=>{const [a,b]=hand(k),[sx,sy]=hbArm(v,k,a,b,C);if(J.pad)J.pad(v,k,sx,sy,a,b);},first=!opt.sit&&!ride&&!opt.cast&&!opt.hands?sf:opt.cast&&!opt.hands?-1:-sf;
-  if(bk)for(const k of [-sf,sf])arm(k);else arm(first);
+  const right=n=>rightArmDraw(v,WP,C,hand(WP.k),n);
+  if(WP){if(!WP.near)right(0);if(bk||WP.near)arm(-WP.k);}else if(bk)for(const k of [-sf,sf])arm(k);else arm(first);
   J.low(v);J.body(v);J.belt(v);if(bk&&J.rear)J.rear(v);else if(bk)J.back(v);
   if(!bk&&sit)hbSit(x,y,sf,(opt.sitPose&&opt.sitPose.legs)||J.sit,D,B);
-  if(!bk){arm(-first);J.neck(v);const fc=haFace(hx,hy,f,sf,L,H,{down:typeof HERO_DOWN!=='undefined'&&HERO_DOWN,shout:!!HW_ATK&&HW_ATK.crouch>1.2,shut:!!opt.sit});haHairFront(hx,hy,sf,H,now,walk,fc,Y,hat);}
-  else haHairRear(hx,hy,sf,H,now,walk,Y,hat);
+  if(!bk){if(!WP)arm(-first);else if(!WP.near)arm(-WP.k);J.neck(v);if(WP&&WP.near)right(1);const fc=haFace(hx,hy,tn,sf,L,H,{down:typeof HERO_DOWN!=='undefined'&&HERO_DOWN,shout:!!HW_ATK&&HW_ATK.crouch>1.2,shut:!!opt.sit});haHairFront(hx,hy,sf,H,now,walk,fc,Y,hat);}
+  else{if(WP&&WP.near)right(1);if(tq>.2){/* a little of the cheek shows past the hair */ctx.beginPath();ctx.ellipse(hx+sf*5.2,hy+4.4,9.2,7,sf*-.15,0,7);ctx.fillStyle=HA.flat?L.skin:v.skin[2];ctx.fill();ctx.strokeStyle=v.skin[5];ctx.lineWidth=.75;ctx.stroke();}haHairRear(hx-sf*Math.max(0,tq)*2.4,hy,sf,H,now,walk,Y,hat);}
+  if(WP&&WP.near)right(2);
   const raw=ctx;if(HA.lit)ctx=HA.lit;
-  if(!bk&&(opt.fc||opt.mo)&&typeof drawFaceGear==='function')drawFaceGear(opt.fc,opt.mo,hx,hy,sf);
+  if(!bk&&(opt.fc||opt.mo)&&typeof drawFaceGear==='function')drawFaceGear(opt.fc,opt.mo,hx+(tn-f)*2.7,hy,sf);
   if(JH&&typeof jobHead==='function')jobHead(opt.cls,hx,hy,f,bk);
   if(opt.hat&&!(typeof hat2==='function'&&hat2(opt.hat,hx,hy,f,bk,walk,G,sd)))hero2Hat(opt.hat,hx,hy,sf,bk,walk,G,sd,sit);
   ctx=raw;return by;}

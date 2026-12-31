@@ -13,6 +13,13 @@ module.exports = async t => {
       P.x = e.x + 25; P.y = e.y; e.dead = false; o.seq = []; for (let i = 0; i < 4; i++) { now += 1.1; basicAttack(e); o.seq.push(P.nvK); o.at = (P.meleeHit.at - now) / P.swingDur; now += .4; meleeImpact(); }
       o.dur = P.swingDur; o.kb = e.kbA;
       const ps = [0, 1, 2].map(k => JSON.stringify(hitPose({ cls: 'novice', nvK: k, face: 1, swingT: 5 }, .35, ITEMS.club))); o.poses = new Set(ps).size;
+      // the weapon stays in the right hand from all four sides, in the fist, at an arm's length from the shoulder
+      const c = document.createElement('canvas'), main = ctx, dw = drawWeaponShape, rd = rightArmDraw; ctx = c.getContext('2d'); o.side = []; o.reach = 0; o.drawn = 0;
+      drawWeaponShape = function () { o.drawn++; return dw.apply(this, arguments); };
+      rightArmDraw = function (v, W) { if (W.o) o.reach = Math.max(o.reach, Math.hypot(W.o.u * W.f - W.k * 7.4 * v.bw - W.o.s * W.f, W.o.h - 12)); return rd.apply(this, arguments); };
+      try { for (const [face, back] of [[1, false], [-1, false], [1, true], [-1, true]]) { const q = { ...P, cls: 'novice', x: 50, y: 60, face, back, moving: false, sitting: false, riding: null, casting: null, act: null, held: true, swingT: 0 };
+        o.side.push(rightArm(q, ITEMS.club).k); drawPlayerBody(q, 'club'); for (const nvK of [0, 1, 2]) for (const k of [.2, .41, .52, .7]) drawPlayerBody({ ...q, nvK, swingDur: .6, swingT: now - k * .6 }, 'club'); } }
+      finally { drawWeaponShape = dw; rightArmDraw = rd; ctx = main; }
       o.bow = hitPose({ cls: 'novice', nvK: 0, swingT: 5 }, .35, { wt: 'bow' }); return o; });
     const near = (a, b) => Math.abs(a - b) < .01;
     t.ok(near(r.lv1 * 1.6, r.slow) && near(r.lv10, r.lv1), 'a Novice up to Lv 10 attacks 1.6 times as fast ' + JSON.stringify(r));
@@ -22,5 +29,8 @@ module.exports = async t => {
     t.ok(r.seq.join() === '0,1,2,0' && r.poses === 3, 'three different swings in turn');
     t.ok(near(r.at, .5) && r.dur > .5 && r.dur < r.lv1, 'the blow lands when the weapon comes down, inside the time between attacks');
     t.ok(r.kb > 7 && r.bow === null, 'the monster is pushed further; a bow keeps its own draw');
+    t.ok(r.side.join() === '-1,-1,1,1', "the weapon is in the hero's right hand from every side " + r.side);
+    t.ok(r.drawn === 52, 'and drawn exactly once a picture, standing and swinging ' + r.drawn);
+    t.ok(r.reach > 9 && r.reach < 17.5, 'the hand never leaves the reach of the arm ' + r.reach);
   } finally { await g.close(); }
 };

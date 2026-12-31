@@ -111,7 +111,7 @@ function haHairRear(hx,hy,s,H,t,walk,Y,hat){const {map,X}=haHair(hx,hy,s,H,1,t,w
 function haFace(hx,hy,f,sf,L,H,o){const fem=(L.body|0)===2||(L.body|0)===4,line=haMix(L.skin,'#4a2018',.74),w=11.7;
   const face=[[hx-w,hy-2],[hx-w-.2,hy+6.8,hx-8+f*.8,hy+11.9,hx+f*.9,hy+11.9],[hx+8+f*.8,hy+11.9,hx+w+.2,hy+6.8,hx+w,hy-2],[hx+w,hy-14,hx-w,hy-14,hx-w,hy-2]];
   // the ear behind the cheek
-  const ex0=hx-f*11.2;ctx.beginPath();ctx.ellipse(ex0,hy+3.4,2.4,3.1,f*.2,0,7);ctx.fillStyle=haMix(L.skin,'#c85a48',.22);ctx.fill();ctx.strokeStyle=line;ctx.lineWidth=.7;ctx.stroke();
+  const ex0=hx-Math.max(-1,Math.min(1,f))*11.2;ctx.beginPath();ctx.ellipse(ex0,hy+3.4,2.4,3.1,f*.2,0,7);ctx.fillStyle=haMix(L.skin,'#c85a48',.22);ctx.fill();ctx.strokeStyle=line;ctx.lineWidth=.7;ctx.stroke();
   haPath(face);ctx.closePath();if(HA.flat)ctx.fillStyle=L.skin;else{const G=ctx.createRadialGradient(hx-sf*3.4,hy-1,2,hx-sf*1,hy+1,15);G.addColorStop(0,haMix(L.skin,'#fff6ea',.5));G.addColorStop(.55,L.skin);G.addColorStop(.86,haMix(L.skin,'#c8845a',.2));G.addColorStop(1,haMix(L.skin,'#9a5a40',.32));ctx.fillStyle=G;}ctx.fill();ctx.strokeStyle=line;ctx.lineWidth=.75;ctx.stroke();
   const cx0=hx+f*2.7,ey=hy+4,blink=HA.eyes?HA.eyes<0:((now+(L.seed||0))%4.2)<.12,turn=Math.abs(f);
   for(const k of [-1,1]){const cx=cx0+k*4.85;if(HA.flat){ctx.fillStyle=fem?'rgba(236,110,96,.2)':'rgba(220,120,90,.1)';ctx.beginPath();ctx.ellipse(cx+k*1.5,hy+7.6,2.1,1.3,0,0,7);ctx.fill();continue;}const G2=ctx.createRadialGradient(cx+k*1.5,hy+7.6,.2,cx+k*1.5,hy+7.6,2.7);G2.addColorStop(0,fem?'rgba(236,110,96,.3)':'rgba(220,120,90,.14)');G2.addColorStop(1,'rgba(236,110,96,0)');ctx.fillStyle=G2;ctx.fillRect(cx-4,hy+4,9,7);}

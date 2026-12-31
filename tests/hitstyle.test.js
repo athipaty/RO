@@ -30,7 +30,7 @@ module.exports = async t => {
       // during the wind-up the weapon is drawn before the body (behind the face)
       const c = document.createElement('canvas'), main = ctx; ctx = c.getContext('2d'); const order = []; const dws = drawWeaponShape, dh = drawHuman;
       drawWeaponShape = function () { order.push('w'); return dws.apply(this, arguments); }; drawHuman = function () { order.push('b'); return dh.apply(this, arguments); };
-      try { now = 50; const h = { ...P, cls: 'novice', nvK: 0, x: 60, y: 90, face: 1, swingT: now - .2 * .3, swingDur: .3, sitting: false, riding: null, casting: null, dead: false, held: true };
+      try { now = 50; const h = { ...P, cls: 'warden', act: null, x: 60, y: 90, face: 1, swingT: now - .2 * .3, swingDur: .3, sitting: false, riding: null, casting: null, dead: false, held: true };
         drawPlayerBody(h, 'club'); out.windupOrder = order.join(''); order.length = 0;
         h.swingT = now - .5 * .3; drawPlayerBody(h, 'club'); out.strikeOrder = order.join(''); }
       finally { drawWeaponShape = dws; drawHuman = dh; ctx = main; }

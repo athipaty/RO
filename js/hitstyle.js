@@ -3,7 +3,7 @@
    drawPlayer / drawPlayerBody (render.js) ask hitPose(p, phase, weapon) for the attack pose; null keeps the classic
    overhead swing (Novice). phase runs 0..1 over the swing (and a little past it while recovering).
      push: px toward the target   lean: body tilt (+ forward)   hop: px up (negative = crouch)   ang: weapon angle
-     (0 = up)   lift: raises the weapon hand (0..1.4)   reach: extra px the hand moves forward   up: extra px the hand is raised
+     (0 = up)   lift: raises the weapon hand (0..1.4)   reach: extra px the hand moves forward
      sx: horizontal turn of the body (1 = normal, -1 = turned round; the Ravager's spin)   ghost: afterimages
    First jobs have a family motion; each advanced calling has its own (HIT_ADV); a master calling uses its advanced
    calling's motion (JOB3[id].from) with afterimages trailing the body and a bigger impact. Archers have their own
@@ -11,7 +11,7 @@
 const HIT_SEG=(p,a,b)=>Math.max(0,Math.min(1,(p-a)/(b-a)));
 // keyframes: [[phase, pose, ease?], ...] from rest back to rest; values missing in a pose keep the rest value.
 // ease 'o' = fast out (strikes), default = smooth in and out
-const HIT_REST={push:0,lean:0,hop:0,ang:.6,lift:0,reach:0,sx:1,up:0};
+const HIT_REST={push:0,lean:0,hop:0,ang:.6,lift:0,reach:0,sx:1};
 function hitKeys(p,keys){const o={...HIT_REST};let a=keys[0],b=keys[keys.length-1];
   for(let i=0;i<keys.length-1;i++)if(p>=keys[i][0]&&p<keys[i+1][0]){a=keys[i];b=keys[i+1];break;}
   if(p>=keys[keys.length-1][0])a=b;
