@@ -99,21 +99,37 @@ if(typeof TH_PAT!=='undefined')TH_PAT.unshift(
 const TMG_WHAT={vit:['Max HP up, take hits better','เลือดสูงขึ้น ทนขึ้น'],agi:['Attack faster, dodge more','ตีเร็วขึ้น หลบได้มากขึ้น'],dex:['Hit more often, cast faster','ตีโดนแม่นขึ้น ร่ายเวทเร็วขึ้น'],
   str:['More melee damage','ตีกายภาพแรงขึ้น'],flee:['Dodge more attacks','หลบการโจมตีได้มากขึ้น'],int:['Stronger magic, more SP','เวทแรงขึ้น SP มากขึ้น'],
   crit:['More critical hits','ติดคริติคอลบ่อยขึ้น'],def:['Take less damage','โดนตีเจ็บน้อยลง'],maxsp:['More SP for skills','SP มากขึ้น ใช้สกิลได้นานขึ้น']};
+// (v2.3.827, owner request) the helping move of each kind: its name, what it does and how often. The numbers are those of
+// useMove() in js/petlife.js at pet Lv 1 and Lv 10: change them there and they change here (tests/petmoves.test.js plays them)
+const TMG_POW=lv=>1+(lv-1)*.08,tmPair=(a,b,u)=>a===b?`${a}${u}`:`${a}\u2060–\u2060${b}${u}`;
+const tmCd=M=>tmPair(Math.round(M.cd*.64),M.cd,"");  // pet Lv 10 to Lv 1
+const TMG_MOVE={
+  hit:M=>{const a=[1,10].map(l=>Math.round(M.k*TMG_POW(l)*100)),n=tmPair(a[0],a[1],'%');return[`Strikes your target for ${n} of your ATK`,`ช่วยตีเป้าหมาย ${n} ของ ATK คุณ`];},
+  frost:M=>{const a=[1,10].map(l=>Math.round(M.k*TMG_POW(l)*100)),n=tmPair(a[0],a[1],'%');return[`Hits for ${n} of your ATK and slows for 2.1–3 s`,`ตี ${n} ของ ATK คุณ และทำให้ช้าลง 2.1–3 วิ`];},
+  slow:()=>['Slows your target for 2.7–4 s','ทำให้เป้าหมายช้าลง 2.7–4 วิ'],
+  heal:()=>['Heals 4–7% HP when you are at 70% or less','ฟื้น HP 4–7% เมื่อ HP เหลือไม่เกิน 70%'],
+  sp:()=>['Gives 5–9% SP when you are at 60% or less','ฟื้น SP 5–9% เมื่อ SP เหลือไม่เกิน 60%'],
+  howl:()=>['ATK +4–7% for 6–10 s in a fight','เพิ่ม ATK 4–7% นาน 6–10 วิ ตอนสู้'],
+  shell:()=>['DEF +6–10 for 6 s in a fight, at half HP or less','เพิ่ม DEF 6–10 นาน 6 วิ ตอนสู้ เมื่อ HP เหลือไม่เกินครึ่ง'],
+  fetch:()=>['Brings loot lying near you to your bag','เก็บของที่ตกใกล้ ๆ มาให้']};
+function tmMove(k){const M=window.PL_MOVE&&PL_MOVE[k],f=M&&TMG_MOVE[M.kind];if(!f)return'';const th=tmTh(),t=f(M);
+  const ev=th?`ทุก ${tmCd(M)} วิ`:`every ${tmCd(M)} s`;return `<span class="tmgm" style="--c:${M.col}"><b>✦ ${esc(th?M.th:M.n)}</b><small>${th?t[1]:t[0]} <u>${ev}</u></small></span>`;}
 function tmGuide(){const th=tmTh(),mine=k=>petHave(k);
   const where=k=>{const z=Object.values(ZONES).filter(z=>(z.mobs||[]).some(e=>e[0]===k&&!e[2]));return z.length?z.map(z=>z.name).slice(0,2).join(', '):'—';};
-  return `<h3>${th?'คู่มือสัตว์เลี้ยง':'Pet guide'}</h3><div class="sub">${th?'สัตว์เลี้ยงให้โบนัสเมื่อออกมาด้วยและมีความสุข 50 ขึ้นไป พาเดินได้ทีละตัว เก็บในคอกได้รวม 5 ตัว':'A pet gives its bonus while it is out and happy (50+). One walks with you; your stable keeps five in all.'}</div><div class="tmg">`+
+  return `<h3>${th?'คู่มือสัตว์เลี้ยง':'Pet guide'}</h3><div class="sub">${th?'สัตว์เลี้ยงให้โบนัสและใช้ท่า ✦ เองเมื่อออกมาด้วยและมีความสุข 50 ขึ้นไป ท่าแรงและถี่ขึ้นตามเลเวลสัตว์ (Lv 1–10) พาเดินได้ทีละตัว เก็บในคอกได้รวม 5 ตัว':'A pet gives its bonus and uses its ✦ move by itself while it is out and happy (50+). Moves get stronger and quicker as the pet levels up (Lv 1–10). One walks with you; your stable keeps five in all.'}</div><div class="tmg">`+
     Object.entries(PETS).map(([k,v])=>{const d=MOBS[k],ws=Object.keys(v.b).map(st=>TMG_WHAT[st]||['','']),w=[0,1].map(i=>ws.map(x=>x[i]).join(' · '));
       return `<div class="tmgc${mine(k)?' me':''}"><i style="background:${d.col}"></i><div><b>${esc(d.name)}</b>${mine(k)?`<em>${th?'ของคุณ':'yours'}</em>`:''}<span class="tmgb">${v.txt}</span>`+
-        `<small>${th?w[1]:w[0]}</small><small class="tmgw">📍 ${esc(where(k))} · Lv ${d.lv}</small></div></div>`;}).join('')+`</div>`+
+        `<small>${th?w[1]:w[0]}</small></div>${tmMove(k)}<small class="tmgw">📍 ${esc(where(k))} · Lv\u00a0${d.lv}</small></div>`;}).join('')+`</div>`+
     `<div class="sub">${th?'วิธีเลี้ยง: ซื้อ Taming Charm ที่ร้านค้าทั่วไป ตีมอนสเตอร์ให้เลือดเหลือน้อย แล้วแตะปุ่ม ♥ ที่ลอยอยู่เหนือมัน ยิ่งเลือดน้อย โอกาสยิ่งสูง':'How: buy a Taming Charm at the General Store, wear a monster down, then tap the ♥ over it. The weaker it is, the better the odds.'}</div>`;}
 {const _pp=PANELS.pet;PANELS.pet=function(){let h=_pp.apply(this,arguments);
   if(!(P.pet&&petOk(P.pet)))h=h.replace(/<h3>Monsters you can tame<\/h3><div class="dv">[\s\S]*<\/div>$/,'');return h+tmGuide();};}
 {const st=document.createElement('style');st.textContent=`
 .tmg{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:6px 0 8px}
-.tmgc{display:flex;gap:8px;align-items:flex-start;padding:7px 8px;border-radius:10px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1)}
+.tmgc{display:flex;flex-wrap:wrap;align-content:flex-start;gap:4px 8px;align-items:flex-start;padding:7px 8px;border-radius:10px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1)}
 .tmgc.me{border-color:#ff9ad0;background:rgba(255,154,208,.12)}
 .tmgc>i{flex:none;width:16px;height:16px;border-radius:50%;margin-top:2px;box-shadow:inset 0 -3px 0 rgba(0,0,0,.25)}
-.tmgc>div{display:flex;flex-direction:column;min-width:0;line-height:1.25}
+.tmgc>div{flex:1 1 0;display:flex;flex-direction:column;min-width:0;line-height:1.25}
 .tmgc b{font-size:13px}.tmgc em{font-style:normal;font-size:10px;color:#ff9ad0;margin-left:4px}
 .tmgb{color:#ffd76a;font-weight:700;font-size:12px}.tmgc small{font-size:11px;opacity:.85}.tmgc .tmgw{opacity:.65}
+.tmgc .tmgw{flex:1 0 100%}.tmgm{flex:1 0 100%;box-sizing:border-box;margin-top:2px;padding:3px 6px 4px;border-left:3px solid var(--c);border-radius:0 7px 7px 0;background:rgba(0,0,0,.2)}.tmgc .tmgm b{display:block;font-size:12px;color:var(--c)}.tmgm small{display:block}.tmgm u{display:block;text-decoration:none;opacity:.75;white-space:nowrap}
 @media (max-width:360px){.tmg{grid-template-columns:1fr}}`;document.head.appendChild(st);}
