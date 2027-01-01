@@ -18,7 +18,7 @@ function mfShadow(rx,ry,x=0){mfDot(x,.4,rx,ry||rx*.34,'rgba(14,24,18,.3)');}
 function mfLeaf(x,y,a,l,w,R,lw=.9){ctx.save();ctx.translate(x,y);ctx.rotate(a);mfShape([[0,0],[l*.28,-w,l*.72,-w*.8,l,0],[l*.72,w*.8,l*.28,w,0,0]],R,[0,-w,0,w],lw);haL([[l*.08,0],[l*.8,0]],R[3],.7);ctx.restore();}
 // a point on a ball: az from the nose (towards its right hand), el up from the middle; [x, y, how much it faces you]
 function mfAt(v,az,el,rx,ry,x=0,y=0){const a=v.th+az;return [x+rx*Math.cos(el)*Math.sin(a),y-ry*Math.sin(el)+ry*.2*Math.cos(el)*Math.cos(a),Math.cos(a)*Math.cos(el)+Math.sin(el)*.45];}
-function mfEyes(v,x,y,rx,ry,E={}){if(v.bk)return;const {az=.46,el=.05,w=2.3,h=3.2,iris='#e08a2a',line='#1c1420',brow}=E,shut=!v.al&&(v.t+v.ph*7)%3.7<.13;
+function mfEyes(v,x,y,rx,ry,E={}){if(v.bk)return;const {az=.46,el=.05,w=2.3,h=3.2,iris='#e08a2a',line='#1c1420',brow}=E,shut=MF.shut||!v.al&&(v.t+v.ph*7)%3.7<.13;
   for(const k of [-1,1]){const q=mfAt(v,k*az,el,rx,ry,x,y),z=Math.cos(v.th+k*az);if(z<.1)continue;const W=w*Math.min(1,.38+z*.68);
     if(shut){haL([[q[0]-W,q[1]],[q[0],q[1]+1.5,q[0]+W,q[1]]],line,1.1);continue;}
     mfDot(q[0],q[1],W+.55,h+.55,line);mfDot(q[0]+v.sn*.5,q[1]+h*.24,W*.72,h*.6,v.al?'#ff8a2a':iris);mfDot(q[0]+v.sn*.6,q[1]+h*.12,W*.4,h*.42,line);mfDot(q[0]-W*.28,q[1]-h*.42,W*.36,h*.27,'#fff');mfDot(q[0]+W*.38,q[1]+h*.46,W*.2,h*.14,'#fff');

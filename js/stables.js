@@ -10,7 +10,7 @@ const MOUNT_TRAIN={max:5,step:.04,gold:[.5,1,1.5,2.5,4],lv:5};
 const BOND={max:5,step:.5,gold:[1500,3000,6000,12000,24000],snacks:n=>(n+1)*3};
 const mountLv=k=>{const m=P&&P.mountLv&&typeof P.mountLv==='object'?P.mountLv:null;return m?Math.max(0,Math.min(MOUNT_TRAIN.max,Math.floor(fin(m[k])))):0;};
 const petBond=()=>P&&P.pet&&typeof P.pet==='object'?Math.max(0,Math.min(BOND.max,Math.floor(fin(P.pet.bond)))):0;
-const bondB=(b,n)=>Object.fromEntries(Object.entries(b).map(([k,v])=>[k,Math.round(v*(1+BOND.step*n))]));
+const bondB=(b,n)=>Object.fromEntries(Object.entries(b).map(([k,v],i)=>[k,(i?Math.floor:Math.round)(v*(1+BOND.step*n))])); // a second bonus rounds down: a pet with two is no stronger than one with one
 const bondTxt=(b)=>Object.entries(b).map(([k,v])=>typeof bonusLabel==='function'&&bonusLabel(k,v)?bonusLabel(k,v):`+${v} ${k.toUpperCase()}`).join(', ');
 // the trained speed (on top of the mount's own) and the stronger bond (the pet's bonus scaled while stats are worked out)
 {const _cs=computeStats;computeStats=function(){

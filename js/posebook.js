@@ -51,7 +51,7 @@ if(typeof drawMob3d==='function'){const _dmP=window.__pbBase=drawMob3d;
       const dp=Math.min(1.5,Math.round(PB.bv*10)/8);if(Math.abs(dp-PB.DP)>.1){pbClear();PB.DP=dp;}}
     else if(PB.sheets.size&&!(PB.f%120))pbClear();return _r.apply(this,arguments);};}
   drawMob3d=function(m,o){const d=m&&m.d,B=d&&MOB3D[d.id];
-    if(!PB.on||ctx!==CTX_MAIN||!B||window.MOB3D_OFF||m._icon||d.boss||d.world||!(B.bug||B.shag||B.robe||M3_RIG[B.rig])||(m._b3atk!=null&&now-m._b3atk<1))return _dmP.apply(this,arguments);
+    if(!PB.on||ctx!==CTX_MAIN||!B||window.MOB3D_OFF||m._icon||m.orn||d.boss||d.world||!(B.bug||B.shag||B.robe||M3_RIG[B.rig])||(m._b3atk!=null&&now-m._b3atk<1))return _dmP.apply(this,arguments);
     const x=o.x,y=o.y,t=performance.now()/1000,dt=Math.min(.1,t-(m._m3t||t)),k=B.k*Math.max(.8,(d.size||14)/14);m._m3t=t;m._m3at=now;
     if(m._pbO==null){m._pbO=Math.random()*9;m._pbP=Math.random();}
     // how it really moves over the ground, as in js/mob3d.js

@@ -9,7 +9,7 @@ const SLM={frame:0,n:0,drawn:0,reused:0};
 function slmOn(){return typeof window.__smForce==='boolean'?window.__smForce:typeof BS!=='undefined'&&BS.level>=2;}
 {const _r=render;render=function(){SLM.frame++;return _r.apply(this,arguments);};}
 if(typeof drawMob3d==='function'){const _dmS=drawMob3d;drawMob3d=function(m,o){
-  if(!slmOn()||ctx!==CTX_MAIN||!MOB3D[m.d.id]||window.MOB3D_OFF||o.flash||m.dying||m.d.boss||m.d.world||m===P.target||m.ailUntil>now||(m.lunge&&now-m.lunge<.6)||(m._b3atk!=null&&now-m._b3atk<1))return _dmS.apply(this,arguments);
+  if(!slmOn()||ctx!==CTX_MAIN||!MOB3D[m.d.id]||window.MOB3D_OFF||m.orn||o.flash||m.dying||m.d.boss||m.d.world||m===P.target||m.ailUntil>now||(m.lunge&&now-m.lunge<.6)||(m._b3atk!=null&&now-m._b3atk<1))return _dmS.apply(this,arguments);
   const s=m.d.size||14,dp=DPR,every=Math.hypot(m.x-P.x,m.y-P.y)>170?3:2,key=dp+'|'+s+'|'+m.d.id;let e=m._sm;
   const ox=Math.ceil(s*4.2+14),oy=Math.ceil(s*6.8+20),W=ox*2,H=oy+Math.ceil(s*2+12);
   if(!e||e.key!==key){const c=e?e.c:document.createElement('canvas');c.width=Math.ceil(W*dp);c.height=Math.ceil(H*dp);e=m._sm={c,key,f:-9,turn:SLM.n++};}

@@ -25,7 +25,7 @@ function petSwap(i){const L=petRest(),b=L[i];if(!petOk(b)||P.dead)return false;c
 PANEL_ACTS.petswap=i=>{if(petSwap(+i))refreshPanel();};
 // saying goodbye to the one beside you: the next one in the stable takes its place
 {const _pr=PANEL_ACTS.petrelease;PANEL_ACTS.petrelease=function(){const r=_pr.apply(this,arguments);const i=petRest().findIndex(petOk);if(!P.pet&&i>=0&&petSwap(i))refreshPanel();return r;};}
-function psRow(p,i){const h=Math.round(p.happy||0),lv=Math.max(1,Math.floor(+p.lv||1)),pic=typeof mobPicURL==='function'?mobPicURL(p.k):'',bn=Math.max(0,Math.min(5,Math.floor(+p.bond||0))),
+function psRow(p,i){const h=Math.round(p.happy||0),lv=Math.max(1,Math.floor(+p.lv||1)),pic=petPicURL(p.k,lv,p.ac),bn=Math.max(0,Math.min(5,Math.floor(+p.bond||0))),
   b=bn&&typeof bondTxt==='function'?bondTxt(bondB(PETS[p.k].b,bn)):PETS[p.k].txt;
   return `<div class="row psrow">${pic?`<img class="stbpet" src="${pic}" alt="">`:''}<div class="grow"><div class="nm">${esc(petName(p))} <small>Lv ${lv}</small></div><div class="ds">${esc(b)} · <span class="${h<PET_FOND?'pslow':''}">♥ ${h}</span></div></div>`+
     `<button class="btn small" data-act="petswap" data-arg="${i}" aria-label="${esc(psT('Swap to ','สลับเป็น ')+petName(p))}">${psT('Swap','สลับ')}</button></div>`;}

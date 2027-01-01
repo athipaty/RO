@@ -74,28 +74,28 @@ function fetchStep(w,dt){const F=PL.fetch;if(!F)return false;const l=F.l;
     if(Math.hypot(P.x-PL.lastX,P.y-PL.lastY)>2||P.target){PL.idle=0;PL.lastX=P.x;PL.lastY=P.y;}else PL.idle+=dt;
     if(pOn()&&!P.dead){PL.cd-=dt;if(PL.cd<=0){if(useMove())PL.cd=PL_MOVE[P.pet.k].cd*cdK();else PL.cd=.6;}}}
   for(const [peer,ww] of PETW.them){const o=NET.others.get(peer);if(o&&o.pt){plGrow(ww,o.pt.lv||1);
-    if(o.pt.ts&&o.pt.ts!==ww._ts){ww._ts=o.pt.ts;if(ww._ts0!==undefined)ww.trick={id:o.pt.tr,t0:now};ww._ts0=1;}ww.md=o.pt.md||'';}}};}
+    if(o.pt.ts&&o.pt.ts!==ww._ts){ww._ts=o.pt.ts;if(ww._ts0!==undefined)ww.trick={id:o.pt.tr,t0:now};ww._ts0=1;}ww.md=o.pt.md||'';ww.ac=o.pt.ac;}}};}
 function plGrow(w,lv){if(!w._s0)w._s0=w.d.size;w.lv=lv;w.d.size=Math.round(w._s0*(1+(lv-1)*.04));}
 
 /* ---- levels: every monster you beat together ---- */
 {const _km=killMob;killMob=function(m){const mine=m&&!m.dead&&(m.myDmg||0)>0;const r=_km.apply(this,arguments);
   try{if(mine&&typeof petOut==='function'&&petOut()){const p=P.pet,lv=plLv(p);if(lv<PL_MAX){p.px=(+p.px||0)+(m.d.boss?10:m.d.mini?4:1);
     if(p.px>=plNeed(lv)){p.px=0;p.lv=lv+1;const w=PETW.me;sfx('jobup');if(w){fx.push({k:'lvl',x:w.x,y:w.y-24,t0:now,dur:1.8,txt:'♥ Lv '+(lv+1),col:'#ff9ad0'});w.heart=now;}
-      addLog(T(`${petName(p)} grew to Lv ${lv+1}! Its ${PL_MOVE[p.k].n} is stronger now.`,`${petName(p)} โตขึ้นเป็น Lv ${lv+1}! ท่า${PL_MOVE[p.k].th}แรงขึ้นแล้ว`),'l-rare');save();}}}}catch(e){}
+      addLog(T(`${petName(p)} grew to Lv ${lv+1}! Its ${PL_MOVE[p.k].n} is stronger now.`,`${petName(p)} โตขึ้นเป็น Lv ${lv+1}! ท่า${PL_MOVE[p.k].th}แรงขึ้นแล้ว`),'l-rare');if(lv+1===5||lv+1===10)addLog(T(`${petName(p)} has grown a new shape!`,`${petName(p)} เปลี่ยนรูปร่างใหม่แล้ว!`),'l-rare');save();}}}}catch(e){}
   return r;};}
 
 /* ---- what others see: level, mood and the last trick ---- */
 function plMood(p){if(!p)return'';if(p.happy<35)return'hungry';if(PL.idle>25)return'sleepy';if(p.happy>=80)return'happy';return'';}
 {const _pp=petPresence;petPresence=function(){const o=_pp.apply(this,arguments);if(!o)return o;const p=P.pet;o.lv=plLv(p);const md=plMood(p);if(md)o.md=md;if(PL.tr){o.tr=PL.tr;o.ts=PL.trSeq;}return o;};}
 {const _pr=petRead;petRead=function(v){const o=_pr.apply(this,arguments);if(!o)return o;const lv=Math.floor(+v.lv);o.lv=lv>=1&&lv<=PL_MAX?lv:1;
-  o.md=['hungry','sleepy','happy'].includes(v.md)?v.md:'';o.tr=['sit','spin','jump'].includes(v.tr)?v.tr:null;o.ts=Number.isInteger(v.ts)&&v.ts>0&&v.ts<1e6?v.ts:0;return o;};}
+  o.md=['hungry','sleepy','happy'].includes(v.md)?v.md:'';o.tr=['sit','spin','jump','pat'].includes(v.tr)?v.tr:null;o.ts=Number.isInteger(v.ts)&&v.ts>0&&v.ts<1e6?v.ts:0;return o;};}
 
 /* ---- tricks ---- */
 function doTrick(id){if(!(P.pet&&petOk(P.pet)&&P.pet.out&&PETW.me)){addLog(T('Call your companion out first (/pet).','เรียกสัตว์เลี้ยงออกมาก่อน (/pet)'),'l-bad');return;}
-  if(!['sit','spin','jump'].includes(id))id='jump';const w=PETW.me;w.trick={id,t0:now};PL.tr=id;PL.trSeq++;PL.idle=0;sfx('pop');
+  if(!['sit','spin','jump','pat'].includes(id))id='jump';const w=PETW.me;w.trick={id,t0:now};PL.tr=id;PL.trSeq++;PL.idle=0;sfx('pop');
   if(P.pet.happy<100&&!(PL.trickT>now-30)){P.pet.happy=Math.min(100,P.pet.happy+3);PL.trickT=now;}w.heart=now;}
 const _cc=chatCommand;chatCommand=function(k,arg){if(k==='trick'){doTrick(String(arg||'jump').trim().toLowerCase());return true;}return _cc.apply(this,arguments);};
-if(typeof CMD_HELP!=='undefined')CMD_HELP.push(['/trick sit|spin|jump','your pet does a trick everyone can see']);
+if(typeof CMD_HELP!=='undefined')CMD_HELP.push(['/trick sit|spin|jump|pat','your pet does a trick everyone can see']);
 
 /* ---- favourite snack ---- */
 function feedFav(){const p=P.pet;if(!(p&&petOk(p)))return;const id=PL_FAV[p.k];if(!invFind(id))return;
@@ -121,12 +121,14 @@ if(typeof TH!=='undefined')Object.assign(TH,{});
 {drawPet=function(w){const s=w.d.size;let tx=0,ty=0,sx=1,sy=1,rot=0,face0=w.face;
   if(w.dash){const u=(now-w.dash.t0)/.4;if(u>=1)w.dash=null;else{const m=w.dash.m,k=Math.sin(Math.min(1,u)*Math.PI);tx=(m.x-w.x)*k*.85;ty=(m.y-w.y)*k*.85-k*10;}}
   const tr=w.trick;if(tr){const u=(now-tr.t0)/1.2;if(u>=1)w.trick=null;else if(tr.id==='jump'){ty-=Math.abs(Math.sin(u*Math.PI*2))*16;sy=1+Math.sin(u*Math.PI*2)*.06;}
-    else if(tr.id==='spin'){const h0=tr.h0??(tr.h0=w._m3h??w.hd??-.78);w.hd=w._m3h=h0+u*Math.PI*4;ty-=Math.sin(u*Math.PI)*4;}else if(tr.id==='sit'){sy=1-.22*Math.min(1,u*4);sx=1+.1*Math.min(1,u*4);}}
-  const md=w===PETW.me?plMood(P&&P.pet):w.md;if(md==='sleepy'&&!tr&&!w.moving){sy*=.78;sx*=1.12;}
+    else if(tr.id==='spin'){const h0=tr.h0??(tr.h0=w._m3h??w.hd??-.78);w.hd=w._m3h=h0+u*Math.PI*4;ty-=Math.sin(u*Math.PI)*4;}else if(tr.id==='sit'){sy=1-.22*Math.min(1,u*4);sx=1+.1*Math.min(1,u*4);}
+    else if(tr.id==='pat'){const q=Math.abs(Math.sin(u*Math.PI*3));sy=1-.12*q;sx=1+.07*q;if(u<.9&&(w._pat??-9)<now-.22){w._pat=now;fx.push({k:'spark',x:w.x+rnd(-9,9),y:w.y-s*2-rnd(0,8),t0:now,dur:.35,r:rnd(0,6),col:'#ff9ad0'});}}}
+  const md=w===PETW.me?plMood(P&&P.pet):w.md;const rest=md==='sleepy'&&!tr&&!w.moving&&!w.dash; // each kind sleeps its own way (js/petlook.js)
+  w._nap=Math.max(0,Math.min(1,(w._nap||0)+(rest?.03:-.12)));if(w===PETW.me)w.ac=P&&P.pet?P.pet.ac:null;plkOrn(w,(w._nap>.5)||!!(w.trick&&w.trick.id==='pat'));
   // gold glow at Lv 10, sparkles from Lv 5
   const lv=w.lv||1;if(lv>=5){ctx.save();const g=ctx.createRadialGradient(w.x+tx,w.y+ty-s,1,w.x+tx,w.y+ty-s,s*1.8);g.addColorStop(0,lv>=PL_MAX?'rgba(255,220,120,.45)':'rgba(255,190,230,.28)');g.addColorStop(1,'rgba(255,200,120,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(w.x+tx,w.y+ty-s,s*1.8,0,7);ctx.fill();ctx.restore();}
   // the body squashes and moves, the name and the heart stay steady (as js/pets.js draws them)
-  ctx.save();ctx.translate(w.x+tx,w.y+ty);ctx.rotate(rot);ctx.scale(sx,sy);ctx.translate(-w.x,-w.y);try{drawMob(w);}finally{ctx.restore();w.face=face0;}
+  ctx.save();ctx.translate(w.x+tx,w.y+ty);ctx.rotate(rot);ctx.scale(sx,sy);ctx.translate(-w.x,-w.y);try{if(w._nap>0)plkRest(w,w._nap,()=>drawMob(w));else drawMob(w);}finally{ctx.restore();w.face=face0;}
   {const hop=w.moving?Math.abs(Math.sin(now*10))*2:0;label(w.name,w.x+tx,w.y+ty-s*2.3-8-hop,'#ffb0d8',11);
    if(w.heart&&now-w.heart<1.4){const a=(now-w.heart)/1.4;ctx.globalAlpha=1-a;ctx.fillStyle='#ff6aa8';ctx.font='700 16px sans-serif';ctx.textAlign='center';ctx.fillText('♥',w.x+tx,w.y+ty-s*2.6-20-a*18);ctx.globalAlpha=1;}}
   if(lv>=5&&(now*1.3+w.x)%1<.5){const a=now*2+w.x;ctx.fillStyle=lv>=PL_MAX?'#ffe08a':'#ffd0ea';for(let i=0;i<2;i++){const an=a+i*3.1,px=w.x+tx+Math.cos(an)*s*1.2,py=w.y+ty-s-Math.sin(an)*s*.9;ctx.beginPath();ctx.moveTo(px,py-3);ctx.lineTo(px+1,py);ctx.lineTo(px,py+3);ctx.lineTo(px-1,py);ctx.closePath();ctx.fill();}}

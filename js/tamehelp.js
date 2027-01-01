@@ -25,7 +25,7 @@ const TM_REACH=120;
 tameTry=function(){const m=P.target,th=tmTh();
   if(!petRoom()){addLog(th?`คอกสัตว์เลี้ยงเต็มแล้ว (${PET_MAX} ตัว) ปล่อยตัวใดตัวหนึ่งในหน้าต่างสัตว์เลี้ยง (/pet) ก่อนจึงจะเลี้ยงตัวใหม่ได้`:`Your stable is full (${PET_MAX} companions). Release one in the pet window (/pet) to tame another.`,'l-bad');floatT(P.x,P.y-50,th?'คอกเต็มแล้ว':'Stable is full','#ffb0d8',12);return false;}
   if(!m||m.dead||m.pvp||!m.d||!MOBS[m.d.id]){addLog(th?'แตะเลือกมอนสเตอร์ที่จะเลี้ยงก่อน แล้วค่อยใช้ Taming Charm':'Target a monster first, then use the Taming Charm.','l-bad');floatT(P.x,P.y-50,th?'เลือกมอนสเตอร์ก่อน':'Pick a monster first','#ffb0d8',12);return false;}
-  if(!PETS[m.d.id]||m.d.boss||m.d.mini){addLog(th?`${m.d.name} เลี้ยงไม่ได้ ลองกับ Sproutling, Hopper, Mossbug, Thornling, Grey Lupe, Mushcap, Cave Bat, Dune Scarab หรือ Frost Wisp`:`A ${m.d.name} can't be tamed.`,'l-bad');floatT(m.x,m.y-46,th?'ตัวนี้เลี้ยงไม่ได้':"Can't be tamed",'#ffb0d8',12);return false;}
+  if(!PETS[m.d.id]||m.d.boss||m.d.mini){addLog(th?`${m.d.name} เลี้ยงไม่ได้ ดูชนิดที่เลี้ยงได้ในหน้าต่างสัตว์เลี้ยง`:`A ${m.d.name} can't be tamed.`,'l-bad');floatT(m.x,m.y-46,th?'ตัวนี้เลี้ยงไม่ได้':"Can't be tamed",'#ffb0d8',12);return false;}
   if(dist(P,m)>140){TMH.walk=m;P.path=[];pathTo(m.x,m.y,true);floatT(P.x,P.y-50,th?'เดินเข้าไปใกล้…':'Getting closer…','#ffb0d8',12);return false;}
   const frac=clamp(m.hp/m.d.hp,0,1),chance=.12+.6*(1-frac);m._tmHold=now;
   fx.push({k:'ring',x:m.x,y:m.y,r:30,col:'#ff9ad0',t0:now,dur:.6});
@@ -102,7 +102,7 @@ const TMG_WHAT={vit:['Max HP up, take hits better','เลือดสูงข�
 function tmGuide(){const th=tmTh(),mine=k=>petHave(k);
   const where=k=>{const z=Object.values(ZONES).filter(z=>(z.mobs||[]).some(e=>e[0]===k&&!e[2]));return z.length?z.map(z=>z.name).slice(0,2).join(', '):'—';};
   return `<h3>${th?'คู่มือสัตว์เลี้ยง':'Pet guide'}</h3><div class="sub">${th?'สัตว์เลี้ยงให้โบนัสเมื่อออกมาด้วยและมีความสุข 50 ขึ้นไป พาเดินได้ทีละตัว เก็บในคอกได้รวม 5 ตัว':'A pet gives its bonus while it is out and happy (50+). One walks with you; your stable keeps five in all.'}</div><div class="tmg">`+
-    Object.entries(PETS).map(([k,v])=>{const d=MOBS[k],st=Object.keys(v.b)[0],w=TMG_WHAT[st]||['',''];
+    Object.entries(PETS).map(([k,v])=>{const d=MOBS[k],ws=Object.keys(v.b).map(st=>TMG_WHAT[st]||['','']),w=[0,1].map(i=>ws.map(x=>x[i]).join(' · '));
       return `<div class="tmgc${mine(k)?' me':''}"><i style="background:${d.col}"></i><div><b>${esc(d.name)}</b>${mine(k)?`<em>${th?'ของคุณ':'yours'}</em>`:''}<span class="tmgb">${v.txt}</span>`+
         `<small>${th?w[1]:w[0]}</small><small class="tmgw">📍 ${esc(where(k))} · Lv ${d.lv}</small></div></div>`;}).join('')+`</div>`+
     `<div class="sub">${th?'วิธีเลี้ยง: ซื้อ Taming Charm ที่ร้านค้าทั่วไป ตีมอนสเตอร์ให้เลือดเหลือน้อย แล้วแตะปุ่ม ♥ ที่ลอยอยู่เหนือมัน ยิ่งเลือดน้อย โอกาสยิ่งสูง':'How: buy a Taming Charm at the General Store, wear a monster down, then tap the ♥ over it. The weaker it is, the better the odds.'}</div>`;}
