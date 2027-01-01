@@ -55,14 +55,17 @@ computeStats=function(){const on=petOut()&&P.pet.happy>=PET_FOND;if(on)P.buffs._
   try{return _computeStatsPet();}finally{if(on)delete P.buffs.__pet;}};
 
 /* ---- following ---- */
+// (v2.3.823) the drawings turn all the way round by a heading on the map (hd; _m3h is the 3D ones' own, js/mob3d.js). At rest the
+// pet looks at its owner, but never straight away from you: an owner farther up the screen is looked at from the side
+function petLook(w,ox,oy,off){const sx=(ox-w.x)-(oy-w.y),sy=Math.max(0,(ox-w.x)+(oy-w.y))/2;w.hd=Math.atan2(2*sy-sx,2*sy+sx)+off;w._m3h=w.hd;w._m3idle=now+9;}
 function petStep(w,ox,oy,face,dt,moving){
   const tx=ox-face*30,ty=oy+16,d=Math.hypot(tx-w.x,ty-w.y);
   if(d>420){w.x=tx;w.y=ty;w.moving=false;return;}
-  if(d>18){const sp=Math.min(d*3.2,Math.max(150,d*2.4))*dt;w.x+=(tx-w.x)/d*Math.min(sp,d);w.y+=(ty-w.y)/d*Math.min(sp,d);w.moving=true;w.face=tx>w.x?1:-1;}
+  if(d>18){const sp=Math.min(d*3.2,Math.max(150,d*2.4))*dt;w.x+=(tx-w.x)/d*Math.min(sp,d);w.y+=(ty-w.y)/d*Math.min(sp,d);w.moving=true;w.face=tx>w.x?1:-1;w.hd=Math.atan2(ty-w.y,tx-w.x);}
   // (v2.3.471, user: "the pet is not turning toward me") at rest it looks at you; only now and then does it glance away
   else{w.moving=false;const look=Math.abs(ox-w.x)>4?(ox>w.x?1:-1):w.face;
     if(w.glance&&now<w.glance)return;w.glance=0;
-    if(!moving&&Math.random()<dt*.04){w.face=-look;w.glance=now+.8+Math.random()*.6;}else w.face=look;}}
+    if(!moving&&Math.random()<dt*.04){w.face=-look;w.glance=now+.8+Math.random()*.6;petLook(w,ox,oy,Math.random()<.5?-1.1:1.1);}else{w.face=look;petLook(w,ox,oy,0);}}}
 function petBody(k,name,owner){const d=MOBS[k];return {x:0,y:0,face:1,ph:Math.random()*6,moving:false,hitF:-9,heart:0,name,owner,k,
   d:{...d,size:Math.max(8,Math.round(d.size*.7)),boss:false},ail:null};}
 const _netTickPet=netTick;

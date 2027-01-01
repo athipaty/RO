@@ -121,7 +121,7 @@ if(typeof TH!=='undefined')Object.assign(TH,{});
 {drawPet=function(w){const s=w.d.size;let tx=0,ty=0,sx=1,sy=1,rot=0,face0=w.face;
   if(w.dash){const u=(now-w.dash.t0)/.4;if(u>=1)w.dash=null;else{const m=w.dash.m,k=Math.sin(Math.min(1,u)*Math.PI);tx=(m.x-w.x)*k*.85;ty=(m.y-w.y)*k*.85-k*10;}}
   const tr=w.trick;if(tr){const u=(now-tr.t0)/1.2;if(u>=1)w.trick=null;else if(tr.id==='jump'){ty-=Math.abs(Math.sin(u*Math.PI*2))*16;sy=1+Math.sin(u*Math.PI*2)*.06;}
-    else if(tr.id==='spin'){w.face=Math.floor(u*10)%2?1:-1;ty-=Math.sin(u*Math.PI)*4;}else if(tr.id==='sit'){sy=1-.22*Math.min(1,u*4);sx=1+.1*Math.min(1,u*4);}}
+    else if(tr.id==='spin'){const h0=tr.h0??(tr.h0=w._m3h??w.hd??-.78);w.hd=w._m3h=h0+u*Math.PI*4;ty-=Math.sin(u*Math.PI)*4;}else if(tr.id==='sit'){sy=1-.22*Math.min(1,u*4);sx=1+.1*Math.min(1,u*4);}}
   const md=w===PETW.me?plMood(P&&P.pet):w.md;if(md==='sleepy'&&!tr&&!w.moving){sy*=.78;sx*=1.12;}
   // gold glow at Lv 10, sparkles from Lv 5
   const lv=w.lv||1;if(lv>=5){ctx.save();const g=ctx.createRadialGradient(w.x+tx,w.y+ty-s,1,w.x+tx,w.y+ty-s,s*1.8);g.addColorStop(0,lv>=PL_MAX?'rgba(255,220,120,.45)':'rgba(255,190,230,.28)');g.addColorStop(1,'rgba(255,200,120,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(w.x+tx,w.y+ty-s,s*1.8,0,7);ctx.fill();ctx.restore();}
