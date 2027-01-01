@@ -47,9 +47,9 @@ module.exports = async t => {
     const click = await A.ev(async () => { closePanel(); await new Promise(r => setTimeout(r, 400)); const w = PETW.me, p = proj(w.x, w.y), r = cv.getBoundingClientRect();
       cv.dispatchEvent(new PointerEvent('pointerdown', { clientX: p.x - camX + r.left, clientY: p.y - w.d.size - camY + r.top, bubbles: true, pointerType: 'mouse' })); return panelKind; });
     t.ok(click === 'pet', 'clicking your pet opens its window');
-    // one at a time, then release
-    t.ok(await A.ev(() => { closePanel(); const m = mobs.find(m => m.d.id === 'hopper' && !m.dead); P.target = m; m.hp = 1; P.x = m.x - 30; P.y = m.y; P.cd.item = 0; useItem('tamecharm'); return P.pet.k === 'sproutling' && /already have a companion/.test(document.getElementById('log').textContent); }), 'only one companion at a time');
-    const rel = await A.ev(() => { openPanel('pet'); panel.querySelector('[data-act="petarm"]').click(); panel.querySelector('[data-act="petrelease"]').click(); return { pet: P.pet, text: panel.textContent }; });
+    // five in all (v2.3.824, tests/petstable.test.js), then release
+    t.ok(await A.ev(() => { closePanel(); P.pets = ['hopper', 'scarab', 'cavebat', 'mushcap'].map(k => ({ k, name: '', happy: 70, out: false })); const m = mobs.find(m => m.d.id === 'hopper' && !m.dead); P.target = m; m.hp = 1; P.x = m.x - 30; P.y = m.y; P.cd.item = 0; useItem('tamecharm'); return P.pet.k === 'sproutling' && P.pets.length === 4 && /stable is full/.test(document.getElementById('log').textContent); }), 'no sixth companion');
+    const rel = await A.ev(() => { P.pets = []; openPanel('pet'); panel.querySelector('[data-act="petarm"]').click(); panel.querySelector('[data-act="petrelease"]').click(); return { pet: P.pet, text: panel.textContent }; });
     t.ok(!rel.pet && /Taming Charm/.test(rel.text), 'Release (after a second click) lets it go, and the window explains how to tame another');
     t.ok(A.page.errors.length === 0 && B.page.errors.length === 0, 'no script errors' + [...A.page.errors, ...B.page.errors].map(e => ': ' + e).join(''));
     if (process.env.SHOTS) { await A.ev(() => { P.pet = { k: 'hopper', name: 'Bun', happy: 90, out: true }; }); await wait(1500); await A.page.screenshot({ path: process.env.SHOTS + '/pet.png' }); }

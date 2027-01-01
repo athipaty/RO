@@ -17,22 +17,23 @@ const TMH={btn:null,walk:null,holdHint:0};
 const tmTh=()=>typeof LANG!=='undefined'&&LANG==='th';
 const tmName=m=>{const n=m&&m.d?m.d.name:'';return n;};
 function tmOk(m){return !!(m&&!m.dead&&!m.dying&&!m.pvp&&m.d&&PETS[m.d.id]&&!m.d.boss&&!m.d.mini&&mobs.includes(m));}
-function tmReady(){return !!(P&&!P.dead&&invFind('tamecharm')&&!(P.pet&&petOk(P.pet)));}
+function tmReady(){return !!(P&&!P.dead&&invFind('tamecharm')&&petRoom());} // (v2.3.824) room in the stable (js/petstable.js)
 function tmChance(m){return .12+.6*(1-clamp(m.hp/m.d.hp,0,1));}
 const TM_REACH=120;
 
 // (4) the same rules as before, with Thai messages that also float over the monster
 tameTry=function(){const m=P.target,th=tmTh();
-  if(P.pet&&petOk(P.pet)){addLog(th?`คุณมีสัตว์เลี้ยงอยู่แล้ว (${petName(P.pet)}) ปล่อยมันในหน้าต่างสัตว์เลี้ยง (/pet) ก่อนจึงจะเลี้ยงตัวใหม่ได้`:`You already have a companion, ${petName(P.pet)}. Release it in its window (/pet) to tame another.`,'l-bad');floatT(P.x,P.y-50,th?'มีสัตว์เลี้ยงแล้ว':'Already have one','#ffb0d8',12);return false;}
+  if(!petRoom()){addLog(th?`คอกสัตว์เลี้ยงเต็มแล้ว (${PET_MAX} ตัว) ปล่อยตัวใดตัวหนึ่งในหน้าต่างสัตว์เลี้ยง (/pet) ก่อนจึงจะเลี้ยงตัวใหม่ได้`:`Your stable is full (${PET_MAX} companions). Release one in the pet window (/pet) to tame another.`,'l-bad');floatT(P.x,P.y-50,th?'คอกเต็มแล้ว':'Stable is full','#ffb0d8',12);return false;}
   if(!m||m.dead||m.pvp||!m.d||!MOBS[m.d.id]){addLog(th?'แตะเลือกมอนสเตอร์ที่จะเลี้ยงก่อน แล้วค่อยใช้ Taming Charm':'Target a monster first, then use the Taming Charm.','l-bad');floatT(P.x,P.y-50,th?'เลือกมอนสเตอร์ก่อน':'Pick a monster first','#ffb0d8',12);return false;}
   if(!PETS[m.d.id]||m.d.boss||m.d.mini){addLog(th?`${m.d.name} เลี้ยงไม่ได้ ลองกับ Sproutling, Hopper, Mossbug, Thornling, Grey Lupe, Mushcap, Cave Bat, Dune Scarab หรือ Frost Wisp`:`A ${m.d.name} can't be tamed.`,'l-bad');floatT(m.x,m.y-46,th?'ตัวนี้เลี้ยงไม่ได้':"Can't be tamed",'#ffb0d8',12);return false;}
   if(dist(P,m)>140){TMH.walk=m;P.path=[];pathTo(m.x,m.y,true);floatT(P.x,P.y-50,th?'เดินเข้าไปใกล้…':'Getting closer…','#ffb0d8',12);return false;}
   const frac=clamp(m.hp/m.d.hp,0,1),chance=.12+.6*(1-frac);m._tmHold=now;
   fx.push({k:'ring',x:m.x,y:m.y,r:30,col:'#ff9ad0',t0:now,dur:.6});
   if(Math.random()<chance){
-    P.pet={k:m.d.id,name:'',happy:70,out:true};PETW.me=null;
+    const rest=petAdd({k:m.d.id,name:'',happy:70,out:true});
     fx.push({k:'lvl',x:m.x,y:m.y-30,t0:now,dur:1.8,txt:th?'♥ เลี้ยงสำเร็จ!':'♥ TAMED',col:'#ff9ad0'});sfx('jobup');
-    addLog(th?`${m.d.name} ยอมเป็นสัตว์เลี้ยงของคุณแล้ว! แตะที่มันเพื่อตั้งชื่อ`:`The ${m.d.name} takes a liking to you and becomes your companion! Tap it to name it.`,'l-rare');
+    if(rest)addLog(th?`${m.d.name} ยอมเป็นสัตว์เลี้ยงของคุณแล้ว! มันพักอยู่ในคอก กดสลับได้ในหน้าต่างสัตว์เลี้ยง (/pet)`:`The ${m.d.name} takes a liking to you! It rests in your stable: swap to it in the pet window (/pet).`,'l-rare');
+    else addLog(th?`${m.d.name} ยอมเป็นสัตว์เลี้ยงของคุณแล้ว! แตะที่มันเพื่อตั้งชื่อ`:`The ${m.d.name} takes a liking to you and becomes your companion! Tap it to name it.`,'l-rare');
     if(P.target===m)P.target=null;S=computeStats();save();
   } else {floatT(m.x,m.y-40,th?'ยังไม่ยอม…':'Not yet…','#ffb0d8',13);sfx('click');
     addLog(th?`${m.d.name} ยังไม่ยอมไว้ใจคุณ (โอกาส ${Math.round(chance*100)}%) ตีให้อ่อนแรงลงอีกแล้วลองใหม่`:`The ${m.d.name} isn't ready to trust you yet (${Math.round(chance*100)}% chance). Wear it down more and try again.`);}
@@ -46,7 +47,7 @@ function tmUse(){if(!tmReady())return;const m=P.target;if(!tmOk(m)){tameTry();re
 
 // (2) don't kill a worn-down tameable target by accident
 {const _baTM=basicAttack;basicAttack=function(t){
-  if(tmReady()&&tmOk(t)&&t.hp/t.d.hp<=.35){if(!t._tmHold)t._tmHold=now;
+  if(tmReady()&&!petCount()&&tmOk(t)&&t.hp/t.d.hp<=.35){if(!t._tmHold)t._tmHold=now;
     if(now-t._tmHold<8){if(now>TMH.holdHint){TMH.holdHint=now+2;floatT(t.x,t.y-46,tmTh()?'แตะ ♥ เพื่อเลี้ยง!':'Tap ♥ to tame!','#ff9ad0',13);}P.atkT=.25;return;}}
   return _baTM.apply(this,arguments);};}
 
@@ -54,7 +55,7 @@ function tmUse(){if(!tmReady())return;const m=P.target;if(!tmOk(m)){tameTry();re
 function tmBtn(){if(TMH.btn)return TMH.btn;const b=TMH.btn=document.createElement('button');b.type='button';b.id='tameBtn';b.hidden=true;
   b.innerHTML='<span class="h">♥</span><span class="p"></span>';b.setAttribute('aria-label','Use a Taming Charm');
   b.addEventListener('click',ev=>{ev.stopPropagation();tmUse();});b.addEventListener('pointerdown',ev=>ev.stopPropagation());document.body.appendChild(b);return b;}
-function tmTick(){const b=tmBtn(),m=P&&P.target,show=!!(tmReady()&&tmOk(m)&&dist(P,m)<520&&!(typeof panelKind!=='undefined'&&panelKind));
+function tmTick(){const b=tmBtn(),m=P&&P.target,show=!!(tmReady()&&tmOk(m)&&!petHave(m.d.id)&&dist(P,m)<520&&!(typeof panelKind!=='undefined'&&panelKind));
   if(TMH.walk){const w=TMH.walk;if(!tmOk(w)||P.target!==w||!tmReady())TMH.walk=null;else if(dist(P,w)<=TM_REACH){TMH.walk=null;P.path=[];useItem('tamecharm');}}
   if(b.hidden!==!show)b.hidden=!show;if(!show)return;
   const pc=Math.round(tmChance(m)*100)+'%',pe=b.querySelector('.p');if(pe.textContent!==pc)pe.textContent=pc;
@@ -98,11 +99,11 @@ if(typeof TH_PAT!=='undefined')TH_PAT.unshift(
 const TMG_WHAT={vit:['Max HP up, take hits better','เลือดสูงขึ้น ทนขึ้น'],agi:['Attack faster, dodge more','ตีเร็วขึ้น หลบได้มากขึ้น'],dex:['Hit more often, cast faster','ตีโดนแม่นขึ้น ร่ายเวทเร็วขึ้น'],
   str:['More melee damage','ตีกายภาพแรงขึ้น'],flee:['Dodge more attacks','หลบการโจมตีได้มากขึ้น'],int:['Stronger magic, more SP','เวทแรงขึ้น SP มากขึ้น'],
   crit:['More critical hits','ติดคริติคอลบ่อยขึ้น'],def:['Take less damage','โดนตีเจ็บน้อยลง'],maxsp:['More SP for skills','SP มากขึ้น ใช้สกิลได้นานขึ้น']};
-function tmGuide(){const th=tmTh(),mine=P&&P.pet&&petOk(P.pet)?P.pet.k:null;
+function tmGuide(){const th=tmTh(),mine=k=>petHave(k);
   const where=k=>{const z=Object.values(ZONES).filter(z=>(z.mobs||[]).some(e=>e[0]===k&&!e[2]));return z.length?z.map(z=>z.name).slice(0,2).join(', '):'—';};
-  return `<h3>${th?'คู่มือสัตว์เลี้ยง':'Pet guide'}</h3><div class="sub">${th?'สัตว์เลี้ยงให้โบนัสเมื่อออกมาด้วยและมีความสุข 50 ขึ้นไป เลี้ยงได้ทีละตัว':'A pet gives its bonus while it is out and happy (50+). One at a time.'}</div><div class="tmg">`+
+  return `<h3>${th?'คู่มือสัตว์เลี้ยง':'Pet guide'}</h3><div class="sub">${th?'สัตว์เลี้ยงให้โบนัสเมื่อออกมาด้วยและมีความสุข 50 ขึ้นไป พาเดินได้ทีละตัว เก็บในคอกได้รวม 5 ตัว':'A pet gives its bonus while it is out and happy (50+). One walks with you; your stable keeps five in all.'}</div><div class="tmg">`+
     Object.entries(PETS).map(([k,v])=>{const d=MOBS[k],st=Object.keys(v.b)[0],w=TMG_WHAT[st]||['',''];
-      return `<div class="tmgc${k===mine?' me':''}"><i style="background:${d.col}"></i><div><b>${esc(d.name)}</b>${k===mine?`<em>${th?'ของคุณ':'yours'}</em>`:''}<span class="tmgb">${v.txt}</span>`+
+      return `<div class="tmgc${mine(k)?' me':''}"><i style="background:${d.col}"></i><div><b>${esc(d.name)}</b>${mine(k)?`<em>${th?'ของคุณ':'yours'}</em>`:''}<span class="tmgb">${v.txt}</span>`+
         `<small>${th?w[1]:w[0]}</small><small class="tmgw">📍 ${esc(where(k))} · Lv ${d.lv}</small></div></div>`;}).join('')+`</div>`+
     `<div class="sub">${th?'วิธีเลี้ยง: ซื้อ Taming Charm ที่ร้านค้าทั่วไป ตีมอนสเตอร์ให้เลือดเหลือน้อย แล้วแตะปุ่ม ♥ ที่ลอยอยู่เหนือมัน ยิ่งเลือดน้อย โอกาสยิ่งสูง':'How: buy a Taming Charm at the General Store, wear a monster down, then tap the ♥ over it. The weaker it is, the better the odds.'}</div>`;}
 {const _pp=PANELS.pet;PANELS.pet=function(){let h=_pp.apply(this,arguments);

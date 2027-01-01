@@ -1,9 +1,10 @@
 "use strict";
 /* ================= constants & data ================= */
-const VERSION='2.3.823';
+const VERSION='2.3.824';
 // what players read on the update button and in the chat after updating (js/update.js). Newest first, 1-3 short lines a
 // version, strict JSON: [version, [Thai lines], [English lines]]. Players who skipped versions see the newest lines of those too.
 const WHATSNEW=[
+["2.3.824",["คอกสัตว์เลี้ยง: เลี้ยงได้รวม 5 ตัว สลับตัวที่พาเดินได้ในหน้าต่างสัตว์เลี้ยง","ตัวที่พักในคอกไม่หิว และเก็บชื่อ เลเวล กับสายสัมพันธ์ของมันไว้"],["Pet stable: keep five companions and swap the one beside you in the pet window","Resting pets do not get hungry and keep their name, level and bond"]],
 ["2.3.823",["สัตว์เลี้ยงที่หยุดเดินหันมามองเจ้าของแล้ว และท่าหมุนตัวหมุนจริงรอบตัว","Frost Wisp หันได้ครบ 8 ทิศเหมือนสัตว์เลี้ยงตัวอื่น"],["A resting pet looks at its owner again, and the Spin trick really spins","The Frost Wisp now turns all 8 ways, like the other pets"]],
 ["2.3.822",["หน้าต้นไม้สกิล: เส้นโยงสกิลไม่ทับกล่องรายละเอียดแล้ว","ปุ่ม ✕ ไม่ทับปุ่มสัญลักษณ์แล้ว"],["Skill tree: the lines no longer run over the details card","The ✕ no longer covers the Key button"]],
 ["2.3.821",["นั่งพักและขี่สัตว์ หันได้ครบ 8 ทิศแล้ว ทุกอาชีพ ทุกสัตว์ขี่","สัตว์ขี่หยุดแล้วหันค้างทางที่เดินมา ไม่บิดกลับไปมุมเดิม"],["Sitting and riding now face all 8 directions, for every job and every mount","A mount that stops keeps facing the way it was going"]],
