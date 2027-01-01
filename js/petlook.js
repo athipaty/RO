@@ -40,6 +40,13 @@ const PLK={
   disc:(v,h,r,c)=>{const x=h[0]+v.sn*4.4,y=h[1]-h[3]-9.4,g=ctx.globalAlpha;ctx.globalAlpha=g*.35;mfDot(x,y,r*1.9,r*1.9,c);ctx.globalAlpha=g;ctx.beginPath();for(let i=0;i<8;i++){const a=i*.785+v.t*.6;ctx.moveTo(x+Math.cos(a)*(r+1),y+Math.sin(a)*(r+1));ctx.lineTo(x+Math.cos(a)*(r+3),y+Math.sin(a)*(r+3));}ctx.lineCap='round';ctx.strokeStyle=c;ctx.lineWidth=1.5;ctx.stroke();mfBall(x,y,r,r,mfR(c),.95);},
   spines:(v,b,n,l,c)=>{const L=[];for(let i=0;i<n;i++){const u=n>1?i/(n-1)*1.3-.65:0;L.push([b[0]+u*b[2],b[1]-b[3]*Math.sqrt(1-u*u*.8)+1,-1.57+u*.5-v.sn*.35,l*(1-Math.abs(u)*.4),l*.3]);}mfGems(L,mfR(c),.85);},
   flames:(v,b,n,r)=>{for(let i=0;i<n;i++){const u=n>1?i/(n-1)*1.2-.6:0;mfFlame(b[0]+u*b[2],b[1]-b[3]+1.6+Math.abs(u)*1.8,r*(1-Math.abs(u)*.3),v.t+i*.33,-v.sn*2.4);}},
+  // (v2.3.826, owner: these three changed too little seen from the front) behind the head, so it frames the face from every side
+  mane:(v,h,rad,n,cols,y=1)=>{const x=h[0]-v.sn*2.6,z=.8+.2*Math.abs(v.cs);cols.forEach((c,i)=>{const P=[],q=rad*(1-i*.2);for(let j=0;j<=n*2;j++){const a=j/(n*2)*MF.TAU-1.571+i*.2,w=(j%2?.83:1+.05*Math.sin(v.t*2.2+j*1.7))*q;P.push([x+Math.cos(a)*w*z,h[1]+y+Math.sin(a)*w*.94]);}mfShape(P,mfR(c),[x-q,h[1]-q,x+q,h[1]+q],i?.6:1.05);});},
+  rays:(v,h,n,l,c,a0=-3.5,a1=.36)=>{const x=h[0]-v.sn*2,L=[];for(let i=0;i<n;i++){const a=a0+(a1-a0)*i/(n-1),k=i%2?.74:1;L.push([x+Math.cos(a)*h[2]*.7,h[1]+1+Math.sin(a)*h[3]*.7,a,(l+h[2]*.3)*k,l*.25]);}mfGems(L,mfR(c),.9);},
+  blaze:(v,h,n,r0)=>{const x=h[0]-v.sn*2.4,L=[];for(let i=0;i<n;i++){const u=i/(n-1)*2-1;L.push([u,r0*(1.1-Math.abs(u)*.34)]);}L.sort((a,b)=>Math.abs(b[0])-Math.abs(a[0]));for(const [u,r] of L)mfFlame(x+u*(h[2]+2.6),h[1]-h[3]*.5*(1-u*u)+Math.abs(u)*5.4,r,v.t+u*.7,u*2.2-v.sn*2);},
+  // more tails: fans out behind, tips in another colour
+  tails:(v,b,n,l,c,tip)=>{const q=mfAt(v,Math.PI,.2,b[2],b[3],b[0],b[1]),R=mfR(c),T=mfR(tip);for(let i=0;i<n;i++){const u=n>1?i/(n-1)*2-1:0,a=-1.571+u*.95-v.sn*.75+Math.sin(v.t*2.2+i)*.07,C=Math.cos(a),D=Math.sin(a),f=(d,w)=>[q[0]+C*d-D*w,q[1]+D*d+C*w];
+    mfShape([f(0,-2.2),[...f(l*.3,-7),...f(l*.72,-4.8)],[...f(l*.9,-3.4),...f(l,-.6)],[...f(l*.96,3.6),...f(l*.7,4.8)],[...f(l*.3,6.4),...f(0,2.2)]],R,[q[0]-4,q[1]-l,q[0]+4,q[1]],1);mfShape([f(l*.68,-4.3),[...f(l*.9,-3),...f(l,-.6)],[...f(l*.94,3.2),...f(l*.68,4.2)],f(l*.76,1.6),f(l*.64,0),f(l*.76,-1.8)],T,[q[0]-3,q[1]-l,q[0]+3,q[1]-l*.6],.6);}},
   moon:(v,h,c)=>{if(v.bk)return;const q=mfAt(v,0,.62,h[2],h[3],h[0],h[1]);ctx.beginPath();ctx.arc(q[0],q[1],2,.9,5.4);ctx.strokeStyle=c;ctx.lineWidth=1.3;ctx.lineCap='round';ctx.stroke();},
   babies:(v,b,L)=>{const W=mfR('#fbf0da'),C=mfR('#e8503e');for(const [a,e,r] of L){const q=mfAt(v,a,e,b[2]*.8,b[3],b[0],b[1]);if(q[2]<.08)continue;const x=q[0],y=q[1];mfShape([[x-r*.34,y+.8],[x-r*.3,y-r],[x+r*.3,y-r],[x+r*.34,y+.8]],W,[x-1,y-r,x+1,y],.8);mfShape([[x-r,y-r*.8],[x-r*.9,y-r*2.1,x+r*.9,y-r*2.1,x+r,y-r*.8],[x,y-r*.4,x-r,y-r*.8]],C,[x-r,y-r*2,x+r,y-r*.6],.85);mfDot(x-r*.2,y-r*1.35,r*.22,r*.18,W[1]);}},
   tree:(v,b,y)=>{const x=b[0],T=mfR('#8a5a34'),G=mfR('#7ccb4e');haL([[x,y+3],[x+v.br*.3,y-6]],T[5],3.4);haL([[x,y+3],[x+v.br*.3,y-6]],T[2],2);for(const [a,c,r] of [[-3.6,-7,4],[3.6,-7.4,4],[0,-11,4.8]])mfBall(x+a+v.br*.3,y+c,r,r*.88,G,.9);for(const [a,c] of [[-4,-8],[2.6,-5.8],[1,-12.4],[5,-8.6]])PLK.flower(x+a+v.br*.3,y+c,2.3,'#ffb4d4');},
@@ -51,16 +58,16 @@ const PLK_GROW={
   hopper:(v,a,n,bk,hat)=>{if(bk)return;if(!v.bk){const q=mfAt(v,0,-.1,a.b[2]*.85,a.b[3],a.b[0]+v.sn*2,a.b[1]-2.4);mfCloud(q[0],q[1],3.4,2,7,2.5,mfR('#fffaf0'),1.5);}if(n>1&&hat)PLK.antlers(v,a.h,10,'#d8a860');},
   mossbug:(v,a,n,bk)=>{if(bk)return;PLK.blooms(v,a.b,n>1?[[.8,.7,3],[-.9,.7,3],[2.4,.8,3],[-2.3,.8,3]]:[[.7,.95,3.2],[-1,.9,3],[2.6,1,3.2]],'#ff9ac8');if(n>1)PLK.tree(v,a.b,a.b[1]-a.b[3]-1);},
   thornling:(v,a,n,bk)=>{if(bk)return;PLK.blooms(v,a.b,n>1?[[.95,.7,3.6],[-1,.75,3.6],[2.1,.6,3.6],[-2.2,.5,3.4],[3.1,.8,3.6],[1.5,-.35,3],[-1.6,-.3,3]]:[[1,.75,3],[-1.1,.7,2.8],[2.6,.7,3],[-2.5,.6,2.8]],n>1?'#ff5a78':'#ffb0c4');},
-  greylupe:(v,a,n,bk)=>{if(bk!==v.bk)PLK.spines(v,a.b,n>1?5:3,n>1?9:6.4,n>1?'#9fc4ff':'#c6cede');if(!bk)PLK.moon(v,a.h,n>1?'#8ab8ff':'#eef4ff');},
+  greylupe:(v,a,n,bk)=>{if(bk){PLK.tails(v,a.b,n>1?3:2,n>1?21:18,n>1?'#86a8e6':'#8f98aa',n>1?'#f0f8ff':'#eef0f4');PLK.mane(v,a.h,n>1?17.4:14.6,n>1?12:11,n>1?['#8fb6f4','#e2f0ff']:['#e6eaf2','#b4bccb'],2.4);}if(bk!==v.bk)PLK.spines(v,a.b,n>1?5:3,n>1?9:6.4,n>1?'#9fc4ff':'#c6cede');if(!bk)PLK.moon(v,a.h,n>1?'#6fa8ff':'#eef4ff');},
   mushcap:(v,a,n,bk)=>{if(n>1)PLK.orbit(v,[0,-20,16,0],5,'#ffe88a',bk);if(bk)return;PLK.babies(v,a.b,n>1?[[.75,.8,4.4],[-.9,.7,4],[2.5,.8,4.2],[-2.4,.7,4]]:[[.8,.75,3.6],[-2.3,.8,3.6]]);},
   cavebat:(v,a,n,bk,hat)=>{if(n>1)PLK.orbit(v,a.b.map((q,i)=>i===2?13:q),3,'#c890ff',bk);if(!bk&&hat)PLK.horns(v,a.h,n>1?8.6:5.2,n>1?'#ffcf55':'#e8dcc8');},
   scarab:(v,a,n,bk,hat)=>{if(bk!==v.bk)PLK.spines(v,a.b,n>1?5:3,n>1?7.4:5.6,'#ffcf55');if(!bk&&n>1&&hat&&!v.bk)PLK.disc(v,a.h,4,'#ffb43c');},
   frostwisp:(v,a,n,bk,hat)=>{if(n>1)PLK.orbit(v,[a.b[0],a.b[1]+2,11,0],5,'#e8fbff',bk);if(!bk&&hat)PLK.gems(v,a.h,n>1?5:3,n>1?10:7,'#c8f2ff',.72);},
   prismmoth:(v,a,n,bk,hat)=>{if(n>1)PLK.orbit(v,a.b,4,'#8ee0f0',bk,'gem');if(!bk&&hat&&!v.bk)PLK.gems(v,a.h,n>1?3:1,n>1?6:5,'#ffd86a',.8);},
-  glasslynx:(v,a,n,bk,hat)=>{if(bk!==v.bk)PLK.spines(v,a.b,n>1?5:3,n>1?11:8.4,'#b8f0ff');if(!bk&&n>1&&hat)PLK.gems(v,a.h,3,7,'#8ee8ff',.9);},
+  glasslynx:(v,a,n,bk,hat)=>{if(bk){if(n>1)PLK.rays(v,a.h,11,13,'#7fb8ff',-3.75,.61);PLK.rays(v,a.h,n>1?8:7,n>1?8.6:8,n>1?'#d8f8ff':'#a8e4ff',-3.5,.36);}if(bk!==v.bk)PLK.spines(v,a.b,n>1?5:3,n>1?11:8.4,'#b8f0ff');if(!bk&&n>1&&hat)PLK.gems(v,a.h,3,8,'#8ee8ff',.9);},
   gloamstag:(v,a,n,bk,hat)=>{if(n>1)PLK.orbit(v,a.b,4,'#d8c0ff',bk);if(bk||!hat)return;const z=Math.max(.4,Math.abs(v.cs));for(const [k,x,y] of n>1?[[-1,8,13],[1,8,13],[-1,4,7],[1,4,7],[-1,11,8],[1,11,8]]:[[-1,8,12],[1,8,12]])PLK.flower(a.h[0]+k*x*z-v.sn*3,a.h[1]-a.h[3]-y+2,n>1?3:2.6,n>1?'#ffd0f4':'#e8d8ff');},
   frostbeak:(v,a,n,bk,hat)=>{if(n>1)PLK.orbit(v,a.b,4,'#e8fbff',bk);if(!bk&&hat)PLK.gems(v,a.h,n>1?5:3,n>1?11:8.4,n>1?'#9ff0ff':'#8ce0f8',.85);},
-  magmahound:(v,a,n,bk,hat)=>{if(bk!==v.bk)PLK.flames(v,a.b,n>1?5:3,n>1?5.6:4.4);if(!bk&&n>1&&hat)PLK.horns(v,a.h,8,'#ffcf7a');},
+  magmahound:(v,a,n,bk,hat)=>{if(bk){PLK.blaze(v,a.h,n>1?7:5,n>1?6.6:4.6);if(n>1)PLK.mane(v,a.h,12.6,11,['#d8481c','#ffb03a'],2);}if(bk!==v.bk)PLK.flames(v,a.b,n>1?5:3,n>1?5.6:4.4);if(!bk&&hat)PLK.horns(v,a.h,n>1?11:6.4,n>1?'#ffcf7a':'#e8dcc8');},
   starshard:(v,a,n,bk,hat)=>{PLK.orbit(v,[a.b[0],a.b[1]+5,13,0],n>1?5:3,n>1?'#ffe27a':'#fff4c0',bk,'star');if(!bk&&n>1&&hat)PLK.halo(v,a.h,'#ffe27a',8);},
 };
 

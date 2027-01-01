@@ -1,9 +1,10 @@
 "use strict";
 /* ================= constants & data ================= */
-const VERSION='2.3.825';
+const VERSION='2.3.826';
 // what players read on the update button and in the chat after updating (js/update.js). Newest first, 1-3 short lines a
 // version, strict JSON: [version, [Thai lines], [English lines]]. Players who skipped versions see the newest lines of those too.
 const WHATSNEW=[
+["2.3.826",["Grey Lupe, Glassfang Lynx และ Magma Hound เปลี่ยนรูปร่างชัดขึ้นที่ Lv 5 และ 10"],["Grey Lupe, Glassfang Lynx and Magma Hound change shape much more at Lv 5 and 10"]],
 ["2.3.825",["สัตว์เลี้ยงใหม่ 6 ชนิดจากแผนที่ระดับสูง และเปลี่ยนรูปร่างที่ Lv 5 กับ 10","แต่งตัวให้สัตว์เลี้ยงได้ 8 แบบ คนรอบข้างเห็นด้วย","ลูบหัวได้ เปิดให้อาหารเองได้ และแต่ละชนิดมีท่านอนของตัวเอง"],["Six new pets from the higher maps, and every pet changes shape at Lv 5 and 10","Dress your pet up in eight ways that everyone can see","Pet it, let it feed itself, and see each kind sleep in its own way"]],
 ["2.3.824",["คอกสัตว์เลี้ยง: เลี้ยงได้รวม 5 ตัว สลับตัวที่พาเดินได้ในหน้าต่างสัตว์เลี้ยง","ตัวที่พักในคอกไม่หิว และเก็บชื่อ เลเวล กับสายสัมพันธ์ของมันไว้"],["Pet stable: keep five companions and swap the one beside you in the pet window","Resting pets do not get hungry and keep their name, level and bond"]],
 ["2.3.823",["สัตว์เลี้ยงที่หยุดเดินหันมามองเจ้าของแล้ว และท่าหมุนตัวหมุนจริงรอบตัว","Frost Wisp หันได้ครบ 8 ทิศเหมือนสัตว์เลี้ยงตัวอื่น"],["A resting pet looks at its owner again, and the Spin trick really spins","The Frost Wisp now turns all 8 ways, like the other pets"]],
