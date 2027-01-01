@@ -38,8 +38,8 @@ function skillLinkSvg(box,nodes){const old=box.querySelector(':scope>svg.sklinks
     add('rect',{x:tx-8,y:ty-6.5,width:16,height:13,rx:6.5,fill:met?'#3a2e12':'#1c2230',stroke:col,'stroke-width':'1',opacity:on?'1':'.3'});
     const t=add('text',{x:tx,y:ty+3.5,'text-anchor':'middle','font-size':'9.5','font-weight':'700',fill:met?'#ffe08a':'#aab4c4',opacity:on?'1':'.3'});t.textContent=L.lv;}
   if(links.length)box.insertBefore(svg,box.firstChild);
-  // the level tags sit above the icons
-  svg.style.zIndex=links.length?'2':'0';}
+  // the level tags sit above the icons; (v2.3.822) the details card, later in the page with the same 1, covers the lines
+  svg.style.zIndex=links.length?'1':'0';}
 function drawSkillLinks(){if(panelKind!=='skills'||panel.hidden||!P)return;
   const pad=panel.querySelector('.skpleft');
   if(pad){const m=new Map();pad.querySelectorAll('.skpic[data-arg]').forEach(el=>m.set(el.dataset.arg,el));skillLinkSvg(pad,m);return;}

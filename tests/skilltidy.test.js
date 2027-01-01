@@ -7,7 +7,7 @@ module.exports = async t => {
   try {
     await p.setViewport({ width: 390, height: 844, isMobile: true, hasTouch: true, deviceScaleFactor: 1 }); await p.goto(GAME + '?room=' + newRoom() + '&server=' + encodeURIComponent('http://127.0.0.1:9')); await wait(2000);
     await p.evaluate(() => { localStorage.clear(); document.getElementById('nameIn').value = 'Tidy'; document.getElementById('newBtn').click(); }); await wait(2500);
-    const r = await p.evaluate(() => { P.tut = 'done'; P.cls = 'starseer'; P.lv = 80; P.jl = 40; P.skillPts = 12; P.skills = { smite: 10, mend: 10, blessing: 5, faith: 5, renew: 3, purify: 3, sanctuary: 5, radiance: 3, starfall: 1 }; S = computeStats();
+    const r = await p.evaluate(async () => { P.tut = 'done'; P.cls = 'starseer'; P.lv = 80; P.jl = 40; P.skillPts = 12; P.skills = { smite: 10, mend: 10, blessing: 5, faith: 5, renew: 3, purify: 3, sanctuary: 5, radiance: 3, starfall: 1 }; S = computeStats();
       openPanel('skills'); const before = { bar: !!panel.querySelector('.sktop'), boxes: panel.querySelectorAll('.skillauto,.bgbar').length, nextLine: !!panel.querySelector('.sktnext'), key: panel.querySelector('.skplegend').style.display };
       PANEL_ACTS.sktkey(); const keyOn = panel.querySelector('.skplegend').style.display === ''; PANEL_ACTS.sktkey();
       const bd = BUILDS.find(x => buildAllowed(x)); openPanel('buildguide'); PANEL_ACTS.buildpick(bd.id); const back = panelKind === 'skills';
@@ -15,13 +15,16 @@ module.exports = async t => {
       const stars = [...panel.querySelectorAll('.skpic.inbuild')].map(e => e.dataset.arg), want = [...new Set(bd.skills.map(s => s[0]))].filter(id => panel.querySelector(`.skpic[data-arg="${id}"]`));
       const go = panel.querySelector('.sktgo'), selNext = SKP.sel === nx.id, card = panel.querySelector('.sktcard.on');
       const fit = [...panel.querySelectorAll('.skpgrid')].every(g => g.scrollWidth <= g.parentElement.clientWidth + 1);
+      // (v2.3.822) the lines pass under the details card, and the ✕ leaves room for the key button
+      await new Promise(f => setTimeout(f, 400)); const Zi = e => +getComputedStyle(e).zIndex || 0, sv = panel.querySelector('.sklinks'), crd = panel.querySelector('.skpright.sktin'); const bar = document.getElementById('winTabs'), over = [!sv || !!crd && Zi(crd) >= Zi(sv) && !!(sv.compareDocumentPosition(crd) & 4), !bar || Zi(crd) < Zi(bar), panel.querySelector('.sktkey').getBoundingClientRect().right <= panel.querySelector('.x').getBoundingClientRect().left, !!sv];
       const cardUnder = panel.querySelector('.skpright').previousElementSibling === tile.closest('.skpgrid');
       // the level tags on the lines: none for met requirements
-      return { before, keyOn, back, nextTile: tile && tile.dataset.arg === nx.id && /NEXT/.test(tile.textContent), stars: JSON.stringify(stars.sort()) === JSON.stringify(want.sort()), go: go && go.dataset.arg === nx.id, selNext, card: card && /learn this next/.test(card.textContent), fit, cardUnder }; });
+      return { over, before, keyOn, back, nextTile: tile && tile.dataset.arg === nx.id && /NEXT/.test(tile.textContent), stars: JSON.stringify(stars.sort()) === JSON.stringify(want.sort()), go: go && go.dataset.arg === nx.id, selNext, card: card && /learn this next/.test(card.textContent), fit, cardUnder }; });
     await wait(400);
     const tags = await p.evaluate(() => { const shown = new Set([...panel.querySelectorAll('.skpic[data-arg]')].map(e => e.dataset.arg)); let all = 0, unmet = 0;
       for (const id of shown) for (const k in SKILL_REQ[id] || {}) if (shown.has(k)) { all++; if ((P.skills[k] || 0) < SKILL_REQ[id][k]) unmet++; }
       return { n: panel.querySelectorAll('svg.sklinks text').length, all, unmet }; });
+    t.ok(r.over.every(Boolean), 'the lines pass under the details card, the card under the tabs, and the close button covers nothing ' + r.over);
     t.ok(r.before.bar && !r.before.boxes && !r.before.nextLine && r.before.key === 'none', 'one slim bar on top (points, Build guide); the key is hidden until asked');
     t.ok(r.keyOn, 'the Key button shows what the marks mean');
     t.ok(r.back && r.selNext, 'Follow this build goes back to the Skills window with the next skill chosen');

@@ -64,7 +64,8 @@ PANEL_ACTS.sktgo=id=>{if(!SKILLS[id])return;SKP.sel=id;sfx('click');refreshPanel
 {const _bp=PANEL_ACTS.buildpick;PANEL_ACTS.buildpick=function(id){const r=_bp.apply(this,arguments);if(id&&P.build===id){SKP.sel=null;openPanel('skills');}return r;};}
 {const st=document.createElement('style');st.textContent=`
 #panel .sktop{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:6px 0 4px}
-#panel .sktop .btn{min-height:34px}#panel .sktsub{display:flex;align-items:center;gap:8px}#panel .sktkey{margin-left:auto;min-height:28px;padding:2px 10px;font-size:12px}#panel .sktkey.on{border-color:#f0b54a;color:#f0b54a}
+#panel .sktop .btn{min-height:34px}#panel .sktsub{display:flex;align-items:center;gap:8px}body.touchui #panel .sktsub{padding-right:58px} /* (v2.3.822) room for the ✕ */
+#panel .sktkey{margin-left:auto;min-height:28px;padding:2px 10px;font-size:12px}#panel .sktkey.on{border-color:#f0b54a;color:#f0b54a}
 #panel .sktpts{padding:6px 10px;border-radius:10px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);font-size:13px;white-space:nowrap}
 #panel .sktpts b{color:#ffd27a;font-size:15px}#panel .sktpts.on{border-color:rgba(240,181,74,.6);background:rgba(240,181,74,.12)}
 #panel .sktb{border-color:#6fe39a!important;color:#bff5d0!important}
